@@ -4894,7 +4894,10 @@
     <value>{0}：已保持原樣，因為它在 PatchStudio 建置後遭到變更；若要取代，請從模組中將其刪除並重新建置</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}：從 {1} 選擇的臉部已不再是其選項之一，因此維持載入順序給出的樣子</value>
+    <value>{0}：{1} 中已不再有它，因此不會建置從中選擇的臉部；維持載入順序給出的樣子</value>
+  </data>
+  <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
+    <value>{0}：從 {1} 選擇的臉部已是載入順序給出的臉部；無需建置</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
     <value>{0}：其臉部連結到沒有任何 plugin 包含的 {1}，因此維持載入順序給出的樣子</value>

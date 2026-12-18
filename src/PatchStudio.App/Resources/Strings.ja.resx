@@ -4894,7 +4894,10 @@
     <value>{0}：PatchStudioがビルドした後に変更されたため、そのままにしました。置き換えるには、Modから削除してもう一度ビルドしてください</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}：{1}から選んだ顔はもう選択肢にないため、ロード順のままにします</value>
+    <value>{0}：{1}にもう存在しないため、そこから選んだ顔はビルドされません。ロード順のままにします</value>
+  </data>
+  <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
+    <value>{0}：{1}から選んだ顔は、すでにロード順で使われている顔です。ビルドするものはありません</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
     <value>{0}：顔がどのpluginにもない{1}を参照しているため、ロード順のままにします</value>

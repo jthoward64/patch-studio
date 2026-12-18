@@ -4894,7 +4894,10 @@
     <value>{0}: unverändert gelassen, da die Datei nach dem Erstellen durch PatchStudio geändert wurde; löschen Sie sie aus der Mod und erstellen Sie erneut, um sie zu ersetzen</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}: das aus {1} gewählte Gesicht ist keine seiner Optionen mehr, daher bleibt es, wie die Ladereihenfolge es vorgibt</value>
+    <value>{0}: {1} enthält es nicht mehr, daher wird das daraus gewählte Gesicht nicht erstellt; es bleibt, wie die Ladereihenfolge es vorgibt</value>
+  </data>
+  <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
+    <value>{0}: das aus {1} gewählte Gesicht ist bereits das, welches die Ladereihenfolge vorgibt; nichts zu erstellen</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
     <value>{0}: sein Gesicht verweist auf {1}, das kein plugin enthält, daher bleibt es, wie die Ladereihenfolge es vorgibt</value>

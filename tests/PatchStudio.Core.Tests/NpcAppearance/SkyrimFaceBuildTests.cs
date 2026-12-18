@@ -17,11 +17,14 @@ namespace PatchStudio.Core.Tests.NpcAppearance;
 public sealed class SkyrimFaceBuildTests : IDisposable
 {
     private static readonly ModKey FaceA = ModKey.FromFileName("FaceA.esp");
+    private static readonly ModKey Carry = ModKey.FromFileName("Carry.esp");
 
     private readonly TempTree _tree = new();
     private readonly Npc _lydia;
     private readonly Npc _faendal;
     private readonly Npc _camilla;
+    private readonly Npc _plain;
+    private readonly Npc _hulda;
     private readonly Race _nord;
     private readonly NpcFaceBuilt _built;
 
@@ -32,6 +35,8 @@ public sealed class SkyrimFaceBuildTests : IDisposable
         _lydia = Person(game, "Lydia");
         _faendal = Person(game, "Faendal");
         _camilla = Person(game, "Camilla");
+        _plain = Person(game, "Plain");
+        _hulda = Person(game, "Hulda");
         game.WriteToBinary(Path.Combine(_tree.Dir("game/Data"), "Skyrim.esm"));
 
         var faceA = new SkyrimMod(FaceA, SkyrimRelease.SkyrimSE);
@@ -47,9 +52,14 @@ public sealed class SkyrimFaceBuildTests : IDisposable
         camilla.Height = 0.95f;
         camilla.HeadParts.Add(new FormKey(FaceA, 0xABC));
         faceA.Npcs.GetOrAddAsOverride(_faendal).Height = 1.1f;
+        faceA.Npcs.GetOrAddAsOverride(_hulda).Height = 1.2f;
         Write("FaceA", faceA, FaceGen(_lydia), Tint(_lydia), "meshes/FaceA/Hair.nif");
+        var carry = new SkyrimMod(Carry, SkyrimRelease.SkyrimSE);
+        carry.Npcs.GetOrAddAsOverride(_plain).Name = "Plain Jane";
+        carry.Npcs.GetOrAddAsOverride(_hulda).Name = "Hulda";
+        Write("Carry", carry);
 
-        _tree.File("plugins.txt", "*Skyrim.esm\n*FaceA.esp\n");
+        _tree.File("plugins.txt", "*Skyrim.esm\n*FaceA.esp\n*Carry.esp\n");
         var faces = new NpcFaceChoices
         {
             Chosen = new Dictionary<FormKey, NpcFaceChoice>
@@ -57,11 +67,13 @@ public sealed class SkyrimFaceBuildTests : IDisposable
                 [_lydia.FormKey] = new(FaceA),
                 [_camilla.FormKey] = new(FaceA),
                 [_faendal.FormKey] = new(ModKey.FromFileName("Gone.esp")),
+                [_plain.FormKey] = new(Carry),
+                [_hulda.FormKey] = new(Carry),
             },
             Mods = new Dictionary<string, FaceModSettings>(StringComparer.OrdinalIgnoreCase) { ["FaceA"] = new() { Added = new HashSet<string>(StringComparer.Ordinal) { "Sex" } } },
         };
         var source = new DataSource(
-            GameRelease.SkyrimSE, [DataSource.GameLayer(_tree.Path("game"), IdentityMap.Instance), Layer("FaceA")], _tree.Path("plugins.txt"), [], []);
+            GameRelease.SkyrimSE, [DataSource.GameLayer(_tree.Path("game"), IdentityMap.Instance), Layer("FaceA"), Layer("Carry")], _tree.Path("plugins.txt"), [], []);
         var session = new ProjectSession(
             GameData.Load(source),
             new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = faces }], [new LayerItem("f")]),
@@ -99,13 +111,22 @@ public sealed class SkyrimFaceBuildTests : IDisposable
     }
 
     [Fact]
-    public void AChoiceNoLongerAnOptionAndAFaceLinkingToARecordNoPluginHasAreLeftAsTheLoadOrderHasThemAndNamed()
+    public void AChoiceFromAPluginWithoutTheNpcAndAFaceLinkingToARecordNoPluginHasAreLeftAsTheLoadOrderHasThemAndNamed()
     {
         using var written = Written();
 
-        written.Npcs.Select(n => n.FormKey).ShouldBe([_lydia.FormKey]);
+        written.Npcs.Select(n => n.FormKey).ShouldBe([_lydia.FormKey, _hulda.FormKey], ignoreOrder: true);
         _built.Problems.OfType<FaceChoiceGone>().ShouldBe([new FaceChoiceGone(_faendal.FormKey, ModKey.FromFileName("Gone.esp"))]);
         _built.Problems.OfType<FaceLinkMissing>().ShouldBe([new FaceLinkMissing(_camilla.FormKey, new FormKey(FaceA, 0xABC))]);
+    }
+
+    [Fact]
+    public void AChoiceOfAPluginKeepingTheFirstFaceBuildsThatFaceAndOneOfAnNpcNoPluginChangesTheFaceOfSaysItAlreadyLoads()
+    {
+        using var written = Written();
+
+        written.Npcs.Single(n => n.FormKey == _hulda.FormKey).Height.ShouldBe(1.0f);
+        _built.Problems.OfType<FaceAlreadyLoads>().ShouldBe([new FaceAlreadyLoads(_plain.FormKey, Carry)]);
     }
 
     public void Dispose() => _tree.Dispose();

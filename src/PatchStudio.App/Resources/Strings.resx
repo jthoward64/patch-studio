@@ -4945,7 +4945,10 @@
     <value>{0}: left as it is, it was changed after PatchStudio built it; delete it from the mod and build again to replace it</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}: the face chosen from {1} is no longer one of its options; it is left as the load order has it</value>
+    <value>{0}: {1} no longer has it, so the face chosen from it is not built; it is left as the load order has it</value>
+  </data>
+  <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
+    <value>{0}: the face chosen from {1} is the one the load order already gives it; nothing to build</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
     <value>{0}: its face links to {1}, which no plugin has; it is left as the load order has it</value>

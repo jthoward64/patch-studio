@@ -4894,7 +4894,10 @@
     <value>{0}: se dejó como está porque cambió después de que PatchStudio lo generara; eliminarlo del mod y volver a generar para reemplazarlo</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}: la cara elegida de {1} ya no es una de sus opciones, así que se deja como la deja el orden de carga</value>
+    <value>{0}: {1} ya no lo tiene, así que la cara elegida de él no se genera; se deja como la deja el orden de carga</value>
+  </data>
+  <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
+    <value>{0}: la cara elegida de {1} ya es la que le da el orden de carga; no hay nada que generar</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
     <value>{0}: su cara enlaza con {1}, que ningún plugin tiene, así que se deja como la deja el orden de carga</value>

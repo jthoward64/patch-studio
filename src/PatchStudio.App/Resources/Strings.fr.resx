@@ -4894,7 +4894,10 @@
     <value>{0} : laissé tel quel, car il a été modifié après sa génération par PatchStudio ; supprimez-le du mod et relancez la génération pour le remplacer</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0} : le visage choisi dans {1} ne fait plus partie de ses options, il reste donc tel que l'ordre de chargement le donne</value>
+    <value>{0} : {1} ne le contient plus, le visage choisi dans celui-ci n'est donc pas généré ; il reste tel que l'ordre de chargement le donne</value>
+  </data>
+  <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
+    <value>{0} : le visage choisi dans {1} est déjà celui que donne l'ordre de chargement ; rien à générer</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
     <value>{0} : son visage renvoie à {1}, qu'aucun plugin ne contient, il reste donc tel que l'ordre de chargement le donne</value>

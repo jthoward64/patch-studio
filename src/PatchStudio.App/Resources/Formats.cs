@@ -232,6 +232,7 @@ internal static class Formats
     public static readonly CompositeFormat ProblemLinkCleared = CompositeFormat.Parse(Strings.ProblemLinkCleared);
     public static readonly CompositeFormat ProblemBuiltFileEdited = CompositeFormat.Parse(Strings.ProblemBuiltFileEdited);
     public static readonly CompositeFormat ProblemFaceChoiceGone = CompositeFormat.Parse(Strings.ProblemFaceChoiceGone);
+    public static readonly CompositeFormat ProblemFaceAlreadyLoads = CompositeFormat.Parse(Strings.ProblemFaceAlreadyLoads);
     public static readonly CompositeFormat ProblemFaceLinkMissing = CompositeFormat.Parse(Strings.ProblemFaceLinkMissing);
     public static readonly CompositeFormat ProblemFaceRaceKept = CompositeFormat.Parse(Strings.ProblemFaceRaceKept);
     public static readonly CompositeFormat ProblemFaceLinkCleared = CompositeFormat.Parse(Strings.ProblemFaceLinkCleared);

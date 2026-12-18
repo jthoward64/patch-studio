@@ -50,14 +50,25 @@ public sealed class NpcFaceBuild(ProjectSession session)
         bool OfMod(ModKey plugin, string name) => string.Equals(ModOf(plugin), name, StringComparison.OrdinalIgnoreCase);
         var problems = new List<Problem>();
         var options = NpcOptionFinder.Find(records).ToDictionary(o => o.Npc);
+        var npcKind = records.Kind("Npc");
+        var offNpcs = disabled.Having(npcKind);
+        var npcChains = records.Catalog(npcKind).Records.Where(r => faces.Chosen.ContainsKey(r.FormKey)).ToDictionary(r => r.FormKey, r => r.Overrides);
+        bool Has(FormKey npc, ModKey plugin) => npcChains.GetValueOrDefault(npc)?.Contains(plugin) is true || offNpcs.GetValueOrDefault(npc)?.Contains(plugin) is true;
         var chosen = new List<Chosen>();
         foreach (var (npc, choice) in faces.Chosen.OrderBy(c => c.Key.ToString(), StringComparer.Ordinal))
         {
-            if (options.GetValueOrDefault(npc) is { } of && of.Options.FirstOrDefault(o => o.Plugin == choice.Plugin) is { } option)
+            // a plugin having the NPC is an option only when it changes the face, so one that is not has the first plugin's
+            var of = options.GetValueOrDefault(npc);
+            var option = of?.Options.FirstOrDefault(o => o.Plugin == choice.Plugin) ?? (of is not null && Has(npc, choice.Plugin) ? of.Options[0] : null);
+            if (of is null && Has(npc, choice.Plugin))
+            {
+                problems.Add(new FaceAlreadyLoads(npc, choice.Plugin));
+            }
+            else if (option is not null)
             {
                 var settings = faces.SettingsOf(option.Mod);
                 var fields = appearance.Fields.Where(f => f.On ? !settings.Removed.Contains(f.Name) : settings.Added.Contains(f.Name)).ToList();
-                chosen.Add(new Chosen(npc, of, option, choice, fields, option.Disabled || (!settings.KeepAsMaster && layers.GetValueOrDefault(option.Plugin)?.Kind == DataLayerKind.Mod)));
+                chosen.Add(new Chosen(npc, of!, option, choice, fields, option.Disabled || (!settings.KeepAsMaster && layers.GetValueOrDefault(option.Plugin)?.Kind == DataLayerKind.Mod)));
             }
             else
             {
@@ -66,9 +77,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
         }
         cancel.ThrowIfCancellationRequested();
 
-        var npcKind = records.Kind("Npc");
         var faceOf = PluginVersions.Copies(plugins, chosen.Select(c => (c.Option.Plugin, npcKind, c.Npc)));
-        var npcChains = records.Catalog(npcKind).Records.Where(r => faces.Chosen.ContainsKey(r.FormKey)).ToDictionary(r => r.FormKey, r => r.Overrides);
         // the version an NPC falls back to for what its face does not give: the last not of a merged mod
         ModKey Staying(Chosen c) => npcChains.GetValueOrDefault(c.Npc) is { Count: > 0 } chain
             ? c.Merged ? chain.LastOrDefault(p => !OfMod(p, c.Option.Mod)) : chain[^1]

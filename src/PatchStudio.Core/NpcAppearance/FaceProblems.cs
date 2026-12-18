@@ -6,7 +6,10 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Core.NpcAppearance;
 
-/// <summary>A face chosen from a plugin that is no longer one of the NPC's options; the NPC is left as the load order leaves it.</summary>
+/// <summary>A face chosen from a plugin whose version of the NPC has the face the load order already gives it, so there is nothing to build.</summary>
+public sealed record FaceAlreadyLoads(FormKey Npc, ModKey Plugin) : Problem;
+
+/// <summary>A face chosen from a plugin that no longer has the NPC; the NPC is left as the load order leaves it.</summary>
 public sealed record FaceChoiceGone(FormKey Npc, ModKey Plugin) : Problem;
 
 /// <summary>A link from the face the walk cannot follow, its record in no plugin of the modlist; the NPC is left as the load order leaves it.</summary>

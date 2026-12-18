@@ -4894,7 +4894,10 @@
     <value>{0}：已保持原样，因为它在 PatchStudio 构建后被更改；若要替换，请从模组中将其删除并重新构建</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}：从 {1} 选择的面部已不再是其选项之一，因此保持加载顺序给出的样子</value>
+    <value>{0}：{1} 中已不再有它，因此不会构建从中选择的面部；保持加载顺序给出的样子</value>
+  </data>
+  <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
+    <value>{0}：从 {1} 选择的面部已是加载顺序给出的面部；无需构建</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
     <value>{0}：其面部链接到没有任何 plugin 包含的 {1}，因此保持加载顺序给出的样子</value>

@@ -71,6 +71,7 @@ internal static class ProblemText
             LinkCleared p => Formats.Format(Formats.ProblemLinkCleared, formName(p.Record)),
             BuiltFileEdited p => Formats.Format(Formats.ProblemBuiltFileEdited, p.Path),
             FaceChoiceGone p => Formats.Format(Formats.ProblemFaceChoiceGone, formName(p.Npc), p.Plugin.FileName),
+            FaceAlreadyLoads p => Formats.Format(Formats.ProblemFaceAlreadyLoads, formName(p.Npc), p.Plugin.FileName),
             FaceLinkMissing p => Formats.Format(Formats.ProblemFaceLinkMissing, formName(p.Npc), formName(p.Link)),
             FaceRaceKept p => Formats.Format(Formats.ProblemFaceRaceKept, formName(p.Npc), formName(p.Race), p.Mod),
             FaceLinkCleared p => Formats.Format(Formats.ProblemFaceLinkCleared, formName(p.Record), formName(p.Link), p.Mod),

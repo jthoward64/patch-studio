@@ -20,6 +20,9 @@ internal static partial class ProjectLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Opening project {Path}")]
     public static partial void Opening(this ILogger logger, string path);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Project {Path} was left with unsaved runs; repaired: {Repaired}")]
+    public static partial void Repair(this ILogger logger, string path, bool repaired);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Saved project to {Path}")]
     public static partial void Saved(this ILogger logger, string path);
 

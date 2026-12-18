@@ -669,6 +669,15 @@
   <data name="UnsavedTitle" xml:space="preserve">
     <value>未保存的更改</value>
   </data>
+  <data name="RepairTitle" xml:space="preserve">
+    <value>修复项目文件夹</value>
+  </data>
+  <data name="RepairMessage" xml:space="preserve">
+    <value>PatchStudio 意外关闭。修复项目文件夹？</value>
+  </data>
+  <data name="RepairYes" xml:space="preserve">
+    <value>是(_Y)</value>
+  </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>{0} 有未保存的更改。</value>
   </data>

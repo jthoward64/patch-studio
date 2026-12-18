@@ -162,6 +162,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
     /// <summary>Asks the user whether to save a project's changes; null to cancel, true to save, false to discard.</summary>
     public Interaction<string, bool?> AskToSave { get; } = new();
 
+    /// <summary>Asks the user whether to repair a project folder an unexpected close left runs in before it opens; false to not open it.</summary>
+    public Interaction<Unit, bool> AskRepair { get; } = new();
+
     /// <summary>How long a finished job keeps its tone before reading as plain.</summary>
     public static readonly TimeSpan DoneShown = TimeSpan.FromSeconds(4);
 
@@ -395,7 +398,21 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private async Task OpenAsync(string path)
     {
         Log.For(ProjectLog.Category).Opening(path);
-        var (loaded, library) = await Task.Run(() => (ProjectFolder.Load(path).Unwrap(), _data.Library())).ConfigureAwait(true);
+        var (loaded, library, repair) = await Task.Run(() =>
+        {
+            var loaded = ProjectFolder.Load(path).Unwrap();
+            return (loaded, _data.Library(), !loaded.ReadOnly && ProjectFolder.NeedsRepair(path));
+        }).ConfigureAwait(true);
+        if (repair)
+        {
+            var repaired = await AskRepair.Handle(Unit.Default).ConfigureAwait(true);
+            Log.For(ProjectLog.Category).Repair(path, repaired);
+            if (!repaired)
+            {
+                return;
+            }
+            await Task.Run(() => ProjectFolder.Repair(path)).ConfigureAwait(true);
+        }
         await BindAsync(path, loaded, library).ConfigureAwait(true);
     }
 

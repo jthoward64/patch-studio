@@ -672,6 +672,15 @@
   <data name="UnsavedTitle" xml:space="preserve">
     <value>Cambios sin guardar</value>
   </data>
+  <data name="RepairTitle" xml:space="preserve">
+    <value>Reparar carpeta del proyecto</value>
+  </data>
+  <data name="RepairMessage" xml:space="preserve">
+    <value>PatchStudio se cerró inesperadamente. ¿Reparar la carpeta del proyecto?</value>
+  </data>
+  <data name="RepairYes" xml:space="preserve">
+    <value>_Sí</value>
+  </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>{0} tiene cambios sin guardar.</value>
   </data>

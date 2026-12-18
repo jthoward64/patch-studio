@@ -672,6 +672,15 @@
   <data name="UnsavedTitle" xml:space="preserve">
     <value>未儲存的變更</value>
   </data>
+  <data name="RepairTitle" xml:space="preserve">
+    <value>修復專案資料夾</value>
+  </data>
+  <data name="RepairMessage" xml:space="preserve">
+    <value>PatchStudio 意外關閉。修復專案資料夾？</value>
+  </data>
+  <data name="RepairYes" xml:space="preserve">
+    <value>是(_Y)</value>
+  </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>{0} 有尚未儲存的變更。</value>
   </data>

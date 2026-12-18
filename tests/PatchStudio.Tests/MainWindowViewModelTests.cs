@@ -379,7 +379,7 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
-    public Task AProjectFromANewerVersionOpensReadOnlyAndCannotBeChangedOrSaved() => Headless.Run(async () =>
+    public Task AProjectFromANewerVersionOpensReadOnlyCannotBeChangedOrSavedAndIsNotRepaired() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
@@ -393,6 +393,7 @@ public sealed class MainWindowViewModelTests
             </project>
             """);
         game.Tree.File("Newer/layers/1.xml", """<layer xmlns="urn:patchstudio:project" version="9" id="1" name="L" target="esp"><rules/></layer>""");
+        var left = game.Tree.File("Newer/runs/.staging-left/records/a.yaml", "half");
         var file = game.Tree.Path("Newer");
         main.PickProjectToOpen.RegisterHandler(context => context.SetOutput(file));
         main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
@@ -410,6 +411,7 @@ public sealed class MainWindowViewModelTests
         await main.Project.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
         main.Project.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         main.Project.Problems.Select(p => p.Text).ShouldContain(Resources.Strings.ProjectReadOnly);
+        File.Exists(left).ShouldBeTrue();
         main.Project.Dispose();
     });
 

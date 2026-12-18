@@ -672,6 +672,15 @@
   <data name="UnsavedTitle" xml:space="preserve">
     <value>未保存の変更</value>
   </data>
+  <data name="RepairTitle" xml:space="preserve">
+    <value>プロジェクトフォルダーの修復</value>
+  </data>
+  <data name="RepairMessage" xml:space="preserve">
+    <value>PatchStudio が予期せず終了しました。プロジェクトフォルダーを修復しますか？</value>
+  </data>
+  <data name="RepairYes" xml:space="preserve">
+    <value>はい(_Y)</value>
+  </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>{0}に保存されていない変更があります。</value>
   </data>

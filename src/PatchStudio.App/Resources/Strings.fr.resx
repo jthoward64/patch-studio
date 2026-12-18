@@ -657,6 +657,15 @@
   <data name="UnsavedTitle" xml:space="preserve">
     <value>Modifications non enregistrées</value>
   </data>
+  <data name="RepairTitle" xml:space="preserve">
+    <value>Réparer le dossier du projet</value>
+  </data>
+  <data name="RepairMessage" xml:space="preserve">
+    <value>PatchStudio s'est fermé de manière inattendue. Réparer le dossier du projet ?</value>
+  </data>
+  <data name="RepairYes" xml:space="preserve">
+    <value>_Oui</value>
+  </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>{0} contient des modifications non enregistrées.</value>
   </data>

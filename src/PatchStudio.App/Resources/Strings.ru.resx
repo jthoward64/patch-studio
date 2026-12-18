@@ -669,6 +669,15 @@
   <data name="UnsavedTitle" xml:space="preserve">
     <value>Несохранённые изменения</value>
   </data>
+  <data name="RepairTitle" xml:space="preserve">
+    <value>Восстановление папки проекта</value>
+  </data>
+  <data name="RepairMessage" xml:space="preserve">
+    <value>PatchStudio неожиданно закрылся. Восстановить папку проекта?</value>
+  </data>
+  <data name="RepairYes" xml:space="preserve">
+    <value>_Да</value>
+  </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>В {0} есть несохранённые изменения.</value>
   </data>

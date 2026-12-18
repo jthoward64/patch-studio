@@ -60,14 +60,28 @@ internal sealed class StagingFolder : IDisposable
         }
     }
 
+    /// <returns>What processes that ended left in the folder, left as it is.</returns>
+    public static IReadOnlyList<string> Left(string root) => [.. Entries(root).Where(path =>
+    {
+        if (!File.Exists(path + Lock))
+        {
+            return true;
+        }
+        try
+        {
+            using var free = new FileStream(path + Lock, FileMode.Open, FileAccess.ReadWrite, FileShare.None, 1);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    })];
+
     /// <summary>Removes what processes that ended left in the folder.</summary>
     public static void Sweep(string root)
     {
-        if (!Directory.Exists(root))
-        {
-            return;
-        }
-        foreach (var path in Directory.EnumerateFileSystemEntries(root, Prefix + "*").Select(p => p.EndsWith(Lock, StringComparison.Ordinal) ? p[..^Lock.Length] : p).Distinct().ToList())
+        foreach (var path in Entries(root))
         {
             try
             {
@@ -85,6 +99,11 @@ internal sealed class StagingFolder : IDisposable
             }
         }
     }
+
+    // each staging folder once, by its path without the lock's suffix
+    private static List<string> Entries(string root) => !Directory.Exists(root)
+        ? []
+        : [.. Directory.EnumerateFileSystemEntries(root, Prefix + "*").Select(p => p.EndsWith(Lock, StringComparison.Ordinal) ? p[..^Lock.Length] : p).Distinct()];
 
     private static void Delete(string path)
     {

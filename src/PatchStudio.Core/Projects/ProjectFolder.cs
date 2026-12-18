@@ -55,6 +55,12 @@ public static class ProjectFolder
     public static Result<LoadedProject> Load(string folder) =>
         IsProject(folder) ? Manifest.Load(Path.Combine(folder, ManifestFile)).Then(manifest => Read(folder, manifest)) : new NotAProject(folder);
 
+    /// <summary>Whether the folder holds what a run left when the app that staged it ended before saving.</summary>
+    public static bool NeedsRepair(string folder) => StagingFolder.Left(Path.Combine(folder, RunsFolder)).Count > 0;
+
+    /// <summary>Removes what runs left when the app that staged them ended before saving; what a running app is staging stays.</summary>
+    public static void Repair(string folder) => StagingFolder.Sweep(Path.Combine(folder, RunsFolder));
+
     // a newer version's file is not checked against the schema, so what does not read in it is skipped
     private static Result<LoadedProject> Read(string folder, LoadedXml manifest)
     {

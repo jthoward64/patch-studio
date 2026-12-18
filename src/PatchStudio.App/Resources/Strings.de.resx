@@ -645,6 +645,15 @@
   <data name="UnsavedTitle" xml:space="preserve">
     <value>Ungespeicherte Änderungen</value>
   </data>
+  <data name="RepairTitle" xml:space="preserve">
+    <value>Projektordner reparieren</value>
+  </data>
+  <data name="RepairMessage" xml:space="preserve">
+    <value>PatchStudio wurde unerwartet beendet. Projektordner reparieren?</value>
+  </data>
+  <data name="RepairYes" xml:space="preserve">
+    <value>_Ja</value>
+  </data>
   <data name="UnsavedMessage" xml:space="preserve">
     <value>{0} hat Änderungen, die nicht gespeichert sind.</value>
   </data>

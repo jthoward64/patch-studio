@@ -445,7 +445,7 @@ public sealed class VanillaPatcherTests
         var material = recipes.Single(r => r.Info.Name == "material");
 
         recipe.Type.ShouldBeNull();
-        recipe.RecordTypes.ShouldBe(["Ammunition", "Armor", "Book", "Key", "Scroll", "SoulGem", "Weapon"], ignoreOrder: true);
+        recipe.RecordTypes.ShouldBe(["Ammunition", "Armor", "Book", "Ingestible", "Key", "Scroll", "SoulGem", "Weapon"], ignoreOrder: true);
         recipe.Suggest(modlist.Context(cuirass), RecipeAsks.Shown()).Select(s => (s.Trait, s.Reason)).ShouldBe(
         [
             ("vanilla:ArmorHeavy", "Armor type is HeavyArmor"),
@@ -573,6 +573,52 @@ public sealed class VanillaPatcherTests
         {
             Suggested(none).ShouldBeEmpty(none.EditorID);
         }
+    }
+
+    [Fact]
+    public void SuggestsAVendorKeywordForAnIngestibleWithoutAnyByItsFlagsAndNameButNoneForAMenuItem()
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        foreach (var id in new[] { "VendorItemFood", "VendorItemFoodRaw", "VendorItemPoison", "VendorItemPotion" })
+        {
+            master.Keywords.AddNew(id);
+        }
+        var potionKeyword = master.Keywords.First(k => k.EditorID == "VendorItemPotion");
+        var mod = new Skyrim.SkyrimMod(ModKey.FromFileName("Mod.esp"), Skyrim.SkyrimRelease.SkyrimSE);
+        var tool = mod.Keywords.AddNew("MOD_Tool");
+        Skyrim.Ingestible Item(string editorId, string name, Skyrim.Ingestible.Flag flags, uint value = 5)
+        {
+            var item = mod.Ingestibles.AddNew(editorId);
+            (item.Name, item.Flags, item.Value, item.Weight) = (name, flags, value, 0.5f);
+            return item;
+        }
+        var food = Skyrim.Ingestible.Flag.FoodItem;
+        var poison = Item("Poison", "Deathbell Poison", Skyrim.Ingestible.Flag.Poison);
+        var potion = Item("Potion", "Potion of Healing", 0);
+        var bread = Item("Bread", "Bread", food);
+        var beef = Item("Beef", "Raw Beef", food);
+        var leg = Item("Leg", "Uncooked Rabbit Leg", food);
+        var berry = Item("Berry", "Strawberry", food);
+        var menu = Item("Menu", "Follower Menu", 0, value: 0);
+        menu.Weight = 0;
+        var kit = Item("Kit", "Repair Kit", 0, value: 0);
+        kit.Weight = 0;
+        kit.Keywords = [tool.ToLink()];
+        var sold = Item("Sold", "Elixir", 0);
+        sold.Keywords = [potionKeyword.ToLink()];
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master, mod);
+        var recipe = BuiltPatchers.Open("vanilla", modlist).Recipes.Single(r => r.Info.Name == "suggest");
+        IEnumerable<string> Suggested(IMajorRecordGetter record) => recipe.Suggest(modlist.Context(record), RecipeAsks.Shown()).Select(s => s.Trait);
+
+        Suggested(poison).ShouldBe(["vanilla:VendorItemPoison"]);
+        Suggested(potion).ShouldBe(["vanilla:VendorItemPotion"]);
+        Suggested(bread).ShouldBe(["vanilla:VendorItemFood"]);
+        Suggested(beef).ShouldBe(["vanilla:VendorItemFoodRaw"]);
+        Suggested(leg).ShouldBe(["vanilla:VendorItemFoodRaw"]);
+        Suggested(berry).ShouldBe(["vanilla:VendorItemFood"]);
+        Suggested(kit).ShouldBe(["vanilla:VendorItemPotion"]);
+        Suggested(menu).ShouldBeEmpty();
+        Suggested(sold).ShouldBeEmpty();
     }
 
     [Fact]

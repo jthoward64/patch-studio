@@ -156,6 +156,15 @@
   <data name="ReasonScroll" xml:space="preserve">
     <value>卷轴</value>
   </data>
+  <data name="ReasonFood" xml:space="preserve">
+    <value>标记为食物</value>
+  </data>
+  <data name="ReasonPoison" xml:space="preserve">
+    <value>标记为毒药</value>
+  </data>
+  <data name="ReasonPotion" xml:space="preserve">
+    <value>既非食物也非毒药</value>
+  </data>
   <data name="ReasonKey" xml:space="preserve">
     <value>钥匙</value>
   </data>

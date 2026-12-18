@@ -159,6 +159,15 @@
   <data name="ReasonScroll" xml:space="preserve">
     <value>巻物</value>
   </data>
+  <data name="ReasonFood" xml:space="preserve">
+    <value>食べ物として指定</value>
+  </data>
+  <data name="ReasonPoison" xml:space="preserve">
+    <value>毒として指定</value>
+  </data>
+  <data name="ReasonPotion" xml:space="preserve">
+    <value>食べ物でも毒でもない</value>
+  </data>
   <data name="ReasonKey" xml:space="preserve">
     <value>鍵</value>
   </data>

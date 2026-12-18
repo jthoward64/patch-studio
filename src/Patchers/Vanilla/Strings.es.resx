@@ -156,6 +156,15 @@
   <data name="ReasonScroll" xml:space="preserve">
     <value>Pergamino</value>
   </data>
+  <data name="ReasonFood" xml:space="preserve">
+    <value>Marcado como comida</value>
+  </data>
+  <data name="ReasonPoison" xml:space="preserve">
+    <value>Marcado como veneno</value>
+  </data>
+  <data name="ReasonPotion" xml:space="preserve">
+    <value>Ni comida ni veneno</value>
+  </data>
   <data name="ReasonKey" xml:space="preserve">
     <value>Llave</value>
   </data>

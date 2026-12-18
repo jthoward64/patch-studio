@@ -156,6 +156,15 @@
   <data name="ReasonScroll" xml:space="preserve">
     <value>Parchemin</value>
   </data>
+  <data name="ReasonFood" xml:space="preserve">
+    <value>Marqué comme nourriture</value>
+  </data>
+  <data name="ReasonPoison" xml:space="preserve">
+    <value>Marqué comme poison</value>
+  </data>
+  <data name="ReasonPotion" xml:space="preserve">
+    <value>Ni nourriture ni poison</value>
+  </data>
   <data name="ReasonKey" xml:space="preserve">
     <value>Clé</value>
   </data>

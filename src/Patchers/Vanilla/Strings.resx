@@ -162,6 +162,15 @@
   <data name="ReasonScroll" xml:space="preserve">
     <value>Scroll</value>
   </data>
+  <data name="ReasonFood" xml:space="preserve">
+    <value>Marked as food</value>
+  </data>
+  <data name="ReasonPoison" xml:space="preserve">
+    <value>Marked as poison</value>
+  </data>
+  <data name="ReasonPotion" xml:space="preserve">
+    <value>Neither food nor poison</value>
+  </data>
   <data name="ReasonKey" xml:space="preserve">
     <value>Key</value>
   </data>

@@ -159,6 +159,15 @@
   <data name="ReasonScroll" xml:space="preserve">
     <value>Свиток</value>
   </data>
+  <data name="ReasonFood" xml:space="preserve">
+    <value>Отмечено как еда</value>
+  </data>
+  <data name="ReasonPoison" xml:space="preserve">
+    <value>Отмечено как яд</value>
+  </data>
+  <data name="ReasonPotion" xml:space="preserve">
+    <value>Не еда и не яд</value>
+  </data>
   <data name="ReasonKey" xml:space="preserve">
     <value>Ключ</value>
   </data>

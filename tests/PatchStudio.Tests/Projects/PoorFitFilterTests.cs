@@ -70,6 +70,7 @@ public sealed class PoorFitFilterTests
         bench.Pick(MaleFemaleGender.Female);
         await Ui.Until(() => bench.Filters.Measuring == Formats.Format(Formats.RecordsMeasured, 128, 300), "how many were measured", () => bench.Filters.Measuring ?? "nothing").ConfigureAwait(true);
         bench.Filters.Finding.ShouldNotBeNull();
+        await Ui.Until(() => bench.Holding, "measuring held").ConfigureAwait(true);
 
         bench.HoldAfter = int.MaxValue;
         bench.Filters.Add(wardrobe);
@@ -120,6 +121,7 @@ public sealed class PoorFitFilterTests
         private readonly Dictionary<FormKey, int> _numbers;
         private Func<RecordRowViewModel, bool> _test = _ => true;
         private int _stopped;
+        private int _holding;
 
         public Bench(int armory, int wardrobe, bool meshShape = true)
         {
@@ -148,6 +150,9 @@ public sealed class PoorFitFilterTests
 
         public int Stopped => _stopped;
 
+        /// <summary>Whether a measuring call is waiting to be stopped.</summary>
+        public bool Holding => Volatile.Read(ref _holding) > 0;
+
         public void Pick(MaleFemaleGender sex) => Filters.Set(Filters.OffersOf(FilterKinds.PoorFit).Single(o => Equals(o.Key, sex)), FacetState.Include);
 
         public void Change() => _scopes.OnNext(_scopes.Value! with { Changes = _scopes.Value.Changes + 1 });
@@ -175,6 +180,7 @@ public sealed class PoorFitFilterTests
         {
             if (Measured.Count >= HoldAfter)
             {
+                Interlocked.Increment(ref _holding);
                 try
                 {
                     await Task.Delay(Timeout.Infinite, cancel).ConfigureAwait(false);

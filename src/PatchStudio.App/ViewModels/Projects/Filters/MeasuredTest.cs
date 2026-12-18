@@ -41,6 +41,7 @@ internal sealed class MeasuredTest(
                 }
                 foreach (var rows in wanted.Skip(done).Take(Together).GroupBy(r => r.Kind))
                 {
+                    cancel.ThrowIfCancellationRequested();
                     List<RecordSummary> records = [.. rows.Select(r => r.Record)];
                     var found = kind.AppliesTo(rows.Key) ? await find(rows.Key, records, cancel).ConfigureAwait(false) : new HashSet<FormKey>();
                     foreach (var record in records)

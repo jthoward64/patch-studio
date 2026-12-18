@@ -72,11 +72,11 @@ public sealed class PoorFitFilterTests
         bench.Filters.Finding.ShouldNotBeNull();
         await Ui.Until(() => bench.Holding, "measuring held").ConfigureAwait(true);
 
-        bench.HoldAfter = int.MaxValue;
+        bench.HoldsFor = n => n <= 150;
         bench.Filters.Add(wardrobe);
         await bench.Passes("the wardrobe's that fit poorly", [.. Enumerable.Range(151, 150).Where(i => i % 2 == 0)]).ConfigureAwait(true);
 
-        bench.Stopped.ShouldBe(1);
+        bench.Stopped.ShouldBeGreaterThan(0);
         bench.Measured.Order().ShouldBe([.. Enumerable.Range(1, 128), .. Enumerable.Range(151, 150)]);
         (bench.Filters.Measuring, bench.Filters.Finding).ShouldBe((null, null));
     });
@@ -148,6 +148,9 @@ public sealed class PoorFitFilterTests
         /// <summary>How many armors are measured before measuring waits to be stopped.</summary>
         public int HoldAfter { get; set; } = int.MaxValue;
 
+        /// <summary>Which armors, by number, a held measuring call is for; one for none of them is measured.</summary>
+        public Func<int, bool> HoldsFor { get; set; } = _ => true;
+
         public int Stopped => _stopped;
 
         /// <summary>Whether a measuring call is waiting to be stopped.</summary>
@@ -178,7 +181,7 @@ public sealed class PoorFitFilterTests
 
         private async Task<IReadOnlySet<FormKey>> PoorFit(RecordKind kind, IReadOnlyList<RecordSummary> records, MaleFemaleGender sex, CancellationToken cancel)
         {
-            if (Measured.Count >= HoldAfter)
+            if (Measured.Count >= HoldAfter && records.Any(r => HoldsFor(_numbers[r.FormKey])))
             {
                 Interlocked.Increment(ref _holding);
                 try

@@ -5877,6 +5877,9 @@
   <data name="BuildBelowTitle" xml:space="preserve">
     <value>Build Layers Below?</value>
   </data>
+  <data name="BuildingLayers" xml:space="preserve">
+    <value>Building layers…</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>These layers below are not built or out of date. What runs now reads them as they are.</value>
   </data>

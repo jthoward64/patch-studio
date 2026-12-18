@@ -5823,6 +5823,9 @@
   <data name="BuildBelowTitle" xml:space="preserve">
     <value>¿Generar las capas de abajo?</value>
   </data>
+  <data name="BuildingLayers" xml:space="preserve">
+    <value>Generando capas…</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>Estas capas de abajo no están generadas o están desactualizadas. Lo que se ejecute ahora las leerá tal como están.</value>
   </data>

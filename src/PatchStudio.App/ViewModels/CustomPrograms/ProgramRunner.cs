@@ -26,7 +26,7 @@ internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers la
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Run?.Generator == CustomTool.Made;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer) => RerunAsync(layer.Id, last: false);
+    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => RerunAsync(layer.Id, last: false, batch);
 
     /// <summary>Asks for a program, then runs it into a new layer.</summary>
     public async Task AddAsync()
@@ -40,22 +40,23 @@ internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers la
         known.Keep(asked.Programs);
         if (run)
         {
-            await RunAsync(asked.Selected!.Program, null, last: false).ConfigureAwait(true);
+            await RunAsync(asked.Selected!.Program, null, last: false, CancellationToken.None).ConfigureAwait(true);
         }
     }
 
     /// <summary>Runs the program that made a layer into it again.</summary>
     /// <param name="layer">The layer.</param>
     /// <param name="last">Whether it finds what the layer holds, to go on with; it starts from the layers below alone otherwise.</param>
-    public Task RerunAsync(string layer, bool last) =>
-        session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && setup().Of(made.Run) is { } program ? RunAsync(program, made, last) : Task.CompletedTask;
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public Task RerunAsync(string layer, bool last, CancellationToken batch = default) =>
+        session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && setup().Of(made.Run) is { } program ? RunAsync(program, made, last, batch) : Task.CompletedTask;
 
-    private async Task RunAsync(CustomProgram program, RulesLayer? again, bool last)
+    private async Task RunAsync(CustomProgram program, RulesLayer? again, bool last, CancellationToken batch)
     {
         var with = setup();
         CustomTool? ran = null;
         await layers.RunAsync(
-            program.Name, again?.Id, async work => ran = await Task.Run(() => Prepare(program, again, last, with, work), work.Cancel).ConfigureAwait(true), with.Cache).ConfigureAwait(true);
+            program.Name, again?.Id, async work => ran = await Task.Run(() => Prepare(program, again, last, with, work), work.Cancel).ConfigureAwait(true), with.Cache, batch).ConfigureAwait(true);
         if (ran?.Error is { } code)
         {
             problems([Formats.Format(Formats.ProgramExit, program.Name, code)]);

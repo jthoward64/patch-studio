@@ -14,7 +14,9 @@ internal interface ILodRunner
     Task ChooseAsync(string layer);
 
     /// <summary>Runs the program for a layer with no window shown.</summary>
-    Task BuildAsync(string layer);
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    Task BuildAsync(string layer, CancellationToken batch);
 
     /// <summary>Opens the program for the user to set a layer up, and takes the settings and what it made.</summary>
     Task SetUpAsync(string layer);

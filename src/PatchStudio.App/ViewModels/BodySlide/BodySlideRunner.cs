@@ -41,7 +41,7 @@ internal sealed class BodySlideRunner(
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Outfits is not null;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer) => BuildAsync(layer.Id);
+    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
     /// <summary>Where its runs' folders are made unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "bodyslide");
@@ -97,13 +97,14 @@ internal sealed class BodySlideRunner(
 
     /// <summary>Builds what the project's BodySlide layers are missing.</summary>
     /// <param name="layer">The ID of the only layer to build; null for all.</param>
-    public async Task BuildAsync(string? layer = null)
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public async Task BuildAsync(string? layer = null, CancellationToken batch = default)
     {
         if (session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
         {
             return;
         }
-        using var cancel = new CancellationTokenSource();
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token);
         try

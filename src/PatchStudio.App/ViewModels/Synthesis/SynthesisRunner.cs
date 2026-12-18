@@ -46,17 +46,19 @@ internal sealed class SynthesisRunner(
         var picker = new SynthesisPickerViewModel(listed, game.ToString());
         if (await askPatcher.Handle(picker).ConfigureAwait(true) && picker.Source is { } source)
         {
-            await RunAsync(source, null, null).ConfigureAwait(true);
+            await RunAsync(source, null, null, CancellationToken.None).ConfigureAwait(true);
         }
     }
 
     /// <summary>Runs the patcher that made the layer again into it, asking for its settings from those it ran with.</summary>
-    public async Task RerunAsync(string layer)
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public async Task RerunAsync(string layer, CancellationToken batch = default)
     {
         if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && SynthesisLayers.SourceOf(made) is { } source
             && await HasToolsAsync(source.Repository is not null, source.Repository is not null).ConfigureAwait(true))
         {
-            await RunAsync(source, made.Run!.Settings.GetValueOrDefault("settings") as string, layer).ConfigureAwait(true);
+            await RunAsync(source, made.Run!.Settings.GetValueOrDefault("settings") as string, layer, batch).ConfigureAwait(true);
         }
     }
 
@@ -68,8 +70,8 @@ internal sealed class SynthesisRunner(
             || await askTools.Handle(new SynthesisToolsViewModel(found, tools, gitNeeded, File.Exists("/.flatpak-info"), OperatingSystem.IsWindows())).ConfigureAwait(true);
     }
 
-    private Task RunAsync(PatcherSource source, string? settings, string? again) =>
-        layers.RunAsync(source.Name, again, work => PrepareAsync(source, settings, work), cache());
+    private Task RunAsync(PatcherSource source, string? settings, string? again, CancellationToken batch) =>
+        layers.RunAsync(source.Name, again, work => PrepareAsync(source, settings, work), cache(), batch);
 
     // builds the patcher, then asks for its settings
     private async Task<ITool?> PrepareAsync(PatcherSource source, string? settings, ToolWork work)

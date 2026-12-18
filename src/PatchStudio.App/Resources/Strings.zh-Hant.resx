@@ -5823,6 +5823,9 @@
   <data name="BuildBelowTitle" xml:space="preserve">
     <value>建置下方的圖層？</value>
   </data>
+  <data name="BuildingLayers" xml:space="preserve">
+    <value>正在建置圖層…</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>下方的這些圖層未建置或需要更新。現在執行的內容會依其目前狀態讀取它們。</value>
   </data>

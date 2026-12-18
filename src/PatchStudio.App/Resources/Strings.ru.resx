@@ -5823,6 +5823,9 @@
   <data name="BuildBelowTitle" xml:space="preserve">
     <value>Собрать слои ниже?</value>
   </data>
+  <data name="BuildingLayers" xml:space="preserve">
+    <value>Сборка слоёв…</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>Эти слои ниже не собраны или неактуальны. То, что запускается сейчас, прочитает их как есть.</value>
   </data>

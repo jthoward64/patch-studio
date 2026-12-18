@@ -58,7 +58,7 @@ internal sealed class RecipeRunner(
             var names = rows.ToDictionary(r => r.Record.FormKey, r => r.Name);
             await RunAsync(
                 rows.Count, s => [.. rows.GroupBy(r => r.Kind).SelectMany(g => s.Contexts(g.Key, g.Select(r => r.Record)))], r => names.GetValueOrDefault(r), asked, null,
-                Generated, false, None).ConfigureAwait(true);
+                Generated, false, None, CancellationToken.None).ConfigureAwait(true);
         }
     }
 
@@ -79,7 +79,7 @@ internal sealed class RecipeRunner(
         if (await AskAsync(asked).ConfigureAwait(true))
         {
             var type = asked.Selected.Type;
-            await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, Generated, true, None).ConfigureAwait(true);
+            await RunAsync(asked.Selected.Records, s => s.EveryRecord(type), _ => null, asked, null, Generated, true, None, CancellationToken.None).ConfigureAwait(true);
         }
     }
 
@@ -115,7 +115,8 @@ internal sealed class RecipeRunner(
     /// <summary>Asks again how to run a Recipe run's layer, on what it was run with, then runs it again in place on every record it was asked about,
     /// or every record of its types when it ran on all of them.</summary>
     /// <param name="layer">The generated layer's ID.</param>
-    public async Task RerunAsync(string layer)
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public async Task RerunAsync(string layer, CancellationToken batch = default)
     {
         if (session() is null || !await follow().ConfigureAwait(true) || session() is not { } open || open.Project.Layers.FirstOrDefault(l => l.Id == layer) is not { Run: { } made } generated)
         {
@@ -140,7 +141,7 @@ internal sealed class RecipeRunner(
         {
             return;
         }
-        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => rerun(layer, step), made.AllRecords, made.Unfollowed)
+        await RunAsync(records.Count, _ => records, _ => null, asked, layer, step => rerun(layer, step), made.AllRecords, made.Unfollowed, batch)
             .ConfigureAwait(true);
     }
 
@@ -164,9 +165,10 @@ internal sealed class RecipeRunner(
     /// <param name="into">Puts what the run gave into its layer; false when the user did not keep it.</param>
     /// <param name="allRecords">Whether <paramref name="read"/> gives every record of the types the run suggests for.</param>
     /// <param name="unticked">Trait groups that start unticked when asked about.</param>
+    /// <param name="batch">Stops the run of builds it is part of.</param>
     private async Task RunAsync(
         int count, Func<ProjectSession, IReadOnlyList<IRecordContext>> read, Func<FormKey, string?> named, RunRecipesViewModel asked, string? again,
-        Func<GeneratedStep, Task<bool>> into, bool allRecords, IReadOnlySet<string> unticked)
+        Func<GeneratedStep, Task<bool>> into, bool allRecords, IReadOnlySet<string> unticked, CancellationToken batch)
     {
         var open = session()!;
         var type = asked.Selected;
@@ -183,7 +185,7 @@ internal sealed class RecipeRunner(
             return records;
         }
         HashSet<string> unfollowed = [with(StringComparer.Ordinal)], decided = [with(StringComparer.Ordinal)];
-        if (await RunOnceAsync(open, count, Records, ask, again).ConfigureAwait(true) is not { } run)
+        if (await RunOnceAsync(open, count, Records, ask, again, batch).ConfigureAwait(true) is not { } run)
         {
             return;
         }
@@ -201,7 +203,7 @@ internal sealed class RecipeRunner(
             if (followOns.Unticked.Any())
             {
                 unfollowed.UnionWith(followOns.Unticked);
-                if (await RunOnceAsync(open, count, Records, ask with { Unfollow = unfollowed }, again).ConfigureAwait(true) is not { } rerun)
+                if (await RunOnceAsync(open, count, Records, ask with { Unfollow = unfollowed }, again, batch).ConfigureAwait(true) is not { } rerun)
                 {
                     return;
                 }
@@ -241,9 +243,9 @@ internal sealed class RecipeRunner(
 
     // one run, showing how far it is with a way to stop it; null when stopped or the project closed
     private async Task<RecipeRun?> RunOnceAsync(
-        ProjectSession open, int count, Func<IReadOnlyList<IRecordContext>> records, SuggestionAsk ask, string? again)
+        ProjectSession open, int count, Func<IReadOnlyList<IRecordContext>> records, SuggestionAsk ask, string? again, CancellationToken batch)
     {
-        using var cancel = new CancellationTokenSource();
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var (shown, finished) = (-1, false);
         // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run

@@ -17,6 +17,6 @@ internal sealed class GeneratedBuilder(Func<ProjectSession?> session, Synthesis.
 
     public bool Builds(RulesLayer layer) => layer.Run is { } run && session() is { } open && open.GeneratorOf(run).Reruns;
 
-    public Task BuildAsync(RulesLayer layer) =>
-        layer.Run is { } run && session() is { } open && open.GeneratorOf(run).Kind == GeneratorKind.Synthesis ? synthesis.RerunAsync(layer.Id) : recipes.RerunAsync(layer.Id);
+    public Task BuildAsync(RulesLayer layer, CancellationToken batch) =>
+        layer.Run is { } run && session() is { } open && open.GeneratorOf(run).Kind == GeneratorKind.Synthesis ? synthesis.RerunAsync(layer.Id, batch) : recipes.RerunAsync(layer.Id, batch);
 }

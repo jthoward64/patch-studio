@@ -28,7 +28,7 @@ internal sealed class PandoraRunner(
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Behaviors is not null;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer) => BuildAsync(layer.Id);
+    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
     /// <summary>Whether Pandora takes the project's game.</summary>
     public static bool Patches(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
@@ -58,7 +58,8 @@ internal sealed class PandoraRunner(
 
     /// <summary>Runs Pandora for a layer.</summary>
     /// <param name="layer">The layer's ID.</param>
-    public Task BuildAsync(string layer) => builds.RunAsync(
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public Task BuildAsync(string layer, CancellationToken batch = default) => builds.RunAsync(
         layer,
         (open, mod, progress, cancel) =>
         {
@@ -67,7 +68,8 @@ internal sealed class PandoraRunner(
             return new LayerMade(outcome.Step, outcome.Errors.Count == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PandoraNoticeIntro, outcome.Files), outcome.Errors));
         },
         failed => failed is not BehaviorFailedException ? null
-            : failed.Message.Length > 0 ? Punctuation.Labeled(Strings.PandoraStopped, failed.Message) : Strings.PandoraStopped);
+            : failed.Message.Length > 0 ? Punctuation.Labeled(Strings.PandoraStopped, failed.Message) : Strings.PandoraStopped,
+        batch);
 
     /// <summary>How each enabled Pandora layer stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's patches; not for the UI thread.</remarks>

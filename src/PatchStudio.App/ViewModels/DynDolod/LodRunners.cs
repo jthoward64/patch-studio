@@ -16,7 +16,7 @@ internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRun
 
     bool ILayerBuilder.Builds(RulesLayer layer) => Of(layer) is not null;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer) => Of(layer)?.BuildAsync(layer.Id) ?? Task.CompletedTask;
+    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => Of(layer)?.BuildAsync(layer.Id, batch) ?? Task.CompletedTask;
 
     /// <summary>The one for a layer; null when it is of none of their kinds.</summary>
     public ILodRunner? Of(RulesLayer? layer) => layer switch

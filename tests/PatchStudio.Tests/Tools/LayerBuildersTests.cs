@@ -35,6 +35,44 @@ public sealed class LayerBuildersTests
     });
 
     [Fact]
+    public Task BuildAllHoldsTheWindowFromItsFirstStepToItsLast() => Headless.Run(async () =>
+    {
+        using var lab = await Lab.OpenAsync().ConfigureAwait(true);
+        await lab.Project.Layers.AddTerrain.Execute().ToTask().ConfigureAwait(true);
+        await lab.Project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !lab.Project.Busy!.Working, "the project idle").ConfigureAwait(true);
+        var busy = lab.Project.Busy!;
+        List<bool> held = [];
+        using var watching = busy.WhenAnyValue(b => b.Working, b => b.Shown, (w, s) => w && s is not null).Subscribe(held.Add);
+
+        await lab.Project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+
+        // from the first card to the run's end, which may come after the command
+        List<bool> run = [.. held.SkipWhile(h => !h)];
+        run.ShouldNotBeEmpty();
+        run.SkipLast(run[^1] ? 0 : 1).ShouldAllBe(h => h);
+        await lab.Tagged(lab.Terrain, null).ConfigureAwait(true);
+        await lab.Tagged(lab.Grass, null).ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task CancelInAStepOfBuildAllStopsTheWholeRun() => Headless.Run(async () =>
+    {
+        using var lab = await Lab.OpenAsync().ConfigureAwait(true);
+        await lab.Project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
+        await lab.Project.Layers.AddTerrain.Execute().ToTask().ConfigureAwait(true);
+
+        var building = lab.Project.BuildAll.Execute().ToTask();
+        await Ui.Until(() => lab.Project.Busy!.Shown is { } shown && shown.Text != Strings.BuildingLayers, "the grass step").ConfigureAwait(true);
+        lab.Project.Busy!.Shown!.Cancel!.Execute(null);
+        await building.ConfigureAwait(true);
+
+        lab.Grass()!.BuildTag.ShouldBe(Strings.LayerNotBuilt);
+        lab.Terrain()!.BuildTag.ShouldBe(Strings.LayerNotBuilt);
+        Directory.Exists(lab.Game.Tree.Path("MO2/mods/Test/meshes/terrain")).ShouldBeFalse();
+    });
+
+    [Fact]
     public Task AddAndBuildBuildsTheNewLayerAsItIsAdded() => Headless.Run(async () =>
     {
         using var lab = await Lab.OpenAsync(build: true).ConfigureAwait(true);

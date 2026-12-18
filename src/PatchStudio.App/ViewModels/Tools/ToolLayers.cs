@@ -37,13 +37,14 @@ internal sealed class ToolLayers(
     /// <param name="again">The layer it runs into again; null for a new one.</param>
     /// <param name="prepare">Sets the tool up, asking the user for what it needs; null when they do not go on. The tool is disposed after the run.</param>
     /// <param name="cache">Where runs' folders are made.</param>
-    public async Task RunAsync(string name, string? again, Func<ToolWork, Task<ITool?>> prepare, string cache)
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public async Task RunAsync(string name, string? again, Func<ToolWork, Task<ITool?>> prepare, string cache, CancellationToken batch = default)
     {
         if (again is null && !await ready().ConfigureAwait(true))
         {
             return;
         }
-        using var cancel = new CancellationTokenSource();
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token, UntilDone);
         ITool? tool = null;

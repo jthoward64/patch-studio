@@ -36,13 +36,14 @@ internal sealed class LayerBuilds(
     /// <param name="layer">The layer's ID.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
     /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
-    public async Task RunAsync(string layer, Program run, Func<Exception, string?> said)
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public async Task RunAsync(string layer, Program run, Func<Exception, string?> said, CancellationToken batch)
     {
         if (session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
         {
             return;
         }
-        using var cancel = new CancellationTokenSource();
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token);
         try

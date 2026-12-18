@@ -5823,6 +5823,9 @@
   <data name="BuildBelowTitle" xml:space="preserve">
     <value>Générer les calques en dessous ?</value>
   </data>
+  <data name="BuildingLayers" xml:space="preserve">
+    <value>Génération des calques…</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>Ces calques en dessous ne sont pas générés ou sont obsolètes. Ce qui s'exécute maintenant les lira tels quels.</value>
   </data>

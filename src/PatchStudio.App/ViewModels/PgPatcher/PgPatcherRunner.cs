@@ -31,7 +31,7 @@ internal sealed class PgPatcherRunner(
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Patching is not null;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer) => BuildAsync(layer.Id, fresh: false);
+    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, fresh: false, batch);
 
     /// <summary>Whether PGPatcher patches the project's game.</summary>
     public static bool Patches(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
@@ -62,7 +62,8 @@ internal sealed class PgPatcherRunner(
     /// <summary>Runs PGPatcher for a layer, and puts what it gives into the layer and the project's mod.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="fresh">Whether to start from nothing, also when the last run could be updated.</param>
-    public async Task BuildAsync(string layer, bool fresh)
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public async Task BuildAsync(string layer, bool fresh, CancellationToken batch = default)
     {
         var (with, outfits) = (setup(), outfitsCache());
         await builds.RunAsync(
@@ -79,7 +80,8 @@ internal sealed class PgPatcherRunner(
                 PatchFailedException patching => PgPatcherText.Of(patching),
                 BuildFailedException building => BodySlideText.Of(building),
                 _ => null,
-            }).ConfigureAwait(true);
+            },
+            batch).ConfigureAwait(true);
     }
 
     /// <summary>How each enabled PGPatcher layer stands, by ID.</summary>

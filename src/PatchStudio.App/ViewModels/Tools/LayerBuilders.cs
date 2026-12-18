@@ -4,6 +4,8 @@
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
+using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Tools;
 
@@ -11,7 +13,8 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="builders">One for each kind of layer that is built, the first that builds a layer building it.</param>
 /// <param name="below">Asks about the layers below a run that need building.</param>
-internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, Interaction<BuildBelow, bool?> below)
+/// <param name="running">Told of a run of builds, with the way to stop it; null once it is over.</param>
+internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, Interaction<BuildBelow, bool?> below, IObserver<BusyWork?> running)
 {
     /// <summary>How the files of each enabled layer a program builds into the project's mod stand, by ID.</summary>
     /// <remarks>Reads files; not for the UI thread.</remarks>
@@ -55,7 +58,7 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
     {
         if (await ReadyAsync(layer).ConfigureAwait(true) && Find(layer) is { } found && Of(found) is { } builder)
         {
-            await builder.BuildAsync(found).ConfigureAwait(true);
+            await builder.BuildAsync(found, CancellationToken.None).ConfigureAwait(true);
         }
     }
 
@@ -100,20 +103,30 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
     /// <returns>Whether every one was built.</returns>
     public async Task<bool> BuildAllAsync(string? upTo = null, bool including = false)
     {
-        HashSet<string> done = [with(StringComparer.Ordinal)];
-        while (await NeededAsync().ConfigureAwait(true) is { } now && now.FirstOrDefault(n => n.Unattended && !done.Contains(n.Id)) is { } next)
+        using var cancel = new CancellationTokenSource();
+        using var stop = ReactiveCommand.Create(cancel.Cancel);
+        running.OnNext(new BusyWork(Strings.BuildingLayers, null, stop));
+        try
         {
-            done.Add(next.Id);
-            if (Find(next.Id) is { } layer && Of(layer) is { } builder)
+            HashSet<string> done = [with(StringComparer.Ordinal)];
+            while (!cancel.IsCancellationRequested && await NeededAsync().ConfigureAwait(true) is { } now && now.FirstOrDefault(n => n.Unattended && !done.Contains(n.Id)) is { } next)
             {
-                await builder.BuildAsync(layer).ConfigureAwait(true);
+                done.Add(next.Id);
+                if (Find(next.Id) is { } layer && Of(layer) is { } builder)
+                {
+                    await builder.BuildAsync(layer, cancel.Token).ConfigureAwait(true);
+                }
+                if (cancel.IsCancellationRequested || await NeededAsync().ConfigureAwait(true) is not { } after || after.Any(n => n.Id == next.Id))
+                {
+                    return false;
+                }
             }
-            if (await NeededAsync().ConfigureAwait(true) is not { } after || after.Any(n => n.Id == next.Id))
-            {
-                return false;
-            }
+            return !cancel.IsCancellationRequested;
         }
-        return true;
+        finally
+        {
+            running.OnNext(null);
+        }
 
         // asked of the session open then, which a build may have replaced
         Task<IReadOnlyList<LayerNeed>?> NeededAsync() =>

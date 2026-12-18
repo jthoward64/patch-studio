@@ -57,6 +57,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly ChangeQueue _changes = new();
     private readonly BehaviorSubject<BusyWork?> _working = new(null);
+    private readonly BehaviorSubject<BusyWork?> _running = new(null);
     private readonly Func<MaleFemaleGender> _previewSex;
     private readonly ProjectQueries? _queries;
     private readonly RecipeRunner _recipes;
@@ -137,7 +138,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             new DynDolod.GrassRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
-        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow);
+        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running);
         BuildAll = ReactiveCommand.CreateFromTask(async () => { await _builders.BuildAllAsync().ConfigureAwait(true); }, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), ShowNotice);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
@@ -177,11 +178,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Clears = records => Session is { } open ? ProjectEdits.Clear(open.Project, open.LayerOrder, records) : null,
             };
             Inspector = new InspectorViewModel();
-            // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then the record list reading its records
+            // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then a run of builds between its
+            // steps, then the record list reading its records; within a run of builds its steps stop the whole run
             Busy = new BusyOverlay(Observable.CombineLatest(
-                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changes.Changing, Records.WhenAnyValue(r => r.Status),
-                (opening, runtime, suggesting, changing, reading) =>
-                    opening ?? runtime ?? suggesting ?? changing ?? (reading is null ? null : new BusyWork(reading, null))));
+                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changes.Changing, _running, Records.WhenAnyValue(r => r.Status),
+                (opening, runtime, suggesting, changing, running, reading) =>
+                    opening ?? runtime ?? Within(running, suggesting ?? changing) ?? (reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
             var icons = new IconFiles(queries.MovieAsync, queries.SvgAsync);
             Previews = new PreviewsViewModel(icons);
@@ -666,6 +668,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _runtimeWork.Dispose();
         _changes.Dispose();
         _working.Dispose();
+        _running.Dispose();
         SelectionTraits?.Dispose();
         foreach (var tab in _kept)
         {
@@ -1269,6 +1272,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             }
         }
     }
+
+    private static BusyWork? Within(BusyWork? run, BusyWork? step) => run is null ? step : step is null ? run : step with { Cancel = run.Cancel };
 
     private void ShowProblems(string[] problems) => ShowProblems([.. problems.Select(text => new ProblemRowViewModel(text))]);
 

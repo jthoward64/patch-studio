@@ -91,14 +91,14 @@ internal abstract class LodRunner<TSettings, TProgram>(
     }
 
     /// <inheritdoc/>
-    public Task BuildAsync(string layer) => RunAsync(layer, (run, mod, progress, cancel) => Made(Run(run, layer, mod, progress, cancel)));
+    public Task BuildAsync(string layer, CancellationToken batch) => RunAsync(layer, (run, mod, progress, cancel) => Made(Run(run, layer, mod, progress, cancel)), batch);
 
     /// <inheritdoc/>
     public Task SetUpAsync(string layer) => RunAsync(layer, (run, mod, progress, cancel) =>
     {
         var (settings, outcome) = SetUp(run, layer, mod, progress, cancel);
         return (outcome is null ? new LayerMade(null) : Made(outcome)) with { Edit = project => Choose(project, layer, settings) };
-    });
+    }, CancellationToken.None);
 
     /// <summary>What a layer sets; null when it is of another kind.</summary>
     protected abstract TSettings? Of(RulesLayer layer);
@@ -146,7 +146,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
         ? new(LodText.Of(group), LodText.Help(group.Kind), page, group.Lines)
         : new(group.Lines[0]);
 
-    private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, CancellationToken, LayerMade> run)
+    private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, CancellationToken, LayerMade> run, CancellationToken batch)
     {
         if (await ProgramAsync().ConfigureAwait(true) is not { } program)
         {
@@ -156,7 +156,8 @@ internal abstract class LodRunner<TSettings, TProgram>(
         await builds.RunAsync(
             layer,
             (open, mod, progress, cancel) => run(new(open, program, with, q => Ask(q, cancel)), mod, new Stages(progress, TextOf), cancel),
-            failed => failed is LodFailedException making ? TextOf(making) : null).ConfigureAwait(true);
+            failed => failed is LodFailedException making ? TextOf(making) : null,
+            batch).ConfigureAwait(true);
     }
 
     // the run waits off the UI thread for what the user answers on it

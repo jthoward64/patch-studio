@@ -5823,6 +5823,9 @@
   <data name="BuildBelowTitle" xml:space="preserve">
     <value>下のレイヤーをビルドしますか?</value>
   </data>
+  <data name="BuildingLayers" xml:space="preserve">
+    <value>レイヤーをビルド中…</value>
+  </data>
   <data name="BuildBelowIntro" xml:space="preserve">
     <value>下にあるこれらのレイヤーは未ビルドか要更新です。今から実行するものは、現在の状態のまま読み込みます。</value>
   </data>

@@ -113,7 +113,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:links", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:light", "health:links", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -169,6 +169,32 @@ public sealed class HealthViewModelTests
         var row = Links()!.Findings[0];
         (Links()!.Glyph, row.Text, row.SubjectList, row.ActionText).ShouldBe(("⚠", $"Links to {gone}, which no active plugin gives.", "Plain", Strings.HealthActionOpenRecord));
         row.Finding.Action.ShouldBe(new OpenRecord(plain.FormKey, "Armor"));
+    });
+
+    [Fact]
+    public Task PluginsShowTheirSlotsAndAnOldFormVersionAndTheLightCheckFindsOneOutOfRangeAndOnesThatCouldBeLight() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Plain");
+        game.Mod("Old").ModHeader.FormVersion = 43;
+        var small = game.Mod("Small");
+        small.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
+        small.Armors.Add(new Armor(new FormKey(small.ModKey, 0x1000), SkyrimRelease.SkyrimSE) { EditorID = "Far" });
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Check(string name) => health.Checks.FirstOrDefault(c => c.Name == $"health:{name}");
+        await Ui.Until(() => Check("plugins")?.Findings.Count == 1 && Check("light") is not null, "the plugins' finding", () => health.Message ?? "").ConfigureAwait(true);
+
+        (Check("plugins")!.Glyph, Check("plugins")!.Text).ShouldBe(("⚠", "Some plugins need a look. 3 of 254 full and 1 of 4096 light plugin slots used."));
+        Check("plugins")!.Findings.Select(f => (f.Finding.Code, f.Text, f.SubjectList)).ShouldBe([
+            ("OldFormVersion", "Old.esp is saved with form version 43, older than the game's 44; resaving it in the Creation Kit brings it up to date.", "Old.esp")]);
+
+        await health.Run.Execute(Check("light")!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Check("light")!.Findings.Count == 3, "the light plugins' findings", () => health.Message ?? "").ConfigureAwait(true);
+        Check("light")!.Findings.Select(f => (f.Finding.Level, f.Finding.Code, f.Text)).ShouldBe([
+            (HealthLevel.Problem, "OutOfRange", "Small.esp is light but its new records' form IDs run from 001000 to 001000; a light plugin's must fall between 000 and FFF, so some of its records collide with other plugins'."),
+            (HealthLevel.Warning, "CouldBeLight", "Armory.esp could be flagged light to free a full slot. New records: 1, all within a light plugin's form IDs."),
+            (HealthLevel.Warning, "CouldBeLight", "Old.esp could be flagged light to free a full slot. New records: 0, all within a light plugin's form IDs.")]);
     });
 
     [Fact]

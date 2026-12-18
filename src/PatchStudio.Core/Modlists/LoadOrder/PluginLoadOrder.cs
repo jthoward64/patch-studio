@@ -31,26 +31,26 @@ public sealed class PluginLoadOrder
     /// <param name="changed">Where the files are that changed since this order read them; null for none.</param>
     public PluginLoadOrder For(DataSource other, DataFileIndex index, IReadOnlySet<string>? changed = null)
     {
-        Dictionary<string, IReadOnlyList<ModKey>?> read = [with(StringComparer.Ordinal)];
+        Dictionary<string, PluginHeader?> read = [with(StringComparer.Ordinal)];
         foreach (var plugin in Plugins.Where(p => p.File is { } file && changed?.Contains(file.FullPath) is not true))
         {
-            read[plugin.File!.Value.FullPath] = plugin.Problem == PluginProblem.Unreadable ? null : plugin.Masters;
+            read[plugin.File!.Value.FullPath] = plugin.Header;
         }
         return Build(other, index, read);
     }
 
     // read: masters already read, by the plugin file's full path; null for one that did not read
-    private static PluginLoadOrder Build(DataSource source, DataFileIndex index, Dictionary<string, IReadOnlyList<ModKey>?>? read)
+    private static PluginLoadOrder Build(DataSource source, DataFileIndex index, Dictionary<string, PluginHeader?>? read)
     {
         var (listings, official) = LoadOrderListings.Read(source, key => index.TryGet(key.FileName, out _));
         var files = new DataFile?[listings.Length];
-        var masters = new IReadOnlyList<ModKey>?[listings.Length];
+        var headers = new PluginHeader?[listings.Length];
         Parallel.For(0, listings.Length, i =>
         {
             if (index.TryGet(listings[i].ModKey.FileName, out var file))
             {
                 files[i] = file;
-                masters[i] = read is not null && read.TryGetValue(file.FullPath, out var known) ? known : PluginMasters.Read(listings[i].ModKey, file, source.Release);
+                headers[i] = read is not null && read.TryGetValue(file.FullPath, out var known) ? known : PluginHeaders.Read(listings[i].ModKey, file, source.Release);
             }
         });
 
@@ -58,8 +58,8 @@ public sealed class PluginLoadOrder
         var plugins = new List<Plugin>(listings.Length);
         for (var i = 0; i < listings.Length; i++)
         {
-            var (problem, master) = Problem(files[i], masters[i], active);
-            var plugin = new Plugin(listings[i].ModKey, listings[i].Enabled, files[i], masters[i] ?? [], problem, master);
+            var (problem, master) = Problem(files[i], headers[i]?.Masters, active);
+            var plugin = new Plugin(listings[i].ModKey, listings[i].Enabled, files[i], headers[i], problem, master);
             if (plugin.Active)
             {
                 active.Add(plugin.ModKey);

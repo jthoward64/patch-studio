@@ -59,8 +59,13 @@ public sealed class SkyrimMo2 : IDisposable
         foreach (var mod in _plugins)
         {
             Tree.Dir($"MO2/mods/{mod.ModKey.Name}");
-            // a framework's keywords can sit below 0x800 as real plugins' do, though nothing here makes the plugin need a master
-            mod.WriteToBinary(Tree.Path($"MO2/mods/{mod.ModKey.Name}/{mod.ModKey.FileName}"), new BinaryWriteParameters { LowerRangeDisallowedHandler = new NoCheckIfLowerRangeDisallowed() });
+            // a framework's keywords can sit below 0x800 as real plugins' do, though nothing here makes the plugin need a master; and a light
+            // plugin can make form IDs it cannot hold, as broken real ones do
+            mod.WriteToBinary(Tree.Path($"MO2/mods/{mod.ModKey.Name}/{mod.ModKey.FileName}"), new BinaryWriteParameters
+            {
+                LowerRangeDisallowedHandler = new NoCheckIfLowerRangeDisallowed(),
+                FormIDCompaction = FormIDCompactionOption.NoCheck,
+            });
         }
         Tree.File("MO2/profiles/P/plugins.txt", string.Concat(_plugins.Select(m => $"*{m.ModKey.FileName}\n")));
         return Modlist.Discovered(new Mo2Profile(ini, "P"));

@@ -94,13 +94,13 @@
     <value>Plugins</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>Enabled plugins the game cannot load: not installed, unreadable, or a master not loaded before them</value>
+    <value>Enabled plugins the game cannot load: not installed, unreadable, a master not loaded before them, or past the last slot; and plugins saved with an older form version</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
-    <value>Every enabled plugin loads.</value>
+    <value>Every enabled plugin loads. {0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>Some enabled plugins do not load.</value>
+    <value>Some plugins need a look. {0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} is enabled but not installed; the game skips it.</value>
@@ -134,5 +134,35 @@
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
     <value>Links to {0}, which no active plugin gives.</value>
+  </data>
+  <data name="CheckPluginsSlots" xml:space="preserve">
+    <value>{0} of {1} full and {2} of {3} light plugin slots used.</value>
+  </data>
+  <data name="PluginsTooManyFull" xml:space="preserve">
+    <value>{0} full plugins are active, and the game loads at most {1}; the ones past the last slot are listed.</value>
+  </data>
+  <data name="PluginsTooManyLight" xml:space="preserve">
+    <value>{0} light plugins are active, and the game loads at most {1}; the ones past the last slot are listed.</value>
+  </data>
+  <data name="PluginOldFormVersion" xml:space="preserve">
+    <value>{0} is saved with form version {1}, older than the game's {2}; resaving it in the Creation Kit brings it up to date.</value>
+  </data>
+  <data name="CheckLightName" xml:space="preserve">
+    <value>Light Plugins</value>
+  </data>
+  <data name="CheckLightDescription" xml:space="preserve">
+    <value>Light plugins whose new records need form IDs a light plugin cannot hold, and full plugins whose new records would fit a light one</value>
+  </data>
+  <data name="CheckLightOk" xml:space="preserve">
+    <value>No light plugin is out of range and no full plugin would fit a light slot.</value>
+  </data>
+  <data name="CheckLightFound" xml:space="preserve">
+    <value>Some plugins could use a different slot.</value>
+  </data>
+  <data name="LightOutOfRange" xml:space="preserve">
+    <value>{0} is light but its new records' form IDs run from {1} to {2}; a light plugin's must fall between {3} and {4}, so some of its records collide with other plugins'.</value>
+  </data>
+  <data name="LightCouldBe" xml:space="preserve">
+    <value>{0} could be flagged light to free a full slot. New records: {1}, all within a light plugin's form IDs.</value>
   </data>
 </root>

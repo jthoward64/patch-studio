@@ -94,13 +94,13 @@
     <value>プラグイン</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>ゲームが読み込めない有効なplugin：未インストール、読み取り不可、またはmasterが先に読み込まれていない</value>
+    <value>ゲームが読み込めない有効なplugin：未インストール、読み取り不可、masterが先に読み込まれていない、または最後のスロットを超えたもの。古いFormバージョンで保存されたplugin</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
-    <value>有効なpluginはすべて読み込まれます。</value>
+    <value>有効なpluginはすべて読み込まれます。{0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>読み込まれない有効なpluginがあります。</value>
+    <value>確認が必要なpluginがあります。{0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0}は有効ですがインストールされていません。ゲームはスキップします。</value>
@@ -134,5 +134,35 @@
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
     <value>{0}にリンクしていますが、有効なpluginのどれにもありません。</value>
+  </data>
+  <data name="CheckPluginsSlots" xml:space="preserve">
+    <value>通常pluginスロット{1}個中{0}個、ライトpluginスロット{3}個中{2}個を使用中。</value>
+  </data>
+  <data name="PluginsTooManyFull" xml:space="preserve">
+    <value>通常pluginが{0}個有効ですが、ゲームが読み込めるのは最大{1}個です。最後のスロットを超えたものを一覧にしています。</value>
+  </data>
+  <data name="PluginsTooManyLight" xml:space="preserve">
+    <value>ライトpluginが{0}個有効ですが、ゲームが読み込めるのは最大{1}個です。最後のスロットを超えたものを一覧にしています。</value>
+  </data>
+  <data name="PluginOldFormVersion" xml:space="preserve">
+    <value>{0}はFormバージョン{1}で保存されており、ゲームの{2}より古いです。Creation Kitで保存し直すと更新されます。</value>
+  </data>
+  <data name="CheckLightName" xml:space="preserve">
+    <value>ライトplugin</value>
+  </data>
+  <data name="CheckLightDescription" xml:space="preserve">
+    <value>新しいrecordにライトpluginでは持てないFormIDが必要なライトplugin、および新しいrecordがライトpluginに収まる通常plugin</value>
+  </data>
+  <data name="CheckLightOk" xml:space="preserve">
+    <value>範囲外のライトpluginはなく、ライトスロットに収まる通常pluginもありません。</value>
+  </data>
+  <data name="CheckLightFound" xml:space="preserve">
+    <value>別の種類のスロットを使えるpluginがあります。</value>
+  </data>
+  <data name="LightOutOfRange" xml:space="preserve">
+    <value>{0}はライトpluginですが、新しいrecordのFormIDが{1}から{2}までです。ライトpluginのFormIDは{3}から{4}の間でなければならないため、一部のrecordが他のpluginと衝突します。</value>
+  </data>
+  <data name="LightCouldBe" xml:space="preserve">
+    <value>{0}はライトpluginとしてフラグを付ければ通常スロットが1つ空きます。新しいrecord：{1}個、すべてライトpluginのFormIDの範囲内です。</value>
   </data>
 </root>

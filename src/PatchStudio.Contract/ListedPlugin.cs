@@ -8,18 +8,14 @@ namespace PatchStudio.Contract;
 /// <summary>A plugin the load order lists, enabled or not.</summary>
 /// <param name="Plugin">The plugin.</param>
 /// <param name="Enabled">Whether the load order enables it.</param>
-/// <param name="Masters">Its masters in the order its header gives them; empty when it could not be read.</param>
+/// <param name="Header">Its header; null when it is not installed or could not be read.</param>
 /// <param name="Problem">Why it cannot load, if it cannot.</param>
 /// <param name="Master">The master that is not active before it, for <see cref="PluginProblem.MasterNotLoaded"/>.</param>
-public sealed record ListedPlugin(ModKey Plugin, bool Enabled, IReadOnlyList<ModKey> Masters, PluginProblem? Problem, ModKey? Master)
+public sealed record ListedPlugin(ModKey Plugin, bool Enabled, PluginHeader? Header, PluginProblem? Problem, ModKey? Master)
 {
+    /// <summary>Its masters in the order its header gives them; empty when it could not be read.</summary>
+    public IReadOnlyList<ModKey> Masters => Header?.Masters ?? [];
+
     /// <summary>Whether the game loads it.</summary>
     public bool Active => Enabled && Problem is null;
-
-    /// <inheritdoc/>
-    public bool Equals(ListedPlugin? other) =>
-        other is not null && Plugin == other.Plugin && Enabled == other.Enabled && Problem == other.Problem && Master == other.Master && Masters.SequenceEqual(other.Masters);
-
-    /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Plugin, Enabled, Problem, Master);
 }

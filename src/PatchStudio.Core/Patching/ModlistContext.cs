@@ -32,6 +32,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<FormKey, int?>? _timesPlaced;
     private readonly Func<FormKey, int?>? _questsPointingAt;
     private readonly Lazy<IReadOnlyList<UnresolvedLink>>? _unresolvedLinks;
+    private readonly Lazy<IReadOnlyList<NewForms>> _newForms;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -58,6 +59,7 @@ public sealed class ModlistContext : IModlistContext
         Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null, Func<IReadOnlyList<UnresolvedLink>>? unresolvedLinks = null)
     {
         _unresolvedLinks = unresolvedLinks is null ? null : new(unresolvedLinks);
+        _newForms = new(() => PluginNewForms.Of(data));
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
         _formsOf = formsOf;
@@ -137,7 +139,9 @@ public sealed class ModlistContext : IModlistContext
 
     public IReadOnlyList<UnresolvedLink> UnresolvedLinks() => _unresolvedLinks?.Value ?? [];
 
-    public IReadOnlyList<ListedPlugin> Plugins => field ??= [.. Data.LoadOrder.Plugins.Select(p => new ListedPlugin(p.ModKey, p.Enabled, p.Masters, p.Problem, p.Master))];
+    public IReadOnlyList<NewForms> NewForms() => _newForms.Value;
+
+    public IReadOnlyList<ListedPlugin> Plugins => field ??= [.. Data.LoadOrder.Plugins.Select(p => new ListedPlugin(p.ModKey, p.Enabled, p.Header, p.Problem, p.Master))];
 
     public string Language { get; }
 

@@ -94,13 +94,13 @@
     <value>Plugins</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>Включённые plugins, которые игра не может загрузить: не установлены, не читаются или их master не загружен раньше</value>
+    <value>Включённые plugins, которые игра не может загрузить: не установлены, не читаются, их master не загружен раньше или они за последним слотом; и plugins, сохранённые со старой версией Form</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
-    <value>Все включённые plugins загружаются.</value>
+    <value>Все включённые plugins загружаются. {0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>Некоторые включённые plugins не загружаются.</value>
+    <value>Некоторые plugins требуют внимания. {0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} включён, но не установлен; игра его пропускает.</value>
@@ -134,5 +134,35 @@
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
     <value>Ссылается на {0}, которых нет ни в одном активном plugin.</value>
+  </data>
+  <data name="CheckPluginsSlots" xml:space="preserve">
+    <value>Занято {0} из {1} полных и {2} из {3} лёгких слотов plugins.</value>
+  </data>
+  <data name="PluginsTooManyFull" xml:space="preserve">
+    <value>Активно {0} полных plugins, а игра загружает не более {1}; перечислены те, что за последним слотом.</value>
+  </data>
+  <data name="PluginsTooManyLight" xml:space="preserve">
+    <value>Активно {0} лёгких plugins, а игра загружает не более {1}; перечислены те, что за последним слотом.</value>
+  </data>
+  <data name="PluginOldFormVersion" xml:space="preserve">
+    <value>{0} сохранён с версией Form {1}, более старой, чем {2} у игры; пересохранение в Creation Kit обновит его.</value>
+  </data>
+  <data name="CheckLightName" xml:space="preserve">
+    <value>Лёгкие plugins</value>
+  </data>
+  <data name="CheckLightDescription" xml:space="preserve">
+    <value>Лёгкие plugins, чьим новым records нужны FormID, которые лёгкий plugin не вмещает, и полные plugins, чьи новые records поместились бы в лёгкий</value>
+  </data>
+  <data name="CheckLightOk" xml:space="preserve">
+    <value>Ни один лёгкий plugin не выходит за диапазон, и ни один полный plugin не поместился бы в лёгкий слот.</value>
+  </data>
+  <data name="CheckLightFound" xml:space="preserve">
+    <value>Некоторым plugins подошёл бы другой тип слота.</value>
+  </data>
+  <data name="LightOutOfRange" xml:space="preserve">
+    <value>{0} лёгкий, но FormID его новых records идут от {1} до {2}; у лёгкого plugin они должны быть между {3} и {4}, поэтому часть его records пересекается с records других plugins.</value>
+  </data>
+  <data name="LightCouldBe" xml:space="preserve">
+    <value>{0} можно пометить как лёгкий, чтобы освободить полный слот. Новых records: {1}, все в пределах FormID лёгкого plugin.</value>
   </data>
 </root>

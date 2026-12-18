@@ -94,13 +94,13 @@
     <value>Plugins</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>Plugins activados que el juego no puede cargar: no instalados, ilegibles o con un master que no se carga antes</value>
+    <value>Plugins activados que el juego no puede cargar: no instalados, ilegibles, con un master que no se carga antes o más allá del último espacio; y plugins guardados con una versión de Form anterior</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
-    <value>Todos los plugins activados se cargan.</value>
+    <value>Todos los plugins activados se cargan. {0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>Algunos plugins activados no se cargan.</value>
+    <value>Algunos plugins necesitan revisión. {0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} está activado pero no instalado; el juego lo omite.</value>
@@ -134,5 +134,35 @@
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
     <value>Enlaza a {0}, que ningún plugin activo aporta.</value>
+  </data>
+  <data name="CheckPluginsSlots" xml:space="preserve">
+    <value>{0} de {1} espacios de plugins completos y {2} de {3} ligeros en uso.</value>
+  </data>
+  <data name="PluginsTooManyFull" xml:space="preserve">
+    <value>Hay {0} plugins completos activos y el juego carga como máximo {1}; se listan los que pasan del último espacio.</value>
+  </data>
+  <data name="PluginsTooManyLight" xml:space="preserve">
+    <value>Hay {0} plugins ligeros activos y el juego carga como máximo {1}; se listan los que pasan del último espacio.</value>
+  </data>
+  <data name="PluginOldFormVersion" xml:space="preserve">
+    <value>{0} está guardado con la versión de Form {1}, anterior a la {2} del juego; guardarlo de nuevo en el Creation Kit lo actualiza.</value>
+  </data>
+  <data name="CheckLightName" xml:space="preserve">
+    <value>Plugins ligeros</value>
+  </data>
+  <data name="CheckLightDescription" xml:space="preserve">
+    <value>Plugins ligeros cuyos records nuevos necesitan FormIDs que un plugin ligero no admite, y plugins completos cuyos records nuevos cabrían en uno ligero</value>
+  </data>
+  <data name="CheckLightOk" xml:space="preserve">
+    <value>Ningún plugin ligero está fuera de rango y ningún plugin completo cabría en un espacio ligero.</value>
+  </data>
+  <data name="CheckLightFound" xml:space="preserve">
+    <value>Algunos plugins podrían usar otro tipo de espacio.</value>
+  </data>
+  <data name="LightOutOfRange" xml:space="preserve">
+    <value>{0} es ligero, pero los FormIDs de sus records nuevos van de {1} a {2}; los de un plugin ligero deben estar entre {3} y {4}, así que algunos de sus records chocan con los de otros plugins.</value>
+  </data>
+  <data name="LightCouldBe" xml:space="preserve">
+    <value>{0} podría marcarse como ligero para liberar un espacio completo. Records nuevos: {1}, todos dentro de los FormIDs de un plugin ligero.</value>
   </data>
 </root>

@@ -11,5 +11,5 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>The app's own health checks of a modlist and its project.</summary>
 public sealed class HealthPatcher() : GamePatcher("health", Strings.PatcherName, GameCategory.Skyrim, GameCategory.Fallout4)
 {
-    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(new PatcherSession([], healthChecks: [new PluginsCheck(), new LinksCheck(), .. ProjectProblemsCheck.All()]));
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(new PatcherSession([], healthChecks: [new PluginsCheck(), new LightPluginsCheck(), new LinksCheck(), .. ProjectProblemsCheck.All()]));
 }

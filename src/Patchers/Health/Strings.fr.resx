@@ -94,13 +94,13 @@
     <value>Plugins</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>Plugins activés que le jeu ne peut pas charger : absents, illisibles ou dont un master n'est pas chargé avant eux</value>
+    <value>Plugins activés que le jeu ne peut pas charger : absents, illisibles, dont un master n'est pas chargé avant eux ou au-delà du dernier emplacement ; et plugins enregistrés avec une version de Form plus ancienne</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
-    <value>Tous les plugins activés se chargent.</value>
+    <value>Tous les plugins activés se chargent. {0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>Certains plugins activés ne se chargent pas.</value>
+    <value>Certains plugins demandent un examen. {0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} est activé mais pas installé ; le jeu l'ignore.</value>
@@ -134,5 +134,35 @@
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
     <value>Pointe vers {0}, qu'aucun plugin actif ne fournit.</value>
+  </data>
+  <data name="CheckPluginsSlots" xml:space="preserve">
+    <value>{0} sur {1} emplacements de plugins complets et {2} sur {3} légers utilisés.</value>
+  </data>
+  <data name="PluginsTooManyFull" xml:space="preserve">
+    <value>{0} plugins complets sont actifs et le jeu en charge au plus {1} ; ceux au-delà du dernier emplacement sont listés.</value>
+  </data>
+  <data name="PluginsTooManyLight" xml:space="preserve">
+    <value>{0} plugins légers sont actifs et le jeu en charge au plus {1} ; ceux au-delà du dernier emplacement sont listés.</value>
+  </data>
+  <data name="PluginOldFormVersion" xml:space="preserve">
+    <value>{0} est enregistré avec la version de Form {1}, plus ancienne que la {2} du jeu ; le réenregistrer dans le Creation Kit le met à jour.</value>
+  </data>
+  <data name="CheckLightName" xml:space="preserve">
+    <value>Plugins légers</value>
+  </data>
+  <data name="CheckLightDescription" xml:space="preserve">
+    <value>Plugins légers dont les nouveaux records exigent des FormIDs qu'un plugin léger ne peut contenir, et plugins complets dont les nouveaux records tiendraient dans un plugin léger</value>
+  </data>
+  <data name="CheckLightOk" xml:space="preserve">
+    <value>Aucun plugin léger n'est hors plage et aucun plugin complet ne tiendrait dans un emplacement léger.</value>
+  </data>
+  <data name="CheckLightFound" xml:space="preserve">
+    <value>Certains plugins pourraient utiliser un autre type d'emplacement.</value>
+  </data>
+  <data name="LightOutOfRange" xml:space="preserve">
+    <value>{0} est léger, mais les FormIDs de ses nouveaux records vont de {1} à {2} ; ceux d'un plugin léger doivent être compris entre {3} et {4}, donc certains de ses records entrent en conflit avec ceux d'autres plugins.</value>
+  </data>
+  <data name="LightCouldBe" xml:space="preserve">
+    <value>{0} pourrait être marqué léger pour libérer un emplacement complet. Nouveaux records : {1}, tous dans les FormIDs d'un plugin léger.</value>
   </data>
 </root>

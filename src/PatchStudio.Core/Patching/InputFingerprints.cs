@@ -76,7 +76,7 @@ internal static class InputFingerprints
 
     /// <summary>A hash of every plugin the load order lists, enabled or not, with its masters and why it cannot load.</summary>
     public static string PluginList(GameData data) =>
-        Hash(string.Join('\n', data.LoadOrder.Plugins.Select(p => $"{p.ModKey.FileName}|{p.Enabled}|{p.Problem}|{p.Master?.FileName}|{string.Join(',', p.Masters.Select(m => m.FileName))}")));
+        Hash(string.Join('\n', data.LoadOrder.Plugins.Select(p => $"{p.ModKey.FileName}|{p.Enabled}|{p.Problem}|{p.Master?.FileName}|{string.Join(',', p.Masters.Select(m => m.FileName))}|{p.Header?.Light}|{p.Header?.Version}|{p.Header?.FormVersion}")));
 
     private static string Plugins(GameData data, string? stamp) => Hash(stamp ?? string.Join('\n', data.LoadOrder.Active.Select(p => p.ModKey.FileName)));
 

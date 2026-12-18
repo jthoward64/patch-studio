@@ -65,8 +65,8 @@ public sealed class CheckInputsTests
         Changed(tree, project, listed).ShouldBeTrue();
         Changed(tree, project, loadOrder).ShouldBeFalse();
         ToolProjects.Open(tree, project).Modlist.Plugins.ShouldBe([
-            new ListedPlugin(Boots.ModKey, true, [], null, null),
-            new ListedPlugin(ModKey.FromFileName("Orphan.esp"), true, [], PluginProblem.Missing, null)]);
+            new ListedPlugin(Boots.ModKey, true, new PluginHeader([], false, 1.71f, 44), null, null),
+            new ListedPlugin(ModKey.FromFileName("Orphan.esp"), true, null, PluginProblem.Missing, null)]);
     }
 
     [Fact]

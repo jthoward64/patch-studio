@@ -26,6 +26,9 @@ public interface IModlistContext
     /// records, so it is slow the first time on a modlist.</summary>
     IReadOnlyList<UnresolvedLink> UnresolvedLinks() => [];
 
+    /// <summary>Each active plugin's new records, in load order; reads every plugin's records, so it is slow the first time on a modlist.</summary>
+    IReadOnlyList<NewForms> NewForms() => [];
+
     /// <summary>Whether the plugin is in the active load order.</summary>
     bool IsActive(ModKey plugin);
 

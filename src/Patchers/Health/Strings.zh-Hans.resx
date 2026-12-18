@@ -94,13 +94,13 @@
     <value>插件</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>游戏无法加载的已启用 plugin：未安装、无法读取，或其 master 未在之前加载</value>
+    <value>游戏无法加载的已启用 plugin：未安装、无法读取、其 master 未在之前加载，或超出最后一个槽位；以及以较旧Form 版本保存的 plugin</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
-    <value>所有已启用的 plugin 均可加载。</value>
+    <value>所有已启用的 plugin 均可加载。{0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>部分已启用的 plugin 无法加载。</value>
+    <value>部分 plugin 需要检查。{0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} 已启用但未安装；游戏会跳过它。</value>
@@ -134,5 +134,35 @@
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
     <value>链接到 {0}，但任何活动 plugin 都没有它。</value>
+  </data>
+  <data name="CheckPluginsSlots" xml:space="preserve">
+    <value>已使用 {1} 个完整 plugin 槽位中的 {0} 个，{3} 个轻量 plugin 槽位中的 {2} 个。</value>
+  </data>
+  <data name="PluginsTooManyFull" xml:space="preserve">
+    <value>有 {0} 个完整 plugin 处于活动状态，而游戏最多加载 {1} 个；列出的是超出最后一个槽位的 plugin。</value>
+  </data>
+  <data name="PluginsTooManyLight" xml:space="preserve">
+    <value>有 {0} 个轻量 plugin 处于活动状态，而游戏最多加载 {1} 个；列出的是超出最后一个槽位的 plugin。</value>
+  </data>
+  <data name="PluginOldFormVersion" xml:space="preserve">
+    <value>{0} 以Form 版本 {1} 保存，早于游戏的 {2}；在 Creation Kit 中重新保存即可更新。</value>
+  </data>
+  <data name="CheckLightName" xml:space="preserve">
+    <value>轻量 plugin</value>
+  </data>
+  <data name="CheckLightDescription" xml:space="preserve">
+    <value>新 record 需要轻量 plugin 无法容纳的 FormID 的轻量 plugin，以及新 record 可放入轻量 plugin 的完整 plugin</value>
+  </data>
+  <data name="CheckLightOk" xml:space="preserve">
+    <value>没有超出范围的轻量 plugin，也没有可放入轻量槽位的完整 plugin。</value>
+  </data>
+  <data name="CheckLightFound" xml:space="preserve">
+    <value>部分 plugin 可以使用其他类型的槽位。</value>
+  </data>
+  <data name="LightOutOfRange" xml:space="preserve">
+    <value>{0} 是轻量 plugin，但其新 record 的 FormID 从 {1} 到 {2}；轻量 plugin 的 FormID 必须在 {3} 与 {4} 之间，因此其部分 record 会与其他 plugin 的冲突。</value>
+  </data>
+  <data name="LightCouldBe" xml:space="preserve">
+    <value>{0} 可以标记为轻量以腾出一个完整槽位。新 record：{1} 个，均在轻量 plugin 的 FormID 范围内。</value>
   </data>
 </root>

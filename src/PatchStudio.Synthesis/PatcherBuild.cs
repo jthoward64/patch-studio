@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
@@ -25,10 +24,11 @@ public static class PatcherBuild
     /// <param name="source">The patcher's source folder, such as a git checkout.</param>
     /// <param name="project">The project file, relative to the source folder.</param>
     /// <param name="cache">The folder builds are kept in.</param>
+    /// <param name="log">Given what the build says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops the build.</param>
     /// <returns>The built assembly's path.</returns>
     /// <exception cref="PatcherBuildException">The SDK is missing or the build failed, with what it printed.</exception>
-    public static string Build(string source, string project, string cache, CancellationToken cancel = default)
+    public static string Build(string source, string project, string cache, ToolLog? log = null, CancellationToken cancel = default)
     {
         var sdk = Sdk() ?? throw new PatcherBuildException("No .NET SDK is on the path", "");
         var work = Path.Combine(cache, Key(source, project));
@@ -52,26 +52,29 @@ public static class PatcherBuild
                 xml.Save(file);
             }
         }
-        var start = new ProcessStartInfo(sdk)
+        log?.Name(copy, ToolFolder.Temp);
+        log?.Name(output, ToolFolder.Output);
+        var command = new ToolCommand(sdk, ["build", Path.Combine(copy, project), "-c", "Release", "-o", output, "-nologo", "--disable-build-servers", "-p:TreatWarningsAsErrors=false", "-p:WarningsAsErrors=", "-p:NuGetAudit=false"], copy)
         {
-            ArgumentList = { "build", Path.Combine(copy, project), "-c", "Release", "-o", output, "-nologo", "--disable-build-servers", "-p:TreatWarningsAsErrors=false", "-p:WarningsAsErrors=", "-p:NuGetAudit=false" },
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            WorkingDirectory = copy,
+            Environment = new Dictionary<string, string?>
+            {
+                ["MSBUILDDISABLENODEREUSE"] = "1",
+                ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1",
+                ["DOTNET_NOLOGO"] = "1",
+                ["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false",
+            },
         };
-        start.Environment["MSBUILDDISABLENODEREUSE"] = "1";
-        start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
-        start.Environment["DOTNET_NOLOGO"] = "1";
-        start.Environment["DOTNET_GENERATE_ASPNET_CERTIFICATE"] = "false";
-        using var build = Process.Start(start) ?? throw new PatcherBuildException("The .NET SDK did not start", "");
-        using var stop = cancel.Register(() => build.Kill(entireProcessTree: true));
-        var said = build.StandardOutput.ReadToEndAsync(CancellationToken.None);
-        var failed = build.StandardError.ReadToEndAsync(CancellationToken.None);
-        build.WaitForExit();
-        cancel.ThrowIfCancellationRequested();
-        return build.ExitCode == 0 && File.Exists(assembly)
-            ? assembly
-            : throw new PatcherBuildException($"Building {project} failed", said.Result + failed.Result);
+        int exit;
+        string printed;
+        try
+        {
+            (exit, printed) = ToolProcess.Run(command, log: log, cancel: cancel);
+        }
+        catch (ToolFailedException failed)
+        {
+            throw new PatcherBuildException("The .NET SDK did not start", failed.Output);
+        }
+        return exit == 0 && File.Exists(assembly) ? assembly : throw new PatcherBuildException($"Building {project} failed", printed);
     }
 
     /// <summary>The patcher's project in its source: the only project, else the only one referencing Synthesis.</summary>

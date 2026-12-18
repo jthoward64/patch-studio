@@ -19,11 +19,12 @@ public sealed class ToolRunner(ProjectSession session, string cache)
     /// <param name="again">The layer it ran into before; null for a first run.</param>
     /// <param name="changed">Told the modlist's own files whose size or time changed while it ran, not through its data folder, by their path on disk, once
     /// it stops, whether it ran to the end or not.</param>
+    /// <param name="log">Given what its programs say as they go; null for nowhere.</param>
     /// <param name="cancel">Stops it.</param>
     /// <exception cref="ToolFailedException">It failed.</exception>
     /// <exception cref="ProblemException">A file of a layer it is shown is gone or changed.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
-    public ToolOutput Run(ITool tool, string? again = null, Action<IReadOnlyList<string>>? changed = null, CancellationToken cancel = default)
+    public ToolOutput Run(ITool tool, string? again = null, Action<IReadOnlyList<string>>? changed = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(tool);
         var records = session.NewLayerInputs(again);
@@ -52,7 +53,7 @@ public sealed class ToolRunner(ProjectSession session, string cache)
                 ? null
                 : ModlistFolder.Mount(
                     data, [.. session.FilesBelow(again).Select(Pinned), .. mine is null ? Array.Empty<PinnedFiles>() : [mine]], folder, files.Beside("written/copies"), plugins);
-            var run = new ToolRun(session, again, folder, modlist?.Folder, output, states, cancel) { Plugins = [.. plugins.Select(p => (Path.GetFileName(p), p))] };
+            var run = new ToolRun(session, again, folder, modlist?.Folder, output, states, cancel) { Plugins = [.. plugins.Select(p => (Path.GetFileName(p), p))], Log = log };
             var stamps = new FileStamps(modlist?.Real ?? []);
             var made = Watched(stamps, changed, () => tool.Run(run));
             cancel.ThrowIfCancellationRequested();

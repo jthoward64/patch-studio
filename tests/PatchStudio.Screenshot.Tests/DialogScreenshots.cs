@@ -156,7 +156,7 @@ public sealed class DialogScreenshots
         var armor = session.Catalog(session.Records.Kind("Armor")).Records[0].FormKey;
         using var patcher = new PreparedPatcher(
             new PatcherSource(null, "", "", null, "Fixture"),
-            PatcherAssembly.Load(PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", game.Tree.Path("builds"), TestContext.Current.CancellationToken)), "1");
+            PatcherAssembly.Load(PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", game.Tree.Path("builds"), cancel: TestContext.Current.CancellationToken)), "1");
         var settings = new SynthesisSettingsViewModel(patcher, new SynthesisModlist(session), $$"""
             {
               "Names": ["first", "second"],

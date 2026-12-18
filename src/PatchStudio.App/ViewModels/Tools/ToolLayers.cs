@@ -46,7 +46,8 @@ internal sealed class ToolLayers(
         }
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true)), cancel.Token, UntilDone);
+        var log = new ToolLog();
+        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true, Log: log)), cancel.Token, log, UntilDone);
         ITool? tool = null;
         IReadOnlyList<string> changed = [];
         try
@@ -62,7 +63,7 @@ internal sealed class ToolLayers(
             }
             work.Say(Formats.Format(Formats.ToolRunning, name));
             var runner = new ToolRunner(open, cache);
-            var output = await Task.Run(() => runner.Run(ready, again, c => changed = c, cancel.Token), cancel.Token).ConfigureAwait(true);
+            var output = await Task.Run(() => runner.Run(ready, again, c => changed = c, log, cancel.Token), cancel.Token).ConfigureAwait(true);
             var step = output.Step();
             // until the layer holds them
             using var files = step.Hold();
@@ -116,14 +117,14 @@ internal sealed class ToolLayers(
         {
             using var pressed = new ManualResetEventSlim();
             using var done = ReactiveCommand.Create(pressed.Set);
-            working.OnNext(new BusyWork(text, null, stop, Finish: done));
+            working.OnNext(new BusyWork(text, null, stop, Finish: done, Log: log));
             try
             {
                 pressed.Wait(cancel.Token);
             }
             finally
             {
-                working.OnNext(new BusyWork(Formats.Format(Formats.ToolRunning, name), null, stop, Counted: true));
+                working.OnNext(new BusyWork(Formats.Format(Formats.ToolRunning, name), null, stop, Counted: true, Log: log));
             }
         }
     }

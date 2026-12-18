@@ -15,12 +15,13 @@ public static class WindowedProgram
     /// <param name="arguments">Its arguments.</param>
     /// <param name="press">Given the windows whenever what they show changes and after something was done in them, says what to do in them; null for nothing. The program goes on while it decides.</param>
     /// <param name="failure">As <see cref="ToolProcess.Run"/> takes it.</param>
+    /// <param name="log">Given the lines of the program's log as it writes them; null for nowhere.</param>
     /// <param name="cancel">Stops it.</param>
     /// <exception cref="ToolFailedException">It does not start, or failed as told.</exception>
     /// <exception cref="OperationCanceledException">It was cancelled.</exception>
     public static void Run(
         IWindowsHost host, string folder, string program, IReadOnlyList<string> arguments, Func<IReadOnlyList<ToolWindow>, ToolAction?> press, Func<string, string?>? failure = null,
-        CancellationToken cancel = default)
+        ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(arguments);
@@ -43,6 +44,9 @@ public static class WindowedProgram
                     var windows = shown.Select(w => new ToolWindow(w.Window, w.Controls)).ToList();
                     shown = [];
                     return press(windows)?.Line;
+                case ["log", var written]:
+                    log?.Add(Unescaped(written));
+                    return null;
                 case ["ended", ..]:
                     ended = true;
                     return null;
@@ -50,7 +54,7 @@ public static class WindowedProgram
                     return null;
             }
         }
-        var (_, printed) = ToolProcess.Run(host.Command(helper, [host.PathOf(program), .. arguments]), failure, Answer, cancel);
+        var (_, printed) = ToolProcess.Run(host.Command(helper, [host.PathOf(program), .. arguments]), failure, Answer, log, cancel);
         if (!ended)
         {
             throw new ToolFailedException($"{Path.GetFileName(program)} did not start", printed);

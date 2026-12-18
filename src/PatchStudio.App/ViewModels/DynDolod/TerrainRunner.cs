@@ -6,6 +6,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Tools;
 
 namespace PatchStudio.ViewModels.DynDolod;
@@ -49,10 +50,11 @@ internal sealed class TerrainRunner(
         return await _questions.Terrain.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
     }
 
-    protected override LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, CancellationToken cancel) => Maker(with).Run(layer, mod, progress, cancel);
+    protected override LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel) =>
+        Maker(with).Run(layer, mod, progress, log, cancel);
 
-    protected override (TerrainSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) =>
-        Maker(with).SetUp(layer, mod, progress, cancel);
+    protected override (TerrainSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel) =>
+        Maker(with).SetUp(layer, mod, progress, log, cancel);
 
     private static TerrainMaker Maker(With with) => new(with.Open, with.Program, with.Setup.Cache, with.Setup.Host, with.Ask);
 }

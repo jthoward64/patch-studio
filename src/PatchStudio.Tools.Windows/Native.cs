@@ -28,6 +28,10 @@ internal static class Native
 
     private const uint ItemCount = 0x018B;
 
+    private const uint LineCount = 0x00BA;
+
+    private const uint LineText = 0x00C4;
+
     private const uint AbortIfHung = 2;
 
     private const uint Patience = 500;
@@ -154,6 +158,21 @@ internal static class Native
             items.Add(new string(text).TrimEnd('\0'));
         }
         return string.Join("\n", items);
+    }
+
+    /// <summary>How many lines an edit has; null when it did not answer in time.</summary>
+    public static int? Lines(IntPtr edit) =>
+        SendMessageTimeoutW(edit, LineCount, IntPtr.Zero, null, AbortIfHung, Patience, out var count) == IntPtr.Zero ? null : count.ToInt32();
+
+    /// <summary>One line of an edit, cut at <see cref="Most"/> characters; null when it did not answer in time.</summary>
+    public static string? Line(IntPtr edit, int line)
+    {
+        // the edit reads the room it has from the start of the buffer
+        var text = new char[Most];
+        text[0] = (char)Most;
+        return SendMessageTimeoutW(edit, LineText, new IntPtr(line), text, AbortIfHung, Patience, out var copied) == IntPtr.Zero
+            ? null
+            : new string(text, 0, Math.Max(0, Math.Min(copied.ToInt32(), Most)));
     }
 
     // a list of checks turns the selected one round on a space

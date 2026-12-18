@@ -4,6 +4,7 @@
 using System.Reactive.Concurrency;
 using System.Reactive.Subjects;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
 
@@ -203,5 +204,32 @@ public sealed class BusyOverlayTests
         overlay.Time.ShouldBeNull();
         time.AdvanceBy(TimeSpan.FromSeconds(5));
         overlay.Ran.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TheLogOfTheWorkGoingOnIsShownOnceForAllItsReportsAndLetGoWhenItEnds()
+    {
+        var time = new HistoricalScheduler();
+        using var work = new Subject<BusyWork?>();
+        using var overlay = new BusyOverlay(work, time, new LogFold());
+        var log = new ToolLog();
+        void Tell(BusyWork? value)
+        {
+            work.OnNext(value);
+            time.AdvanceBy(TimeSpan.FromTicks(1));
+        }
+
+        Tell(new BusyWork("Reading", null));
+        overlay.Log.ShouldBeNull();
+        Tell(new BusyWork("Running", null, Counted: true, Log: log));
+        var shown = overlay.Log.ShouldNotBeNull();
+        shown.Source.ShouldBeSameAs(log);
+        Tell(new BusyWork("Running", 0.5, Counted: true, Log: log));
+        overlay.Log.ShouldBeSameAs(shown);
+
+        Tell(new BusyWork("Running again", null, Counted: true, Log: new ToolLog()));
+        overlay.Log.ShouldNotBeSameAs(shown);
+        Tell(null);
+        overlay.Log.ShouldBeNull();
     }
 }

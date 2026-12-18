@@ -139,7 +139,7 @@ public sealed class TerrainMakerTests : IDisposable
 
     private LodOutcome Run(ProjectSession session, IProgress<LodProgress>? progress = null)
     {
-        var outcome = Maker(session).Run("t", Mod, progress, TestContext.Current.CancellationToken);
+        var outcome = Maker(session).Run("t", Mod, progress, cancel: TestContext.Current.CancellationToken);
         session.Rerun("t", outcome.Step);
         return outcome;
     }

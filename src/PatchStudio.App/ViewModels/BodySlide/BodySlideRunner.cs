@@ -7,6 +7,7 @@ using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Tools;
 using ReactiveUI.Reactive;
@@ -105,7 +106,8 @@ internal sealed class BodySlideRunner(
         }
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true)), cancel.Token);
+        var log = new ToolLog();
+        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true, Log: log)), cancel.Token, log);
         try
         {
             if (!await watch.FollowAsync(work).ConfigureAwait(true) || session() is not { } open)
@@ -122,14 +124,14 @@ internal sealed class BodySlideRunner(
                 // a report can come after the end
                 if (building)
                 {
-                    working.OnNext(new BusyWork(Formats.Format(Formats.BodySlideBuilding, done, total), total == 0 ? null : (double)done / total, stop, Counted: true));
+                    working.OnNext(new BusyWork(Formats.Format(Formats.BodySlideBuilding, done, total), total == 0 ? null : (double)done / total, stop, Counted: true, Log: log));
                 }
             }
             Say(0);
             BuildOutcome outcome;
             try
             {
-                outcome = await Task.Run(() => builder.Build(status, mod, new Progress<int>(Say), cancel.Token), CancellationToken.None).ConfigureAwait(true);
+                outcome = await Task.Run(() => builder.Build(status, mod, new Progress<int>(Say), log, cancel.Token), CancellationToken.None).ConfigureAwait(true);
             }
             finally
             {

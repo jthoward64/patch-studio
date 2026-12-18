@@ -17,7 +17,7 @@ public sealed class PatcherUnloadTests
     public void APatcherUnloadsOnceDisposed(bool readSettings)
     {
         using var tree = new TempTree();
-        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
+        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), cancel: TestContext.Current.CancellationToken);
 
         var loaded = Loaded(built, readSettings);
 

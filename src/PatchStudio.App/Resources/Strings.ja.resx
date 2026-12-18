@@ -5322,6 +5322,24 @@
   <data name="LodBuildFresh" xml:space="preserve">
     <value>新しいテクスチャで LOD を生成</value>
   </data>
+  <data name="BusyLog" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="ToolFolderData" xml:space="preserve">
+    <value>&lt;データ&gt;</value>
+  </data>
+  <data name="ToolFolderProgram" xml:space="preserve">
+    <value>&lt;プログラム&gt;</value>
+  </data>
+  <data name="ToolFolderSettings" xml:space="preserve">
+    <value>&lt;設定&gt;</value>
+  </data>
+  <data name="ToolFolderOutput" xml:space="preserve">
+    <value>&lt;出力&gt;</value>
+  </data>
+  <data name="ToolFolderTemp" xml:space="preserve">
+    <value>&lt;一時&gt;</value>
+  </data>
   <data name="LodGenerating" xml:space="preserve">
     <value>DynDOLOD で LOD を生成中…</value>
   </data>

@@ -33,8 +33,8 @@ public sealed class SynthesisRunTests
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         var session = new ProjectSession(data, Project.New("P", null), tree.Path("project"), []);
 
-        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
-        PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken).ShouldBe(built);
+        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), cancel: TestContext.Current.CancellationToken);
+        PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", tree.Path("builds"), cancel: TestContext.Current.CancellationToken).ShouldBe(built);
         (IReadOnlyList<ProjectAction> Actions, IReadOnlyList<Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter> Stored) RunOnce(string folder, IReadOnlyDictionary<string, FormKey> kept)
         {
             using var patcher = PatcherAssembly.Load(built);
@@ -95,7 +95,7 @@ public sealed class SynthesisRunTests
         var (layers, runner) = (new SynthesisLayers(tree.Path("cache")), new ToolRunner(session, tree.Path("cache")));
         var source = new PatcherSource(repository, null, "SynthesisFixture.csproj", null, "Fixture");
 
-        using (var patcher = layers.Prepare(source, TestContext.Current.CancellationToken))
+        using (var patcher = layers.Prepare(source, cancel: TestContext.Current.CancellationToken))
         {
             patcher.Version.Length.ShouldBe(40);
             var defaults = SynthesisLayers.SettingsOf(patcher);
@@ -112,7 +112,7 @@ public sealed class SynthesisRunTests
         SynthesisLayers.CurrentVersion(layer.Run!, tree.Path("cache")).ShouldBe(layer.Run!.Version);
         var again = SynthesisLayers.SourceOf(layer).ShouldNotBeNull();
         (again.Repository, again.Project, again.Name).ShouldBe((repository, "SynthesisFixture.csproj", "Fixture"));
-        using (var patcher = layers.Prepare(again, TestContext.Current.CancellationToken))
+        using (var patcher = layers.Prepare(again, cancel: TestContext.Current.CancellationToken))
         {
             var settings = SynthesisLayers.SettingsOf(patcher, (string)layer.Run!.Settings["settings"]);
             settings.ShouldContain("\"Factor\": 4.0");
@@ -149,7 +149,7 @@ public sealed class SynthesisRunTests
         CopyFolder(FixturePatchers.Folder("SynthesisFixture"), source);
         var (layers, runner) = (new SynthesisLayers(cache), new ToolRunner(session, cache));
 
-        using (var patcher = layers.Prepare(new PatcherSource(null, source, "SynthesisFixture.csproj", null, "Fixture"), TestContext.Current.CancellationToken))
+        using (var patcher = layers.Prepare(new PatcherSource(null, source, "SynthesisFixture.csproj", null, "Fixture"), cancel: TestContext.Current.CancellationToken))
         {
             patcher.WritesToDisk.ShouldBeTrue();
             var settings = SynthesisLayers.SettingsOf(patcher).Replace("\"Touch\": \"\"", "\"Touch\": \"textures/base.dds\"", StringComparison.Ordinal)
@@ -215,7 +215,7 @@ public sealed class SynthesisRunTests
         var program = Path.Combine(source, "Program.cs");
         File.WriteAllText(program, File.ReadAllText(program).Replace("\"Clean\";", "Newtonsoft.Json.JsonConvert.DeserializeObject<string>(\"'Pinned'\");", StringComparison.Ordinal));
 
-        using var patcher = PatcherAssembly.Load(PatcherBuild.Build(source, "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken));
+        using var patcher = PatcherAssembly.Load(PatcherBuild.Build(source, "SynthesisCleanFixture.csproj", tree.Path("builds"), cancel: TestContext.Current.CancellationToken));
         var data = GameData.Load(TestAmethyst.Profile(tree, "+Base\n"));
         using var modlist = ModlistFolder.Mount(data, [], tree.Dir("run"), tree.Dir("written"));
         using var output = SynthesisRun.Run(
@@ -229,7 +229,7 @@ public sealed class SynthesisRunTests
     public void APatcherWithNoCallThatWritesFilesIsNotMarkedAndItsBuildKeepsTheAnswer()
     {
         using var tree = new TempTree();
-        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisCleanFixture"), "SynthesisCleanFixture.csproj", tree.Path("builds"), TestContext.Current.CancellationToken);
+        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisCleanFixture"), "SynthesisCleanFixture.csproj", tree.Path("builds"), cancel: TestContext.Current.CancellationToken);
 
         PatcherScan.WritesToDisk(built, PatcherAssembly.IsHost).ShouldBeFalse();
         File.ReadAllText(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(built))!, "writes-to-disk")).ShouldStartWith("false\n");

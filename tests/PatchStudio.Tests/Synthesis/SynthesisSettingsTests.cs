@@ -33,7 +33,7 @@ public sealed class SynthesisSettingsTests : IDisposable
 
     public SynthesisSettingsTests()
     {
-        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", _tree.Path("builds"), TestContext.Current.CancellationToken);
+        var built = PatcherBuild.Build(FixturePatchers.Folder("SynthesisFixture"), "SynthesisFixture.csproj", _tree.Path("builds"), cancel: TestContext.Current.CancellationToken);
         _patcher = new PreparedPatcher(new PatcherSource(null, "", "", null, "Fixture"), PatcherAssembly.Load(built), "1");
         var armory = _game.Mod("Armory");
         (var cuirass, var tag) = (armory.Armors.AddNew("SteelCuirass"), armory.Keywords.AddNew("ArmoryTag"));

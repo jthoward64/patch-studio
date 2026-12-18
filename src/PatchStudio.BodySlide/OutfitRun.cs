@@ -28,10 +28,11 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
     /// <param name="builds">The outfits.</param>
     /// <param name="output">The folder to write into, as if it were the data folder.</param>
     /// <param name="started">Told how many outfits were started.</param>
+    /// <param name="log">Given what the helper says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
     /// <returns>Each outfit, with why it was not built: empty when its data is gone or the helper crashed on it, null when it was built.</returns>
     /// <exception cref="ToolFailedException">The helper does not start.</exception>
-    public IReadOnlyList<(OutfitBuild Build, string? Reason)> Build(IReadOnlyList<OutfitBuild> builds, string output, Action<int>? started = null, CancellationToken cancel = default)
+    public IReadOnlyList<(OutfitBuild Build, string? Reason)> Build(IReadOnlyList<OutfitBuild> builds, string output, Action<int>? started = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(builds);
         var done = new Dictionary<OutfitBuild, string?>();
@@ -44,7 +45,7 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
                 continue;
             }
             var before = done.Count;
-            var (ended, underway) = Once(some, output, count => started?.Invoke(before + count), cancel);
+            var (ended, underway) = Once(some, output, count => started?.Invoke(before + count), log, cancel);
             foreach (var (build, reason) in ended)
             {
                 done[build] = reason;
@@ -64,26 +65,29 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
         return [.. builds.Select(b => (b, done.GetValueOrDefault(b, "")))];
     }
 
-    private (Dictionary<OutfitBuild, string?> Ended, HashSet<OutfitBuild> Underway) Once(IReadOnlyList<OutfitBuild> builds, string output, Action<int> started, CancellationToken cancel)
+    private (Dictionary<OutfitBuild, string?> Ended, HashSet<OutfitBuild> Underway) Once(IReadOnlyList<OutfitBuild> builds, string output, Action<int> started, ToolLog? log, CancellationToken cancel)
     {
         var run = Directory.CreateDirectory(Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"))).FullName;
+        log?.Name(output, ToolFolder.Output);
+        log?.Name(run, ToolFolder.Temp);
         try
         {
-            var (request, log) = (Path.Combine(run, "request"), Path.Combine(run, "log"));
+            var (request, record) = (Path.Combine(run, "request"), Path.Combine(run, "log"));
             using (var file = File.Create(request))
             {
                 JsonSerializer.Serialize(file, BuildRequests.Of(data, output, [.. builds.Select(b => BuildRequests.Of(data, b)!)]), BuildRequestJson.Default.BuildRequest);
             }
             var (exit, printed) = ToolProcess.Run(
-                BuildRequests.Helper(helper, [request, log], run),
+                BuildRequests.Helper(helper, [request, record], run),
                 _ =>
                 {
-                    started(Read(log).Count(l => l[0] == "start"));
+                    started(Read(record).Count(l => l[0] == "start"));
                     return null;
                 },
+                log: log,
                 cancel: cancel);
             var (ended, underway) = (new Dictionary<OutfitBuild, string?>(), new HashSet<OutfitBuild>());
-            foreach (var line in Read(log))
+            foreach (var line in Read(record))
             {
                 var build = builds[int.Parse(line[1], CultureInfo.InvariantCulture)];
                 if (line[0] == "start")

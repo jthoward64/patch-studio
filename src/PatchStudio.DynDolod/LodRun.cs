@@ -25,6 +25,8 @@ internal sealed class LodRun : IDisposable
     private readonly string _print;
     private readonly LayerPins _pinned;
     private readonly LodSources _sources;
+    private static readonly (string Flag, ToolFolder Kind)[] Folders = [("-o:", ToolFolder.Output), ("-t:", ToolFolder.Temp)];
+
     private readonly List<FolderReads> _reads = [];
     private readonly HashSet<string> _alsoFiles = [with(StringComparer.OrdinalIgnoreCase)], _alsoFolders = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -34,10 +36,11 @@ internal sealed class LodRun : IDisposable
     /// <param name="kept">The folder they run in, as <see cref="Hold"/> gives it.</param>
     /// <param name="sources">What they read.</param>
     /// <param name="windows">What becomes of their windows; null when they are no Windows programs.</param>
+    /// <param name="log">Given what they say as they go; null for nowhere.</param>
     /// <param name="cancel">Stops it.</param>
-    public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, ProgramWindows? windows, CancellationToken cancel)
+    public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, ProgramWindows? windows, ToolLog? log, CancellationToken cancel)
     {
-        (_session, _layer, _mod, _kept, _sources, _built) = (session, layer, mod, kept, sources, new BuiltMod(mod));
+        (_session, _layer, _mod, _kept, _sources, _built, Log) = (session, layer, mod, kept, sources, new BuiltMod(mod), log);
         _built.Repair();
         session.BuiltFolder = mod;
         WholeBuilds.ThrowIfEdited(_built, layer);
@@ -54,6 +57,9 @@ internal sealed class LodRun : IDisposable
         _pinned = new LayerPins(session.FilesBelow(layer));
         Files = Shown(_known.Data, [.. _pinned.Files, .. plugins.Select(p => (p, new FolderFile(Path.Combine(kept.Run("below"), p))))]);
     }
+
+    /// <summary>Given what they say as they go; null for nowhere.</summary>
+    public ToolLog? Log { get; }
 
     /// <summary>The worlds that can have distant detail.</summary>
     public IReadOnlyList<string> Worlds => _known.Worlds;
@@ -92,16 +98,26 @@ internal sealed class LodRun : IDisposable
         var run = Path.GetFileNameWithoutExtension(exe).ToUpperInvariant();
         using var mounted = Mount(run, files);
         string[] arguments = ["-sse", $"-d:{PathOf(mounted.Folder)}", $"-m:{PathOf(Settings)}", $"-p:{PathOf(Settings)}plugins.txt", .. more];
+        Log?.Name(PathOf(mounted.Folder), ToolFolder.Data);
+        Log?.Name(PathOf(Settings), ToolFolder.Settings);
+        Log?.Name(PathOf(Path.GetDirectoryName(exe)!), ToolFolder.Program);
+        foreach (var (flag, kind) in Folders)
+        {
+            foreach (var folder in more.Where(a => a.StartsWith(flag, StringComparison.Ordinal)))
+            {
+                Log?.Name(folder[flag.Length..], kind);
+            }
+        }
         try
         {
             if (act is null)
             {
-                ToolProcess.Run(_kept.Host.Command(_kept.Host.PathOf(exe), arguments), cancel: cancel);
+                ToolProcess.Run(_kept.Host.Command(_kept.Host.PathOf(exe), arguments), log: Log, cancel: cancel);
             }
             else
             {
                 // DynDOLOD takes the folder of what starts it for a mod manager's, and refuses to write in it
-                WindowedProgram.Run(_kept.Host, _kept.Run("starter"), exe, arguments, act, _ => stuck(), cancel);
+                WindowedProgram.Run(_kept.Host, _kept.Run("starter"), exe, arguments, act, _ => stuck(), Log, cancel);
             }
         }
         catch (ToolFailedException failed)

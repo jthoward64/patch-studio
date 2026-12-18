@@ -4,6 +4,7 @@
 using PatchStudio.Core;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.VirtualFolder;
 using ReactiveUI.Reactive;
@@ -30,7 +31,7 @@ internal sealed class LayerBuilds(
     Action built)
 {
     /// <summary>What a run is told: the project, its mod's folder, where to say what it is at and how much of that is done, and when to stop.</summary>
-    internal delegate LayerMade Program(ProjectSession open, string mod, IProgress<(string Text, double? Share)> progress, CancellationToken cancel);
+    internal delegate LayerMade Program(ProjectSession open, string mod, IProgress<(string Text, double? Share)> progress, ToolLog log, CancellationToken cancel);
 
     /// <param name="layer">The layer's ID.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
@@ -44,7 +45,8 @@ internal sealed class LayerBuilds(
         }
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token);
+        var log = new ToolLog();
+        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Log: log)), cancel.Token, log);
         try
         {
             if (!await watch.FollowAsync(work).ConfigureAwait(true) || session() is not { } open)
@@ -57,13 +59,13 @@ internal sealed class LayerBuilds(
                 // a report can come after the end
                 if (running)
                 {
-                    working.OnNext(new BusyWork(now.Text, now.Share, stop, Counted: true));
+                    working.OnNext(new BusyWork(now.Text, now.Share, stop, Counted: true, Log: log));
                 }
             });
             LayerMade outcome;
             try
             {
-                outcome = await Task.Run(() => run(open, mod, progress, cancel.Token), CancellationToken.None).ConfigureAwait(true);
+                outcome = await Task.Run(() => run(open, mod, progress, log, cancel.Token), CancellationToken.None).ConfigureAwait(true);
             }
             finally
             {

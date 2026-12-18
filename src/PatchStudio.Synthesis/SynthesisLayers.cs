@@ -4,6 +4,7 @@
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Synthesis.Settings;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Synthesis;
 
@@ -44,16 +45,19 @@ public sealed class SynthesisLayers(string cache)
     }
 
     /// <summary>Checks the source out, builds it and loads it.</summary>
+    /// <param name="source">The patcher.</param>
+    /// <param name="log">Given what the build says as it goes; null for nowhere.</param>
+    /// <param name="cancel">Stops it.</param>
     /// <exception cref="PatcherBuildException">Git or the build failed.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the prepared patcher owns the loaded assembly and unloads it")]
-    public PreparedPatcher Prepare(PatcherSource source, CancellationToken cancel = default)
+    public PreparedPatcher Prepare(PatcherSource source, ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         var (folder, version) = source.Repository is { } repository
             ? GitCheckout.Fetch(repository, source.Commit, Path.Combine(cache, "git"), cancel)
             : (source.Folder!, "folder");
         source = source.Project.Length > 0 ? source : source with { Project = PatcherBuild.FindProject(folder) };
-        var built = PatcherBuild.Build(folder, source.Project, Path.Combine(cache, "builds"), cancel);
+        var built = PatcherBuild.Build(folder, source.Project, Path.Combine(cache, "builds"), log, cancel);
         if (source.Folder is not null)
         {
             version = Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(built))!);

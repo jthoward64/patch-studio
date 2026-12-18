@@ -35,21 +35,22 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
     /// <param name="mod">The exported mod's folder.</param>
     /// <param name="fresh">Whether TexGen runs also when what it made before is made from what it would be now.</param>
     /// <param name="progress">Told what it is at.</param>
+    /// <param name="log">Given what TexGen and DynDOLOD say as they go; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
     /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
     /// <exception cref="LodFailedException">It gave nothing.</exception>
     /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
-    public LodOutcome Run(string layer, string mod, bool fresh = false, IProgress<LodProgress>? progress = null, CancellationToken cancel = default) =>
-        Go(layer, mod, shown: false, fresh, progress, cancel).Outcome!;
+    public LodOutcome Run(string layer, string mod, bool fresh = false, IProgress<LodProgress>? progress = null, ToolLog? log = null, CancellationToken cancel = default) =>
+        Go(layer, mod, shown: false, fresh, progress, log, cancel).Outcome!;
 
     /// <summary>Opens TexGen and then DynDOLOD for the user to set up as they are, over what a run would be over.</summary>
     /// <returns>The settings as the user left them, and what they made when both were run to the end; until the layer takes it, it counts as not built.</returns>
     /// <inheritdoc cref="Run"/>
-    public (LodSettings Settings, LodOutcome? Outcome) SetUp(string layer, string mod, IProgress<LodProgress>? progress = null, CancellationToken cancel = default) =>
-        Go(layer, mod, shown: true, fresh: true, progress, cancel);
+    public (LodSettings Settings, LodOutcome? Outcome) SetUp(string layer, string mod, IProgress<LodProgress>? progress = null, ToolLog? log = null, CancellationToken cancel = default) =>
+        Go(layer, mod, shown: true, fresh: true, progress, log, cancel);
 
-    private (LodSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, bool fresh, IProgress<LodProgress>? progress, CancellationToken cancel)
+    private (LodSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, bool fresh, IProgress<LodProgress>? progress, ToolLog? log, CancellationToken cancel)
     {
         var settings = session.Project.Layers.First(l => l.Id == layer).Lod ?? LodSettings.Default;
         if (!program.IsWhole)
@@ -58,7 +59,7 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
         }
         using var kept = LodRun.Hold(cache, host);
         progress?.Report(new(LodStage.Preparing));
-        using var run = new LodRun(session, layer, mod, kept, LodSources.Detail, shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, cancel);
+        using var run = new LodRun(session, layer, mod, kept, LodSources.Detail, shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, log, cancel);
         var app = new LodCopy(program.Folder, program.Files(), Path.Combine(kept.Root, "app"), LodFolders.Cache, LodFolders.Outputs, cancel);
         var (made, over) = (Path.Combine(app.Folder, LodFolders.TexGenOutput), Path.Combine(app.Folder, LodFolders.Output));
         try

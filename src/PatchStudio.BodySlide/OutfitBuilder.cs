@@ -40,9 +40,10 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
     /// <param name="status">What to build, as <see cref="Status(string)"/> gave it.</param>
     /// <param name="mod">The exported mod's folder.</param>
     /// <param name="progress">Told how many outfits were started.</param>
+    /// <param name="log">Given what the helper says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>; what is in the mod by then stays.</param>
     /// <exception cref="BuildFailedException">The helper does not start, or the drive is full; what is in the mod by then stays.</exception>
-    public BuildOutcome Build(BuildStatus status, string mod, IProgress<int>? progress = null, CancellationToken cancel = default)
+    public BuildOutcome Build(BuildStatus status, string mod, IProgress<int>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(status);
         var built = new BuiltMod(mod);
@@ -58,7 +59,7 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
             var output = LayerFolder.In(session.LayerRoot);
             try
             {
-                var made = Made([.. recipes.Keys], output.Location, started => progress?.Report(before + started), cancel);
+                var made = Made([.. recipes.Keys], output.Location, started => progress?.Report(before + started), log, cancel);
                 failed.AddRange(made.Where(m => m.Reason is not null).Select(m => (m.Build, m.Reason!)));
                 var parts = made.Where(m => m.Reason is null).AsParallel()
                     .ToDictionary(m => m.Build.Outfit.Output, m => (BuiltPart?)(BuiltPart.Of(recipes[m.Build], output.Location, m.Build.Files) with { Layer = m.Build.Layer }), StringComparer.OrdinalIgnoreCase);
@@ -85,15 +86,15 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
     /// <returns>Those that were not built, and why; what they left in the folder may not be whole.</returns>
     /// <exception cref="BuildFailedException">The helper does not start, or the drive is full.</exception>
     public IReadOnlyList<(OutfitBuild Build, string Reason)> Into(IReadOnlyList<OutfitBuild> builds, string folder, CancellationToken cancel = default) =>
-        [.. Made(builds, folder, null, cancel).Where(m => m.Reason is not null).Select(m => (m.Build, m.Reason!))];
+        [.. Made(builds, folder, null, null, cancel).Where(m => m.Reason is not null).Select(m => (m.Build, m.Reason!))];
 
     /// <returns>Each outfit, with why it was not built.</returns>
-    private List<(OutfitBuild Build, string? Reason)> Made(IReadOnlyList<OutfitBuild> builds, string output, Action<int>? started, CancellationToken cancel)
+    private List<(OutfitBuild Build, string? Reason)> Made(IReadOnlyList<OutfitBuild> builds, string output, Action<int>? started, ToolLog? log, CancellationToken cancel)
     {
         IReadOnlyList<(OutfitBuild Build, string? Reason)> made;
         try
         {
-            made = _run.Build(builds, output, started, cancel);
+            made = _run.Build(builds, output, started, log, cancel);
         }
         catch (ToolFailedException stopped)
         {

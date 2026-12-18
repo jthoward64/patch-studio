@@ -42,10 +42,13 @@ public sealed class LodRunnerTests
         });
         var asked = new List<string>();
         TimeSpan? ran = null;
+        List<string>? logged = null;
         using var answering = project.AskDynDolod.Message.RegisterHandler(context =>
         {
             asked.Add(context.Input.Text);
             ran = project.Busy!.Ran;
+            var log = project.Busy.Log!.Source;
+            logged = [.. log.Lines.Select(l => ToolLogText.Short(l, log.Folders))];
             context.SetOutput("Ignore");
         });
         using var picking = project.AskProgram.RegisterHandler(context =>
@@ -75,7 +78,9 @@ public sealed class LodRunnerTests
         await Tagged(null).ConfigureAwait(true);
         asked.ShouldBe(["Old textures found"]);
         ran.ShouldNotBeNull();
+        logged.ShouldBe([$"[00:00] Using Data Path: {Strings.ToolFolderData}/", "[00:01] \tCreating rock"]);
         project.Busy!.Ran.ShouldBeNull();
+        project.Busy.Log.ShouldBeNull();
         var row = told.ShouldHaveSingleItem().Rows.ShouldHaveSingleItem();
         (row.Text, row.Help, row.Page).ShouldBe((Punctuation.Labeled(Punctuation.Qualified("odd rock", Strings.LodMessageError), 1), Strings.LodMessageOtherHelp, LodMessageKinds.Index));
         row.Details.ShouldBe(["Error: odd rock"]);

@@ -78,7 +78,7 @@ internal sealed class SynthesisRunner(
     {
         work.Say(Formats.Format(Formats.SynthesisBuilding, source.Name));
         var builds = new SynthesisLayers(cache());
-        var patcher = await Task.Run(() => builds.Prepare(source, work.Cancel), work.Cancel).ConfigureAwait(true);
+        var patcher = await Task.Run(() => builds.Prepare(source, work.Log, work.Cancel), work.Cancel).ConfigureAwait(true);
         SynthesisTool? tool = null;
         try
         {

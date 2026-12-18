@@ -178,7 +178,7 @@ public sealed class BehaviorPatcherTests : IDisposable
 
     private BehaviorOutcome Run(ProjectSession session)
     {
-        var outcome = new BehaviorPatcher(session, _tree.Path("cache")).Run("m", Mod, TestContext.Current.CancellationToken);
+        var outcome = new BehaviorPatcher(session, _tree.Path("cache")).Run("m", Mod, cancel: TestContext.Current.CancellationToken);
         session.Rerun("m", outcome.Step);
         return outcome;
     }

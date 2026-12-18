@@ -51,10 +51,10 @@ internal sealed class GrassRunner(
         return await _questions.Grass.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
     }
 
-    protected override LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, CancellationToken cancel) =>
-        new GrassMaker(with.Open, with.Program, with.Setup.GrassCache).Run(layer, mod, progress, cancel);
+    protected override LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel) =>
+        new GrassMaker(with.Open, with.Program, with.Setup.GrassCache).Run(layer, mod, progress, log, cancel);
 
-    protected override (GrassSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) =>
+    protected override (GrassSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel) =>
         throw new NotSupportedException("It is set up only in its layer's settings");
 
     protected override string TextOf(LodProgress progress) => GrassText.Of(progress);

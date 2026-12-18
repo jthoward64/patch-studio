@@ -9,6 +9,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Tools;
 using ReactiveUI.Reactive;
@@ -91,12 +92,12 @@ internal abstract class LodRunner<TSettings, TProgram>(
     }
 
     /// <inheritdoc/>
-    public Task BuildAsync(string layer, bool fresh, CancellationToken batch) => RunAsync(layer, (run, mod, progress, cancel) => Made(Run(run, layer, mod, fresh, progress, cancel)), batch);
+    public Task BuildAsync(string layer, bool fresh, CancellationToken batch) => RunAsync(layer, (run, mod, progress, log, cancel) => Made(Run(run, layer, mod, fresh, progress, log, cancel)), batch);
 
     /// <inheritdoc/>
-    public Task SetUpAsync(string layer) => RunAsync(layer, (run, mod, progress, cancel) =>
+    public Task SetUpAsync(string layer) => RunAsync(layer, (run, mod, progress, log, cancel) =>
     {
-        var (settings, outcome) = SetUp(run, layer, mod, progress, cancel);
+        var (settings, outcome) = SetUp(run, layer, mod, progress, log, cancel);
         return (outcome is null ? new LayerMade(null) : Made(outcome)) with { Edit = project => Choose(project, layer, settings) };
     }, CancellationToken.None);
 
@@ -120,9 +121,9 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <param name="saving">Told how the window was left.</param>
     protected abstract Task<TSettings?> AskAsync(ProjectSession open, TProgram program, string? layer, TSettings? before, SaveChoice saving);
 
-    protected abstract LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, CancellationToken cancel);
+    protected abstract LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel);
 
-    protected abstract (TSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel);
+    protected abstract (TSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel);
 
     /// <summary>How a run stands.</summary>
     protected virtual string TextOf(LodProgress progress) => LodText.Of(progress);
@@ -147,7 +148,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
         ? new(LodText.Of(group), LodText.Help(group.Kind), page, group.Lines)
         : new(group.Lines[0]);
 
-    private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, CancellationToken, LayerMade> run, CancellationToken batch)
+    private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, ToolLog, CancellationToken, LayerMade> run, CancellationToken batch)
     {
         if (await ProgramAsync().ConfigureAwait(true) is not { } program)
         {
@@ -156,7 +157,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
         var with = setup();
         await builds.RunAsync(
             layer,
-            (open, mod, progress, cancel) => run(new(open, program, with, q => Ask(q, cancel)), mod, new Stages(progress, TextOf), cancel),
+            (open, mod, progress, log, cancel) => run(new(open, program, with, q => Ask(q, cancel)), mod, new Stages(progress, TextOf), log, cancel),
             failed => failed is LodFailedException making ? TextOf(making) : null,
             batch).ConfigureAwait(true);
     }

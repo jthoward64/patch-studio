@@ -106,8 +106,13 @@ public sealed partial class CustomTool(
             ["{plugins}"] = Named(plugins),
             ["{ini}"] = Named(ini),
         });
+        run.Log?.Name(Named(run.Data!), ToolFolder.Data);
+        run.Log?.Name(Named(run.Output), ToolFolder.Output);
+        run.Log?.Name(Named(ini), ToolFolder.Settings);
+        run.Log?.Name(Named(folder), ToolFolder.Program);
         // it keeps settings and logs of its own beside itself
-        _ended = ToolProcess.Run(program.ForWindows ? host.Command(Named(program.Path), arguments, folder, run.Output) : new ToolCommand(program.Path, arguments, folder), cancel: run.Cancel);
+        _ended = ToolProcess.Run(
+            program.ForWindows ? host.Command(Named(program.Path), arguments, folder, run.Output) : new ToolCommand(program.Path, arguments, folder), log: run.Log, cancel: run.Cancel);
         if (program.WaitForDone)
         {
             done();

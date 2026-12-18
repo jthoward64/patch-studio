@@ -10,6 +10,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.DynDolod;
@@ -243,6 +244,19 @@ public sealed class LodMakerTests : IDisposable
         TexGenRan().ShouldBeFalse();
     }
 
+    [Fact]
+    public void WhatTexGenWritesInItsLogComesAsItIsWrittenWithTheFoldersItWasGivenNamed()
+    {
+        var session = Open(LodSettings.Default);
+        var log = new ToolLog();
+
+        Run(session, log: log);
+
+        var data = log.Folders.First(f => f.Kind == ToolFolder.Data).Folder;
+        log.Lines.ShouldBe([$"[00:00] Using Data Path: {data}/", "[00:01] \tCreating rock"]);
+        log.Folders.Select(f => f.Kind).Distinct().ShouldBe([ToolFolder.Data, ToolFolder.Settings, ToolFolder.Program, ToolFolder.Temp], ignoreOrder: true);
+    }
+
     // and forgets that it did
     private bool TexGenRan()
     {
@@ -302,9 +316,9 @@ public sealed class LodMakerTests : IDisposable
     private LodMaker Maker(ProjectSession session, Func<LodQuestion, string?>? ask = null) =>
         new(session, _program, Tree.Path("cache"), f => new ShellHost(f), ask ?? (q => throw new InvalidOperationException(q.Text)));
 
-    private LodOutcome Run(ProjectSession session, Func<LodQuestion, string?>? ask = null, bool fresh = false)
+    private LodOutcome Run(ProjectSession session, Func<LodQuestion, string?>? ask = null, bool fresh = false, ToolLog? log = null)
     {
-        var outcome = Maker(session, ask).Run("d", Mod, fresh, cancel: TestContext.Current.CancellationToken);
+        var outcome = Maker(session, ask).Run("d", Mod, fresh, log: log, cancel: TestContext.Current.CancellationToken);
         session.Rerun("d", outcome.Step);
         return outcome;
     }

@@ -70,10 +70,10 @@ internal sealed class PgPatcherRunner(
         var (with, outfits) = (setup(), outfitsCache());
         await builds.RunAsync(
             layer,
-            (open, mod, progress, cancel) =>
+            (open, mod, progress, log, cancel) =>
             {
                 var outcome = new MeshPatcher(open, with.Program, new OutfitBuilder(open, outfits), with.Cache)
-                    .Run(layer, mod, fresh, new Stages(progress), cancel);
+                    .Run(layer, mod, fresh, new Stages(progress), log, cancel);
                 string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Errors];
                 return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
             },

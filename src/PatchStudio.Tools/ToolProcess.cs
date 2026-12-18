@@ -21,17 +21,19 @@ public static class ToolProcess
     /// <param name="command">How it is started.</param>
     /// <param name="failure">Given the end of what it printed so far, every moment and once it ended, says what failed; null while nothing did.</param>
     /// <param name="answer">Given each line it prints, says what to write to it; null for nothing. It reads nothing without it.</param>
+    /// <param name="log">Given what it prints as it comes, but for the lines <paramref name="answer"/> is given; null for nowhere.</param>
     /// <param name="cancel">Stops it.</param>
     /// <returns>Its exit code, and the end of what it printed.</returns>
     /// <exception cref="ToolFailedException">It does not start, or failed as told; it and the programs it started are stopped.</exception>
     /// <exception cref="OperationCanceledException">It was cancelled; it and the programs it started are stopped.</exception>
-    public static (int Exit, string Printed) Run(ToolCommand command, Func<string, string?>? failure = null, Func<string, string?>? answer = null, CancellationToken cancel = default)
+    public static (int Exit, string Printed) Run(ToolCommand command, Func<string, string?>? failure = null, Func<string, string?>? answer = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         cancel.ThrowIfCancellationRequested();
         var printed = new StringBuilder();
         void Print(string line)
         {
+            log?.Add(line);
             lock (printed)
             {
                 printed.AppendLine(line);

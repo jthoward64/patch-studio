@@ -5,7 +5,8 @@ namespace PatchStudio.Tests.Support;
 
 /// <summary>Scripts in the place of TexGen and DynDOLOD, which tell of their windows as the helper would, for a <see cref="ShellHost"/>. Files beside their
 /// folder change what they do: <c>ask</c> has TexGen ask something first, <c>die</c> has DynDOLOD end early, <c>saved.ini</c> is what the user saves in
-/// DynDOLOD's own windows, and <c>close</c> has the user close it without a run, and <c>summary</c> has DynDOLOD write its Summary. What they saw is in <c>seen</c>.</summary>
+/// DynDOLOD's own windows, and <c>close</c> has the user close it without a run, and <c>summary</c> has DynDOLOD write its Summary. What they saw is in <c>seen</c>.
+/// TexGen says its data folder and a line with an escaped tab in its log.</summary>
 public static class FakeDynDolod
 {
     private const string Common = """
@@ -16,6 +17,7 @@ public static class FakeDynDolod
         button() { [ -z "$PRESSED" ] || printf 'control\t%s\tTButton\t1\t%s\n' "$1" "$1"; }
         wait() { [ -n "$PRESSED" ] || return 0; echo shown; read -r _ pressed; echo "$pressed" >> "$seen/presses"; }
         ended() { [ -z "$PRESSED" ] || printf 'ended\t0\n'; exit 0; }
+        say() { [ -z "$PRESSED" ] || printf 'log\t%s\n' "$1"; }
 
         """;
 
@@ -27,6 +29,7 @@ public static class FakeDynDolod
         tree.File("apps/DynDOLOD/Edit Scripts/DynDOLOD/Configs/DynDOLOD_SSE_worldspace_ignore.txt", "// not offered\nSkyrim.esm;0001;TestWorld\n");
         tree.File("apps/DynDOLOD/TexGenx64.exe", seen + Common + """
             cat "$plugins" > "$seen/plugins"; cat "$presets/DynDOLOD_SSE_TexGen.ini" > "$seen/texgen.ini"; (cd "$data" && find . -type f) > "$seen/texgen-files"
+            say "[00:00] Using Data Path: $data"; say '[00:01] \tCreating rock'
             window TfrmTexGen; button Start; wait
             if [ -e "$world/ask" ]; then
               window TForm; label 'Old <b>textures</b> found'; button '&Ignore'; button 'Exit TexGen'; wait

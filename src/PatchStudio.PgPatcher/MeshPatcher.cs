@@ -46,13 +46,14 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
     /// <param name="mod">The exported mod's folder.</param>
     /// <param name="fresh">Whether to start from nothing, also when the last run could be updated.</param>
     /// <param name="progress">Told what it is at, and how much of that is done when it can tell.</param>
+    /// <param name="log">Given what PGPatcher says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
     /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
     /// <exception cref="PatchFailedException">It gave nothing.</exception>
     /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
     /// <exception cref="BuildFailedException">An outfit it needs was not built, as the helper does not start or the drive is full.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
-    public PatchOutcome Run(string layer, string mod, bool fresh = false, IProgress<(PatchStage Stage, double? Share)>? progress = null, CancellationToken cancel = default)
+    public PatchOutcome Run(string layer, string mod, bool fresh = false, IProgress<(PatchStage Stage, double? Share)>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         var patching = session.Project.Layers.First(l => l.Id == layer).Patching ?? MeshPatching.Default;
         var built = new BuiltMod(mod);
@@ -76,7 +77,7 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             var last = fresh ? null : Last(built.Parts.GetValueOrDefault(key), kept.State(session.Project.Id, layer));
 
             Dictionary<string, FolderFile> all;
-            PgLog log;
+            PgLog patched;
             // the mounts are let go before what they gave is taken
             {
                 WritePlugins(kept.Run("appdata"), order.Select(p => p.FileName.String).Concat(plugins));
@@ -101,7 +102,9 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
                     last?.Files.Select(f => (f.Path, new FolderFile(f.Real, f.Written))) ?? [], kept.Run("output"), copies.Location);
                 PgSettings.Write(kept.Run("cfg"), patching, ranks, Path.GetDirectoryName(game.Folder)!, output.Folder, data.Language);
                 progress?.Report((PatchStage.Patching, null));
-                log = Patched(kept, last is not null, progress, cancel);
+                log?.Name(game.Folder, ToolFolder.Data);
+                log?.Name(output.Folder, ToolFolder.Output);
+                patched = Patched(kept, last is not null, progress, log, cancel);
                 cancel.ThrowIfCancellationRequested();
                 var changes = output.Changes();
                 var gone = changes.Deleted.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -137,7 +140,7 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             {
                 Inputs = session.FileInputsBelow([], ["meshes", "textures"], layer) with { Below = session.NewLayerInputs(layer).Below },
             };
-            return new(new GeneratedStep("PGPatcher", EspWriter.Id, run, records.Actions) { Carried = records.Stored }, part.Files.Count, left, log.Errors);
+            return new(new GeneratedStep("PGPatcher", EspWriter.Id, run, records.Actions) { Carried = records.Stored }, part.Files.Count, left, patched.Errors);
         }
         finally
         {
@@ -202,9 +205,11 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
         ]);
     }
 
-    private PgLog Patched(PatcherCache kept, bool update, IProgress<(PatchStage, double?)>? progress, CancellationToken cancel)
+    private PgLog Patched(PatcherCache kept, bool update, IProgress<(PatchStage, double?)>? progress, ToolLog? log, CancellationToken cancel)
     {
         var logs = kept.Run("log");
+        log?.Name(kept.Run("cfg"), ToolFolder.Settings);
+        log?.Name(program.Folder, ToolFolder.Program);
         var told = (double?)null;
         string? Told(string printed)
         {
@@ -224,15 +229,15 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
         var said = "";
         try
         {
-            (_, said) = ToolProcess.Run(new ToolCommand(program.Path, arguments, program.Folder), Told, cancel: cancel);
+            (_, said) = ToolProcess.Run(new ToolCommand(program.Path, arguments, program.Folder), Told, log: log, cancel: cancel);
         }
         catch (ToolFailedException ended)
         {
             said = ended.Output.Length > 0 ? ended.Output : ended.Message;
         }
-        var log = PgLog.Read(logs, said);
-        return log.Critical is { } critical ? throw new PatchFailedException(PatchFailure.GaveUp, critical)
-            : log.Finished ? log
+        var read = PgLog.Read(logs, said);
+        return read.Critical is { } critical ? throw new PatchFailedException(PatchFailure.GaveUp, critical)
+            : read.Finished ? read
             : throw new PatchFailedException(PatchFailure.Stopped, said.Split('\n')[^1].Trim());
     }
 

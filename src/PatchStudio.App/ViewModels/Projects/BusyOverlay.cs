@@ -4,7 +4,6 @@
 using System.Diagnostics;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
-using PatchStudio.Core.Logging;
 using PatchStudio.Logging;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -39,16 +38,20 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
     private BusyWork? _current;
     private (string Text, long Started)? _logged;
     private IDisposable? _pending;
+    private readonly LogFold _fold;
 
     /// <param name="work">The work going on, null for none.</param>
     /// <param name="scheduler">Where it is shown and timed; the UI thread when null.</param>
-    public BusyOverlay(IObservable<BusyWork?> work, IScheduler? scheduler = null)
+    /// <param name="fold">Whether a log is unfolded; the app's own when null.</param>
+    public BusyOverlay(IObservable<BusyWork?> work, IScheduler? scheduler = null, LogFold? fold = null)
     {
         var ui = _ui = scheduler ?? RxSchedulers.MainThreadScheduler;
+        _fold = fold ?? LogFold.App;
         _subscription = work.ObserveOn(ui).Subscribe(w =>
         {
             _current = w;
             Working = w is not null;
+            ShowLog(w?.Log);
             LogChange(w);
             Estimate(w);
             Count(w);
@@ -87,6 +90,13 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>What the programs of the work going on say as they go; null for work that runs none.</summary>
+    public ToolLogView? Log
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>How long timed work has left, by its pace averaged over time; null until it has made enough reports.</summary>
     public TimeSpan? Remaining
     {
@@ -113,6 +123,16 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
     public string? Time => Remaining is { } remaining ? Formats.Format(Formats.TimeLeft, Clock.Text(remaining))
         : Ran is { } ran ? Formats.Format(Formats.TimeElapsed, Clock.Text(ran))
         : null;
+
+    private void ShowLog(PatchStudio.Tools.ToolLog? log)
+    {
+        if (ReferenceEquals(log, Log?.Source))
+        {
+            return;
+        }
+        Log?.Dispose();
+        Log = log is null ? null : new ToolLogView(log, _fold, _ui);
+    }
 
     private void Count(BusyWork? work)
     {
@@ -188,7 +208,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
         {
             return;
         }
-        var log = Log.For(WorkLog.Category);
+        var log = Core.Logging.Log.For(WorkLog.Category);
         if (_logged is { } ended)
         {
             var elapsed = (long)Stopwatch.GetElapsedTime(ended.Started).TotalMilliseconds;
@@ -207,5 +227,6 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
         _ticking?.Dispose();
         _counting?.Dispose();
         _subscription.Dispose();
+        Log?.Dispose();
     }
 }

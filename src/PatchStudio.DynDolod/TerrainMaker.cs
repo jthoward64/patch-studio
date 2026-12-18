@@ -27,25 +27,27 @@ public sealed class TerrainMaker(ProjectSession session, TerrainProgram program,
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The exported mod's folder.</param>
     /// <param name="progress">Told what it is at.</param>
+    /// <param name="log">Given what xLODGen says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
     /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
     /// <exception cref="LodFailedException">It gave nothing.</exception>
     /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
-    public LodOutcome Run(string layer, string mod, IProgress<LodProgress>? progress = null, CancellationToken cancel = default) => Go(layer, mod, shown: false, progress, cancel).Outcome!;
+    public LodOutcome Run(string layer, string mod, IProgress<LodProgress>? progress = null, ToolLog? log = null, CancellationToken cancel = default) =>
+        Go(layer, mod, shown: false, progress, log, cancel).Outcome!;
 
     /// <summary>Opens xLODGen for the user to set up, over what a run would be over; it saves its settings once it generates.</summary>
     /// <returns>The settings as the user left them, and what it made when it ran to the end; until the layer takes it, it counts as not built.</returns>
     /// <inheritdoc cref="Run"/>
-    public (TerrainSettings Settings, LodOutcome? Outcome) SetUp(string layer, string mod, IProgress<LodProgress>? progress = null, CancellationToken cancel = default) =>
-        Go(layer, mod, shown: true, progress, cancel);
+    public (TerrainSettings Settings, LodOutcome? Outcome) SetUp(string layer, string mod, IProgress<LodProgress>? progress = null, ToolLog? log = null, CancellationToken cancel = default) =>
+        Go(layer, mod, shown: true, progress, log, cancel);
 
-    private (TerrainSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, IProgress<LodProgress>? progress, CancellationToken cancel)
+    private (TerrainSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, IProgress<LodProgress>? progress, ToolLog? log, CancellationToken cancel)
     {
         var settings = session.Project.Layers.First(l => l.Id == layer).Terrain ?? TerrainSettings.Default;
         using var kept = LodRun.Hold(cache, host);
         progress?.Report(new(LodStage.Preparing));
-        using var run = new LodRun(session, layer, mod, kept, LodSources.Terrain, shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, cancel);
+        using var run = new LodRun(session, layer, mod, kept, LodSources.Terrain, shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, log, cancel);
         var app = new LodCopy(program.Folder, program.Files(), Path.Combine(kept.Root, "xlodgen"), null, [], cancel);
         TerrainOptions.Write(run.Settings, settings);
         progress?.Report(new(shown ? LodStage.TerrainOpen : LodStage.Terrain));

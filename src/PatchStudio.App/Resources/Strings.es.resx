@@ -5322,6 +5322,24 @@
   <data name="LodBuildFresh" xml:space="preserve">
     <value>Generar LOD con texturas nuevas</value>
   </data>
+  <data name="BusyLog" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="ToolFolderData" xml:space="preserve">
+    <value>&lt;datos&gt;</value>
+  </data>
+  <data name="ToolFolderProgram" xml:space="preserve">
+    <value>&lt;programa&gt;</value>
+  </data>
+  <data name="ToolFolderSettings" xml:space="preserve">
+    <value>&lt;ajustes&gt;</value>
+  </data>
+  <data name="ToolFolderOutput" xml:space="preserve">
+    <value>&lt;salida&gt;</value>
+  </data>
+  <data name="ToolFolderTemp" xml:space="preserve">
+    <value>&lt;temporal&gt;</value>
+  </data>
   <data name="LodGenerating" xml:space="preserve">
     <value>Generando LOD con DynDOLOD…</value>
   </data>

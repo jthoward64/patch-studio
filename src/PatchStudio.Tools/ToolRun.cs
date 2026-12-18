@@ -17,4 +17,7 @@ public sealed record ToolRun(ProjectSession Session, string? Again, string Folde
 {
     /// <summary>The plugins in the data folder that hold the records of the layers below, in load order, as <see cref="ITool.ShowsRecords"/> asks for them.</summary>
     public IReadOnlyList<(string Name, string Real)> Plugins { get; init; } = [];
+
+    /// <summary>Given what its programs say as they go; null for nowhere.</summary>
+    public ToolLog? Log { get; init; }
 }

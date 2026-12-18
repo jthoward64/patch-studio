@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:dock="using:Dock.Avalonia.Controls"
              xmlns:panels="using:PatchStudio.Views.Projects.Panels"
              xmlns:res="using:PatchStudio.Resources"
+             xmlns:controls="using:PatchStudio.Views.Controls"
              x:Class="PatchStudio.Views.Projects.ProjectView"
              x:DataType="vm:ProjectViewModel">
   <UserControl.Styles>
@@ -50,12 +51,26 @@ SPDX-License-Identifier: GPL-3.0-only
           <ContentControl x:Name="ShownWork" Content="{Binding Busy.Shown}" HorizontalAlignment="Center" VerticalAlignment="Center">
             <ContentControl.ContentTemplate>
               <DataTemplate x:DataType="vm:BusyWork">
-                <Border Classes="card" MinWidth="320" Padding="16">
+                <Border Classes="card" MinWidth="320" MaxWidth="720" Padding="16">
                   <StackPanel Spacing="8">
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
                     <ProgressBar Maximum="1" Value="{Binding Done, TargetNullValue=0}" IsIndeterminate="{Binding Done, Converter={x:Static ObjectConverters.IsNull}}" />
                     <TextBlock x:Name="TimeLeft" Classes="secondary" Text="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Time}"
                                IsVisible="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Time, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <StackPanel x:Name="WorkLog" x:DataType="vm:ToolLogView" Spacing="8" DataContext="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Log}"
+                                IsVisible="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Log, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <TextBlock x:Name="NewestLogLine" Classes="secondary" FontFamily="monospace" TextTrimming="CharacterEllipsis" MaxLines="1"
+                                 Text="{Binding Folded}" IsVisible="{Binding Folded, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <Expander Header="{x:Static res:Strings.BusyLog}" HorizontalAlignment="Stretch" IsExpanded="{Binding Open, Mode=TwoWay}">
+                        <StackPanel Spacing="4">
+                          <SelectableTextBlock Classes="secondary" FontFamily="monospace" Text="{Binding Legend}"
+                                               IsVisible="{Binding Legend, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <ScrollViewer Height="240" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" controls:FollowEnd.IsOn="True">
+                            <SelectableTextBlock FontFamily="monospace" TextWrapping="NoWrap" Text="{Binding Text}" />
+                          </ScrollViewer>
+                        </StackPanel>
+                      </Expander>
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                       <Button x:Name="FinishWork" Content="{x:Static res:Strings.BusyDone}" Command="{Binding Finish}"
                               IsVisible="{Binding Finish, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -15,6 +15,7 @@ namespace PatchStudio.Tools.Windows;
 /// Fields are separated by tabs. It prints <c>window id class enabled text</c>, each followed by its <c>control id class enabled text</c> lines,
 /// then <c>shown</c>; and <c>ended code</c> at the end. A list has its items as its text, one a line.
 /// With <c>--run</c> first it only runs the program, with its own input and output, and ends as it did.
+/// While it runs it prints <c>log text</c> for each line the program adds to the log in its main window.
 /// It reads <c>press id</c>, <c>check id item</c>, which turns an item of a list of checks round, and <c>close id</c>, which first gives the window time to finish.
 /// </remarks>
 internal static class Program
@@ -64,10 +65,15 @@ internal static class Program
         using var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
         new Thread(Listen) { IsBackground = true }.Start();
         var last = "";
+        var log = new WindowLog();
         int? ended;
         while ((ended = Native.Ended(process, Moment)) is null)
         {
             var pressed = Interlocked.Exchange(ref _pressed, 0) == 1;
+            foreach (var line in log.Written(Native.Windows(id)))
+            {
+                output.Write("log\t" + Escaped(line) + "\n");
+            }
             var shown = Shown(id);
             if (pressed || shown != last)
             {

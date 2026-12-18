@@ -63,10 +63,10 @@ internal sealed class PandoraRunner(
     /// <param name="batch">Stops the run of builds it is part of.</param>
     public Task BuildAsync(string layer, CancellationToken batch = default) => builds.RunAsync(
         layer,
-        (open, mod, progress, cancel) =>
+        (open, mod, progress, log, cancel) =>
         {
             progress.Report((Strings.PandoraRunning, null));
-            var outcome = new BehaviorPatcher(open, cache()).Run(layer, mod, cancel);
+            var outcome = new BehaviorPatcher(open, cache()).Run(layer, mod, log, cancel);
             return new LayerMade(outcome.Step, outcome.Errors.Count == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PandoraNoticeIntro, outcome.Files), outcome.Errors));
         },
         failed => failed is not BehaviorFailedException ? null

@@ -22,9 +22,15 @@ public abstract class ProgramTool : ITool
     {
         ArgumentNullException.ThrowIfNull(run);
         CheckInputs(run);
+        if (run.Data is { } data)
+        {
+            run.Log?.Name(data, ToolFolder.Data);
+        }
+        run.Log?.Name(run.Output, ToolFolder.Output);
+        run.Log?.Name(run.Folder, ToolFolder.Temp);
         foreach (var command in Commands(run))
         {
-            var (code, printed) = ToolProcess.Run(command, p => Failure(run, p), cancel: run.Cancel);
+            var (code, printed) = ToolProcess.Run(command, p => Failure(run, p), log: run.Log, cancel: run.Cancel);
             CheckEnd(run, code, printed);
         }
         CheckOutput(run);

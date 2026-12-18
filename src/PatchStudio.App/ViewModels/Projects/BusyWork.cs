@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Windows.Input;
+using PatchStudio.Tools;
 
 namespace PatchStudio.ViewModels.Projects;
 
@@ -12,4 +13,5 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Timed">Whether it can run long enough to be told how long it has left.</param>
 /// <param name="Finish">Says the user is done, for work that waits for them; null otherwise.</param>
 /// <param name="Counted">Whether it runs an outside program, so how long it has run is told while how long it has left is not.</param>
-internal sealed record BusyWork(string Text, double? Done, ICommand? Cancel = null, bool Timed = false, ICommand? Finish = null, bool Counted = false);
+/// <param name="Log">What its programs say as they go; null for work that runs none.</param>
+internal sealed record BusyWork(string Text, double? Done, ICommand? Cancel = null, bool Timed = false, ICommand? Finish = null, bool Counted = false, ToolLog? Log = null);

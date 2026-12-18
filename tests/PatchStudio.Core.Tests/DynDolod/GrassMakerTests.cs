@@ -177,7 +177,7 @@ public sealed class GrassMakerTests : IDisposable
 
     private LodOutcome Run(ProjectSession session, IProgress<LodProgress>? progress = null)
     {
-        var outcome = new GrassMaker(session, _program, Tree.Path("cache")).Run("g", Mod, progress, TestContext.Current.CancellationToken);
+        var outcome = new GrassMaker(session, _program, Tree.Path("cache")).Run("g", Mod, progress, cancel: TestContext.Current.CancellationToken);
         session.Rerun("g", outcome.Step);
         return outcome;
     }

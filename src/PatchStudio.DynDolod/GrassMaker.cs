@@ -39,12 +39,13 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The exported mod's folder.</param>
     /// <param name="progress">Told what it is at.</param>
+    /// <param name="log">Given what it says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
     /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
     /// <exception cref="LodFailedException">It gave nothing.</exception>
     /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
-    public LodOutcome Run(string layer, string mod, IProgress<LodProgress>? progress = null, CancellationToken cancel = default)
+    public LodOutcome Run(string layer, string mod, IProgress<LodProgress>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         var settings = session.Project.Layers.First(l => l.Id == layer).Grass ?? GrassSettings.Default;
         var worlds = GrassWorlds.Of(session);
@@ -55,7 +56,7 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
         }
         using var kept = LodRun.Hold(cache, null);
         progress?.Report(new(LodStage.Preparing));
-        using var run = new LodRun(session, layer, mod, kept, LodSources.Grass, null, cancel);
+        using var run = new LodRun(session, layer, mod, kept, LodSources.Grass, null, log, cancel);
         var plugins = Path.Combine(run.Settings, "plugins.txt");
         File.WriteAllLines(plugins, File.ReadAllLines(plugins).Where(p => !Masters.Contains(p)));
         var files = run.Files;
@@ -90,6 +91,9 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
         LodRun run, List<(string Path, FolderFile File)> files, string plugins, GrassSettings settings, bool rejects, IProgress<LodProgress>? progress, CancellationToken cancel)
     {
         using var shown = run.Mount("grass", files);
+        run.Log?.Name(shown.Folder, ToolFolder.Data);
+        run.Log?.Name(run.Settings, ToolFolder.Settings);
+        run.Log?.Name(program.Folder, ToolFolder.Program);
         List<string> arguments =
         [
             "--data", shown.Folder, "--plugins", plugins, "--game-ini-dir", run.Settings, "--out", Path.Combine(shown.Folder, Grass), "--world", "all",
@@ -109,7 +113,7 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
         }
         try
         {
-            var (exit, printed) = ToolProcess.Run(new ToolCommand(program.Path, arguments, program.Folder), Follow, cancel: cancel);
+            var (exit, printed) = ToolProcess.Run(new ToolCommand(program.Path, arguments, program.Folder), Follow, log: run.Log, cancel: cancel);
             if (exit != 0)
             {
                 throw new LodFailedException(LodFailure.Stopped, GrassLog.Failure(printed));

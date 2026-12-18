@@ -32,12 +32,13 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
     /// <summary>Applies the patches, and puts the files into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The exported mod's folder.</param>
+    /// <param name="log">Given what Pandora says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
     /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
     /// <exception cref="BehaviorFailedException">It gave nothing.</exception>
     /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
-    public BehaviorOutcome Run(string layer, string mod, CancellationToken cancel = default)
+    public BehaviorOutcome Run(string layer, string mod, ToolLog? log = null, CancellationToken cancel = default)
     {
         var patching = session.Project.Layers.First(l => l.Id == layer).Behaviors ?? BehaviorPatching.Default;
         var built = new BuiltMod(mod);
@@ -53,7 +54,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         var made = LayerFolder.In(session.LayerRoot);
         try
         {
-            var errors = Applied(data, applied, layer, run, made.Location, cancel);
+            var errors = Applied(data, applied, layer, run, made.Location, log, cancel);
             var files = Directory.EnumerateFiles(made.Location, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(made.Location, f).Replace('\\', '/'))
                 .Where(f => !f.StartsWith(Notes, StringComparison.OrdinalIgnoreCase)).ToList();
             if (files.Count == 0)
@@ -73,7 +74,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         }
     }
 
-    private List<string> Applied(Core.Modlists.GameData data, IReadOnlyList<BehaviorPatch> applied, string layer, string run, string output, CancellationToken cancel)
+    private List<string> Applied(Core.Modlists.GameData data, IReadOnlyList<BehaviorPatch> applied, string layer, string run, string output, ToolLog? log, CancellationToken cancel)
     {
         using var pinned = new LayerPins(session.FilesBelow(layer));
         var over = pinned.Files.Where(f => BehaviorInputs.Shows(f.Path)).ToList();
@@ -82,16 +83,20 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
             .Select(f => (f.Path, new FolderFile(f.Real!)))
             .Concat(applied.Select(p => ($"{p.Folder}/{Path.GetFileName(p.Info)}", new FolderFile(p.Info)))).Concat(over);
         using var shown = ModlistFolder.Mount(files, run, Directory.CreateDirectory(Path.Combine(run, "written")).FullName);
-        var (list, log) = (Path.Combine(run, "patches"), Path.Combine(run, "problems"));
+        var (list, problems) = (Path.Combine(run, "patches"), Path.Combine(run, "problems"));
+        log?.Name(shown.Folder, ToolFolder.Data);
+        log?.Name(output, ToolFolder.Output);
+        log?.Name(run, ToolFolder.Temp);
         File.WriteAllLines(
             list, [.. applied.Select(p => Path.Combine(shown.Folder, p.Folder, Path.GetFileName(p.Info))), Path.Combine(AppContext.BaseDirectory, "pandora", BehaviorPatches.PandoraFolder, BehaviorPatches.Own, "info.xml")]);
         var (exit, printed) = ToolProcess.Run(
-            new ToolCommand(Helper, [shown.Folder, output, list, log], run)
+            new ToolCommand(Helper, [shown.Folder, output, list, problems], run)
             {
                 Environment = new Dictionary<string, string?> { [AppRuntime.Variable] = AppRuntime.Root },
             },
+            log: log,
             cancel: cancel);
-        List<string> errors = File.Exists(log) ? [.. File.ReadLines(log).Where(l => l.Length > 0).Select(l => l.Replace(shown.Folder + Path.DirectorySeparatorChar, "", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal)] : [];
+        List<string> errors = File.Exists(problems) ? [.. File.ReadLines(problems).Where(l => l.Length > 0).Select(l => l.Replace(shown.Folder + Path.DirectorySeparatorChar, "", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal)] : [];
         return exit == 0 ? errors : throw new BehaviorFailedException(errors.Count > 0 ? errors[^1] : printed.Split('\n')[0].Trim());
     }
 }

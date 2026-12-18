@@ -45,17 +45,7 @@ public sealed class KeywordUsage(RecordResolver records)
         return used.ToDictionary(p => p.Key, IReadOnlySet<ModKey> (p) => p.Value.Keys.ToHashSet());
     }
 
-    // reads each winning record from its plugin, without copying it
-    private void Each(RecordKind kind, Action<IMajorRecordGetter> read) =>
-        Parallel.ForEach(records.Catalog(kind).Records.GroupBy(r => r.Plugin), group =>
-        {
-            var keys = group.Select(r => r.FormKey).ToHashSet();
-            using var mod = _reader.Open(group.Key);
-            foreach (var record in kind.In(mod).Where(r => keys.Contains(r.FormKey)))
-            {
-                read(record);
-            }
-        });
+    private void Each(RecordKind kind, Action<IMajorRecordGetter> read) => WinningRecords.Each(records, _reader, kind, read);
 
     private RecordKind? Kind(string name) => records.FindKind(name);
 }

@@ -84,6 +84,12 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public ReferencePlacement? Placement(FormKey reference) => modlist.Placement(reference);
 
     /// <inheritdoc/>
+    public int? TimesPlaced(FormKey baseObject) => modlist.TimesPlaced(baseObject);
+
+    /// <inheritdoc/>
+    public virtual int? QuestsPointingAt(FormKey form) => modlist.QuestsPointingAt(form);
+
+    /// <inheritdoc/>
     public virtual bool FileExists(string path) => modlist.FileExists(path);
 
     /// <inheritdoc/>

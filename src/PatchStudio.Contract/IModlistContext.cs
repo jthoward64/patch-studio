@@ -151,4 +151,17 @@ public interface IModlistContext
     /// <remarks>The host reads every plugin's references on the first call.</remarks>
     /// <returns>Null for a form that is no placed reference, and where the host cannot tell.</returns>
     ReferencePlacement? Placement(FormKey reference) => null;
+
+    /// <summary>How many references in the load order place a base object, before any Edit or runtime layer.</summary>
+    /// <remarks>The host reads every plugin's references on the first call.</remarks>
+    /// <returns>Null where the host cannot tell.</returns>
+    int? TimesPlaced(FormKey baseObject) => null;
+
+    /// <summary>
+    /// How many quests point at a record, through any link a quest's winning record holds, such as an alias, a script property
+    /// or a condition; a link to a placed reference points at the reference's base object. Before any Edit or runtime layer.
+    /// </summary>
+    /// <remarks>The host reads every winning quest on the first call.</remarks>
+    /// <returns>Null where the host cannot tell.</returns>
+    int? QuestsPointingAt(FormKey form) => null;
 }

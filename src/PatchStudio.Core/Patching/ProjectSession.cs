@@ -134,13 +134,14 @@ public sealed class ProjectSession
         Records = new RecordResolver(data, RecordKinds.For(data.Source.Release), caches is null ? null : Path.Combine(caches, "references.bin"),
             caches is null ? null : Path.Combine(caches, "links.bin"));
         var usage = new KeywordUsage(Records);
+        var quests = new QuestLinks(Records);
         RecordKind[] carriers = [.. Records.Kinds.Where(k => k.Name is "ObjectEffect" or "Spell" or "MagicEffect")];
         var effects = new EffectKeywords(key => Records.ResolveAmong([key], carriers).GetValueOrDefault(key)?.Record);
         var editorIds = new EditorIdIndex(data, Records.Kinds);
         _meshShape = options.MeshShape ? new(() => new SessionMeshShape(this, values: caches is null ? null : Path.Combine(caches, "mesh-shape.bin"))) : null;
         Modlist = new ModlistContext(
             data, Records.Catalog(Records.Kind("Keyword")), _meshShape is { } meshShape ? () => meshShape.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Named,
-            LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing);
+            LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing, b => Records.ReferencesAsync().Result.Of(b).Count, quests.Of);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {

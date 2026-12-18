@@ -44,6 +44,12 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
         return Inner.KeywordsUsedOn(recordType);
     }
 
+    public override int? QuestsPointingAt(FormKey form)
+    {
+        Type("Quest");
+        return Inner.QuestsPointingAt(form);
+    }
+
     public override bool FileExists(string path)
     {
         Read.File(path);

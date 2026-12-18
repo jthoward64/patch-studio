@@ -30,6 +30,8 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<string, RecordLink, IReadOnlySet<FormKey>?>? _linkValues;
     private readonly Func<string, IReadOnlyList<FormKey>?>? _formsOf;
     private readonly Func<FormKey, ReferencePlacement?>? _placement;
+    private readonly Func<FormKey, int?>? _timesPlaced;
+    private readonly Func<FormKey, int?>? _questsPointingAt;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -45,12 +47,16 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="placement">Where a placed reference is; null to find none.</param>
     /// <param name="formsOf">The load order's winning records of a type.</param>
     /// <param name="offersMissing">Whether patchers offer Traits for mods the load order lacks.</param>
+    /// <param name="timesPlaced">How many references place a base object; null to leave it unknown.</param>
+    /// <param name="questsPointingAt">How many quests point at a record; null to leave it unknown.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<IMeshShape?>? meshShape = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, IReadOnlyList<FormKey>>? formsNamed = null,
         Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
-        Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false)
+        Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false,
+        Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null)
     {
+        (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
         _formsOf = formsOf;
         _formsNamed = formsNamed;
@@ -116,6 +122,10 @@ public sealed class ModlistContext : IModlistContext
     public IRecordContext? Record(FormKey form, string recordType) => _record?.Invoke(form, recordType);
 
     public ReferencePlacement? Placement(FormKey reference) => _placement?.Invoke(reference);
+
+    public int? TimesPlaced(FormKey baseObject) => _timesPlaced?.Invoke(baseObject);
+
+    public int? QuestsPointingAt(FormKey form) => _questsPointingAt?.Invoke(form);
 
     public IReadOnlySet<ModKey> GamePlugins => Data.LoadOrder.Official;
 

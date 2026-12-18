@@ -6,6 +6,6 @@
     <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Pandora.Library" />
+    <ProjectReference Include="..\PatchStudio.Pandora\PatchStudio.Pandora.csproj" />
   </ItemGroup>
 </Project>

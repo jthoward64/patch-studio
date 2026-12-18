@@ -37,8 +37,7 @@ public sealed class PandoraRunnerTests
         Action<PandoraViewModel> choose = asked =>
         {
             asked.Outputs.ShouldBe(Formats.Format(Formats.PandoraOutputs, "Theirs"));
-            asked.Rows.Select(r => (r.Code, r.IsOn, r.IsEnabled)).ShouldBe([("two", false, true), ("one", true, true), ("coded", false, false)]);
-            asked.Rows.Select(r => r.Difference).ShouldBe([null, null, Strings.PandoraUnsupported]);
+            asked.Rows.Select(r => (r.Code, r.IsOn, r.Difference)).ShouldBe([("two", false, null), ("one", true, null), ("coded", true, null)]);
         };
         using var setting = project.AskBehaviors.RegisterHandler(context =>
         {
@@ -63,8 +62,8 @@ public sealed class PandoraRunnerTests
 
         await project.Layers.ApplyBehaviors.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.PandoraOtherOutput).ConfigureAwait(true);
-        (Has("bFromOne"), Has("bFromTwo"), Has("bFromCode")).ShouldBe((true, false, false));
-        told.ShouldHaveSingleItem().Lines.ShouldBe([Formats.Format(Formats.PandoraNotApplied, "Coded")]);
+        (Has("bFromOne"), Has("bFromTwo"), Has("bFromCode")).ShouldBe((true, false, true));
+        told.ShouldBeEmpty();
 
         choose = asked =>
         {
@@ -84,7 +83,7 @@ public sealed class PandoraRunnerTests
     public Task TheWindowMovesPatchesMarksWhatDiffersAndGoesBackToTheAuthorsChoice() => Headless.Run(async () =>
     {
         using var errors = Views.BindingErrors.Capture();
-        BehaviorPatch[] patches = [.. "abc".Select(c => c.ToString()).Select(c => new BehaviorPatch(c, c.ToUpperInvariant(), "Me", "Mod", c, c, false))];
+        BehaviorPatch[] patches = [.. "abc".Select(c => c.ToString()).Select(c => new BehaviorPatch(c, c.ToUpperInvariant(), "Me", "Mod", c, c))];
         var theirs = new BehaviorPatching { Off = ["b"], Order = ["c", "a", "b"] };
         var before = new BehaviorPatching { Off = ["gone"], Order = ["b", "gone", "a"] };
         var settings = new PandoraViewModel(patches, before, (theirs, "Theirs"), []);

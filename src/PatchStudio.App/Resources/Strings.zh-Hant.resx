@@ -4977,9 +4977,6 @@
   <data name="PandoraOrderDiffers" xml:space="preserve">
     <value>順序與 {0} 不同</value>
   </data>
-  <data name="PandoraUnsupported" xml:space="preserve">
-    <value>不支援：它自帶程式</value>
-  </data>
   <data name="PandoraNone" xml:space="preserve">
     <value>模組清單中沒有行為修補</value>
   </data>
@@ -4997,9 +4994,6 @@
   </data>
   <data name="PandoraNoticeIntro" xml:space="preserve">
     <value>模組中的行為檔案：{0}。Pandora 回報：</value>
-  </data>
-  <data name="PandoraNotApplied" xml:space="preserve">
-    <value>{0}：已略過，因為它自帶程式</value>
   </data>
   <data name="PandoraDetail" xml:space="preserve">
     <value>執行於 {0:g}，{1} 個檔案</value>

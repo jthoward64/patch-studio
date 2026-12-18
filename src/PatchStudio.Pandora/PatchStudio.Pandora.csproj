@@ -5,7 +5,11 @@
     <ProjectReference Include="..\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Pandora.Library" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
+    <InternalsVisibleTo Include="PatchStudio.Pandora.Helper" />
     <AssemblyMetadata Include="Pandora" Value="@(PackageVersion->WithMetadataValue('Identity', 'Pandora.Library')->'%(Version)')" />
   </ItemGroup>
 </Project>

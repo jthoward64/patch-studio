@@ -4977,9 +4977,6 @@
   <data name="PandoraOrderDiffers" xml:space="preserve">
     <value>Die Reihenfolge weicht von {0} ab</value>
   </data>
-  <data name="PandoraUnsupported" xml:space="preserve">
-    <value>Nicht unterstützt: bringt ein eigenes Programm mit</value>
-  </data>
   <data name="PandoraNone" xml:space="preserve">
     <value>Die Modliste enthält keine Verhaltenspatches</value>
   </data>
@@ -4997,9 +4994,6 @@
   </data>
   <data name="PandoraNoticeIntro" xml:space="preserve">
     <value>Verhaltensdateien in der Mod: {0}. Pandora meldete:</value>
-  </data>
-  <data name="PandoraNotApplied" xml:space="preserve">
-    <value>{0}: ausgelassen, da er ein eigenes Programm mitbringt</value>
   </data>
   <data name="PandoraDetail" xml:space="preserve">
     <value>Ausgeführt {0:g}, {1} Dateien</value>

@@ -56,17 +56,14 @@ public sealed class BehaviorPatcherTests : IDisposable
     }
 
     [Fact]
-    public void APatchWithAProgramOfItsOwnIsLeftOutAndABrokenOneIsToldWhileTheOthersAreApplied()
+    public void ABrokenPatchIsToldWhileTheOthersAreApplied()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
-        _tree.File($"{Mods}/Mod/Pandora_Engine/mod/code/info.xml", Info("code", "With Code"));
-        _tree.File($"{Mods}/Mod/Pandora_Engine/mod/code/plugins/x/x.dll", "not run");
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/bad/info.ini", "name=Bad\nauthor=A\nsite=s\n");
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/bad/0_master/#0106.txt", "<hkobject name=\"#0106\"></hkparam>");
 
         var outcome = Run(Open(BehaviorPatching.Default));
 
-        outcome.Unsupported.ShouldBe(["With Code"]);
         outcome.Errors.ShouldNotBeEmpty();
         outcome.Errors.ShouldAllBe(e => !e.Contains(_tree.Root, StringComparison.Ordinal));
         Has("bFromOne").ShouldBeTrue();
@@ -127,8 +124,12 @@ public sealed class BehaviorPatcherTests : IDisposable
     }
 
     [Fact]
-    public void PatchesAreListedByNameWithPandorasFormatFirstAndNewOnesComeAfterTheOrder()
+    public void PatchesAreListedByNameAsPandoraReadsThemWithItsFormatFirstAndNewOnesComeAfterTheOrder()
     {
+        _tree.File($"{Mods}/Mod/Pandora_Engine/mod/uncoded/info.xml", "<mod><name>No Code</name><author>Me</author></mod>");
+        _tree.File($"{Mods}/Mod/Pandora_Engine/mod/uncoded/patches/0_master.xml", "<patch />");
+        _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/twice/info.ini", "name=Twice\nname=Again\nauthor=A\nsite=s\n");
+        _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/twice/0_master/#0106.txt", "");
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/unsaid/info.ini", "name=No Site\nauthor=A\n");
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/one/info.ini", "name=Old One\nauthor=A\nsite=s\n");
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/first/info.ini", "Name = A First\r\nauthor=B\r\nsite=s\r\n");
@@ -136,8 +137,8 @@ public sealed class BehaviorPatcherTests : IDisposable
 
         var patches = BehaviorPatches.Of(Load("+Mod\n"));
 
-        patches.Select(p => (p.Code, p.Name, p.Author, p.Mod)).ShouldBe([("first", "A First", "B", "Mod"), ("one", "One", "Me", "Mod"), ("two", "Two", "Me", "Mod")]);
-        BehaviorPatches.Ordered(patches, new() { Order = ["two", "gone"] }).Select(p => p.Code).ShouldBe(["two", "first", "one"]);
+        patches.Select(p => (p.Code, p.Name, p.Author, p.Mod)).ShouldBe([("first", "A First", "B", "Mod"), ("Default", "No Code", "Me", "Mod"), ("one", "One", "Me", "Mod"), ("two", "Two", "Me", "Mod")]);
+        BehaviorPatches.Ordered(patches, new() { Order = ["two", "gone"] }).Select(p => p.Code).ShouldBe(["two", "first", "Default", "one"]);
     }
 
     private static string Info(string code, string name) => $"<mod code=\"{code}\"><name>{name}</name><author>Me</author><site>s</site></mod>";

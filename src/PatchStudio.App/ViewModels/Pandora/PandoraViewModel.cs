@@ -74,7 +74,7 @@ internal sealed class PandoraViewModel : ReactiveObject
             var known = _patches.Select(p => p.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
             return new()
             {
-                Off = [.. _before.Off.Where(c => !known.Contains(c)), .. Rows.Where(r => r.IsEnabled && !r.IsOn).Select(r => r.Code)],
+                Off = [.. _before.Off.Where(c => !known.Contains(c)), .. Rows.Where(r => !r.IsOn).Select(r => r.Code)],
                 Order = Order(),
             };
         }

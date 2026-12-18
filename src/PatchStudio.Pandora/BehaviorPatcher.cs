@@ -63,9 +63,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
             WholeBuilds.Place(built, session.Project.Id, part, made.Location);
             var ran = new LayerRun(
                 Generator, Version, new Dictionary<string, object>(StringComparer.Ordinal) { [LayerRun.BuiltSetting] = part.Recipe, [BehaviorStatus.Read] = print }, DateTimeOffset.Now);
-            return new(
-                new GeneratedStep("Pandora", EspWriter.Id, ran, []), files.Count,
-                [.. patches.Where(p => p.HasCode && !patching.Off.Contains(p.Code, StringComparer.OrdinalIgnoreCase)).Select(p => p.Name)], errors);
+            return new(new GeneratedStep("Pandora", EspWriter.Id, ran, []), files.Count, errors);
         }
         finally
         {
@@ -85,7 +83,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         using var shown = ModlistFolder.Mount(files, run, Directory.CreateDirectory(Path.Combine(run, "written")).FullName);
         var (list, log) = (Path.Combine(run, "patches"), Path.Combine(run, "problems"));
         File.WriteAllLines(
-            list, [.. applied.Select(p => Path.Combine(shown.Folder, p.Folder)), Path.Combine(AppContext.BaseDirectory, "pandora", BehaviorPatches.PandoraFolder, BehaviorPatches.Own)]);
+            list, [.. applied.Select(p => Path.Combine(shown.Folder, p.Folder, Path.GetFileName(p.Info))), Path.Combine(AppContext.BaseDirectory, "pandora", BehaviorPatches.PandoraFolder, BehaviorPatches.Own, "info.xml")]);
         var (exit, printed) = ToolProcess.Run(
             new ToolCommand(Helper, [shown.Folder, output, list, log], run)
             {

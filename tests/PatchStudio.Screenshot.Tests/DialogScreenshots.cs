@@ -299,12 +299,12 @@ public sealed class DialogScreenshots
     public Task PandoraPatches(string theme) => Headless.Run(async () =>
     {
         Shots.Folder();
-        static BehaviorPatch Patch(string name, string author, string mod, bool hasCode = false) => new(name, name, author, mod, name, name, hasCode);
+        static BehaviorPatch Patch(string name, string author, string mod) => new(name, name, author, mod, name, name);
         BehaviorPatch[] patches =
         [
             Patch("Animation Motion Revolution", "alexsylex", "Animation Motion Revolution"), Patch("Attack Behavior", "Distar", "Attack - MCO"),
             Patch("Jump Behavior Overhaul", "NickNak", "Jump Behavior Overhaul SE"), Patch("Precision", "Ersh", "Precision - Accurate Melee Collisions"),
-            Patch("Skyrim Plus", "Someone", "Behavior Plugins", hasCode: true), Patch("True Directional Movement", "Ersh", "True Directional Movement"),
+            Patch("True Directional Movement", "Ersh", "True Directional Movement"),
         ];
         var theirs = new BehaviorPatching { Off = ["Precision"], Order = ["True Directional Movement", "Precision"] };
         var settings = new PandoraViewModel(patches, BehaviorPatching.Default, (theirs, "Pandora Output"), ["Pandora Output"]);

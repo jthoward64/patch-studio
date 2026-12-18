@@ -4977,9 +4977,6 @@
   <data name="PandoraOrderDiffers" xml:space="preserve">
     <value>Порядок отличается от {0}</value>
   </data>
-  <data name="PandoraUnsupported" xml:space="preserve">
-    <value>Не поддерживается: содержит собственную программу</value>
-  </data>
   <data name="PandoraNone" xml:space="preserve">
     <value>В списке модов нет патчей поведения</value>
   </data>
@@ -4997,9 +4994,6 @@
   </data>
   <data name="PandoraNoticeIntro" xml:space="preserve">
     <value>Файлов поведения в моде: {0}. Pandora сообщила:</value>
-  </data>
-  <data name="PandoraNotApplied" xml:space="preserve">
-    <value>{0}: пропущен, так как содержит собственную программу</value>
   </data>
   <data name="PandoraDetail" xml:space="preserve">
     <value>Запуск {0:g}, файлов: {1}</value>

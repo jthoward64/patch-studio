@@ -11,9 +11,10 @@ using Pandora.API.Patch;
 using Pandora.Core.Paths.Abstractions;
 using Pandora.Skyrim;
 using Pandora.Skyrim.Hkx.Packfile;
+using PatchStudio.Pandora;
 using PatchStudio.Pandora.Helper;
 
-// <data folder> <output folder> <file listing the patches' folders in order> <file for what goes wrong>; exits with 0 when it wrote the output
+// <data folder> <output folder> <file listing the patches' info files in order> <file for what goes wrong>; exits with 0 when it wrote the output
 if (args is not [var data, var output, var list, var log])
 {
     return 2;
@@ -29,17 +30,17 @@ var logger = LogManager.GetLogger("helper");
 var paths = new RunPaths(data, output, Path.Combine(AppContext.BaseDirectory, "pandora"));
 PackFile.TemplateRootPath = paths.TemplateFolder.FullName;
 List<IModInfo> patches = [];
-foreach (var folder in await File.ReadAllLinesAsync(list))
+foreach (var info in await File.ReadAllLinesAsync(list))
 {
     try
     {
-        var patch = PatchInfo.Read(folder);
+        var patch = PatchInfo.Read(new FileInfo(info));
         (patch.Active, patch.Priority) = (true, (uint)patches.Count + 1);
         patches.Add(patch);
     }
     catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException or FormatException)
     {
-        logger.Error(CultureInfo.InvariantCulture, "{0}: {1}", Path.GetFileName(folder), (e.InnerException ?? e).Message);
+        logger.Error(CultureInfo.InvariantCulture, "{0}: {1}", Path.GetFileName(Path.GetDirectoryName(info)), (e.InnerException ?? e).Message);
     }
 }
 

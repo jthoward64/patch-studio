@@ -4977,9 +4977,6 @@
   <data name="PandoraOrderDiffers" xml:space="preserve">
     <value>El orden es distinto al de {0}</value>
   </data>
-  <data name="PandoraUnsupported" xml:space="preserve">
-    <value>No compatible: incluye su propio programa</value>
-  </data>
   <data name="PandoraNone" xml:space="preserve">
     <value>La lista de mods no tiene parches de comportamiento</value>
   </data>
@@ -4997,9 +4994,6 @@
   </data>
   <data name="PandoraNoticeIntro" xml:space="preserve">
     <value>Archivos de comportamiento en el mod: {0}. Pandora avisó de esto:</value>
-  </data>
-  <data name="PandoraNotApplied" xml:space="preserve">
-    <value>{0}: se omitió porque incluye su propio programa</value>
   </data>
   <data name="PandoraDetail" xml:space="preserve">
     <value>Ejecutada el {0:g}, {1} archivos</value>

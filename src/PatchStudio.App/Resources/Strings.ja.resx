@@ -4977,9 +4977,6 @@
   <data name="PandoraOrderDiffers" xml:space="preserve">
     <value>順序が {0} と異なります</value>
   </data>
-  <data name="PandoraUnsupported" xml:space="preserve">
-    <value>未対応: 独自のプログラムが含まれています</value>
-  </data>
   <data name="PandoraNone" xml:space="preserve">
     <value>MOD リストに動作パッチがありません</value>
   </data>
@@ -4997,9 +4994,6 @@
   </data>
   <data name="PandoraNoticeIntro" xml:space="preserve">
     <value>MOD 内の動作ファイル: {0}。Pandora の報告:</value>
-  </data>
-  <data name="PandoraNotApplied" xml:space="preserve">
-    <value>{0}: 独自のプログラムが含まれるため除外しました</value>
   </data>
   <data name="PandoraDetail" xml:space="preserve">
     <value>{0:g} に実行、{1} 個のファイル</value>

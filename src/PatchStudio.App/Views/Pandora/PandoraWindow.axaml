@@ -37,7 +37,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:BehaviorPatchRow">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-              <CheckBox IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEnabled}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+              <CheckBox IsChecked="{Binding IsOn}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Classes="secondary" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />

@@ -6,26 +6,25 @@ using System.Xml.Serialization;
 using Pandora.API.Patch;
 using Pandora.Core.Patch.Mod;
 
-namespace PatchStudio.Pandora.Helper;
+namespace PatchStudio.Pandora;
 
-/// <summary>What a patch says of itself, in either format.</summary>
+/// <summary>What a patch says of itself, read as Pandora reads it.</summary>
 internal static class PatchInfo
 {
     private static readonly XmlSerializer Pandora = new(typeof(PandoraModInfo));
 
-    /// <param name="folder">The patch's folder.</param>
+    /// <param name="info">Its info.xml, or info.ini in Nemesis' format; the folder it is in is the patch's.</param>
     /// <exception cref="InvalidOperationException">It is not whole.</exception>
-    public static IModInfo Read(string folder)
+    public static IModInfo Read(FileInfo info)
     {
-        var xml = new FileInfo(Path.Combine(folder, "info.xml"));
-        if (!xml.Exists)
+        if (!info.Name.Equals("info.xml", StringComparison.OrdinalIgnoreCase))
         {
-            var nemesis = NemesisModInfo.ParseMetadata(new FileInfo(Path.Combine(folder, "info.ini")));
+            var nemesis = NemesisModInfo.ParseMetadata(info);
             return nemesis.Valid ? nemesis : throw new InvalidOperationException("info.ini is missing a name, an author or a site");
         }
-        using var reader = XmlReader.Create(xml.FullName);
+        using var reader = XmlReader.Create(info.FullName);
         var read = (PandoraModInfo)Pandora.Deserialize(reader)!;
-        read.FillData(xml.Directory!);
+        read.FillData(info.Directory!);
         return read;
     }
 }

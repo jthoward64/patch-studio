@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Core;
-using PatchStudio.Core.Export;
-
-namespace PatchStudio.Tools;
+namespace PatchStudio.Core.Export;
 
 /// <summary>Puts what a run gave for a layer into the exported mod, whole or not at all.</summary>
 public static class WholeBuilds

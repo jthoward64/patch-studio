@@ -17,4 +17,7 @@ public enum GeneratorKind
 
     /// <summary>An import of what mods keep in the modlist.</summary>
     Import,
+
+    /// <summary>The faces an NPC Appearance layer gives.</summary>
+    NpcAppearance,
 }

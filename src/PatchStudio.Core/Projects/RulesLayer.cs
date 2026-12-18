@@ -59,13 +59,13 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     public Contract.Projects.ToolKind? Tool => Outfits is not null ? Contract.Projects.ToolKind.BodySlide : Run is { } run ? ToolGenerator.ToolOf(run.Generator) : null;
 
     /// <summary>Whether a run builds all its files at once, so they count only together.</summary>
-    public bool BuildsWhole => Patching is not null || Behaviors is not null || Lod is not null || Terrain is not null || Grass is not null;
+    public bool BuildsWhole => Patching is not null || Behaviors is not null || Lod is not null || Terrain is not null || Grass is not null || Faces is not null;
 
     /// <summary>Whether its files are built into the exported mod, which holds the only copy of them.</summary>
     public bool Builds => Outfits is not null || BuildsWhole;
 
     /// <summary>Whether it is made by hand, and Edits go into it.</summary>
-    public bool TakesEdits => Run is null && !Builds && Faces is null;
+    public bool TakesEdits => Run is null && !Builds;
 
     /// <summary>Everything it holds on disk, by the name of the folder for it.</summary>
     internal IEnumerable<(string Name, LayerFiles Files)> Held => new[] { (FilesName, Files), (StateName, State) }.Where(h => h.Item2.Count > 0);

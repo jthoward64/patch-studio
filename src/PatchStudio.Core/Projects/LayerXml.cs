@@ -9,7 +9,7 @@ namespace PatchStudio.Core.Projects;
 
 internal static class LayerXml
 {
-    /// <summary>The layer's file: for a generated layer its run and the name of its content, which must have one, for a BodySlide or NPC Appearance layer its choices, else its content too; the settings of a layer another program builds come first.</summary>
+    /// <summary>The layer's file: for a generated layer its run and the name of its content, which must have one, for a BodySlide layer its choices, else its content too; the settings of a layer another program builds come first.</summary>
     public static XElement ToXml(RulesLayer layer) => new(
         Name("layer"),
         new XAttribute("id", layer.Id),
@@ -20,10 +20,10 @@ internal static class LayerXml
         layer.Lod is { } lod ? LodSettingsXml.ToXml(lod) : null,
         layer.Terrain is { } terrain ? TerrainSettingsXml.ToXml(terrain) : null,
         layer.Grass is { } grass ? GrassSettingsXml.ToXml(grass) : null,
+        layer.Faces is { } faces ? NpcFaceChoicesXml.ToXml(faces) : null,
         layer.Run is { } run
             ? RunElement(run, ContentHash(layer) ?? throw new InvalidOperationException($"Layer {layer.Id}'s content has no name yet"))
             : layer.Outfits is { } outfits ? OutfitChoicesXml.ToXml(outfits)
-            : layer.Faces is { } faces ? NpcFaceChoicesXml.ToXml(faces)
             : Content(layer),
         layer.Mask.Count == 0
             ? null

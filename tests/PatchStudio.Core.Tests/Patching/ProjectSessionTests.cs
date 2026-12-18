@@ -400,7 +400,7 @@ public sealed class ProjectSessionTests
     }
 
     [Fact]
-    public void ASessionOnAModlistWhoseRecordTypesWereKeptReadsOnlyTheCatalogsOfThoseTypes()
+    public async Task ASessionOnAModlistWhoseRecordTypesWereKeptReadsOnlyTheCatalogsOfThoseTypes()
     {
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
@@ -412,7 +412,13 @@ public sealed class ProjectSessionTests
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         var options = SessionOptions.Default with { Caches = tree.Path("caches"), Modlist = Guid.NewGuid() };
         var project = Project.Of([new AddRule(new Edit(scroll.FormKey, new SetName("Flames")))]);
-        ProjectSession Open() => new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), [], options: options);
+        List<ProjectSession> opened = [];
+        ProjectSession Open()
+        {
+            var open = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), [], options: options);
+            opened.Add(open);
+            return open;
+        }
         var first = Open();
         first.Records.Catalogued.Select(k => k.Name).ShouldContain("Activator");
 
@@ -424,6 +430,8 @@ public sealed class ProjectSessionTests
         session.Records.Catalogued.Select(k => k.Name).ShouldBeSubsetOf(["Armor", "Keyword", "Scroll", "Weapon"]);
         Open().Records.Catalogued.Select(k => k.Name).ShouldNotContain("Activator");
         File.Exists(Path.Combine(tree.Path("caches"), options.Modlist.ToString("N"), "record-types.bin")).ShouldBeTrue();
+        // each session writes its reference index into the caches in the background
+        await Task.WhenAll(opened.Select(o => o.Records.ReferencesAsync()));
     }
 
     [Fact]

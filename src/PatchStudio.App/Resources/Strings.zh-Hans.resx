@@ -3708,6 +3708,9 @@
   <data name="MenuPanelTexture" xml:space="preserve">
     <value>纹理(_T)</value>
   </data>
+  <data name="MenuPanelHealth" xml:space="preserve">
+    <value>健康检查(_H)</value>
+  </data>
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>引用(_F)</value>
   </data>

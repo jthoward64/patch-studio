@@ -3708,6 +3708,9 @@
   <data name="MenuPanelTexture" xml:space="preserve">
     <value>テクスチャ(_T)</value>
   </data>
+  <data name="MenuPanelHealth" xml:space="preserve">
+    <value>ヘルスチェック(_H)</value>
+  </data>
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>リファレンス(_F)</value>
   </data>

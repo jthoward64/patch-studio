@@ -3756,6 +3756,9 @@
   <data name="MenuPanelTexture" xml:space="preserve">
     <value>_Texture</value>
   </data>
+  <data name="MenuPanelHealth" xml:space="preserve">
+    <value>_Health Checks</value>
+  </data>
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>Re_ferences</value>
   </data>

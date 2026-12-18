@@ -121,8 +121,12 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         return Directory.Exists(projects) ? projects : documents;
     }
 
-    // no patterns, so the portal's own "*" filter cannot come back as an extension on the folder's name
-    private static readonly FilePickerFileType ProjectFolder = new(Strings.ProjectFolderType) { MimeTypes = ["inode/directory"] };
+    // the portal gets no patterns, as its "*" filter comes back as an extension on the folder's name; Windows' dialog refuses a type without one
+    private static readonly FilePickerFileType ProjectFolder = new(Strings.ProjectFolderType)
+    {
+        MimeTypes = ["inode/directory"],
+        Patterns = OperatingSystem.IsWindows() ? ["*"] : null,
+    };
 
     // before the window is shown, so a compositor restoring its session overrides it
     protected override void OnDataContextChanged(EventArgs e)

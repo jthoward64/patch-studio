@@ -70,4 +70,9 @@ public sealed record InstalledOutput(IReadOnlyList<string> Mods, IReadOnlyList<M
 /// <summary>Plugins loading after the installed copy of the project's plugin, which win over it in game where they change the same records.</summary>
 /// <param name="Plugin">The installed copy's first plugin.</param>
 /// <param name="After">The plugins after it.</param>
-public sealed record PluginsAfterProject(ModKey Plugin, IReadOnlyList<ModKey> After) : Problem;
+public sealed record PluginsAfterProject(ModKey Plugin, IReadOnlyList<ModKey> After) : Problem
+{
+    public bool Equals(PluginsAfterProject? other) => base.Equals(other) && Plugin == other.Plugin && After.SequenceEqual(other.After);
+
+    public override int GetHashCode() => HashCode.Combine(Plugin, After.Count);
+}

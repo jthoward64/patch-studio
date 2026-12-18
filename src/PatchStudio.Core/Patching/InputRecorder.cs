@@ -4,21 +4,62 @@
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>The modlist one run's Recipes are asked through, gathering what they read of it: the types of the records read, files and folder listings.</summary>
+/// <summary>The modlist one run's Recipes or one health check are asked through, gathering what they read of it: whether they read the plugins,
+/// the types of the records read, files and folder listings.</summary>
 /// <param name="modlist">The modlist as the run's Recipes see it.</param>
 internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(modlist)
 {
     private readonly ConcurrentDictionary<string, byte> _types = new(StringComparer.Ordinal);
 
+    private int _plugins;
+
     public IEnumerable<string> Types => _types.Keys;
+
+    /// <summary>Whether anything the plugins give was read: the load order, a record, a keyword, a placement.</summary>
+    public bool PluginsRead => Volatile.Read(ref _plugins) != 0;
 
     public FileReads Read { get; } = new();
 
     /// <summary>Counts a type as read, such as that of a record asked about.</summary>
-    public void Type(string recordType) => _types.TryAdd(recordType, 0);
+    public void Type(string recordType)
+    {
+        Plugins();
+        _types.TryAdd(recordType, 0);
+    }
+
+    public override IReadOnlyList<ModKey> LoadOrder => Plugins(Inner.LoadOrder);
+
+    public override IEnumerable<FormKey> Keywords => Plugins(Inner.Keywords);
+
+    public override IReadOnlySet<ModKey>? GamePlugins => Plugins(Inner.GamePlugins);
+
+    public override bool IsActive(ModKey plugin) => Plugins(Inner.IsActive(plugin));
+
+    public override ModKey? ActivePlugin(string fileName) => Plugins(Inner.ActivePlugin(fileName));
+
+    public override FormKey? FindKeyword(string editorId) => Plugins(Inner.FindKeyword(editorId));
+
+    public override string? KeywordEditorId(FormKey keyword) => Plugins(Inner.KeywordEditorId(keyword));
+
+    public override string? KeywordType(FormKey keyword) => Plugins(Inner.KeywordType(keyword));
+
+    public override bool? IsRecordType(FormKey form, string recordType) => Plugins(Inner.IsRecordType(form, recordType));
+
+    public override IReadOnlyList<FormKey> FormsNamed(string editorId) => Plugins(Inner.FormsNamed(editorId));
+
+    public override IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => Plugins(Inner.LinkValues(recordType, link));
+
+    public override int? ObjectModPropertyId(string recordType, string name) => Plugins(Inner.ObjectModPropertyId(recordType, name));
+
+    public override string? ObjectModPropertyName(string recordType, int id) => Plugins(Inner.ObjectModPropertyName(recordType, id));
+
+    public override ReferencePlacement? Placement(FormKey reference) => Plugins(Inner.Placement(reference));
+
+    public override int? TimesPlaced(FormKey baseObject) => Plugins(Inner.TimesPlaced(baseObject));
 
     public override IRecordContext? Record(FormKey form, string recordType)
     {
@@ -72,5 +113,13 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
     {
         Read.Listing(folder, nested);
         return Inner.FilesUnder(folder, nested);
+    }
+
+    private void Plugins() => Volatile.Write(ref _plugins, 1);
+
+    private T Plugins<T>(T read)
+    {
+        Plugins();
+        return read;
     }
 }

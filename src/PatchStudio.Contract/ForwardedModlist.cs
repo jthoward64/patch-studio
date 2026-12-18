@@ -21,10 +21,10 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public string Language => modlist.Language;
 
     /// <inheritdoc/>
-    public IReadOnlyList<ModKey> LoadOrder => modlist.LoadOrder;
+    public virtual IReadOnlyList<ModKey> LoadOrder => modlist.LoadOrder;
 
     /// <inheritdoc/>
-    public IEnumerable<FormKey> Keywords => modlist.Keywords;
+    public virtual IEnumerable<FormKey> Keywords => modlist.Keywords;
 
     /// <inheritdoc/>
     public MeshShape.IMeshShape? MeshShape => modlist.MeshShape;
@@ -36,37 +36,37 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public bool OffersMissing => modlist.OffersMissing;
 
     /// <inheritdoc/>
-    public IReadOnlySet<ModKey>? GamePlugins => modlist.GamePlugins;
+    public virtual IReadOnlySet<ModKey>? GamePlugins => modlist.GamePlugins;
 
     /// <inheritdoc/>
-    public bool IsActive(ModKey plugin) => modlist.IsActive(plugin);
+    public virtual bool IsActive(ModKey plugin) => modlist.IsActive(plugin);
 
     /// <inheritdoc/>
-    public ModKey? ActivePlugin(string fileName) => modlist.ActivePlugin(fileName);
+    public virtual ModKey? ActivePlugin(string fileName) => modlist.ActivePlugin(fileName);
 
     /// <inheritdoc/>
-    public FormKey? FindKeyword(string editorId) => modlist.FindKeyword(editorId);
+    public virtual FormKey? FindKeyword(string editorId) => modlist.FindKeyword(editorId);
 
     /// <inheritdoc/>
-    public string? KeywordEditorId(FormKey keyword) => modlist.KeywordEditorId(keyword);
+    public virtual string? KeywordEditorId(FormKey keyword) => modlist.KeywordEditorId(keyword);
 
     /// <inheritdoc/>
-    public string? KeywordType(FormKey keyword) => modlist.KeywordType(keyword);
+    public virtual string? KeywordType(FormKey keyword) => modlist.KeywordType(keyword);
 
     /// <inheritdoc/>
     public virtual IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>? KeywordsUsedOn(string recordType) => modlist.KeywordsUsedOn(recordType);
 
     /// <inheritdoc/>
-    public bool? IsRecordType(FormKey form, string recordType) => modlist.IsRecordType(form, recordType);
+    public virtual bool? IsRecordType(FormKey form, string recordType) => modlist.IsRecordType(form, recordType);
 
     /// <inheritdoc/>
-    public IReadOnlyList<FormKey> FormsNamed(string editorId) => modlist.FormsNamed(editorId);
+    public virtual IReadOnlyList<FormKey> FormsNamed(string editorId) => modlist.FormsNamed(editorId);
 
     /// <inheritdoc/>
     public virtual IRecordContext? Record(FormKey form, string recordType) => modlist.Record(form, recordType);
 
     /// <inheritdoc/>
-    public IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => modlist.LinkValues(recordType, link);
+    public virtual IReadOnlySet<FormKey>? LinkValues(string recordType, RecordLink link) => modlist.LinkValues(recordType, link);
 
     /// <inheritdoc/>
     public virtual IReadOnlyList<FormKey>? FormsOf(string recordType) => modlist.FormsOf(recordType);
@@ -75,16 +75,16 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual IReadOnlyList<FormKey> Made(string recordType) => modlist.Made(recordType);
 
     /// <inheritdoc/>
-    public int? ObjectModPropertyId(string recordType, string name) => modlist.ObjectModPropertyId(recordType, name);
+    public virtual int? ObjectModPropertyId(string recordType, string name) => modlist.ObjectModPropertyId(recordType, name);
 
     /// <inheritdoc/>
-    public string? ObjectModPropertyName(string recordType, int id) => modlist.ObjectModPropertyName(recordType, id);
+    public virtual string? ObjectModPropertyName(string recordType, int id) => modlist.ObjectModPropertyName(recordType, id);
 
     /// <inheritdoc/>
-    public ReferencePlacement? Placement(FormKey reference) => modlist.Placement(reference);
+    public virtual ReferencePlacement? Placement(FormKey reference) => modlist.Placement(reference);
 
     /// <inheritdoc/>
-    public int? TimesPlaced(FormKey baseObject) => modlist.TimesPlaced(baseObject);
+    public virtual int? TimesPlaced(FormKey baseObject) => modlist.TimesPlaced(baseObject);
 
     /// <inheritdoc/>
     public virtual int? QuestsPointingAt(FormKey form) => modlist.QuestsPointingAt(form);

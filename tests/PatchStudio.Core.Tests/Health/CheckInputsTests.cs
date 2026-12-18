@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Export;
+using PatchStudio.Core.Health;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Core.Tests.Tools;
+using PatchStudio.Tools;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Health;
+
+/// <summary>A check's inputs change with what it read and nothing else; each change is seen by a session opened after it, as the app reopens one.</summary>
+public sealed class CheckInputsTests
+{
+    private static readonly FormKey Boots = new(ModKey.FromFileName("Base.esm"), 0x800);
+    private const string Texture = $"{ToolProjects.Mods}/Base/textures/a.dds";
+
+    [Fact]
+    public void ACheckThatReadAFileIsChangedByThatFileAndNotByAPlugin()
+    {
+        using var tree = new TempTree();
+        var project = Ran(tree);
+        var inputs = Read(tree, project, read => read.FileExists("textures/a.dds"));
+
+        ToolProjects.Plugin(tree, "Base.esm", "Other name");
+        Changed(tree, project, inputs).ShouldBeFalse();
+
+        tree.File(Texture, "changed");
+        Changed(tree, project, inputs).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ACheckThatReadARecordOrTheLoadOrderIsChangedByAPluginAndNotByAFile()
+    {
+        using var tree = new TempTree();
+        var project = Ran(tree);
+        var record = Read(tree, project, read => read.Record(Boots, "Armor"));
+        var loadOrder = Read(tree, project, read => read.IsActive(Boots.ModKey));
+
+        tree.File(Texture, "changed");
+        Changed(tree, project, record).ShouldBeFalse();
+        Changed(tree, project, loadOrder).ShouldBeFalse();
+
+        ToolProjects.Plugin(tree, "Base.esm", "Other name");
+        Changed(tree, project, record).ShouldBeTrue();
+        Changed(tree, project, loadOrder).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ACheckThatReadNothingIsChangedOnlyByAProjectOpeningOrClosing()
+    {
+        using var tree = new TempTree();
+        var project = Ran(tree);
+        var session = ToolProjects.Open(tree, project);
+        var inputs = CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), null);
+
+        ToolProjects.Plugin(tree, "Base.esm", "Other name");
+        tree.File(Texture, "changed");
+        var now = ToolProjects.Open(tree, project);
+        inputs.Changed(now.Modlist, null).ShouldBeFalse();
+        inputs.Changed(now.Modlist, new SessionProjectView(now)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ProjectReadsAreChangedOnlyByWhatWasRead()
+    {
+        using var tree = new TempTree();
+        var session = ToolProjects.Open(tree, Ran(tree));
+        var view = new SessionProjectView(session);
+        CheckInputs Reading(Action<ProjectViewRecorder> reads)
+        {
+            var recorder = new ProjectViewRecorder(view);
+            reads(recorder);
+            return CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), recorder);
+        }
+        var staleness = Reading(r => r.StalenessOf("t"));
+        var layers = Reading(r => _ = r.Layers);
+        var problems = Reading(r => _ = r.Problems);
+
+        session.AddLayer(id => new RulesLayer(id, "Added", EspWriter.Id));
+
+        staleness.Changed(session.Modlist, view).ShouldBeFalse();
+        problems.Changed(session.Modlist, view).ShouldBeFalse();
+        layers.Changed(session.Modlist, view).ShouldBeTrue();
+    }
+
+    private static Project Ran(TempTree tree) => ToolProjects.Ran(tree, new ToolReads(false, [], ["Meshes"]));
+
+    private static CheckInputs Read(TempTree tree, Project project, Action<InputRecorder> reads)
+    {
+        var session = ToolProjects.Open(tree, project);
+        var recorder = new InputRecorder(session.Modlist);
+        reads(recorder);
+        return CheckInputs.Of(session.Modlist, recorder, null);
+    }
+
+    private static bool Changed(TempTree tree, Project project, CheckInputs inputs) => inputs.Changed(ToolProjects.Open(tree, project).Modlist, null);
+}

@@ -13,19 +13,34 @@ public sealed record TraitMissing(string Trait) : Problem;
 /// <param name="Layer">The layer's name.</param>
 /// <param name="Writer">Its writer; named by its ID alone when not installed.</param>
 /// <param name="Edits">The Edits.</param>
-public sealed record LayerCannotExpress(string Layer, WriterInfo Writer, IReadOnlyList<Contract.Edits.Edit> Edits) : Problem;
+public sealed record LayerCannotExpress(string Layer, WriterInfo Writer, IReadOnlyList<Contract.Edits.Edit> Edits) : Problem
+{
+    public bool Equals(LayerCannotExpress? other) => base.Equals(other) && Layer == other.Layer && Writer == other.Writer && Edits.SequenceEqual(other.Edits);
+
+    public override int GetHashCode() => HashCode.Combine(Layer, Writer, Edits.Count);
+}
 
 /// <summary>A framework layer whose writer wrote files it did not say it wrote, or said it wrote files it did not, which the frameworks do not read
 /// back.</summary>
 /// <param name="Layer">The layer's name.</param>
 /// <param name="Files">The files, as data paths.</param>
-public sealed record WrittenFilesDiffer(string Layer, IReadOnlyList<string> Files) : Problem;
+public sealed record WrittenFilesDiffer(string Layer, IReadOnlyList<string> Files) : Problem
+{
+    public bool Equals(WrittenFilesDiffer? other) => base.Equals(other) && Layer == other.Layer && Files.SequenceEqual(other.Files);
+
+    public override int GetHashCode() => HashCode.Combine(Layer, Files.Count);
+}
 
 /// <summary>A layer standing in for mods, plugins or files the modlist still has active, so the game applies them as well.</summary>
 /// <param name="Layer">The layer's name.</param>
 /// <param name="Items">What is still active, each with the mod installing it.</param>
 /// <param name="Records">How many records the layer reaches, which what is still active reaches again.</param>
-public sealed record LayerSupersedes(string Layer, IReadOnlyList<Superseded> Items, int Records) : Problem;
+public sealed record LayerSupersedes(string Layer, IReadOnlyList<Superseded> Items, int Records) : Problem
+{
+    public bool Equals(LayerSupersedes? other) => base.Equals(other) && Layer == other.Layer && Records == other.Records && Items.SequenceEqual(other.Items);
+
+    public override int GetHashCode() => HashCode.Combine(Layer, Items.Count, Records);
+}
 
 /// <summary>A generated layer kept its type, as the new one cannot hold all it holds and its content changes only by running again.</summary>
 /// <param name="Layer">The layer's name.</param>

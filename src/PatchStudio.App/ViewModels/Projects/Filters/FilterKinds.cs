@@ -38,10 +38,12 @@ internal static class FilterKinds
 
     public static readonly FilterKind SameMeshes = new("sameMeshes", [], () => "", null, _ => true);
 
+    public static readonly FilterKind SameSet = new("sameSet", [], () => "", null, k => k.Name == "Armor");
+
     public static readonly FilterKind Layer = new("layer", [], () => Strings.ChipLayer, () => Strings.ChipNotLayer, _ => true);
 
     /// <returns>The kind with that ID; null for none.</returns>
     public static FilterKind? ById(string id) => All.FirstOrDefault(k => k.Id == id);
 
-    public static IReadOnlyList<FilterKind> All { get; } = [Plugin, Framework, Outfit, Race, Uses, UsesOnly, Keyword, Traits, Trait, Named, Playable, PoorFit, Flag, Changed, SameMeshes, Layer];
+    public static IReadOnlyList<FilterKind> All { get; } = [Plugin, Framework, Outfit, Race, Uses, UsesOnly, Keyword, Traits, Trait, Named, Playable, PoorFit, Flag, Changed, SameMeshes, SameSet, Layer];
 }

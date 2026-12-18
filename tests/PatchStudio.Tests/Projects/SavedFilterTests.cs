@@ -106,6 +106,36 @@ public sealed class SavedFilterTests
     });
 
     [Fact]
+    public Task AFilterKeepsShowingTheSetOfTheseArmorsAndWhatItLacks() => Headless.Run(async () =>
+    {
+        var path = Path.Combine(Path.GetTempPath(), "patchstudio-filters-" + Guid.NewGuid().ToString("N"), "filters.xml");
+        var store = SavedFilters.Load(path);
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("ArmorElvenCuirass").Name = "Elven Armor";
+        armory.Armors.AddNew("ArmorElvenHelmet").Name = "Elven Helmet";
+        armory.Armors.AddNew("ArmorGlassCuirass").Name = "Glass Armor";
+        using var project = await Listed(game, 3, store).ConfigureAwait(true);
+        var records = project.Records!;
+        ProjectSetup.Select(project, records.Rows.Single(r => r.Name == "Elven Helmet"));
+        await records.NarrowToSameSetAsync().ConfigureAwait(true);
+        await Ui.Until(() => records.Rows.Count == 2, "the elven set").ConfigureAwait(true);
+        var tip = records.Filters.Chips.Single().Tip;
+        tip.ShouldNotBeNull();
+
+        records.Saved.Name = "Elven set";
+        await records.Saved.Save.Execute().ToTask().ConfigureAwait(true);
+        records.Filters.ClearAll.Execute().Subscribe();
+        await Ui.Until(() => records.Rows.Count == 3, "every armor again").ConfigureAwait(true);
+        await records.Saved.Rows.Single().Apply.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => records.Rows.Count == 2 && records.Filters.Chips.Single().Values.Single().Saved is null, "the elven set again").ConfigureAwait(true);
+        var chip = records.Filters.Chips.Single();
+        (chip.Kind, chip.Missing, chip.Tip).ShouldBe((FilterKinds.SameSet, null, tip));
+        records.Rows.Select(r => r.Name).ShouldBe(["Elven Armor", "Elven Helmet"], ignoreOrder: true);
+    });
+
+    [Fact]
     public Task OpeningTheSavedFiltersReadsTheFilterValuesAsOpeningTheFiltersDoes() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

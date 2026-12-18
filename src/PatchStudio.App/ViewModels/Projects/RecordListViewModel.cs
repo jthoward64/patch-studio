@@ -161,6 +161,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(ShowsSlots));
             this.RaisePropertyChanged(nameof(ShowsTypes));
+            this.RaisePropertyChanged(nameof(CanNarrowToSameSet));
             this.RaisePropertyChanged(nameof(ShowsKinds));
             this.RaisePropertyChanged(nameof(ShowsCells));
             this.RaisePropertyChanged(nameof(NewRecordName));
@@ -237,7 +238,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
     public RecordRowViewModel? Selected
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(CanNarrowToSameSet));
+        }
     }
 
     /// <summary>Every selected row, with the records stacked under any of them; <see cref="Selected"/> is the one focused.</summary>
@@ -311,6 +316,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
 
     /// <summary>Narrows the list to the records built from the same meshes as the selection, as it is now.</summary>
     public void NarrowToSameMeshes() => Filters.NarrowToSameMeshes(SelectedRows);
+
+    /// <summary>Whether the selection is armors, whose sets can be shown.</summary>
+    public bool CanNarrowToSameSet => Kind?.Name == "Armor" && Selected is not null;
+
+    /// <summary>Narrows the list to the armors of the selection's sets, as it is now.</summary>
+    public Task NarrowToSameSetAsync() => Filters.NarrowToSameSetAsync(SelectedRows);
 
     /// <summary>Records built from the same meshes show as one row, led by the one whose plugin loads first.</summary>
     public bool StackSameMeshes

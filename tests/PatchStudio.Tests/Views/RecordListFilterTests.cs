@@ -172,6 +172,43 @@ public sealed class RecordListFilterTests
     });
 
     [Fact]
+    public Task NarrowingToTheSelectionsSetFromTheViewOptionsShowsItsModsPiecesOfThatDesignAndWhatTheSetLacks() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        Worn(armory.Armors.AddNew("ArmorElvenCuirass"), "Elven Armor", 32);
+        Worn(armory.Armors.AddNew("ArmorElvenBoots"), "Elven Boots", 37);
+        Worn(armory.Armors.AddNew("ArmorGlassCuirass"), "Glass Armor", 32);
+        Worn(game.Mod("Wardrobe").Armors.AddNew("ArmorElvenGauntlets"), "Elven Gauntlets", 33);
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 4, "the armors to be listed").ConfigureAwait(true);
+        var records = project.Records!;
+        ProjectSetup.Select(project, records.Rows.Single(r => r.Name == "Elven Boots"));
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 600, Content = view };
+        window.Show();
+        var options = (MenuFlyout)view.FindControl<DropDownButton>("ViewOptions")!.Flyout!;
+        var narrow = options.Items.OfType<MenuItem>().Single(i => Equals(i.Header, Strings.RecordsSameSet));
+        narrow.IsEnabled.ShouldBeTrue();
+
+        narrow.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await Ui.Until(() => Chip(view) is not null && records.Rows.Count == 2, "the set's chip and pieces shown").ConfigureAwait(true);
+
+        records.Rows.Select(r => r.Name).ShouldBe(["Elven Armor", "Elven Boots"], ignoreOrder: true);
+        var flip = Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip");
+        flip.Content.ShouldBe(Formats.Format(Formats.RecordsSameSetOf, "Elven Boots"));
+        var tipped = flip.FindAncestorOfType<StackPanel>()!;
+        ToolTip.GetTip(tipped).ShouldBe(Formats.Format(Formats.RecordsSameSetBare, Punctuation.List(Strings.SlotGroupHead, Strings.SlotGroupArms)));
+        window.Close();
+
+        static void Worn(Mutagen.Bethesda.Skyrim.Armor armor, string name, int slot)
+        {
+            armor.Name = name;
+            armor.BodyTemplate = new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)(1u << (slot - 30)) };
+        }
+    });
+
+    [Fact]
     public Task TypingAKindAndValueIntoTheSearchAndPressingEnterAddsItsChipAndClearsTheSearch() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

@@ -115,11 +115,19 @@ internal sealed class RecordFilters : ChipFilters
             {
                 continue;
             }
-            var values = saved.Values.Select(v => Found(kind, v) ?? Made(kind, v) ?? RecordOffer.Placeholder(kind, v, Reads.Kinds.ContainsKey(kind) || !_facets.ContainsKey(kind))).ToList();
+            var remade = kind == FilterKinds.SameSet && Reads.Listed is not null;
+            var values = saved.Values.Select(v => Found(kind, v) ?? Made(kind, v) ?? RecordOffer.Placeholder(kind, v, !remade && (Reads.Kinds.ContainsKey(kind) || !_facets.ContainsKey(kind)))).ToList();
             var chip = Add(values[0], saved.Negated);
             foreach (var value in values.Skip(1))
             {
                 chip.Include(value);
+            }
+            if (remade)
+            {
+                foreach (var value in values)
+                {
+                    _ = RemakeSameSetAsync(chip, value);
+                }
             }
         }
     }
@@ -128,6 +136,23 @@ internal sealed class RecordFilters : ChipFilters
     private RecordOffer? Made(FilterKind kind, SavedValue saved) =>
         kind == FilterKinds.Layer ? FilterOffers.Layer(saved.Key, saved.Name, _lookups)
         : kind == FilterKinds.SameMeshes && Reads.Listed is { } listed ? FilterOffers.SameMeshes(saved, listed, _lookups) : null;
+
+    // a saved same-set value stands in until its sets are worked out, then is them, or is marked missing when its armors are not listed
+    private async Task RemakeSameSetAsync(FilterChip chip, FilterOffer standing)
+    {
+        if (standing.Saved is not { } saved || Reads.Listed is not { } listed)
+        {
+            return;
+        }
+        try
+        {
+            chip.Replace(standing, await FilterOffers.SameSetAsync(saved, listed, _lookups).ConfigureAwait(true) ?? RecordOffer.Placeholder(FilterKinds.SameSet, saved, missing: true));
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _fail(Formats.Format(Formats.ChipFailed, chip.Text, ProblemText.Of(e)));
+        }
+    }
 
     // a saved value as the values on offer have it
     private FilterOffer? Found(FilterKind kind, SavedValue saved) => Offers.FirstOrDefault(o => o.Kind == kind && o.Saved is null && FilterOffer.KeyText(o.Key) == saved.Key);
@@ -194,11 +219,11 @@ internal sealed class RecordFilters : ChipFilters
     /// <returns>The values on offer for a kind.</returns>
     public IReadOnlyList<FilterOffer> OffersOf(FilterKind kind) => [.. Offers.Where(o => o.Kind == kind)];
 
-    /// <summary>Takes in the records listed; chips and values of kinds that no longer apply, and a chip for the same meshes, go.</summary>
+    /// <summary>Takes in the records listed; chips and values of kinds that no longer apply, and chips for the same meshes or sets, go.</summary>
     public void Show(RecordCatalog? catalog)
     {
         Reads = new(catalog, new Dictionary<FilterKind, string?>());
-        foreach (var chip in Chips.Where(c => c.Kind == FilterKinds.SameMeshes || (catalog is not null && !c.Kind.AppliesTo(catalog))).ToList())
+        foreach (var chip in Chips.Where(c => c.Kind == FilterKinds.SameMeshes || c.Kind == FilterKinds.SameSet || (catalog is not null && !c.Kind.AppliesTo(catalog))).ToList())
         {
             Remove(chip);
         }
@@ -222,6 +247,22 @@ internal sealed class RecordFilters : ChipFilters
         if (FilterOffers.SameMeshes(rows, _lookups) is { } offer)
         {
             Narrow(offer);
+        }
+    }
+
+    /// <summary>Narrows the list to the armors of the rows' sets once they are worked out, in place of any such chip before.</summary>
+    public async Task NarrowToSameSetAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        try
+        {
+            if (await FilterOffers.SameSetAsync(rows, _lookups).ConfigureAwait(true) is { } offer)
+            {
+                Narrow(offer);
+            }
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _fail(Formats.Format(Formats.ChipFailed, Strings.RecordsSameSet, ProblemText.Of(e)));
         }
     }
 

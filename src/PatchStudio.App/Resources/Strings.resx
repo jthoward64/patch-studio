@@ -1683,6 +1683,12 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Show only records sharing the selection's meshes</value>
   </data>
+  <data name="RecordsSameSet" xml:space="preserve">
+    <value>Show Only These Armors' Sets</value>
+  </data>
+  <data name="RecordsSameSetTip" xml:space="preserve">
+    <value>Show only the armors made to be worn with the selection, from its mod</value>
+  </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Flag</value>
   </data>
@@ -2435,6 +2441,18 @@
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>Sharing Meshes with {0} and {1} More</value>
+  </data>
+  <data name="RecordsSameSetOf" xml:space="preserve">
+    <value>Set of {0}</value>
+  </data>
+  <data name="RecordsSameSetOfMany" xml:space="preserve">
+    <value>Sets of {0} and {1} More</value>
+  </data>
+  <data name="RecordsSameSetBare" xml:space="preserve">
+    <value>No piece for: {0}</value>
+  </data>
+  <data name="RecordsSameSetBareOf" xml:space="preserve">
+    <value>{0}: no piece for {1}</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Remove {0}</value>

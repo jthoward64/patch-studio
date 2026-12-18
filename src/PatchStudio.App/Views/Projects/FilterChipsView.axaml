@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="f:FilterChip">
           <c:Chip Classes="filter" IsNegated="{Binding IsNegated}" RemoveCommand="{Binding Remove}" RemoveName="{x:Static res:Strings.ChipRemove}">
-            <StackPanel Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" Background="Transparent" ToolTip.Tip="{Binding Tip}">
               <!-- clicking turns a chip that can be around -->
               <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding Text}" Command="{Binding Flip}"
                       IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipName}" AutomationProperties.Name="{Binding Text}" />

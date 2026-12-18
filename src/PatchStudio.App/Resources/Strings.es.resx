@@ -1653,6 +1653,12 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Mostrar solo los registros hechos con las mismas mallas que la selección; Ctrl+A los selecciona todos</value>
   </data>
+  <data name="RecordsSameSet" xml:space="preserve">
+    <value>Mostrar solo los conjuntos de estas armaduras</value>
+  </data>
+  <data name="RecordsSameSetTip" xml:space="preserve">
+    <value>Mostrar solo las armaduras hechas para llevarse con la selección, de su mod</value>
+  </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Marca</value>
   </data>
@@ -2363,6 +2369,18 @@
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>Comparte mallas con {0} y {1} más</value>
+  </data>
+  <data name="RecordsSameSetOf" xml:space="preserve">
+    <value>Conjunto de {0}</value>
+  </data>
+  <data name="RecordsSameSetOfMany" xml:space="preserve">
+    <value>Conjuntos de {0} y {1} más</value>
+  </data>
+  <data name="RecordsSameSetBare" xml:space="preserve">
+    <value>Sin pieza para: {0}</value>
+  </data>
+  <data name="RecordsSameSetBareOf" xml:space="preserve">
+    <value>{0}: sin pieza para {1}</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Quitar {0}</value>

@@ -18,6 +18,8 @@ project whose name ends in `.Tests`.
   tool of the release `SpriggitText.Version` gives, to compare exported Spriggit text with what it writes; it needs
   `dotnet` on the PATH and downloads its translation packages. `LAYER_FILES` names an empty folder on a drive with room for
   a layer of 18,000 files, taken through everything done to one with its memory and times reported.
+  `PATCHSTUDIO_SETS_PINS` names the armor sets the offline rules found for the base games' and Creation Club's plugins
+  (scratch `data/corpus/sets/export_pins.py`), which `ArmorSetsPinTests` reads from the games' own data folders and compares.
 - `PatchStudio.Patchers.Tests`: each built patcher, against in-memory plugins.
 - `PatchStudio.EndToEnd.Tests`: a modlist written to disk, every built patcher, actions, export, and the exported files
   read back, through the same entry points the app uses.

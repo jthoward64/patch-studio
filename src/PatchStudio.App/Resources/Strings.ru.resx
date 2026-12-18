@@ -1644,6 +1644,12 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>Показать только записи из тех же мешей, что и выбранные; Ctrl+A выделяет их все</value>
   </data>
+  <data name="RecordsSameSet" xml:space="preserve">
+    <value>Показать только комплекты этой брони</value>
+  </data>
+  <data name="RecordsSameSetTip" xml:space="preserve">
+    <value>Показать только броню того же мода, сделанную для ношения с выбранной</value>
+  </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Флаг</value>
   </data>
@@ -2348,6 +2354,18 @@
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>Общие меши с {0} и ещё {1}</value>
+  </data>
+  <data name="RecordsSameSetOf" xml:space="preserve">
+    <value>Комплект {0}</value>
+  </data>
+  <data name="RecordsSameSetOfMany" xml:space="preserve">
+    <value>Комплекты {0} и ещё {1}</value>
+  </data>
+  <data name="RecordsSameSetBare" xml:space="preserve">
+    <value>Нет предмета для: {0}</value>
+  </data>
+  <data name="RecordsSameSetBareOf" xml:space="preserve">
+    <value>{0}: нет предмета для {1}</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Убрать {0}</value>

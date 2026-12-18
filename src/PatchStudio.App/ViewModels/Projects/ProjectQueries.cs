@@ -14,6 +14,7 @@ using PatchStudio.Core.MeshShape;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Sets;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Models;
@@ -220,6 +221,12 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
         return await Task.Run(() => SameMeshes.As(session.Records, kind, records, textures)).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyList<ArmorSet>> SameSetAsync(IReadOnlyList<RecordSummary> armors)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(() => ArmorSets.Of(session.Records, session.Modlist.ModOf, armors)).ConfigureAwait(false);
+    }
+
     public async Task<RecordFacts> FactsAsync(RecordKind kind, IReadOnlyList<RecordSummary> records, CancellationToken cancel)
     {
         var session = await opening().ConfigureAwait(false);
@@ -240,7 +247,7 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
 
     /// <summary>What the record list's filters ask of the session.</summary>
     /// <param name="meshShape">Whether the session measures mesh shape.</param>
-    public FilterLookups Filters(bool meshShape) => new(SameMeshesAsync, OutfitsAsync, RacesAsync, FactsAsync, LayerRecordsAsync, meshShape ? PoorFitAsync : null);
+    public FilterLookups Filters(bool meshShape) => new(SameMeshesAsync, SameSetAsync, OutfitsAsync, RacesAsync, FactsAsync, LayerRecordsAsync, meshShape ? PoorFitAsync : null);
 
     public async Task<IReadOnlyList<IRecordContext>> ListedAsync(RecordKind kind, IReadOnlyList<RecordSummary> records)
     {

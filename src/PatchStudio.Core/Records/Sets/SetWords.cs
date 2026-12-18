@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Collections.Frozen;
+using System.Text.RegularExpressions;
+
+namespace PatchStudio.Core.Records.Sets;
+
+/// <summary>The words of a name or editor ID that tell one design from another.</summary>
+internal static partial class SetWords
+{
+    private static readonly FrozenSet<string> Pieces = Of(
+        "helmet helm hood hat cap circlet crown mask cowl headgear head cuirass armor armour chest torso body breastplate robe robes "
+        + "outfit clothes clothing suit dress shirt pants trousers skirt top bottom gauntlets gloves bracers vambraces hands arm arms "
+        + "left right leg legs boots shoes greaves feet sandals shield cloak cape scarf necklace amulet ring belt bag backpack "
+        + "pauldrons tassets underarmor under piece plate gear set mantle sleeves stockings anklet anklets collar choker earrings earring bra panties "
+        + "panty heels corset harness thighband thighbands leggings garter garters bracelet bracelets socks lingerie bodysuit jacket coat vest "
+        + "shorts jeans boot glove sock bottoms headband veil wig tiara");
+
+    private static readonly FrozenSet<string> Variants = Of(
+        "red blue black white green brown grey gray yellow orange purple pink gold golden silver dark light heavy "
+        + "var variant alt alternate version ver v a b c d e f hooded open closed clean dirty worn new old torn male female m f gnd "
+        + "enchanted nif dds bgsm 1st first person 1stperson");
+
+    private static readonly FrozenSet<string> Numerals = Of("i ii iii iv v vi vii viii ix x xi xii");
+
+    /// <summary>The text's words, upper case, split at a change from lower to upper case and from a letter to a digit.</summary>
+    public static IReadOnlyList<string> Words(string? text)
+    {
+        var split = LetterToDigit().Replace(LowerToUpper().Replace(text ?? "", "$1 $2"), "$1 $2");
+        return [.. NotWord().Split(split.ToUpperInvariant()).Where(w => w.Length > 0)];
+    }
+
+    /// <summary>The words left once piece and variant words and those given are dropped.</summary>
+    /// <param name="text">A name or editor ID.</param>
+    /// <param name="drop">Further words to drop.</param>
+    /// <param name="trailing">Whether a closing number or numeral, a variant's index, is dropped first.</param>
+    public static IReadOnlyList<string> Stem(string? text, IReadOnlySet<string> drop, bool trailing)
+    {
+        var words = Words(text);
+        var end = words.Count;
+        while (trailing && end > 0 && (words[end - 1].All(char.IsDigit) || Numerals.Contains(words[end - 1])))
+        {
+            end--;
+        }
+        return [.. words.Take(end).Where(w => !Pieces.Contains(w) && !Variants.Contains(w) && !drop.Contains(w))];
+    }
+
+    private static FrozenSet<string> Of(string words) => words.Split(' ').ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
+    [GeneratedRegex("([a-z])([A-Z])")]
+    private static partial Regex LowerToUpper();
+
+    [GeneratedRegex(@"([A-Za-z])(\d)")]
+    private static partial Regex LetterToDigit();
+
+    [GeneratedRegex(@"[\W_]+")]
+    private static partial Regex NotWord();
+}

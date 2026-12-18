@@ -153,6 +153,11 @@ internal sealed class SkyrimRecordReader : IRecordReader
     public IReadOnlyList<FormKey> Addons(IMajorRecordGetter record) =>
         record is IArmorGetter armor ? [.. armor.Armature.Select(a => a.FormKey)] : [];
 
+    public FormKey? Template(IMajorRecordGetter record) => record is IArmorGetter { TemplateArmor.IsNull: false } armor ? armor.TemplateArmor.FormKey : null;
+
+    public IReadOnlyList<string> WorldModels(IMajorRecordGetter record) =>
+        record is IArmorAddonGetter addon ? [.. Models(addon.WorldModel).OfType<string>().Where(m => m.Length > 0)] : [];
+
     public IReadOnlySet<FormKey> Races(IMajorRecordGetter record) =>
         record is IArmorAddonGetter addon ? addon.AdditionalRaces.Select(r => r.FormKey).Append(addon.Race.FormKey).Where(r => !r.IsNull).ToHashSet() : [];
 

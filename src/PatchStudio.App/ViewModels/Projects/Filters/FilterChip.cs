@@ -37,6 +37,7 @@ internal sealed class FilterChip : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(Text));
             this.RaisePropertyChanged(nameof(Missing));
+            this.RaisePropertyChanged(nameof(Tip));
         }
     }
 
@@ -62,6 +63,9 @@ internal sealed class FilterChip : ReactiveObject
 
     /// <summary>What <see cref="Flip"/> does; null when it cannot.</summary>
     public string? FlipName => !Kind.Negatable ? null : IsNegated ? Strings.ChipFlipToWith : Strings.ChipFlipToWithout;
+
+    /// <summary>What its values' tips say; null when none has one.</summary>
+    public string? Tip => Values.Select(v => v.Tip).OfType<string>().ToList() is { Count: > 0 } tips ? string.Join('\n', tips) : null;
 
     /// <summary>Turns it around, for a kind that can be.</summary>
     public ReactiveCommand<Unit, Unit> Flip { get; }

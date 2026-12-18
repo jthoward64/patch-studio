@@ -228,6 +228,8 @@ internal sealed partial class RecordListView : UserControl
 
     private void NarrowToSameMeshes(object? sender, RoutedEventArgs e) => _list?.NarrowToSameMeshes();
 
+    private void NarrowToSameSet(object? sender, RoutedEventArgs e) => _ = _list?.NarrowToSameSetAsync();
+
     private void FiltersOpened(object? sender, EventArgs e) => _list?.FiltersOpen = true;
 
     private void FiltersClosed(object? sender, EventArgs e) => _list?.FiltersOpen = false;

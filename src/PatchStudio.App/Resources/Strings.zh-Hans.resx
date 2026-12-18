@@ -1644,6 +1644,12 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>仅显示与所选内容使用相同网格的记录；Ctrl+A 可全部选中</value>
   </data>
+  <data name="RecordsSameSet" xml:space="preserve">
+    <value>仅显示这些护甲的套装</value>
+  </data>
+  <data name="RecordsSameSetTip" xml:space="preserve">
+    <value>仅显示同一 mod 中为与所选内容搭配穿戴而制作的护甲</value>
+  </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>标志</value>
   </data>
@@ -2354,6 +2360,18 @@
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>与 {0} 及另外 {1} 个共用网格</value>
+  </data>
+  <data name="RecordsSameSetOf" xml:space="preserve">
+    <value>{0} 的套装</value>
+  </data>
+  <data name="RecordsSameSetOfMany" xml:space="preserve">
+    <value>{0} 及另外 {1} 个的套装</value>
+  </data>
+  <data name="RecordsSameSetBare" xml:space="preserve">
+    <value>缺少部位：{0}</value>
+  </data>
+  <data name="RecordsSameSetBareOf" xml:space="preserve">
+    <value>{0}：缺少 {1}</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>移除 {0}</value>

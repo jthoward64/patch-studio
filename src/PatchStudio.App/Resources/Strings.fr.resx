@@ -1632,6 +1632,12 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>N'afficher que les enregistrements faits des mêmes maillages que la sélection ; Ctrl+A les sélectionne tous</value>
   </data>
+  <data name="RecordsSameSet" xml:space="preserve">
+    <value>Afficher seulement les ensembles de ces armures</value>
+  </data>
+  <data name="RecordsSameSetTip" xml:space="preserve">
+    <value>N'afficher que les armures faites pour être portées avec la sélection, de son mod</value>
+  </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Indicateur</value>
   </data>
@@ -2339,6 +2345,18 @@
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>Partage les maillages de {0} et {1} autres</value>
+  </data>
+  <data name="RecordsSameSetOf" xml:space="preserve">
+    <value>Ensemble de {0}</value>
+  </data>
+  <data name="RecordsSameSetOfMany" xml:space="preserve">
+    <value>Ensembles de {0} et {1} autres</value>
+  </data>
+  <data name="RecordsSameSetBare" xml:space="preserve">
+    <value>Aucune pièce pour : {0}</value>
+  </data>
+  <data name="RecordsSameSetBareOf" xml:space="preserve">
+    <value>{0} : aucune pièce pour {1}</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>Retirer {0}</value>

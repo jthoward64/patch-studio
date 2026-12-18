@@ -1656,6 +1656,12 @@
   <data name="RecordsSameMeshesTip" xml:space="preserve">
     <value>選択と同じメッシュから作られたレコードだけを表示します。Ctrl+Aですべて選択できます</value>
   </data>
+  <data name="RecordsSameSet" xml:space="preserve">
+    <value>この鎧のセットのみ表示</value>
+  </data>
+  <data name="RecordsSameSetTip" xml:space="preserve">
+    <value>選択と一緒に着るよう作られた、同じmodの鎧だけを表示します</value>
+  </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>フラグ</value>
   </data>
@@ -2369,6 +2375,18 @@
   </data>
   <data name="RecordsSameMeshesAsMany" xml:space="preserve">
     <value>{0}ほか{1}件とメッシュを共有</value>
+  </data>
+  <data name="RecordsSameSetOf" xml:space="preserve">
+    <value>{0}のセット</value>
+  </data>
+  <data name="RecordsSameSetOfMany" xml:space="preserve">
+    <value>{0}ほか{1}件のセット</value>
+  </data>
+  <data name="RecordsSameSetBare" xml:space="preserve">
+    <value>装備のない部位: {0}</value>
+  </data>
+  <data name="RecordsSameSetBareOf" xml:space="preserve">
+    <value>{0}: 装備のない部位 {1}</value>
   </data>
   <data name="TraitRemoveNamed" xml:space="preserve">
     <value>{0}を削除</value>

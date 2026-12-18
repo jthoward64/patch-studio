@@ -126,6 +126,8 @@ SPDX-License-Identifier: GPL-3.0-only
             <MenuFlyout>
               <MenuItem Header="{x:Static res:Strings.RecordsSameMeshes}" Click="NarrowToSameMeshes" ToolTip.Tip="{x:Static res:Strings.RecordsSameMeshesTip}"
                         IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <MenuItem Name="SameSetMenu" Header="{x:Static res:Strings.RecordsSameSet}" Click="NarrowToSameSet" ToolTip.Tip="{x:Static res:Strings.RecordsSameSetTip}"
+                        IsEnabled="{Binding CanNarrowToSameSet}" />
               <Separator />
               <MenuItem Header="{x:Static res:Strings.RecordsStackSameMeshes}" ToggleType="CheckBox" IsChecked="{Binding StackSameMeshes, Mode=TwoWay}" ToolTip.Tip="{x:Static res:Strings.RecordsStackSameMeshesTip}" />
               <MenuItem Header="{x:Static res:Strings.RecordsMatchTextures}" ToggleType="CheckBox" IsChecked="{Binding MatchTextures, Mode=TwoWay}" ToolTip.Tip="{x:Static res:Strings.RecordsMatchTexturesTip}" />

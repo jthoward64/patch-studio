@@ -77,6 +77,12 @@ internal interface IRecordReader
     /// <summary>An armor's addons; empty for other records.</summary>
     IReadOnlyList<FormKey> Addons(IMajorRecordGetter record);
 
+    /// <summary>The armor an armor is a copy of, such as an enchanted one; null for other records and an armor of its own.</summary>
+    FormKey? Template(IMajorRecordGetter record);
+
+    /// <summary>An armor addon's world model files, both sexes', as written in the record; empty for other records.</summary>
+    IReadOnlyList<string> WorldModels(IMajorRecordGetter record);
+
     /// <summary>The races an armor addon is built for, its additional races included; empty for other records.</summary>
     IReadOnlySet<FormKey> Races(IMajorRecordGetter record);
 

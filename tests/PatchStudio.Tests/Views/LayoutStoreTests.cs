@@ -88,12 +88,71 @@ public sealed class LayoutStoreTests
         ProjectDockFactory.Dockables(gained).OfType<IToolDock>().Single(d => d.VisibleDockables!.Any(p => p.Id == "Texture")).Id.ShouldBe("Details");
     });
 
-    // the tree of docks and panels: kinds, ids, proportions and the tab each shows
+    [Theory]
+    [MemberData(nameof(Presets))]
+    public Task EveryPresetPinsHealthChecksOnTheLeft(string preset) => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var layout = new ProjectDockFactory(project).Preset(preset);
+
+        layout.LeftPinnedDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["Health"]);
+        ProjectDockFactory.Dockables(layout).Count(p => p.Id == "Health").ShouldBe(1);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task HealthChecksStaysWhereItWasSavedAndALayoutWithoutItPinsItOnTheLeft() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var right = factory.Preset(LayoutLibrary.StandardPreset);
+        var health = right.LeftPinnedDockables![0];
+        right.LeftPinnedDockables.Clear();
+        right.RightPinnedDockables = factory.CreateList<IDockable>(health);
+        LayoutStore.Save(right, game.Tree.Path("right.xml")).ShouldBeTrue();
+        var docked = factory.Preset(LayoutLibrary.StandardPreset);
+        docked.LeftPinnedDockables!.Clear();
+        factory.Home(docked, ProjectDockFactory.Panel("Health")!).ShouldBeTrue();
+        LayoutStore.Save(docked, game.Tree.Path("docked.xml")).ShouldBeTrue();
+        var saved = await File.ReadAllTextAsync(game.Tree.Path("right.xml"), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        game.Tree.File("before.xml", saved.Replace("<pinned side=\"right\" panel=\"Health\" />", "", StringComparison.Ordinal));
+
+        var loaded = LayoutStore.Load(factory, game.Tree.Path("right.xml")).ShouldNotBeNull();
+        Shape(loaded).ShouldBe(Shape(right));
+        loaded.RightPinnedDockables.ShouldNotBeNull().Single().Owner.ShouldBe(loaded);
+        Shape(LayoutStore.Load(factory, game.Tree.Path("docked.xml")).ShouldNotBeNull()).ShouldBe(Shape(docked));
+        Shape(LayoutStore.Load(factory, game.Tree.Path("before.xml")).ShouldNotBeNull()).ShouldBe(Shape(factory.Preset(LayoutLibrary.StandardPreset)));
+    });
+
+    [Fact]
+    public Task ShowingAPinnedPanelSlidesItOutAndLeavesItPinned() => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var factory = new ProjectDockFactory(project);
+        var layout = factory.Preset(LayoutLibrary.StandardPreset);
+        factory.InitLayout(layout);
+
+        factory.Show(layout, "Health");
+
+        layout.PinnedDock.ShouldNotBeNull().VisibleDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["Health"]);
+        layout.LeftPinnedDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["Health"]);
+        return Task.CompletedTask;
+    });
+
+    // the tree of docks and panels: kinds, ids, proportions and the tab each shows, then the root's pinned panels by side
     private static string Shape(IDockable dockable) => dockable switch
     {
+        IRootDock root => string.Create(CultureInfo.InvariantCulture,
+            $"{root.ActiveDockable?.Id}({string.Join(",", (root.VisibleDockables ?? []).Select(Shape))}) " +
+            $"left[{Ids(root.LeftPinnedDockables)}] right[{Ids(root.RightPinnedDockables)}] top[{Ids(root.TopPinnedDockables)}] bottom[{Ids(root.BottomPinnedDockables)}]"),
         IProportionalDockSplitter => "|",
         IDock dock => string.Create(CultureInfo.InvariantCulture,
             $"{dock.GetType().Name}:{dock.Id}@{dock.Proportion}>{dock.ActiveDockable?.Id}({string.Join(",", (dock.VisibleDockables ?? []).Select(Shape))})"),
         _ => $"{dockable.GetType().Name}:{dockable.Id}",
     };
+
+    private static string Ids(IEnumerable<IDockable>? dockables) => string.Join(",", (dockables ?? []).Select(d => d.Id));
 }

@@ -16,8 +16,7 @@ namespace PatchStudio.Views.Projects;
 /// <summary>Panel layouts as files: the tree of docks, splits and tabs.</summary>
 /// <remarks>
 /// Dock's objects are rebuilt through the factory rather than deserialized: their commands are made by their
-/// constructors, which deserializing skips. Floating windows and pinned panels are not kept; a layout missing a
-/// panel is dropped for the default.
+/// constructors, which deserializing skips. Floating windows are not kept.
 /// </remarks>
 internal static class LayoutStore
 {
@@ -25,25 +24,47 @@ internal static class LayoutStore
 
     /// <summary>A layout, rebuilt; null when there is none or it cannot be read.</summary>
     /// <remarks>
-    /// A closed panel stays closed. A tool the layout lacks, such as one added since it was saved, joins the tabs of the
-    /// inspector's dock; a layout without Traits, which has no dock to join, is dropped.
+    /// A closed panel stays closed and a pinned one pinned. A panel the layout lacks, such as one added since it was saved,
+    /// goes where it goes by default; a layout without Traits, which has no dock to join, is dropped.
     /// </remarks>
     /// <param name="factory">Builds the docks and panels.</param>
     /// <param name="path">The layout in use, or a saved one.</param>
     public static IRootDock? Load(ProjectDockFactory factory, string path) => Safely(() =>
     {
         var root = XDocument.Load(path).Root;
-        if (root is null || (int?)root.Attribute("version") != Version || root.Elements().SingleOrDefault(e => e.Name != "closed") is not { } main
+        if (root is null || (int?)root.Attribute("version") != Version || root.Elements().SingleOrDefault(e => e.Name != "closed" && e.Name != "pinned") is not { } main
             || Build(main, factory) is not { } dock)
         {
             return null;
         }
         var layout = factory.Root(dock);
         Close(layout, root.Elements("closed"), factory);
+        Pin(layout, root.Elements("pinned"), factory);
         var panels = ProjectDockFactory.Dockables(layout).ToList();
         var missing = ProjectDockFactory.PanelIds.Where(id => panels.All(p => p.Id != id)).Select(ProjectDockFactory.Panel).ToList();
-        return missing.All(p => p is ITool tool && factory.Home(layout, tool)) ? layout : null;
+        return missing.All(p => p is ITool tool && factory.Place(layout, tool)) ? layout : null;
     });
+
+    private static void Pin(IRootDock layout, IEnumerable<XElement> pinned, ProjectDockFactory factory)
+    {
+        foreach (var e in pinned)
+        {
+            if (ProjectDockFactory.Panel((string?)e.Attribute("panel") ?? "") is ITool panel && Side(layout, (string?)e.Attribute("side"), factory) is { } side)
+            {
+                panel.Owner = layout;
+                side.Add(panel);
+            }
+        }
+    }
+
+    private static IList<IDockable>? Side(IRootDock layout, string? side, ProjectDockFactory factory) => side switch
+    {
+        "left" => layout.LeftPinnedDockables ??= factory.CreateList<IDockable>(),
+        "right" => layout.RightPinnedDockables ??= factory.CreateList<IDockable>(),
+        "top" => layout.TopPinnedDockables ??= factory.CreateList<IDockable>(),
+        "bottom" => layout.BottomPinnedDockables ??= factory.CreateList<IDockable>(),
+        _ => null,
+    };
 
     // closed tools wait in the root, each remembering the dock it was closed from
     private static void Close(IRootDock layout, IEnumerable<XElement> closed, ProjectDockFactory factory)
@@ -70,7 +91,9 @@ internal static class LayoutStore
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var closed = (layout.HiddenDockables ?? []).Select(p =>
             new XElement("closed", new XAttribute("panel", p.Id), p.OriginalOwner is { } dock ? new XAttribute("dock", dock.Id) : null));
-        new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main), closed)).Save(path);
+        var pinned = new[] { ("left", layout.LeftPinnedDockables), ("right", layout.RightPinnedDockables), ("top", layout.TopPinnedDockables), ("bottom", layout.BottomPinnedDockables) }
+            .SelectMany(s => (s.Item2 ?? []).Select(p => new XElement("pinned", new XAttribute("side", s.Item1), new XAttribute("panel", p.Id))));
+        new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main), closed, pinned)).Save(path);
         return true;
     });
 

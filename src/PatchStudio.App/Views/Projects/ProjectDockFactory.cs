@@ -23,7 +23,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     public override bool HideToolsOnClose { get; set; } = true;
 
     /// <summary>The panels by id, as layouts name them.</summary>
-    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Layers", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
+    public static IReadOnlyList<string> PanelIds { get; } = ["Records", "Layers", "Traits", "Inspector", "Previews", "Model", "Mesh3D", "Texture", "References", "Health"];
 
     /// <summary>A new panel, another of a model, mesh or texture panel by its <c>kind:number</c> ID; null for an ID no panel has.</summary>
     public static IDockable? Panel(string id) =>
@@ -40,6 +40,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         "Mesh3D" => new Mesh3DPanel { Id = id, Title = Strings.PanelMesh3D },
         "Texture" => new TexturePanel { Id = id, Title = Strings.PanelTexture },
         "References" => new ReferencesPanel { Id = id, Title = Strings.PanelReferences },
+        "Health" => new HealthPanel { Id = id, Title = Strings.PanelHealth },
         _ => null,
     };
 
@@ -62,8 +63,8 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         return root;
     }
 
-    /// <summary>A layout that ships; the standard one for an unknown ID.</summary>
-    public IRootDock Preset(string id) => id switch
+    /// <summary>A layout that ships, Health Checks pinned on the left; the standard one for an unknown ID.</summary>
+    public IRootDock Preset(string id) => Pinned(id switch
     {
         LayoutLibrary.StackedPreset => Root(Split("Main", Orientation.Vertical, double.NaN,
             Tools("RecordList", 0.4, "Records", "Layers"),
@@ -75,8 +76,8 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             Tools("RecordList", 0.25, ["Records", "Layers", .. DetailIds.Where(id => id != "Mesh3D")]),
             Documents(0.4),
             Split("Meshes", Orientation.Horizontal, 0.35, Worn("Mesh3D", MaleFemaleGender.Female), Worn("Mesh3D:2", MaleFemaleGender.Male)))),
-        _ => CreateLayout(),
-    };
+        _ => Standard(),
+    });
 
     // a 3D view of what one sex wears, its camera linked with the other views'
     private ToolDock Worn(string id, MaleFemaleGender sex)
@@ -86,8 +87,29 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         return new ToolDock { Proportion = 0.5, VisibleDockables = CreateList<IDockable>(mesh), ActiveDockable = mesh };
     }
 
-    public override IRootDock CreateLayout() =>
+    public override IRootDock CreateLayout() => Pinned(Standard());
+
+    private IRootDock Standard() =>
         Root(Split("Main", Orientation.Horizontal, double.NaN, Tools("RecordList", 0.3, "Records", "Layers"), Documents(0.45), Tools("Details", 0.25, DetailIds)));
+
+    private IRootDock Pinned(IRootDock root)
+    {
+        Place(root, Panel("Health")!);
+        return root;
+    }
+
+    /// <summary>Puts a panel where it goes by default: Health Checks pinned on the left, any other in the inspector's dock.</summary>
+    /// <returns>Whether the layout had a place for it.</returns>
+    public bool Place(IRootDock root, IDockable panel)
+    {
+        if (panel is not HealthPanel)
+        {
+            return Home(root, panel);
+        }
+        panel.Owner = root;
+        (root.LeftPinnedDockables ??= CreateList<IDockable>()).Add(panel);
+        return true;
+    }
 
     private static readonly string[] DetailIds = ["Inspector", "Previews", "Model", "Mesh3D", "Texture", "References"];
 
@@ -136,6 +158,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
                 PreviewsPanel => project.Previews,
                 ModelsPanel => project.Panels?.For(dockable.Id),
                 ReferencesPanel => project.References,
+                HealthPanel => project.Health,
                 _ => dockable.Context,
             };
             Kept(dockable);
@@ -206,6 +229,24 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         Shown(dockable);
     }
 
+    // Dock closes a pinned panel by unpinning it into a new dock, which stays in the layout empty
+    public override void CloseDockable(IDockable dockable)
+    {
+        if (dockable.Owner is not IRootDock root || !PinnedOf(root).Contains(dockable))
+        {
+            base.CloseDockable(dockable);
+            return;
+        }
+        HidePreviewingDockables(root);
+        foreach (var side in new[] { root.LeftPinnedDockables, root.RightPinnedDockables, root.TopPinnedDockables, root.BottomPinnedDockables })
+        {
+            side?.Remove(dockable);
+        }
+        dockable.OriginalOwner = null;
+        (root.HiddenDockables ??= CreateList<IDockable>()).Add(dockable);
+        OnDockableClosed(dockable);
+    }
+
     public override void OnDockableClosed(IDockable? dockable)
     {
         base.OnDockableClosed(dockable);
@@ -263,9 +304,14 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
         return panel;
     }
 
-    /// <summary>Brings a panel to the front, reopening it if closed: in its dock, or the inspector's when that dock is gone.</summary>
+    /// <summary>Brings a panel to the front, reopening it if closed: in its dock, or where it goes by default when that dock is gone.</summary>
     public void Show(IRootDock root, string id)
     {
+        if (PinnedOf(root).FirstOrDefault(d => d.Id == id) is { } pinned)
+        {
+            PreviewPinnedDockable(pinned);
+            return;
+        }
         if (root.HiddenDockables?.FirstOrDefault(d => d.Id == id) is { } closed)
         {
             var docked = closed.OriginalOwner is { } owner && Docked(root).Contains(owner);
@@ -276,7 +322,7 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
             RestoreDockable(closed);
             if (!docked)
             {
-                Home(root, closed);
+                Place(root, closed);
             }
         }
         if (Docked(root).FirstOrDefault(d => d.Id == id) is { } panel)
@@ -351,12 +397,17 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
 
     private static IEnumerable<IDockable> Docked(IDockable dockable) => Walk(dockable, closed: false);
 
+    /// <summary>The panels pinned to the layout's edges.</summary>
+    public static IEnumerable<IDockable> PinnedOf(IRootDock root) =>
+        new[] { root.LeftPinnedDockables, root.RightPinnedDockables, root.TopPinnedDockables, root.BottomPinnedDockables }.SelectMany(p => p ?? []);
+
     private static IEnumerable<IDockable> Walk(IDockable dockable, bool closed)
     {
         yield return dockable;
         var children = (dockable as IDock)?.VisibleDockables ?? [];
         var hidden = closed ? (dockable as IRootDock)?.HiddenDockables ?? [] : [];
-        foreach (var child in children.Concat(hidden).SelectMany(c => Walk(c, closed)))
+        var pinned = dockable is IRootDock root ? PinnedOf(root) : [];
+        foreach (var child in children.Concat(hidden).Concat(pinned).SelectMany(c => Walk(c, closed)))
         {
             yield return child;
         }

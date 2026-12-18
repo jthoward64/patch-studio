@@ -83,7 +83,7 @@ internal static class SetGrouping
 
     private static bool Related(Reading a, Reading b, Counts counts)
     {
-        if (Tiers(a, b))
+        if (Tiers(a, b) || Models(a, b))
         {
             return false;
         }
@@ -105,6 +105,13 @@ internal static class SetGrouping
     // tiers of one design, each named for a material of its own: Iron Helmet and Ebony Helmet, not Iron Armor and Banded Iron Armor
     private static bool Tiers(Reading a, Reading b) =>
         a.Piece.Materials.Count > 0 && b.Piece.Materials.Count > 0 && !a.Piece.Materials.Overlaps(b.Piece.Materials) && Named(a, b) && Named(b, a);
+
+    // models of one maker, each named by a code of its own: T-51 and X-01 limbs, not one paint across models (Tribal T-51 and Tribal X-01)
+    private static bool Models(Reading a, Reading b)
+    {
+        var (x, y) = (SetWords.Models(a.Piece.Name), SetWords.Models(b.Piece.Name));
+        return x.Except(y).Any() && y.Except(x).Any() && !a.Words.Intersect(b.Words).Any(SetWords.Design);
+    }
 
     private static bool Named(Reading of, Reading other) =>
         of.Piece.Materials.SelectMany(m => SetWords.Material(m) ?? []).Any(w => of.Words.Contains(w) && !other.Words.Contains(w));

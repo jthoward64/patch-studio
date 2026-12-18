@@ -22,6 +22,10 @@ internal static partial class SetWords
         + "var variant alt alternate version ver v a b c d e f hooded open closed clean dirty worn new old torn male female m f gnd "
         + "enchanted nif dds bgsm 1st first person 1stperson");
 
+    private static readonly FrozenSet<string> Sides = Of("l r lft rgt");
+
+    private static readonly FrozenSet<string> Stops = Of("of the an and with for in on to by de la le du");
+
     private static readonly FrozenSet<string> Numerals = Of("i ii iii iv v vi vii viii ix x xi xii");
 
     /// <summary>The text's words, upper case, split at a change from lower to upper case and from a letter to a digit.</summary>
@@ -67,6 +71,14 @@ internal static partial class SetWords
     /// <param name="keyword">A keyword's editor ID, such as <c>ArmorMaterialIronBanded</c>, whose words are IRON and BANDED.</param>
     public static IReadOnlyList<string>? Material(string keyword) => MaterialKeyword().Match(keyword) is { Success: true } match ? Words(match.Groups[1].Value) : null;
 
+    /// <summary>The model codes the name carries, upper case: <c>T51</c> of <c>T-51 Left Arm</c>; not a version such as <c>V2</c>.</summary>
+    public static IReadOnlySet<string> Models(string? name) =>
+        Model().Matches(name ?? "").Select(m => (m.Groups[1].Value + m.Groups[2].Value).ToUpperInvariant()).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Whether the word, in any case, can name a design: not a piece, variant, side, number or small word.</summary>
+    public static bool Design(string word) =>
+        word.Length > 1 && !word.All(char.IsAsciiDigit) && !Pieces.Contains(word) && !Variants.Contains(word) && !Sides.Contains(word) && !Stops.Contains(word);
+
     private static FrozenSet<string> Of(string words) => words.Split(' ').ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     [GeneratedRegex("([a-z])([A-Z])")]
@@ -77,6 +89,9 @@ internal static partial class SetWords
 
     [GeneratedRegex("^(?:DLC[12])?ArmorMaterial(.*)$", RegexOptions.IgnoreCase)]
     private static partial Regex MaterialKeyword();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])([A-UW-Za-uw-z])-?(\d+)(?![A-Za-z0-9])")]
+    private static partial Regex Model();
 
     [GeneratedRegex(@"[\W_]+")]
     private static partial Regex NotWord();

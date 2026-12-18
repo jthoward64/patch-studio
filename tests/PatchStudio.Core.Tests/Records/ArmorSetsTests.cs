@@ -88,4 +88,29 @@ public sealed class ArmorSetsTests
             return armor;
         }
     }
+
+    [Fact]
+    public void ModelsNamedByCodesOfTheirOwnAreSetsOfTheirOwnWhileOnePaintAcrossModelsStaysOneSet()
+    {
+        using var tree = new TempTree();
+        var works = new SkyrimMod(ModKey.FromFileName("Works.esp"), SkyrimRelease.SkyrimSE);
+        var t51Arm = Piece(works, "PA_T51_LArm", "T-51 Left Arm", "armor/power/arm.nif", 33);
+        var t51Leg = Piece(works, "PA_T51_LLeg", "T-51 Left Leg", "armor/power/leg.nif", 37);
+        var x01Arm = Piece(works, "PA_X01_LArm", "X-01 Left Arm", "armor/power/arm.nif", 33);
+        var x01Leg = Piece(works, "PA_X01_LLeg", "X-01 Left Leg", "armor/power/leg.nif", 37);
+        var paint = new SkyrimMod(ModKey.FromFileName("TribalPaint.esl"), SkyrimRelease.SkyrimSE);
+        var tribalT51 = Piece(paint, "PA_Tribal_T51", "Tribal T-51 Helmet", "armor/power/tribal.nif", 31);
+        var tribalX01 = Piece(paint, "PA_Tribal_X01", "Tribal X-01 Helmet", "armor/power/tribal.nif", 31);
+        var suit = Piece(works, "VaultSuit2", "Vault Suit V2", "armor/vault/suit.nif", 32);
+        var suitBoots = Piece(works, "VaultSuitBoots", "Vault Suit Boots V3", "armor/vault/boots.nif", 37);
+        var records = SetArmors.Load(tree, works, paint);
+        var catalog = records.Catalog(records.Kind("Armor"));
+
+        var found = ArmorSets.Of(records, _ => null, [.. new[] { t51Arm, x01Arm, tribalT51, suit }.Select(a => catalog.Find(a.FormKey)!)]).ToDictionary(s => s.Armor);
+
+        found[t51Arm.FormKey].Pieces.ShouldBe([t51Arm.FormKey, t51Leg.FormKey], ignoreOrder: true);
+        found[x01Arm.FormKey].Pieces.ShouldBe([x01Arm.FormKey, x01Leg.FormKey], ignoreOrder: true);
+        found[tribalT51.FormKey].Pieces.ShouldBe([tribalT51.FormKey, tribalX01.FormKey], ignoreOrder: true);
+        found[suit.FormKey].Pieces.ShouldBe([suit.FormKey, suitBoots.FormKey], ignoreOrder: true);
+    }
 }

@@ -4390,7 +4390,7 @@
     <value>Layer {0} type not changed: type {1} cannot store all of its generated content.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
-    <value>Run Synthesis Patcher…</value>
+    <value>_Synthesis Patcher…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
     <value>Build and run a Synthesis patcher on the modlist into a new Plugin layer</value>
@@ -4684,7 +4684,7 @@
     <value>{0}: left as it is, it was changed after PatchStudio built it; delete it from the mod and build again to replace it</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
-    <value>Add BodySlide Layer</value>
+    <value>_BodySlide</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Add a layer of outfits for BodySlide to build</value>
@@ -4822,7 +4822,7 @@
     <value>Choose a Folder for Built Files</value>
   </data>
   <data name="PgPatcherAdd" xml:space="preserve">
-    <value>Add PGPatcher Layer…</value>
+    <value>_PGPatcher…</value>
   </data>
   <data name="PgPatcherAddTip" xml:space="preserve">
     <value>Patch meshes for parallax, complex material and PBR into a new layer</value>
@@ -4993,7 +4993,7 @@
     <value>Outfits of a BodySlide layer above are not patched. Move this layer above it</value>
   </data>
   <data name="PandoraAdd" xml:space="preserve">
-    <value>Add Pandora Layer…</value>
+    <value>P_andora…</value>
   </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Apply the modlist's behavior patches into a new layer</value>
@@ -5059,7 +5059,7 @@
     <value>The patches or animations it uses changed since</value>
   </data>
   <data name="LodAdd" xml:space="preserve">
-    <value>Add DynDOLOD Layer…</value>
+    <value>_DynDOLOD…</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>Make distant detail (LOD) for the modlist's worlds into a new layer</value>
@@ -5206,7 +5206,7 @@
     <value>_Stop</value>
   </data>
   <data name="TerrainAdd" xml:space="preserve">
-    <value>Add xLODGen Layer…</value>
+    <value>_xLODGen…</value>
   </data>
   <data name="TerrainAddTip" xml:space="preserve">
     <value>Make distant terrain (LOD) for the modlist's worlds into a new layer</value>
@@ -5281,7 +5281,7 @@
     <value>LOD files in the mod: {0}. xLODGen reported, or was not shown:</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
-    <value>Add Grass Cache Layer…</value>
+    <value>_Grass Cache…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
     <value>Make the grass cache for No Grass In Objects into a new layer, without starting the game</value>
@@ -5377,7 +5377,7 @@
     <value>The downloaded file is not the one expected, so it was not kept</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
-    <value>Run Program…</value>
+    <value>Progra_m…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
     <value>Runs a program of your own on the modlist and keeps what it makes in a new layer</value>
@@ -5651,5 +5651,11 @@
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
     <value>{0} has ended. Its folders stay until you press Done.</value>
+  </data>
+  <data name="RunTool" xml:space="preserve">
+    <value>Run Tool</value>
+  </data>
+  <data name="RunToolTip" xml:space="preserve">
+    <value>Run a patcher, a LOD tool or a program of your own into a new layer</value>
   </data>
 </root>

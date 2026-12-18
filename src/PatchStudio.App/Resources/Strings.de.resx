@@ -4339,7 +4339,7 @@
     <value>Ebene {0} wurde von einem Lauf erzeugt und eine Ebene vom Typ {1} kann nicht alles aufnehmen, daher behält sie ihren Typ.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
-    <value>Synthesis-Patcher ausführen…</value>
+    <value>_Synthesis-Patcher…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
     <value>Baut einen Synthesis-Patcher und führt ihn auf der Modliste in eine neue Plugin-Ebene aus</value>
@@ -4632,9 +4632,6 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: unverändert gelassen, da die Datei nach dem Erstellen durch PatchStudio geändert wurde; löschen Sie sie aus der Mod und erstellen Sie erneut, um sie zu ersetzen</value>
   </data>
-  <data name="BodySlideAdd" xml:space="preserve">
-    <value>BodySlide-Ebene hinzufügen</value>
-  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Eine Ebene mit Outfits hinzufügen, die BodySlide baut</value>
   </data>
@@ -4766,9 +4763,6 @@
   </data>
   <data name="BuiltModPickFolder" xml:space="preserve">
     <value>Ordner für gebaute Dateien wählen</value>
-  </data>
-  <data name="PgPatcherAdd" xml:space="preserve">
-    <value>PGPatcher-Ebene hinzufügen…</value>
   </data>
   <data name="PgPatcherAddTip" xml:space="preserve">
     <value>Meshes für Parallax, Complex Material und PBR in eine neue Ebene patchen</value>
@@ -4938,9 +4932,6 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Outfits einer BodySlide-Ebene darüber werden nicht gepatcht. Verschiebe diese Ebene darüber</value>
   </data>
-  <data name="PandoraAdd" xml:space="preserve">
-    <value>Pandora-Ebene hinzufügen…</value>
-  </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Die Verhaltenspatches der Modliste in eine neue Ebene anwenden</value>
   </data>
@@ -5003,9 +4994,6 @@
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>Die verwendeten Patches oder Animationen haben sich seitdem geändert</value>
-  </data>
-  <data name="LodAdd" xml:space="preserve">
-    <value>DynDOLOD-Ebene hinzufügen…</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>Erstellt Ferndetails (LOD) für die Welten der Modliste in einer neuen Ebene</value>
@@ -5151,9 +5139,6 @@
   <data name="LodStop" xml:space="preserve">
     <value>_Stoppen</value>
   </data>
-  <data name="TerrainAdd" xml:space="preserve">
-    <value>xLODGen-Ebene hinzufügen…</value>
-  </data>
   <data name="TerrainAddTip" xml:space="preserve">
     <value>Erstellt fernes Gelände (LOD) für die Welten der Modliste in einer neuen Ebene</value>
   </data>
@@ -5227,7 +5212,7 @@
     <value>LOD-Dateien in der Mod: {0}. xLODGen meldete oder bekam nicht zu sehen:</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
-    <value>Grascache-Ebene hinzufügen…</value>
+    <value>_Grascache…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
     <value>Erstellt den Grascache für No Grass In Objects in einer neuen Ebene, ohne das Spiel zu starten</value>
@@ -5323,7 +5308,7 @@
     <value>Die heruntergeladene Datei ist nicht die erwartete und wurde verworfen</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
-    <value>Programm ausführen…</value>
+    <value>Progra_mm…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
     <value>Führt ein eigenes Programm auf der Modliste aus und behält, was es erstellt, in einer neuen Ebene</value>
@@ -5597,5 +5582,26 @@
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
     <value>{0} ist beendet. Seine Ordner bleiben, bis du Fertig drückst.</value>
+  </data>
+  <data name="RunTool" xml:space="preserve">
+    <value>Werkzeug ausführen</value>
+  </data>
+  <data name="RunToolTip" xml:space="preserve">
+    <value>Einen Patcher, ein LOD-Werkzeug oder ein eigenes Programm in eine neue Ebene ausführen</value>
+  </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>_BodySlide</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>_PGPatcher…</value>
+  </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>P_andora…</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>_xLODGen…</value>
+  </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>_DynDOLOD…</value>
   </data>
 </root>

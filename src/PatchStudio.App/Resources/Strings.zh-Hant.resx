@@ -4339,7 +4339,7 @@
     <value>圖層 {0} 由一次執行產生，{1} 類型的圖層無法容納全部內容，因此保留原類型。</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
-    <value>執行 Synthesis 補丁器…</value>
+    <value>Synthesis 補丁器(_S)…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
     <value>建置 Synthesis 補丁器並在 modlist 上執行到新的 Plugin 圖層</value>
@@ -4632,9 +4632,6 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}：已保持原樣，因為它在 PatchStudio 建置後遭到變更；若要取代，請從模組中將其刪除並重新建置</value>
   </data>
-  <data name="BodySlideAdd" xml:space="preserve">
-    <value>新增 BodySlide 圖層</value>
-  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>新增由 BodySlide 建置服裝的圖層</value>
   </data>
@@ -4766,9 +4763,6 @@
   </data>
   <data name="BuiltModPickFolder" xml:space="preserve">
     <value>選擇存放建置檔案的資料夾</value>
-  </data>
-  <data name="PgPatcherAdd" xml:space="preserve">
-    <value>新增 PGPatcher 圖層…</value>
   </data>
   <data name="PgPatcherAddTip" xml:space="preserve">
     <value>為視差、複雜材質和 PBR 修補網格並放入新圖層</value>
@@ -4938,9 +4932,6 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>上方 BodySlide 圖層的服裝不會被修補。請將此圖層移到其上方</value>
   </data>
-  <data name="PandoraAdd" xml:space="preserve">
-    <value>新增 Pandora 圖層…</value>
-  </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>將模組清單的行為修補套用到新圖層</value>
   </data>
@@ -5003,9 +4994,6 @@
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>它使用的修補或動畫此後已變更</value>
-  </data>
-  <data name="LodAdd" xml:space="preserve">
-    <value>新增 DynDOLOD 圖層…</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>為模組清單中的世界產生遠景 (LOD) 並放入新圖層</value>
@@ -5151,9 +5139,6 @@
   <data name="LodStop" xml:space="preserve">
     <value>停止(_S)</value>
   </data>
-  <data name="TerrainAdd" xml:space="preserve">
-    <value>新增 xLODGen 圖層…</value>
-  </data>
   <data name="TerrainAddTip" xml:space="preserve">
     <value>為模組清單中的世界產生遠景地形 (LOD) 並放入新圖層</value>
   </data>
@@ -5227,7 +5212,7 @@
     <value>模組中的 LOD 檔案：{0}。xLODGen 回報了以下內容，或未向其顯示：</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
-    <value>新增草地快取圖層…</value>
+    <value>草地快取(_G)…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
     <value>無需啟動遊戲，為 No Grass In Objects 產生草地快取並放入新圖層</value>
@@ -5323,7 +5308,7 @@
     <value>下載的檔案與預期不符，因此未保留</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
-    <value>執行程式…</value>
+    <value>程式(_M)…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
     <value>在模組清單上執行你自己的程式，並將其產生的內容儲存到新圖層</value>
@@ -5597,5 +5582,26 @@
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
     <value>{0} 已結束。其資料夾會保留，直到你按下「完成」。</value>
+  </data>
+  <data name="RunTool" xml:space="preserve">
+    <value>執行工具</value>
+  </data>
+  <data name="RunToolTip" xml:space="preserve">
+    <value>將補丁器、LOD 工具或你自己的程式執行到新圖層</value>
+  </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>BodySlide(_B)</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>PGPatcher(_P)…</value>
+  </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Pandora(_A)…</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>xLODGen(_X)…</value>
+  </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>DynDOLOD(_D)…</value>
   </data>
 </root>

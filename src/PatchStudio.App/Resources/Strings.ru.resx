@@ -4339,7 +4339,7 @@
     <value>Слой {0} создан запуском, и слой типа {1} не может вместить его целиком, поэтому тип не меняется.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
-    <value>Запустить патчер Synthesis…</value>
+    <value>Патчер _Synthesis…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
     <value>Собирает патчер Synthesis и запускает его на списке модов в новый слой Plugin</value>
@@ -4632,9 +4632,6 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: оставлен как есть, так как изменён после сборки в PatchStudio; чтобы заменить его, удалите его из мода и соберите снова</value>
   </data>
-  <data name="BodySlideAdd" xml:space="preserve">
-    <value>Добавить слой BodySlide</value>
-  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Добавить слой нарядов, которые соберёт BodySlide</value>
   </data>
@@ -4766,9 +4763,6 @@
   </data>
   <data name="BuiltModPickFolder" xml:space="preserve">
     <value>Выберите папку для собранных файлов</value>
-  </data>
-  <data name="PgPatcherAdd" xml:space="preserve">
-    <value>Добавить слой PGPatcher…</value>
   </data>
   <data name="PgPatcherAddTip" xml:space="preserve">
     <value>Пропатчить меши для parallax, complex material и PBR в новый слой</value>
@@ -4938,9 +4932,6 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Наряды слоя BodySlide выше не патчатся. Переместите этот слой выше него</value>
   </data>
-  <data name="PandoraAdd" xml:space="preserve">
-    <value>Добавить слой Pandora…</value>
-  </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Применить патчи поведения из списка модов в новый слой</value>
   </data>
@@ -5003,9 +4994,6 @@
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>Используемые патчи или анимации с тех пор изменились</value>
-  </data>
-  <data name="LodAdd" xml:space="preserve">
-    <value>Добавить слой DynDOLOD…</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>Создать дальнюю детализацию (LOD) миров списка модов в новом слое</value>
@@ -5151,9 +5139,6 @@
   <data name="LodStop" xml:space="preserve">
     <value>_Остановить</value>
   </data>
-  <data name="TerrainAdd" xml:space="preserve">
-    <value>Добавить слой xLODGen…</value>
-  </data>
   <data name="TerrainAddTip" xml:space="preserve">
     <value>Создать дальний рельеф (LOD) миров списка модов в новом слое</value>
   </data>
@@ -5227,7 +5212,7 @@
     <value>Файлов LOD в моде: {0}. xLODGen сообщил, или ему не показано:</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
-    <value>Добавить слой кэша травы…</value>
+    <value>_Кэш травы…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
     <value>Создать кэш травы для No Grass In Objects в новом слое, не запуская игру</value>
@@ -5323,7 +5308,7 @@
     <value>Скачанный файл не тот, что ожидался, поэтому он не сохранён</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
-    <value>Запустить программу…</value>
+    <value>_Программа…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
     <value>Запускает вашу программу на списке модов и сохраняет то, что она создаёт, в новом слое</value>
@@ -5597,5 +5582,26 @@
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
     <value>{0} завершена. Её папки останутся, пока вы не нажмёте «Готово».</value>
+  </data>
+  <data name="RunTool" xml:space="preserve">
+    <value>Запустить инструмент</value>
+  </data>
+  <data name="RunToolTip" xml:space="preserve">
+    <value>Запустить патчер, инструмент LOD или свою программу в новый слой</value>
+  </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>_BodySlide</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>_PGPatcher…</value>
+  </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>P_andora…</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>_xLODGen…</value>
+  </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>_DynDOLOD…</value>
   </data>
 </root>

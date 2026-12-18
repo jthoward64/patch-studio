@@ -4339,7 +4339,7 @@
     <value>レイヤー {0} は実行で作られたもので、種類 {1} のレイヤーにはすべてを入れられないため、種類はそのままです。</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
-    <value>Synthesis パッチャーを実行…</value>
+    <value>Synthesis パッチャー(_S)…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
     <value>Synthesis パッチャーをビルドし、modlist に対して新しい Plugin レイヤーへ実行します</value>
@@ -4632,9 +4632,6 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}：PatchStudioがビルドした後に変更されたため、そのままにしました。置き換えるには、Modから削除してもう一度ビルドしてください</value>
   </data>
-  <data name="BodySlideAdd" xml:space="preserve">
-    <value>BodySlide レイヤーを追加</value>
-  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>BodySlide でビルドする衣装のレイヤーを追加します</value>
   </data>
@@ -4766,9 +4763,6 @@
   </data>
   <data name="BuiltModPickFolder" xml:space="preserve">
     <value>ビルドしたファイルのフォルダーを選択</value>
-  </data>
-  <data name="PgPatcherAdd" xml:space="preserve">
-    <value>PGPatcher レイヤーを追加…</value>
   </data>
   <data name="PgPatcherAddTip" xml:space="preserve">
     <value>視差、コンプレックスマテリアル、PBR 用にメッシュをパッチし、新しいレイヤーに入れます</value>
@@ -4938,9 +4932,6 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>上にある BodySlide レイヤーの衣装はパッチされません。このレイヤーをその上に移動してください</value>
   </data>
-  <data name="PandoraAdd" xml:space="preserve">
-    <value>Pandora レイヤーを追加…</value>
-  </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>MOD リストの動作パッチを適用し、新しいレイヤーに入れます</value>
   </data>
@@ -5003,9 +4994,6 @@
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>その後、使用するパッチまたはアニメーションが変更されました</value>
-  </data>
-  <data name="LodAdd" xml:space="preserve">
-    <value>DynDOLOD レイヤーを追加…</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>MOD リストのワールドの遠景 (LOD) を新しいレイヤーに作成します</value>
@@ -5151,9 +5139,6 @@
   <data name="LodStop" xml:space="preserve">
     <value>停止(_S)</value>
   </data>
-  <data name="TerrainAdd" xml:space="preserve">
-    <value>xLODGen レイヤーを追加…</value>
-  </data>
   <data name="TerrainAddTip" xml:space="preserve">
     <value>MOD リストのワールドの遠景の地形 (LOD) を新しいレイヤーに作成します</value>
   </data>
@@ -5227,7 +5212,7 @@
     <value>MOD 内の LOD ファイル: {0}。xLODGen の報告、または見せなかったもの:</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
-    <value>草キャッシュレイヤーを追加…</value>
+    <value>草キャッシュ(_G)…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
     <value>No Grass In Objects 用の草キャッシュを、ゲームを起動せずに新しいレイヤーに作成します</value>
@@ -5323,7 +5308,7 @@
     <value>ダウンロードしたファイルが想定と異なるため、保存しませんでした</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
-    <value>プログラムを実行…</value>
+    <value>プログラム(_M)…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
     <value>お持ちのプログラムを MOD リストに対して実行し、作成されたものを新しいレイヤーに保存します</value>
@@ -5597,5 +5582,26 @@
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
     <value>{0} は終了しました。「完了」を押すまでフォルダーは残ります。</value>
+  </data>
+  <data name="RunTool" xml:space="preserve">
+    <value>ツールを実行</value>
+  </data>
+  <data name="RunToolTip" xml:space="preserve">
+    <value>パッチャー、LOD ツール、または独自のプログラムを新しいレイヤーに実行します</value>
+  </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>BodySlide(_B)</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>PGPatcher(_P)…</value>
+  </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>Pandora(_A)…</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>xLODGen(_X)…</value>
+  </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>DynDOLOD(_D)…</value>
   </data>
 </root>

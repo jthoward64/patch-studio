@@ -4339,7 +4339,7 @@
     <value>Le calque {0} a été produit par une exécution et un calque de type {1} ne peut pas tout contenir, il garde donc son type.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
-    <value>Lancer un patcher Synthesis…</value>
+    <value>Patcher _Synthesis…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
     <value>Compile un patcher Synthesis et l'exécute sur la liste de mods dans un nouveau calque Plugin</value>
@@ -4632,9 +4632,6 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0} : laissé tel quel, car il a été modifié après sa génération par PatchStudio ; supprimez-le du mod et relancez la génération pour le remplacer</value>
   </data>
-  <data name="BodySlideAdd" xml:space="preserve">
-    <value>Ajouter une couche BodySlide</value>
-  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Ajouter une couche de tenues que BodySlide génère</value>
   </data>
@@ -4766,9 +4763,6 @@
   </data>
   <data name="BuiltModPickFolder" xml:space="preserve">
     <value>Choisir un dossier pour les fichiers générés</value>
-  </data>
-  <data name="PgPatcherAdd" xml:space="preserve">
-    <value>Ajouter une couche PGPatcher…</value>
   </data>
   <data name="PgPatcherAddTip" xml:space="preserve">
     <value>Adapter les meshes au parallax, au complex material et au PBR dans une nouvelle couche</value>
@@ -4938,9 +4932,6 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Les tenues d'une couche BodySlide au-dessus ne sont pas patchées. Placez cette couche au-dessus</value>
   </data>
-  <data name="PandoraAdd" xml:space="preserve">
-    <value>Ajouter une couche Pandora…</value>
-  </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Appliquer les patchs de comportement de la liste de mods dans une nouvelle couche</value>
   </data>
@@ -5003,9 +4994,6 @@
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>Les patchs ou animations utilisés ont changé depuis</value>
-  </data>
-  <data name="LodAdd" xml:space="preserve">
-    <value>Ajouter une couche DynDOLOD…</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>Crée le détail lointain (LOD) des mondes de la liste de mods dans une nouvelle couche</value>
@@ -5151,9 +5139,6 @@
   <data name="LodStop" xml:space="preserve">
     <value>_Arrêter</value>
   </data>
-  <data name="TerrainAdd" xml:space="preserve">
-    <value>Ajouter une couche xLODGen…</value>
-  </data>
   <data name="TerrainAddTip" xml:space="preserve">
     <value>Crée le terrain lointain (LOD) des mondes de la liste de mods dans une nouvelle couche</value>
   </data>
@@ -5227,7 +5212,7 @@
     <value>Fichiers de LOD dans le mod : {0}. xLODGen a signalé, ou n'a pas vu :</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
-    <value>Ajouter une couche de cache d'herbe…</value>
+    <value>Cache d’_herbe…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
     <value>Crée le cache d'herbe pour No Grass In Objects dans une nouvelle couche, sans lancer le jeu</value>
@@ -5323,7 +5308,7 @@
     <value>Le fichier téléchargé n'est pas celui attendu, il n'a donc pas été conservé</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
-    <value>Lancer un programme…</value>
+    <value>Progra_mme…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
     <value>Lance un de vos programmes sur la liste de mods et garde ce qu’il crée dans une nouvelle couche</value>
@@ -5597,5 +5582,26 @@
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
     <value>{0} est terminé. Ses dossiers restent jusqu’à ce que vous cliquiez sur Terminé.</value>
+  </data>
+  <data name="RunTool" xml:space="preserve">
+    <value>Lancer un outil</value>
+  </data>
+  <data name="RunToolTip" xml:space="preserve">
+    <value>Lance un patcher, un outil de LOD ou un programme à vous dans une nouvelle couche</value>
+  </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>_BodySlide</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>_PGPatcher…</value>
+  </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>P_andora…</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>_xLODGen…</value>
+  </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>_DynDOLOD…</value>
   </data>
 </root>

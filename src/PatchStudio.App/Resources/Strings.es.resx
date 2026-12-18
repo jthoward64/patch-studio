@@ -4339,7 +4339,7 @@
     <value>La capa {0} la hizo una ejecución y una capa de tipo {1} no puede contenerla entera, así que conserva su tipo.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
-    <value>Ejecutar patcher de Synthesis…</value>
+    <value>Patcher de _Synthesis…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
     <value>Compila un patcher de Synthesis y lo ejecuta sobre la lista de mods en una capa Plugin nueva</value>
@@ -4632,9 +4632,6 @@
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
     <value>{0}: se dejó como está porque cambió después de que PatchStudio lo generara; eliminarlo del mod y volver a generar para reemplazarlo</value>
   </data>
-  <data name="BodySlideAdd" xml:space="preserve">
-    <value>Añadir capa de BodySlide</value>
-  </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Añade una capa de atuendos que BodySlide genera</value>
   </data>
@@ -4766,9 +4763,6 @@
   </data>
   <data name="BuiltModPickFolder" xml:space="preserve">
     <value>Elegir una carpeta para los archivos generados</value>
-  </data>
-  <data name="PgPatcherAdd" xml:space="preserve">
-    <value>Añadir capa de PGPatcher…</value>
   </data>
   <data name="PgPatcherAddTip" xml:space="preserve">
     <value>Parchear mallas para parallax, complex material y PBR en una capa nueva</value>
@@ -4938,9 +4932,6 @@
   <data name="PgPatcherHiddenReason" xml:space="preserve">
     <value>Los atuendos de una capa de BodySlide superior no se parchean. Mueve esta capa por encima</value>
   </data>
-  <data name="PandoraAdd" xml:space="preserve">
-    <value>Añadir capa de Pandora…</value>
-  </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Aplicar los parches de comportamiento de la lista de mods en una capa nueva</value>
   </data>
@@ -5003,9 +4994,6 @@
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>Los parches o animaciones que usa cambiaron desde entonces</value>
-  </data>
-  <data name="LodAdd" xml:space="preserve">
-    <value>Añadir capa de DynDOLOD…</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>Crea el detalle lejano (LOD) de los mundos de la lista de mods en una capa nueva</value>
@@ -5151,9 +5139,6 @@
   <data name="LodStop" xml:space="preserve">
     <value>_Detener</value>
   </data>
-  <data name="TerrainAdd" xml:space="preserve">
-    <value>Añadir capa de xLODGen…</value>
-  </data>
   <data name="TerrainAddTip" xml:space="preserve">
     <value>Crea el terreno lejano (LOD) de los mundos de la lista de mods en una capa nueva</value>
   </data>
@@ -5227,7 +5212,7 @@
     <value>Archivos de LOD en el mod: {0}. xLODGen informó, o no se le mostró:</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
-    <value>Añadir capa de caché de hierba…</value>
+    <value>Caché de _hierba…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
     <value>Crea la caché de hierba para No Grass In Objects en una capa nueva, sin iniciar el juego</value>
@@ -5323,7 +5308,7 @@
     <value>El archivo descargado no es el esperado, así que no se guardó</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
-    <value>Ejecutar programa…</value>
+    <value>Progra_ma…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
     <value>Ejecuta un programa tuyo sobre la lista de mods y guarda lo que crea en una capa nueva</value>
@@ -5597,5 +5582,26 @@
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
     <value>{0} ha terminado. Sus carpetas siguen hasta que pulses Hecho.</value>
+  </data>
+  <data name="RunTool" xml:space="preserve">
+    <value>Ejecutar herramienta</value>
+  </data>
+  <data name="RunToolTip" xml:space="preserve">
+    <value>Ejecuta un patcher, una herramienta de LOD o un programa tuyo en una capa nueva</value>
+  </data>
+  <data name="BodySlideAdd" xml:space="preserve">
+    <value>_BodySlide</value>
+  </data>
+  <data name="PgPatcherAdd" xml:space="preserve">
+    <value>_PGPatcher…</value>
+  </data>
+  <data name="PandoraAdd" xml:space="preserve">
+    <value>P_andora…</value>
+  </data>
+  <data name="TerrainAdd" xml:space="preserve">
+    <value>_xLODGen…</value>
+  </data>
+  <data name="LodAdd" xml:space="preserve">
+    <value>_DynDOLOD…</value>
   </data>
 </root>

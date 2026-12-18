@@ -78,6 +78,9 @@ public sealed class DialogScreenshots
         export.ShowPreview = true;
         await Ui.Until(() => export.HasOutput, "the previewed files").ConfigureAwait(true);
         Shots.Save(window, $"export-plugin-{theme}");
+        export.Zip = true;
+        await Ui.Until(() => !export.Working, "the preview again").ConfigureAwait(true);
+        Shots.Save(window, $"export-zip-{theme}");
         window.Close();
     });
 

@@ -1800,6 +1800,42 @@
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
     <value>Этот Editor ID уже у другого принятого наряда</value>
   </data>
+  <data name="CreateOutfitsHelmet" xml:space="preserve">
+    <value>Шлем</value>
+  </data>
+  <data name="CreateOutfitsHelmetTip" xml:space="preserve">
+    <value>Как носится шлем: иногда, всегда, или всегда, а наряд без него берётся отдельным</value>
+  </data>
+  <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
+    <value>Иногда</value>
+  </data>
+  <data name="CreateOutfitsHelmetAlways" xml:space="preserve">
+    <value>Всегда</value>
+  </data>
+  <data name="CreateOutfitsHelmetSeparate" xml:space="preserve">
+    <value>Отдельными нарядами</value>
+  </data>
+  <data name="CreateOutfitsChance" xml:space="preserve">
+    <value>Шанс ничего (%)</value>
+  </data>
+  <data name="CreateOutfitsChanceBad" xml:space="preserve">
+    <value>Шанс ничего должен быть целым числом от 0 до 100</value>
+  </data>
+  <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
+    <value>Отметьте хотя бы одну часть для роли самой брони</value>
+  </data>
+  <data name="CreateOutfitsJoin" xml:space="preserve">
+    <value>_Объединить взятые наряды по уровню</value>
+  </data>
+  <data name="CreateOutfitsJoinTip" xml:space="preserve">
+    <value>Создать наряд, выбирающий один из взятых по уровню, каждый с уровня рядом с ним</value>
+  </data>
+  <data name="CreateOutfitsLevelTip" xml:space="preserve">
+    <value>Уровень, с которого этот наряд выбирается при объединении, предложенный по тому, где раздаются его части</value>
+  </data>
+  <data name="CreateOutfitsNameClash" xml:space="preserve">
+    <value>{0} уже является ID редактора другой записи</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>

@@ -1812,6 +1812,42 @@
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
     <value>採用した別の衣装がこの Editor ID を使っています</value>
   </data>
+  <data name="CreateOutfitsHelmet" xml:space="preserve">
+    <value>兜</value>
+  </data>
+  <data name="CreateOutfitsHelmetTip" xml:space="preserve">
+    <value>兜の着け方: ときどき、常に、または常に着け、兜なしの衣装を別に作る</value>
+  </data>
+  <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
+    <value>ときどき</value>
+  </data>
+  <data name="CreateOutfitsHelmetAlways" xml:space="preserve">
+    <value>常に</value>
+  </data>
+  <data name="CreateOutfitsHelmetSeparate" xml:space="preserve">
+    <value>別の衣装として</value>
+  </data>
+  <data name="CreateOutfitsChance" xml:space="preserve">
+    <value>なしの確率 (%)</value>
+  </data>
+  <data name="CreateOutfitsChanceBad" xml:space="preserve">
+    <value>なしの確率は 0 から 100 の整数です</value>
+  </data>
+  <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
+    <value>防具自身の役割に少なくとも 1 つのパーツをチェックしてください</value>
+  </data>
+  <data name="CreateOutfitsJoin" xml:space="preserve">
+    <value>取った衣装をレベルで結合(_J)</value>
+  </data>
+  <data name="CreateOutfitsJoinTip" xml:space="preserve">
+    <value>取った衣装からレベルで 1 つを選ぶ衣装を作り、それぞれ横のレベルから選ばれます</value>
+  </data>
+  <data name="CreateOutfitsLevelTip" xml:space="preserve">
+    <value>結合したときにこの衣装が選ばれるレベル。パーツが配布されている場所から提案されます</value>
+  </data>
+  <data name="CreateOutfitsNameClash" xml:space="preserve">
+    <value>{0} はすでに別のレコードのエディター ID です</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>

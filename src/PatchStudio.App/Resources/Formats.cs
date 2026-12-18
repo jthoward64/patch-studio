@@ -90,6 +90,7 @@ internal static class Formats
     public static readonly CompositeFormat DistributeAtLevel = CompositeFormat.Parse(Strings.DistributeAtLevel);
     public static readonly CompositeFormat DistributeTimes = CompositeFormat.Parse(Strings.DistributeTimes);
     public static readonly CompositeFormat DistributeCommon = CompositeFormat.Parse(Strings.DistributeCommon);
+    public static readonly CompositeFormat CreateOutfitsNameClash = CompositeFormat.Parse(Strings.CreateOutfitsNameClash);
     public static readonly CompositeFormat DistributeWornList = CompositeFormat.Parse(Strings.DistributeWornList);
     public static readonly CompositeFormat DistributeSuggestedAt = CompositeFormat.Parse(Strings.DistributeSuggestedAt);
     public static readonly CompositeFormat DistributeSuggestedIn = CompositeFormat.Parse(Strings.DistributeSuggestedIn);

@@ -1116,32 +1116,36 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private async Task CreateOutfitsAsync(IReadOnlyList<RecordRowViewModel> rows)
     {
         var session = Session!;
-        var (armors, outfits) = (session.Records.Kind("Armor"), session.Records.Kind("Outfit"));
-        (IReadOnlyDictionary<FormKey, IReadOnlyList<OutfitProposal>> Proposals, Dictionary<FormKey, RecordSummary> Pieces, IReadOnlyList<RecordSummary> Outfits)? read = null;
+        var (armors, outfits, lists) = (session.Records.Kind("Armor"), session.Records.Kind("Outfit"), session.Records.Kind("LeveledItem"));
+        (IReadOnlyDictionary<FormKey, IReadOnlyList<OutfitProposal>> Proposals, Dictionary<FormKey, RecordSummary> Pieces, IReadOnlyList<string> Taken)? read = null;
         await WorkAsync(Strings.CreateOutfitsProposing, async _ => read = await Task.Run(() =>
         {
             var proposals = OutfitProposals.Of(session.Records, session.Modlist.ModOf, [.. rows.Select(r => r.Record)]);
             var listed = session.Catalog(armors);
             var pieces = proposals.Values.SelectMany(p => p).SelectMany(p => p.Roles.SelectMany(r => r.Alternatives).SelectMany(a => a).Append(p.Seed)).Distinct()
                 .Select(listed.Find).OfType<RecordSummary>().ToDictionary(r => r.FormKey);
-            return (proposals, pieces, session.Catalog(outfits).Records);
+            session.Places.Level(armors, []);
+            IReadOnlyList<string> taken = [.. session.Catalog(outfits).Records.Concat(session.Catalog(lists).Records).Select(r => r.EditorId).OfType<string>()];
+            return (proposals, pieces, taken);
         }).ConfigureAwait(true)).ConfigureAwait(true);
         if (read is not { } got)
         {
             return;
         }
         using var asked = new Proposals.CreateOutfitsViewModel(
-            got.Proposals, got.Pieces, got.Outfits, session.Project.OutfitPrefix, () => new Mesh3DViewModel(false, _previewSex, new Orbit(), panel: false),
+            got.Proposals, got.Pieces, got.Taken, session.Project.OutfitPrefix,
+            worn => session.Places.Level(armors, [.. worn.Select(got.Pieces.GetValueOrDefault).OfType<RecordSummary>()]),
+            () => new Mesh3DViewModel(false, _previewSex, new Orbit(), panel: false),
             worn => new WornTogetherSubject(armors, worn, _queries!));
         if (!await AskCreateOutfits.Handle(asked).ConfigureAwait(true))
         {
             return;
         }
-        var taken = asked.Taken;
+        var (taken, joined) = (asked.Taken, asked.Joined);
         IReadOnlyList<FormKey> made = [];
         await ChangeAsync((s, p) =>
         {
-            (made, var actions) = OutfitRecords.Plan(s.Project, s.Modlist.Release, taken);
+            (made, var actions) = OutfitRecords.Plan(s.Project, s.Modlist.Release, taken, joined, asked.EditorIdOf);
             return s.Do(actions, p);
         }).ConfigureAwait(true);
         if (made is [var first, ..])

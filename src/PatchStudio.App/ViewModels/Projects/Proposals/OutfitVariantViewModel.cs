@@ -13,6 +13,7 @@ namespace PatchStudio.ViewModels.Projects.Proposals;
 internal sealed class OutfitVariantViewModel(LighterOutfit? kind) : ReactiveObject
 {
     private bool _named;
+    private bool _levelled;
 
     public LighterOutfit? Kind => kind;
 
@@ -64,11 +65,32 @@ internal sealed class OutfitVariantViewModel(LighterOutfit? kind) : ReactiveObje
         }
     } = "";
 
+    /// <summary>The level it is picked from when joined with the other outfits taken.</summary>
+    public string Level
+    {
+        get;
+        set
+        {
+            _levelled = true;
+            this.RaiseAndSetIfChanged(ref field, value);
+        }
+    } = "1";
+
     /// <summary>Why it cannot be made as it stands; null when it can or is not taken.</summary>
     public string? Problem
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Gives the level proposed, unless the user has given one.</summary>
+    public void ProposeLevel(short level)
+    {
+        if (!_levelled)
+        {
+            Level = level.ToString(System.Globalization.CultureInfo.CurrentCulture);
+            _levelled = false;
+        }
     }
 
     /// <summary>Gives the editor ID proposed, unless the user has given one.</summary>

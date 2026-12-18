@@ -18,6 +18,8 @@ public sealed record SuggestedPlace(FormKey Holder, PlaceKind Kind, short Level,
 public sealed class ItemPlaces(RecordResolver records)
 {
     private const int Neighbours = 10;
+    // the places best suggested an item no list holds, whose levels give its own
+    private const int Suggested = 3;
     private readonly Lazy<Dictionary<FormKey, FormKey>> _copies = new(() => Copies(records));
     private readonly ConcurrentDictionary<string, Lazy<(LikeItems Like, IReadOnlyDictionary<FormKey, int> Index)>> _kinds = new(StringComparer.Ordinal);
     private PlaceHolders? _holders;
@@ -38,6 +40,27 @@ public sealed class ItemPlaces(RecordResolver records)
             var own = copies.GetValueOrDefault(i.FormKey, i.FormKey);
             return index.TryGetValue(own, out var at) ? Places(like.Nearest(at, Neighbours), holders, holders.Held.GetValueOrDefault(own), count) : [];
         });
+    }
+
+    /// <summary>The level items are handed out from: the middle of the levels lists hold them at, or for those no list holds, of the lists best suggested for them; 1 with neither.</summary>
+    /// <param name="kind">The items' type.</param>
+    /// <param name="items">The items.</param>
+    public short Level(RecordKind kind, IReadOnlyList<RecordSummary> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var suggested = Of(kind, items, Suggested);
+        var copies = _copies.Value;
+        var held = _holders!.Held;
+        List<short> levels =
+        [
+            .. items.SelectMany(i =>
+            {
+                var listed = (held.GetValueOrDefault(copies.GetValueOrDefault(i.FormKey, i.FormKey)) ?? new Dictionary<FormKey, IReadOnlyList<short>>())
+                    .Where(h => _holders.Kinds[h.Key] != PlaceKind.Container).SelectMany(h => h.Value).ToList();
+                return listed.Count > 0 ? listed : suggested[i.FormKey].Where(p => p.Kind != PlaceKind.Container).Select(p => p.Level);
+            }),
+        ];
+        return Median(levels);
     }
 
     /// <summary>The places suggested for several items together: those suggested for more of them first, then those ranked higher; each at the middle of its levels.</summary>

@@ -1863,6 +1863,42 @@
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
     <value>Another outfit taken has this editor ID</value>
   </data>
+  <data name="CreateOutfitsHelmet" xml:space="preserve">
+    <value>Helmet</value>
+  </data>
+  <data name="CreateOutfitsHelmetTip" xml:space="preserve">
+    <value>How the helmet is worn: now and then, always, or always with the outfit without it taken as one of its own</value>
+  </data>
+  <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
+    <value>Sometimes</value>
+  </data>
+  <data name="CreateOutfitsHelmetAlways" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="CreateOutfitsHelmetSeparate" xml:space="preserve">
+    <value>As separate outfits</value>
+  </data>
+  <data name="CreateOutfitsChance" xml:space="preserve">
+    <value>Chance of none (%)</value>
+  </data>
+  <data name="CreateOutfitsChanceBad" xml:space="preserve">
+    <value>The chance of none is a whole number from 0 to 100</value>
+  </data>
+  <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
+    <value>Tick at least one piece for the armor's own role</value>
+  </data>
+  <data name="CreateOutfitsJoin" xml:space="preserve">
+    <value>_Join Taken Outfits by Level</value>
+  </data>
+  <data name="CreateOutfitsJoinTip" xml:space="preserve">
+    <value>Make one outfit that picks one of those taken by level, each from the level beside it</value>
+  </data>
+  <data name="CreateOutfitsLevelTip" xml:space="preserve">
+    <value>The level this outfit is picked from when joined, proposed from where its pieces are handed out</value>
+  </data>
+  <data name="CreateOutfitsNameClash" xml:space="preserve">
+    <value>{0} is already the editor ID of another record</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>

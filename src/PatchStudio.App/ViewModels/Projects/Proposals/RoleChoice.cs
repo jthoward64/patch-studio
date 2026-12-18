@@ -2,10 +2,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects.Proposals;
 
-/// <summary>What can be worn in a role: its pieces, or none.</summary>
-/// <param name="Pieces">The pieces; empty for none.</param>
-/// <param name="Label">The pieces' names.</param>
-internal sealed record RoleChoice(IReadOnlyList<FormKey> Pieces, string Label);
+/// <summary>An alternative of a role, ticked to be one of those the outfit picks from.</summary>
+internal sealed class RoleChoice(IReadOnlyList<FormKey> pieces, string label) : ReactiveObject
+{
+    public IReadOnlyList<FormKey> Pieces { get; } = pieces;
+
+    public string Label { get; } = label;
+
+    public bool Tick
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+}

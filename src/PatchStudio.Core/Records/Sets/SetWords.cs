@@ -34,14 +34,17 @@ internal static partial class SetWords
     /// <summary>Whether the word, in any case, names a kind of piece, such as HELMET or CUIRASS.</summary>
     public static bool Piece(string word) => Pieces.Contains(word);
 
-    /// <summary>The words all the editor IDs share but piece words, in the first's order and each capitalized: <c>Elven</c> of <c>ArmorElvenCuirass</c> and <c>ArmorElvenBoots</c>.</summary>
+    /// <summary>The words all the editor IDs share, in the first's order and each capitalized: <c>Elven</c> of <c>ArmorElvenCuirass</c> and <c>ArmorElvenBoots</c>.</summary>
     /// <param name="editorIds">The editor IDs.</param>
-    public static string Shared(IReadOnlyList<string?> editorIds)
+    /// <param name="pieces">Whether piece words are kept.</param>
+    /// <param name="besides">Words left out.</param>
+    public static string Shared(IReadOnlyList<string?> editorIds, bool pieces = false, string? besides = null)
     {
         ArgumentNullException.ThrowIfNull(editorIds);
         var words = editorIds.Select(p => Words(p).ToHashSet(StringComparer.Ordinal)).ToList();
+        var left = Words(besides).ToHashSet(StringComparer.Ordinal);
         return string.Concat(Parts(editorIds is [var first, ..] ? first : null)
-            .Where(w => !Piece(w) && words.All(p => p.Contains(w.ToUpperInvariant())))
+            .Where(w => (pieces || !Piece(w)) && !left.Contains(w.ToUpperInvariant()) && words.All(p => p.Contains(w.ToUpperInvariant())))
             .Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
     }
 

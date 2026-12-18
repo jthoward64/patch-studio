@@ -1773,6 +1773,42 @@
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
     <value>Ein anderes übernommenes Outfit hat diese Editor ID</value>
   </data>
+  <data name="CreateOutfitsHelmet" xml:space="preserve">
+    <value>Helm</value>
+  </data>
+  <data name="CreateOutfitsHelmetTip" xml:space="preserve">
+    <value>Wie der Helm getragen wird: ab und zu, immer, oder immer, mit dem Outfit ohne ihn als eigenem Outfit</value>
+  </data>
+  <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
+    <value>Manchmal</value>
+  </data>
+  <data name="CreateOutfitsHelmetAlways" xml:space="preserve">
+    <value>Immer</value>
+  </data>
+  <data name="CreateOutfitsHelmetSeparate" xml:space="preserve">
+    <value>Als eigene Outfits</value>
+  </data>
+  <data name="CreateOutfitsChance" xml:space="preserve">
+    <value>Chance auf nichts (%)</value>
+  </data>
+  <data name="CreateOutfitsChanceBad" xml:space="preserve">
+    <value>Die Chance auf nichts ist eine ganze Zahl von 0 bis 100</value>
+  </data>
+  <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
+    <value>Mindestens ein Teil für die Rolle der Rüstung selbst ankreuzen</value>
+  </data>
+  <data name="CreateOutfitsJoin" xml:space="preserve">
+    <value>Genommene Outfits nach Stufe _verbinden</value>
+  </data>
+  <data name="CreateOutfitsJoinTip" xml:space="preserve">
+    <value>Ein Outfit machen, das eines der genommenen nach Stufe wählt, jedes ab der Stufe daneben</value>
+  </data>
+  <data name="CreateOutfitsLevelTip" xml:space="preserve">
+    <value>Die Stufe, ab der dieses Outfit verbunden gewählt wird, vorgeschlagen danach, wo seine Teile verteilt werden</value>
+  </data>
+  <data name="CreateOutfitsNameClash" xml:space="preserve">
+    <value>{0} ist bereits die Editor-ID eines anderen Datensatzes</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>

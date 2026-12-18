@@ -1788,6 +1788,42 @@
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
     <value>Une autre tenue retenue a cet Editor ID</value>
   </data>
+  <data name="CreateOutfitsHelmet" xml:space="preserve">
+    <value>Casque</value>
+  </data>
+  <data name="CreateOutfitsHelmetTip" xml:space="preserve">
+    <value>Comment le casque est porté : parfois, toujours, ou toujours avec la tenue sans lui prise comme une tenue à part</value>
+  </data>
+  <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
+    <value>Parfois</value>
+  </data>
+  <data name="CreateOutfitsHelmetAlways" xml:space="preserve">
+    <value>Toujours</value>
+  </data>
+  <data name="CreateOutfitsHelmetSeparate" xml:space="preserve">
+    <value>En tenues à part</value>
+  </data>
+  <data name="CreateOutfitsChance" xml:space="preserve">
+    <value>Chance de rien (%)</value>
+  </data>
+  <data name="CreateOutfitsChanceBad" xml:space="preserve">
+    <value>La chance de rien est un nombre entier de 0 à 100</value>
+  </data>
+  <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
+    <value>Cochez au moins une pièce pour le rôle de l'armure elle-même</value>
+  </data>
+  <data name="CreateOutfitsJoin" xml:space="preserve">
+    <value>_Joindre les tenues prises par niveau</value>
+  </data>
+  <data name="CreateOutfitsJoinTip" xml:space="preserve">
+    <value>Créer une tenue qui choisit l'une des tenues prises selon le niveau, chacune à partir du niveau à côté</value>
+  </data>
+  <data name="CreateOutfitsLevelTip" xml:space="preserve">
+    <value>Le niveau à partir duquel cette tenue est choisie une fois jointe, proposé d'après l'endroit où ses pièces sont distribuées</value>
+  </data>
+  <data name="CreateOutfitsNameClash" xml:space="preserve">
+    <value>{0} est déjà l'ID d'éditeur d'un autre enregistrement</value>
+  </data>
   <data name="NewRecordName" xml:space="preserve">
     <value>Nom</value>
   </data>

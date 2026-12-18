@@ -1809,6 +1809,42 @@
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
     <value>Otro atuendo elegido tiene este Editor ID</value>
   </data>
+  <data name="CreateOutfitsHelmet" xml:space="preserve">
+    <value>Casco</value>
+  </data>
+  <data name="CreateOutfitsHelmetTip" xml:space="preserve">
+    <value>Cómo se lleva el casco: a veces, siempre, o siempre con el atuendo sin él tomado como uno propio</value>
+  </data>
+  <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
+    <value>A veces</value>
+  </data>
+  <data name="CreateOutfitsHelmetAlways" xml:space="preserve">
+    <value>Siempre</value>
+  </data>
+  <data name="CreateOutfitsHelmetSeparate" xml:space="preserve">
+    <value>Como atuendos aparte</value>
+  </data>
+  <data name="CreateOutfitsChance" xml:space="preserve">
+    <value>Probabilidad de nada (%)</value>
+  </data>
+  <data name="CreateOutfitsChanceBad" xml:space="preserve">
+    <value>La probabilidad de nada es un número entero de 0 a 100</value>
+  </data>
+  <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
+    <value>Marca al menos una pieza para el papel de la propia armadura</value>
+  </data>
+  <data name="CreateOutfitsJoin" xml:space="preserve">
+    <value>_Unir los atuendos tomados por nivel</value>
+  </data>
+  <data name="CreateOutfitsJoinTip" xml:space="preserve">
+    <value>Crear un atuendo que elija uno de los tomados por nivel, cada uno desde el nivel a su lado</value>
+  </data>
+  <data name="CreateOutfitsLevelTip" xml:space="preserve">
+    <value>El nivel desde el que se elige este atuendo al unirse, propuesto según dónde se reparten sus piezas</value>
+  </data>
+  <data name="CreateOutfitsNameClash" xml:space="preserve">
+    <value>{0} ya es el ID de editor de otro registro</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>

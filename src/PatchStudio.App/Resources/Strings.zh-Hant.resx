@@ -1809,6 +1809,42 @@
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
     <value>另一套採用的服裝已使用此 Editor ID</value>
   </data>
+  <data name="CreateOutfitsHelmet" xml:space="preserve">
+    <value>頭盔</value>
+  </data>
+  <data name="CreateOutfitsHelmetTip" xml:space="preserve">
+    <value>頭盔的穿戴方式：有時、總是，或總是穿戴並將不戴頭盔的服裝另作一套</value>
+  </data>
+  <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
+    <value>有時</value>
+  </data>
+  <data name="CreateOutfitsHelmetAlways" xml:space="preserve">
+    <value>總是</value>
+  </data>
+  <data name="CreateOutfitsHelmetSeparate" xml:space="preserve">
+    <value>作為單獨的服裝</value>
+  </data>
+  <data name="CreateOutfitsChance" xml:space="preserve">
+    <value>無的機率 (%)</value>
+  </data>
+  <data name="CreateOutfitsChanceBad" xml:space="preserve">
+    <value>無的機率是 0 到 100 的整數</value>
+  </data>
+  <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
+    <value>請為該護甲自身的角色至少勾選一個部件</value>
+  </data>
+  <data name="CreateOutfitsJoin" xml:space="preserve">
+    <value>按等級合併所取的服裝(_J)</value>
+  </data>
+  <data name="CreateOutfitsJoinTip" xml:space="preserve">
+    <value>建立一套按等級從所取服裝中選一套的服裝，每套從其旁邊的等級起</value>
+  </data>
+  <data name="CreateOutfitsLevelTip" xml:space="preserve">
+    <value>合併時此服裝被選中的起始等級，根據其部件的分發位置提出</value>
+  </data>
+  <data name="CreateOutfitsNameClash" xml:space="preserve">
+    <value>{0} 已是另一筆記錄的編輯器 ID</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>

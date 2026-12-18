@@ -14,6 +14,12 @@ SPDX-License-Identifier: GPL-3.0-only
         WindowStartupLocation="CenterOwner">
   <DockPanel Margin="12">
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <DockPanel>
+        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Join}" Content="{x:Static res:Strings.CreateOutfitsJoin}" ToolTip.Tip="{x:Static res:Strings.CreateOutfitsJoinTip}"
+                  Margin="0,0,8,0" />
+        <TextBox Text="{Binding JoinedId}" IsVisible="{Binding Join}" AutomationProperties.Name="{x:Static res:Strings.NewRecordEditorId}" />
+      </DockPanel>
+      <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
       <TextBlock Classes="hint" Text="{x:Static res:Strings.CreateOutfitsHint}" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.CreateOutfitsCreate}" Click="Create" IsDefault="True"
@@ -42,17 +48,38 @@ SPDX-License-Identifier: GPL-3.0-only
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:OutfitRoleViewModel">
-                      <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" MinWidth="200" MaxWidth="320" Margin="0,0,8,4"
-                                AutomationProperties.Name="{x:Static res:Strings.CreateOutfitsRole}" ToolTip.Tip="{Binding Tip}">
-                        <ComboBox.ItemTemplate>
-                          <DataTemplate x:DataType="vm:RoleChoice">
-                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                          </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                      </ComboBox>
+                      <DropDownButton MinWidth="200" MaxWidth="320" Margin="0,0,8,4" HorizontalContentAlignment="Left"
+                                      AutomationProperties.Name="{x:Static res:Strings.CreateOutfitsRole}" ToolTip.Tip="{Binding Tip}">
+                        <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                        <DropDownButton.Flyout>
+                          <Flyout Placement="BottomEdgeAlignedLeft">
+                            <ItemsControl ItemsSource="{Binding Choices}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RoleChoice">
+                                  <CheckBox IsChecked="{Binding Tick}" Content="{Binding Label}" />
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Flyout>
+                        </DropDownButton.Flyout>
+                      </DropDownButton>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasHelmet}">
+                  <TextBlock Classes="label" Text="{x:Static res:Strings.CreateOutfitsHelmet}" VerticalAlignment="Center" />
+                  <ComboBox ItemsSource="{x:Static vm:HelmetChoice.All}" SelectedItem="{Binding HelmetPicked}" AutomationProperties.Name="{x:Static res:Strings.CreateOutfitsHelmet}"
+                            ToolTip.Tip="{x:Static res:Strings.CreateOutfitsHelmetTip}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:HelmetChoice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Classes="label" Text="{x:Static res:Strings.CreateOutfitsChance}" VerticalAlignment="Center" IsVisible="{Binding Sometimes}" />
+                  <TextBox Text="{Binding Chance}" Width="60" IsVisible="{Binding Sometimes}" AutomationProperties.Name="{x:Static res:Strings.CreateOutfitsChance}" />
+                </StackPanel>
+                <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Variants}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
@@ -62,6 +89,9 @@ SPDX-License-Identifier: GPL-3.0-only
                       <StackPanel IsVisible="{Binding Offered}" Spacing="2" Background="Transparent" PointerEntered="PreviewVariant" GotFocus="PreviewVariant">
                         <DockPanel>
                           <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Take}" Content="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" />
+                          <TextBox DockPanel.Dock="Right" Text="{Binding Level}" Width="60" Margin="8,0,0,0" IsEnabled="{Binding Take}"
+                                   IsVisible="{Binding $parent[Window].((vm:CreateOutfitsViewModel)DataContext).Join}"
+                                   AutomationProperties.Name="{x:Static res:Strings.DistributeLevel}" ToolTip.Tip="{x:Static res:Strings.CreateOutfitsLevelTip}" />
                           <TextBox Text="{Binding EditorId}" IsEnabled="{Binding Take}" AutomationProperties.Name="{x:Static res:Strings.NewRecordEditorId}" />
                         </DockPanel>
                         <TextBlock Classes="hint" Text="{Binding Shown}" TextWrapping="Wrap" />

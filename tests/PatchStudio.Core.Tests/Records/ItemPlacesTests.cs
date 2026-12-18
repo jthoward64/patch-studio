@@ -33,14 +33,15 @@ public sealed class ItemPlacesTests
         var huntingBow = Make("HuntingBow", "Hunting Bow", bow, 50);
         var longbow = Make("Longbow", "Longbow", bow, 30);
         var newSword = Make("NewIronBroadsword", "Iron Broadsword", sword, 28);
+        var shortsword = Make("IronShortsword", "Iron Shortsword", sword, 20);
         LeveledItem List(string editorId, params (Weapon Item, int Level)[] entries)
         {
             var list = armory.LeveledItems.AddNew(editorId);
             list.Entries = [.. entries.Select(e => new LeveledItemEntry { Data = new LeveledItemEntryData { Reference = e.Item.ToLink<IItemGetter>(), Level = (short)e.Level, Count = 1 } })];
             return list;
         }
-        var swords = List("LItemWeaponSwordIron", (iron, 1), (ironLong, 3));
-        var already = List("LItemNewSwords", (newSword, 1));
+        var swords = List("LItemWeaponSwordIron", (iron, 4), (ironLong, 6));
+        var already = List("LItemNewSwords", (newSword, 8));
         var bows = List("LItemWeaponBows", (huntingBow, 1), (longbow, 1));
         var vendor = List("LItemVendorWeaponsBlacksmith", (iron, 1), (steel, 1), (huntingBow, 1));
         var chest = armory.Containers.AddNew("QATestChestWeapons");
@@ -52,7 +53,7 @@ public sealed class ItemPlacesTests
         var places = placing.Of(weapons, [records.Catalog(weapons).Find(newSword.FormKey)!])[newSword.FormKey];
         var bothBows = placing.Of(weapons, [.. new[] { huntingBow, longbow }.Select(b => records.Catalog(weapons).Find(b.FormKey)!)]);
 
-        places[0].ShouldBe(new SuggestedPlace(swords.FormKey, PlaceKind.List, 2, places[0].Like));
+        places[0].ShouldBe(new SuggestedPlace(swords.FormKey, PlaceKind.List, 5, places[0].Like));
         places[0].Like.ShouldBe([ironLong.FormKey, iron.FormKey], ignoreOrder: true);
         places.Single(p => p.Holder == vendor.FormKey).Kind.ShouldBe(PlaceKind.Vendor);
         places.Select(p => p.Holder).ShouldNotContain(chest.FormKey);
@@ -62,5 +63,7 @@ public sealed class ItemPlacesTests
         shared.Select(p => p.Holder).ShouldNotContain(bows.FormKey);
         shared.Select(p => p.Holder).ShouldContain(vendor.FormKey);
         ItemPlaces.Shared([places, [.. places.Skip(1)]], 1).ShouldHaveSingleItem().Holder.ShouldBe(places[1].Holder);
+        placing.Level(weapons, [records.Catalog(weapons).Find(ironLong.FormKey)!]).ShouldBe((short)6);
+        placing.Level(weapons, [records.Catalog(weapons).Find(shortsword.FormKey)!]).ShouldBe((short)5);
     }
 }

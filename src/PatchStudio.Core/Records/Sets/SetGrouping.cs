@@ -28,7 +28,7 @@ internal static class SetGrouping
         }
         return
         [
-            .. Components(read.Count, related)
+            .. Components(read.Count, (a, b) => related[a][b])
                 .SelectMany(c => c.Count > 2 ? Linkage(c, related) : [c])
                 .Select(g => (IReadOnlyList<FormKey>)[.. g.Select(i => read[i].Piece.Key)]),
         ];
@@ -117,8 +117,8 @@ internal static class SetGrouping
         return union == 0 ? 0 : (double)a.Intersect(b, StringComparer.Ordinal).Count() / union;
     }
 
-    // each connected group of related pieces, in the order of its first piece, its pieces in order
-    private static List<List<int>> Components(int count, bool[][] related)
+    /// <returns>Each connected group of the nodes 0 to count, in the order of its first node, its nodes in order.</returns>
+    public static List<List<int>> Components(int count, Func<int, int, bool> edge)
     {
         var parent = Enumerable.Range(0, count).ToArray();
         int Find(int n)
@@ -134,7 +134,7 @@ internal static class SetGrouping
         {
             for (var b = a + 1; b < count; b++)
             {
-                if (related[a][b])
+                if (edge(a, b))
                 {
                     parent[Find(a)] = Find(b);
                 }

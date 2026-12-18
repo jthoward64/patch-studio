@@ -55,6 +55,8 @@ internal sealed class Fallout4Game : IGame
         pelvis: [],
         accessories: [50, 51, 54, 58]);
 
+    public int ShieldSlot => 59;
+
     public bool Owns(IMajorRecordGetter record) => record is IFallout4MajorRecordGetter;
 
     public uint? BipedSlotFlags(IMajorRecordGetter record) => record switch

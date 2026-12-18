@@ -20,6 +20,8 @@ project whose name ends in `.Tests`.
   a layer of 18,000 files, taken through everything done to one with its memory and times reported.
   `PATCHSTUDIO_SETS_PINS` names the armor sets the offline rules found for the base games' and Creation Club's plugins
   (scratch `data/corpus/sets/export_pins.py`), which `ArmorSetsPinTests` reads from the games' own data folders and compares.
+  `PATCHSTUDIO_OUTFIT_PINS` names the best outfits the offline ranking proposes from those armors
+  (`export_outfit_pins.py`), which `OutfitProposalsPinTests` compares with the app's.
 - `PatchStudio.Patchers.Tests`: each built patcher, against in-memory plugins.
 - `PatchStudio.EndToEnd.Tests`: a modlist written to disk, every built patcher, actions, export, and the exported files
   read back, through the same entry points the app uses.

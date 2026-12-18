@@ -57,6 +57,8 @@ internal sealed class SkyrimGame : IGame
         pelvis: [49, 52],
         accessories: [35, 36, 45, 47, 48, 60, 61]);
 
+    public int ShieldSlot => 39;
+
     public bool Owns(IMajorRecordGetter record) => record is ISkyrimMajorRecordGetter;
 
     public uint? BipedSlotFlags(IMajorRecordGetter record) => record switch

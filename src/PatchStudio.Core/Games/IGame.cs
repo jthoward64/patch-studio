@@ -51,6 +51,9 @@ internal interface IGame
     /// <summary>Its biped slots grouped by the part of the body they cover.</summary>
     IReadOnlyList<BipedSlotGroup> SlotGroups { get; }
 
+    /// <summary>The biped slot a shield takes.</summary>
+    int ShieldSlot { get; }
+
     /// <summary>The biped slots a record takes, as a flag per slot from 30; null for a record without them.</summary>
     uint? BipedSlotFlags(IMajorRecordGetter record);
 

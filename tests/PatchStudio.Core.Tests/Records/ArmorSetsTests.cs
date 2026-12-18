@@ -4,10 +4,10 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
-using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Records;
 using PatchStudio.Core.Records.Sets;
 using Shouldly;
+using static PatchStudio.Core.Tests.Records.SetArmors;
 
 namespace PatchStudio.Core.Tests.Records;
 
@@ -17,7 +17,6 @@ public sealed class ArmorSetsTests
     public void ArmorsOfOneDesignInAModAreASetWithTheirCopiesAndTheBodyPartsTheyLeaveBare()
     {
         using var tree = new TempTree();
-        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var sets = new SkyrimMod(ModKey.FromFileName("Sets.esp"), SkyrimRelease.SkyrimSE);
         var cuirass = Piece(sets, "ArmorElvenCuirass", "Elven Armor", "armor/sets/elvencuirass.nif", 32);
         var boots = Piece(sets, "ArmorElvenBoots", "Elven Boots", "armor/sets/elvenboots.nif", 37);
@@ -29,14 +28,9 @@ public sealed class ArmorSetsTests
         var gauntlets = Piece(sets, "ArmorGlassGauntlets", "Glass Gauntlets", "armor/sets/glassgauntlets.nif", 33);
         var skin = Piece(sets, "ArmorElvenSkin", "Elven Skin", "armor/sets/elvenskin.nif", 32);
         skin.MajorFlags |= Armor.MajorFlag.NonPlayable;
-        tree.Dir($"{mods}/Sets");
-        sets.WriteToBinary(tree.Path($"{mods}/Sets/Sets.esp"));
         var other = new SkyrimMod(ModKey.FromFileName("Other.esp"), SkyrimRelease.SkyrimSE);
         var theirs = Piece(other, "ArmorElvenGauntlets", "Elven Gauntlets", "armor/sets/elvengauntlets.nif", 33);
-        tree.Dir($"{mods}/Other");
-        other.WriteToBinary(tree.Path($"{mods}/Other/Other.esp"));
-        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Sets.esp\n*Other.esp\n");
-        var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Other\n+Sets\n")), RecordKinds.For(GameRelease.SkyrimSE));
+        var records = SetArmors.Load(tree, sets, other);
         var catalog = records.Catalog(records.Kind("Armor"));
         static string? ModOf(string plugin) => plugin switch { "Sets.esp" => "Sets", "Other.esp" => "Other", _ => null };
 
@@ -55,15 +49,11 @@ public sealed class ArmorSetsTests
     public void AStemSharedByManyOfALargeModsArmorsDoesNotJoinThemWhileARareOneDoes()
     {
         using var tree = new TempTree();
-        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var big = new SkyrimMod(ModKey.FromFileName("Big.esp"), SkyrimRelease.SkyrimSE);
         List<Armor> rings = [.. Enumerable.Range(0, 70).Select(i => Piece(big, $"Ring{i:00}", "Moonstone Ring", $"jewelry/ring{i:00}/ring.nif", 36))];
         var robe = Piece(big, "MageRobe", "Mage Robes", "clothes/mage/robe.nif", 32);
         var hood = Piece(big, "MageHood", "Mage Hood", "clothes/mage/hood.nif", 31);
-        tree.Dir($"{mods}/Big");
-        big.WriteToBinary(tree.Path($"{mods}/Big/Big.esp"));
-        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Big.esp\n");
-        var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Big\n")), RecordKinds.For(GameRelease.SkyrimSE));
+        var records = SetArmors.Load(tree, big);
         var catalog = records.Catalog(records.Kind("Armor"));
 
         var found = ArmorSets.Of(records, _ => null, [catalog.Find(rings[0].FormKey)!, catalog.Find(robe.FormKey)!]).ToDictionary(s => s.Armor);
@@ -76,7 +66,6 @@ public sealed class ArmorSetsTests
     public void TiersOfOneDesignNamedForTheirMaterialsAreSetsOfTheirOwnWhileAVariantNamedForItsTiersMaterialStays()
     {
         using var tree = new TempTree();
-        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         var forge = new SkyrimMod(ModKey.FromFileName("Forge.esp"), SkyrimRelease.SkyrimSE);
         var iron = forge.Keywords.AddNew("ArmorMaterialIron");
         var banded = forge.Keywords.AddNew("ArmorMaterialIronBanded");
@@ -85,10 +74,7 @@ public sealed class ArmorSetsTests
         var ebonyHelmet = Made(Piece(forge, "EbonyHelmet", "Ebony Helmet", "armor/forge/helmet.nif", 31), ebony);
         var ironArmor = Made(Piece(forge, "IronCuirass", "Iron Armor", "armor/forge/iron.nif", 32), iron);
         var bandedArmor = Made(Piece(forge, "IronBandedCuirass", "Banded Iron Armor", "armor/forge/iron.nif", 32), banded);
-        tree.Dir($"{mods}/Forge");
-        forge.WriteToBinary(tree.Path($"{mods}/Forge/Forge.esp"));
-        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Forge.esp\n");
-        var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Forge\n")), RecordKinds.For(GameRelease.SkyrimSE));
+        var records = SetArmors.Load(tree, forge);
         var catalog = records.Catalog(records.Kind("Armor"));
 
         var found = ArmorSets.Of(records, _ => null, [catalog.Find(ebonyHelmet.FormKey)!, catalog.Find(bandedArmor.FormKey)!]).ToDictionary(s => s.Armor);
@@ -101,18 +87,5 @@ public sealed class ArmorSetsTests
             armor.Keywords = [material.ToLink()];
             return armor;
         }
-    }
-
-    private static Armor Piece(SkyrimMod mod, string editorId, string name, string model, params int[] slots)
-    {
-        var flags = (BipedObjectFlag)slots.Aggregate(0u, (all, slot) => all | (1u << (slot - 30)));
-        var addon = mod.ArmorAddons.AddNew(editorId + "AA");
-        addon.BodyTemplate = new BodyTemplate { FirstPersonFlags = flags };
-        addon.WorldModel = new Mutagen.Bethesda.Plugins.Records.GenderedItem<Model?>(new Model { File = model }, new Model { File = model });
-        var armor = mod.Armors.AddNew(editorId);
-        armor.Name = name;
-        armor.BodyTemplate = new BodyTemplate { FirstPersonFlags = flags };
-        armor.Armature.Add(addon.ToLink());
-        return armor;
     }
 }

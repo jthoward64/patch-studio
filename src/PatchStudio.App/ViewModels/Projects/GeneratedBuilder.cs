@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.ViewModels.Tools;

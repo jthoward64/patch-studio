@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
 
@@ -22,7 +24,7 @@ public sealed class MeshPatchingTests
     public void ItIsSavedAndReadBackAlsoBesideTheRunAndNothingSetStaysAPgPatcherLayer()
     {
         using var tree = new TempTree();
-        var run = new LayerRun("tool:pgpatcher", "1", new Dictionary<string, object> { [LayerRun.BuiltSetting] = "b1" }, DateTimeOffset.UnixEpoch);
+        var run = new LayerRun(ToolGenerator.Of(ToolKind.PgPatcher), "1", new Dictionary<string, object> { [LayerRun.BuiltSetting] = "b1" }, DateTimeOffset.UnixEpoch);
         foreach (var (patching, ran) in new (MeshPatching, LayerRun?)[] { (Patching, run), (Patching, null), (MeshPatching.Default, null), (MeshPatching.Default, run) })
         {
             var folder = tree.Path(Guid.NewGuid().ToString("N"));

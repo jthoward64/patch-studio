@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-namespace PatchStudio.Core.Patching;
+namespace PatchStudio.Contract.Projects;
 
 /// <summary>Why a generated layer no longer says what running it again would.</summary>
 public enum StaleReason
@@ -24,8 +24,15 @@ public enum StaleReason
 /// <param name="Reasons">Why, each once; none when it is not stale.</param>
 public sealed record Staleness(IReadOnlyList<StaleReason> Reasons)
 {
+    /// <inheritdoc/>
+    public bool Equals(Staleness? other) => other is not null && Reasons.SequenceEqual(other.Reasons);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Reasons.Count;
+
     /// <summary>A layer that is not stale.</summary>
     public static Staleness Fresh { get; } = new([]);
 
+    /// <summary>Whether running it again would say something else.</summary>
     public bool Stale => Reasons.Count > 0;
 }

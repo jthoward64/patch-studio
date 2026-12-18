@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -37,7 +38,7 @@ public sealed partial class CustomTool(
     private (int Code, string Printed) _ended;
 
     /// <summary>What its layers name their generator by.</summary>
-    public static string Made { get; } = ToolGenerator.Of("custom");
+    public static string Made { get; } = ToolGenerator.Of(ToolKind.Custom);
 
     public string Name => program.Name;
 

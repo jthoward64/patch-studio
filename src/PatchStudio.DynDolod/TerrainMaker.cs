@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -20,7 +21,7 @@ public sealed class TerrainMaker(ProjectSession session, TerrainProgram program,
     private const string Name = "xLODGen";
 
     /// <summary>What its layers name their generator by.</summary>
-    public static string Generator { get; } = ToolGenerator.Of("xlodgen");
+    public static string Generator { get; } = ToolGenerator.Of(ToolKind.XLodGen);
 
     /// <summary>Makes the terrain with no window shown, and puts the files into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>

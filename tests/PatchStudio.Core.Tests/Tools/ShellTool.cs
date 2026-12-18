@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Patching;
 using PatchStudio.Tools;
 
@@ -15,7 +16,7 @@ internal sealed class ShellTool(string script, ModlistShown shown = ModlistShown
 {
     public override string Name => "Shell";
 
-    public override string Generator => ToolGenerator.Of("shell");
+    public override string Generator => ToolGenerator.Of(ToolKind.Custom);
 
     public override string Version => "1";
 

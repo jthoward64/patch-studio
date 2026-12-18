@@ -436,14 +436,16 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     public Interaction<FollowOnsViewModel, bool> AskFollowOns { get; } = new();
 
     // the version a layer's program would run at now; null when that cannot be told
-    private string? VersionOf(LayerRun run) =>
-        run.Generator == global::PatchStudio.PgPatcher.MeshPatcher.Generator ? PgPatcher.Version()
-            : run.Generator == global::PatchStudio.DynDolod.LodMaker.Generator ? DynDolod.Find()?.Version()
-            : run.Generator == global::PatchStudio.DynDolod.TerrainMaker.Generator ? DynDolod.FindTerrain()?.Version()
-            : run.Generator == global::PatchStudio.DynDolod.GrassMaker.Generator ? DynDolod.FindGrass()?.Version()
-            : run.Generator == PatchStudio.Tools.CustomTool.Made ? Programs.Of(run)?.Version()
-            : run.Generator == global::PatchStudio.Pandora.BehaviorPatcher.Generator ? global::PatchStudio.Pandora.BehaviorPatcher.Version
-            : global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache);
+    private string? VersionOf(LayerRun run) => ToolGenerator.ToolOf(run.Generator) switch
+    {
+        Contract.Projects.ToolKind.PgPatcher => PgPatcher.Version(),
+        Contract.Projects.ToolKind.DynDolod => DynDolod.Find()?.Version(),
+        Contract.Projects.ToolKind.XLodGen => DynDolod.FindTerrain()?.Version(),
+        Contract.Projects.ToolKind.GrassCache => DynDolod.FindGrass()?.Version(),
+        Contract.Projects.ToolKind.Custom => Programs.Of(run)?.Version(),
+        Contract.Projects.ToolKind.Pandora => global::PatchStudio.Pandora.BehaviorPatcher.Version,
+        _ => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(run, SynthesisCache),
+    };
 
     // read again after each change while shown, so the list follows the layer
     private async Task ShowEditsAsync(string layer, string name)
@@ -1232,7 +1234,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         [
             .. session.Patchers.Failures.Select(f => new ProblemRowViewModel(Formats.Format(Formats.PatchersFailed, f.Patcher.Name, ProblemText.Of(f.Error)))),
             .. _baselineShown.SelectMany(p => p.Problems.Select(line => new ProblemRowViewModel(Punctuation.Labeled(p.Layer, line)))),
-            .. session.OutputProblems.Concat(session.LayerProblems).Concat(replay.Problems).Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
+            .. session.StandingProblems(replay).Select(p => ProblemRows.Of(p, lines.Of, session.Modlist.Data.LoosePath)),
         ]);
     }
 

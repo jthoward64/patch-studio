@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Logging;
@@ -687,6 +688,11 @@ public sealed class ProjectSession
     /// <summary>The installed files the section's framework reads before the project's own and those it reads after; none for one no framework reads.</summary>
     public (IReadOnlyList<Import.RuleFile> Below, IReadOnlyList<Import.RuleFile> Above) InstalledAround(LayerSection section) =>
         section.Patcher is { } patcher ? Patching.LayerSections.Around(RuleFiles(patcher), _history.State.Frameworks.Layers.FilesOf(section.Target)) : ([], []);
+
+    /// <summary>What is wrong with the project as it stands: where its output is installed, what its layers cannot express and what a replay
+    /// of it could not do.</summary>
+    /// <param name="replay">The replay.</param>
+    public IReadOnlyList<Problem> StandingProblems(ReplayResult replay) => [.. OutputProblems, .. LayerProblems, .. (replay ?? throw new ArgumentNullException(nameof(replay))).Problems];
 
     /// <summary>What is wrong with where the project's output is installed: plugins loading after its plugin.</summary>
     public IReadOnlyList<Problem> OutputProblems => Installed is { After.Count: > 0 } installed ? [new PluginsAfterProject(installed.Plugins[0], installed.After)] : [];

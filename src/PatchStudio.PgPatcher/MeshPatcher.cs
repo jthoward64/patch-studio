@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using PatchStudio.BodySlide;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
@@ -23,7 +24,7 @@ namespace PatchStudio.PgPatcher;
 public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program, OutfitBuilder outfits, string cache)
 {
     /// <summary>What its layers name their generator by.</summary>
-    public static string Generator { get; } = ToolGenerator.Of("pgpatcher");
+    public static string Generator { get; } = ToolGenerator.Of(ToolKind.PgPatcher);
 
     // less left on the drive, and the last files may not be whole
     private const long Room = 64L << 20;

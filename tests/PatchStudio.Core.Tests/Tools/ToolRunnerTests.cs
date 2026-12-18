@@ -6,6 +6,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
@@ -50,7 +51,7 @@ public sealed class ToolRunnerTests
         {
             session.Generate("t", output.Step());
         }
-        (session.Project.Layers.Single(l => l.Id == "t").Run!.Generator, session.Project.Layers.Single(l => l.Id == "t").Run!.Version).ShouldBe(("tool:shell", "1"));
+        (session.Project.Layers.Single(l => l.Id == "t").Run!.Generator, session.Project.Layers.Single(l => l.Id == "t").Run!.Version).ShouldBe((ToolGenerator.Of(ToolKind.Custom), "1"));
         session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
         File.Exists(tree.Path("out/textures/made.dds")).ShouldBeTrue();
         File.Exists(tree.Path("out/cache/runs.txt")).ShouldBeFalse();

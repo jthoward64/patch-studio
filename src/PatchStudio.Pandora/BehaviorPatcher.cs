@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reflection;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
@@ -22,7 +23,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
     private static readonly string Helper = Path.Combine(AppContext.BaseDirectory, "PatchStudio.Pandora.Helper" + (OperatingSystem.IsWindows() ? ".exe" : ""));
 
     /// <summary>What its layers name their generator by.</summary>
-    public static string Generator { get; } = ToolGenerator.Of("pandora");
+    public static string Generator { get; } = ToolGenerator.Of(ToolKind.Pandora);
 
     /// <summary>The version of Pandora in PatchStudio.</summary>
     public static string Version { get; } =

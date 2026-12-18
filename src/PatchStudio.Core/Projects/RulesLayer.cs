@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Projects;
 
@@ -50,6 +51,9 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
 
     /// <summary>How a grass cache layer makes the cache; null for any other layer.</summary>
     public GrassSettings? Grass { get; init; }
+
+    /// <summary>The program that made it; null for a layer no tool made.</summary>
+    public Contract.Projects.ToolKind? Tool => Outfits is not null ? Contract.Projects.ToolKind.BodySlide : Run is { } run ? ToolGenerator.ToolOf(run.Generator) : null;
 
     /// <summary>Whether a run builds all its files at once, so they count only together.</summary>
     public bool BuildsWhole => Patching is not null || Behaviors is not null || Lod is not null || Terrain is not null || Grass is not null;

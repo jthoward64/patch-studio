@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using Shouldly;
 
@@ -14,7 +16,7 @@ public sealed class GrassSettingsTests
     {
         using var tree = new TempTree();
         var set = new GrassSettings { Worlds = ["Tamriel", "Other"], AsInGame = true, OnGraphicsCard = true };
-        var run = new LayerRun("tool:fasterngio", "1", new Dictionary<string, object> { [LayerRun.BuiltSetting] = "b1" }, DateTimeOffset.UnixEpoch);
+        var run = new LayerRun(ToolGenerator.Of(ToolKind.GrassCache), "1", new Dictionary<string, object> { [LayerRun.BuiltSetting] = "b1" }, DateTimeOffset.UnixEpoch);
         foreach (var (settings, ran) in new (GrassSettings, LayerRun?)[] { (set, run), (set, null), (GrassSettings.Default, null), (new() { Worlds = [] }, run) })
         {
             var folder = tree.Path(Guid.NewGuid().ToString("N"));

@@ -3,6 +3,7 @@
 
 using System.Text;
 using System.Text.RegularExpressions;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -28,7 +29,7 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
     private static readonly byte[] None = new byte[4];
 
     /// <summary>What its layers name their generator by.</summary>
-    public static string Generator { get; } = ToolGenerator.Of("fasterngio");
+    public static string Generator { get; } = ToolGenerator.Of(ToolKind.GrassCache);
 
     /// <summary>Makes the cache, and puts the files into the mod whole or not at all. Files of an older one for cells it finds without grass are hidden.</summary>
     /// <param name="layer">The layer's ID.</param>

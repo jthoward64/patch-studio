@@ -2,20 +2,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Modlists;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
 using Shouldly;
+using static PatchStudio.Core.Tests.Tools.ToolProjects;
 
 namespace PatchStudio.Core.Tests.Tools;
 
 /// <summary>When a tool's layer goes stale: on a change to what the tool says it depends on, and on nothing else.</summary>
 public sealed class ToolStalenessTests
 {
-    private const string Mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
     private static readonly FormKey Boots = new(ModKey.FromFileName("Base.esm"), 0x800);
     private static readonly ToolReads Meshes = new(false, ["tool/settings.ini", "missing.ini"], ["Meshes"]);
 
@@ -152,33 +151,4 @@ public sealed class ToolStalenessTests
         (after.Own, after.Meshes).ShouldBe((before.Own, before.Meshes));
         after.All.ShouldNotBe(before.All);
     }
-
-    private static Project Ran(TempTree tree, ToolReads reads)
-    {
-        Plugin(tree, "Base.esm", "Boots");
-        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        tree.File($"{Mods}/Base/meshes/deep/a.nif", "a");
-        tree.File($"{Mods}/Base/textures/a.dds", "a");
-        tree.File($"{Mods}/Base/tool/settings.ini", "a");
-        var session = Open(tree, Project.Of([]));
-        var output = Run(session, reads, null);
-        session.Generate("t", output.Step());
-        return session.Project;
-    }
-
-    private static ToolOutput Run(ProjectSession session, ToolReads reads, string? again, string script = "true") =>
-        new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache")).Run(new ShellTool(script, reads: reads), again, cancel: TestContext.Current.CancellationToken);
-
-    private static void Generate(ProjectSession session, string id, LayerFiles files) => session.Generate(id, RunFiles.Step(files));
-
-    private static void Plugin(TempTree tree, string name, string boots)
-    {
-        var plugin = new SkyrimMod(ModKey.FromFileName(name), SkyrimRelease.SkyrimSE);
-        plugin.Armors.Add(new Armor(new FormKey(plugin.ModKey, 0x800), SkyrimRelease.SkyrimSE) { EditorID = "Boots", Name = boots });
-        tree.Dir($"{Mods}/Base");
-        plugin.WriteToBinary(tree.Path($"{Mods}/Base/{name}"));
-    }
-
-    private static ProjectSession Open(TempTree tree, Project project, Func<LayerRun, string?>? version = null) =>
-        new(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), [], options: SessionOptions.Default with { ToolVersion = version });
 }

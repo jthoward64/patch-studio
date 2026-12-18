@@ -24,8 +24,8 @@ public sealed record MoveLayer(string Layer, string Other, bool Above) : Finding
 /// <param name="Setting">The setting to point out, as the layer's settings name it.</param>
 public sealed record OpenLayerSettings(string Layer, string Setting) : FindingAction;
 
-/// <param name="Tool">The tool's ID, such as <c>dyndolod</c> or <c>pgpatcher</c>.</param>
-public sealed record AddToolLayer(string Tool) : FindingAction;
+/// <param name="Tool">The tool.</param>
+public sealed record AddToolLayer(Projects.ToolKind Tool) : FindingAction;
 
 /// <summary>A Recipe run of a type over only some records, made into a layer of its own.</summary>
 /// <param name="Type">The <see cref="Contract.RecipeType.Id"/>.</param>

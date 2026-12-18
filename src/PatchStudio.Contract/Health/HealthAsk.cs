@@ -4,4 +4,5 @@
 namespace PatchStudio.Contract.Health;
 
 /// <param name="Modlist">The modlist as installed, before the project's layers.</param>
-public sealed record HealthAsk(IModlistContext Modlist);
+/// <param name="Project">The open project; null when none is open.</param>
+public sealed record HealthAsk(IModlistContext Modlist, Projects.IProjectView? Project = null);

@@ -11,4 +11,5 @@ namespace PatchStudio.Core.Records.Sets;
 /// <param name="EditorId">The editor ID; empty when it has none.</param>
 /// <param name="Slots">The biped slots it takes, as flags from slot 30.</param>
 /// <param name="Meshes">Its addons' world model paths, upper case, below the meshes folder.</param>
-internal sealed record SetPiece(FormKey Key, string Name, string EditorId, uint Slots, IReadOnlySet<string> Meshes);
+/// <param name="Materials">The editor IDs of its material keywords, such as <c>ArmorMaterialIron</c>.</param>
+internal sealed record SetPiece(FormKey Key, string Name, string EditorId, uint Slots, IReadOnlySet<string> Meshes, IReadOnlySet<string> Materials);

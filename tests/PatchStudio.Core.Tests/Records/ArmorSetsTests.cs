@@ -72,6 +72,37 @@ public sealed class ArmorSetsTests
         found[robe.FormKey].Pieces.ShouldBe([robe.FormKey, hood.FormKey], ignoreOrder: true);
     }
 
+    [Fact]
+    public void TiersOfOneDesignNamedForTheirMaterialsAreSetsOfTheirOwnWhileAVariantNamedForItsTiersMaterialStays()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var forge = new SkyrimMod(ModKey.FromFileName("Forge.esp"), SkyrimRelease.SkyrimSE);
+        var iron = forge.Keywords.AddNew("ArmorMaterialIron");
+        var banded = forge.Keywords.AddNew("ArmorMaterialIronBanded");
+        var ebony = forge.Keywords.AddNew("ArmorMaterialEbony");
+        var ironHelmet = Made(Piece(forge, "IronHelmet", "Iron Helmet", "armor/forge/helmet.nif", 31), iron);
+        var ebonyHelmet = Made(Piece(forge, "EbonyHelmet", "Ebony Helmet", "armor/forge/helmet.nif", 31), ebony);
+        var ironArmor = Made(Piece(forge, "IronCuirass", "Iron Armor", "armor/forge/iron.nif", 32), iron);
+        var bandedArmor = Made(Piece(forge, "IronBandedCuirass", "Banded Iron Armor", "armor/forge/iron.nif", 32), banded);
+        tree.Dir($"{mods}/Forge");
+        forge.WriteToBinary(tree.Path($"{mods}/Forge/Forge.esp"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Forge.esp\n");
+        var records = new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, "+Forge\n")), RecordKinds.For(GameRelease.SkyrimSE));
+        var catalog = records.Catalog(records.Kind("Armor"));
+
+        var found = ArmorSets.Of(records, _ => null, [catalog.Find(ebonyHelmet.FormKey)!, catalog.Find(bandedArmor.FormKey)!]).ToDictionary(s => s.Armor);
+
+        found[ebonyHelmet.FormKey].Pieces.ShouldBe([ebonyHelmet.FormKey]);
+        found[bandedArmor.FormKey].Pieces.ShouldBe([ironHelmet.FormKey, ironArmor.FormKey, bandedArmor.FormKey], ignoreOrder: true);
+
+        static Armor Made(Armor armor, Keyword material)
+        {
+            armor.Keywords = [material.ToLink()];
+            return armor;
+        }
+    }
+
     private static Armor Piece(SkyrimMod mod, string editorId, string name, string model, params int[] slots)
     {
         var flags = (BipedObjectFlag)slots.Aggregate(0u, (all, slot) => all | (1u << (slot - 30)));

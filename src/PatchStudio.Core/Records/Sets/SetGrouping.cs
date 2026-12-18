@@ -36,6 +36,8 @@ internal static class SetGrouping
 
     private sealed record Reading(SetPiece Piece, string[] Name, string[] EditorId, HashSet<string> Folders)
     {
+        public HashSet<string> Words { get; } = [.. SetWords.Words(Piece.Name)];
+
         public string NameKey { get; } = string.Join(' ', Name);
 
         public string EditorIdKey { get; } = string.Join(' ', EditorId);
@@ -81,6 +83,10 @@ internal static class SetGrouping
 
     private static bool Related(Reading a, Reading b, Counts counts)
     {
+        if (Tiers(a, b))
+        {
+            return false;
+        }
         if (Same(a.Name, b.Name) && (counts.Names[a.NameKey] <= Common || counts.Pieces <= Small))
         {
             return true;
@@ -95,6 +101,13 @@ internal static class SetGrouping
         }
         return a.Piece.Meshes.Any(m => b.Piece.Meshes.Contains(m) && counts.Meshes[m] <= Common);
     }
+
+    // tiers of one design, each named for a material of its own: Iron Helmet and Ebony Helmet, not Iron Armor and Banded Iron Armor
+    private static bool Tiers(Reading a, Reading b) =>
+        a.Piece.Materials.Count > 0 && b.Piece.Materials.Count > 0 && !a.Piece.Materials.Overlaps(b.Piece.Materials) && Named(a, b) && Named(b, a);
+
+    private static bool Named(Reading of, Reading other) =>
+        of.Piece.Materials.SelectMany(m => SetWords.Material(m) ?? []).Any(w => of.Words.Contains(w) && !other.Words.Contains(w));
 
     private static bool Same(string[] a, string[] b) => a.Length > 0 && a.SequenceEqual(b, StringComparer.Ordinal);
 

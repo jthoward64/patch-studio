@@ -67,6 +67,7 @@ public static class ArmorSets
         var addonKind = records.Kind("ArmorAddon");
         var catalog = records.Catalog(addonKind);
         var addons = records.Records(addonKind, chosen.SelectMany(a => reader.Addons(read[a.FormKey])).Distinct().Select(catalog.Find).OfType<RecordSummary>());
+        var keywords = records.Catalog(records.Kind("Keyword"));
         List<SetPiece> pieces = [];
         foreach (var armor in chosen)
         {
@@ -79,7 +80,11 @@ public static class ArmorSets
             {
                 continue;
             }
-            pieces.Add(new SetPiece(armor.FormKey, armor.Name!.Trim(), armor.EditorId ?? "", KnownGames.Of(record).BipedSlotFlags(record) ?? 0, meshes));
+            HashSet<string> materials =
+            [
+                .. (RecordKeywords.Of(record) ?? new HashSet<FormKey>()).Select(k => keywords.Find(k)?.EditorId).OfType<string>().Where(k => SetWords.Material(k) is not null),
+            ];
+            pieces.Add(new SetPiece(armor.FormKey, armor.Name!.Trim(), armor.EditorId ?? "", KnownGames.Of(record).BipedSlotFlags(record) ?? 0, meshes, materials));
         }
         return pieces;
     }

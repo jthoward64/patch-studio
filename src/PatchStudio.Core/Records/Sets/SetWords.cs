@@ -46,6 +46,10 @@ internal static partial class SetWords
         return [.. words.Take(end).Where(w => !Pieces.Contains(w) && !Variants.Contains(w) && !drop.Contains(w))];
     }
 
+    /// <summary>Whether the keyword is a material keyword, and if so the words naming its material, upper case.</summary>
+    /// <param name="keyword">A keyword's editor ID, such as <c>ArmorMaterialIronBanded</c>, whose words are IRON and BANDED.</param>
+    public static IReadOnlyList<string>? Material(string keyword) => MaterialKeyword().Match(keyword) is { Success: true } match ? Words(match.Groups[1].Value) : null;
+
     private static FrozenSet<string> Of(string words) => words.Split(' ').ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     [GeneratedRegex("([a-z])([A-Z])")]
@@ -53,6 +57,9 @@ internal static partial class SetWords
 
     [GeneratedRegex(@"([A-Za-z])(\d)")]
     private static partial Regex LetterToDigit();
+
+    [GeneratedRegex("^(?:DLC[12])?ArmorMaterial(.*)$", RegexOptions.IgnoreCase)]
+    private static partial Regex MaterialKeyword();
 
     [GeneratedRegex(@"[\W_]+")]
     private static partial Regex NotWord();

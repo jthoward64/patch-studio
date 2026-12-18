@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reflection;
 using PatchStudio.Core;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
@@ -24,7 +25,8 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
     public static string Generator { get; } = ToolGenerator.Of("pandora");
 
     /// <summary>The version of Pandora in PatchStudio.</summary>
-    public static string Version { get; } = "5.0.0";
+    public static string Version { get; } =
+        typeof(BehaviorPatcher).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "Pandora").Value!;
 
     /// <summary>Applies the patches, and puts the files into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>

@@ -6,5 +6,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
+    <AssemblyMetadata Include="Pandora" Value="@(PackageVersion->WithMetadataValue('Identity', 'Pandora.Library')->'%(Version)')" />
   </ItemGroup>
 </Project>

@@ -34,9 +34,6 @@ public static class FieldCopy
         ];
     }
 
-    /// <summary>Whether the records differ in the named field.</summary>
-    public static bool Differs(IMajorRecordGetter first, IMajorRecordGetter second, string field) => Differing(first, second).Contains(field, StringComparer.Ordinal);
-
     /// <summary>The names of a record class's top-level fields, as <see cref="CopyIn"/> takes them, without its identity and bookkeeping.</summary>
     public static IReadOnlyList<string> Names(Type recordClass) =>
         [.. recordClass.GetNestedType("TranslationMask")!.GetFields().Select(f => f.Name).Where(n => n is not ("DefaultOn" or "OnOverall") && !Bookkeeping.Contains(n))];

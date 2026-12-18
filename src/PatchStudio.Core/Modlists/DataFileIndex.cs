@@ -17,9 +17,15 @@ public sealed class DataFileIndex
         _files = new Dictionary<string, DataFile>(layers.Sum(l => l.Files.Count), StringComparer.OrdinalIgnoreCase);
         foreach (var file in layers.SelectMany(l => l.Files))
         {
+            if (_files.TryGetValue(file.Path, out var beaten))
+            {
+                Shadowed.Add(_shadowed, file.Path, beaten);
+            }
             _files[file.Path] = file;
         }
     }
+
+    private readonly Dictionary<string, List<DataFile>> _shadowed = [with(StringComparer.OrdinalIgnoreCase)];
 
     public int Count => _files.Count;
 
@@ -43,4 +49,8 @@ public sealed class DataFileIndex
     /// <param name="path">Relative to the data folder; either separator, any case.</param>
     /// <param name="file">The winning file, when there is one.</param>
     public bool TryGet(string path, out DataFile file) => _files.TryGetValue(DataPath.Normalize(path), out file);
+
+    /// <param name="path">Relative to the data folder; either separator, any case.</param>
+    /// <returns>Every layer's file at the path, lowest priority first, so the winner last.</returns>
+    public IReadOnlyList<DataFile> All(string path) => Shadowed.All(_files, _shadowed, DataPath.Normalize(path));
 }

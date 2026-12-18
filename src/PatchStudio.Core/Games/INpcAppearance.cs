@@ -22,6 +22,9 @@ internal interface INpcAppearance
     /// <param name="npc">The NPC as the plugin defining it names it.</param>
     IReadOnlyList<string> FaceGenFiles(FormKey npc);
 
+    /// <summary>The NPC's race.</summary>
+    FormKey Race(IMajorRecordGetter npc);
+
     /// <summary>The NPC or leveled list its face comes from; null when it has its own.</summary>
     FormKey? FaceTemplate(IMajorRecordGetter npc);
 

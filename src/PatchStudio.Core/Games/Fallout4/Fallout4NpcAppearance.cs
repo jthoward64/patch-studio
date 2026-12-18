@@ -57,6 +57,8 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
         return [$"meshes/actors/character/facegendata/facegeom/{plugin}/{id}.nif", $"{textures}_d.dds", $"{textures}_msn.dds", $"{textures}_s.dds"];
     }
 
+    public FormKey Race(IMajorRecordGetter npc) => ((INpcGetter)npc).Race.FormKey;
+
     // no Traits entry in TemplateActors falls back to the default template
     public FormKey? FaceTemplate(IMajorRecordGetter npc) =>
         npc is INpcGetter n && n.UseTemplateActors.HasFlag(Npc.TemplateActorType.Traits)

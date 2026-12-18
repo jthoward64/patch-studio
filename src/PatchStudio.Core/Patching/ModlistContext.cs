@@ -7,7 +7,6 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.MeshShape;
 using PatchStudio.Core.Modlists;
-using PatchStudio.Core.Modlists.Archives;
 using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Records;
 
@@ -156,15 +155,8 @@ public sealed class ModlistContext : IModlistContext
         {
             return null;
         }
-        return Installed(file.Source).Layer.Mod?.Name;
+        return file.Installed.Layer.Mod?.Name;
     }
-
-    // the file a mod installs: the loose file itself, or the archive holding it
-    private static DataFile Installed(FileSource source) => source switch
-    {
-        DataFile loose => loose,
-        ArchivedFile archived => archived.Archive,
-    };
 
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
 

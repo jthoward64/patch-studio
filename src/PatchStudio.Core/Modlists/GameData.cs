@@ -138,6 +138,11 @@ public sealed class GameData
     }
 
     /// <param name="path">Relative to the data folder; either separator, any case.</param>
+    /// <returns>Every file at the path, lowest priority first: each archive's, then each layer's loose one, so the winner last.</returns>
+    public IReadOnlyList<GameFile> Providers(string path) =>
+        [.. Archives.All(path).Select(a => new GameFile(a.Path, a)), .. Loose.All(path).Select(l => new GameFile(l.Path, l))];
+
+    /// <param name="path">Relative to the data folder; either separator, any case.</param>
     /// <returns>Where the loose file is on disk; null when the data folder lacks it, or has it only in an archive.</returns>
     public string? LoosePath(string path) => Loose.TryGet(path, out var loose) ? loose.FullPath : null;
 

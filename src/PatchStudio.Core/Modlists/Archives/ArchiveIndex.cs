@@ -10,11 +10,14 @@ public sealed class ArchiveIndex
 {
     private readonly Dictionary<string, ArchivedFile> _files;
 
-    private ArchiveIndex(IReadOnlyList<DataFile> archives, IReadOnlyList<DataFile> unreadable, Dictionary<string, ArchivedFile> files)
+    private readonly Dictionary<string, List<ArchivedFile>> _shadowed;
+
+    private ArchiveIndex(IReadOnlyList<DataFile> archives, IReadOnlyList<DataFile> unreadable, Dictionary<string, ArchivedFile> files, Dictionary<string, List<ArchivedFile>> shadowed)
     {
         Archives = archives;
         Unreadable = unreadable;
         _files = files;
+        _shadowed = shadowed;
     }
 
     /// <summary>The archives the game loads, lowest priority first.</summary>
@@ -30,6 +33,10 @@ public sealed class ArchiveIndex
     /// <param name="path">Relative to the data folder; either separator, any case.</param>
     /// <param name="file">The winning file, when there is one.</param>
     public bool TryGet(string path, out ArchivedFile file) => _files.TryGetValue(DataPath.Normalize(path), out file!);
+
+    /// <param name="path">Relative to the data folder; either separator, any case.</param>
+    /// <returns>Every archive's file at the path, lowest priority first, so the winner last.</returns>
+    public IReadOnlyList<ArchivedFile> All(string path) => Shadowed.All(_files, _shadowed, DataPath.Normalize(path));
 
     public static ArchiveIndex Build(DataSource source, DataFileIndex loose, PluginLoadOrder order) =>
         Build(LoadedArchives.Select(source, loose, order), archive => ArchiveContents.List(source.Release, archive));
@@ -55,14 +62,19 @@ public sealed class ArchiveIndex
         Parallel.For(0, archives.Count, i => contents[i] = list(archives[i]));
 
         var files = new Dictionary<string, ArchivedFile>(StringComparer.OrdinalIgnoreCase);
+        var shadowed = new Dictionary<string, List<ArchivedFile>>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < archives.Count; i++)
         {
             foreach (var path in contents[i] ?? [])
             {
                 var normalized = DataPath.Normalize(path);
+                if (files.TryGetValue(normalized, out var beaten))
+                {
+                    Shadowed.Add(shadowed, normalized, beaten);
+                }
                 files[normalized] = new ArchivedFile(normalized, archives[i]);
             }
         }
-        return new ArchiveIndex(archives, [.. archives.Where((_, i) => contents[i] is null)], files);
+        return new ArchiveIndex(archives, [.. archives.Where((_, i) => contents[i] is null)], files, shadowed);
     }
 }

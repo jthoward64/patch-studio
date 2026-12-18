@@ -19,7 +19,10 @@ internal class NpcField(string Name, bool On, Func<IMajorRecordGetter, IEnumerab
 
     public bool Linked => Links is not null;
 
-    public virtual bool Differs(IMajorRecordGetter first, IMajorRecordGetter second) => FieldCopy.Differs(first, second, Name);
+    public bool Differs(IMajorRecordGetter first, IMajorRecordGetter second) => Differs(FieldCopy.Differing(first, second).ToHashSet(StringComparer.Ordinal), first, second);
+
+    /// <summary>Whether the two differ in the field, given the fields where they differ as <see cref="FieldCopy.Differing"/> gives them.</summary>
+    public virtual bool Differs(IReadOnlySet<string> differing, IMajorRecordGetter first, IMajorRecordGetter second) => differing.Contains(Name);
 
     public virtual void CopyIn(IMajorRecord npc, IMajorRecordGetter source) => FieldCopy.CopyIn(npc, source, [Name]);
 

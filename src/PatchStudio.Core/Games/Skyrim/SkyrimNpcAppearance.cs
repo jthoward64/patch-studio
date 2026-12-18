@@ -52,6 +52,8 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
         return [$"meshes/actors/character/facegendata/facegeom/{plugin}/{id}.nif", $"textures/actors/character/facegendata/facetint/{plugin}/{id}.dds"];
     }
 
+    public FormKey Race(IMajorRecordGetter npc) => ((INpcGetter)npc).Race.FormKey;
+
     public FormKey? FaceTemplate(IMajorRecordGetter npc) =>
         npc is INpcGetter { Template.FormKeyNullable: { IsNull: false } template } n && n.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits) ? template : null;
 

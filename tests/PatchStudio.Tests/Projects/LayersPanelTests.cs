@@ -4,6 +4,7 @@
 using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
@@ -268,7 +269,14 @@ public sealed class LayersPanelTests
         Item(panel, LoadOrder(layers))!.IsExpanded.ShouldBeTrue();
         panel.GetVisualDescendants().OfType<TreeViewItem>().ShouldContain(i => i.DataContext is InstalledFileRow);
 
-        Item(panel, layers.Sections[0])!.IsExpanded = false;
+        Control Part(TreeViewItem item, string name) => item.GetVisualDescendants().OfType<Control>().First(c => c.Name == name);
+        var section = Item(panel, layers.Sections[0])!;
+        var layer = Item(panel, LoadOrder(layers))!;
+        Part(section, "PART_ExpandCollapseChevron").IsVisible.ShouldBeFalse();
+        Part(layer, "PART_Header").TranslatePoint(default, panel)!.Value.X.ShouldBe(Part(section, "PART_Header").TranslatePoint(default, panel)!.Value.X);
+
+        section.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "SectionHeader").IsChecked = false;
+        section.IsExpanded.ShouldBeFalse();
         await layers.Rename.Execute(Row(layers, EspWriter.Id)).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Row(layers, EspWriter.Id).Name == "Fixes" && Item(panel, layers.Sections[0]) is not null, "the layer renamed again").ConfigureAwait(true);
         Item(panel, layers.Sections[0])!.IsExpanded.ShouldBeFalse();

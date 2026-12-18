@@ -4569,6 +4569,15 @@
   <data name="SynthesisFolder" xml:space="preserve">
     <value>Carpeta</value>
   </data>
+  <data name="SynthesisBrowseConfig" xml:space="preserve">
+    <value>Exami_nar…</value>
+  </data>
+  <data name="SynthesisConfig" xml:space="preserve">
+    <value>Configuración de Synthesis</value>
+  </data>
+  <data name="SynthesisConfigHint" xml:space="preserve">
+    <value>El PipelineSettings.json de tu Synthesis, para que la capa de un patcher pueda nombrar los plugins de Synthesis a los que sustituye. Tu gestor de mods no ejecuta ningún Synthesis que PatchStudio haya encontrado.</value>
+  </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>E_xaminar…</value>
   </data>

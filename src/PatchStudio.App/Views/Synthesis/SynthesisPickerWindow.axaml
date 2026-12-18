@@ -18,6 +18,14 @@ SPDX-License-Identifier: GPL-3.0-only
               IsEnabled="{Binding Source, Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="{StaticResource DialogButtonWidth}" />
       <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0" IsVisible="{Binding AsksConfig}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.SynthesisConfig}" VerticalAlignment="Center" MinWidth="{StaticResource FieldLabelWidth}" />
+        <TextBox Name="Config" Text="{Binding Config}" Width="320" AutomationProperties.Name="{x:Static res:Strings.SynthesisConfig}" />
+        <Button Content="{x:Static res:Strings.SynthesisBrowseConfig}" Click="BrowseConfig" />
+      </StackPanel>
+      <TextBlock Classes="hint" Text="{x:Static res:Strings.SynthesisConfigHint}" TextWrapping="Wrap" />
+    </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="0,8,0,0" IsVisible="{Binding !FromRegistry}">
       <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding FromRepository}">
         <TextBlock Text="{x:Static res:Strings.SynthesisRepository}" VerticalAlignment="Center" MinWidth="{StaticResource FieldLabelWidth}" />

@@ -310,4 +310,56 @@ public sealed class SynthesisRunnerTests
         notice.Rows.Select(r => r.Text).ShouldBe([Path.GetFullPath(game.Tree.Path("MO2/mods/Armory/textures/cuirass.dds"))]);
         project.Session!.Project.Layers.Count.ShouldBe(1);
     });
+
+    [Fact]
+    public Task WithNoSynthesisFoundThePickerAsksForItsConfigKeepsItAndTheLayerNamesTheGroupPluginsRunningItsPatcher() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        game.Mod("Synthesis Fixes");
+        var folder = FixturePatchers.Folder("SynthesisFixture");
+        var solution = Path.Combine(folder, "Fixture.sln");
+        var solutionJson = (OperatingSystem.IsWindows() ? solution : "Z:" + solution.Replace('/', '\\')).Replace("\\", "\\\\", StringComparison.Ordinal);
+        game.Tree.File("picked/PipelineSettings.json", $$"""
+            {"Profiles": [{"ID": "a", "TargetRelease": "SkyrimSE", "Groups": [{"Name": "Synthesis Fixes", "Patchers": [
+              {"$type": "Synthesis.Bethesda.Execution.Settings.SolutionPatcherSettings, Synthesis.Bethesda.Execution", "On": true, "Nickname": "", "SolutionPath": "{{solutionJson}}", "ProjectSubpath": "SynthesisFixture.csproj"},
+              {"$type": "Synthesis.Bethesda.Execution.Settings.GithubPatcherSettings, Synthesis.Bethesda.Execution", "On": true, "Nickname": "Other", "RemoteRepoPath": "https://example.invalid/other", "SelectedProjectSubpath": "Other/Other.csproj"}]}]}]}
+            """);
+        var picked = game.Tree.Path("picked/PipelineSettings.json");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
+        project.SynthesisCache = game.Tree.Path("synthesis");
+        project.SynthesisRegistryAsync = _ => Task.FromResult<IReadOnlyList<RegistryPatcher>>([]);
+        string? kept = null;
+        project.SynthesisConfigs = project.SynthesisConfigs with { Chosen = () => kept, Keep = config => kept = config };
+        List<(bool Asks, string Config)> asked = [];
+        var adding = true;
+        using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
+        {
+            asked.Add((context.Input.AsksConfig, context.Input.Config));
+            (context.Input.FromFolder, context.Input.Folder, context.Input.Project, context.Input.Config) = (true, folder, "SynthesisFixture.csproj", picked);
+            context.SetOutput(adding);
+        });
+        using var settling = project.AskSynthesisSettings.RegisterHandler(context => context.SetOutput(true));
+        using var warning = project.AskSynthesisWrites.RegisterHandler(context => context.SetOutput(true));
+        using var noticing = project.ShowNotice.RegisterHandler(context => context.SetOutput(System.Reactive.Unit.Default));
+
+        await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
+
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems.Select(p => p.Text))).ConfigureAwait(true);
+        kept.ShouldBe(picked);
+        var layer = project.Session!.Active.ShouldNotBeNull();
+        var item = Formats.Format(Formats.ProblemSupersededLacking, Formats.Format(Formats.ProblemSupersededIn, "Synthesis Fixes.esp", "Synthesis Fixes"), "Other");
+        await Ui.Until(() => project.Problems.Count > 0, "the layer's problem").ConfigureAwait(true);
+        project.Problems.Select(p => p.Text).ShouldBe([Formats.Format(Formats.ProblemEarlierOutputActive, layer.Name, item)]);
+
+        adding = false;
+        await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
+        game.Tree.File("apps/Synthesis/Synthesis.exe", "");
+        game.Tree.File("apps/Synthesis/PipelineSettings.json", """{"Profiles": []}""");
+        project.SynthesisConfigs = project.SynthesisConfigs with { Applications = [game.Tree.Path("apps")] };
+        await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
+
+        asked.ShouldBe([(true, ""), (true, picked), (false, picked)]);
+    });
 }

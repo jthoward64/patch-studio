@@ -67,25 +67,26 @@ public sealed class SynthesisOutputsTests
         tree.File("apps/Synthesis/Synthesis.exe", "");
         tree.File("apps/Synthesis/PipelineSettings.json", """{"Profiles": []}""");
         tree.File("apps/Other/Other.exe", "");
-        SynthesisPipeline.Find([tree.Path("registered/Synthesis.exe")], [tree.Path("apps")]).ShouldBe(tree.Path("apps/Synthesis"));
+        SynthesisPipeline.Find([tree.Path("registered/Synthesis.exe")], [tree.Path("apps")]).ShouldBe(tree.Path("apps/Synthesis/PipelineSettings.json"));
         SynthesisPipeline.Find([], [tree.Path("missing")]).ShouldBeNull();
 
         var folder = tree.Path("apps/Synthesis");
+        var settings = Path.Combine(folder, "PipelineSettings.json");
         Pipeline(folder, $$"""
             {"Profiles": [{"ID": "a", "TargetRelease": "SkyrimSE", "ExportAsMasterFiles": true, "Groups": [
               {"Name": "Masters", "Patchers": [{"$type": "x", "On": true, "RemoteRepoPath": "https://github.com/x/y", "SelectedProjectSubpath": "Y\\Unnamed.csproj"}]}]}]}
             """);
         File.SetLastWriteTimeUtc(Path.Combine(folder, "PipelineSettings.json"), DateTime.UtcNow.AddMinutes(-5));
-        var group = SynthesisPipeline.Groups(folder, GameRelease.SkyrimSE).ShouldHaveSingleItem();
+        var group = SynthesisPipeline.Groups(settings, GameRelease.SkyrimSE).ShouldHaveSingleItem();
         group.Plugin.ShouldBe(ModKey.FromFileName("Masters.esm"));
         group.Patchers.ShouldHaveSingleItem().ShouldBe(new PipelinePatcher(SynthesisPatcherKey.OfRepository("https://github.com/X/y.git/", "Y/Unnamed.csproj"), "Unnamed", true));
-        SynthesisPipeline.Groups(folder, GameRelease.Fallout4).ShouldBeEmpty();
+        SynthesisPipeline.Groups(settings, GameRelease.Fallout4).ShouldBeEmpty();
 
         Pipeline(folder, """{"Profiles": [{"ID": "a", "TargetRelease": "SkyrimSE", "Groups": [{"Name": "Renamed", "Patchers": []}]}]}""");
-        SynthesisPipeline.Groups(folder, GameRelease.SkyrimSE).ShouldHaveSingleItem().Plugin.ShouldBe(ModKey.FromFileName("Renamed.esp"));
+        SynthesisPipeline.Groups(settings, GameRelease.SkyrimSE).ShouldHaveSingleItem().Plugin.ShouldBe(ModKey.FromFileName("Renamed.esp"));
 
         File.WriteAllText(Path.Combine(folder, "PipelineSettings.json"), "not json");
-        SynthesisPipeline.Groups(folder, GameRelease.SkyrimSE).ShouldBeEmpty();
+        SynthesisPipeline.Groups(settings, GameRelease.SkyrimSE).ShouldBeEmpty();
     }
 
     private static ProjectSession Open(TempTree tree, string synthesis, params RulesLayer[] layers)

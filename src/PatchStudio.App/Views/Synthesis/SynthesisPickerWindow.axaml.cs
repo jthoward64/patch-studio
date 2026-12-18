@@ -4,6 +4,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using PatchStudio.Resources;
+using PatchStudio.Synthesis;
 using PatchStudio.ViewModels.Synthesis;
 
 namespace PatchStudio.Views.Synthesis;
@@ -23,6 +25,17 @@ internal sealed partial class SynthesisPickerWindow : Window
             && folder.TryGetLocalPath() is { } path)
         {
             picker.Folder = path;
+        }
+    }
+
+    private async void BrowseConfig(object? sender, RoutedEventArgs e)
+    {
+        var settings = new FilePickerFileType(Strings.SynthesisConfig) { Patterns = [SynthesisPipeline.Settings] };
+        if (DataContext is SynthesisPickerViewModel picker
+            && await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false, FileTypeFilter = [settings] }).ConfigureAwait(true) is [var file, ..]
+            && file.TryGetLocalPath() is { } path)
+        {
+            picker.Config = path;
         }
     }
 

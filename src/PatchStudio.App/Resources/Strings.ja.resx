@@ -4569,6 +4569,15 @@
   <data name="SynthesisFolder" xml:space="preserve">
     <value>フォルダー</value>
   </data>
+  <data name="SynthesisBrowseConfig" xml:space="preserve">
+    <value>参照(_W)…</value>
+  </data>
+  <data name="SynthesisConfig" xml:space="preserve">
+    <value>Synthesis の設定</value>
+  </data>
+  <data name="SynthesisConfigHint" xml:space="preserve">
+    <value>Synthesis の PipelineSettings.json です。パッチャーのレイヤーが置き換える Synthesis のプラグインを示すために使います。mod マネージャーが実行する Synthesis を PatchStudio は見つけられませんでした。</value>
+  </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>参照(_R)…</value>
   </data>

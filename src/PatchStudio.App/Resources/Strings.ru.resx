@@ -4569,6 +4569,15 @@
   <data name="SynthesisFolder" xml:space="preserve">
     <value>Папка</value>
   </data>
+  <data name="SynthesisBrowseConfig" xml:space="preserve">
+    <value>Об_зор…</value>
+  </data>
+  <data name="SynthesisConfig" xml:space="preserve">
+    <value>Настройки Synthesis</value>
+  </data>
+  <data name="SynthesisConfigHint" xml:space="preserve">
+    <value>PipelineSettings.json вашего Synthesis, чтобы слой патчера мог назвать плагины Synthesis, которые он заменяет. Ваш менеджер модов не запускает Synthesis, найденный PatchStudio.</value>
+  </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>_Обзор…</value>
   </data>

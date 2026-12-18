@@ -36,6 +36,13 @@ public sealed class CoreSettings
                 .Select(p => new CustomProgram((string)p.Attribute("name")!, (string)p.Attribute("path")!, (string?)p.Attribute("arguments") ?? "", (bool?)p.Attribute("waitForDone") ?? false)),
         ];
         DynDolod = (string?)file.Root?.Element(Namespace + "dynDolod")?.Attribute("program");
+        foreach (var config in file.Root?.Element(Namespace + "synthesis")?.Elements(Namespace + "config") ?? [])
+        {
+            if (Guid.TryParse((string?)config.Attribute("modlist"), out var modlist))
+            {
+                SynthesisConfigs[modlist] = (string)config.Attribute("path")!;
+            }
+        }
     }
 
     public static string DefaultPath { get; } =
@@ -68,6 +75,9 @@ public sealed class CoreSettings
     /// <summary>The programs the user added to run into layers, each name once.</summary>
     public IReadOnlyList<CustomProgram> Programs { get; set; }
 
+    /// <summary>The Synthesis settings file the user picked for each modlist whose mod manager runs no Synthesis found.</summary>
+    public Dictionary<Guid, string> SynthesisConfigs { get; } = [];
+
     public static CoreSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -82,6 +92,10 @@ public sealed class CoreSettings
             Programs.Count > 0
                 ? new XElement(Namespace + "programs", Programs.Select(p =>
                     new XElement(Namespace + "program", new XAttribute("name", p.Name), new XAttribute("path", p.Path), new XAttribute("arguments", p.Arguments), new XAttribute("waitForDone", p.WaitForDone))))
+                : null,
+            SynthesisConfigs.Count > 0
+                ? new XElement(Namespace + "synthesis", SynthesisConfigs.OrderBy(c => c.Key).Select(c =>
+                    new XElement(Namespace + "config", new XAttribute("modlist", c.Key), new XAttribute("path", c.Value))))
                 : null));
 
     /// <summary>The loaded patchers the user has not turned off.</summary>

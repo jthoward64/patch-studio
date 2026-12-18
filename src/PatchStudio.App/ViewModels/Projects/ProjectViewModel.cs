@@ -122,14 +122,15 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _notices = new Notices(ShowNotice);
         _watch = new Tools.ModlistWatch(() => Session, () => modlist!.Open().Source, TakeAsync, _notices);
         ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, _notices, ShowProblems, _watch, () => Session, () => _builders!.ReadyAsync(null));
+        string[] applications = modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : [];
+        DynDolod = new(applications);
+        SynthesisConfigs = Synthesis.SynthesisConfigs.Installed(applications);
         _synthesis = new Synthesis.SynthesisRunner(
-            () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache);
+            () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache, () => SynthesisConfigs);
         _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
         AskPgPatcher = new(ShowNotice);
         BuiltMod = new(ShowProblems);
         AskDynDolod = new(AskProgram);
-        string[] applications = modlist?.Source is Core.Modlists.Sources.AmethystProfile amethyst ? [System.IO.Path.Combine(amethyst.StagingDirectory, "Applications")] : [];
-        DynDolod = new(applications);
         _bodySlide = new BodySlide.BodySlideRunner(
             () => Session, ChangeAsync, _working, ShowProblems, _watch, _notices, BuiltMod, () => BodySlideCache, () => Layers!.Refresh(), ActivateAsync);
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, _notices, _watch, BuiltMod, () => Layers!.Refresh());
@@ -460,7 +461,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Contract.Projects.ToolKind.Pandora => new(_ => global::PatchStudio.Pandora.BehaviorPatcher.Version, (_, data, _) => global::PatchStudio.Pandora.PandoraOutputs.Earlier.In(data)),
         _ => new(
             r => global::PatchStudio.Synthesis.SynthesisLayers.CurrentVersion(r, SynthesisCache),
-            (r, data, runs) => global::PatchStudio.Synthesis.SynthesisPipeline.Find(data.Source.Executables, DynDolod.Applications) is { } synthesis
+            (r, data, runs) => SynthesisConfigs.For(data.Source) is { } synthesis
                 ? global::PatchStudio.Synthesis.SynthesisOutputs.Earlier(r, data, runs, global::PatchStudio.Synthesis.SynthesisPipeline.Groups(synthesis, data.Source.Release))
                 : []),
     };
@@ -510,6 +511,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>What DynDOLOD, xLODGen and FasterNGIO run with.</summary>
     internal DynDolod.LodSetup DynDolod { get; set; }
+
+    /// <summary>Finds Synthesis's settings for the modlist.</summary>
+    internal Synthesis.SynthesisConfigs SynthesisConfigs { get; set; }
 
     /// <summary>What running the user's programs asks the user.</summary>
     public CustomPrograms.ProgramQuestions AskPrograms { get; } = new();

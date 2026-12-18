@@ -4569,6 +4569,15 @@
   <data name="SynthesisFolder" xml:space="preserve">
     <value>Dossier</value>
   </data>
+  <data name="SynthesisBrowseConfig" xml:space="preserve">
+    <value>Pa_rcourir…</value>
+  </data>
+  <data name="SynthesisConfig" xml:space="preserve">
+    <value>Configuration de Synthesis</value>
+  </data>
+  <data name="SynthesisConfigHint" xml:space="preserve">
+    <value>Le PipelineSettings.json de votre Synthesis, pour que le calque d'un patcher puisse nommer les plugins Synthesis qu'il remplace. Votre gestionnaire de mods n'exécute aucun Synthesis trouvé par PatchStudio.</value>
+  </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>_Parcourir…</value>
   </data>

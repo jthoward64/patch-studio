@@ -4569,6 +4569,15 @@
   <data name="SynthesisFolder" xml:space="preserve">
     <value>Ordner</value>
   </data>
+  <data name="SynthesisBrowseConfig" xml:space="preserve">
+    <value>Durch_suchen…</value>
+  </data>
+  <data name="SynthesisConfig" xml:space="preserve">
+    <value>Synthesis-Konfiguration</value>
+  </data>
+  <data name="SynthesisConfigHint" xml:space="preserve">
+    <value>Die PipelineSettings.json Ihres Synthesis, damit die Ebene eines Patchers die Synthesis-Plugins nennen kann, die sie ersetzt. Ihr Mod-Manager führt kein Synthesis aus, das PatchStudio gefunden hat.</value>
+  </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>_Durchsuchen…</value>
   </data>

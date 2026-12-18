@@ -4620,6 +4620,15 @@
   <data name="SynthesisFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
+  <data name="SynthesisBrowseConfig" xml:space="preserve">
+    <value>Bro_wse…</value>
+  </data>
+  <data name="SynthesisConfig" xml:space="preserve">
+    <value>Synthesis config</value>
+  </data>
+  <data name="SynthesisConfigHint" xml:space="preserve">
+    <value>Your Synthesis's PipelineSettings.json, so a patcher's layer can name the Synthesis plugins it stands in for. Your mod manager runs no Synthesis PatchStudio found.</value>
+  </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>B_rowse…</value>
   </data>

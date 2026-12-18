@@ -80,6 +80,22 @@ SPDX-License-Identifier: GPL-3.0-only
             <xs:field xpath="@name"/>
           </xs:unique>
         </xs:element>
+        <xs:element name="synthesis" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="config" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="modlist" type="xs:string" use="required"/>
+                  <xs:attribute name="path" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+          <xs:unique name="SynthesisConfig">
+            <xs:selector xpath="s:config"/>
+            <xs:field xpath="@modlist"/>
+          </xs:unique>
+        </xs:element>
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>
     </xs:complexType>

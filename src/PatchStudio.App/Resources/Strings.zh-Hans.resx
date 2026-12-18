@@ -4569,6 +4569,15 @@
   <data name="SynthesisFolder" xml:space="preserve">
     <value>文件夹</value>
   </data>
+  <data name="SynthesisBrowseConfig" xml:space="preserve">
+    <value>浏览(_W)…</value>
+  </data>
+  <data name="SynthesisConfig" xml:space="preserve">
+    <value>Synthesis 配置</value>
+  </data>
+  <data name="SynthesisConfigHint" xml:space="preserve">
+    <value>你的 Synthesis 的 PipelineSettings.json，用于让补丁程序的图层列出它所替代的 Synthesis 插件。PatchStudio 未找到你的模组管理器运行的 Synthesis。</value>
+  </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>浏览(_R)…</value>
   </data>

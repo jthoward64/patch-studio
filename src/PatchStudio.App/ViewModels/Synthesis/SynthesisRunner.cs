@@ -21,6 +21,7 @@ namespace PatchStudio.ViewModels.Synthesis;
 /// <param name="askSettings">Asks for its settings.</param>
 /// <param name="askWrites">Asks whether to run one that can write to disk itself.</param>
 /// <param name="cache">Where checkouts, builds and runs are kept.</param>
+/// <param name="configs">Finds Synthesis's settings for the modlist, and keeps those the user picks.</param>
 internal sealed class SynthesisRunner(
     Func<ProjectSession?> session,
     ToolLayers layers,
@@ -30,7 +31,8 @@ internal sealed class SynthesisRunner(
     Interaction<SynthesisPickerViewModel, bool> askPatcher,
     Interaction<SynthesisSettingsViewModel, bool> askSettings,
     Interaction<Confirmation, bool> askWrites,
-    Func<string> cache)
+    Func<string> cache,
+    Func<SynthesisConfigs> configs)
 {
     /// <summary>Where Synthesis keeps its work unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "synthesis");
@@ -38,14 +40,19 @@ internal sealed class SynthesisRunner(
     /// <summary>Asks for a patcher and its settings, then runs it into a new layer.</summary>
     public async Task AddAsync()
     {
-        if (session()?.Records.Data.Source.Release.ToCategory() is not { } game || !await HasToolsAsync(git: true, gitNeeded: false).ConfigureAwait(true))
+        if (session()?.Records.Data.Source is not { } data || !await HasToolsAsync(git: true, gitNeeded: false).ConfigureAwait(true))
         {
             return;
         }
         var listed = await registry(CancellationToken.None).ConfigureAwait(true);
-        var picker = new SynthesisPickerViewModel(listed, game.ToString());
+        var found = configs();
+        var picker = new SynthesisPickerViewModel(listed, data.Release.ToCategory().ToString()) { AsksConfig = found.Found(data) is null, Config = found.Chosen() ?? "" };
         if (await askPatcher.Handle(picker).ConfigureAwait(true) && picker.Source is { } source)
         {
+            if (picker.AsksConfig && picker.Config.Trim() is { Length: > 0 } config && config != found.Chosen())
+            {
+                found.Keep(config);
+            }
             await RunAsync(source, null, null, CancellationToken.None).ConfigureAwait(true);
         }
     }

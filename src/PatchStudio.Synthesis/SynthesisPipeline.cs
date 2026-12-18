@@ -25,40 +25,43 @@ public sealed record PipelineGroup(ModKey Plugin, IReadOnlyList<PipelinePatcher>
 public static class SynthesisPipeline
 {
     private const string Program = "Synthesis.exe";
-    private const string Settings = "PipelineSettings.json";
+
+    /// <summary>The file Synthesis keeps its groups in.</summary>
+    public const string Settings = "PipelineSettings.json";
 
     // what each file held, read again once it changes
-    private static readonly ConcurrentDictionary<(string Folder, GameRelease Release), (DateTime Written, IReadOnlyList<PipelineGroup> Groups)> Read = [];
+    private static readonly ConcurrentDictionary<(string Path, GameRelease Release), (DateTime Written, IReadOnlyList<PipelineGroup> Groups)> Read = [];
 
-    /// <summary>The folder of the Synthesis the mod manager runs, else of one in the folders mod managers install programs in; null when there is none with settings.</summary>
+    /// <summary>The settings of the Synthesis the mod manager runs, else of one in the folders mod managers install programs in; null when there is none with settings.</summary>
     /// <param name="executables">The programs the mod manager runs.</param>
     /// <param name="applications">The folders mod managers install programs in.</param>
     public static string? Find(IEnumerable<string> executables, IEnumerable<string> applications) =>
         executables.Where(e => Path.GetFileName(e).Equals(Program, StringComparison.OrdinalIgnoreCase)).Select(Path.GetDirectoryName)
             .Concat(applications.Where(Directory.Exists).SelectMany(Directory.EnumerateDirectories))
             .OfType<string>()
-            .FirstOrDefault(f => File.Exists(Path.Combine(f, Program)) && File.Exists(Path.Combine(f, Settings)));
+            .Where(f => File.Exists(Path.Combine(f, Program)))
+            .Select(f => Path.Combine(f, Settings))
+            .FirstOrDefault(File.Exists);
 
     /// <summary>The groups of the profile Synthesis has selected when it is for the game, else of every profile for it; none when the settings cannot be read.</summary>
-    /// <param name="folder">Synthesis's folder.</param>
+    /// <param name="path">Synthesis's <see cref="Settings"/>.</param>
     /// <param name="release">The game.</param>
-    public static IReadOnlyList<PipelineGroup> Groups(string folder, GameRelease release)
+    public static IReadOnlyList<PipelineGroup> Groups(string path, GameRelease release)
     {
-        var path = Path.Combine(folder, Settings);
         var written = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : default;
-        if (Read.TryGetValue((folder, release), out var kept) && kept.Written == written)
+        if (Read.TryGetValue((path, release), out var kept) && kept.Written == written)
         {
             return kept.Groups;
         }
-        var groups = written == default ? [] : Untrusted.Try(() => Parse(folder, path, release)) ?? [];
-        Read[(folder, release)] = (written, groups);
+        var groups = written == default ? [] : Untrusted.Try(() => Parse(path, release)) ?? [];
+        Read[(path, release)] = (written, groups);
         return groups;
     }
 
-    private static IReadOnlyList<PipelineGroup> Parse(string folder, string path, GameRelease release)
+    private static IReadOnlyList<PipelineGroup> Parse(string path, GameRelease release)
     {
         using var document = JsonDocument.Parse(File.ReadAllText(path));
-        var selected = Untrusted.Try(() => SelectedProfile(Path.Combine(folder, "GuiSettings.json")));
+        var selected = Untrusted.Try(() => SelectedProfile(Path.Combine(Path.GetDirectoryName(path) ?? "", "GuiSettings.json")));
         var profiles = document.RootElement.TryGetProperty("Profiles", out var all) && all.ValueKind == JsonValueKind.Array
             ? all.EnumerateArray().Where(p => p.Text("TargetRelease") is { } target && Enum.TryParse<GameRelease>(target, out var r) && r == release).ToList()
             : [];

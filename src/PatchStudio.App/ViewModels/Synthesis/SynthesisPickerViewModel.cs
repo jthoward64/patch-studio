@@ -120,6 +120,16 @@ internal sealed class SynthesisPickerViewModel : ReactiveObject
         }
     } = "";
 
+    /// <summary>Whether the modlist's mod manager runs no Synthesis we found, so the user may pick its settings.</summary>
+    public bool AsksConfig { get; init; }
+
+    /// <summary>Synthesis's settings file as the user picked it, to tell which of its plugins a layer stands in for; empty for none.</summary>
+    public string Config
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "";
+
     /// <summary>The patcher as picked; null until enough is given.</summary>
     public PatcherSource? Source => From switch
     {

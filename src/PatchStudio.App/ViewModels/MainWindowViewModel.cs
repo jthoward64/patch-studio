@@ -471,6 +471,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
         opened.DynDolod = opened.DynDolod with { Programs = new(() => _settings.DynDolod, KeepDynDolod), Terrain = new(() => _settings.XLodGen, KeepXLodGen), Grass = new(() => _settings.FasterNgio, KeepFasterNgio) };
         opened.Programs = new(() => _settings.Programs, KeepPrograms);
+        if (modlist is { } list)
+        {
+            opened.SynthesisConfigs = opened.SynthesisConfigs with { Chosen = () => _settings.SynthesisConfigs.GetValueOrDefault(list.Id), Keep = config => KeepSynthesisConfig(list.Id, config) };
+        }
         return opened;
     }
 
@@ -495,6 +499,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private void KeepDynDolod(string program)
     {
         _settings.DynDolod = program;
+        _settings.Save();
+    }
+
+    private void KeepSynthesisConfig(Guid modlist, string config)
+    {
+        _settings.SynthesisConfigs[modlist] = config;
         _settings.Save();
     }
 

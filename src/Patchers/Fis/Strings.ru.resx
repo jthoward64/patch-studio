@@ -115,7 +115,7 @@
     <value>Использовать собственные правила PatchStudio</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Где ни одно правило Complex Sorter не ставит тег предмету, ставить его по слотам, ключевым словам и рейтингу брони</value>
+    <value>Где ни одно правило Complex Sorter не ставит тег предмету, ставить его по слотам, ключевым словам и рейтингу брони, пунктам меню ставить тег устройства, а еде и разному по тому, в чём модель похожих предметов уверена хотя бы на 80 %</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} из Complex Sorter даёт записи это ключевое слово</value>
@@ -494,5 +494,11 @@
   </data>
   <data name="TreeFlags" xml:space="preserve">
     <value>Флаги</value>
+  </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>по похожим предметам: вероятность {0}</value>
+  </data>
+  <data name="ReasonMenuItem" xml:space="preserve">
+    <value>Пункт меню: нет стоимости, веса и ключевых слов</value>
   </data>
 </root>

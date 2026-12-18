@@ -115,7 +115,7 @@
     <value>Use PatchStudio's own rules</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Tag items without a Complex Sorter rule by slots, keywords and armor rating</value>
+    <value>Tag items without a Complex Sorter rule by slots, keywords and armor rating, menu items as devices, and food and misc items by what a model of like items is at least 80% sure of</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>Keyword added by Complex Sorter's {0}</value>
@@ -506,5 +506,11 @@
   </data>
   <data name="TreeStoryWealth" xml:space="preserve">
     <value>StoryWealth</value>
+  </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>{0} likely based on similar items</value>
+  </data>
+  <data name="ReasonMenuItem" xml:space="preserve">
+    <value>A menu item: no value, weight or keywords</value>
   </data>
 </root>

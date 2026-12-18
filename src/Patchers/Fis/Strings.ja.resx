@@ -115,7 +115,7 @@
     <value>PatchStudio 独自のルールを使う</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Complex Sorter のルールがタグを付けないアイテムに、スロット、キーワード、防御値からタグを付ける</value>
+    <value>Complex Sorter のルールがタグを付けないアイテムに、スロット、キーワード、防御値からタグを付け、メニュー項目はデバイスとし、食べ物と雑貨は似たアイテムのモデルが 80% 以上確かなものでタグを付ける</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>Complex Sorterの{0}がレコードにこのキーワードを付けます</value>
@@ -494,5 +494,11 @@
   </data>
   <data name="TreeFlags" xml:space="preserve">
     <value>旗</value>
+  </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>似たアイテムから学習：可能性 {0}</value>
+  </data>
+  <data name="ReasonMenuItem" xml:space="preserve">
+    <value>メニュー項目：価値・重量・キーワードなし</value>
   </data>
 </root>

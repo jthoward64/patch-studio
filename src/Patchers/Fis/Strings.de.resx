@@ -115,7 +115,7 @@
     <value>Die eigenen Regeln von PatchStudio verwenden</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Wo keine Complex-Sorter-Regel einen Gegenstand taggt, ihn nach Slots, Schlüsselwörtern und Rüstungswert taggen</value>
+    <value>Wo keine Complex-Sorter-Regel einen Gegenstand taggt, ihn nach Slots, Schlüsselwörtern und Rüstungswert taggen, Menüeinträge als Geräte und Essen und Sonstiges nach dem, was ein Modell ähnlicher Gegenstände zu mindestens 80 % sicher weiß</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} von Complex Sorter gibt dem Datensatz dieses Schlüsselwort</value>
@@ -494,5 +494,11 @@
   </data>
   <data name="TreeFlags" xml:space="preserve">
     <value>Flaggen</value>
+  </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>aus ähnlichen Gegenständen gelernt: {0} wahrscheinlich</value>
+  </data>
+  <data name="ReasonMenuItem" xml:space="preserve">
+    <value>Ein Menüeintrag: kein Wert, kein Gewicht, keine Schlüsselwörter</value>
   </data>
 </root>

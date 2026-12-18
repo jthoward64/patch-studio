@@ -13,7 +13,7 @@ namespace PatchStudio.Patchers.Fis;
 /// Suggests a first-slot FIS tag for armor and weapons that have none, or another for those a run retags: the Complex Sorter rules mods
 /// ship first, in the tag set picked, else the first candidate of PatchStudio's own rules that FIS defines, unless they are turned off.
 /// </summary>
-internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisInstanceNames names, CsRuleBooks books, FisConfigurationTrait? configuration) : IRecipe
+internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisInstanceNames names, CsRuleBooks books, FisConfigurationTrait? configuration, FisLearned learned) : IRecipe
 {
     private static readonly ToggleSetting OwnRules = new("own-rules", Strings.SettingOwnRules, true, Strings.SettingOwnRulesDescription);
 
@@ -39,7 +39,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
             [new SettingChoice("", Strings.FormatSettingTagSetChosen(chosen.TagSet)), .. chosen.TagSets.Select(s => new SettingChoice(s, s))], "", Strings.SettingTagSetDescription)
         : null;
 
-    public IReadOnlySet<string> Traits => field ??= FisArmorRules.Tags.Concat(FisWeaponRules.Tags).Concat(books.Chosen?.Tags ?? [])
+    public IReadOnlySet<string> Traits => field ??= FisArmorRules.Tags.Concat(FisWeaponRules.Tags).Concat(FisLearned.Tags).Concat(books.Chosen?.Tags ?? [])
         .Where(t => config.Tags.Get(t) is not null)
         .Concat(configuration is null ? [] : [FisConfigurationTrait.TraitName])
         .Select(Qualified)
@@ -76,7 +76,7 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
         && !FisHolotapes.HoldsSettings(record, seen, record.Name is { } name ? config.Parse(name).Rest : null);
 
     private (string Tag, string Reason, RuleSource? Rule)? Guessed(IRecordContext record, Rules rules) =>
-        rules.Own && Guess(record) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason, null) : null;
+        rules.Own && Guess(record, rules.Seen) is { } hit && hit.Tags.FirstOrDefault(t => config.Tags.Get(t) is not null) is { } tag ? (tag, hit.Reason, null) : null;
 
     // a named leveled list names what it hands out: the tag of the first entry that shows one or would be suggested one
     private (string Tag, string Reason, RuleSource? Rule)? Listed(IRecordContext record, int depth, Rules rules)
@@ -109,12 +109,12 @@ internal sealed class FisRecipe(FisConfig config, IModlistContext modlist, FisIn
     }
 
 
-    private FisGuessHit? Guess(IRecordContext record) => record.Record switch
+    private FisGuessHit? Guess(IRecordContext record, IModlistContext seen) => record.Record switch
     {
         IArmorGetter armor when !armor.MajorFlags.HasFlag(Armor.MajorFlag.NonPlayable) =>
             FisArmorRules.For(record.BipedSlots ?? new HashSet<int>(), Keywords(record), record.Field(RecordField.ArmorRating) ?? 0),
         IWeaponGetter weapon when !weapon.MajorFlags.HasFlag(Weapon.MajorFlag.NonPlayable) => FisWeaponRules.For(Keywords(record)),
-        _ => null,
+        _ => learned.For(record, seen),
     };
 
     private HashSet<string> Keywords(IRecordContext record) =>

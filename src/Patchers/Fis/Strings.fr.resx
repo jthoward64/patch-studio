@@ -115,7 +115,7 @@
     <value>Utiliser les règles propres à PatchStudio</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Là où aucune règle de Complex Sorter n'étiquette un objet, l'étiqueter d'après ses emplacements, ses mots-clés et sa valeur d'armure</value>
+    <value>Là où aucune règle de Complex Sorter n'étiquette un objet, l'étiqueter d'après ses emplacements, ses mots-clés et sa valeur d'armure, les éléments de menu comme appareils, et la nourriture et les objets divers d'après ce dont un modèle d'objets similaires est sûr à au moins 80 %</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} de Complex Sorter donne ce mot-clé à l'enregistrement</value>
@@ -494,5 +494,11 @@
   </data>
   <data name="TreeFlags" xml:space="preserve">
     <value>Drapeaux</value>
+  </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>appris d'objets similaires : {0} probable</value>
+  </data>
+  <data name="ReasonMenuItem" xml:space="preserve">
+    <value>Un élément de menu : ni valeur, ni poids, ni mots-clés</value>
   </data>
 </root>

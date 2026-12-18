@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Layout;
 using PatchStudio.Patchers.Fis.ComplexSorter;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Fis;
 
@@ -31,7 +32,7 @@ internal sealed class FisSession : IPatcherSession
         _layout = new(() => FisLayout.Build(config, placement, packs, actions));
         Recipes =
         [
-            new FisRecipe(config, modlist, _names, books, packs ? configuration : null),
+            new FisRecipe(config, modlist, _names, books, packs ? configuration : null, new FisLearned(new ItemSeries(modlist))),
             .. chosen is null ? [] : PluginRecipes(chosen, config),
         ];
         var paired = FisOverlay.Pairs.Values.SelectMany(p => p.Tags).ToHashSet(StringComparer.Ordinal);

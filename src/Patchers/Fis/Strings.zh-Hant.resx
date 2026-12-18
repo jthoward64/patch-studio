@@ -115,7 +115,7 @@
     <value>使用 PatchStudio 自己的規則</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>沒有 Complex Sorter 規則為物品加標籤時，依其欄位、關鍵字與護甲值加標籤</value>
+    <value>沒有 Complex Sorter 規則為物品加標籤時，依其欄位、關鍵字與護甲值加標籤，選單項目標為裝置，食物與雜物依相似物品模型至少 80% 確定的類別加標籤</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>Complex Sorter 的 {0} 為紀錄加入此關鍵字</value>
@@ -494,5 +494,11 @@
   </data>
   <data name="TreeFlags" xml:space="preserve">
     <value>旗幟</value>
+  </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>從相似物品學習：可能性 {0}</value>
+  </data>
+  <data name="ReasonMenuItem" xml:space="preserve">
+    <value>選單項目：無價值、重量和關鍵字</value>
   </data>
 </root>

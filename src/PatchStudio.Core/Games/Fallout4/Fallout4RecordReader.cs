@@ -89,6 +89,7 @@ internal sealed class Fallout4RecordReader : IRecordReader
         (INpcGetter npc, Contract.RecordTrait.Unique) => Flag(npc.Flags.HasFlag(Npc.Flag.Unique)),
         (INpcGetter npc, Contract.RecordTrait.Summonable) => Flag(npc.Flags.HasFlag(Npc.Flag.Summonable)),
         (IRaceGetter race, Contract.RecordTrait.Child) => Flag(race.Flags.HasFlag(Race.Flag.Child)),
+        (IModeledGetter { Model: { } model }, Contract.RecordTrait.Model) => model.File,
         _ => null,
     };
 

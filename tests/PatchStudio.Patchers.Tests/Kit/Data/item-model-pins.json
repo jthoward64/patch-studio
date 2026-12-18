@@ -2,395 +2,55 @@
  "pins": [
   {
    "model": "food",
-   "game": "SkyrimSE",
-   "type": "Ingestible",
-   "form": "C68DB8:KhajiitWillFollow.esp",
-   "plugin": "KhajiitWillFollow.esp",
-   "name": "Elsweyr Fondue Dipping Bread",
-   "editorId": "KWFMarriageMealElsweyrFondue2",
-   "mesh": "Clutter\\Food\\Bread01A.nif",
-   "preview": "",
-   "effects": [
-    "FoodRestoreHealth"
-   ],
-   "keywords": [
-    "VendorItemFood",
-    "GiftChildSpecial"
-   ],
-   "value": 2,
-   "weight": 0.2,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    0,
-    0,
-    0,
-    1
-   ],
-   "probabilities": {
-    "Boxed": 0.00020354226149171085,
-    "Cake": 0.952528122639668,
-    "Canned": 1.0835630952651856e-05,
-    "Food": 0.008658915641110614,
-    "Leaf": 0.0020385803623632227,
-    "Meat": 0.007801507517402696,
-    "NotFood": 0.0046961153996903015,
-    "Shroom": 0.00028809421405011663,
-    "Soup": 0.0006790832688258387,
-    "Steak": 0.008264240821854446,
-    "Stew": 0.009868223986238451,
-    "Vegetables": 0.004962738256352138
-   }
-  },
-  {
-   "model": "food",
    "game": "Fallout4",
    "type": "Ingestible",
-   "form": "00017D:MutantMenagerie.esm",
-   "plugin": "MutantMenagerie.esm",
-   "name": "Diseased Ocean Perch",
-   "editorId": "Del20_Fish_OceanPerchDiseased",
-   "mesh": "Experimental\\Fish\\Static_Actors\\OceanPerch_Dummy.nif",
-   "preview": "Food_Steak01",
+   "form": "000842:ccfsvfo4003-slocum.esl",
+   "plugin": "ccfsvfo4003-slocum.esl",
+   "name": "Chocolate Bar Donut",
+   "editorId": "ccFSVFO4003_Donut_BarChocolate",
+   "mesh": "CreationClub\\FSVFO4003\\Food\\SJDonutBar01.nif",
+   "preview": "ccFSVFO4003_workshop_TNRS_Donut02",
    "effects": [
     "RestoreHealthFood",
-    "DamageRadiationChem"
-   ],
-   "keywords": [
-    "HC_DiseaseRisk_FoodHigh",
-    "ObjectTypeFood",
-    "FeaturedItem"
-   ],
-   "value": 3,
-   "weight": 0.5,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    41,
-    0,
-    3,
-    0
-   ],
-   "probabilities": {
-    "Boxed": 2.1750794954725803e-05,
-    "Cake": 3.08804371970159e-05,
-    "Canned": 4.21815165555081e-05,
-    "Food": 5.358280261533855e-05,
-    "Leaf": 0.0007508860843189691,
-    "Meat": 0.9971401019946797,
-    "NotFood": 6.40135115087167e-05,
-    "Shroom": 0.0005381111725585981,
-    "Soup": 0.00030564398607146496,
-    "Steak": 0.0008605027306736251,
-    "Stew": 3.333031683702478e-05,
-    "Vegetables": 0.00015901465202924775
-   }
-  },
-  {
-   "model": "food",
-   "game": "Fallout4",
-   "type": "Ingestible",
-   "form": "00089F:AFT_Hotkey_Recipes.esp",
-   "plugin": "AFT_Hotkey_Recipes.esp",
-   "name": "AFT:Clear All Outfits",
-   "editorId": "TweakHotKey33",
-   "mesh": "Pipboy\\CharacterAssets\\Pipboy.nif",
-   "preview": "MiscPipboy",
-   "effects": [
-    "TweakHotKey33Relay"
-   ],
-   "keywords": [],
-   "value": 0,
-   "weight": 0,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    130,
-    1,
-    131,
-    130
-   ],
-   "probabilities": {
-    "Boxed": 0.0005589481211131212,
-    "Cake": 0.0008326604988252553,
-    "Canned": 2.1482009838529465e-05,
-    "Food": 0.012847240765924748,
-    "Leaf": 0.00010564137955431743,
-    "Meat": 0.008101090191414287,
-    "NotFood": 0.9762093041949377,
-    "Shroom": 0.0010072083937299678,
-    "Soup": 9.054953774233078e-05,
-    "Steak": 0.00011517036538027571,
-    "Stew": 3.993564971670186e-05,
-    "Vegetables": 7.076889182288502e-05
-   }
-  },
-  {
-   "model": "food",
-   "game": "Fallout4",
-   "type": "Ingestible",
-   "form": "00F196:MutantMenagerie.esm",
-   "plugin": "MutantMenagerie.esm",
-   "name": "Roasted Pumpkin",
-   "editorId": "Del20_Food_PumpkinCooked",
-   "mesh": "Experimental\\Food Props\\crispygourdwedges.nif",
-   "preview": "Food_Carrot",
-   "effects": [
-    "RestoreHealthFood",
-    "FortifyHealthFood",
-    "FortifyHealRate"
-   ],
-   "keywords": [
-    "ObjectTypeFood",
-    "FruitOrVegetable"
-   ],
-   "value": 15,
-   "weight": 1,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    13,
-    0,
-    0,
-    0
-   ],
-   "probabilities": {
-    "Boxed": 0.00031252425194891155,
-    "Cake": 0.024844920373063295,
-    "Canned": 0.0008961552174505162,
-    "Food": 0.880521837405553,
-    "Leaf": 0.007349758733490975,
-    "Meat": 0.0006619555562117569,
-    "NotFood": 0.0017221784436175643,
-    "Shroom": 0.0010154346220458907,
-    "Soup": 0.0018062781440626695,
-    "Steak": 0.042602183811804334,
-    "Stew": 0.00452453895549677,
-    "Vegetables": 0.033742234485254305
-   }
-  },
-  {
-   "model": "food",
-   "game": "Fallout4",
-   "type": "Ingestible",
-   "form": "00003B:MutantMenagerie.esm",
-   "plugin": "MutantMenagerie.esm",
-   "name": "Healthy Atlantic Cod",
-   "editorId": "Del20_Fish_CodClean",
-   "mesh": "Experimental\\Fish\\Static_Actors\\Cod_Dummy.nif",
-   "preview": "Food_Steak01",
-   "effects": [
-    "RestoreHealthFood",
-    "DamageRadiationChem"
-   ],
-   "keywords": [
-    "HC_DiseaseRisk_FoodHigh",
-    "ObjectTypeFood",
-    "FeaturedItem"
-   ],
-   "value": 75,
-   "weight": 6,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    39,
-    3,
-    3,
-    0
-   ],
-   "probabilities": {
-    "Boxed": 0.000262055518861138,
-    "Cake": 0.00015081208378658705,
-    "Canned": 0.00019152244714760783,
-    "Food": 0.00032731418079453954,
-    "Leaf": 3.122515867172635e-05,
-    "Meat": 0.9972577791620562,
-    "NotFood": 0.00027900403908414224,
-    "Shroom": 4.58912522602171e-05,
-    "Soup": 0.0010506459647953654,
-    "Steak": 0.0003093847422316206,
-    "Stew": 7.502379351247748e-05,
-    "Vegetables": 1.934165679813963e-05
-   }
-  },
-  {
-   "model": "food",
-   "game": "Fallout4",
-   "type": "Ingestible",
-   "form": "02689A:DLCNukaWorld.esm",
-   "plugin": "DLCNukaWorld.esm",
-   "name": "Cotton Candy Bites",
-   "editorId": "DLC04_Food_CottonCandyBites",
-   "mesh": "DLC04\\SetDressing\\FoodandSouvenirs\\DLC04_Food_CottonCandy.nif",
-   "preview": "Food007_ZoomInMore",
-   "effects": [
-    "RestoreHealthFood",
-    "RestoreHealthFood",
-    "DamageRadiationChem"
+    "FortifyStrengthFood"
    ],
    "keywords": [
     "ObjectTypeFood"
    ],
-   "value": 7,
-   "weight": 0.5,
-   "placed": 20,
-   "quests": 0,
-   "series": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "probabilities": {
-    "Boxed": 0.022576702482189646,
-    "Cake": 0.9400069409527771,
-    "Canned": 0.003845039456196329,
-    "Food": 0.021850871396320748,
-    "Leaf": 0.0007981228856531166,
-    "Meat": 0.001806357181146423,
-    "NotFood": 0.003061121127695647,
-    "Shroom": 0.0010977038311263275,
-    "Soup": 0.0004753312917647635,
-    "Steak": 0.0018257752908896919,
-    "Stew": 0.00012771787159370743,
-    "Vegetables": 0.002528316232646251
-   }
-  },
-  {
-   "model": "food",
-   "game": "SkyrimSE",
-   "type": "Ingestible",
-   "form": "03DFE8:Requiem.esp",
-   "plugin": "Requiem.esp",
-   "name": "Bottled Water",
-   "editorId": "REQ_DEPRECATED_Food_Water",
-   "mesh": "Clutter\\Wine\\WineBottle01A.nif",
-   "preview": "",
-   "effects": [
-    "FoodRestoreHealth"
-   ],
-   "keywords": [
-    "VendorItemFood"
-   ],
-   "value": 1,
-   "weight": 0.5,
+   "value": 40,
+   "weight": 1,
    "placed": 0,
    "quests": 0,
    "series": [
+    1,
     0,
-    0,
-    0,
+    2,
     0
    ],
    "probabilities": {
-    "Boxed": 0.00010443321635471375,
-    "Cake": 0.0036726685407639237,
-    "Canned": 8.618312925322034e-06,
-    "Food": 0.009651577267053678,
-    "Leaf": 0.0005727535253221294,
-    "Meat": 0.004379145294960184,
-    "NotFood": 0.9783126772686899,
-    "Shroom": 0.00041324647867477,
-    "Soup": 0.0009357643950094601,
-    "Steak": 0.0003807703197529423,
-    "Stew": 0.00022897911578829478,
-    "Vegetables": 0.0013393662647046937
+    "Boxed": 0.004959152349157297,
+    "Cake": 0.9668615096831579,
+    "Canned": 0.00018459045600851255,
+    "Food": 0.01545734903310745,
+    "Leaf": 9.355542046267623e-05,
+    "Meat": 0.0004708659694834254,
+    "NotFood": 0.003284971136728723,
+    "Shroom": 0.0002074387136711743,
+    "Soup": 0.0004886246313800718,
+    "Steak": 0.007383323798132612,
+    "Stew": 0.0003815100385044682,
+    "Vegetables": 0.0002271087702058986
    }
   },
   {
    "model": "food",
    "game": "Fallout4",
    "type": "Ingestible",
-   "form": "011BE8:MutantMenagerie_BackwaterBeasts.esm",
-   "plugin": "MutantMenagerie_BackwaterBeasts.esm",
-   "name": "Fried Frog Eggs",
-   "editorId": "Del20_Food_FriedFrogEgg",
-   "mesh": "Experimental\\Water Fowl\\Props\\EggFried.nif",
-   "preview": "Food_Omelette01",
-   "effects": [
-    "RestoreHealthFood",
-    "FortifyPerceptionFood"
-   ],
-   "keywords": [
-    "HC_DiseaseRisk_FoodStandard"
-   ],
-   "value": 35,
-   "weight": 0.05,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "probabilities": {
-    "Boxed": 0.000277585256998838,
-    "Cake": 0.0017820562354534297,
-    "Canned": 0.00030229325247839645,
-    "Food": 0.9604857210506131,
-    "Leaf": 0.00025385681739058973,
-    "Meat": 0.007723236291127933,
-    "NotFood": 0.0008007297140101844,
-    "Shroom": 0.000540465617041875,
-    "Soup": 0.0009324953795635701,
-    "Steak": 0.02592850277414381,
-    "Stew": 0.00047213901405714537,
-    "Vegetables": 0.0005009185971210482
-   }
-  },
-  {
-   "model": "food",
-   "game": "SkyrimSE",
-   "type": "Ingestible",
-   "form": "000800:GourmetUSSEP.esp",
-   "plugin": "GourmetUSSEP.esp",
-   "name": "Chicken Pie",
-   "editorId": "MAG_FoodChickenPie",
-   "mesh": "Clutter\\Ingredients\\Pie01.nif",
-   "preview": "",
-   "effects": [
-    "MAG_FoodFortifyHealthRegenBasic",
-    "Survival_FoodRestoreHungerLarge"
-   ],
-   "keywords": [
-    "VendorItemFood",
-    "MAG_FoodTypePie"
-   ],
-   "value": 16,
-   "weight": 0.5,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    0,
-    0,
-    4,
-    0
-   ],
-   "probabilities": {
-    "Boxed": 9.689112740330807e-05,
-    "Cake": 0.9003030683758194,
-    "Canned": 0.00010032447082217871,
-    "Food": 0.027448257733990736,
-    "Leaf": 0.00035919759983439527,
-    "Meat": 0.029785932364490668,
-    "NotFood": 0.0031386383014613867,
-    "Shroom": 9.207493425146192e-05,
-    "Soup": 0.00633144431006936,
-    "Steak": 0.012962514874944977,
-    "Stew": 0.01739802757280295,
-    "Vegetables": 0.00198362833410898
-   }
-  },
-  {
-   "model": "food",
-   "game": "Fallout4",
-   "type": "Ingestible",
-   "form": "0E04EE:MutantMenagerie.esm",
+   "form": "000081:MutantMenagerie.esm",
    "plugin": "MutantMenagerie.esm",
-   "name": "Irradiated Smallmouth Bass",
-   "editorId": "Del20_Fish_SmallmouthGlowing",
-   "mesh": "Experimental\\Fish\\Static_Actors\\Smallmouth_Dummy.nif",
+   "name": "Healthy Bluegill",
+   "editorId": "Del20_Fish_BluegillClean",
+   "mesh": "Experimental\\Fish\\Static_Actors\\Bluegill_Dummy.nif",
    "preview": "Food_Steak01",
    "effects": [
     "RestoreHealthFood",
@@ -401,40 +61,40 @@
     "ObjectTypeFood",
     "FeaturedItem"
    ],
-   "value": 5,
-   "weight": 1.5,
+   "value": 13,
+   "weight": 0.25,
    "placed": 0,
    "quests": 0,
    "series": [
-    47,
+    39,
     0,
     3,
     0
    ],
    "probabilities": {
-    "Boxed": 4.0503837848389316e-05,
-    "Cake": 4.57441674828376e-05,
-    "Canned": 6.334889231924478e-05,
-    "Food": 0.00011103804304739525,
-    "Leaf": 0.00096088845549377,
-    "Meat": 0.9962458616978812,
-    "NotFood": 0.0014134783854103735,
-    "Shroom": 0.00023140490772439285,
-    "Soup": 0.00018297453520520446,
-    "Steak": 0.0002503804050733347,
-    "Stew": 0.0001732715210823854,
-    "Vegetables": 0.0002811051514315236
+    "Boxed": 0.0003938063129655555,
+    "Cake": 0.001896013853398553,
+    "Canned": 0.0007784314667785985,
+    "Food": 0.003090095979438961,
+    "Leaf": 0.014376161426205396,
+    "Meat": 0.961857526332381,
+    "NotFood": 0.0019159598944183227,
+    "Shroom": 0.007601752682701742,
+    "Soup": 0.004506729333086216,
+    "Steak": 0.00026554692991617056,
+    "Stew": 0.0010498227857757584,
+    "Vegetables": 0.002268153002933652
    }
   },
   {
    "model": "food",
    "game": "Fallout4",
    "type": "Ingestible",
-   "form": "0000D1:MutantMenagerie.esm",
+   "form": "00018E:MutantMenagerie.esm",
    "plugin": "MutantMenagerie.esm",
-   "name": "Small Ravager",
-   "editorId": "Del20_Fish_RavagerSmall",
-   "mesh": "Experimental\\Fish\\Pirahna\\Pirahna_Tiny.nif",
+   "name": "Irradiated Atlantic Herring",
+   "editorId": "Del20_Fish_HerringGlowing",
+   "mesh": "Experimental\\Fish\\Static_Actors\\Herring_Dummy.nif",
    "preview": "Food_Steak01",
    "effects": [
     "RestoreHealthFood",
@@ -445,8 +105,140 @@
     "ObjectTypeFood",
     "FeaturedItem"
    ],
+   "value": 7,
+   "weight": 0.5,
+   "placed": 0,
+   "quests": 0,
+   "series": [
+    47,
+    3,
+    3,
+    0
+   ],
+   "probabilities": {
+    "Boxed": 0.00014507715529218508,
+    "Cake": 8.82070673185121e-05,
+    "Canned": 9.915751490048274e-05,
+    "Food": 0.0009354728738353575,
+    "Leaf": 0.0015494014950222837,
+    "Meat": 0.9930540946010887,
+    "NotFood": 0.0014071097903939588,
+    "Shroom": 0.0005398529675262578,
+    "Soup": 0.00029224016190771427,
+    "Steak": 0.0005608576550154413,
+    "Stew": 0.00027728381976848966,
+    "Vegetables": 0.0010512448979306621
+   }
+  },
+  {
+   "model": "food",
+   "game": "Fallout4",
+   "type": "Ingestible",
+   "form": "042CA1:DLCNukaWorld.esm",
+   "plugin": "DLCNukaWorld.esm",
+   "name": "Mystery Jerky",
+   "editorId": "DLC04_Meat_MysteryJerky",
+   "mesh": "DLC04\\Props\\DLC04_HumanJerky.nif",
+   "preview": "DLC04_HumanJerky_Transform",
+   "effects": [
+    "RestoreHealthFood",
+    "RestoreHealthGeneric",
+    "RestoreHealthGeneric",
+    "DLC04_HC_MysteryMeat_CannibalEffect"
+   ],
+   "keywords": [
+    "ObjectTypeFood",
+    "HC_DiseaseRisk_FoodStandard"
+   ],
    "value": 15,
-   "weight": 5,
+   "weight": 0.5,
+   "placed": 8,
+   "quests": 0,
+   "series": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "probabilities": {
+    "Boxed": 0.00943185312395653,
+    "Cake": 0.023864520493016364,
+    "Canned": 0.0026668317363525867,
+    "Food": 0.9277753568247346,
+    "Leaf": 0.0014330927288188592,
+    "Meat": 0.00495204618798047,
+    "NotFood": 0.011191607476836056,
+    "Shroom": 0.0027612815591892595,
+    "Soup": 0.0003795766980476613,
+    "Steak": 0.00483074022864113,
+    "Stew": 0.0014645095952842229,
+    "Vegetables": 0.009248583347142163
+   }
+  },
+  {
+   "model": "food",
+   "game": "Fallout4",
+   "type": "Ingestible",
+   "form": "005249:MutantMenagerie.esm",
+   "plugin": "MutantMenagerie.esm",
+   "name": "Poultry Wrap",
+   "editorId": "Del20_Food_Burrito06",
+   "mesh": "Experimental\\Food Props\\Burrito.nif",
+   "preview": "Food_Omelette01",
+   "effects": [
+    "RestoreHealthFood",
+    "RestoreHealthFood",
+    "Del20_FortifyJumpFood"
+   ],
+   "keywords": [
+    "ObjectTypeFood"
+   ],
+   "value": 60,
+   "weight": 1,
+   "placed": 0,
+   "quests": 0,
+   "series": [
+    1,
+    0,
+    4,
+    6
+   ],
+   "probabilities": {
+    "Boxed": 0.0017307648877086105,
+    "Cake": 0.022655966745946967,
+    "Canned": 0.00091906360633421,
+    "Food": 0.9367340281722827,
+    "Leaf": 0.0002070202419592048,
+    "Meat": 0.005913996067205809,
+    "NotFood": 0.0011514243536149406,
+    "Shroom": 0.0005476976567187587,
+    "Soup": 0.0023668885279906917,
+    "Steak": 0.026720699726334014,
+    "Stew": 0.0009785302117736694,
+    "Vegetables": 7.391980213026024e-05
+   }
+  },
+  {
+   "model": "food",
+   "game": "Fallout4",
+   "type": "Ingestible",
+   "form": "0000D4:MutantMenagerie.esm",
+   "plugin": "MutantMenagerie.esm",
+   "name": "Hermit Cab Spawn",
+   "editorId": "Del20_Fish_Hermitling",
+   "mesh": "Experimental\\Fish\\Static_Actors\\MirelurkSpawn_Dummy.nif",
+   "preview": "Food_Steak01",
+   "effects": [
+    "RestoreHealthFood",
+    "DamageRadiationChem"
+   ],
+   "keywords": [
+    "HC_DiseaseRisk_FoodHigh",
+    "ObjectTypeFood",
+    "FeaturedItem"
+   ],
+   "value": 30,
+   "weight": 3,
    "placed": 0,
    "quests": 0,
    "series": [
@@ -456,28 +248,28 @@
     0
    ],
    "probabilities": {
-    "Boxed": 3.582092167555972e-05,
-    "Cake": 0.0001712020865232996,
-    "Canned": 0.00019269655614278323,
-    "Food": 0.00012515758279931373,
-    "Leaf": 0.0007099731304312069,
-    "Meat": 0.9959266273387996,
-    "NotFood": 0.0014624207646588227,
-    "Shroom": 0.0001200750314601683,
-    "Soup": 9.359598474995882e-05,
-    "Steak": 0.00030979058574557916,
-    "Stew": 0.0007816988042307307,
-    "Vegetables": 7.094121278277962e-05
+    "Boxed": 0.0002933345102599594,
+    "Cake": 0.002578898027104303,
+    "Canned": 0.0005332185034387491,
+    "Food": 0.0005444045276246658,
+    "Leaf": 0.0014477554842040915,
+    "Meat": 0.9756509952597056,
+    "NotFood": 0.0053536821881884295,
+    "Shroom": 0.0011755838484133092,
+    "Soup": 0.0005920485221934846,
+    "Steak": 0.002780945885092697,
+    "Stew": 0.008265422262722411,
+    "Vegetables": 0.0007837109810522807
    }
   },
   {
    "model": "food",
    "game": "Fallout4",
    "type": "Ingestible",
-   "form": "0001D6:MutantMenagerie.esm",
+   "form": "000384:MutantMenagerie.esm",
    "plugin": "MutantMenagerie.esm",
-   "name": "Irradiated Walleye",
-   "editorId": "Del20_Fish_WalleyeGlowing",
+   "name": "Walleye",
+   "editorId": "Del20_Fish_Walleye",
    "mesh": "Experimental\\Fish\\Static_Actors\\Walleye_Dummy.nif",
    "preview": "Food_Steak01",
    "effects": [
@@ -489,163 +281,218 @@
     "ObjectTypeFood",
     "FeaturedItem"
    ],
-   "value": 22,
+   "value": 40,
    "weight": 3,
    "placed": 0,
    "quests": 0,
    "series": [
-    47,
+    0,
     0,
     3,
     0
    ],
    "probabilities": {
-    "Boxed": 0.00011144734822979512,
-    "Cake": 9.125711306804604e-05,
-    "Canned": 0.00016455186998965646,
-    "Food": 0.0005132916833019605,
-    "Leaf": 0.0008045405496053718,
-    "Meat": 0.9905331083950649,
-    "NotFood": 0.003695715230793435,
-    "Shroom": 0.0005119196918348442,
-    "Soup": 0.00046693206647786806,
-    "Steak": 0.0008284237967615811,
-    "Stew": 0.0015316194105902566,
-    "Vegetables": 0.0007471928442822009
+    "Boxed": 0.00021044778180230155,
+    "Cake": 0.00020345910965050487,
+    "Canned": 0.00022819304723806891,
+    "Food": 0.0004539244591582897,
+    "Leaf": 0.001132751402973792,
+    "Meat": 0.9914567805223353,
+    "NotFood": 0.0012717383869715162,
+    "Shroom": 0.0008240044589696279,
+    "Soup": 0.001518839019510372,
+    "Steak": 0.0007907393662132865,
+    "Stew": 0.0013807080899597242,
+    "Vegetables": 0.0005284143552170569
    }
   },
   {
-   "model": "misc",
+   "model": "food",
    "game": "Fallout4",
-   "type": "MiscItem",
-   "form": "02F932:MutantMenagerie.esm",
+   "type": "Ingestible",
+   "form": "00A54B:MutantMenagerie.esm",
    "plugin": "MutantMenagerie.esm",
-   "name": "Mutant File: Angler",
-   "editorId": "Del20_PhotoAngler",
-   "mesh": "Experimental\\Bestiary\\BestiaryFile.nif",
-   "preview": "MiscFolder",
-   "effects": [],
+   "name": "Razorgrain Loaf",
+   "editorId": "Del20_Food_BreadLoaf",
+   "mesh": "Experimental\\Food Props\\BreadLoaf.nif",
+   "preview": "Food_Steak01",
+   "effects": [
+    "RestoreHealthFood"
+   ],
    "keywords": [
-    "FeaturedItem",
-    "NotJunkJetAmmo",
-    "UnscrappableObject"
+    "ObjectTypeFood"
    ],
-   "value": 50,
-   "weight": 0,
-   "placed": 1,
-   "quests": 1,
-   "series": [
-    96,
-    81,
-    81,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 0.000457321388541695,
-    "Clutter": 0.0008394960131389457,
-    "Collectible": 0.5764478245104244,
-    "Currency": 0.00023875056345892871,
-    "Device": 0.0021199154912997695,
-    "Note": 0.3848606461179629,
-    "Ore": 0.00010784656884463887,
-    "Passcard": 0.010208082130423386,
-    "Quest": 0.02432829331165142,
-    "Tool": 7.176665786786311e-05,
-    "Trash": 0.00025743266765066775,
-    "Valuable": 6.262457873537641e-05
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "00080C:cceejsse003-hollow.esl",
-   "plugin": "cceejsse003-hollow.esl",
-   "name": "Bowl",
-   "editorId": "ccEEJSSE004_BronzeBowl",
-   "mesh": "Clutter\\Silver\\SilverBowl01.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [],
-   "value": 5,
-   "weight": 0.5,
-   "placed": 5,
+   "value": 15,
+   "weight": 1,
+   "placed": 0,
    "quests": 0,
    "series": [
-    1,
-    1,
+    9,
+    0,
     0,
     0
    ],
    "probabilities": {
-    "AnimalPart": 1.573153150399648e-05,
-    "Clutter": 0.9969350713150386,
-    "Collectible": 0.00038617854052559503,
-    "Currency": 2.1503770857563156e-05,
-    "Device": 0.0004208187028225455,
-    "Note": 1.04450479909708e-05,
-    "Ore": 6.645262646404125e-05,
-    "Passcard": 1.4089979652699279e-05,
-    "Quest": 0.0006921462992198317,
-    "Tool": 0.0002819175235034817,
-    "Trash": 0.0010610010153372974,
-    "Valuable": 9.464364708326549e-05
+    "Boxed": 0.0001443131354733064,
+    "Cake": 0.9919496721853713,
+    "Canned": 3.876612034153172e-05,
+    "Food": 0.000887841219966419,
+    "Leaf": 0.0001306912914037582,
+    "Meat": 0.0004910374045622824,
+    "NotFood": 0.00013172989506317562,
+    "Shroom": 0.00024201310420855462,
+    "Soup": 0.00017242190817742624,
+    "Steak": 0.005633908289561338,
+    "Stew": 2.1535862356652907e-05,
+    "Vegetables": 0.00015606958351404345
    }
   },
   {
-   "model": "misc",
-   "game": "Fallout4",
-   "type": "MiscItem",
-   "form": "154AB2:Fallout4.esm",
-   "plugin": "Fallout4.esm",
-   "name": "San Francisco Sunlights",
-   "editorId": "MQ106_Cigar",
-   "mesh": "Props\\Cigar\\Cigar_Off.nif",
-   "preview": "MiscCigarette",
-   "effects": [],
+   "model": "food",
+   "game": "SkyrimSE",
+   "type": "Ingestible",
+   "form": "506653:LastSeed.esp",
+   "plugin": "LastSeed.esp",
+   "name": "Bottle of Clean Water",
+   "editorId": "_Seed_WaterBottleClean",
+   "mesh": "Clutter\\Wine\\WineBottle02A.nif",
+   "preview": "",
+   "effects": [
+    "_Seed_ReduceThirst"
+   ],
    "keywords": [
-    "NotJunkJetAmmo"
+    "VendorItemFood"
+   ],
+   "value": 1,
+   "weight": 0.5,
+   "placed": 0,
+   "quests": 3,
+   "series": [
+    3,
+    3,
+    6,
+    0
+   ],
+   "probabilities": {
+    "Boxed": 4.9844619121161625e-05,
+    "Cake": 0.00036068752346559454,
+    "Canned": 2.930301272210299e-06,
+    "Food": 0.00061646788343262,
+    "Leaf": 8.49911070024004e-05,
+    "Meat": 0.001495782681171864,
+    "NotFood": 0.9966128651943512,
+    "Shroom": 0.00011702106870393168,
+    "Soup": 0.00035861515428272446,
+    "Steak": 8.70559832211389e-05,
+    "Stew": 2.3221037413660494e-05,
+    "Vegetables": 0.00019051744656157826
+   }
+  },
+  {
+   "model": "food",
+   "game": "Fallout4",
+   "type": "Ingestible",
+   "form": "00A550:MutantMenagerie.esm",
+   "plugin": "MutantMenagerie.esm",
+   "name": "Campfire Loaf",
+   "editorId": "Del20_Food_BreadRoll",
+   "mesh": "Experimental\\Food Props\\BreadRoll.nif",
+   "preview": "Food_Steak01",
+   "effects": [
+    "RestoreHealthFood",
+    "RestoreHealthFood"
+   ],
+   "keywords": [
+    "ObjectTypeFood"
+   ],
+   "value": 8,
+   "weight": 0.5,
+   "placed": 0,
+   "quests": 0,
+   "series": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "probabilities": {
+    "Boxed": 0.00021756292525994473,
+    "Cake": 0.978237778897462,
+    "Canned": 0.00010338707246281391,
+    "Food": 0.0009775287760031331,
+    "Leaf": 0.00026919604289474193,
+    "Meat": 0.0003215835563492078,
+    "NotFood": 0.00016825935293548021,
+    "Shroom": 0.0012500197199275215,
+    "Soup": 5.9460617640089914e-05,
+    "Steak": 0.0182713309013016,
+    "Stew": 7.57936794430263e-05,
+    "Vegetables": 4.809845832040523e-05
+   }
+  },
+  {
+   "model": "food",
+   "game": "SkyrimSE",
+   "type": "Ingestible",
+   "form": "163D45:3DNPC.esp",
+   "plugin": "3DNPC.esp",
+   "name": "Gorr's Homecooked Horker Stew",
+   "editorId": "GorrMarriageMeal",
+   "mesh": "Clutter\\Ingredients\\Pie01.nif",
+   "preview": "",
+   "effects": [
+    "MarriageFoodMagicEffect"
+   ],
+   "keywords": [
+    "VendorItemFood"
    ],
    "value": 5,
+   "weight": 1,
+   "placed": 0,
+   "quests": 0,
+   "series": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "probabilities": {
+    "Boxed": 3.770010479317399e-05,
+    "Cake": 0.003270901532889802,
+    "Canned": 1.3944301070771736e-05,
+    "Food": 0.010685293060007945,
+    "Leaf": 2.272938397466737e-05,
+    "Meat": 0.0012634525244261576,
+    "NotFood": 0.002367615008046365,
+    "Shroom": 8.962032374700311e-05,
+    "Soup": 0.0006837342291347288,
+    "Steak": 0.005579177508587871,
+    "Stew": 0.9753160748438106,
+    "Vegetables": 0.000669757179510891
+   }
+  },
+  {
+   "model": "food",
+   "game": "Fallout4",
+   "type": "Ingestible",
+   "form": "01049A:LobotomitePack.esm",
+   "plugin": "LobotomitePack.esm",
+   "name": "Tomato Red Crayon",
+   "editorId": "LBT_ALCH_Crayon_Red",
+   "mesh": "WanaWJS\\LobotomitePack\\NaiRae\\Crayon_Red.nif",
+   "preview": "Food008_ZoomInMore10",
+   "effects": [
+    "RestoreHealthFood",
+    "DamageRadiationChem",
+    "LBT_MGEF_ReduceCharismaCrayons",
+    "LBT_MGEF_RestoreAPCrayons"
+   ],
+   "keywords": [
+    "HC_IgnoreAsFood"
+   ],
+   "value": 2,
    "weight": 0.1,
    "placed": 2,
-   "quests": 1,
-   "series": [
-    1,
-    1,
-    2,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 0.004643046116162426,
-    "Clutter": 0.8662810322550855,
-    "Collectible": 0.0054710827276783225,
-    "Currency": 0.0026841832403637724,
-    "Device": 0.0011721953380990015,
-    "Note": 0.03964336539085412,
-    "Ore": 0.0011841955951285561,
-    "Passcard": 0.007738319798801756,
-    "Quest": 0.06354494277245497,
-    "Tool": 0.004257063629549459,
-    "Trash": 0.003219921734034897,
-    "Valuable": 0.00016065140178725393
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "09B848:KhajiitWillFollow.esp",
-   "plugin": "KhajiitWillFollow.esp",
-   "name": "Satchel of Brushes and Paints",
-   "editorId": "KWFAhnDreiSatchel",
-   "mesh": "Clutter\\Containers\\Satchel.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [],
-   "value": 0,
-   "weight": 0,
-   "placed": 0,
    "quests": 0,
    "series": [
     0,
@@ -654,321 +501,474 @@
     0
    ],
    "probabilities": {
-    "AnimalPart": 0.0001839365909440986,
-    "Clutter": 0.00809246369755595,
-    "Collectible": 0.02091038441822875,
-    "Currency": 0.003326771149651436,
-    "Device": 0.044199354857037645,
-    "Note": 0.0747052492446313,
-    "Ore": 0.0006384709689785455,
-    "Passcard": 0.00015542367765228156,
-    "Quest": 0.8304982529341459,
-    "Tool": 0.0004382977546918765,
-    "Trash": 0.006758542589582965,
-    "Valuable": 0.010092852116899255
+    "Boxed": 0.0013928861215285434,
+    "Cake": 0.004392005529952633,
+    "Canned": 0.0008388780836501037,
+    "Food": 0.00977484187590935,
+    "Leaf": 0.0033806507910932983,
+    "Meat": 0.0019871003339241603,
+    "NotFood": 0.9575891427698439,
+    "Shroom": 0.0025655138058755995,
+    "Soup": 0.0013273350413759138,
+    "Steak": 0.0020532323150274875,
+    "Stew": 0.0002575403889986493,
+    "Vegetables": 0.014440872942820086
    }
   },
   {
    "model": "misc",
    "game": "SkyrimSE",
    "type": "MiscItem",
-   "form": "0F0C13:LegacyoftheDragonborn.esm",
-   "plugin": "LegacyoftheDragonborn.esm",
-   "name": "Diving Bird Fossil",
-   "editorId": "DBM_DivingBirdFossil",
-   "mesh": "fossils\\small_items\\DivingBird.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [
-    "DBM_FosT2"
-   ],
-   "value": 255,
-   "weight": 1,
-   "placed": 1,
-   "quests": 0,
-   "series": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 0.00010379028974978865,
-    "Clutter": 0.00021981919873549416,
-    "Collectible": 0.9951042342688814,
-    "Currency": 2.787502085576394e-05,
-    "Device": 0.0015818450494580842,
-    "Note": 0.0005154664698516856,
-    "Ore": 7.063838233613288e-05,
-    "Passcard": 0.00012163814601722318,
-    "Quest": 0.0013087691292854922,
-    "Tool": 0.0006333369810829124,
-    "Trash": 0.00017110926001524218,
-    "Valuable": 0.00014147780373107644
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "044E6A:Skyrim.esm",
+   "form": "0F2015:Skyrim.esm",
    "plugin": "Skyrim.esm",
-   "name": "Jeweled Candlestick",
-   "editorId": "TGRCandlestick",
-   "mesh": "Clutter\\Quest\\TGGoldenCandleStick01.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [],
-   "value": 0,
-   "weight": 0,
-   "placed": 2,
-   "quests": 2,
-   "series": [
-    6,
-    0,
-    0,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 2.3759675004951616e-05,
-    "Clutter": 0.0005221274575740926,
-    "Collectible": 5.791022002580572e-05,
-    "Currency": 0.0009693012135146547,
-    "Device": 0.00014597375472513127,
-    "Note": 0.0005193638589952676,
-    "Ore": 8.897792811818362e-05,
-    "Passcard": 1.1168815587275572e-05,
-    "Quest": 0.016530487351903017,
-    "Tool": 0.00016584928579130182,
-    "Trash": 0.001086969177179638,
-    "Valuable": 0.9798781112615806
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "1664B3:LegacyoftheDragonborn.esm",
-   "plugin": "LegacyoftheDragonborn.esm",
-   "name": "Weystone Focus (replica)",
-   "editorId": "DLC1VQ03MagicWidgetREPICA",
-   "mesh": "DLC01\\Dungeons\\Castle\\Animated\\StoneBarrierSocket\\CasStoneBarrierKey01.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [],
-   "value": 300,
-   "weight": 0.3,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 9.155683176557783e-05,
-    "Clutter": 0.002698070740438781,
-    "Collectible": 0.9749178093920654,
-    "Currency": 2.6256022033143573e-05,
-    "Device": 0.00038734077692251126,
-    "Note": 0.0003607532390292757,
-    "Ore": 0.00039168446309108506,
-    "Passcard": 7.293402397947362e-05,
-    "Quest": 0.010224736566033519,
-    "Tool": 0.00011306164790355366,
-    "Trash": 0.0007760252955071088,
-    "Valuable": 0.009939771001230674
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "000884:ccpewsse002-armsofchaos.esl",
-   "plugin": "ccpewsse002-armsofchaos.esl",
-   "name": "Warlock's Mark",
-   "editorId": "ccPEWSSE002_Necklace_NoStone_NonPlayable",
-   "mesh": "CreationClub\\PEWSSE002\\ChaosNecklace\\ChaosNecklaceGo.nif",
+   "name": "Empty Wine Bottle",
+   "editorId": "WineBottle02BEmpty",
+   "mesh": "Clutter\\Wine\\WineBottle02BEmpty.nif",
    "preview": "",
    "effects": [],
    "keywords": [],
    "value": 1,
-   "weight": 0.4,
-   "placed": 0,
-   "quests": 2,
-   "series": [
-    2,
-    2,
-    1,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 0.0029284038878194234,
-    "Clutter": 0.012764758501072775,
-    "Collectible": 0.007123063490586891,
-    "Currency": 0.0003571350776112097,
-    "Device": 0.007894898851944665,
-    "Note": 0.0020595128588104606,
-    "Ore": 0.0023378383090716,
-    "Passcard": 0.0016385399052892733,
-    "Quest": 0.9499204294837892,
-    "Tool": 0.004816160924643259,
-    "Trash": 0.007543088293621887,
-    "Valuable": 0.0006161704157394431
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "0F0C1D:LegacyoftheDragonborn.esm",
-   "plugin": "LegacyoftheDragonborn.esm",
-   "name": "Woodland Bird Fossil",
-   "editorId": "DBM_WoodlandBirdFossil",
-   "mesh": "fossils\\small_items\\WoodlandBird.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [
-    "DBM_FosT2"
-   ],
-   "value": 340,
-   "weight": 1,
-   "placed": 1,
+   "weight": 0.5,
+   "placed": 133,
    "quests": 0,
    "series": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 4.721027371531485e-05,
-    "Clutter": 0.00033696444843144826,
-    "Collectible": 0.9974793000105906,
-    "Currency": 1.2277312309211918e-05,
-    "Device": 0.0002650394478100649,
-    "Note": 0.0005411736895254615,
-    "Ore": 0.0001875986044708011,
-    "Passcard": 5.79486585180562e-05,
-    "Quest": 0.00043128460610942387,
-    "Tool": 0.00021261360641487877,
-    "Trash": 4.727659491314338e-05,
-    "Valuable": 0.0003813127471917324
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "03B43E:KWFPatch_Vigilant.esp",
-   "plugin": "KWFPatch_Vigilant.esp",
-   "name": "Khajiit's Resolve",
-   "editorId": "KWFVItem5Resolve",
-   "mesh": "Magic\\TurnUndeadProjectile.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [],
-   "value": 0,
-   "weight": 0,
-   "placed": 0,
-   "quests": 1,
-   "series": [
-    31,
-    0,
+    5,
+    4,
     0,
     0
    ],
    "probabilities": {
-    "AnimalPart": 0.000531020890339183,
-    "Clutter": 0.0007252241378672545,
-    "Collectible": 0.0032569743548303462,
-    "Currency": 0.0023995244734723053,
-    "Device": 0.023388210661396003,
-    "Note": 0.00889206467266443,
-    "Ore": 0.0035550670438967945,
-    "Passcard": 0.0001749933900351736,
-    "Quest": 0.9420128146502996,
-    "Tool": 8.075769609931454e-05,
-    "Trash": 0.005625679672043039,
-    "Valuable": 0.009357668357056623
-   }
-  },
-  {
-   "model": "misc",
-   "game": "SkyrimSE",
-   "type": "MiscItem",
-   "form": "09DA9E:Skyrim.esm",
-   "plugin": "Skyrim.esm",
-   "name": "Coinpurse",
-   "editorId": "TGCoinpurseLarge",
-   "mesh": "Clutter\\CoinBagLarge.nif",
-   "preview": "",
-   "effects": [],
-   "keywords": [],
-   "value": 0,
-   "weight": 0,
-   "placed": 0,
-   "quests": 0,
-   "series": [
-    2,
-    2,
-    0,
-    0
-   ],
-   "probabilities": {
-    "AnimalPart": 1.068370942174306e-05,
-    "Clutter": 0.00032115041453610154,
-    "Collectible": 0.0018424364514166062,
-    "Currency": 0.9932069344308962,
-    "Device": 0.001571761396265892,
-    "Note": 0.00035707813613540816,
-    "Ore": 9.641661944063865e-05,
-    "Passcard": 1.8920232264851668e-05,
-    "Quest": 0.0020612053781457027,
-    "Tool": 1.7508836931423578e-05,
-    "Trash": 4.9565860807330605e-05,
-    "Valuable": 0.000446338533737951
+    "AnimalPart": 6.660949933331098e-06,
+    "Clutter": 0.002306473563337623,
+    "Collectible": 0.00015803541943244925,
+    "Currency": 6.1004143386369896e-05,
+    "Device": 2.398235640944305e-06,
+    "Note": 3.275141999058942e-05,
+    "NoteMisc": 5.847384064018181e-07,
+    "Ore": 0.0001325983611705843,
+    "Passcard": 4.931679696270675e-06,
+    "Tool": 0.0004480136878306316,
+    "Trash": 0.9967975199652042,
+    "Valuable": 4.902783597054605e-05
    }
   },
   {
    "model": "misc",
    "game": "Fallout4",
    "type": "MiscItem",
-   "form": "005DE1:WZWildWasteland.esp",
+   "form": "00669A:WZWildWasteland.esp",
    "plugin": "WZWildWasteland.esp",
-   "name": "Collectable Toy Race Car",
-   "editorId": "000WZWWJamesDeanToyCar",
-   "mesh": "Props\\000WZWWJamesDeanToyCar.nif",
-   "preview": "MiscToyCar",
+   "name": "Valeera",
+   "editorId": "000WZWWMurkEyeBonesSkull",
+   "mesh": "SetDressing\\Skeletons\\BonesSkull.nif",
+   "preview": "MiscSkull2",
    "effects": [],
    "keywords": [
-    "FeaturedItem",
     "NotJunkJetAmmo"
    ],
-   "value": 50,
+   "value": 1,
    "weight": 1,
-   "placed": 1,
+   "placed": 0,
    "quests": 0,
    "series": [
-    3,
     1,
+    1,
+    3,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.04295962746333946,
+    "Clutter": 0.9008222952877859,
+    "Collectible": 0.015218620330048772,
+    "Currency": 0.0013315832221058282,
+    "Device": 0.006032240466400466,
+    "Note": 0.003528144861110091,
+    "NoteMisc": 0.005084108246836721,
+    "Ore": 0.007513473597130329,
+    "Passcard": 0.01108540522014854,
+    "Tool": 0.005108348809773632,
+    "Trash": 0.0008856353325206827,
+    "Valuable": 0.0004305171627995582
+   }
+  },
+  {
+   "model": "misc",
+   "game": "Fallout4",
+   "type": "MiscItem",
+   "form": "001932:WZWildWasteland.esp",
+   "plugin": "WZWildWasteland.esp",
+   "name": "Postcard - Boston",
+   "editorId": "000WZWWPostCardBoston",
+   "mesh": "Props\\Photo01LowPoly.nif",
+   "preview": "MiscTiny02LessZoom",
+   "effects": [],
+   "keywords": [
+    "NotJunkJetAmmo"
+   ],
+   "value": 10,
+   "weight": 0,
+   "placed": 8,
+   "quests": 0,
+   "series": [
+    30,
+    0,
+    38,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.0030370932148240655,
+    "Clutter": 0.025185249179556373,
+    "Collectible": 0.09563742139898292,
+    "Currency": 0.0312683868812543,
+    "Device": 0.00023864451458264165,
+    "Note": 0.41945180454148745,
+    "NoteMisc": 0.1832848178195125,
+    "Ore": 0.0020464712831019215,
+    "Passcard": 0.21944568353276975,
+    "Tool": 0.002661635582510741,
+    "Trash": 0.01230865408321329,
+    "Valuable": 0.0054341379682040945
+   }
+  },
+  {
+   "model": "misc",
+   "game": "SkyrimSE",
+   "type": "MiscItem",
+   "form": "0008C2:cctwbsse001-puzzledungeon.esm",
+   "plugin": "cctwbsse001-puzzledungeon.esm",
+   "name": "Horse Head",
+   "editorId": "DLCDwarvenPuzzle_HorsePart_Head",
+   "mesh": "CreationClub\\TWBSSE001\\Clutter\\DwarvenHorseParts\\DwarvenHorsePart_Head.nif",
+   "preview": "",
+   "effects": [],
+   "keywords": [],
+   "value": 1500,
+   "weight": 0,
+   "placed": 1,
+   "quests": 1,
+   "series": [
+    4,
+    0,
     0,
     0
    ],
    "probabilities": {
-    "AnimalPart": 0.0018034773008715759,
-    "Clutter": 0.04621267204694188,
-    "Collectible": 0.9353783373360234,
-    "Currency": 0.0006022746891215687,
-    "Device": 0.0019966870775737413,
-    "Note": 0.0024916117589761136,
-    "Ore": 0.00034219056344660944,
-    "Passcard": 0.0013323321524439991,
-    "Quest": 0.0069150015291824804,
-    "Tool": 0.00019913322051531553,
-    "Trash": 0.0024542663004973025,
-    "Valuable": 0.00027201602440602747
+    "AnimalPart": 0.002268528987829644,
+    "Clutter": 0.01748095870090532,
+    "Collectible": 0.844081413462363,
+    "Currency": 0.007086668629900817,
+    "Device": 0.031326577362452035,
+    "Note": 0.018903956845148222,
+    "NoteMisc": 0.0004085532006067294,
+    "Ore": 0.007163367699943049,
+    "Passcard": 0.0018848061963800595,
+    "Tool": 0.001647715435539853,
+    "Trash": 0.00041646162162112667,
+    "Valuable": 0.06733099185731012
+   }
+  },
+  {
+   "model": "misc",
+   "game": "Fallout4",
+   "type": "MiscItem",
+   "form": "50042C:Stm_DiamondCityExpansion.esp",
+   "plugin": "Stm_DiamondCityExpansion.esp",
+   "name": "Nuka League Card #18",
+   "editorId": "0UDStm_BaseballCard018_dirty",
+   "mesh": "Stm\\Stm_baseballCard04.nif",
+   "preview": "Mischolotag",
+   "effects": [],
+   "keywords": [
+    "0UDStm_BaseballCard",
+    "0UDStm_BaseballCard_IsDirty"
+   ],
+   "value": 15,
+   "weight": 0,
+   "placed": 2,
+   "quests": 0,
+   "series": [
+    52,
+    52,
+    8,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.00010714331983343816,
+    "Clutter": 0.00022629416737033592,
+    "Collectible": 0.9665174870015522,
+    "Currency": 0.0005979253948595037,
+    "Device": 0.00021651665517542627,
+    "Note": 0.0021231480326360584,
+    "NoteMisc": 0.0057355696255830795,
+    "Ore": 0.0003058150875583206,
+    "Passcard": 0.024017486912352837,
+    "Tool": 4.90944545899614e-05,
+    "Trash": 4.110961502300317e-05,
+    "Valuable": 6.240973346561397e-05
+   }
+  },
+  {
+   "model": "misc",
+   "game": "SkyrimSE",
+   "type": "MiscItem",
+   "form": "1664B8:LegacyoftheDragonborn.esm",
+   "plugin": "LegacyoftheDragonborn.esm",
+   "name": "Gem Socket Tool Kit",
+   "editorId": "DBM_TonalToolkit",
+   "mesh": "treasures\\BarenziahBoxClosed.nif",
+   "preview": "",
+   "effects": [],
+   "keywords": [],
+   "value": 100,
+   "weight": 0.2,
+   "placed": 1,
+   "quests": 0,
+   "series": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.00018832167053332881,
+    "Clutter": 0.0008975506896845204,
+    "Collectible": 0.004760010039974872,
+    "Currency": 1.7799253647510575e-05,
+    "Device": 0.0037656816915677123,
+    "Note": 0.0005783663808081785,
+    "NoteMisc": 4.9083695925032056e-05,
+    "Ore": 0.00016935985993414364,
+    "Passcard": 0.0005581621696693991,
+    "Tool": 0.9839207507319473,
+    "Trash": 0.0002904943176838812,
+    "Valuable": 0.004804419498624246
+   }
+  },
+  {
+   "model": "misc",
+   "game": "SkyrimSE",
+   "type": "MiscItem",
+   "form": "09B845:KhajiitWillFollow.esp",
+   "plugin": "KhajiitWillFollow.esp",
+   "name": "Sketch Page",
+   "editorId": "KWFAhnDreiDrawings",
+   "mesh": "DLC01\\Clutter\\DLC01DwemerSchematics.nif",
+   "preview": "",
+   "effects": [],
+   "keywords": [],
+   "value": 80,
+   "weight": 0,
+   "placed": 0,
+   "quests": 0,
+   "series": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.0003338312480090186,
+    "Clutter": 0.000909145682375984,
+    "Collectible": 0.016543526664778412,
+    "Currency": 0.00019885878231407162,
+    "Device": 0.0030897136653106425,
+    "Note": 0.9704385741001321,
+    "NoteMisc": 0.0008930674116335933,
+    "Ore": 0.0002988956398122291,
+    "Passcard": 0.0013400909541014792,
+    "Tool": 0.0014322527134412062,
+    "Trash": 0.0004830932763942659,
+    "Valuable": 0.004038949861696995
+   }
+  },
+  {
+   "model": "misc",
+   "game": "Fallout4",
+   "type": "MiscItem",
+   "form": "026E33:DLCCoast.esm",
+   "plugin": "DLCCoast.esm",
+   "name": "Banner Piece",
+   "editorId": "DLC03_Banner_STAT",
+   "mesh": "DLC03\\Props\\DLC03_Banner_STAT.nif",
+   "preview": "DLC03_BannerPieceTrans",
+   "effects": [],
+   "keywords": [],
+   "value": 0,
+   "weight": 0,
+   "placed": 1,
+   "quests": 1,
+   "series": [
+    3,
+    3,
+    0,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.0015886867714145513,
+    "Clutter": 0.003333334269902658,
+    "Collectible": 0.9785481976387285,
+    "Currency": 0.0009169375548517172,
+    "Device": 0.0005059832746114301,
+    "Note": 0.0027646602089806006,
+    "NoteMisc": 0.0037430442978562068,
+    "Ore": 0.00032121583867107125,
+    "Passcard": 0.00031132208657733845,
+    "Tool": 4.8326863453632105e-05,
+    "Trash": 0.0035973256558404134,
+    "Valuable": 0.004320965539111985
+   }
+  },
+  {
+   "model": "misc",
+   "game": "SkyrimSE",
+   "type": "MiscItem",
+   "form": "22B94F:3DNPC.esp",
+   "plugin": "3DNPC.esp",
+   "name": "Caylene's Spoon",
+   "editorId": "CayleneSpoon3DNPC",
+   "mesh": "Clutter\\Kitchen\\WoodenLadle01.nif",
+   "preview": "",
+   "effects": [],
+   "keywords": [],
+   "value": 0,
+   "weight": 0,
+   "placed": 1,
+   "quests": 0,
+   "series": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.0011007173072621567,
+    "Clutter": 0.9005524598773524,
+    "Collectible": 0.02758988358441345,
+    "Currency": 0.009338620646364194,
+    "Device": 0.011875402005312534,
+    "Note": 0.012124402999617284,
+    "NoteMisc": 0.0008054445943935321,
+    "Ore": 0.0004049372217724386,
+    "Passcard": 0.0004488966588017498,
+    "Tool": 0.002720047721287737,
+    "Trash": 0.01344751155125193,
+    "Valuable": 0.019591675832170783
+   }
+  },
+  {
+   "model": "misc",
+   "game": "SkyrimSE",
+   "type": "MiscItem",
+   "form": "01A347:Campfire.esm",
+   "plugin": "Campfire.esm",
+   "name": " Large Fur Tent, 2x Bed Roll",
+   "editorId": "_Camp_Tent_FurLarge2BR_MISC",
+   "mesh": "campfire\\_camp_largehidetentmiscobject_2br.nif",
+   "preview": "",
+   "effects": [],
+   "keywords": [
+    "isCampfireTentItem"
+   ],
+   "value": 65,
+   "weight": 26,
+   "placed": 0,
+   "quests": 0,
+   "series": [
+    6,
+    3,
+    0,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.00010864015891817032,
+    "Clutter": 0.0012651896765173926,
+    "Collectible": 0.007077024213843474,
+    "Currency": 1.0237072376753147e-06,
+    "Device": 0.9906471946018586,
+    "Note": 1.1147140031450845e-05,
+    "NoteMisc": 1.7253007082819538e-06,
+    "Ore": 0.00010139676146916354,
+    "Passcard": 1.3453409216355449e-05,
+    "Tool": 0.0005896461697105899,
+    "Trash": 2.51868770228585e-06,
+    "Valuable": 0.00018104017278668748
+   }
+  },
+  {
+   "model": "misc",
+   "game": "Fallout4",
+   "type": "MiscItem",
+   "form": "001831:WZWildWasteland.esp",
+   "plugin": "WZWildWasteland.esp",
+   "name": "Postcard - Alaska",
+   "editorId": "000WZWWPostCardAlaska",
+   "mesh": "Props\\Photo01LowPoly.nif",
+   "preview": "MiscTiny02LessZoom",
+   "effects": [],
+   "keywords": [
+    "NotJunkJetAmmo",
+    "FeaturedItem"
+   ],
+   "value": 50,
+   "weight": 0,
+   "placed": 1,
+   "quests": 0,
+   "series": [
+    30,
+    0,
+    38,
+    0
+   ],
+   "probabilities": {
+    "AnimalPart": 0.007191678797098175,
+    "Clutter": 0.005320591813817518,
+    "Collectible": 0.3105483870098575,
+    "Currency": 0.009498200397985542,
+    "Device": 0.0019179939243473456,
+    "Note": 0.29659345017541083,
+    "NoteMisc": 0.2806109741699522,
+    "Ore": 0.0038411500573442207,
+    "Passcard": 0.0754633748567032,
+    "Tool": 0.0009739856266620899,
+    "Trash": 0.005577191305249143,
+    "Valuable": 0.0024630218655724264
+   }
+  },
+  {
+   "model": "misc",
+   "game": "SkyrimSE",
+   "type": "MiscItem",
+   "form": "231A21:LegacyoftheDragonborn.esm",
+   "plugin": "LegacyoftheDragonborn.esm",
+   "name": "Snow Elf Chime",
+   "editorId": "DBM_SEChime07",
+   "mesh": "DBM Resources\\Archeology\\SnowElfChime2.nif",
+   "preview": "",
+   "effects": [],
+   "keywords": [],
+   "value": 200,
+   "weight": 20,
+   "placed": 8,
+   "quests": 0,
+   "series": [
+    24,
+    15,
+    0,
+    8
+   ],
+   "probabilities": {
+    "AnimalPart": 2.3589989888910317e-05,
+    "Clutter": 0.010526479060594994,
+    "Collectible": 0.9813123319922323,
+    "Currency": 9.389593942552507e-07,
+    "Device": 0.002460533047855473,
+    "Note": 2.6238872132412843e-05,
+    "NoteMisc": 1.2753955429561548e-05,
+    "Ore": 7.898305892963247e-05,
+    "Passcard": 7.610878908072398e-07,
+    "Tool": 0.0015275522156486653,
+    "Trash": 1.0161225466948561e-05,
+    "Valuable": 0.00401967653453598
    }
   },
   {
@@ -1480,152 +1480,149 @@
   "İstanbul": [
    8963
   ],
-  "Elsweyr Fondue Dipping Bread": [
-   2452,
-   25763,
-   2243,
-   1102,
-   12548,
-   4660,
-   22430,
-   6855
+  "Chocolate Bar Donut": [
+   6970,
+   2350,
+   1126,
+   3907
   ],
-  "Diseased Ocean Perch": [
-   3298,
-   1097,
-   3156,
-   20839
-  ],
-  "AFT:Clear All Outfits": [
-   15641,
-   27,
-   2157,
-   1038,
-   21057
-  ],
-  "Roasted Pumpkin": [
-   27118,
-   24733
-  ],
-  "Healthy Atlantic Cod": [
+  "Healthy Bluegill": [
    6968,
+   1633,
+   18794
+  ],
+  "Irradiated Atlantic Herring": [
+   19871,
+   11176,
+   14073,
    3451,
-   18432
+   21106
   ],
-  "Cotton Candy Bites": [
-   5560,
-   8488,
-   14427
+  "Mystery Jerky": [
+   5550,
+   11184,
+   1103
   ],
-  "Bottled Water": [
-   25074,
-   1303
+  "Poultry Wrap": [
+   21471,
+   9239
   ],
-  "Fried Frog Eggs": [
-   12020,
-   9732,
-   5766
+  "Hermit Cab Spawn": [
+   23311,
+   8301,
+   24648
   ],
-  "Chicken Pie": [
-   6978,
-   10348
-  ],
-  "Irradiated Smallmouth Bass": [
-   19871,
-   11176,
-   14073,
-   1238,
-   13362,
-   2324
-  ],
-  "Small Ravager": [
-   1238,
-   9961,
-   2570,
-   3593
-  ],
-  "Irradiated Walleye": [
-   19871,
-   11176,
-   14073,
+  "Walleye": [
    1816,
    16686
   ],
-  "Mutant File: Angler": [
-   14530,
-   4374,
-   27,
-   5469,
-   1102
+  "Razorgrain Loaf": [
+   14085,
+   16646,
+   1381,
+   26051
   ],
-  "Bowl": [
-   3608
-  ],
-  "San Francisco Sunlights": [
-   1627,
-   2802,
-   8328,
-   1018
-  ],
-  "Satchel of Brushes and Paints": [
-   1941,
-   14724,
+  "Bottle of Clean Water": [
+   4838,
    1000,
-   21572,
-   1001,
-   22265
+   3553,
+   1303
   ],
-  "Diving Bird Fossil": [
-   8407,
-   3746,
-   9728
+  "Campfire Loaf": [
+   2412,
+   9276,
+   26051
   ],
-  "Jeweled Candlestick": [
-   12716,
-   1101,
-   13009,
-   25351
-  ],
-  "Weystone Focus (replica)": [
-   1060,
-   26271,
-   4646,
-   2582,
-   9,
-   14062,
-   10
-  ],
-  "Warlock's Mark": [
-   27864,
+  "Gorr's Homecooked Horker Stew": [
+   1178,
+   11174,
    8,
    58,
-   1931
+   1191,
+   2600,
+   22464,
+   6573,
+   24077,
+   1102,
+   19720
   ],
-  "Woodland Bird Fossil": [
-   10054,
-   3746,
-   9728
+  "Tomato Red Crayon": [
+   19859,
+   1420,
+   12678,
+   27855,
+   1081
   ],
-  "Khajiit's Resolve": [
-   50,
-   2273,
-   3481,
-   3186,
+  "Empty Wine Bottle": [
+   3067,
+   3514,
+   4838
+  ],
+  "Valeera": [
+   9383,
+   5909
+  ],
+  "Postcard - Boston": [
+   1698,
+   10525,
+   14,
+   2734
+  ],
+  "Horse Head": [
+   2589,
+   1135
+  ],
+  "Nuka League Card #18": [
+   15374,
+   1915,
+   1226,
+   3006,
+   4,
+   1327
+  ],
+  "Gem Socket Tool Kit": [
+   16073,
+   21281,
+   5997,
+   7937
+  ],
+  "Sketch Page": [
+   10083,
+   2934
+  ],
+  "Banner Piece": [
+   8487,
+   2541
+  ],
+  "Caylene's Spoon": [
+   5190,
+   11847,
+   1641,
    8,
    58,
-   9666
+   14645
   ],
-  "Coinpurse": [
-   8229,
-   4314,
-   2369
+  " Large Fur Tent, 2x Bed Roll": [
+   1315,
+   5522,
+   8314,
+   13,
+   19,
+   1598,
+   1796,
+   3900
   ],
-  "Collectable Toy Race Car": [
-   7148,
-   2088,
-   8124,
-   1682,
-   1485
+  "Postcard - Alaska": [
+   1698,
+   10525,
+   14,
+   6400
+  ],
+  "Snow Elf Chime": [
+   3589,
+   16166,
+   8613,
+   3171
   ],
   "Large Dwemer Strut": [
    1315,

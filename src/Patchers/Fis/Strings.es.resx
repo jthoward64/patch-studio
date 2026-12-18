@@ -115,7 +115,7 @@
     <value>Usar las reglas propias de PatchStudio</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Donde ninguna regla de Complex Sorter etiqueta un objeto, etiquetarlo por sus ranuras, palabras clave y valor de armadura</value>
+    <value>Donde ninguna regla de Complex Sorter etiqueta un objeto, etiquetarlo por sus ranuras, palabras clave y valor de armadura, los elementos de menú como dispositivos, y la comida y los objetos varios según lo que un modelo de objetos similares sepa con al menos un 80 % de seguridad</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} de Complex Sorter da al registro esta palabra clave</value>
@@ -494,5 +494,11 @@
   </data>
   <data name="TreeFlags" xml:space="preserve">
     <value>Banderas</value>
+  </data>
+  <data name="ReasonLearned" xml:space="preserve">
+    <value>aprendido de objetos similares: {0} probable</value>
+  </data>
+  <data name="ReasonMenuItem" xml:space="preserve">
+    <value>Un elemento de menú: sin valor, peso ni palabras clave</value>
   </data>
 </root>

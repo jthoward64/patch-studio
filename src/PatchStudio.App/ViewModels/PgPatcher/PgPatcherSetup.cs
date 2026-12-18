@@ -17,7 +17,7 @@ internal sealed record PgPatcherSetup(IReadOnlyList<string> Applications)
     public string Cache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "pgpatcher");
 
     /// <summary>What runs Windows programs, keeping its files in the folder it is given.</summary>
-    public Func<string, IWindowsHost> Host { get; init; } = folder => new WineFlatpak(folder);
+    public Func<string, IWindowsHost> Host { get; init; } = WindowsHosts.For;
 
     public PgPatcherProgram? Find() => Programs.Find(Applications);
 }

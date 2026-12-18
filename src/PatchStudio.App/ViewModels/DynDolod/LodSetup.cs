@@ -26,7 +26,7 @@ internal sealed record LodSetup(IReadOnlyList<string> Applications)
     public string GrassCache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "fasterngio");
 
     /// <summary>What runs Windows programs, keeping its files in the folder it is given.</summary>
-    public Func<string, IWindowsHost> Host { get; init; } = folder => new WineFlatpak(folder);
+    public Func<string, IWindowsHost> Host { get; init; } = WindowsHosts.For;
 
     public LodProgram? Find() => Programs.Find(Applications, "DynDOLOD", LodProgram.FileName) is { } path ? new(path) : null;
 

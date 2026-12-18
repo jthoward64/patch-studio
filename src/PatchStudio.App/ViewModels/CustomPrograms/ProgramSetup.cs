@@ -17,7 +17,7 @@ internal sealed record ProgramSetup(Func<IReadOnlyList<CustomProgram>> Programs,
     public string Cache { get; init; } = Path.Combine(CacheFolder.Root, "programs");
 
     /// <summary>What runs Windows programs, keeping its files in the folder it is given.</summary>
-    public Func<string, IWindowsHost> Host { get; init; } = folder => new WineFlatpak(folder);
+    public Func<string, IWindowsHost> Host { get; init; } = WindowsHosts.For;
 
     /// <summary>The program that made a run: as it is set up now, or as the run had it once it is no longer among them; null for a run of anything else.</summary>
     public CustomProgram? Of(LayerRun? run) => CustomTool.Of(run) is { } then ? Programs().FirstOrDefault(p => p.Name == then.Name) ?? then : null;

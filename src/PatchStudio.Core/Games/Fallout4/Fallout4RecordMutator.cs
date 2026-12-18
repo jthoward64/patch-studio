@@ -45,7 +45,8 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
     public void SetConditions(IMajorRecord record, IReadOnlyList<Contract.RecordCondition> conditions) => Fallout4Recipes.SetConditions(record, conditions);
 
     public bool HasEntries(IMajorRecordGetter record, Contract.RecordList list) =>
-        (record is INpcGetter && list is not (Contract.RecordList.Regions or Contract.RecordList.Categories or Contract.RecordList.Effects or Contract.RecordList.ArmorAddons)) || (record is IRaceGetter && list == Contract.RecordList.Spells);
+        (record is INpcGetter && list is not (Contract.RecordList.Regions or Contract.RecordList.Categories or Contract.RecordList.Effects or Contract.RecordList.ArmorAddons)) || (record is IRaceGetter && list == Contract.RecordList.Spells)
+        || (record is IArmorAddonGetter && list == Contract.RecordList.Races);
 
     public void ChangeEntries(IMajorRecord record, Contract.RecordList list, IReadOnlyList<(FormKey Form, short Rank)> added, IReadOnlyList<FormKey> removed)
     {
@@ -54,6 +55,12 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
             race.ActorEffect ??= [];
             race.ActorEffect.RemoveAll(s => removed.Contains(s.FormKey));
             race.ActorEffect.AddRange(added.Select(a => new FormLink<ISpellRecordGetter>(a.Form)));
+            return;
+        }
+        if (record is IArmorAddon addon && list == Contract.RecordList.Races)
+        {
+            addon.AdditionalRaces.RemoveAll(r => removed.Contains(r.FormKey));
+            addon.AdditionalRaces.AddRange(added.Select(a => new FormLink<IRaceGetter>(a.Form)));
             return;
         }
         if (record is not INpc npc)
@@ -85,6 +92,7 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
             case Contract.RecordList.Categories:
             case Contract.RecordList.Effects:
             case Contract.RecordList.ArmorAddons:
+            case Contract.RecordList.Races:
             default:
                 throw new ArgumentOutOfRangeException(nameof(list), list, null);
         }

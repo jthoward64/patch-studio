@@ -570,6 +570,12 @@
   <data name="FlagBleedoutOverride" xml:space="preserve">
     <value>自訂倒地閾值</value>
   </data>
+  <data name="FlagFemale" xml:space="preserve">
+    <value>女性</value>
+  </data>
+  <data name="FlagTemplateTraits" xml:space="preserve">
+    <value>從範本繼承外貌</value>
+  </data>
   <data name="FlagOppositeGenderAnims" xml:space="preserve">
     <value>異性動畫</value>
   </data>
@@ -2165,6 +2171,9 @@
   </data>
   <data name="ListPerks" xml:space="preserve">
     <value>Perk</value>
+  </data>
+  <data name="ListRaces" xml:space="preserve">
+    <value>附加種族</value>
   </data>
   <data name="ListPackages" xml:space="preserve">
     <value>Package</value>

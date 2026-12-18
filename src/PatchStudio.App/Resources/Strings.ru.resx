@@ -567,6 +567,12 @@
   <data name="FlagBleedoutOverride" xml:space="preserve">
     <value>Свой порог ранения</value>
   </data>
+  <data name="FlagFemale" xml:space="preserve">
+    <value>Женский</value>
+  </data>
+  <data name="FlagTemplateTraits" xml:space="preserve">
+    <value>Берёт внешность из шаблона</value>
+  </data>
   <data name="FlagOppositeGenderAnims" xml:space="preserve">
     <value>Анимации другого пола</value>
   </data>
@@ -2153,6 +2159,9 @@
   </data>
   <data name="ListPerks" xml:space="preserve">
     <value>Умения</value>
+  </data>
+  <data name="ListRaces" xml:space="preserve">
+    <value>Дополнительные расы</value>
   </data>
   <data name="ListPackages" xml:space="preserve">
     <value>Пакеты</value>

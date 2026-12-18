@@ -585,6 +585,12 @@
   <data name="FlagBleedoutOverride" xml:space="preserve">
     <value>Own bleedout threshold</value>
   </data>
+  <data name="FlagFemale" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="FlagTemplateTraits" xml:space="preserve">
+    <value>Takes its looks from its template</value>
+  </data>
   <data name="FlagOppositeGenderAnims" xml:space="preserve">
     <value>Opposite sex animations</value>
   </data>
@@ -2222,6 +2228,9 @@
   </data>
   <data name="ListPerks" xml:space="preserve">
     <value>Perks</value>
+  </data>
+  <data name="ListRaces" xml:space="preserve">
+    <value>Additional races</value>
   </data>
   <data name="ListPackages" xml:space="preserve">
     <value>Packages</value>

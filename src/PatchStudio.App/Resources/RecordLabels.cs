@@ -162,6 +162,8 @@ internal static class RecordLabels
         RecordFlagKind.DoesNotBleed => Strings.FlagDoesNotBleed,
         RecordFlagKind.BleedoutOverride => Strings.FlagBleedoutOverride,
         RecordFlagKind.OppositeGenderAnims => Strings.FlagOppositeGenderAnims,
+        RecordFlagKind.Female => Strings.FlagFemale,
+        RecordFlagKind.TemplateTraits => Strings.FlagTemplateTraits,
         RecordFlagKind.SimpleActor => Strings.FlagSimpleActor,
         RecordFlagKind.LoopedScript => Strings.FlagLoopedScript,
         RecordFlagKind.LoopedAudio => Strings.FlagLoopedAudio,
@@ -198,6 +200,7 @@ internal static class RecordLabels
         RecordList.Categories => Strings.ListCategories,
         RecordList.Effects => Strings.ListEffects,
         RecordList.ArmorAddons => Strings.ListArmorAddons,
+        RecordList.Races => Strings.ListRaces,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 

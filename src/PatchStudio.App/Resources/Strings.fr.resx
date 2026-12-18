@@ -555,6 +555,12 @@
   <data name="FlagBleedoutOverride" xml:space="preserve">
     <value>Seuil d'agonie propre</value>
   </data>
+  <data name="FlagFemale" xml:space="preserve">
+    <value>Féminin</value>
+  </data>
+  <data name="FlagTemplateTraits" xml:space="preserve">
+    <value>Prend l'apparence de son modèle</value>
+  </data>
   <data name="FlagOppositeGenderAnims" xml:space="preserve">
     <value>Animations de l'autre sexe</value>
   </data>
@@ -2138,6 +2144,9 @@
   </data>
   <data name="ListPerks" xml:space="preserve">
     <value>Atouts</value>
+  </data>
+  <data name="ListRaces" xml:space="preserve">
+    <value>Races supplémentaires</value>
   </data>
   <data name="ListPackages" xml:space="preserve">
     <value>Paquets</value>

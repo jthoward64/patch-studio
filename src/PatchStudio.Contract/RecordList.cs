@@ -29,4 +29,7 @@ public enum RecordList
 
     /// <summary>The armor addons an armor draws its models from; read only.</summary>
     ArmorAddons,
+
+    /// <summary>The races an armor addon is for besides its own.</summary>
+    Races,
 }

@@ -543,6 +543,12 @@
   <data name="FlagBleedoutOverride" xml:space="preserve">
     <value>Eigene Verblutungsschwelle</value>
   </data>
+  <data name="FlagFemale" xml:space="preserve">
+    <value>Weiblich</value>
+  </data>
+  <data name="FlagTemplateTraits" xml:space="preserve">
+    <value>Übernimmt Aussehen aus Vorlage</value>
+  </data>
   <data name="FlagOppositeGenderAnims" xml:space="preserve">
     <value>Animationen des anderen Geschlechts</value>
   </data>
@@ -2126,6 +2132,9 @@
   </data>
   <data name="ListPerks" xml:space="preserve">
     <value>Perks</value>
+  </data>
+  <data name="ListRaces" xml:space="preserve">
+    <value>Zusätzliche Rassen</value>
   </data>
   <data name="ListPackages" xml:space="preserve">
     <value>Pakete</value>

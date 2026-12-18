@@ -27,7 +27,4 @@ internal interface INpcAppearance
 
     /// <summary>The NPC or leveled list its face comes from; null when it has its own.</summary>
     FormKey? FaceTemplate(IMajorRecordGetter npc);
-
-    /// <summary>Makes the NPC use its own face rather than its template's, leaving the rest it takes from the template.</summary>
-    void OwnFace(IMajorRecord npc);
 }

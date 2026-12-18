@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Core.Games.Skyrim;
 
@@ -17,12 +19,12 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
         new("TextureLighting", On: true),
         new("Height", On: true),
         new("Weight", On: true),
-        Flag("OppositeSexAnimations", on: true, NpcConfiguration.Flag.OppositeGenderAnims),
+        Flag("OppositeSexAnimations", on: true, RecordFlagKind.OppositeGenderAnims),
         new("HeadParts", On: true, n => ((INpcGetter)n).HeadParts.Select(p => p.FormKey)),
         new("HairColor", On: true, n => [((INpcGetter)n).HairColor.FormKey]),
         new("HeadTexture", On: true, n => [((INpcGetter)n).HeadTexture.FormKey]),
         new("WornArmor", On: true, n => [((INpcGetter)n).WornArmor.FormKey]),
-        Flag("Sex", on: false, NpcConfiguration.Flag.Female));
+        Flag("Sex", on: false, RecordFlagKind.Female));
 
     public IReadOnlySet<Type> Reached { get; } = new HashSet<Type>
     {
@@ -57,17 +59,7 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
     public FormKey? FaceTemplate(IMajorRecordGetter npc) =>
         npc is INpcGetter { Template.FormKeyNullable: { IsNull: false } template } n && n.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits) ? template : null;
 
-    public void OwnFace(IMajorRecord npc) => ((INpc)npc).Configuration.TemplateFlags &= ~NpcConfiguration.TemplateFlag.Traits;
-
     private static IEnumerable<FormKey> Textures(IModelGetter? model) => model?.AlternateTextures?.Select(t => t.NewTexture.FormKey) ?? [];
 
-    private static NpcFlagField Flag(string name, bool on, NpcConfiguration.Flag flag) => new(
-        name,
-        on,
-        n => ((INpcGetter)n).Configuration.Flags.HasFlag(flag),
-        (n, value) =>
-        {
-            var configuration = ((INpc)n).Configuration;
-            configuration.Flags = value ? configuration.Flags | flag : configuration.Flags & ~flag;
-        });
+    private static NpcFlagField Flag(string name, bool on, RecordFlagKind kind) => new(name, on, kind, GameRelease.SkyrimSE);
 }

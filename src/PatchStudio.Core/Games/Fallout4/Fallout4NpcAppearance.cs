@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Core.Games.Fallout4;
 
@@ -20,13 +22,13 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
         new("HeightMax", On: true),
         new("Weight", On: true),
         new("FacialMorphIntensity", On: true),
-        Flag("OppositeSexAnimations", on: true, Npc.Flag.OppositeGenderAnims),
+        Flag("OppositeSexAnimations", on: true, RecordFlagKind.OppositeGenderAnims),
         new("HeadParts", On: true, n => ((INpcGetter)n).HeadParts.Select(p => p.FormKey)),
         new("HairColor", On: true, n => [((INpcGetter)n).HairColor.FormKey]),
         new("FacialHairColor", On: true, n => [((INpcGetter)n).FacialHairColor.FormKey]),
         new("HeadTexture", On: true, n => [((INpcGetter)n).HeadTexture.FormKey]),
         new("Skin", On: true, n => [((INpcGetter)n).Skin.FormKey]),
-        Flag("Sex", on: false, Npc.Flag.Female));
+        Flag("Sex", on: false, RecordFlagKind.Female));
 
     public IReadOnlySet<Type> Reached { get; } = new HashSet<Type>
     {
@@ -66,17 +68,7 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
             ? template
             : null;
 
-    public void OwnFace(IMajorRecord npc) => ((INpc)npc).UseTemplateActors &= ~Npc.TemplateActorType.Traits;
-
     private static FormKey Swap(IModelGetter? model) => model?.MaterialSwap.FormKey ?? FormKey.Null;
 
-    private static NpcFlagField Flag(string name, bool on, Npc.Flag flag) => new(
-        name,
-        on,
-        n => ((INpcGetter)n).Flags.HasFlag(flag),
-        (n, value) =>
-        {
-            var npc = (INpc)n;
-            npc.Flags = value ? npc.Flags | flag : npc.Flags & ~flag;
-        });
+    private static NpcFlagField Flag(string name, bool on, RecordFlagKind kind) => new(name, on, kind, GameRelease.Fallout4);
 }

@@ -37,6 +37,8 @@ internal static class Fallout4Flags
                 npcs.Add(kind, n => n.Flags.HasFlag(bit), (n, on) => n.Flags = on ? n.Flags | bit : n.Flags & ~bit);
             }
         }
+        npcs.Add(RecordFlagKind.TemplateTraits, n => n.UseTemplateActors.HasFlag(Npc.TemplateActorType.Traits),
+            (n, on) => n.UseTemplateActors = on ? n.UseTemplateActors | Npc.TemplateActorType.Traits : n.UseTemplateActors & ~Npc.TemplateActorType.Traits);
         var effects = table.Of<IMagicEffectGetter, IMagicEffect>();
         foreach (var kind in Enum.GetValues<RecordFlagKind>())
         {

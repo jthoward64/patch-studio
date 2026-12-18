@@ -38,6 +38,8 @@ internal static class SkyrimFlags
                 npcs.Add(kind, n => n.Configuration.Flags.HasFlag(bit), (n, on) => n.Configuration.Flags = on ? n.Configuration.Flags | bit : n.Configuration.Flags & ~bit);
             }
         }
+        npcs.Add(RecordFlagKind.TemplateTraits, n => n.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits),
+            (n, on) => n.Configuration.TemplateFlags = on ? n.Configuration.TemplateFlags | NpcConfiguration.TemplateFlag.Traits : n.Configuration.TemplateFlags & ~NpcConfiguration.TemplateFlag.Traits);
         var effects = table.Of<IMagicEffectGetter, IMagicEffect>();
         foreach (var kind in Enum.GetValues<RecordFlagKind>())
         {

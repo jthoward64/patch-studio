@@ -8,6 +8,8 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Plugins.Records;
 using Noggog;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Games;
 using Shouldly;
 
@@ -120,7 +122,7 @@ public sealed class Fallout4NpcAppearanceTests : IDisposable
         ]);
 
     [Fact]
-    public void ATemplatedNpcTakesItsFaceFromItsTraitTemplateOrElseItsDefaultUntilGivenItsOwn()
+    public void ATemplatedNpcTakesItsFaceFromItsTraitTemplateOrElseItsDefaultUntilItsTemplateTraitsFlagIsOff()
     {
         var own = Npc("Templated").DeepCopy();
 
@@ -128,7 +130,7 @@ public sealed class Fallout4NpcAppearanceTests : IDisposable
         Appearance.FaceTemplate(Npc("ByDefault")).ShouldBe(Npc("Face").FormKey);
         Appearance.FaceTemplate(Npc("StatsOnly")).ShouldBeNull();
         Appearance.FaceTemplate(Npc("Face")).ShouldBeNull();
-        Appearance.OwnFace(own);
+        RecordMutators.For(GameRelease.Fallout4).SetFlag(own, RecordFlagKind.TemplateTraits, false);
         (Appearance.FaceTemplate(own), own.UseTemplateActors).ShouldBe((null, Mutagen.Bethesda.Fallout4.Npc.TemplateActorType.Stats));
     }
 

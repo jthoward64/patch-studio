@@ -7,6 +7,8 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Games;
 using Shouldly;
 
@@ -98,7 +100,7 @@ public sealed class SkyrimNpcAppearanceTests : IDisposable
             ["meshes/actors/character/facegendata/facegeom/Face.esp/00000D62.nif", "textures/actors/character/facegendata/facetint/Face.esp/00000D62.dds"]);
 
     [Fact]
-    public void ATemplatedNpcTakesItsFaceFromItsTemplateUntilGivenItsOwn()
+    public void ATemplatedNpcTakesItsFaceFromItsTemplateUntilItsTemplateTraitsFlagIsOff()
     {
         var templated = Npc("Templated");
         var own = templated.DeepCopy();
@@ -106,7 +108,7 @@ public sealed class SkyrimNpcAppearanceTests : IDisposable
         Appearance.FaceTemplate(templated).ShouldBe(Npc("Face").FormKey);
         Appearance.FaceTemplate(Npc("StatsOnly")).ShouldBeNull();
         Appearance.FaceTemplate(Npc("Face")).ShouldBeNull();
-        Appearance.OwnFace(own);
+        RecordMutators.For(GameRelease.SkyrimSE).SetFlag(own, RecordFlagKind.TemplateTraits, false);
         (Appearance.FaceTemplate(own), own.Configuration.TemplateFlags).ShouldBe((null, NpcConfiguration.TemplateFlag.Stats));
     }
 

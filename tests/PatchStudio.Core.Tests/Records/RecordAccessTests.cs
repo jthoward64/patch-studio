@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Import;
@@ -88,6 +89,7 @@ public sealed class RecordAccessTests
             RecordFlagKind.AutoCalcStats, RecordFlagKind.PcLevelMult, RecordFlagKind.Essential, RecordFlagKind.Protected, RecordFlagKind.IsCharGenFacePreset,
             RecordFlagKind.Respawn, RecordFlagKind.Unique, RecordFlagKind.DoesntAffectStealthMeter, RecordFlagKind.Summonable, RecordFlagKind.DoesNotBleed,
             RecordFlagKind.BleedoutOverride, RecordFlagKind.OppositeGenderAnims, RecordFlagKind.SimpleActor, RecordFlagKind.IsGhost, RecordFlagKind.Invulnerable,
+            RecordFlagKind.Female, RecordFlagKind.TemplateTraits,
             .. skyrim ? [RecordFlagKind.UseTemplate, RecordFlagKind.LoopedScript, RecordFlagKind.LoopedAudio] : Array.Empty<RecordFlagKind>(),
         ];
         RecordFlagKind[] effectFlags =
@@ -159,6 +161,62 @@ public sealed class RecordAccessTests
         skyrimReader.Get(skyrimRead.Npcs.Single(), RecordField.Level).ShouldBe(13);
         using var falloutRead = Mutagen.Bethesda.Fallout4.Fallout4Mod.CreateFromBinaryOverlay(tree.Path("Fallout4/Base.esm"), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4);
         falloutReader.Get(falloutRead.Npcs.Single(), RecordField.Level).ShouldBe(30);
+    }
+
+    [Theory]
+    [InlineData(GameRelease.SkyrimSE)]
+    [InlineData(GameRelease.Fallout4)]
+    public void AnArmorAddonsOtherRacesAreReadAndChangedAndItsOwnRaceIsNotAmongThem(GameRelease release)
+    {
+        var (reader, mutator) = (RecordReaders.For(release), RecordMutators.For(release));
+        var (own, kept, added) = (new FormKey(Plugin, 0x900), new FormKey(Plugin, 0x901), new FormKey(Plugin, 0x902));
+        IMajorRecord addon = release == GameRelease.SkyrimSE
+            ? new Mutagen.Bethesda.Skyrim.ArmorAddon(new FormKey(Plugin, 0x800), Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE)
+            {
+                Race = new FormLinkNullable<Mutagen.Bethesda.Skyrim.IRaceGetter>(own),
+                AdditionalRaces = [new FormLink<Mutagen.Bethesda.Skyrim.IRaceGetter>(kept)],
+            }
+            : new Mutagen.Bethesda.Fallout4.ArmorAddon(new FormKey(Plugin, 0x800), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4)
+            {
+                Race = new FormLinkNullable<Mutagen.Bethesda.Fallout4.IRaceGetter>(own),
+                AdditionalRaces = [new FormLink<Mutagen.Bethesda.Fallout4.IRaceGetter>(kept)],
+            };
+
+        mutator.HasEntries(addon, RecordList.Races).ShouldBeTrue();
+        reader.Entries(addon, RecordList.Races).ShouldBe([kept]);
+        mutator.ChangeEntries(addon, RecordList.Races, [(added, 0)], [kept]);
+
+        reader.Entries(addon, RecordList.Races).ShouldBe([added]);
+        mutator.HasEntries(addon, RecordList.Perks).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(GameRelease.SkyrimSE)]
+    [InlineData(GameRelease.Fallout4)]
+    public void TurningOffTheTemplateTraitsFlagIsWhatGivesATemplatedNpcItsOwnFace(GameRelease release)
+    {
+        var (reader, mutator, game) = (RecordReaders.For(release), RecordMutators.For(release), PatchStudio.Core.Games.KnownGames.For(release));
+        var template = new FormKey(Plugin, 0x900);
+        IMajorRecord npc = release == GameRelease.SkyrimSE
+            ? new Mutagen.Bethesda.Skyrim.Npc(new FormKey(Plugin, 0x800), Mutagen.Bethesda.Skyrim.SkyrimRelease.SkyrimSE)
+            {
+                Template = new FormLinkNullable<Mutagen.Bethesda.Skyrim.INpcSpawnGetter>(template),
+                Configuration = new Mutagen.Bethesda.Skyrim.NpcConfiguration { TemplateFlags = Mutagen.Bethesda.Skyrim.NpcConfiguration.TemplateFlag.Traits | Mutagen.Bethesda.Skyrim.NpcConfiguration.TemplateFlag.Stats },
+            }
+            : new Mutagen.Bethesda.Fallout4.Npc(new FormKey(Plugin, 0x800), Mutagen.Bethesda.Fallout4.Fallout4Release.Fallout4)
+            {
+                DefaultTemplate = new FormLinkNullable<Mutagen.Bethesda.Fallout4.INpcSpawnGetter>(template),
+                UseTemplateActors = Mutagen.Bethesda.Fallout4.Npc.TemplateActorType.Traits | Mutagen.Bethesda.Fallout4.Npc.TemplateActorType.Stats,
+            };
+
+        reader.Flag(npc, RecordFlagKind.TemplateTraits).ShouldBe(true);
+        game.NpcAppearance.FaceTemplate(npc).ShouldBe(template);
+        mutator.SetFlag(npc, RecordFlagKind.TemplateTraits, false);
+
+        game.NpcAppearance.FaceTemplate(npc).ShouldBeNull();
+        reader.Flag(npc, RecordFlagKind.TemplateTraits).ShouldBe(false);
+        mutator.SetFlag(npc, RecordFlagKind.TemplateTraits, true);
+        game.NpcAppearance.FaceTemplate(npc).ShouldBe(template);
     }
 
     [Fact]

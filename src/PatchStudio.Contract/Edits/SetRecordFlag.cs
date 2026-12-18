@@ -95,6 +95,12 @@ public enum RecordFlagKind
     /// <summary>An NPC uses the other sex's animations.</summary>
     OppositeGenderAnims,
 
+    /// <summary>An NPC is female.</summary>
+    Female,
+
+    /// <summary>An NPC takes its race, face and body from its template.</summary>
+    TemplateTraits,
+
     /// <summary>An NPC is a simple actor.</summary>
     SimpleActor,
 

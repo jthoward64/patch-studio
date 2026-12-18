@@ -37,6 +37,9 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>What a BodySlide layer has built; null for any other layer.</summary>
     public OutfitChoices? Outfits { get; init; }
 
+    /// <summary>The faces an NPC Appearance layer gives; null for any other layer.</summary>
+    public NpcFaceChoices? Faces { get; init; }
+
     /// <summary>How a PGPatcher layer patches meshes; null for any other layer.</summary>
     public MeshPatching? Patching { get; init; }
 
@@ -62,7 +65,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     public bool Builds => Outfits is not null || BuildsWhole;
 
     /// <summary>Whether it is made by hand, and Edits go into it.</summary>
-    public bool TakesEdits => Run is null && !Builds;
+    public bool TakesEdits => Run is null && !Builds && Faces is null;
 
     /// <summary>Everything it holds on disk, by the name of the folder for it.</summary>
     internal IEnumerable<(string Name, LayerFiles Files)> Held => new[] { (FilesName, Files), (StateName, State) }.Where(h => h.Item2.Count > 0);
@@ -80,7 +83,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Equals(Terrain, other.Terrain) && Equals(Grass, other.Grass)
+        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Faces, other.Faces) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Equals(Terrain, other.Terrain) && Equals(Grass, other.Grass)
         && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
         && Files.Equals(other.Files) && State.Equals(other.State);

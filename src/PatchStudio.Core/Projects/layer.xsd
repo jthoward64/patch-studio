@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
            targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
   <xs:import namespace="urn:patchstudio:types"/>
 
-  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave, or of BodySlide, holding what is built; one of PGPatcher has its settings first -->
+  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave, or of BodySlide, holding what is built, or of NPC Appearance, holding the faces chosen; one of PGPatcher has its settings first -->
   <xs:element name="layer">
     <xs:complexType>
       <xs:sequence>
@@ -19,6 +19,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
           <xs:element name="bodySlide" type="p:BodySlide"/>
+          <xs:element name="npcAppearance" type="p:NpcAppearance"/>
           <xs:group ref="p:Content"/>
         </xs:choice>
         <!-- what the layer leaves out: a record, or the part of a record the change decides -->
@@ -80,6 +81,33 @@ SPDX-License-Identifier: GPL-3.0-only
       </xs:element>
     </xs:sequence>
   </xs:group>
+
+  <!-- the faces an NPC Appearance layer gives: per NPC the plugin giving its face and, when picked, the mod giving its FaceGen; per face mod
+       whether it stays a master and the fields copied besides or instead of the game's defaults -->
+  <xs:complexType name="NpcAppearance">
+    <xs:sequence>
+      <xs:element name="npc" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="record" type="p:Form" use="required"/>
+          <xs:attribute name="plugin" type="xs:string" use="required"/>
+          <xs:attribute name="faceGen" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="mod" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="add" type="p:NpcField" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="remove" type="p:NpcField" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+          <xs:attribute name="keepAsMaster" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="NpcField">
+    <xs:attribute name="field" type="xs:string" use="required"/>
+  </xs:complexType>
 
   <!-- what a BodySlide layer has built; files are relative to SliderPresets and SliderSets -->
   <xs:complexType name="BodySlide">

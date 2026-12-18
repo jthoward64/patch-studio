@@ -62,6 +62,10 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, OutfitChoices outfits) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Outfits is not null ? l with { Outfits = outfits } : l)] };
 
+    /// <summary>The project with the faces an NPC Appearance layer gives replaced.</summary>
+    public static Project Choose(Project project, string layer, NpcFaceChoices faces) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Faces is not null ? l with { Faces = faces } : l)] };
+
     /// <summary>The project with how a PGPatcher layer patches meshes replaced.</summary>
     public static Project Choose(Project project, string layer, MeshPatching patching) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Patching is not null ? l with { Patching = patching } : l)] };

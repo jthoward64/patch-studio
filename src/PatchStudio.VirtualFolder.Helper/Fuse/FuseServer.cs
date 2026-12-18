@@ -48,18 +48,20 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
     private readonly ConcurrentDictionary<ulong, OpenFile> _files = new();
     private readonly ConcurrentDictionary<ulong, IReadOnlyList<Entry>> _listings = new();
     private readonly DateTime _started = DateTime.UtcNow;
+    private readonly TaskCompletionSource _initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly DriveInfo _disk = new(Path.GetFullPath(copies));
     private ulong _lastHandle;
     // how long the kernel may go by a name it looked up: not at all when it cannot be told of a change made under another spelling
     private ulong _nameSeconds;
 
-    /// <summary>Starts answering, until the folder is unmounted.</summary>
+    /// <summary>Starts answering, until the folder is unmounted, and returns once the system's first request is answered.</summary>
     public void Start()
     {
         for (var i = 0; i < Threads; i++)
         {
             new Thread(Serve) { IsBackground = true, Name = "FUSE" }.Start();
         }
+        _initialized.Task.Wait();
     }
 
     private void Serve()
@@ -81,6 +83,10 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
                 error = Handle(header, request.AsSpan(head, length - head), ref body);
             }
             Send(answer, -error, header.Unique, error == 0 ? body.Length : 0);
+            if (header.Operation == Operation.Initialize)
+            {
+                _initialized.TrySetResult();
+            }
         }
     }
 

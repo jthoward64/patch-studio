@@ -25,11 +25,14 @@ internal static partial class SetWords
     private static readonly FrozenSet<string> Numerals = Of("i ii iii iv v vi vii viii ix x xi xii");
 
     /// <summary>The text's words, upper case, split at a change from lower to upper case and from a letter to a digit.</summary>
-    public static IReadOnlyList<string> Words(string? text)
-    {
-        var split = LetterToDigit().Replace(LowerToUpper().Replace(text ?? "", "$1 $2"), "$1 $2");
-        return [.. NotWord().Split(split.ToUpperInvariant()).Where(w => w.Length > 0)];
-    }
+    public static IReadOnlyList<string> Words(string? text) => [.. Parts(text).Select(w => w.ToUpperInvariant())];
+
+    /// <summary>The text's words as written, split as <see cref="Words"/> splits them.</summary>
+    public static IReadOnlyList<string> Parts(string? text) =>
+        [.. NotWord().Split(LetterToDigit().Replace(LowerToUpper().Replace(text ?? "", "$1 $2"), "$1 $2")).Where(w => w.Length > 0)];
+
+    /// <summary>Whether the word, in any case, names a kind of piece, such as HELMET or CUIRASS.</summary>
+    public static bool Piece(string word) => Pieces.Contains(word);
 
     /// <summary>The words left once piece and variant words and those given are dropped.</summary>
     /// <param name="text">A name or editor ID.</param>

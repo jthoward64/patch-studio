@@ -1809,6 +1809,51 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>New Location for These Cells…</value>
   </data>
+  <data name="RecordsCreateOutfits" xml:space="preserve">
+    <value>Create Outfits…</value>
+  </data>
+  <data name="RecordsCreateOutfitsTip" xml:space="preserve">
+    <value>Propose whole outfits from the selected armors' sets</value>
+  </data>
+  <data name="CreateOutfitsTitle" xml:space="preserve">
+    <value>Create Outfits</value>
+  </data>
+  <data name="CreateOutfitsProposing" xml:space="preserve">
+    <value>Proposing outfits…</value>
+  </data>
+  <data name="CreateOutfitsComplete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="CreateOutfitsWithoutHead" xml:space="preserve">
+    <value>Without head</value>
+  </data>
+  <data name="CreateOutfitsWithoutHeadAndArms" xml:space="preserve">
+    <value>Without head and arms</value>
+  </data>
+  <data name="CreateOutfitsNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="CreateOutfitsRole" xml:space="preserve">
+    <value>Piece</value>
+  </data>
+  <data name="CreateOutfitsFilledTip" xml:space="preserve">
+    <value>*From the mod's other armors* The set has no piece here</value>
+  </data>
+  <data name="CreateOutfitsMixed" xml:space="preserve">
+    <value>With pieces from the mod's other armors</value>
+  </data>
+  <data name="CreateOutfitsEmpty" xml:space="preserve">
+    <value>No outfit can be made from these armors: no set holds them</value>
+  </data>
+  <data name="CreateOutfitsHint" xml:space="preserve">
+    <value>Each outfit taken becomes an Outfit record of the project's own, worn by no one until it is given out</value>
+  </data>
+  <data name="CreateOutfitsCreate" xml:space="preserve">
+    <value>C_reate</value>
+  </data>
+  <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
+    <value>Another outfit taken has this editor ID</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
@@ -4226,6 +4271,15 @@
   </data>
   <data name="SettingsLowerRangeTip" xml:space="preserve">
     <value>Allow new records to use IDs below 800</value>
+  </data>
+  <data name="SettingsOutfitPrefix" xml:space="preserve">
+    <value>Outfit prefix</value>
+  </data>
+  <data name="SettingsOutfitPrefixTip" xml:space="preserve">
+    <value>What new outfits' editor IDs start with</value>
+  </data>
+  <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
+    <value>An outfit prefix can contain only letters, digits and underscores</value>
   </data>
   <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
     <value>Based on game and plugin header</value>

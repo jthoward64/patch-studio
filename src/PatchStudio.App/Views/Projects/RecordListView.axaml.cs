@@ -70,11 +70,13 @@ internal sealed partial class RecordListView : UserControl
         menu.Opening += (_, _) => FillColumnMenu();
         var rowMenu = (MenuFlyout)Resources["RowMenu"]!;
         var newLocation = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "NewLocationMenu");
+        var createOutfits = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "CreateOutfitsMenu");
         var deleteRecords = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "DeleteRecordsMenu");
         var clearEdits = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "ClearEditsMenu");
         rowMenu.Opening += (_, _) =>
         {
             (newLocation.IsVisible, deleteRecords.IsVisible) = (_list?.ShowsCells ?? false, _list?.ActsOnCreated(_menuRow) ?? false);
+            createOutfits.IsVisible = _list?.ActsOnArmors(_menuRow) ?? false;
             var nothing = _list?.Clearing(_menuRow) is { } cleared ? ClearEditsText.Nothing(cleared) : null;
             clearEdits.IsEnabled = nothing is null;
             ToolTip.SetTip(clearEdits, nothing ?? Strings.RecordsClearEditsTip);
@@ -349,6 +351,8 @@ internal sealed partial class RecordListView : UserControl
     private void KeepTraits(object? sender, RoutedEventArgs e) => Keep(_menuRow);
 
     private void NewLocation(object? sender, RoutedEventArgs e) => _list?.NewLocation.Run(_menuRow);
+
+    private void CreateOutfits(object? sender, RoutedEventArgs e) => _list?.CreateOutfits.Run(_menuRow);
 
     private void RunRecipes(object? sender, RoutedEventArgs e) => _list?.RunRecipes.Run(_menuRow);
 

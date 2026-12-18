@@ -35,6 +35,11 @@ SPDX-License-Identifier: GPL-3.0-only
         </ComboBox.ItemTemplate>
       </ComboBox>
     </StackPanel>
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{x:Static res:Strings.SettingsOutfitPrefix}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
+      <TextBox Text="{Binding OutfitPrefix}" MinWidth="240" AutomationProperties.Name="{x:Static res:Strings.SettingsOutfitPrefix}"
+               ToolTip.Tip="{x:Static res:Strings.SettingsOutfitPrefixTip}" />
+    </StackPanel>
     <TextBlock Text="{x:Static res:Strings.ProjectLoad}" FontWeight="SemiBold" />
     <RadioButton GroupName="ProjectLoad" IsChecked="{Binding ReadsConfigs}" Content="{x:Static res:Strings.ProjectLoadConfigs}" />
     <RadioButton GroupName="ProjectLoad" IsChecked="{Binding PluginsOnly}" Content="{x:Static res:Strings.ProjectLoadPluginsOnly}" />

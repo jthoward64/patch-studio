@@ -1746,6 +1746,51 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>Новая локация для этих ячеек…</value>
   </data>
+  <data name="RecordsCreateOutfits" xml:space="preserve">
+    <value>Создать наряды…</value>
+  </data>
+  <data name="RecordsCreateOutfitsTip" xml:space="preserve">
+    <value>Предложить целые наряды из комплектов выбранной брони</value>
+  </data>
+  <data name="CreateOutfitsTitle" xml:space="preserve">
+    <value>Создание нарядов</value>
+  </data>
+  <data name="CreateOutfitsProposing" xml:space="preserve">
+    <value>Подбор нарядов…</value>
+  </data>
+  <data name="CreateOutfitsComplete" xml:space="preserve">
+    <value>Полный</value>
+  </data>
+  <data name="CreateOutfitsWithoutHead" xml:space="preserve">
+    <value>Без головы</value>
+  </data>
+  <data name="CreateOutfitsWithoutHeadAndArms" xml:space="preserve">
+    <value>Без головы и рук</value>
+  </data>
+  <data name="CreateOutfitsNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="CreateOutfitsRole" xml:space="preserve">
+    <value>Часть</value>
+  </data>
+  <data name="CreateOutfitsFilledTip" xml:space="preserve">
+    <value>*Из другой брони мода* В комплекте нет части для этого места</value>
+  </data>
+  <data name="CreateOutfitsMixed" xml:space="preserve">
+    <value>С частями из другой брони мода</value>
+  </data>
+  <data name="CreateOutfitsEmpty" xml:space="preserve">
+    <value>Из этой брони нельзя составить наряд: она не входит ни в один комплект</value>
+  </data>
+  <data name="CreateOutfitsHint" xml:space="preserve">
+    <value>Каждый принятый наряд становится собственной записью Outfit проекта, которую никто не носит, пока её не раздадут</value>
+  </data>
+  <data name="CreateOutfitsCreate" xml:space="preserve">
+    <value>_Создать</value>
+  </data>
+  <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
+    <value>Этот Editor ID уже у другого принятого наряда</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
@@ -4175,6 +4220,15 @@
   </data>
   <data name="SettingsLowerRangeTip" xml:space="preserve">
     <value>Могут ли создаваемые проектом записи получать в его plugin ID ниже 800</value>
+  </data>
+  <data name="SettingsOutfitPrefix" xml:space="preserve">
+    <value>Префикс наряда</value>
+  </data>
+  <data name="SettingsOutfitPrefixTip" xml:space="preserve">
+    <value>С чего начинаются Editor ID новых нарядов</value>
+  </data>
+  <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
+    <value>Префикс наряда может содержать только буквы, цифры и знаки подчёркивания</value>
   </data>
   <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
     <value>Как позволяют игра и заголовок plugin</value>

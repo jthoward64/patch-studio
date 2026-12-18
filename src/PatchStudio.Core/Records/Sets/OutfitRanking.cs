@@ -109,17 +109,19 @@ internal sealed class OutfitRanking
         {
             roles.AddRange(gaps.Select((g, i) => new ProposedRole([.. g.Select(k => (IReadOnlyList<FormKey>)[k])], picks[i] is { } k ? g.IndexOf(k) : null, Filled: true)));
         }
-        HashSet<FormKey> pieces = [.. c.Alternatives.SelectMany(a => a)];
-        List<LighterProposal> lighter = [];
-        foreach (var (kind, mask) in new[] { (LighterOutfit.WithoutHead, _slots.Head), (LighterOutfit.WithoutHeadAndArms, _slots.Head | _slots.Arms) })
+        Dictionary<FormKey, LighterOutfit> leftOff = [];
+        foreach (var k in roles.SelectMany(r => r.Alternatives).SelectMany(a => a).Where(k => k != _seed && Slots(k) != 0))
         {
-            HashSet<FormKey> kept = [.. pieces.Where(k => k == _seed || Slots(k) == 0 || (Slots(k) & ~mask) != 0)];
-            if (!kept.SetEquals(pieces) && !lighter.Any(l => l.Pieces.SetEquals(kept)))
+            if ((Slots(k) & ~_slots.Head) == 0)
             {
-                lighter.Add(new(kind, kept));
+                leftOff[k] = LighterOutfit.WithoutHead;
+            }
+            else if ((Slots(k) & ~(_slots.Head | _slots.Arms)) == 0)
+            {
+                leftOff[k] = LighterOutfit.WithoutHeadAndArms;
             }
         }
-        return new(_seed, roles, c.Picks is not null, lighter);
+        return new(_seed, roles, c.Picks is not null, leftOff);
     }
 
     // each group of the mod's other pieces on slots the set leaves free, best matching first

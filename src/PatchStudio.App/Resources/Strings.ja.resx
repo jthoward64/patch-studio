@@ -1758,6 +1758,51 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>これらのセル用の新しいロケーション…</value>
   </data>
+  <data name="RecordsCreateOutfits" xml:space="preserve">
+    <value>衣装を作成…</value>
+  </data>
+  <data name="RecordsCreateOutfitsTip" xml:space="preserve">
+    <value>選択した防具のセットから衣装一式を提案する</value>
+  </data>
+  <data name="CreateOutfitsTitle" xml:space="preserve">
+    <value>衣装を作成</value>
+  </data>
+  <data name="CreateOutfitsProposing" xml:space="preserve">
+    <value>衣装を提案中…</value>
+  </data>
+  <data name="CreateOutfitsComplete" xml:space="preserve">
+    <value>完全</value>
+  </data>
+  <data name="CreateOutfitsWithoutHead" xml:space="preserve">
+    <value>頭なし</value>
+  </data>
+  <data name="CreateOutfitsWithoutHeadAndArms" xml:space="preserve">
+    <value>頭と腕なし</value>
+  </data>
+  <data name="CreateOutfitsNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="CreateOutfitsRole" xml:space="preserve">
+    <value>部品</value>
+  </data>
+  <data name="CreateOutfitsFilledTip" xml:space="preserve">
+    <value>*MOD の他の防具から* このセットにはここに入る部品がありません</value>
+  </data>
+  <data name="CreateOutfitsMixed" xml:space="preserve">
+    <value>MOD の他の防具の部品を含む</value>
+  </data>
+  <data name="CreateOutfitsEmpty" xml:space="preserve">
+    <value>これらの防具からは衣装を作成できません: どのセットにも含まれていません</value>
+  </data>
+  <data name="CreateOutfitsHint" xml:space="preserve">
+    <value>採用した衣装はそれぞれプロジェクト独自の Outfit レコードになり、配布するまで誰も着用しません</value>
+  </data>
+  <data name="CreateOutfitsCreate" xml:space="preserve">
+    <value>作成(_R)</value>
+  </data>
+  <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
+    <value>採用した別の衣装がこの Editor ID を使っています</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
@@ -4175,6 +4220,15 @@
   </data>
   <data name="SettingsLowerRangeTip" xml:space="preserve">
     <value>プロジェクトが作成するレコードが plugin 内で 800 未満の ID を使えるか</value>
+  </data>
+  <data name="SettingsOutfitPrefix" xml:space="preserve">
+    <value>衣装の接頭辞</value>
+  </data>
+  <data name="SettingsOutfitPrefixTip" xml:space="preserve">
+    <value>新しい衣装の Editor ID の先頭に付ける文字列</value>
+  </data>
+  <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
+    <value>衣装の接頭辞には英字、数字、アンダースコアのみ使用できます</value>
   </data>
   <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
     <value>ゲームと plugin ヘッダーが許す場合</value>

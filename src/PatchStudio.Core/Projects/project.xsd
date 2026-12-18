@@ -57,6 +57,7 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:attribute name="lowerRange" type="xs:boolean"/>
       <!-- whether the modlist's installed framework rule files are left unread -->
       <xs:attribute name="pluginsOnly" type="xs:boolean"/>
+      <xs:attribute name="outfitPrefix" type="xs:string"/>
     </xs:complexType>
   </xs:element>
 

@@ -34,14 +34,16 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
     private readonly IReadOnlyDictionary<string, string> _outputs;
     private readonly bool? _lower;
     private readonly bool _pluginsOnly;
+    private readonly string _outfitPrefix;
 
     public ProjectSettingsViewModel(ProjectViewModel project)
     {
         _project = project;
         var session = project.Session!;
         var settings = session.Project;
-        (_name, _outputs, _lower, _pluginsOnly) = (settings.Name, settings.OutputNames, settings.LowerRange, settings.PluginsOnly);
+        (_name, _outputs, _lower, _pluginsOnly, _outfitPrefix) = (settings.Name, settings.OutputNames, settings.LowerRange, settings.PluginsOnly, settings.OutfitPrefix);
         PluginsOnly = _pluginsOnly;
+        OutfitPrefix = _outfitPrefix;
         Name = _name;
         Outputs =
         [
@@ -107,13 +109,24 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         set => PluginsOnly = !value;
     }
 
+    /// <summary>What the editor IDs of outfits created from proposals start with.</summary>
+    public string OutfitPrefix
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsDirty));
+        }
+    }
+
     /// <summary>Says how many IDs are kept for forms the project no longer has.</summary>
     public string Retired => _project.Session is { RetiredIds: > 0 and var count } ? Formats.Format(Formats.SettingsRetiredIds, count) : Strings.SettingsNoRetiredIds;
 
     /// <summary>Takes back the kept IDs at once, so new forms may take them.</summary>
     public ReactiveCommand<Unit, Unit> Reclaim { get; }
 
-    public bool IsDirty => Name.Trim() != _name || LowerRange.Allowed != _lower || PluginsOnly != _pluginsOnly || Outputs.Any(o => o.Name.Trim() != (_outputs.GetValueOrDefault(o.Target) ?? ""));
+    public bool IsDirty => Name.Trim() != _name || LowerRange.Allowed != _lower || PluginsOnly != _pluginsOnly || OutfitPrefix.Trim() != _outfitPrefix || Outputs.Any(o => o.Name.Trim() != (_outputs.GetValueOrDefault(o.Target) ?? ""));
 
     public string? Apply()
     {
@@ -121,8 +134,12 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         {
             return Strings.SettingsProjectNameMissing;
         }
+        if (!OutfitPrefix.Trim().All(c => char.IsAsciiLetterOrDigit(c) || c == '_'))
+        {
+            return Strings.SettingsOutfitPrefixInvalid;
+        }
         _ = _project.ApplySettingsAsync(
-            name, Outputs.Where(o => o.Name.Trim().Length > 0).ToDictionary(o => o.Target, o => o.Name.Trim(), StringComparer.Ordinal), LowerRange.Allowed, PluginsOnly);
+            name, Outputs.Where(o => o.Name.Trim().Length > 0).ToDictionary(o => o.Target, o => o.Name.Trim(), StringComparer.Ordinal), LowerRange.Allowed, PluginsOnly, OutfitPrefix.Trim());
         return null;
     }
 }

@@ -232,15 +232,17 @@ public sealed class LayersPanelTests
         page.ReadsConfigs.ShouldBeTrue();
         page.PluginsOnly = true;
         page.ReadsConfigs.ShouldBeFalse();
+        page.OutfitPrefix = " PS_ ";
         page.IsDirty.ShouldBeTrue();
         page.Apply().ShouldBeNull();
 
         await Ui.Until(() => project.Session!.Project.PluginsOnly, "the settings applied").ConfigureAwait(true);
         project.DisplayName.ShouldBe("Armory Patch");
         var settled = project.Session!.Project;
-        (settled.OutputName("kid"), settled.OutputName(EspWriter.Id), settled.LowerRange, settled.PluginsOnly).ShouldBe(("Armory Keywords", "Armory Patch", false, true));
+        (settled.OutputName("kid"), settled.OutputName(EspWriter.Id), settled.LowerRange, settled.PluginsOnly, settled.OutfitPrefix).ShouldBe(("Armory Keywords", "Armory Patch", false, true, "PS_"));
         project.Session.Frameworks.ShouldNotBeEmpty();
         new ProjectSettingsViewModel(project) { Name = " " }.Apply().ShouldBe(Strings.SettingsProjectNameMissing);
+        new ProjectSettingsViewModel(project) { OutfitPrefix = "PS-" }.Apply().ShouldBe(Strings.SettingsOutfitPrefixInvalid);
     });
 
     [Fact]

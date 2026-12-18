@@ -28,6 +28,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>Whether the editor leaves the modlist's installed framework rule files unread; the project's own framework layers still apply.</summary>
     public bool PluginsOnly { get; init; }
 
+    /// <summary>What the editor IDs of outfits created from proposals start with; empty for nothing.</summary>
+    public string OutfitPrefix { get; init; } = "";
+
     /// <summary>Each flagged record's review flag.</summary>
     public IReadOnlyDictionary<FormKey, FlagKind> Flags { get; init; } = new Dictionary<FormKey, FlagKind>();
 
@@ -76,6 +79,7 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         && Modlist == other.Modlist
         && LowerRange == other.LowerRange
         && PluginsOnly == other.PluginsOnly
+        && OutfitPrefix == other.OutfitPrefix
         && LastExport == other.LastExport
         && Stack.SequenceEqual(other.Stack)
         && Layers.OrderBy(l => l.Id, StringComparer.Ordinal).SequenceEqual(other.Layers.OrderBy(l => l.Id, StringComparer.Ordinal))

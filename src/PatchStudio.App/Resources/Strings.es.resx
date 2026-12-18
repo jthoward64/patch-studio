@@ -1755,6 +1755,51 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>Nueva localización para estas celdas…</value>
   </data>
+  <data name="RecordsCreateOutfits" xml:space="preserve">
+    <value>Crear atuendos…</value>
+  </data>
+  <data name="RecordsCreateOutfitsTip" xml:space="preserve">
+    <value>Proponer atuendos completos a partir de los conjuntos de las armaduras seleccionadas</value>
+  </data>
+  <data name="CreateOutfitsTitle" xml:space="preserve">
+    <value>Crear atuendos</value>
+  </data>
+  <data name="CreateOutfitsProposing" xml:space="preserve">
+    <value>Proponiendo atuendos…</value>
+  </data>
+  <data name="CreateOutfitsComplete" xml:space="preserve">
+    <value>Completo</value>
+  </data>
+  <data name="CreateOutfitsWithoutHead" xml:space="preserve">
+    <value>Sin cabeza</value>
+  </data>
+  <data name="CreateOutfitsWithoutHeadAndArms" xml:space="preserve">
+    <value>Sin cabeza ni brazos</value>
+  </data>
+  <data name="CreateOutfitsNone" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="CreateOutfitsRole" xml:space="preserve">
+    <value>Pieza</value>
+  </data>
+  <data name="CreateOutfitsFilledTip" xml:space="preserve">
+    <value>*De las otras armaduras del mod* El conjunto no tiene pieza aquí</value>
+  </data>
+  <data name="CreateOutfitsMixed" xml:space="preserve">
+    <value>Con piezas de las otras armaduras del mod</value>
+  </data>
+  <data name="CreateOutfitsEmpty" xml:space="preserve">
+    <value>No se puede crear ningún atuendo con estas armaduras: ningún conjunto las contiene</value>
+  </data>
+  <data name="CreateOutfitsHint" xml:space="preserve">
+    <value>Cada atuendo elegido pasa a ser un registro Outfit propio del proyecto, que nadie lleva hasta que se reparta</value>
+  </data>
+  <data name="CreateOutfitsCreate" xml:space="preserve">
+    <value>C_rear</value>
+  </data>
+  <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
+    <value>Otro atuendo elegido tiene este Editor ID</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
@@ -4175,6 +4220,15 @@
   </data>
   <data name="SettingsLowerRangeTip" xml:space="preserve">
     <value>Si los registros que crea el proyecto pueden usar ID por debajo de 800 en sus plugins</value>
+  </data>
+  <data name="SettingsOutfitPrefix" xml:space="preserve">
+    <value>Prefijo de atuendo</value>
+  </data>
+  <data name="SettingsOutfitPrefixTip" xml:space="preserve">
+    <value>Con qué empiezan los Editor ID de los atuendos nuevos</value>
+  </data>
+  <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
+    <value>Un prefijo de atuendo solo admite letras, dígitos y guiones bajos</value>
   </data>
   <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
     <value>Según lo que permitan el juego y la cabecera del plugin</value>

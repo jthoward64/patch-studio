@@ -1,0 +1,78 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Projects.Proposals"
+        x:Class="PatchStudio.Views.Projects.CreateOutfitsWindow"
+        x:DataType="vm:CreateOutfitsViewModel"
+        Title="{x:Static res:Strings.CreateOutfitsTitle}"
+        Width="720" Height="640" MinWidth="480" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <TextBlock Classes="hint" Text="{x:Static res:Strings.CreateOutfitsHint}" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.CreateOutfitsCreate}" Click="Create" IsDefault="True"
+                IsEnabled="{Binding CanCreate}" MinWidth="88" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:OutfitCardViewModel">
+            <Border Classes="card" Padding="8">
+              <StackPanel Spacing="{StaticResource FormRowSpacing}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                  <TextBlock Classes="hint" Text="{x:Static res:Strings.CreateOutfitsMixed}" IsVisible="{Binding Mixed}" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Roles}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OutfitRoleViewModel">
+                      <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" MinWidth="200" MaxWidth="320" Margin="0,0,8,4"
+                                AutomationProperties.Name="{x:Static res:Strings.CreateOutfitsRole}" ToolTip.Tip="{Binding Tip}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:RoleChoice">
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Variants}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OutfitVariantViewModel">
+                      <StackPanel IsVisible="{Binding Offered}" Spacing="2">
+                        <DockPanel>
+                          <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Take}" Content="{Binding Label}" MinWidth="{StaticResource FieldLabelWidth}" />
+                          <TextBox Text="{Binding EditorId}" IsEnabled="{Binding Take}" AutomationProperties.Name="{x:Static res:Strings.NewRecordEditorId}" />
+                        </DockPanel>
+                        <TextBlock Classes="hint" Text="{Binding Shown}" TextWrapping="Wrap" />
+                        <TextBlock Classes="warning" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

@@ -1719,6 +1719,51 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>Neuer Ort für diese Zellen…</value>
   </data>
+  <data name="RecordsCreateOutfits" xml:space="preserve">
+    <value>Outfits erstellen…</value>
+  </data>
+  <data name="RecordsCreateOutfitsTip" xml:space="preserve">
+    <value>Ganze Outfits aus den Sets der ausgewählten Rüstungen vorschlagen</value>
+  </data>
+  <data name="CreateOutfitsTitle" xml:space="preserve">
+    <value>Outfits erstellen</value>
+  </data>
+  <data name="CreateOutfitsProposing" xml:space="preserve">
+    <value>Outfits werden vorgeschlagen…</value>
+  </data>
+  <data name="CreateOutfitsComplete" xml:space="preserve">
+    <value>Vollständig</value>
+  </data>
+  <data name="CreateOutfitsWithoutHead" xml:space="preserve">
+    <value>Ohne Kopf</value>
+  </data>
+  <data name="CreateOutfitsWithoutHeadAndArms" xml:space="preserve">
+    <value>Ohne Kopf und Arme</value>
+  </data>
+  <data name="CreateOutfitsNone" xml:space="preserve">
+    <value>Keins</value>
+  </data>
+  <data name="CreateOutfitsRole" xml:space="preserve">
+    <value>Teil</value>
+  </data>
+  <data name="CreateOutfitsFilledTip" xml:space="preserve">
+    <value>*Aus den anderen Rüstungen der Mod* Das Set hat hier kein Teil</value>
+  </data>
+  <data name="CreateOutfitsMixed" xml:space="preserve">
+    <value>Mit Teilen aus den anderen Rüstungen der Mod</value>
+  </data>
+  <data name="CreateOutfitsEmpty" xml:space="preserve">
+    <value>Aus diesen Rüstungen lässt sich kein Outfit erstellen: kein Set enthält sie</value>
+  </data>
+  <data name="CreateOutfitsHint" xml:space="preserve">
+    <value>Jedes übernommene Outfit wird ein eigener Outfit-Record des Projekts, den niemand trägt, bis er verteilt wird</value>
+  </data>
+  <data name="CreateOutfitsCreate" xml:space="preserve">
+    <value>E_rstellen</value>
+  </data>
+  <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
+    <value>Ein anderes übernommenes Outfit hat diese Editor ID</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
@@ -4175,6 +4220,15 @@
   </data>
   <data name="SettingsLowerRangeTip" xml:space="preserve">
     <value>Ob vom Projekt erstellte Datensätze in seinen Plugins IDs unter 800 nehmen dürfen</value>
+  </data>
+  <data name="SettingsOutfitPrefix" xml:space="preserve">
+    <value>Outfit-Präfix</value>
+  </data>
+  <data name="SettingsOutfitPrefixTip" xml:space="preserve">
+    <value>Womit die Editor IDs neuer Outfits beginnen</value>
+  </data>
+  <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
+    <value>Ein Outfit-Präfix darf nur Buchstaben, Ziffern und Unterstriche enthalten</value>
   </data>
   <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
     <value>Wie Spiel und Plugin-Header es erlauben</value>

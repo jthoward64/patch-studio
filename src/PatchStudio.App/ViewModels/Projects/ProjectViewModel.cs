@@ -16,6 +16,7 @@ using PatchStudio.Core.Logging;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Sets;
 using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
@@ -108,6 +109,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
         CreateRecord = ReactiveCommand.CreateFromTask<NewRecordRequest>(CreateRecordAsync, canStart);
+        CreateOutfits = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(CreateOutfitsAsync, canStart);
         _recipes = new RecipeRunner(() => Session, ChangeAsync, GenerateAsync, (layer, step) => RerunIntoAsync(layer, step), _working, () => _disposed, AskRunRecipes, AskFollowOns, ShowRunResult, runs, ShowProblems, FollowPluginsAsync);
         _watch = new Tools.ModlistWatch(() => Session, () => modlist!.Open().Source, TakeAsync, ShowNotice);
         ToolLayers = new Tools.ToolLayers(GenerateAsync, RerunIntoAsync, _working, ShowNotice, ShowProblems, _watch, () => Session, () => _builders!.ReadyAsync(null));
@@ -206,6 +208,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(_changed.Select(r => r?.Changed).Merge(_rebuilt).Subscribe(Relist));
             _subscriptions.Add(Records.NewRecord.Subscribe(kind => CreateRecord.Run(new NewRecordRequest(kind, []))));
             _subscriptions.Add(Records.NewLocation.Subscribe(rows => CreateRecord.Run(new NewRecordRequest(Session!.Records.Kind(RecordLinks.Takes(RecordLink.Location)!), rows))));
+            _subscriptions.Add(Records.CreateOutfits.Subscribe(rows => CreateOutfits.Run(rows)));
             _subscriptions.Add(Records.RunRecipes.Subscribe(rows => RunRecipesFor.Run(rows)));
             _subscriptions.Add(Records.ReplaceLinks.Subscribe(rows => ReplaceLinksIn.Run(rows)));
             _subscriptions.Add(Records.ReplaceEverywhere.Subscribe(row => ReplaceEverywhere.Run(row)));
@@ -308,12 +311,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="outputs">The name each target's file takes, by writer ID; a target not listed takes the project's name.</param>
     /// <param name="lowerRange">Whether created records may take IDs from 001; null for the game and header's rule.</param>
     /// <param name="pluginsOnly">Whether the modlist's installed framework rule files are left unread.</param>
-    public async Task ApplySettingsAsync(string name, IReadOnlyDictionary<string, string> outputs, bool? lowerRange, bool pluginsOnly)
+    /// <param name="outfitPrefix">What the editor IDs of outfits created from proposals start with.</param>
+    public async Task ApplySettingsAsync(string name, IReadOnlyDictionary<string, string> outputs, bool? lowerRange, bool pluginsOnly, string outfitPrefix)
     {
         await ChangeAsync((s, p) =>
         {
             s.Rename(name);
-            return s.Edit(project => project with { OutputNames = outputs, LowerRange = lowerRange, PluginsOnly = pluginsOnly }, p);
+            return s.Edit(project => project with { OutputNames = outputs, LowerRange = lowerRange, PluginsOnly = pluginsOnly, OutfitPrefix = outfitPrefix }, p);
         }).ConfigureAwait(true);
         this.RaisePropertyChanged(nameof(DisplayName));
     }
@@ -396,6 +400,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks for a record of the project's own and creates it, with any cells given in it, then selects it where its type is listed.</summary>
     public ReactiveCommand<NewRecordRequest, Unit> CreateRecord { get; }
+
+    /// <summary>Proposes outfits from the armors and makes those the user takes, as one undo step.</summary>
+    public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> CreateOutfits { get; }
 
     /// <summary>
     /// Asks which run type to run on the records and how, then applies what it picks as one undo step; clashing picks are left, with an offer
@@ -519,6 +526,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks the user what a new record is called and links to: true to create it.</summary>
     public Interaction<NewRecordViewModel, bool> AskNewRecord { get; } = new();
+
+    public Interaction<Proposals.CreateOutfitsViewModel, bool> AskCreateOutfits { get; } = new();
 
     /// <summary>Asks which layer a change the active layer cannot hold goes into: true to go on.</summary>
     public Interaction<LayerOfferViewModel, bool> AskLayer { get; } = new();
@@ -1095,6 +1104,37 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             ShowProblems([Formats.Format(Formats.EditSkipped, step.Skipped.Count)]);
         }
         Records?.Reveal(kind, created);
+    }
+
+    private async Task CreateOutfitsAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        var session = Session!;
+        var outfits = session.Records.Kind("Outfit");
+        Proposals.CreateOutfitsViewModel? asked = null;
+        await WorkAsync(Strings.CreateOutfitsProposing, async _ => asked = await Task.Run(() =>
+        {
+            var proposals = OutfitProposals.Of(session.Records, session.Modlist.ModOf, [.. rows.Select(r => r.Record)]);
+            var armors = session.Catalog(session.Records.Kind("Armor"));
+            var pieces = proposals.Values.SelectMany(p => p).SelectMany(p => p.Roles.SelectMany(r => r.Alternatives).SelectMany(a => a).Append(p.Seed)).Distinct()
+                .Select(armors.Find).OfType<RecordSummary>().ToDictionary(r => r.FormKey);
+            return new Proposals.CreateOutfitsViewModel(proposals, pieces, session.Catalog(outfits).Records, session.Project.OutfitPrefix);
+        }).ConfigureAwait(true)).ConfigureAwait(true);
+        using var _ = asked;
+        if (asked is null || !await AskCreateOutfits.Handle(asked).ConfigureAwait(true))
+        {
+            return;
+        }
+        var taken = asked.Taken;
+        IReadOnlyList<FormKey> made = [];
+        await ChangeAsync((s, p) =>
+        {
+            (made, var actions) = OutfitRecords.Plan(s.Project, s.Modlist.Release, taken);
+            return s.Do(actions, p);
+        }).ConfigureAwait(true);
+        if (made is [var first, ..])
+        {
+            Records?.Reveal(outfits, first);
+        }
     }
 
     private void KeptOutsideUndo(ProjectSession session)

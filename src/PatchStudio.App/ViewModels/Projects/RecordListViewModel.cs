@@ -81,6 +81,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         _act = act;
         KeepTraits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         NewLocation = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
+        CreateOutfits = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         _subscriptions.Add(changeable.Subscribe(c => Changeable = c));
         NewRecord = ReactiveCommand.Create(() => Kind!, this.WhenAnyValue(l => l.Kind, l => l.Changeable, (k, c) => c && k is not null && CreatableKinds.Names.Contains(k.Name)));
         RunRecipes = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
@@ -441,6 +442,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         row is null || SelectedRows.Contains(row) ? SelectedRows : WithStacks([row]);
 
     /// <summary>Whether the rows a row is acted on with are all records the project creates.</summary>
+    /// <summary>Whether the rows acted on are all armors.</summary>
+    public bool ActsOnArmors(RecordRowViewModel? row) => new TraitsTarget(ActedOn(row)).Kind is { Name: "Armor" };
+
     public bool ActsOnCreated(RecordRowViewModel? row) => ActedOn(row) is { Count: > 0 } rows && rows.All(r => r.Record.FormKey.ModKey == Core.Patching.ProjectRecords.Plugin);
 
     /// <summary>What clearing the project's edits to records does, as the project stands; null while no project is open.</summary>
@@ -514,6 +518,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
 
     /// <summary>Asks for a new location for the cells acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> NewLocation { get; }
+
+    /// <summary>Asks for outfits proposed from the armors acted on.</summary>
+    public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> CreateOutfits { get; }
 
     /// <summary>Asks for Recipes to be run on the rows acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> RunRecipes { get; }

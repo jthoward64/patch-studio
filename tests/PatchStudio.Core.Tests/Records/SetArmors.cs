@@ -26,7 +26,10 @@ internal static class SetArmors
     }
 
     /// <summary>The records of the plugins, each written in a mod named after it, in load order.</summary>
-    public static RecordResolver Load(TempTree tree, params SkyrimMod[] plugins)
+    public static RecordResolver Load(TempTree tree, params SkyrimMod[] plugins) => new(Data(tree, plugins), RecordKinds.For(GameRelease.SkyrimSE));
+
+    /// <summary>The profile of the plugins, each written in a mod named after it, in load order.</summary>
+    public static GameData Data(TempTree tree, params SkyrimMod[] plugins)
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
         foreach (var plugin in plugins)
@@ -36,6 +39,6 @@ internal static class SetArmors
             plugin.WriteToBinary(tree.Path($"{mods}/{name}/{plugin.ModKey.FileName}"));
         }
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", string.Concat(plugins.Select(p => $"*{p.ModKey.FileName}\n")));
-        return new RecordResolver(GameData.Load(TestAmethyst.Profile(tree, string.Concat(plugins.Reverse().Select(p => $"+{p.ModKey.Name}\n")))), RecordKinds.For(GameRelease.SkyrimSE));
+        return GameData.Load(TestAmethyst.Profile(tree, string.Concat(plugins.Reverse().Select(p => $"+{p.ModKey.Name}\n"))));
     }
 }

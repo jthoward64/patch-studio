@@ -1746,6 +1746,51 @@
   <data name="RecordsNewLocation" xml:space="preserve">
     <value>为这些单元格新建地点…</value>
   </data>
+  <data name="RecordsCreateOutfits" xml:space="preserve">
+    <value>创建服装…</value>
+  </data>
+  <data name="RecordsCreateOutfitsTip" xml:space="preserve">
+    <value>根据所选护甲的套装提出完整服装</value>
+  </data>
+  <data name="CreateOutfitsTitle" xml:space="preserve">
+    <value>创建服装</value>
+  </data>
+  <data name="CreateOutfitsProposing" xml:space="preserve">
+    <value>正在提出服装…</value>
+  </data>
+  <data name="CreateOutfitsComplete" xml:space="preserve">
+    <value>完整</value>
+  </data>
+  <data name="CreateOutfitsWithoutHead" xml:space="preserve">
+    <value>不含头部</value>
+  </data>
+  <data name="CreateOutfitsWithoutHeadAndArms" xml:space="preserve">
+    <value>不含头部和手臂</value>
+  </data>
+  <data name="CreateOutfitsNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="CreateOutfitsRole" xml:space="preserve">
+    <value>部件</value>
+  </data>
+  <data name="CreateOutfitsFilledTip" xml:space="preserve">
+    <value>*来自该模组的其他护甲* 套装在此处没有部件</value>
+  </data>
+  <data name="CreateOutfitsMixed" xml:space="preserve">
+    <value>含该模组其他护甲的部件</value>
+  </data>
+  <data name="CreateOutfitsEmpty" xml:space="preserve">
+    <value>这些护甲无法组成服装：没有套装包含它们</value>
+  </data>
+  <data name="CreateOutfitsHint" xml:space="preserve">
+    <value>每套采用的服装都会成为项目自有的 Outfit 记录，分配之前无人穿戴</value>
+  </data>
+  <data name="CreateOutfitsCreate" xml:space="preserve">
+    <value>创建(_R)</value>
+  </data>
+  <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
+    <value>另一套采用的服装已使用此 Editor ID</value>
+  </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
   </data>
@@ -4175,6 +4220,15 @@
   </data>
   <data name="SettingsLowerRangeTip" xml:space="preserve">
     <value>项目创建的记录能否在其 plugin 中使用低于 800 的 ID</value>
+  </data>
+  <data name="SettingsOutfitPrefix" xml:space="preserve">
+    <value>服装前缀</value>
+  </data>
+  <data name="SettingsOutfitPrefixTip" xml:space="preserve">
+    <value>新服装的 Editor ID 开头</value>
+  </data>
+  <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
+    <value>服装前缀只能包含字母、数字和下划线</value>
   </data>
   <data name="SettingsLowerRangeAutomatic" xml:space="preserve">
     <value>按游戏和 plugin 头的允许</value>

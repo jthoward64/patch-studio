@@ -36,6 +36,7 @@ public sealed class OutfitProposalsTests
         best.Roles.Single(r => r.Alternatives.Any(a => a.Contains(redHood.FormKey))).Alternatives[0].ShouldBe([blackHood.FormKey]);
         best.Lighter.ShouldHaveSingleItem().Kind.ShouldBe(LighterOutfit.WithoutHead);
         best.Lighter[0].Pieces.ShouldBe([blackArmor.FormKey, boots.FormKey], ignoreOrder: true);
+        best.LighterOf(new HashSet<FormKey> { redHood.FormKey, blackArmor.FormKey, boots.FormKey }).ShouldHaveSingleItem().Pieces.ShouldBe([blackArmor.FormKey, boots.FormKey], ignoreOrder: true);
         var filled = proposals.First(p => p.Mixed);
         filled.Pieces.ShouldBe([blackHood.FormKey, blackArmor.FormKey, boots.FormKey, gloves.FormKey], ignoreOrder: true);
         filled.Roles.Single(r => r.Filled).Alternatives.ShouldBe([[gloves.FormKey]]);

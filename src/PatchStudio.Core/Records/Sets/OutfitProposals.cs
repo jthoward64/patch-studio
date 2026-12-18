@@ -27,11 +27,31 @@ public sealed record ProposedRole(IReadOnlyList<IReadOnlyList<FormKey>> Alternat
 /// <param name="Seed">The armor proposed from.</param>
 /// <param name="Roles">The seed's role first, then its set's others, then those filled from the mod's other pieces.</param>
 /// <param name="Mixed">Whether a role is filled from the mod's other pieces.</param>
-/// <param name="Lighter">The same less what sits only on the head, then less the head and arms; one no lighter, or as light as an earlier one, left out.</param>
-public sealed record OutfitProposal(FormKey Seed, IReadOnlyList<ProposedRole> Roles, bool Mixed, IReadOnlyList<LighterProposal> Lighter)
+/// <param name="LeftOff">The lightest outfit that leaves off each piece any role offers; a piece absent stays in every outfit.</param>
+public sealed record OutfitProposal(FormKey Seed, IReadOnlyList<ProposedRole> Roles, bool Mixed, IReadOnlyDictionary<FormKey, LighterOutfit> LeftOff)
 {
     /// <summary>The pieces chosen in every role.</summary>
     public IReadOnlySet<FormKey> Pieces { get; } = Roles.Where(r => r.Chosen is not null).SelectMany(r => r.Alternatives[r.Chosen!.Value]).ToHashSet();
+
+    /// <summary>The lighter outfits of the pieces chosen.</summary>
+    public IReadOnlyList<LighterProposal> Lighter => LighterOf(Pieces);
+
+    /// <summary>The pieces less what sits only on the head, then less the head and arms; one no lighter, or as light as an earlier one, left out.</summary>
+    /// <param name="pieces">An outfit's pieces, from the alternatives the roles offer.</param>
+    public IReadOnlyList<LighterProposal> LighterOf(IReadOnlySet<FormKey> pieces)
+    {
+        ArgumentNullException.ThrowIfNull(pieces);
+        List<LighterProposal> lighter = [];
+        foreach (var kind in Enum.GetValues<LighterOutfit>())
+        {
+            HashSet<FormKey> kept = [.. pieces.Where(k => !LeftOff.TryGetValue(k, out var off) || off > kind)];
+            if (!kept.SetEquals(pieces) && !lighter.Any(l => l.Pieces.SetEquals(kept)))
+            {
+                lighter.Add(new(kind, kept));
+            }
+        }
+        return lighter;
+    }
 }
 
 /// <summary>Whole outfits built from the set of an armor: one alternative a role, no slot taken twice, the body covered, best first.</summary>

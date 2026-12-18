@@ -57,7 +57,7 @@ internal sealed class LayerBuilds(
                 // a report can come after the end
                 if (running)
                 {
-                    working.OnNext(new BusyWork(now.Text, now.Share, stop));
+                    working.OnNext(new BusyWork(now.Text, now.Share, stop, Counted: true));
                 }
             });
             LayerMade outcome;

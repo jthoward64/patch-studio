@@ -146,12 +146,12 @@ public sealed class ProjectHoldingTests
         progress.Report(0.2);
         await Task.Delay(50).ConfigureAwait(true);
         progress.Report(0.3);
-        await Ui.Until(() => busy.Left is not null && Left() is { IsVisible: true } shown && shown.Text == busy.Left, "the time left to be shown").ConfigureAwait(true);
+        await Ui.Until(() => busy.Time is not null && Left() is { IsVisible: true } shown && shown.Text == busy.Time, "the time left to be shown").ConfigureAwait(true);
         finish.SetResult();
         await working.ConfigureAwait(true);
         await Ui.Until(() => !busy.Working, "the work to end").ConfigureAwait(true);
 
-        busy.Left.ShouldBeNull();
+        busy.Time.ShouldBeNull();
         errors.Logged.ShouldNotContain(e => e.Contains("Busy", StringComparison.Ordinal) || e.Contains("Left", StringComparison.Ordinal));
         window.Close();
     });

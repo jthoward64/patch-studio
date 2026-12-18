@@ -31,6 +31,7 @@ internal static class Formats
     public static readonly CompositeFormat SuggestionRule = CompositeFormat.Parse(Strings.SuggestionRule);
     public static readonly CompositeFormat ApplyingSuggestions = CompositeFormat.Parse(Strings.ApplyingSuggestions);
     public static readonly CompositeFormat TimeLeft = CompositeFormat.Parse(Strings.TimeLeft);
+    public static readonly CompositeFormat TimeElapsed = CompositeFormat.Parse(Strings.TimeElapsed);
     public static readonly CompositeFormat SuggestionsLeftClashing = CompositeFormat.Parse(Strings.SuggestionsLeftClashing);
     public static readonly CompositeFormat RunResultChanged = CompositeFormat.Parse(Strings.RunResultChanged);
     public static readonly CompositeFormat RunResultByType = CompositeFormat.Parse(Strings.RunResultByType);

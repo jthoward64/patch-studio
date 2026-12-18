@@ -105,7 +105,7 @@ internal sealed class BodySlideRunner(
         }
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token);
+        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true)), cancel.Token);
         try
         {
             if (!await watch.FollowAsync(work).ConfigureAwait(true) || session() is not { } open)
@@ -122,7 +122,7 @@ internal sealed class BodySlideRunner(
                 // a report can come after the end
                 if (building)
                 {
-                    working.OnNext(new BusyWork(Formats.Format(Formats.BodySlideBuilding, done, total), total == 0 ? null : (double)done / total, stop));
+                    working.OnNext(new BusyWork(Formats.Format(Formats.BodySlideBuilding, done, total), total == 0 ? null : (double)done / total, stop, Counted: true));
                 }
             }
             Say(0);

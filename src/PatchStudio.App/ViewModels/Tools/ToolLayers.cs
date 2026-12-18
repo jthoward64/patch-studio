@@ -46,7 +46,7 @@ internal sealed class ToolLayers(
         }
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop)), cancel.Token, UntilDone);
+        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true)), cancel.Token, UntilDone);
         ITool? tool = null;
         IReadOnlyList<string> changed = [];
         try
@@ -123,7 +123,7 @@ internal sealed class ToolLayers(
             }
             finally
             {
-                working.OnNext(new BusyWork(Formats.Format(Formats.ToolRunning, name), null, stop));
+                working.OnNext(new BusyWork(Formats.Format(Formats.ToolRunning, name), null, stop, Counted: true));
             }
         }
     }

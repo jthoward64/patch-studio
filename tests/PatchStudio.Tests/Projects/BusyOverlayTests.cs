@@ -66,10 +66,10 @@ public sealed class BusyOverlayTests
 
         Report(0, 0);
         Report(2, 0.125);
-        (overlay.Remaining, overlay.Left).ShouldBe((null, null));
+        (overlay.Remaining, overlay.Time).ShouldBe((null, null));
         Report(4, 0.25);
         overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(12));
-        overlay.Left.ShouldBe(Formats.Format(Formats.TimeLeft, "0:12"));
+        overlay.Time.ShouldBe(Formats.Format(Formats.TimeLeft, "0:12"));
         time.AdvanceTo(start + TimeSpan.FromSeconds(5) + TimeSpan.FromTicks(1));
         overlay.Remaining.ShouldBe(TimeSpan.FromSeconds(11));
 
@@ -85,7 +85,7 @@ public sealed class BusyOverlayTests
 
         time.AdvanceBy(TimeSpan.FromSeconds(30));
         overlay.Remaining.ShouldBe(TimeSpan.Zero);
-        overlay.Left.ShouldBe(Formats.Format(Formats.TimeLeft, "0:00"));
+        overlay.Time.ShouldBe(Formats.Format(Formats.TimeLeft, "0:00"));
         BusyOverlay.Tick.ShouldBe(TimeSpan.FromSeconds(1));
         BusyOverlay.Reports.ShouldBe(3);
         BusyOverlay.Smoothing.ShouldBe(TimeSpan.FromSeconds(10));
@@ -152,7 +152,7 @@ public sealed class BusyOverlayTests
         Report(21, new BusyWork("Reading", 0.5));
         Report(22, new BusyWork("Reading", 0.75));
         time.AdvanceBy(TimeSpan.FromSeconds(5));
-        (overlay.Remaining, overlay.Left).ShouldBe((null, null));
+        (overlay.Remaining, overlay.Time).ShouldBe((null, null));
     }
 
     [Fact]
@@ -168,5 +168,40 @@ public sealed class BusyOverlayTests
         }
 
         overlay.Remaining.ShouldBeNull();
+    }
+
+    [Fact]
+    public void CountedWorkTellsHowLongItHasRunAcrossItsStagesUntilOtherWorkOrTimeLeftTakesOver()
+    {
+        var time = new HistoricalScheduler();
+        using var work = new Subject<BusyWork?>();
+        using var overlay = new BusyOverlay(work, time);
+        void Tell(BusyWork? value)
+        {
+            work.OnNext(value);
+            time.AdvanceBy(TimeSpan.FromTicks(1));
+        }
+
+        Tell(new BusyWork("Reading", null));
+        time.AdvanceBy(TimeSpan.FromSeconds(5));
+        overlay.Time.ShouldBeNull();
+        Tell(new BusyWork("Making textures", null, Counted: true));
+        overlay.Time.ShouldBe(Formats.Format(Formats.TimeElapsed, "0:00"));
+        time.AdvanceBy(TimeSpan.FromSeconds(65));
+        overlay.Time.ShouldBe(Formats.Format(Formats.TimeElapsed, "1:05"));
+        Tell(new BusyWork("Making detail", null, Counted: true));
+        time.AdvanceBy(TimeSpan.FromSeconds(10));
+        overlay.Time.ShouldBe(Formats.Format(Formats.TimeElapsed, "1:15"));
+
+        Tell(new BusyWork("Building layers", null));
+        overlay.Time.ShouldBeNull();
+        time.AdvanceBy(TimeSpan.FromSeconds(3));
+        Tell(new BusyWork("Making terrain", null, Counted: true));
+        time.AdvanceBy(TimeSpan.FromSeconds(2));
+        overlay.Time.ShouldBe(Formats.Format(Formats.TimeElapsed, "0:02"));
+        Tell(null);
+        overlay.Time.ShouldBeNull();
+        time.AdvanceBy(TimeSpan.FromSeconds(5));
+        overlay.Ran.ShouldBeNull();
     }
 }

@@ -1740,6 +1740,9 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>剩餘 {0}</value>
   </data>
+  <data name="TimeElapsed" xml:space="preserve">
+    <value>已用 {0}</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}：{1} 與 {2} 衝突，因此兩者皆未套用</value>
   </data>

@@ -35,6 +35,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
     private int _count;
     private (DateTimeOffset At, TimeSpan Left)? _estimate;
     private IDisposable? _ticking;
+    private IDisposable? _counting;
     private BusyWork? _current;
     private (string Text, long Started)? _logged;
     private IDisposable? _pending;
@@ -50,6 +51,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
             Working = w is not null;
             LogChange(w);
             Estimate(w);
+            Count(w);
             if (w is null)
             {
                 _pending?.Dispose();
@@ -92,12 +94,43 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
         private set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            this.RaisePropertyChanged(nameof(Left));
+            this.RaisePropertyChanged(nameof(Time));
         }
     }
 
-    /// <summary>What says how long the work has left; null while that is not known.</summary>
-    public string? Left => Remaining is { } remaining ? Formats.Format(Formats.TimeLeft, Clock.Text(remaining)) : null;
+    /// <summary>How long counted work has run, from the first of it in a row; null for other work.</summary>
+    public TimeSpan? Ran
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Time));
+        }
+    }
+
+    /// <summary>What says how long the work has left, or for counted work while that is not known how long it has run; null otherwise.</summary>
+    public string? Time => Remaining is { } remaining ? Formats.Format(Formats.TimeLeft, Clock.Text(remaining))
+        : Ran is { } ran ? Formats.Format(Formats.TimeElapsed, Clock.Text(ran))
+        : null;
+
+    private void Count(BusyWork? work)
+    {
+        if (work is not { Counted: true })
+        {
+            _counting?.Dispose();
+            _counting = null;
+            Ran = null;
+            return;
+        }
+        if (_counting is not null)
+        {
+            return;
+        }
+        var started = _ui.Now;
+        Ran = TimeSpan.Zero;
+        _counting = _ui.SchedulePeriodic(Tick, () => Ran = _ui.Now - started);
+    }
 
     private void Estimate(BusyWork? work)
     {
@@ -172,6 +205,7 @@ internal sealed class BusyOverlay : ReactiveObject, IDisposable
     {
         _pending?.Dispose();
         _ticking?.Dispose();
+        _counting?.Dispose();
         _subscription.Dispose();
     }
 }

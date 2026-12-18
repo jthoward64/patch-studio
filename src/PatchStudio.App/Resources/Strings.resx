@@ -1770,6 +1770,9 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>{0} left</value>
   </data>
+  <data name="TimeElapsed" xml:space="preserve">
+    <value>{0} elapsed</value>
+  </data>
   <data name="SuggestionsLeftClashing" xml:space="preserve">
     <value>{0}: {1} and {2} clash; neither applied</value>
   </data>

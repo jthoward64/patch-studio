@@ -15,8 +15,9 @@ internal interface ILodRunner
 
     /// <summary>Runs the program for a layer with no window shown.</summary>
     /// <param name="layer">The layer's ID.</param>
+    /// <param name="fresh">Whether nothing an earlier run made is used again.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    Task BuildAsync(string layer, CancellationToken batch);
+    Task BuildAsync(string layer, bool fresh, CancellationToken batch);
 
     /// <summary>Opens the program for the user to set a layer up, and takes the settings and what it made.</summary>
     Task SetUpAsync(string layer);

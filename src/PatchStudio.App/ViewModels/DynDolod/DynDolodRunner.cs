@@ -50,7 +50,8 @@ internal sealed class DynDolodRunner(
         return await _questions.Settings.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
     }
 
-    protected override LodOutcome Run(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) => Maker(with).Run(layer, mod, progress, cancel);
+    protected override LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, CancellationToken cancel) =>
+        Maker(with).Run(layer, mod, fresh, progress, cancel);
 
     protected override (LodSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) =>
         Maker(with).SetUp(layer, mod, progress, cancel);

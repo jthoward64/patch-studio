@@ -49,7 +49,7 @@ internal sealed class TerrainRunner(
         return await _questions.Terrain.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
     }
 
-    protected override LodOutcome Run(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) => Maker(with).Run(layer, mod, progress, cancel);
+    protected override LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, CancellationToken cancel) => Maker(with).Run(layer, mod, progress, cancel);
 
     protected override (TerrainSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) =>
         Maker(with).SetUp(layer, mod, progress, cancel);

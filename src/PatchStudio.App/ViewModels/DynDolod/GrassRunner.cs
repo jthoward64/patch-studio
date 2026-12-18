@@ -51,7 +51,7 @@ internal sealed class GrassRunner(
         return await _questions.Grass.Handle(asked).ConfigureAwait(true) ? asked.Settings : null;
     }
 
-    protected override LodOutcome Run(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) =>
+    protected override LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, CancellationToken cancel) =>
         new GrassMaker(with.Open, with.Program, with.Setup.GrassCache).Run(layer, mod, progress, cancel);
 
     protected override (GrassSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel) =>

@@ -5271,6 +5271,15 @@
   <data name="LodTextures" xml:space="preserve">
     <value>TexGen で LOD テクスチャを作成中…</value>
   </data>
+  <data name="LodTexturesKept" xml:space="preserve">
+    <value>以前 TexGen で作成した LOD テクスチャを使用中…</value>
+  </data>
+  <data name="LodTexturesFrom" xml:space="preserve">
+    <value>TexGen は実行されていません。LOD テクスチャとここにあるメッセージは {0:g} の実行のものです。</value>
+  </data>
+  <data name="LodBuildFresh" xml:space="preserve">
+    <value>新しいテクスチャで LOD を生成</value>
+  </data>
   <data name="LodGenerating" xml:space="preserve">
     <value>DynDOLOD で LOD を生成中…</value>
   </data>

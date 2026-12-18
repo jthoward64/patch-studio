@@ -12,6 +12,9 @@ public enum LodStage
     /// <summary>TexGen is at work.</summary>
     Textures,
 
+    /// <summary>What TexGen made before is used again.</summary>
+    TexturesKept,
+
     /// <summary>DynDOLOD is at work.</summary>
     Detail,
 

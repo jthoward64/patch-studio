@@ -319,6 +319,7 @@ internal static class Formats
     public static readonly CompositeFormat LodNoWine = CompositeFormat.Parse(Strings.LodNoWine);
     public static readonly CompositeFormat LodNoticeIntro = CompositeFormat.Parse(Strings.LodNoticeIntro);
     public static readonly CompositeFormat LodLeftOut = CompositeFormat.Parse(Strings.LodLeftOut);
+    public static readonly CompositeFormat LodTexturesFrom = CompositeFormat.Parse(Strings.LodTexturesFrom);
     public static readonly CompositeFormat LodQuestionTitle = CompositeFormat.Parse(Strings.LodQuestionTitle);
     public static readonly CompositeFormat SynthesisToolsFoundVersion = CompositeFormat.Parse(Strings.SynthesisToolsFoundVersion);
 

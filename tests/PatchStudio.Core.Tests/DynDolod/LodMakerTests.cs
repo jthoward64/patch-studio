@@ -20,6 +20,7 @@ public sealed class LodMakerTests : IDisposable
     private readonly SkyrimMo2 _game = new();
     private readonly LodProgram _program;
     private readonly FormKey _lever;
+    private readonly FormKey _cuirass;
 
     // written once, as a plugin written again counts as another
     private Modlist? _modlist;
@@ -27,6 +28,7 @@ public sealed class LodMakerTests : IDisposable
     public LodMakerTests()
     {
         _lever = _game.Master.Activators.AddNew("Lever").FormKey;
+        _cuirass = _game.Master.Armors.AddNew("Cuirass").FormKey;
         _game.Master.Worldspaces.AddNew("Tamriel");
         _game.Files("Detail", "meshes/lod/rock.nif", "rock");
         foreach (var world in new[] { "Tamriel", "Other", "TestWorld" })
@@ -156,9 +158,9 @@ public sealed class LodMakerTests : IDisposable
         (question.Program, question.Text, string.Join('|', question.Buttons)).ShouldBe(("TexGen", "Old textures found", "Ignore|Exit TexGen"));
 
         answer = null;
-        Should.Throw<OperationCanceledException>(() => Run(session, Answer));
+        Should.Throw<OperationCanceledException>(() => Run(session, Answer, fresh: true));
         answer = "Exit TexGen";
-        Should.Throw<LodFailedException>(() => Run(session, Answer)).Said.ShouldBe("Old textures found");
+        Should.Throw<LodFailedException>(() => Run(session, Answer, fresh: true)).Said.ShouldBe("Old textures found");
         File.Delete(Tree.Path("ask"));
         Tree.File("die", "");
         var failed = Should.Throw<LodFailedException>(() => Run(session, Answer));
@@ -193,6 +195,61 @@ public sealed class LodMakerTests : IDisposable
         File.Delete(Tree.Path("saved.ini"));
         Run(session);
         Seen("preset.ini").ReplaceLineEndings("\n").ShouldBe("[DynDOLOD]\nPreset=Low\nDoGrass=1\nLoadCandles=0\nTamriel=0\nOther=1\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=mine,Level1\n");
+    }
+
+    [Fact]
+    public void WhatTexGenMadeIsUsedAgainUntilSomethingItIsMadeFromChanges()
+    {
+        var session = Open(LodSettings.Default, new AddRule(new Edit(_cuirass, new SetName("Cuirass"))), new AddRule(new Edit(_lever, new SetName("Lever"))));
+
+        Run(session).TexturesFrom.ShouldBeNull();
+        TexGenRan().ShouldBeTrue();
+        File.ReadAllText(Tree.Path("project/layers/d/texgen/files/textures/lod/rock.dds")).ShouldBe("rock texture\n");
+
+        var again = Run(session);
+        TexGenRan().ShouldBeFalse();
+        again.TexturesFrom.ShouldNotBeNull();
+        again.Files.ShouldBe(3);
+        again.Messages.ShouldBe(["Error: odd rock"]);
+        Made("textures/lod/rock.dds").ShouldBe("rock texture\n");
+        Made("meshes/terrain/rock.bto").ShouldBe("rock texture in detail\n");
+        Status(session).ShouldBe((true, false, false));
+        _game.Files("Detail", "meshes/lod/rock.nif", "another rock");
+        Status(Open(session.Project)).ShouldBe((true, false, true));
+        _game.Files("Detail", "meshes/lod/rock.nif", "rock");
+
+        session.Edit(p => LayerOperations.Choose(p, "d", new LodSettings { Quality = "High" }));
+        Run(session);
+        TexGenRan().ShouldBeFalse();
+        session.Do([new AddRule(new Edit(_cuirass, new SetName("Renamed")))]);
+        Run(session);
+        TexGenRan().ShouldBeFalse();
+        session.Do([new AddRule(new Edit(_lever, new SetName("Renamed")))]);
+        Run(session).TexturesFrom.ShouldBeNull();
+        TexGenRan().ShouldBeTrue();
+
+        _game.Files("Detail", "meshes/lod/rock.nif", "another rock");
+        session = Open(session.Project);
+        Run(session);
+        TexGenRan().ShouldBeTrue();
+        Made("textures/lod/rock.dds").ShouldBe("another rock texture\n");
+
+        session.Edit(p => LayerOperations.Choose(p, "d", new LodSettings { Quality = "High", TexGen = new Dictionary<string, string> { ["Billboards"] = "0" } }));
+        Run(session);
+        TexGenRan().ShouldBeTrue();
+        Run(session, fresh: true).TexturesFrom.ShouldBeNull();
+        TexGenRan().ShouldBeTrue();
+        Run(session);
+        TexGenRan().ShouldBeFalse();
+    }
+
+    // and forgets that it did
+    private bool TexGenRan()
+    {
+        var presses = Tree.Path("seen/presses");
+        var ran = File.ReadAllText(presses).StartsWith("Start\n", StringComparison.Ordinal);
+        File.Delete(presses);
+        return ran;
     }
 
     private string Seen(string name) => File.ReadAllText(Tree.Path("seen/" + name));
@@ -245,9 +302,9 @@ public sealed class LodMakerTests : IDisposable
     private LodMaker Maker(ProjectSession session, Func<LodQuestion, string?>? ask = null) =>
         new(session, _program, Tree.Path("cache"), f => new ShellHost(f), ask ?? (q => throw new InvalidOperationException(q.Text)));
 
-    private LodOutcome Run(ProjectSession session, Func<LodQuestion, string?>? ask = null)
+    private LodOutcome Run(ProjectSession session, Func<LodQuestion, string?>? ask = null, bool fresh = false)
     {
-        var outcome = Maker(session, ask).Run("d", Mod, cancel: TestContext.Current.CancellationToken);
+        var outcome = Maker(session, ask).Run("d", Mod, fresh, cancel: TestContext.Current.CancellationToken);
         session.Rerun("d", outcome.Step);
         return outcome;
     }

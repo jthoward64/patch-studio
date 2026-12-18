@@ -5271,6 +5271,15 @@
   <data name="LodTextures" xml:space="preserve">
     <value>正在用 TexGen 生成 LOD 贴图…</value>
   </data>
+  <data name="LodTexturesKept" xml:space="preserve">
+    <value>正在使用 TexGen 之前生成的 LOD 纹理…</value>
+  </data>
+  <data name="LodTexturesFrom" xml:space="preserve">
+    <value>TexGen 未运行：它的 LOD 纹理和此处的消息来自 {0:g} 的那次运行。</value>
+  </data>
+  <data name="LodBuildFresh" xml:space="preserve">
+    <value>使用新纹理生成 LOD</value>
+  </data>
   <data name="LodGenerating" xml:space="preserve">
     <value>正在用 DynDOLOD 生成 LOD…</value>
   </data>

@@ -26,6 +26,7 @@ internal sealed class LodRun : IDisposable
     private readonly LayerPins _pinned;
     private readonly LodSources _sources;
     private readonly List<FolderReads> _reads = [];
+    private readonly HashSet<string> _alsoFiles = [with(StringComparer.OrdinalIgnoreCase)], _alsoFolders = [with(StringComparer.OrdinalIgnoreCase)];
 
     /// <param name="session">The project.</param>
     /// <param name="layer">The layer's ID.</param>
@@ -85,7 +86,8 @@ internal sealed class LodRun : IDisposable
     /// <param name="act">As <see cref="WindowedProgram.Run"/> takes it; null for the user to go through its windows.</param>
     /// <param name="stuck">What it stands still at, asked every moment; null while it does not.</param>
     /// <param name="cancel">Stops it.</param>
-    public void Start(string exe, List<(string Path, FolderFile File)> files, IReadOnlyList<string> more, Func<IReadOnlyList<ToolWindow>, ToolAction?>? act, Func<string?> stuck, CancellationToken cancel)
+    /// <returns>What it looked at, which the layer is made from too.</returns>
+    public FolderReads Start(string exe, List<(string Path, FolderFile File)> files, IReadOnlyList<string> more, Func<IReadOnlyList<ToolWindow>, ToolAction?>? act, Func<string?> stuck, CancellationToken cancel)
     {
         var run = Path.GetFileNameWithoutExtension(exe).ToUpperInvariant();
         using var mounted = Mount(run, files);
@@ -106,7 +108,7 @@ internal sealed class LodRun : IDisposable
         {
             throw new LodFailedException(LodFailure.Stopped, failed.Message);
         }
-        Note(mounted);
+        return Note(mounted);
     }
 
     /// <summary>Shows one of them a data folder.</summary>
@@ -119,7 +121,19 @@ internal sealed class LodRun : IDisposable
     }
 
     /// <summary>Takes what one looked at there for what the layer is made from.</summary>
-    public void Note(ModlistFolder shown) => _reads.Add(shown.Reads());
+    public FolderReads Note(ModlistFolder shown)
+    {
+        var reads = shown.Reads();
+        _reads.Add(reads);
+        return reads;
+    }
+
+    /// <summary>Takes files and folders an earlier run looked at, whose output this one uses, for what the layer is made from.</summary>
+    public void Note(IEnumerable<string> files, IEnumerable<string> folders)
+    {
+        _alsoFiles.UnionWith(files);
+        _alsoFolders.UnionWith(folders);
+    }
 
     /// <summary>A folder as their arguments name it, ending as one.</summary>
     public string PathOf(string folder)
@@ -166,7 +180,7 @@ internal sealed class LodRun : IDisposable
                 },
                 DateTimeOffset.Now);
             var (_, files, folders) = LodInputs.Noted(_sources, _reads);
-            run = run with { Inputs = _session.FileInputsBelow(files, folders, _layer) };
+            run = run with { Inputs = _session.FileInputsBelow([.. files.Union(_alsoFiles, StringComparer.OrdinalIgnoreCase)], [.. folders.Union(_alsoFolders, StringComparer.OrdinalIgnoreCase)], _layer) };
             return new(new GeneratedStep(name, EspWriter.Id, run, []), all.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], messages);
         }
         finally

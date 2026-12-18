@@ -91,7 +91,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     }
 
     /// <inheritdoc/>
-    public Task BuildAsync(string layer, CancellationToken batch) => RunAsync(layer, (run, mod, progress, cancel) => Made(Run(run, layer, mod, progress, cancel)), batch);
+    public Task BuildAsync(string layer, bool fresh, CancellationToken batch) => RunAsync(layer, (run, mod, progress, cancel) => Made(Run(run, layer, mod, fresh, progress, cancel)), batch);
 
     /// <inheritdoc/>
     public Task SetUpAsync(string layer) => RunAsync(layer, (run, mod, progress, cancel) =>
@@ -120,7 +120,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <param name="saving">Told how the window was left.</param>
     protected abstract Task<TSettings?> AskAsync(ProjectSession open, TProgram program, string? layer, TSettings? before, SaveChoice saving);
 
-    protected abstract LodOutcome Run(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel);
+    protected abstract LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, CancellationToken cancel);
 
     protected abstract (TSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, CancellationToken cancel);
 
@@ -134,6 +134,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     {
         NoticeRow[] rows =
         [
+            .. outcome.TexturesFrom is { } from ? [new NoticeRow(Formats.Format(Formats.LodTexturesFrom, from.LocalDateTime))] : Array.Empty<NoticeRow>(),
             .. outcome.LeftOut.Select(m => new NoticeRow(Formats.Format(Formats.LodLeftOut, m))),
             .. outcome.Skipped.Select(w => new NoticeRow(Formats.Format(Formats.GrassSkipped, w))),
             .. LodMessageGroups.Of(outcome.Messages).Select(Row),

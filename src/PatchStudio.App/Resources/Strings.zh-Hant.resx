@@ -5271,6 +5271,15 @@
   <data name="LodTextures" xml:space="preserve">
     <value>正在用 TexGen 產生 LOD 貼圖…</value>
   </data>
+  <data name="LodTexturesKept" xml:space="preserve">
+    <value>正在使用 TexGen 先前產生的 LOD 材質…</value>
+  </data>
+  <data name="LodTexturesFrom" xml:space="preserve">
+    <value>TexGen 未執行：它的 LOD 材質和此處的訊息來自 {0:g} 的那次執行。</value>
+  </data>
+  <data name="LodBuildFresh" xml:space="preserve">
+    <value>使用新材質產生 LOD</value>
+  </data>
   <data name="LodGenerating" xml:space="preserve">
     <value>正在用 DynDOLOD 產生 LOD…</value>
   </data>

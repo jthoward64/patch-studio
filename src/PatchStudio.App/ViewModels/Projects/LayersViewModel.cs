@@ -321,6 +321,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         AddGrass = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Grass.AddAsync), canRerun);
         SetLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         SetUpLod = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => LodOf(r)?.SetUpAsync(r.Id)), canRerun);
+        BuildFreshLod = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => LodOf(r)?.BuildAsync(r.Id, fresh: true, CancellationToken.None)), canRerun);
         AddProgram = ReactiveCommand.CreateFromTask(() => programs?.AddAsync() ?? Task.CompletedTask, canRerun);
         RunFromScratch = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => programs?.RerunAsync(r.Id, last: false)), canRerun);
         RunFromLast = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => programs?.RerunAsync(r.Id, last: true)), canRerun);
@@ -373,7 +374,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -453,6 +454,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Opens DynDOLOD or xLODGen for the user to set its layer up.</summary>
     public ReactiveCommand<LayerRow, Unit> SetUpLod { get; }
+
+    /// <summary>Runs TexGen and DynDOLOD for a layer, TexGen also when what it made before would do.</summary>
+    public ReactiveCommand<LayerRow, Unit> BuildFreshLod { get; }
 
     /// <summary>Runs one of the user's programs into a new layer.</summary>
     public ReactiveCommand<Unit, Unit> AddProgram { get; }

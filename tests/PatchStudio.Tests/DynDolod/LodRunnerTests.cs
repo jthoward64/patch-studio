@@ -82,6 +82,11 @@ public sealed class LodRunnerTests
         var link = told.Single().Link.ShouldNotBeNull();
         (link.Label, await File.ReadAllTextAsync(link.Target.LocalPath, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe((Strings.LodOpenSummary, "index\n"));
         File.Exists(game.Tree.Path("MO2/mods/Test/meshes/terrain/rock.bto")).ShouldBeTrue();
+        await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
+        await Tagged(null).ConfigureAwait(true);
+        var reused = told.Last().Rows;
+        reused[0].Text.ShouldStartWith(Strings.LodTexturesFrom[..Strings.LodTexturesFrom.IndexOf('{', StringComparison.Ordinal)]);
+        reused[1].Details.ShouldBe(["Error: odd rock"]);
 
         File.Delete(game.Tree.Path("ask"));
         File.Delete(game.Tree.Path("summary"));

@@ -29,21 +29,23 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
     /// <summary>Makes the detail with no window shown, and puts the files into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The exported mod's folder.</param>
+    /// <param name="fresh">Whether TexGen runs also when what it made before is made from what it would be now.</param>
     /// <param name="progress">Told what it is at.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
     /// <returns>What the layer is to take; until it does, it counts as not built.</returns>
     /// <exception cref="LodFailedException">It gave nothing.</exception>
     /// <exception cref="ProblemException">A file of a layer below is gone or changed, or a file in the mod is in the way.</exception>
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
-    public LodOutcome Run(string layer, string mod, IProgress<LodProgress>? progress = null, CancellationToken cancel = default) => Go(layer, mod, shown: false, progress, cancel).Outcome!;
+    public LodOutcome Run(string layer, string mod, bool fresh = false, IProgress<LodProgress>? progress = null, CancellationToken cancel = default) =>
+        Go(layer, mod, shown: false, fresh, progress, cancel).Outcome!;
 
     /// <summary>Opens TexGen and then DynDOLOD for the user to set up as they are, over what a run would be over.</summary>
     /// <returns>The settings as the user left them, and what they made when both were run to the end; until the layer takes it, it counts as not built.</returns>
     /// <inheritdoc cref="Run"/>
     public (LodSettings Settings, LodOutcome? Outcome) SetUp(string layer, string mod, IProgress<LodProgress>? progress = null, CancellationToken cancel = default) =>
-        Go(layer, mod, shown: true, progress, cancel);
+        Go(layer, mod, shown: true, fresh: true, progress, cancel);
 
-    private (LodSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, IProgress<LodProgress>? progress, CancellationToken cancel)
+    private (LodSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, bool fresh, IProgress<LodProgress>? progress, CancellationToken cancel)
     {
         var settings = session.Project.Layers.First(l => l.Id == layer).Lod ?? LodSettings.Default;
         if (!program.IsWhole)
@@ -63,27 +65,50 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
             // it starts with the one of this name
             var asked = preset.With(settings, run.Worlds);
             asked.Write(presetFile, "DynDOLOD");
-            progress?.Report(new(shown ? LodStage.Open : LodStage.Textures));
-            var textures = Ran(run, kept, app, "TexGen", shown ? null : [("TfrmTexGen", "Start")], "Exit TexGen", run.Files, cancel);
+            var (texGenSaid, texGenDone, texturesFrom) = Textures(run, kept, app, layer, shown, fresh, texGenFile, progress, cancel);
 
             progress?.Report(new(shown ? LodStage.Open : LodStage.Detail));
-            var detail = Ran(run, kept, app, "DynDOLOD", shown ? null : Steps(asked), "Save and Exit", LodRun.Over(run.Files, LodRun.In(made)), cancel);
+            var (detail, _) = Ran(run, kept, app, "DynDOLOD", shown ? null : Steps(asked), "Save and Exit", LodRun.Over(run.Files, LodRun.In(made)), cancel);
             if (shown)
             {
                 settings = LodPreset.Read(Saved(app, presetFile)).Over(LodPreset.Read(texGenFile), preset, texGen, run.Worlds);
-                if (!textures.Finished || !detail.Finished)
+                if (!texGenDone || !detail.Finished)
                 {
                     return (settings, null);
                 }
             }
             progress?.Report(new(LodStage.Taking));
-            var outcome = run.Take("DynDOLOD", Generator, program.Version(), LodSettingsXml.PrintOf(settings), [made, over], [.. textures.Messages, .. detail.Messages], cancel);
-            return (settings, outcome with { Summary = LodSummary.Keep(app.Folder, ProjectFolder.LayerOwn(session.Folder, layer)) });
+            var outcome = run.Take("DynDOLOD", Generator, program.Version(), LodSettingsXml.PrintOf(settings), [made, over], [.. texGenSaid, .. detail.Messages], cancel);
+            return (settings, outcome with { Summary = LodSummary.Keep(app.Folder, ProjectFolder.LayerOwn(session.Folder, layer)), TexturesFrom = texturesFrom });
         }
         finally
         {
             app.Clear();
         }
+    }
+
+    // its messages, whether it finished, and when it made what is used again; null when it ran now
+    private (IReadOnlyList<string> Said, bool Done, DateTimeOffset? From) Textures(
+        LodRun run, ToolCache kept, LodCopy app, string layer, bool shown, bool fresh, string preset, IProgress<LodProgress>? progress, CancellationToken cancel)
+    {
+        var made = Path.Combine(app.Folder, LodFolders.TexGenOutput);
+        var own = new LodTextures(ProjectFolder.LayerOwn(session.Folder, layer));
+        var print = LodTextures.Print(session, layer, LodInputs.Of(session.Records.Data).Data, program, [preset, .. Directory.EnumerateFiles(run.Settings)]);
+        if (!fresh && own.Fitting(session, layer, print) is { } reused)
+        {
+            progress?.Report(new(LodStage.TexturesKept));
+            own.CopyTo(made);
+            run.Note(reused.Files, reused.Folders);
+            return (reused.Messages, true, reused.Ran);
+        }
+        progress?.Report(new(shown ? LodStage.Open : LodStage.Textures));
+        var (said, read) = Ran(run, kept, app, "TexGen", shown ? null : [("TfrmTexGen", "Start")], "Exit TexGen", run.Files, cancel);
+        if (said.Finished)
+        {
+            var (_, files, folders) = LodInputs.Noted(LodSources.Detail, [read]);
+            own.Keep(made, print, session.FileInputsBelow(files, folders, layer), said.Messages);
+        }
+        return (said.Messages, said.Finished, null);
     }
 
     private static List<(string Window, string Button)> Steps(LodPreset preset)
@@ -103,7 +128,7 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
         new[] { started, LodFolders.Preset(app.Folder, "Preset") }.Where(File.Exists).MaxBy(File.GetLastWriteTimeUtc)!;
 
     // without steps the user goes through its windows
-    private LodLog Ran(
+    private (LodLog Said, FolderReads Read) Ran(
         LodRun run, ToolCache kept, LodCopy app, string name, IReadOnlyList<(string Window, string Button)>? steps, string last, List<(string Path, FolderFile File)> files, CancellationToken cancel)
     {
         var messages = new LodMessages(name, question =>
@@ -112,10 +137,10 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
             return ask(question) ?? throw new OperationCanceledException();
         });
         var presser = new LodPresser(steps ?? [], last, messages);
-        run.Start(
+        var read = run.Start(
             Path.Combine(app.Folder, name + "x64.exe"), files, [$"-t:{run.PathOf(kept.Run("temp"))}"],
             steps is null ? null : windows => presser.Next(windows) is { } button ? ToolAction.Press(button) : null, () => presser.IsStuck ? messages.Answered ?? "" : null, cancel);
         var said = LodLog.Read(LodFolders.Log(app.Folder, name), LodFolders.DebugLog(app.Folder, name));
-        return steps is null || (presser.Ended && said.Finished) ? said : throw new LodFailedException(LodFailure.Stopped, messages.Answered ?? said.Last);
+        return steps is null || (presser.Ended && said.Finished) ? (said, read) : throw new LodFailedException(LodFailure.Stopped, messages.Answered ?? said.Last);
     }
 }

@@ -5337,6 +5337,15 @@
   <data name="LodTextures" xml:space="preserve">
     <value>Making LOD textures with TexGen…</value>
   </data>
+  <data name="LodTexturesKept" xml:space="preserve">
+    <value>Using the LOD textures TexGen made before…</value>
+  </data>
+  <data name="LodTexturesFrom" xml:space="preserve">
+    <value>TexGen did not run: its LOD textures and its messages here are from its run of {0:g}.</value>
+  </data>
+  <data name="LodBuildFresh" xml:space="preserve">
+    <value>Generate LOD With Fresh Textures</value>
+  </data>
   <data name="LodGenerating" xml:space="preserve">
     <value>Generating LOD with DynDOLOD…</value>
   </data>

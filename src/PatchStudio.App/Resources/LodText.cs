@@ -13,6 +13,7 @@ internal static class LodText
     {
         LodStage.Preparing => Strings.LodPreparing,
         LodStage.Textures => Strings.LodTextures,
+        LodStage.TexturesKept => Strings.LodTexturesKept,
         LodStage.Detail => Strings.LodGenerating,
         LodStage.Open => Strings.LodOpen,
         LodStage.Terrain when progress.World is { } world => Formats.Format(Formats.TerrainWorld, world),

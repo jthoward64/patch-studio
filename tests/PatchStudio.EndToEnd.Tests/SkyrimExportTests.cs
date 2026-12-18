@@ -30,7 +30,7 @@ public sealed class SkyrimExportTests
 
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
         var replay = session.Do(Accepting(session, plate.FormKey, "vanilla:suggest"));
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         replay.Problems.ShouldBeEmpty();
         result.Problems.ShouldBeEmpty();
@@ -80,7 +80,7 @@ public sealed class SkyrimExportTests
 
         session.IntoNewLayer("skypatcher");
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         result.Problems.ShouldBeEmpty();
         var file = result.Files.Where(f => f != "meta.ini").ShouldHaveSingleItem();
@@ -104,7 +104,7 @@ public sealed class SkyrimExportTests
         session.IntoNewLayer("okt");
         session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
         session.Edit(p => p with { OutputNames = new Dictionary<string, string> { ["kid"] = "Keywords" } });
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldBe(["Out.esp", "Keywords_KID.ini", "SKSE/Plugins/OutfitKeywordTagger/Edits.json", "meta.ini"], ignoreOrder: true);
@@ -128,7 +128,7 @@ public sealed class SkyrimExportTests
         session.Do([new AddRule(new Edit(plate.FormKey, new AddBipedSlot(52))), new AddRule(new Edit(plate.FormKey, new RemoveBipedSlot(32)))]);
         const string Path = "SKSE/Plugins/SkyPatcher/armor/Out/Armory.esp.ini";
 
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
         result.Problems.ShouldBeEmpty();
         game.Tree.Lines($"out/{Path}").ShouldContain($"filterByArmors=Armory.esp|{plate.FormKey.ID:X}:bipedSlotsToAdd=22:bipedSlotsToRemove=2");
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
@@ -158,7 +158,7 @@ public sealed class SkyrimExportTests
         const string Path = "SKSE/Plugins/SkyPatcher/armor/Out/Rules.ini";
 
         var plan = session.Plan();
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         plan.Notes.ShouldBeEmpty();
         plan.Rules.ShouldHaveSingleItem();
@@ -203,7 +203,7 @@ public sealed class SkyrimExportTests
         const string Path = "Out_KID.ini";
 
         var plan = session.Plan();
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         // KID also reads each keyword on an enchantment's costliest effect
         var note = plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleReadsDifferently>();
@@ -250,7 +250,7 @@ public sealed class SkyrimExportTests
         const string Path = "Out_DISTR.ini";
 
         var plan = session.Plan();
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         // SPID's string filters also match the race's keywords and an NPC named as the keyword
         var note = plan.Notes.ShouldHaveSingleItem().ShouldBeOfType<RuleReadsDifferently>();
@@ -314,7 +314,7 @@ public sealed class SkyrimExportTests
         session.Do([new AddRule(new Rule(filter, [new AddKeyword(new KeywordForm(vendor))]))]);
 
         var plan = session.Plan();
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         // KID also reads the keyword on an enchantment's costliest effect; SkyPatcher matches the plugin's name in its case
         var info = plan.Rules.ShouldHaveSingleItem().Writer.Info;
@@ -368,7 +368,7 @@ public sealed class SkyrimExportTests
         session.IntoNewLayer("okt");
         session.Do([.. edits.Select(e => new AddRule(e))]);
         const string Path = "SKSE/Plugins/OutfitKeywordTagger/Edits.json";
-        session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+        session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out").Problems.ShouldBeEmpty();
         game.Files("Out", Path, File.ReadAllText(game.Tree.Path($"out/{Path}")));
         var installed = SkyrimMo2.Open(game.Write(), Project.Of([]));
 
@@ -404,7 +404,7 @@ public sealed class SkyrimExportTests
         session.Do([new AddRule(new Edit(cellar.FormKey, new SetLink(RecordLink.Location, hold.FormKey)))]);
         session.Edit(p => LayerOperations.Activate(p, Project.FirstLayer));
         session.Do(located);
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         refused.Creates.ShouldBeTrue();
         refused.Targets.ShouldContain(EspWriter.Id);
@@ -444,7 +444,7 @@ public sealed class SkyrimExportTests
             new AddRule(new Edit(created["FormList"], new AddToFormList(cuirass))),
             new AddRule(new Edit(cuirass, new AddKeyword(new KeywordForm(created["Keyword"])))),
         ]).Problems.ShouldBeEmpty();
-        session.ExportAs(ExportFormat.Plugin, game.Tree.Path("plugin"), "Out", zip: false).Problems.ShouldBeEmpty();
+        session.ExportAs(ExportFormat.Plugin, game.Tree.Path("plugin"), "Out").Problems.ShouldBeEmpty();
         using (var esp = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path("plugin/Out.esp"), SkyrimRelease.SkyrimSE))
         {
             var outfit = esp.Outfits.ShouldHaveSingleItem();
@@ -475,7 +475,7 @@ public sealed class SkyrimExportTests
             session.Do(NewRecords.Plan(session.Project, session.Modlist.Release, type, "PS_Empty" + type, null, new Dictionary<RecordLink, FormKey>()).Actions).Problems.ShouldBeEmpty();
         }
 
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("plugin"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("plugin"), "Out");
 
         result.Problems.ShouldBeEmpty();
         result.Files.ShouldBe(["Out.esp", "meta.ini"]);

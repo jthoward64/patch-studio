@@ -28,7 +28,7 @@ public sealed class ProjectViewModelTests
         project.MarkSaved(project.Project);
         project.IsDirty.ShouldBeFalse();
 
-        var result = await Task.Run(() => Core.Export.ExportRun.Write(project.Session!, Core.Export.ExportFormat.Plugin, Path.Combine(game.Tree.Root, "out"), "Out", zip: false))
+        var result = await Task.Run(() => Core.Export.ExportRun.Write(project.Session!, Core.Export.ExportFormat.Plugin, new Core.Export.ExportFolder(Path.Combine(game.Tree.Root, "out"))))
             .ConfigureAwait(true);
 
         result.Problems.ShouldBeEmpty();

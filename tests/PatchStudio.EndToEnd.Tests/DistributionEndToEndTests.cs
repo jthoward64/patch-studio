@@ -58,7 +58,7 @@ public sealed class DistributionEndToEndTests
         session.IntoNewLayer("spid");
 
         session.Do(Distributions.Give(group, [sword.FormKey], "Weapon", ProjectReplay.Rules(session.Project.Actions(TestOrder.Plain)))).Problems.ShouldBeEmpty();
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         Distributions.Of(ProjectReplay.Rules(session.Project.Actions(TestOrder.Plain)), new HashSet<FormKey> { sword.FormKey }).ShouldHaveSingleItem().Target.ShouldBe(group);
         game.Tree.Lines("out/Out_DISTR.ini").ShouldContain("Item = 0x800~Goods.esp|ActorTypeNPC|NONE|NONE|NONE|2");
@@ -88,7 +88,7 @@ public sealed class DistributionEndToEndTests
         session.IntoNewLayer("spid");
 
         session.Do(Distributions.Give(new(new NpcGroup(NpcGroupKind.Faction, bandits.FormKey), null), [perk.FormKey], "Perk", [])).Problems.ShouldBeEmpty();
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         result.Problems.ShouldHaveSingleItem().ShouldBeOfType<RuleRecordByRecord>().Reason.ShouldBe(RuleSplitReason.WriterCannotWrite);
         const string Path = "Out_DISTR.ini";
@@ -119,7 +119,7 @@ public sealed class DistributionEndToEndTests
             .. Distributions.Give(new(null, chest.FormKey, Count: 3), [helmet.FormKey], "Armor", []),
             .. Distributions.Give(new(null, outfit.FormKey), [helmet.FormKey], "Armor", []),
         ]).Problems.ShouldBeEmpty();
-        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, game.Tree.Path("out"), "Out");
 
         using var written = SkyrimMod.CreateFromBinaryOverlay(game.Tree.Path($"out/{result.Files.Single(f => f.EndsWith(".esp", StringComparison.Ordinal))}"), SkyrimRelease.SkyrimSE);
         var entry = written.LeveledItems.Single().Entries!.ShouldHaveSingleItem().Data!;

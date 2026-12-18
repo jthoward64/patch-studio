@@ -1551,9 +1551,6 @@
   <data name="ExportModsRoot" xml:space="preserve">
     <value>これはModマネージャーのmodフォルダーです。その中のmodフォルダーを選択してください。</value>
   </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Modマネージャーはフォルダー内の.zipからmodを読み込みません。代わりにばらのファイルとしてエクスポートしてください。</value>
-  </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>設定(_S)</value>
   </data>
@@ -4559,5 +4556,11 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}：対応していない値です</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>{0}を書き出しました</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>ZIPアーカイブ</value>
   </data>
 </root>

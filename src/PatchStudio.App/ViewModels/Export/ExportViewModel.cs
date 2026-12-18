@@ -6,12 +6,13 @@ using System.Reactive.Linq;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Export;
 
-/// <summary>Writes each target the project's layers use to a file under its output name.</summary>
+/// <summary>Writes each target the project's layers use to a file under its output name, starting from how the project was last exported.</summary>
 internal sealed class ExportViewModel : ReactiveObject
 {
     private readonly ProjectSession _session;
@@ -20,13 +21,14 @@ internal sealed class ExportViewModel : ReactiveObject
     private bool _running;
 
     /// <param name="session">The project.</param>
-    /// <param name="folder">Suggested output folder.</param>
-    /// <param name="name">Suggested name of the mod folder or archive.</param>
+    /// <param name="folder">Suggested output folder, before the project's first export.</param>
+    /// <param name="name">Suggested name of the mod folder or archive, before the project's first export.</param>
     public ExportViewModel(ProjectSession session, string folder, string name)
     {
         _session = session;
-        Folder = folder;
-        Name = name;
+        var last = session.Project.LastExport ?? new ExportSettings(folder, name, ExportFormat.Plugin, Zip: false, Split: true, Light: true, SpreadNew: null);
+        (Folder, Name, AsSpriggit, Zip, SplitPlugins, LightPlugins, SpreadNew) =
+            (last.Folder, last.Name, last.Format == ExportFormat.Spriggit, last.Zip, last.Split, last.Light, last.SpreadNew);
         ModsDirectory = session.Records.Data.Source.ModsDirectory;
         var format = this.WhenAnyValue(e => e.Format).DistinctUntilChanged();
         // the request says it is pending, then gives its result
@@ -64,8 +66,8 @@ internal sealed class ExportViewModel : ReactiveObject
             });
         this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
         var ready = this.WhenAnyValue(
-            e => e.Folder, e => e.Name, e => e.Plan, e => e.Warning, e => e.AskSpread, e => e.SpreadNew,
-            (f, n, p, w, ask, spread) => f.Length > 0 && n.Length > 0 && p.CanWrite && w is null && !(ask && spread is null));
+            e => e.Folder, e => e.Zip, e => e.Plan, e => e.Warning, e => e.AskSpread, e => e.SpreadNew,
+            (f, zip, p, w, ask, spread) => (zip || f.Length > 0) && p.CanWrite && w is null && !(ask && spread is null));
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.IsExecuting.Subscribe(r => SetWorking(ref _running, r));
         Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, ProblemText.Of(e)), []));
@@ -242,6 +244,9 @@ internal sealed class ExportViewModel : ReactiveObject
     /// <summary>Asks the view for a folder, starting at the one given.</summary>
     public Interaction<string, string?> PickFolder { get; } = new();
 
+    /// <summary>Asks the view where to save the archive, suggesting the path given; null when the user cancels.</summary>
+    public Interaction<string, string?> PickArchive { get; } = new();
+
     public ReactiveCommand<Unit, Unit> Export { get; }
 
     /// <summary>Shows what the export would write, kept current as its options change.</summary>
@@ -288,18 +293,17 @@ internal sealed class ExportViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(Working));
     }
 
-    // a mod manager reads a mod's files from its folder, not from an archive inside it; a folder of someone else's files is never written into
+    // a folder of someone else's files is never written into
     private string? ModFolderWarning(string folder, bool zip)
     {
-        if (folder.Trim().Length == 0)
+        if (zip || folder.Trim().Length == 0)
         {
             return null;
         }
         var target = Path.GetFullPath(Path.TrimEndingDirectorySeparator(folder));
         var mods = ModsDirectory is null ? null : Path.GetFullPath(Path.TrimEndingDirectorySeparator(ModsDirectory));
         return string.Equals(target, mods, StringComparison.Ordinal) ? Strings.ExportModsRoot
-            : zip && mods is not null && string.Equals(Path.GetDirectoryName(target), mods, StringComparison.Ordinal) ? Strings.ExportModFolderZip
-            : !zip && ExportedMods.Foreign(target) ? Strings.ExportFolderForeign
+            : ExportedMods.Foreign(target) ? Strings.ExportFolderForeign
             : null;
     }
 
@@ -344,14 +348,39 @@ internal sealed class ExportViewModel : ReactiveObject
 
     private async Task ExportAsync()
     {
-        var (format, folder, name, zip, layout) = (Format, Folder, Name, Zip, Layout);
+        ExportTarget target = new ExportFolder(Folder);
+        if (Zip)
+        {
+            if (await PickArchive.Handle(SuggestedArchive()).ConfigureAwait(true) is not { } archive)
+            {
+                return;
+            }
+            target = new ExportArchive(archive);
+        }
+        var (format, layout) = (Format, Layout);
+        var settings = new ExportSettings(Folder, Name, format, Zip, SplitPlugins, LightPlugins, AskSpread ? SpreadNew : null);
         var (result, problems) = await Task.Run(() =>
         {
-            var result = ExportRun.Write(_session, format, folder, name, zip, layout);
+            var result = ExportRun.Write(_session, format, target, layout);
+            if (result.Files.Count > 0)
+            {
+                _session.KeepExport(settings);
+            }
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
-        Result = Formats.Format(Formats.ExportDone, result.Files.Count, folder);
+        Result = target is ExportArchive written
+            ? Formats.Format(Formats.ExportDoneArchive, written.Archive)
+            : Formats.Format(Formats.ExportDone, result.Files.Count, Folder);
         Problems = problems;
+    }
+
+    // beside the folder export, named for the project; no folder leaves where to the picker
+    private string SuggestedArchive()
+    {
+        var file = FileNames.Safe(Name.Trim().Length > 0 ? Name : _session.Project.Name) + ".zip";
+        return Folder.Trim().Length > 0 && Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(Folder))) is { } beside
+            ? Path.Combine(beside, file)
+            : file;
     }
 
     private static IReadOnlyList<string> Words(ProjectSession session, IReadOnlyList<Contract.Problem> problems)

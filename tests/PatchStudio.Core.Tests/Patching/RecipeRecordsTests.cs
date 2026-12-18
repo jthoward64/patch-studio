@@ -50,7 +50,7 @@ public sealed class RecipeRecordsTests
 
         session.Generate("r", new GeneratedStep("Making", EspWriter.Id, new LayerRun("making", "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch), made));
         using var tree = new TempTree();
-        session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false).Problems.ShouldBeEmpty();
+        session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
         using (var written = SkyrimMod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), SkyrimRelease.SkyrimSE))
         {
             written.MiscItems.Select(m => m.Name?.String).ShouldBe(["Scrap of Boots", "Scrap of Cuirass"], ignoreOrder: true);

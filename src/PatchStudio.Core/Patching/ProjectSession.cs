@@ -480,17 +480,24 @@ public sealed class ProjectSession
     public IReadOnlyList<Problem> LayerProblems => _history.LayerProblems(_history.State);
 
     /// <summary>Takes back the places in its plugins of forms the project no longer has, in any layer, so new forms may take them.</summary>
-    public void ReclaimRetiredIds() => _history.Place(ids =>
+    public void ReclaimRetiredIds() => _history.Keep(project =>
     {
         var (records, keywords) = InUse();
-        return ids.Reclaimed(records, keywords);
+        return project with { Ids = project.Ids.Reclaimed(records, keywords) };
     });
 
-    /// <summary>Raised once where the project's own forms stand in its plugins changes, by an export or by reclaiming retired places.</summary>
-    public event EventHandler? Placed
+    /// <summary>Raised once what no undo step takes back changes: where the project's own forms stand in its plugins, or how it was last exported.</summary>
+    public event EventHandler? Kept
     {
-        add => _history.Placed += value;
-        remove => _history.Placed -= value;
+        add => _history.Kept += value;
+        remove => _history.Kept -= value;
+    }
+
+    /// <summary>Keeps how the project was just exported, for the next export to start from; not a step undo takes back.</summary>
+    public void KeepExport(ExportSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        _history.Keep(project => project with { LastExport = settings });
     }
 
     /// <summary>Keeps the places a written export gave the project's own forms, each with its editor ID, for every later export; not a step undo takes
@@ -499,11 +506,11 @@ public sealed class ProjectSession
     public void Keep(IdRegistry placed)
     {
         ArgumentNullException.ThrowIfNull(placed);
-        _history.Place(ids =>
+        _history.Keep(project =>
         {
-            var named = _history.State.Project.Layers.SelectMany(l => l.Created).Where(c => c.EditorId.Length > 0 && placed.Records.ContainsKey(c.Record.ID))
+            var named = project.Layers.SelectMany(l => l.Created).Where(c => c.EditorId.Length > 0 && placed.Records.ContainsKey(c.Record.ID))
                 .DistinctBy(c => c.Record.ID).ToDictionary(c => c.Record.ID, c => c.EditorId);
-            return ids.With(placed with { EditorIds = named });
+            return project with { Ids = project.Ids.With(placed with { EditorIds = named }) };
         });
     }
 

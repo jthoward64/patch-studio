@@ -1578,9 +1578,6 @@
   <data name="ExportModsRoot" xml:space="preserve">
     <value>This is the mod manager's mods folder. Choose a mod folder inside it.</value>
   </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Mod managers cannot read a .zip inside a mod folder. Export loose files instead.</value>
-  </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Settings</value>
   </data>
@@ -4610,5 +4607,11 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}: value not supported</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>Wrote {0}</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>Zip archive</value>
   </data>
 </root>

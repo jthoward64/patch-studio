@@ -33,14 +33,14 @@ SPDX-License-Identifier: GPL-3.0-only
     </ScrollViewer>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}">
       <CheckBox Content="{x:Static res:Strings.ExportAsSpriggit}" IsChecked="{Binding AsSpriggit}" Margin="{StaticResource GroupMargin}" />
-      <DockPanel>
+      <DockPanel IsVisible="{Binding !Zip}">
         <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.ExportFolder}" MinWidth="{StaticResource FieldLabelWidth}" />
         <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportModFolder}" Command="{Binding UseModFolder}" Margin="8,0,0,0"
                 IsVisible="{Binding HasModsDirectory}" ToolTip.Tip="{Binding ModsDirectory}" />
         <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportBrowse}" Command="{Binding Browse}" Margin="8,0,0,0" />
         <TextBox Text="{Binding Folder}" AutomationProperties.Name="{x:Static res:Strings.ExportFolder}" />
       </DockPanel>
-      <DockPanel>
+      <DockPanel IsVisible="{Binding !Zip}">
         <TextBlock DockPanel.Dock="Left" Classes="label" Text="{x:Static res:Strings.ExportName}" MinWidth="{StaticResource FieldLabelWidth}" />
         <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.ExportName}" />
       </DockPanel>

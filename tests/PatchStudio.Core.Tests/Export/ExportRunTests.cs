@@ -72,7 +72,7 @@ public sealed class ExportRunTests
     }
 
     [Fact]
-    public void WritesTheExportIntoOneArchiveNamedForIt()
+    public void WritesTheExportIntoOneArchiveAtItsPathAndNothingBeside()
     {
         using var tree = new TempTree();
         var session = Session(tree);
@@ -80,8 +80,7 @@ public sealed class ExportRunTests
         var result = Write(session, tree.Path("out"), "Mine", true);
 
         result.Files.ShouldBe(["Mine.zip"]);
-        Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip", ExportRun.Manifest], ignoreOrder: true);
-        File.ReadAllLines(tree.Path($"out/{ExportRun.Manifest}")).ShouldBe(["Mine.zip"]);
+        Directory.GetFiles(tree.Path("out")).Select(Path.GetFileName).ShouldBe(["Mine.zip"]);
         using var archive = ZipFile.OpenRead(tree.Path("out/Mine.zip"));
         archive.Entries.Select(e => e.FullName).ShouldBe(["Mine.esp", "meta.ini"]);
         using var meta = new StreamReader(archive.GetEntry("meta.ini")!.Open());
@@ -180,7 +179,7 @@ public sealed class ExportRunTests
             using var text = new StreamReader(entry.Open());
             text.ReadToEnd().ShouldBe("good");
         }
-        Directory.GetFiles(folder).Select(Path.GetFileName).ShouldBe(["Out.zip", ExportRun.Manifest], ignoreOrder: true);
+        Directory.GetFiles(folder).Select(Path.GetFileName).ShouldBe(["Out.zip"]);
     }
 
     [Fact]
@@ -261,11 +260,12 @@ public sealed class ExportRunTests
         }
     }
 
-    // the project under the name, which names its files, exported
+    // the project under the name, which names its files, exported to the folder or an archive in it named for the project
     private static ExportResult Write(ProjectSession session, string folder, string name, bool zip)
     {
         session.Rename(name);
-        return ExportRun.Write(session, ExportFormat.Plugin, folder, name, zip);
+        ExportTarget target = zip ? new ExportArchive(Path.Combine(folder, FileNames.Safe(name) + ".zip")) : new ExportFolder(folder);
+        return ExportRun.Write(session, ExportFormat.Plugin, target);
     }
 
     private static ProjectSession Session(TempTree tree, IWriter writer) => Session(tree, [new FakePatcher("p", [], writers: [writer])], writer.Info.Id);

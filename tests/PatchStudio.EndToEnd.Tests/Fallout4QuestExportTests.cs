@@ -36,7 +36,7 @@ public sealed class Fallout4QuestExportTests
         var session = new ProjectSession(GameData.Load(modlist.Open().Source), Project.Of([]), BuiltPatchers.All);
 
         session.Do([new AddRule(new Edit(quest.FormKey, new SetName("[Quest] A Story")))]).Problems.ShouldBeEmpty();
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         result.Problems.ShouldBeEmpty();
         using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
@@ -60,7 +60,7 @@ public sealed class Fallout4QuestExportTests
         var session = Session(tree, mods);
 
         session.Do([.. mods.SelectMany(m => m.EnumerateMajorRecords()).Select(r => new AddRule(new Edit(r.FormKey, new SetName("Renamed"))))]).Problems.ShouldBeEmpty();
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false, new PluginLayout(Split: true));
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", new PluginLayout(Split: true));
 
         result.Problems.ShouldBeEmpty();
         var parts = Directory.GetFiles(tree.Path("out"), "*.esp").Select(f => Fallout4Mod.CreateFromBinary(f, Fallout4Release.Fallout4)).ToList();
@@ -82,7 +82,7 @@ public sealed class Fallout4QuestExportTests
         var session = Session(tree, [story]);
 
         session.Do([new AddRule(new Edit(topic.FormKey, new SetName("Renamed")))]).Problems.ShouldBeEmpty();
-        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out", zip: false);
+        var result = session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out");
 
         result.Problems.ShouldBeEmpty();
         using var written = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);

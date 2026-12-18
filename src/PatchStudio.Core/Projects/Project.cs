@@ -38,6 +38,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>Where the project's own forms stand in its exported plugins, given on the first export that carries each and kept.</summary>
     public IdRegistry Ids { get; init; } = IdRegistry.Empty;
 
+    /// <summary>How the project was last exported; null before its first export.</summary>
+    public ExportSettings? LastExport { get; init; }
+
     /// <summary>A project with one empty Plugin layer, active.</summary>
     public static Project New(string name, ModlistIdentity? modlist) => Of([], name, modlist);
 
@@ -78,6 +81,7 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         && ActiveLayer == other.ActiveLayer
         && LowerRange == other.LowerRange
         && PluginsOnly == other.PluginsOnly
+        && LastExport == other.LastExport
         && Stack.SequenceEqual(other.Stack)
         && Layers.OrderBy(l => l.Id, StringComparer.Ordinal).SequenceEqual(other.Layers.OrderBy(l => l.Id, StringComparer.Ordinal))
         && Same(OutputNames, other.OutputNames)

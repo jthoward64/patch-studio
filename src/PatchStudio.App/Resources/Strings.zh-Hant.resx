@@ -1551,9 +1551,6 @@
   <data name="ExportModsRoot" xml:space="preserve">
     <value>這是 mod 管理器的 mod 資料夾。請選擇其中的某個 mod 資料夾。</value>
   </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>mod 管理器不會從 mod 資料夾中的 .zip 讀取 mod。請改為匯出散裝檔案。</value>
-  </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>設定(_S)</value>
   </data>
@@ -4559,5 +4556,11 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}：不支援的值</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>已寫出 {0}</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>ZIP 壓縮檔</value>
   </data>
 </root>

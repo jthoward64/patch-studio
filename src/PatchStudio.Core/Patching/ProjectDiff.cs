@@ -78,6 +78,7 @@ internal sealed class ProjectDiff
             Flags = _flags.Apply(from.Flags, forward),
             Dismissals = _dismissals.Apply(from.Dismissals, forward),
             Ids = from.Ids,
+            LastExport = from.LastExport,
         };
     }
 

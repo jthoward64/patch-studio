@@ -28,6 +28,26 @@ SPDX-License-Identifier: GPL-3.0-only
             <xs:field xpath="@target"/>
           </xs:unique>
         </xs:element>
+        <!-- how the project was last exported -->
+        <xs:element name="export" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="folder" type="xs:string" use="required"/>
+            <xs:attribute name="name" type="xs:string" use="required"/>
+            <xs:attribute name="format" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="Plugin"/>
+                  <xs:enumeration value="Spriggit"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="zip" type="xs:boolean" use="required"/>
+            <xs:attribute name="split" type="xs:boolean" use="required"/>
+            <xs:attribute name="light" type="xs:boolean" use="required"/>
+            <!-- absent when the export did not ask -->
+            <xs:attribute name="spreadNew" type="xs:boolean"/>
+          </xs:complexType>
+        </xs:element>
         <xs:element name="stack" type="p:Stack"/>
       </xs:sequence>
       <xs:attribute name="version" type="xs:nonNegativeInteger" use="required"/>

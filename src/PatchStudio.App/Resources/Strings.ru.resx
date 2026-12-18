@@ -1545,9 +1545,6 @@
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Это папка модов менеджера модов. Выберите папку мода внутри неё.</value>
   </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Менеджеры модов не читают mod из .zip в его папке. Экспортируйте отдельные файлы.</value>
-  </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Настройки</value>
   </data>
@@ -4559,5 +4556,11 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0}: значение не поддерживается</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>Записано: {0}</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>ZIP-архив</value>
   </data>
 </root>

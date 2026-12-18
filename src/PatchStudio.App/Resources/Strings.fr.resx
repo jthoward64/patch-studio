@@ -1533,9 +1533,6 @@
   <data name="ExportModsRoot" xml:space="preserve">
     <value>Ceci est le dossier des mods du gestionnaire de mods. Choisissez un dossier de mod à l'intérieur.</value>
   </data>
-  <data name="ExportModFolderZip" xml:space="preserve">
-    <value>Les gestionnaires de mods ne lisent pas un mod depuis un .zip dans son dossier. Exportez plutôt des fichiers séparés.</value>
-  </data>
   <data name="MenuSettings" xml:space="preserve">
     <value>_Paramètres</value>
   </data>
@@ -4559,5 +4556,11 @@
   </data>
   <data name="TraitValueRefused" xml:space="preserve">
     <value>{0} : valeur non prise en charge</value>
+  </data>
+  <data name="ExportDoneArchive" xml:space="preserve">
+    <value>{0} écrit</value>
+  </data>
+  <data name="ExportZipType" xml:space="preserve">
+    <value>Archive ZIP</value>
   </data>
 </root>

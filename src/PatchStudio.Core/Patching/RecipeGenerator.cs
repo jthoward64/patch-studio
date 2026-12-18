@@ -20,5 +20,5 @@ public sealed class RecipeGenerator(PatcherSessions patchers) : IGenerator
         return RecipeRunType.Of(patchers).FirstOrDefault(t => t.Id == run.Generator)?.Version;
     }
 
-    public IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read) => [];
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read) => [];
 }

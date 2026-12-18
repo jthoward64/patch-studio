@@ -438,9 +438,12 @@ internal sealed class SessionHistory
         return
         [
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run is not null)
-                .Select(l => (Layer: l, Files: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers).StillActive(l.Run, s.Frameworks.Read)))
-                .Where(l => l.Files.Count > 0)
-                .Select(l => new OriginalsStillActive(l.Layer.Name, l.Files, s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
+                .Select(l => (Layer: l, Items: Generators.Of(l.Run!.Generator, s.Frameworks.Patchers).StillActive(l.Run, s.Frameworks.Read)))
+                .Where(l => l.Items.Count > 0)
+                .Select(l => new LayerSupersedes(
+                    l.Layer.Name,
+                    [.. l.Items.Select(i => i.Kind == SupersededKind.Mod ? i : i with { Mod = _modlist.ModOf(i.Name) })],
+                    s.Replay.ByLayer[l.Layer.Id].Select(e => e.Edit.Target).Distinct().Count())),
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null).Select(l => l.Framework!).Distinct(StringComparer.Ordinal)
                 .Select(s.Frameworks.Layers.Failure).OfType<Export.WriterFailed>(),
             .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Framework is not null)

@@ -17,8 +17,9 @@ public interface IGenerator
     /// <summary>The version it would run at now; null when it is gone.</summary>
     string? Version(LayerRun run);
 
-    /// <summary>What the run took in that the game still applies itself, so it applies twice.</summary>
+    /// <summary>What the modlist still has active that the layer stands in for, so the game applies it as well; its <see cref="Superseded.Mod"/>
+    /// unset.</summary>
     /// <param name="run">The layer's run.</param>
     /// <param name="read">The modlist as the frameworks read it.</param>
-    IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read);
+    IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read);
 }

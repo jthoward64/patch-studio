@@ -4497,8 +4497,11 @@
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
     <value>Layer {0}: files misreported by its writer are not read by frameworks: {1}</value>
   </data>
-  <data name="ProblemOriginalsStillActive" xml:space="preserve">
+  <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>Layer {0}: imported files are still active and apply twice on {1} records. Disable them in the mod manager: {2}</value>
+  </data>
+  <data name="ProblemSupersededIn" xml:space="preserve">
+    <value>{0} in {1}</value>
   </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>Remove From Layer</value>

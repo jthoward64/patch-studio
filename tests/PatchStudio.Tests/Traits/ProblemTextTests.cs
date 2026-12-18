@@ -42,7 +42,7 @@ public sealed class ProblemTextTests
         new RuleAcrossWriters(3, [Kid, new WriterInfo("esp", "Plugin")]), new RuleAsMatchedNow(3, Kid),
         .. Enum.GetValues<RuleSplitReason>().Select(r => new RuleRecordByRecord(3, Kid, r, 2)),
         new RuleReadsDifferently(3, Kid, [new EffectHasKeyword(new KeywordForm(Guild))], [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
-        new TraitMissing("sakr:Heavy"), new LayerCannotExpress("Keywords", Kid, [new Edit(Sword, new SetName("Blade"))]), new OriginalsStillActive("SkyPatcher", ["SKSE/Plugins/SkyPatcher/armor/a.ini"], 3), new WrittenFilesDiffer("Keywords", ["a_KID.ini"]), new GeneratedKeepsType("Run", Kid),
+        new TraitMissing("sakr:Heavy"), new LayerCannotExpress("Keywords", Kid, [new Edit(Sword, new SetName("Blade"))]), new LayerSupersedes("SkyPatcher", [new Superseded(SupersededKind.File, "SKSE/Plugins/SkyPatcher/armor/a.ini", SupersededReason.Imported) { Mod = "Tweaks" }], 3), new WrittenFilesDiffer("Keywords", ["a_KID.ini"]), new GeneratedKeepsType("Run", Kid),
         new PluginsAfterProject(ModKey.FromFileName("Armor Patch.esp"), [ModKey.FromFileName("Later.esp")]), new RecordGone(Sword), new RuleWithoutTargets(), new CannotCreate(Sword, "PS_Den", "Location"),
         .. Enum.GetValues<CarriedKind>().Select(k => new Carried("Armor", new CarriedChange(k, "Weight"), 2)),
     ];
@@ -72,6 +72,15 @@ public sealed class ProblemTextTests
         ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword}: no longer in the modlist; project changes to it are skipped");
         ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("PS_Den: not created; Location records cannot be created in a plugin");
     }
+
+    [Fact]
+    public void WhatALayerSupersedesIsNamedWithTheModInstallingItWhenOneDoes() =>
+        ProblemText.Of(new LayerSupersedes("Imported", [
+                new Superseded(SupersededKind.File, "a_KID.ini", SupersededReason.Imported) { Mod = "Tweaks" },
+                new Superseded(SupersededKind.Plugin, "Patch.esp", SupersededReason.Imported),
+            ], 3))
+            .ShouldBe("Layer Imported: imported files are still active and apply twice on 3 records. Disable them in the mod manager: "
+                + Punctuation.List(["a_KID.ini in Tweaks", "Patch.esp"]));
 
     [Fact]
     public void AFileFailingItsSchemaIsNamedWithTheLineAndColumnWhereItFailsWhenKnown()

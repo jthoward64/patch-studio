@@ -30,5 +30,5 @@ public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, string?>? c
         return current?.Invoke(run) ?? run.Version;
     }
 
-    public IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read) => [];
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read) => [];
 }

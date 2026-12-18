@@ -4446,8 +4446,11 @@
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
     <value>レイヤー {0}: ライターの報告と食い違うファイルはフレームワークが読みません: {1}</value>
   </data>
-  <data name="ProblemOriginalsStillActive" xml:space="preserve">
+  <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>レイヤー {0} は、modlist でまだ有効なファイルを取り込んだため、ゲームは {1} 件のレコードに再び適用します。mod マネージャーで無効にしてください: {2}</value>
+  </data>
+  <data name="ProblemSupersededIn" xml:space="preserve">
+    <value>{1} の {0}</value>
   </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>そのレイヤーから外す</value>

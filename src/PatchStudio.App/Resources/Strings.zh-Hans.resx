@@ -4446,8 +4446,11 @@
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
     <value>图层 {0}：框架会忽略其写入器误报的文件：{1}</value>
   </data>
-  <data name="ProblemOriginalsStillActive" xml:space="preserve">
+  <data name="ProblemLayerSupersedes" xml:space="preserve">
     <value>图层 {0} 导入的文件在 modlist 中仍处于启用状态，游戏会在 {1} 条记录上再次应用它们。请在模组管理器中关闭：{2}</value>
+  </data>
+  <data name="ProblemSupersededIn" xml:space="preserve">
+    <value>{1} 中的 {0}</value>
   </data>
   <data name="EditsRemoveFromLayer" xml:space="preserve">
     <value>从其图层中移除</value>

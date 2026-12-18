@@ -32,10 +32,12 @@ public sealed class ImportGenerator : IGenerator
     public string? Version(LayerRun run) => LayerRun.ImporterVersion;
 
     /// <summary>The installed files an import of installed rule files took in that the modlist still has; none for files taken from elsewhere.</summary>
-    public IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read)
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(read);
-        return run.Generator == Rules ? [.. run.Inputs.Files.Keys.Where(read.FileExists)] : [];
+        return run.Generator == Rules
+            ? [.. run.Inputs.Files.Keys.Where(read.FileExists).Select(f => new Superseded(SupersededKind.File, f, SupersededReason.Imported))]
+            : [];
     }
 }

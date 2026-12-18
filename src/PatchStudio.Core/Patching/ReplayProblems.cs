@@ -21,11 +21,11 @@ public sealed record LayerCannotExpress(string Layer, WriterInfo Writer, IReadOn
 /// <param name="Files">The files, as data paths.</param>
 public sealed record WrittenFilesDiffer(string Layer, IReadOnlyList<string> Files) : Problem;
 
-/// <summary>A layer that took in rule files the modlist still has installed, so the game applies their rules twice.</summary>
+/// <summary>A layer standing in for mods, plugins or files the modlist still has active, so the game applies them as well.</summary>
 /// <param name="Layer">The layer's name.</param>
-/// <param name="Files">The files still installed, as data paths.</param>
-/// <param name="Records">How many records the layer's rules reach, which the files reach again.</param>
-public sealed record OriginalsStillActive(string Layer, IReadOnlyList<string> Files, int Records) : Problem;
+/// <param name="Items">What is still active, each with the mod installing it.</param>
+/// <param name="Records">How many records the layer reaches, which what is still active reaches again.</param>
+public sealed record LayerSupersedes(string Layer, IReadOnlyList<Superseded> Items, int Records) : Problem;
 
 /// <summary>A generated layer kept its type, as the new one cannot hold all it holds and its content changes only by running again.</summary>
 /// <param name="Layer">The layer's name.</param>

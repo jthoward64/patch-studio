@@ -20,10 +20,14 @@ public sealed class PluginImportGenerator : IGenerator
 
     public string? Version(LayerRun run) => LayerRun.ImporterVersion;
 
-    public IReadOnlyList<string> StillActive(LayerRun run, IModlistContext read)
+    public IReadOnlyList<Superseded> StillActive(LayerRun run, IModlistContext read)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(read);
-        return [.. run.Inputs.Files.Keys.Where(f => read.IsActive(ModKey.FromFileName(f)))];
+        return
+        [
+            .. run.Inputs.Files.Keys.Where(f => read.IsActive(ModKey.FromFileName(f)))
+                .Select(f => new Superseded(SupersededKind.Plugin, f, SupersededReason.Imported)),
+        ];
     }
 }

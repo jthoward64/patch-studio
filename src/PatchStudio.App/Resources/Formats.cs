@@ -365,7 +365,9 @@ internal static class Formats
 
     public static readonly CompositeFormat ProblemGeneratedRetype = CompositeFormat.Parse(Strings.ProblemGeneratedRetype);
 
-    public static readonly CompositeFormat ProblemOriginalsStillActive = CompositeFormat.Parse(Strings.ProblemOriginalsStillActive);
+    public static readonly CompositeFormat ProblemLayerSupersedes = CompositeFormat.Parse(Strings.ProblemLayerSupersedes);
+
+    public static readonly CompositeFormat ProblemSupersededIn = CompositeFormat.Parse(Strings.ProblemSupersededIn);
     public static readonly CompositeFormat ProblemWrittenFilesDiffer = CompositeFormat.Parse(Strings.ProblemWrittenFilesDiffer);
 
     public static readonly CompositeFormat LayerOfferGenerated = CompositeFormat.Parse(Strings.LayerOfferGenerated);

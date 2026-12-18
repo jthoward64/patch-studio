@@ -94,7 +94,7 @@ internal static class ProblemText
             TraitMissing p => Formats.Format(Formats.ProblemTraitMissing, p.Trait),
             GeneratedKeepsType p => Formats.Format(Formats.ProblemGeneratedRetype, p.Layer, WriterText.Name(p.Target)),
             WrittenFilesDiffer p => Formats.Format(Formats.ProblemWrittenFilesDiffer, p.Layer, Punctuation.List(p.Files)),
-            OriginalsStillActive p => Formats.Format(Formats.ProblemOriginalsStillActive, p.Layer, p.Records, Punctuation.List(p.Files)),
+            LayerSupersedes p => Formats.Format(Formats.ProblemLayerSupersedes, p.Layer, p.Records, Punctuation.List(p.Items.Select(Superseded))),
             LayerCannotExpress p => Formats.Format(Formats.ProblemLayerCannotExpress, p.Layer, p.Edits.Count, WriterText.Name(p.Writer)),
             PluginsAfterProject p => Formats.Format(Formats.ProblemPluginsAfterProject, p.Plugin.FileName, Punctuation.List(p.After.Select(a => a.FileName.String))),
             RecordGone p => Formats.Format(Formats.ProblemRecordGone, formName(p.Record)),
@@ -119,6 +119,8 @@ internal static class ProblemText
         }
         return forms;
     }
+
+    private static string Superseded(Superseded item) => item.Mod is { } mod ? Formats.Format(Formats.ProblemSupersededIn, item.Name, mod) : item.Name;
 
     private static string Split(RuleRecordByRecord rule) => rule.Reason switch
     {

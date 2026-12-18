@@ -5331,6 +5331,9 @@
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>此处未作说明。DynDOLOD 的消息列表中或许有解释。</value>
   </data>
+  <data name="LodOpenSummary" xml:space="preserve">
+    <value>打开 DynDOLOD 摘要</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>用于生成的世界、网格或贴图此后已更改</value>
   </data>

@@ -20,7 +20,8 @@ public sealed class NoticeListWindowTests
         var window = new NoticeListWindow(new NoticeList("Title", "Intro", [
             new NoticeRow("plain"),
             new NoticeRow("Deleted reference (error): 2", "Clean them.", new Uri("https://dyndolod.info/Messages/Deleted-Reference"), ["one", "two"]),
-        ]));
+        ])
+        { Link = new("Open Summary", new Uri("file:///s/index.html")) });
         window.Show();
         await Ui.Until(() => window.GetVisualDescendants().OfType<Expander>().Count() == 2, "both rows").ConfigureAwait(true);
         var rows = window.GetVisualDescendants().OfType<StackPanel>().Where(p => p.DataContext is NoticeRow && p.Parent is ContentPresenter).ToList();
@@ -33,6 +34,7 @@ public sealed class NoticeListWindowTests
         details.IsExpanded = true;
         await Ui.Until(() => details.GetVisualDescendants().OfType<SelectableTextBlock>().Count() == 2, "the folded lines").ConfigureAwait(true);
         details.GetVisualDescendants().OfType<SelectableTextBlock>().Select(t => t.Text).ShouldBe(["one", "two"]);
+        window.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.DataContext is not NoticeRow).Select(b => b.Content).ShouldBe(["Open Summary", Strings.ExportClose]);
         window.Close();
     });
 }

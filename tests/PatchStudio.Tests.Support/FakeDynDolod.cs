@@ -5,7 +5,7 @@ namespace PatchStudio.Tests.Support;
 
 /// <summary>Scripts in the place of TexGen and DynDOLOD, which tell of their windows as the helper would, for a <see cref="ShellHost"/>. Files beside their
 /// folder change what they do: <c>ask</c> has TexGen ask something first, <c>die</c> has DynDOLOD end early, <c>saved.ini</c> is what the user saves in
-/// DynDOLOD's own windows, and <c>close</c> has the user close it without a run. What they saw is in <c>seen</c>.</summary>
+/// DynDOLOD's own windows, and <c>close</c> has the user close it without a run, and <c>summary</c> has DynDOLOD write its Summary. What they saw is in <c>seen</c>.</summary>
 public static class FakeDynDolod
 {
     private const string Common = """
@@ -47,6 +47,7 @@ public static class FakeDynDolod
             [ -e "$world/close" ] && ended
             mkdir -p DynDOLOD_Output/meshes/terrain; echo "$(cat "$data/textures/lod/rock.dds") in detail" > DynDOLOD_Output/meshes/terrain/rock.bto; echo plugin > DynDOLOD_Output/DynDOLOD.esp
             window TMessageForm; label done; button 'Save and Exit'; button 'Zip and Exit'; wait
+            [ -e "$world/summary" ] && { mkdir -p Summary; echo index > Summary/DynDOLOD_Index.html; echo links > Summary/DynDOLOD_Summary_Links.html; }
             echo '[00:02] DynDOLOD plugins generated successfully' > Logs/DynDOLOD_SSE_log.txt
             ended
             """);

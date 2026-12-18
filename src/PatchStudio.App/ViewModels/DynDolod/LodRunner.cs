@@ -138,7 +138,8 @@ internal abstract class LodRunner<TSettings, TProgram>(
             .. outcome.Skipped.Select(w => new NoticeRow(Formats.Format(Formats.GrassSkipped, w))),
             .. LodMessageGroups.Of(outcome.Messages).Select(Row),
         ];
-        return new(outcome.Step, rows.Length == 0 ? null : new(Notice.Title, Formats.Format(Notice.Intro, outcome.Files), rows));
+        var link = outcome.Summary is { } summary ? new NoticeLink(Strings.LodOpenSummary, new Uri(summary)) : null;
+        return new(outcome.Step, rows.Length == 0 && link is null ? null : new(Notice.Title, Formats.Format(Notice.Intro, outcome.Files), rows) { Link = link });
     }
 
     private static NoticeRow Row(LodMessageGroup group) => group.Page is { } page

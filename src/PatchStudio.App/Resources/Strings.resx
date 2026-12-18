@@ -5397,6 +5397,9 @@
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>Not explained here. DynDOLOD's list of messages may explain it.</value>
   </data>
+  <data name="LodOpenSummary" xml:space="preserve">
+    <value>Open DynDOLOD Summary</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>The worlds, meshes or textures it is made from changed since</value>
   </data>

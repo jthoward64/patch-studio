@@ -6,6 +6,8 @@ namespace PatchStudio.ViewModels.Projects;
 /// <summary>Rows to read once a piece of work is done, under a title and what they are.</summary>
 internal sealed record NoticeList(string Title, string Intro, IReadOnlyList<NoticeRow> Rows)
 {
+    public NoticeLink? Link { get; init; }
+
     /// <summary>Plain lines, one row each.</summary>
     public NoticeList(string title, string intro, IEnumerable<string> lines)
         : this(title, intro, [.. lines.Select(l => new NoticeRow(l))])

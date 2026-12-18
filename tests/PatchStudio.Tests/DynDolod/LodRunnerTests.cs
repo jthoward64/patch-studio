@@ -68,15 +68,19 @@ public sealed class LodRunnerTests
         (Found()!.Retypes, Found()!.CanBuild).ShouldBe((false, true));
 
         game.Tree.File("ask", "");
+        game.Tree.File("summary", "");
         await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
         asked.ShouldBe(["Old textures found"]);
         var row = told.ShouldHaveSingleItem().Rows.ShouldHaveSingleItem();
         (row.Text, row.Help, row.Page).ShouldBe((Punctuation.Labeled(Punctuation.Qualified("odd rock", Strings.LodMessageError), 1), Strings.LodMessageOtherHelp, LodMessageGroups.Index));
         row.Details.ShouldBe(["Error: odd rock"]);
+        var link = told.Single().Link.ShouldNotBeNull();
+        (link.Label, await File.ReadAllTextAsync(link.Target.LocalPath, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe((Strings.LodOpenSummary, "index\n"));
         File.Exists(game.Tree.Path("MO2/mods/Test/meshes/terrain/rock.bto")).ShouldBeTrue();
 
         File.Delete(game.Tree.Path("ask"));
+        File.Delete(game.Tree.Path("summary"));
         grass = true;
         await project.Layers.SetLod.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);

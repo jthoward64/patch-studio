@@ -5331,6 +5331,9 @@
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>ここでは説明していません。DynDOLOD のメッセージ一覧に説明があるかもしれません。</value>
   </data>
+  <data name="LodOpenSummary" xml:space="preserve">
+    <value>DynDOLOD の概要を開く</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>元になるワールド、メッシュ、テクスチャがその後変更されました</value>
   </data>

@@ -10,6 +10,11 @@ internal static class LodFolders
 
     public const string Output = "DynDOLOD_Output";
 
+    /// <summary>What it writes of its messages, in its folder; it removes it when it starts.</summary>
+    public const string Summary = "Summary";
+
+    public const string SummaryIndex = "DynDOLOD_Index.html";
+
     public static string[] Outputs { get; } = [TexGenOutput, Output];
 
     /// <summary>What DynDOLOD keeps between runs.</summary>

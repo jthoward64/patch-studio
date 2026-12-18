@@ -18,6 +18,18 @@ internal sealed partial class NoticeListWindow : Window
         Title = notice.Title;
         Intro.Text = notice.Intro;
         List.ItemsSource = notice.Rows;
+        if (notice.Link is { } link)
+        {
+            (Link.Content, Link.Tag, Link.IsVisible) = (link.Label, link.Target, true);
+        }
+    }
+
+    private async void OpenLink(object? sender, RoutedEventArgs e)
+    {
+        if (Link.Tag is Uri target)
+        {
+            await Launcher.LaunchUriAsync(target).ConfigureAwait(true);
+        }
     }
 
     private async void OpenPage(object? sender, RoutedEventArgs e)

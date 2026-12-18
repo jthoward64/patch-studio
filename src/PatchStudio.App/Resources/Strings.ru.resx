@@ -5331,6 +5331,9 @@
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>Здесь не объясняется. Возможно, это есть в списке сообщений DynDOLOD.</value>
   </data>
+  <data name="LodOpenSummary" xml:space="preserve">
+    <value>Открыть сводку DynDOLOD</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>Миры, меши или текстуры, из которых он создан, с тех пор изменились</value>
   </data>

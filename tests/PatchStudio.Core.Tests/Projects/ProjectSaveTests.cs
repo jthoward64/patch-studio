@@ -80,6 +80,24 @@ public sealed class ProjectSaveTests
     }
 
     [Fact]
+    public void WhatALayerKeepsBesideItselfStaysWithItAndThatOfALayerNoLongerThereGoesOnSave()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("P");
+        var project = Generated();
+        ProjectFolder.Create(path, project);
+        var (kept, gone) = (ProjectFolder.LayerOwn(path, "hand"), ProjectFolder.LayerOwn(path, "gone"));
+        tree.File("P/layers/hand/summary/index.html", "kept");
+        tree.File("P/layers/gone/summary/index.html", "gone");
+
+        ProjectFolder.Save(path, project with { Name = "Again" });
+
+        kept.ShouldBe(tree.Path("P/layers/hand"));
+        File.ReadAllText(Path.Combine(kept, "summary", "index.html")).ShouldBe("kept");
+        Directory.Exists(gone).ShouldBeFalse();
+    }
+
+    [Fact]
     public void ASaveLeavesAloneWhatAnotherSaveIsStillStaging()
     {
         using var tree = new TempTree();

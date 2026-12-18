@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <DockPanel Margin="{StaticResource DialogPadding}">
     <TextBlock x:Name="Intro" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button x:Name="Link" Click="OpenLink" IsVisible="False" />
       <Button Content="{x:Static res:Strings.ExportClose}" Click="Dismiss" IsDefault="True" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">

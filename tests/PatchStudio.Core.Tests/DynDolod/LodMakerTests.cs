@@ -75,6 +75,22 @@ public sealed class LodMakerTests : IDisposable
     }
 
     [Fact]
+    public void ItsSummaryIsKeptWithTheLayerUntilARunWritesNone()
+    {
+        var session = Open(LodSettings.Default);
+        Tree.File("summary", "");
+
+        var kept = Run(session).Summary.ShouldNotBeNull();
+
+        kept.ShouldBe(Tree.Path("project/layers/d/summary/DynDOLOD_Index.html"));
+        File.ReadAllText(kept).ShouldBe("index\n");
+        File.ReadAllText(Tree.Path("project/layers/d/summary/DynDOLOD_Summary_Links.html")).ShouldBe("links\n");
+        File.Delete(Tree.Path("summary"));
+        Run(session).Summary.ShouldBeNull();
+        Directory.Exists(Tree.Path("project/layers/d/summary")).ShouldBeFalse();
+    }
+
+    [Fact]
     public void WhatTheLayerSetsGoesOverThePresetAndAnotherQualityIsPressedForItsRules()
     {
         var session = Open(new LodSettings

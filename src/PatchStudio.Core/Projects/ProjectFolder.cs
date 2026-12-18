@@ -199,6 +199,7 @@ public static class ProjectFolder
                 .. Directory.Exists(layers) ? Directory.EnumerateFiles(layers, "*.xml").Where(f => project.Layers.All(l => LayerPath(folder, l.Id) != f)) : [],
                 .. Directory.Exists(runs) ? Directory.EnumerateFiles(runs, "*.xml").Where(f => !named.Contains(Path.GetFileNameWithoutExtension(f))) : [],
             ];
+            List<string> unusedOwn = Directory.Exists(layers) ? [.. Directory.EnumerateDirectories(layers).Where(d => project.Layers.All(l => LayerOwn(folder, l.Id) != d))] : [];
             List<string> unusedRecords =
                 Directory.Exists(runs)
                     ? [.. Directory.EnumerateDirectories(runs).Where(d => !named.Contains(Path.GetFileName(d)) && !Path.GetFileName(d).StartsWith(StagingFolder.Prefix, StringComparison.Ordinal))]
@@ -250,7 +251,7 @@ public static class ProjectFolder
                 File.Delete(file);
                 SavedFiles.Forget(file);
             }
-            foreach (var records in unusedRecords)
+            foreach (var records in unusedRecords.Concat(unusedOwn))
             {
                 Directory.Delete(records, recursive: true);
             }
@@ -273,6 +274,9 @@ public static class ProjectFolder
             SavedFiles.Keep(Path.GetFullPath(path), part);
         }
     }
+
+    /// <summary>A folder for what a layer keeps besides itself, such as reports of its runs; it goes when the layer does.</summary>
+    public static string LayerOwn(string folder, string id) => Path.Combine(Path.GetFullPath(folder), LayersFolder, id);
 
     private static string LayerPath(string folder, string id) => Path.Combine(folder, LayersFolder, id + ".xml");
 

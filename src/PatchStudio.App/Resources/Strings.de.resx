@@ -5331,6 +5331,9 @@
   <data name="LodMessageOtherHelp" xml:space="preserve">
     <value>Hier nicht erklärt. DynDOLODs Liste der Meldungen erklärt sie vielleicht.</value>
   </data>
+  <data name="LodOpenSummary" xml:space="preserve">
+    <value>DynDOLOD-Zusammenfassung öffnen</value>
+  </data>
   <data name="LodChanged" xml:space="preserve">
     <value>Die Welten, Meshes oder Texturen, aus denen es entsteht, haben sich seitdem geändert</value>
   </data>

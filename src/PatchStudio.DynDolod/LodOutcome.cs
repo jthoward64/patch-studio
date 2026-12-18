@@ -14,4 +14,7 @@ public sealed record LodOutcome(GeneratedStep Step, int Files, IReadOnlyList<str
 {
     /// <summary>The worlds it was to make something for and could not.</summary>
     public IReadOnlyList<string> Skipped { get; init; } = [];
+
+    /// <summary>The page DynDOLOD wrote of its messages, kept with the layer until its next run; null when it wrote none.</summary>
+    public string? Summary { get; init; }
 }

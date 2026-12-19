@@ -79,6 +79,7 @@ internal static class Credits
         new("BodySlide and Outfit Studio by Caliente and ousnius", "GPL-3.0", []),
         new("nifly by ousnius and contributors", "GPL-3.0", []),
         new("LOOT masterlists by the LOOT team and contributors", "CC0-1.0", []),
+        new("Wrye Bash by Wrye and the Wrye Bash Team", "GPL-3.0-or-later", []),
         new("Miniball by Bernd Gärtner", "GPL-3.0-or-later", []),
         new("half by Christian Rau", "MIT", []),
         new("TinyXML-2 by Lee Thomason", "Zlib", []),

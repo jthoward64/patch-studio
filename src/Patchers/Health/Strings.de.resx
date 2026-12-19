@@ -184,7 +184,7 @@
     <value>Archive</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Archive im Datenordner, die das Spiel nicht lädt, weil kein aktives Plugin nach ihnen benannt ist und keine INI sie auflistet</value>
+    <value>Archive im Datenordner, die das Spiel nicht lädt, weil kein aktives Plugin nach ihnen benannt ist und keine INI sie auflistet; in Fallout 4 mehr Archive einer Art, als das Spiel lädt</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>{0} Archive werden geladen, und jedes Archiv im Datenordner gehört dazu.</value>
@@ -195,7 +195,7 @@
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} wird nicht geladen: Kein aktives Plugin ist danach benannt und keine INI listet es, daher liest das Spiel seine Dateien nie.</value>
   </data>
-  <data name="CheckDirtyResult" xml:space="preserve">
+  <data name="Sentences" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
   <data name="CheckDirtyByOrigin" xml:space="preserve">
@@ -209,5 +209,20 @@
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
     <value>{0} übernimmt Records unverändert von seinen Mastern ({1}) und macht Änderungen von Plugins, die zwischen ihm und diesen Mastern geladen werden, rückgängig. Das Bereinigen des Plugins in xEdit entfernt sie.</value>
+  </data>
+  <data name="ArchivesSlots" xml:space="preserve">
+    <value>{0} von {1} Plätzen für allgemeine und {2} von {3} für Textur-Archive belegt.</value>
+  </data>
+  <data name="ArchivesLifted" xml:space="preserve">
+    <value>{0} allgemeine und {1} Textur-Archive werden geladen; {2} hebt die Grenze an.</value>
+  </data>
+  <data name="ArchivesVersionUnknown" xml:space="preserve">
+    <value>Die Version des Spiels konnte nicht gelesen werden, daher wird die ältere, niedrigere Grenze angenommen.</value>
+  </data>
+  <data name="ArchivesTooManyGeneral" xml:space="preserve">
+    <value>{0} allgemeine Archive werden geladen, mehr als die {1}, die diese Spielversion aufnimmt; das Spiel kann daher beim Start abstürzen. Weniger Archive oder eine DLL, die die Grenze anhebt, etwa Addictol, beheben das.</value>
+  </data>
+  <data name="ArchivesTooManyTextures" xml:space="preserve">
+    <value>{0} Textur-Archive werden geladen, mehr als die {1}, die diese Spielversion aufnimmt; das Spiel kann daher beim Start abstürzen. Weniger Archive oder eine DLL, die die Grenze anhebt, etwa Addictol, beheben das.</value>
   </data>
 </root>

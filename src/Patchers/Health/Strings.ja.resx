@@ -184,7 +184,7 @@
     <value>アーカイブ</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームが読み込まないデータフォルダ内のアーカイブ</value>
+    <value>有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームが読み込まないデータフォルダ内のアーカイブ。Fallout 4では、ゲームが読み込める数を超えた同じ種類のアーカイブ</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>{0}個のアーカイブが読み込まれ、データフォルダ内のアーカイブはすべてその中に含まれます。</value>
@@ -195,7 +195,7 @@
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0}は読み込まれません。有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームはそのファイルを読みません。</value>
   </data>
-  <data name="CheckDirtyResult" xml:space="preserve">
+  <data name="Sentences" xml:space="preserve">
     <value>{0}{1}</value>
   </data>
   <data name="CheckDirtyByOrigin" xml:space="preserve">
@@ -209,5 +209,20 @@
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
     <value>{0}はmasterのrecordを変更せずに含んでいます（{1}個）。そのmasterとの間に読み込まれるpluginによる変更は取り消されます。xEditでpluginをクリーニングすると削除されます。</value>
+  </data>
+  <data name="ArchivesSlots" xml:space="preserve">
+    <value>一般アーカイブの枠を{1}個中{0}個、テクスチャアーカイブの枠を{3}個中{2}個使用しています。</value>
+  </data>
+  <data name="ArchivesLifted" xml:space="preserve">
+    <value>一般アーカイブ{0}個とテクスチャアーカイブ{1}個が読み込まれます。{2}が上限を引き上げます。</value>
+  </data>
+  <data name="ArchivesVersionUnknown" xml:space="preserve">
+    <value>ゲームのバージョンを読み取れなかったため、以前の低い上限とみなします。</value>
+  </data>
+  <data name="ArchivesTooManyGeneral" xml:space="preserve">
+    <value>一般アーカイブが{0}個読み込まれ、このバージョンのゲームが扱える{1}個を超えているため、起動時にクラッシュすることがあります。アーカイブを減らすか、Addictolのように上限を引き上げるDLLで解決します。</value>
+  </data>
+  <data name="ArchivesTooManyTextures" xml:space="preserve">
+    <value>テクスチャアーカイブが{0}個読み込まれ、このバージョンのゲームが扱える{1}個を超えているため、起動時にクラッシュすることがあります。アーカイブを減らすか、Addictolのように上限を引き上げるDLLで解決します。</value>
   </data>
 </root>

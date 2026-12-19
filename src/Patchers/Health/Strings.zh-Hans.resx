@@ -184,7 +184,7 @@
     <value>存档</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>数据文件夹中游戏不会加载的存档：没有同名的活动 plugin，也没有 INI 列出它们</value>
+    <value>数据文件夹中游戏不会加载的存档：没有同名的活动 plugin，也没有 INI 列出它们；在 Fallout 4 中，还包括超过游戏可加载数量的同类存档</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>加载了 {0} 个存档，数据文件夹中的每个存档都在其中。</value>
@@ -195,7 +195,7 @@
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} 未加载：没有同名的活动 plugin，也没有 INI 列出它，因此游戏从不读取其中的文件。</value>
   </data>
-  <data name="CheckDirtyResult" xml:space="preserve">
+  <data name="Sentences" xml:space="preserve">
     <value>{0}{1}</value>
   </data>
   <data name="CheckDirtyByOrigin" xml:space="preserve">
@@ -209,5 +209,20 @@
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
     <value>{0} 原样包含其 master 中的 record（{1} 个），会撤销在它与这些 master 之间加载的 plugin 对其所做的更改。在 xEdit 中清理该 plugin 会移除它们。</value>
+  </data>
+  <data name="ArchivesSlots" xml:space="preserve">
+    <value>已使用 {1} 个常规存档位中的 {0} 个，{3} 个纹理存档位中的 {2} 个。</value>
+  </data>
+  <data name="ArchivesLifted" xml:space="preserve">
+    <value>加载了 {0} 个常规存档和 {1} 个纹理存档；{2} 提高了上限。</value>
+  </data>
+  <data name="ArchivesVersionUnknown" xml:space="preserve">
+    <value>无法读取游戏版本，因此按旧的较低上限计算。</value>
+  </data>
+  <data name="ArchivesTooManyGeneral" xml:space="preserve">
+    <value>加载了 {0} 个常规存档，超过此游戏版本可容纳的 {1} 个，因此可能在启动时崩溃。减少存档，或使用 Addictol 等提高上限的 DLL 即可解决。</value>
+  </data>
+  <data name="ArchivesTooManyTextures" xml:space="preserve">
+    <value>加载了 {0} 个纹理存档，超过此游戏版本可容纳的 {1} 个，因此可能在启动时崩溃。减少存档，或使用 Addictol 等提高上限的 DLL 即可解决。</value>
   </data>
 </root>

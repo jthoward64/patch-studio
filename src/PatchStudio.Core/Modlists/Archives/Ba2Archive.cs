@@ -55,6 +55,18 @@ internal sealed class Ba2Archive : IGameArchive
 
     public IReadOnlyList<string> Files { get; }
 
+    /// <summary>Whether the BA2 at <paramref name="path"/> is a texture (DX10) archive, by its header alone.</summary>
+    public static bool HoldsTextures(string path)
+    {
+        using var reader = new BinaryReader(File.OpenRead(path), Encoding.Latin1);
+        if (reader.ReadUInt32() != Magic)
+        {
+            return false;
+        }
+        reader.ReadUInt32(); // version
+        return reader.ReadUInt32() != General;
+    }
+
     public Stream OpenTexture(string path, int maxSize)
     {
         if (_general)

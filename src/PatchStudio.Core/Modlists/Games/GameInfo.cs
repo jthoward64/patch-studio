@@ -12,12 +12,13 @@ namespace PatchStudio.Core.Modlists.Games;
 /// <param name="UserFolder">Its folder under <c>Documents/My Games</c> and <c>AppData/Local</c>.</param>
 /// <param name="IniName">The base name of its INI files.</param>
 /// <param name="SteamAppId">Its Steam app, which names its Proton prefix.</param>
-internal sealed record GameInfo(GameRelease Release, string ManagerName, string UserFolder, string IniName, uint SteamAppId)
+/// <param name="Executable">The file name of its executable in the game folder.</param>
+internal sealed record GameInfo(GameRelease Release, string ManagerName, string UserFolder, string IniName, uint SteamAppId, string Executable)
 {
     public static IReadOnlyList<GameInfo> All { get; } =
     [
-        new(GameRelease.SkyrimSE, "Skyrim Special Edition", "Skyrim Special Edition", "Skyrim", 489830),
-        new(GameRelease.Fallout4, "Fallout 4", "Fallout4", "Fallout4", 377160),
+        new(GameRelease.SkyrimSE, "Skyrim Special Edition", "Skyrim Special Edition", "Skyrim", 489830, "SkyrimSE.exe"),
+        new(GameRelease.Fallout4, "Fallout 4", "Fallout4", "Fallout4", 377160, "Fallout4.exe"),
     ];
 
     public static GameInfo Of(GameRelease release) =>

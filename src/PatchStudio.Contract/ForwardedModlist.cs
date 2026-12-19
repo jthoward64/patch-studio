@@ -27,6 +27,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual IReadOnlyList<ListedPlugin> Plugins => modlist.Plugins;
 
     /// <inheritdoc/>
+    public virtual Version? GameVersion => modlist.GameVersion;
+
+    /// <inheritdoc/>
     public virtual ArchiveListing Archives => modlist.Archives;
 
     /// <inheritdoc/>

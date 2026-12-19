@@ -184,7 +184,7 @@
     <value>Archives</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Archives du dossier de données que le jeu ne charge pas, car aucun plugin actif ne porte leur nom et aucun INI ne les liste</value>
+    <value>Archives du dossier de données que le jeu ne charge pas, car aucun plugin actif ne porte leur nom et aucun INI ne les liste ; dans Fallout 4, plus d'archives d'un type que le jeu n'en charge</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>{0} archives se chargent, et toutes celles du dossier de données en font partie.</value>
@@ -195,7 +195,7 @@
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} n'est pas chargée : aucun plugin actif ne porte son nom et aucun INI ne la liste, donc le jeu ne lit jamais ses fichiers.</value>
   </data>
-  <data name="CheckDirtyResult" xml:space="preserve">
+  <data name="Sentences" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
   <data name="CheckDirtyByOrigin" xml:space="preserve">
@@ -209,5 +209,20 @@
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
     <value>{0} reprend des records sans changement de ses masters ({1}), annulant les modifications des plugins chargés entre lui et ces masters. Nettoyer le plugin dans xEdit les retire.</value>
+  </data>
+  <data name="ArchivesSlots" xml:space="preserve">
+    <value>{0} emplacements d'archives générales sur {1} et {2} de textures sur {3} utilisés.</value>
+  </data>
+  <data name="ArchivesLifted" xml:space="preserve">
+    <value>{0} archives générales et {1} de textures se chargent ; {2} relève la limite.</value>
+  </data>
+  <data name="ArchivesVersionUnknown" xml:space="preserve">
+    <value>La version du jeu n'a pas pu être lue, donc l'ancienne limite, plus basse, est retenue.</value>
+  </data>
+  <data name="ArchivesTooManyGeneral" xml:space="preserve">
+    <value>{0} archives générales se chargent, plus que les {1} que prend cette version du jeu, qui peut donc planter au démarrage. Moins d'archives, ou une DLL qui relève la limite comme Addictol, règle le problème.</value>
+  </data>
+  <data name="ArchivesTooManyTextures" xml:space="preserve">
+    <value>{0} archives de textures se chargent, plus que les {1} que prend cette version du jeu, qui peut donc planter au démarrage. Moins d'archives, ou une DLL qui relève la limite comme Addictol, règle le problème.</value>
   </data>
 </root>

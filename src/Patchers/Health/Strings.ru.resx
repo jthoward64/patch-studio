@@ -184,7 +184,7 @@
     <value>Архивы</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Архивы в папке данных, которые игра не загружает: ни один активный plugin не назван как они и ни один INI их не перечисляет</value>
+    <value>Архивы в папке данных, которые игра не загружает: ни один активный plugin не назван как они и ни один INI их не перечисляет; в Fallout 4 также больше архивов одного вида, чем загружает игра</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>Загружается архивов: {0}, и все архивы в папке данных среди них.</value>
@@ -195,7 +195,7 @@
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} не загружается: ни один активный plugin не назван как он и ни один INI его не перечисляет, поэтому игра никогда не читает его файлы.</value>
   </data>
-  <data name="CheckDirtyResult" xml:space="preserve">
+  <data name="Sentences" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
   <data name="CheckDirtyByOrigin" xml:space="preserve">
@@ -209,5 +209,20 @@
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
     <value>{0} содержит records без изменений из своих masters ({1}), отменяя их изменения в plugins, загружаемых между ним и этими masters. Очистка plugin в xEdit удаляет их.</value>
+  </data>
+  <data name="ArchivesSlots" xml:space="preserve">
+    <value>Занято {0} из {1} мест для общих архивов и {2} из {3} для архивов текстур.</value>
+  </data>
+  <data name="ArchivesLifted" xml:space="preserve">
+    <value>Загружается общих архивов: {0}, архивов текстур: {1}; {2} поднимает предел.</value>
+  </data>
+  <data name="ArchivesVersionUnknown" xml:space="preserve">
+    <value>Не удалось прочитать версию игры, поэтому принят прежний, более низкий предел.</value>
+  </data>
+  <data name="ArchivesTooManyGeneral" xml:space="preserve">
+    <value>Загружается общих архивов: {0}, больше {1}, которые принимает эта версия игры, поэтому она может вылетать при запуске. Помогут меньшее число архивов или DLL, поднимающая предел, например Addictol.</value>
+  </data>
+  <data name="ArchivesTooManyTextures" xml:space="preserve">
+    <value>Загружается архивов текстур: {0}, больше {1}, которые принимает эта версия игры, поэтому она может вылетать при запуске. Помогут меньшее число архивов или DLL, поднимающая предел, например Addictol.</value>
   </data>
 </root>

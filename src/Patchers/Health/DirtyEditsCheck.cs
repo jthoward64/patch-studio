@@ -24,7 +24,7 @@ internal sealed class DirtyEditsCheck : IHealthCheck
             new PatcherText(ask.Thorough ? Strings.FormatDirtySameAsMaster(g.Key.FileName.String, g.Count()) : Strings.FormatDirtySameAsOrigin(g.Key.FileName.String, g.Count())),
             [new PluginSubject(g.Key), .. g.Select(i => new RecordSubject(i.Record, i.RecordType))]));
         List<Finding> findings = [.. deleted, .. identical];
-        var text = Strings.FormatCheckDirtyResult(findings.Count == 0 ? Strings.CheckDirtyOk : Strings.CheckDirtyFound, ask.Thorough ? Strings.CheckDirtyByMaster : Strings.CheckDirtyByOrigin);
+        var text = Strings.FormatSentences(findings.Count == 0 ? Strings.CheckDirtyOk : Strings.CheckDirtyFound, ask.Thorough ? Strings.CheckDirtyByMaster : Strings.CheckDirtyByOrigin);
         return new HealthResult(text, findings);
     }
 }

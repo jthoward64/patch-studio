@@ -38,6 +38,8 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override IReadOnlyList<ModKey> LoadOrder => Given(Inner.LoadOrder);
 
+    public override Version? GameVersion => Given(Inner.GameVersion);
+
     public override ArchiveListing Archives
     {
         get

@@ -22,6 +22,9 @@ public interface IModlistContext
     /// <summary>Every plugin the load order lists, in its order, enabled or not, each with its masters and why it cannot load if it cannot.</summary>
     IReadOnlyList<ListedPlugin> Plugins => [];
 
+    /// <summary>The version of the game's executable; null when it cannot be read.</summary>
+    Version? GameVersion => null;
+
     /// <summary>The archives in the data folder, loaded and not.</summary>
     ArchiveListing Archives => new([], []);
 

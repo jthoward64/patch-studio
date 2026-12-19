@@ -184,7 +184,7 @@
     <value>Archives</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Archives in the data folder the game does not load, because no active plugin is named after them and no INI lists them</value>
+    <value>Archives in the data folder the game does not load, because no active plugin is named after them and no INI lists them; in Fallout 4, more archives of a kind than the game loads</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>{0} archives load, and every archive in the data folder is one of them.</value>
@@ -195,7 +195,7 @@
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} is not loaded: no active plugin is named after it and no INI lists it, so the game never reads its files.</value>
   </data>
-  <data name="CheckDirtyResult" xml:space="preserve">
+  <data name="Sentences" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
   <data name="CheckDirtyByOrigin" xml:space="preserve">
@@ -209,5 +209,20 @@
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
     <value>{0} carries records unchanged from its masters ({1}), undoing changes to them by plugins loading between it and those masters. Cleaning the plugin in xEdit removes them.</value>
+  </data>
+  <data name="ArchivesSlots" xml:space="preserve">
+    <value>{0} of {1} general and {2} of {3} texture archive slots used.</value>
+  </data>
+  <data name="ArchivesLifted" xml:space="preserve">
+    <value>{0} general and {1} texture archives load; {2} raises the limit.</value>
+  </data>
+  <data name="ArchivesVersionUnknown" xml:space="preserve">
+    <value>The game's version could not be read, so the older, lower limit is assumed.</value>
+  </data>
+  <data name="ArchivesTooManyGeneral" xml:space="preserve">
+    <value>{0} general archives load, more than the {1} this version of the game takes, so it can crash at startup. Fewer archives, or a DLL that raises the limit such as Addictol, fixes it.</value>
+  </data>
+  <data name="ArchivesTooManyTextures" xml:space="preserve">
+    <value>{0} texture archives load, more than the {1} this version of the game takes, so it can crash at startup. Fewer archives, or a DLL that raises the limit such as Addictol, fixes it.</value>
   </data>
 </root>

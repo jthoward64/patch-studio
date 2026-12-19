@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using PatchStudio.Contract;
 using PatchStudio.Core.Modlists.ModManagers;
 
 namespace PatchStudio.Core.Modlists.Games;
@@ -13,12 +14,17 @@ namespace PatchStudio.Core.Modlists.Games;
 /// <param name="IniName">The base name of its INI files.</param>
 /// <param name="SteamAppId">Its Steam app, which names its Proton prefix.</param>
 /// <param name="Executable">The file name of its executable in the game folder.</param>
-internal sealed record GameInfo(GameRelease Release, string ManagerName, string UserFolder, string IniName, uint SteamAppId, string Executable)
+/// <param name="Extender">Its script extender.</param>
+/// <param name="ExtenderLayout">Where its script extender's plugins keep their version data.</param>
+internal sealed record GameInfo(GameRelease Release, string ManagerName, string UserFolder, string IniName, uint SteamAppId, string Executable,
+    ScriptExtender Extender, ExtenderLayout ExtenderLayout)
 {
     public static IReadOnlyList<GameInfo> All { get; } =
     [
-        new(GameRelease.SkyrimSE, "Skyrim Special Edition", "Skyrim Special Edition", "Skyrim", 489830, "SkyrimSE.exe"),
-        new(GameRelease.Fallout4, "Fallout 4", "Fallout4", "Fallout4", 377160, "Fallout4.exe"),
+        new(GameRelease.SkyrimSE, "Skyrim Special Edition", "Skyrim Special Edition", "Skyrim", 489830, "SkyrimSE.exe",
+            new("SKSE", "skse64_loader.exe", "skse64_", "SKSE/Plugins", ["versionlib", "version"]), ExtenderLayout.Skse),
+        new(GameRelease.Fallout4, "Fallout 4", "Fallout4", "Fallout4", 377160, "Fallout4.exe",
+            new("F4SE", "f4se_loader.exe", "f4se_", "F4SE/Plugins", ["version"]), ExtenderLayout.F4se),
     ];
 
     public static GameInfo Of(GameRelease release) =>

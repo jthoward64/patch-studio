@@ -14,4 +14,15 @@ public static class GameExecutable
         var path = Path.Combine(source.GameDirectory, GameInfo.Of(source.Release).Executable);
         return File.Exists(path) ? PeVersion.Of(path) : null;
     }
+
+    /// <summary>The script extender's version, from its loader's file version; null when the loader is missing or its version is not one the
+    /// extender uses.</summary>
+    /// <param name="source">The modlist's data source.</param>
+    public static Version? ExtenderVersion(DataSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var game = GameInfo.Of(source.Release);
+        var path = Path.Combine(source.GameDirectory, game.Extender.Loader);
+        return File.Exists(path) && PeVersion.Of(path) is { } loader ? game.ExtenderLayout.LoaderVersion(loader) : null;
+    }
 }

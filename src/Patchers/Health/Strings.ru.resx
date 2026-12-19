@@ -265,7 +265,7 @@
     <value>DLL-plugins в {1}: {0}; {2} установлен.</value>
   </data>
   <data name="CheckExtenderFound" xml:space="preserve">
-    <value>DLL-plugins в {1}: {0}, и чего-то нужного им не хватает.</value>
+    <value>DLL-plugins в {1}: {0}; некоторые не загружаются или им не хватает нужного.</value>
   </data>
   <data name="ExtenderMissing" xml:space="preserve">
     <value>В {1} есть DLL-plugins ({0}), но {2} не установлен: {3} нет в папке игры, поэтому ни один не загружается.</value>
@@ -293,5 +293,23 @@
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
     <value>Некоторые фреймворки стоит проверить.</value>
+  </data>
+  <data name="DllThirtyTwoBit" xml:space="preserve">
+    <value>{0} - 32-битная DLL, которую {1} не может загрузить.</value>
+  </data>
+  <data name="DllGameVersion" xml:space="preserve">
+    <value>{0} собран не для версии игры {1}, поэтому {2} его не загружает.</value>
+  </data>
+  <data name="DllGameVersions" xml:space="preserve">
+    <value>{0} собран для версий игры {1}, а не {2}, поэтому {3} его не загружает.</value>
+  </data>
+  <data name="DllOlderStructures" xml:space="preserve">
+    <value>{0} собран для структур игры до версии 1.6.629, поэтому {1} не загружает его на {2}.</value>
+  </data>
+  <data name="DllNewerStructures" xml:space="preserve">
+    <value>{0} собран для структур игры начиная с версии 1.6.629, поэтому {1} не загружает его на {2}.</value>
+  </data>
+  <data name="DllExtenderTooOld" xml:space="preserve">
+    <value>{0} требует {1} {2} или новее, а установлен {1} {3}, поэтому {1} его не загружает.</value>
   </data>
 </root>

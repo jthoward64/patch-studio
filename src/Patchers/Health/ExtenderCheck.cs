@@ -17,7 +17,7 @@ internal sealed class ExtenderCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        if (ScriptExtender.Of(ask.Modlist.Release) is not { } extender)
+        if (ask.Modlist.ScriptExtender is not { } extender)
         {
             return HealthResult.Ok(Strings.CheckExtenderNone);
         }
@@ -41,6 +41,14 @@ internal sealed class ExtenderCheck : IHealthCheck
             findings.Add(new(HealthLevel.Problem, "ExtenderVersion", new PatcherText(Strings.FormatExtenderVersion(
                 extender.Name, game.ToString(3), extender.Runtime(game), others.Count == 0 ? Strings.ExtenderNoRuntime : Punctuation.List(others))), [.. plugins]));
         }
+        else if (game is not null)
+        {
+            findings.AddRange(ask.Modlist.ExtenderPlugins
+                .Select(p => (Plugin: p, Issue: DllCompatibility.Of(p, ask.Modlist.Release, game, ask.Modlist.ExtenderVersion)))
+                .Where(p => p.Issue is not null)
+                .Select(p => new Finding(HealthLevel.Problem, $"Dll{p.Issue!.Problem}", new PatcherText(Problem(p.Plugin.Name, p.Issue, extender, game, ask.Modlist.ExtenderVersion)),
+                    [new FileSubject($"{extender.Plugins}/{p.Plugin.Name}")])));
+        }
         if (game is not null && !extender.AddressLibrary(game).Any(f => installed.Contains(f, StringComparer.OrdinalIgnoreCase)))
         {
             findings.Add(new(HealthLevel.Warning, "AddressLibraryMissing", new PatcherText(Strings.FormatAddressLibraryMissing(
@@ -51,4 +59,15 @@ internal sealed class ExtenderCheck : IHealthCheck
             : Strings.FormatCheckExtenderOk(dlls.Count, extender.Plugins, extender.Name, game.ToString(3));
         return new HealthResult(game is null ? Strings.FormatSentences(text, Strings.ExtenderVersionUnknown) : text, findings);
     }
+
+    private static string Problem(string dll, DllIssue issue, ScriptExtender extender, Version game, Version? installed) => issue.Problem switch
+    {
+        DllProblem.ThirtyTwoBit => Strings.FormatDllThirtyTwoBit(dll, extender.Name),
+        DllProblem.GameVersion when issue.Versions.Count == 0 => Strings.FormatDllGameVersion(dll, game.ToString(3), extender.Name),
+        DllProblem.GameVersion => Strings.FormatDllGameVersions(dll, Punctuation.List([.. issue.Versions.Select(v => v.ToString(3))]), game.ToString(3), extender.Name),
+        DllProblem.OlderStructures => Strings.FormatDllOlderStructures(dll, extender.Name, game.ToString(3)),
+        DllProblem.NewerStructures => Strings.FormatDllNewerStructures(dll, extender.Name, game.ToString(3)),
+        DllProblem.ExtenderTooOld => Strings.FormatDllExtenderTooOld(dll, extender.Name, issue.Versions[0].ToString(3), installed?.ToString(3)),
+        _ => throw new ArgumentOutOfRangeException(nameof(issue), issue.Problem, null),
+    };
 }

@@ -265,7 +265,7 @@
     <value>{0} plugins DLL dans {1} ; {2} est installé.</value>
   </data>
   <data name="CheckExtenderFound" xml:space="preserve">
-    <value>{0} plugins DLL dans {1}, et il manque quelque chose dont ils ont besoin.</value>
+    <value>{0} plugins DLL dans {1} ; certains ne se chargent pas ou il leur manque quelque chose dont ils ont besoin.</value>
   </data>
   <data name="ExtenderMissing" xml:space="preserve">
     <value>{0} plugins DLL sont dans {1}, mais {2} n'est pas installé : {3} n'est pas dans le dossier du jeu, donc aucun ne se charge.</value>
@@ -293,5 +293,23 @@
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
     <value>Certains frameworks méritent un coup d'œil.</value>
+  </data>
+  <data name="DllThirtyTwoBit" xml:space="preserve">
+    <value>{0} est une DLL 32 bits, que {1} ne peut pas charger.</value>
+  </data>
+  <data name="DllGameVersion" xml:space="preserve">
+    <value>{0} n'est pas compilé pour la version {1} du jeu, donc {2} ne le charge pas.</value>
+  </data>
+  <data name="DllGameVersions" xml:space="preserve">
+    <value>{0} est compilé pour les versions {1} du jeu, pas pour {2}, donc {3} ne le charge pas.</value>
+  </data>
+  <data name="DllOlderStructures" xml:space="preserve">
+    <value>{0} est compilé pour les structures du jeu antérieures à la version 1.6.629, donc {1} ne le charge pas sur {2}.</value>
+  </data>
+  <data name="DllNewerStructures" xml:space="preserve">
+    <value>{0} est compilé pour les structures du jeu à partir de la version 1.6.629, donc {1} ne le charge pas sur {2}.</value>
+  </data>
+  <data name="DllExtenderTooOld" xml:space="preserve">
+    <value>{0} nécessite {1} {2} ou ultérieur, et {1} {3} est installé, donc {1} ne le charge pas.</value>
   </data>
 </root>

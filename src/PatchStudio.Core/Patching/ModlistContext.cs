@@ -36,6 +36,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<IEnumerable<IRuntimeLayer>>? _runtimeLayers;
     private readonly Lazy<PluginRecordWalk> _walk;
     private readonly Lazy<Version?> _gameVersion;
+    private readonly Lazy<Version?> _extenderVersion;
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsOrigin;
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsMaster;
 
@@ -70,6 +71,7 @@ public sealed class ModlistContext : IModlistContext
         _runtimeLayers = runtimeLayers;
         _walk = new(() => PluginRecordWalk.Of(data, recordKinds ?? []));
         _gameVersion = new(() => GameExecutable.Version(data.Source));
+        _extenderVersion = new(() => GameExecutable.ExtenderVersion(data.Source));
         _sameAsOrigin = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: false));
         _sameAsMaster = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: true));
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
@@ -158,6 +160,12 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => (full ? _sameAsMaster : _sameAsOrigin).Value;
 
     public Version? GameVersion => _gameVersion.Value;
+
+    public ScriptExtender? ScriptExtender => SupportedGames.Extender(Release);
+
+    public Version? ExtenderVersion => _extenderVersion.Value;
+
+    public IReadOnlyList<ExtenderPlugin> ExtenderPlugins => field ??= ExtenderPluginReader.Of(Data);
 
     public IReadOnlyList<RuntimeFramework> RuntimeFrameworks => _runtimeLayers is null ? [] : Patching.RuntimeFrameworks.Of(_runtimeLayers());
 

@@ -31,6 +31,15 @@ public interface IModlistContext
     /// <summary>The version of the game's executable; null when it cannot be read.</summary>
     Version? GameVersion => null;
 
+    /// <summary>The game's script extender; null when PatchStudio knows none for the game.</summary>
+    ScriptExtender? ScriptExtender => null;
+
+    /// <summary>The version of the script extender's loader in the game folder; null when it is missing or its version cannot be read.</summary>
+    Version? ExtenderVersion => null;
+
+    /// <summary>The loose DLLs in the script extender's plugin folder that export its plugin functions.</summary>
+    IReadOnlyList<ExtenderPlugin> ExtenderPlugins => [];
+
     /// <summary>The archives in the data folder, loaded and not.</summary>
     ArchiveListing Archives => new([], []);
 

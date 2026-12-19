@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Aspects;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.MeshShape;
+using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Tests.Support;
@@ -22,6 +23,8 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
     public Dictionary<string, string> Files { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
     public GameRelease Release => release;
+
+    public ScriptExtender? ScriptExtender => SupportedGames.Extender(release);
 
     public IEnumerable<FormKey> Keywords => _keywords.Keys;
 

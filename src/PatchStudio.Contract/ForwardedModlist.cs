@@ -36,6 +36,15 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual Version? GameVersion => modlist.GameVersion;
 
     /// <inheritdoc/>
+    public virtual ScriptExtender? ScriptExtender => modlist.ScriptExtender;
+
+    /// <inheritdoc/>
+    public virtual Version? ExtenderVersion => modlist.ExtenderVersion;
+
+    /// <inheritdoc/>
+    public virtual IReadOnlyList<ExtenderPlugin> ExtenderPlugins => modlist.ExtenderPlugins;
+
+    /// <inheritdoc/>
     public virtual ArchiveListing Archives => modlist.Archives;
 
     /// <inheritdoc/>

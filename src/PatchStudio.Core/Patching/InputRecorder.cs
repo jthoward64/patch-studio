@@ -40,6 +40,12 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override Version? GameVersion => Given(Inner.GameVersion);
 
+    public override ScriptExtender? ScriptExtender => Given(Inner.ScriptExtender);
+
+    public override Version? ExtenderVersion => Given(Inner.ExtenderVersion);
+
+    public override IReadOnlyList<ExtenderPlugin> ExtenderPlugins => Given(Inner.ExtenderPlugins);
+
     public override IReadOnlyList<RuntimeFramework> RuntimeFrameworks => Given(Inner.RuntimeFrameworks);
 
     public override IReadOnlyList<string> GameFolderFiles => Given(Inner.GameFolderFiles);

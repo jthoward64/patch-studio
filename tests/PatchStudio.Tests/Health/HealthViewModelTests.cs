@@ -288,6 +288,27 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
+    public Task ADllBuiltForAnotherGameVersionIsAProblemReadFromTheDllItself() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Tree.File("game/SkyrimSE.exe", TestDll.Executable(new Version(1, 6, 1170, 0)));
+        game.Tree.File("game/skse64_loader.exe", TestDll.Executable(new Version(0, 2, 2, 6)));
+        game.Tree.File("game/skse64_1_6_1170.dll", "runtime");
+        game.Files("Address Library", "SKSE/Plugins/versionlib-1-6-1170-0.bin", "ids");
+        game.Files("Old Tweaks", "SKSE/Plugins/OldTweaks.dll", TestDll.Plugin("SKSE", TestDll.SkseData(0, 0, [new(1, 6, 640, 0)])));
+        game.Files("Tweaks", "SKSE/Plugins/Tweaks.dll", TestDll.Plugin("SKSE", TestDll.SkseData(5, 2, [])));
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Extender() => health.Checks.FirstOrDefault(c => c.Name == "health:extender");
+        await Ui.Until(() => Extender()?.Findings.Count > 0, "the extender finding", () => health.Message ?? "").ConfigureAwait(true);
+
+        var row = Extender()!.Findings.ShouldHaveSingleItem();
+        (row.Finding.Code, row.SubjectList, row.Text).ShouldBe(("DllGameVersion", "SKSE/Plugins/OldTweaks.dll",
+            "OldTweaks.dll is built for game versions 1.6.640, not 1.6.1170, so SKSE does not load it."));
+        Extender()!.Text.ShouldBe("2 DLL plugins in SKSE/Plugins; some do not load or are missing something they need.");
+    });
+
+    [Fact]
     public Task SaysWhenNoPatcherHasChecks() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

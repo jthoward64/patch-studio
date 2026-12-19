@@ -265,7 +265,7 @@
     <value>{1}にDLLプラグインが{0}個あります。{2}はインストールされています。</value>
   </data>
   <data name="CheckExtenderFound" xml:space="preserve">
-    <value>{1}にDLLプラグインが{0}個ありますが、必要なものが不足しています。</value>
+    <value>{1}にDLLプラグインが{0}個あります。読み込まれないもの、または必要なものが不足しているものがあります。</value>
   </data>
   <data name="ExtenderMissing" xml:space="preserve">
     <value>{1}にDLLプラグインが{0}個ありますが、{2}がインストールされていません。ゲームフォルダに{3}がないため、どれも読み込まれません。</value>
@@ -293,5 +293,23 @@
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
     <value>確認が必要なフレームワークがあります。</value>
+  </data>
+  <data name="DllThirtyTwoBit" xml:space="preserve">
+    <value>{0}は32ビットのDLLのため、{1}は読み込めません。</value>
+  </data>
+  <data name="DllGameVersion" xml:space="preserve">
+    <value>{0}はゲームバージョン{1}用にビルドされていないため、{2}は読み込みません。</value>
+  </data>
+  <data name="DllGameVersions" xml:space="preserve">
+    <value>{0}はゲームバージョン{1}用にビルドされており、{2}用ではないため、{3}は読み込みません。</value>
+  </data>
+  <data name="DllOlderStructures" xml:space="preserve">
+    <value>{0}はバージョン1.6.629より前のゲームの構造用にビルドされているため、{1}は{2}では読み込みません。</value>
+  </data>
+  <data name="DllNewerStructures" xml:space="preserve">
+    <value>{0}はバージョン1.6.629以降のゲームの構造用にビルドされているため、{1}は{2}では読み込みません。</value>
+  </data>
+  <data name="DllExtenderTooOld" xml:space="preserve">
+    <value>{0}には{1} {2}以降が必要ですが、インストールされているのは{1} {3}のため、{1}は読み込みません。</value>
   </data>
 </root>

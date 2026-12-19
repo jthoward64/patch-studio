@@ -45,6 +45,8 @@ internal sealed class WinFspServer(Overlay overlay, string copies, SlowRequests 
         host.PassQueryDirectoryFileName = true;
         // the system's cache lets go of a file when the program closes it, so what it wrote can be read
         host.FlushAndPurgeOnCleanup = true;
+        // kept until changed through the mount, the only way the folder changes
+        host.FileInfoTimeout = uint.MaxValue;
         host.FileSystemName = "PatchStudio";
         return STATUS_SUCCESS;
     }

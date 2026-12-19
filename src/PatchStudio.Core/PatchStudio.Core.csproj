@@ -20,6 +20,26 @@
     <EmbeddedResource Include="Presets/Data/presets.json" LogicalName="PatchStudio.Core.Presets.presets.json" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\PatchStudio.BashTags.Generator\PatchStudio.BashTags.Generator.csproj" ReferenceOutputAssembly="false" OutputItemType="BashTagsGenerator" />
+    <BashTagsMasterlist Include="..\..\external\loot-skyrimse\masterlist.yaml" Game="SkyrimSE" />
+    <BashTagsMasterlist Include="..\..\external\loot-fallout4\masterlist.yaml" Game="Fallout4" />
+  </ItemGroup>
+  <PropertyGroup>
+    <BashTagsPrelude>..\..\external\loot-prelude\prelude.yaml</BashTagsPrelude>
+  </PropertyGroup>
+  <!-- LOOT's masterlists come from the external/loot-* submodules -->
+  <Target Name="BashTags" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths" Inputs="@(BashTagsMasterlist);$(BashTagsPrelude);@(BashTagsGenerator)"
+          Outputs="@(BashTagsMasterlist->'$(IntermediateOutputPath)bashtags-%(Game).tsv')">
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(BashTagsGenerator)&quot; &quot;%(BashTagsMasterlist.FullPath)&quot; &quot;$(BashTagsPrelude)&quot; &quot;$(IntermediateOutputPath)bashtags-%(BashTagsMasterlist.Game).tsv&quot;" />
+  </Target>
+  <Target Name="EmbedBashTags" AfterTargets="BashTags" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <BashTagsTable Include="@(BashTagsMasterlist->'$(IntermediateOutputPath)bashtags-%(Game).tsv')" LogicalName="PatchStudio.Core.BashTags.%(BashTagsMasterlist.Game).tsv" />
+      <EmbeddedResource Include="@(BashTagsTable)" />
+      <FileWrites Include="@(BashTagsTable)" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
     <InternalsVisibleTo Include="PatchStudio.DynDolod" />
     <InternalsVisibleTo Include="PatchStudio.Pandora" />

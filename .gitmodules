@@ -5,3 +5,15 @@
 	path = external/PGPatcher
 	url = https://github.com/jthoward64/PGPatcher.git
 	branch = linux-build
+[submodule "external/loot-skyrimse"]
+	path = external/loot-skyrimse
+	url = https://github.com/loot/skyrimse.git
+	branch = v0.29
+[submodule "external/loot-fallout4"]
+	path = external/loot-fallout4
+	url = https://github.com/loot/fallout4.git
+	branch = v0.29
+[submodule "external/loot-prelude"]
+	path = external/loot-prelude
+	url = https://github.com/loot/prelude.git
+	branch = v0.29

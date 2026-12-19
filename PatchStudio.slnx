@@ -4,6 +4,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/PatchStudio.App/PatchStudio.App.csproj" />
+    <Project Path="src/PatchStudio.BashTags.Generator/PatchStudio.BashTags.Generator.csproj" />
     <Project Path="src/PatchStudio.BodySlide.Helper/PatchStudio.BodySlide.Helper.csproj" />
     <Project Path="src/PatchStudio.BodySlide/PatchStudio.BodySlide.csproj" />
     <Project Path="src/PatchStudio.Contract/PatchStudio.Contract.csproj" />

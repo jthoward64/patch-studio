@@ -43,8 +43,6 @@ internal sealed class WinFspServer(Overlay overlay, string copies, SlowRequests 
         host.PostCleanupWhenModifiedOnly = true;
         // a single name is asked for without listing its folder
         host.PassQueryDirectoryFileName = true;
-        // the system's cache lets go of a file when the program closes it, so what it wrote can be read
-        host.FlushAndPurgeOnCleanup = true;
         // kept until changed through the mount, the only way the folder changes
         host.FileInfoTimeout = uint.MaxValue;
         host.FileSystemName = "PatchStudio";
@@ -100,6 +98,7 @@ internal sealed class WinFspServer(Overlay overlay, string copies, SlowRequests 
             return StatusOf(outcome);
         }
         NormalizedName = PathOf(made!);
+        Uncached(GrantedAccess);
         return Opened(made!, out FileNode, out FileDesc, out FileInfo);
     }
 
@@ -113,7 +112,17 @@ internal sealed class WinFspServer(Overlay overlay, string copies, SlowRequests 
             return Missing(FileName);
         }
         NormalizedName = PathOf(entry);
+        Uncached(GrantedAccess);
         return Opened(entry, out FileNode, out FileDesc, out FileInfo);
+    }
+
+    // what a program writes reaches the folder before it closes the file, so it can be read
+    private static void Uncached(uint granted)
+    {
+        if (UncachedOpen.Writes(granted))
+        {
+            UncachedOpen.Mark();
+        }
     }
 
     public override int Overwrite(object FileNode, object FileDesc, uint FileAttributes, bool ReplaceFileAttributes, ulong AllocationSize, out FspInfo FileInfo)

@@ -225,4 +225,19 @@
   <data name="ArchivesTooManyTextures" xml:space="preserve">
     <value>Se cargan {0} archivos comprimidos de texturas, más de los {1} que admite esta versión del juego, así que puede fallar al iniciar. Lo arreglan menos archivos comprimidos o una DLL que eleve el límite, como Addictol.</value>
   </data>
+  <data name="DefenderDescription" xml:space="preserve">
+    <value>Si Microsoft Defender analiza dos veces los archivos que leen las herramientas, lo que puede retener DynDOLOD y otras herramientas durante minutos.</value>
+  </data>
+  <data name="DefenderOff" xml:space="preserve">
+    <value>Microsoft Defender no analiza los archivos al abrirlos.</value>
+  </data>
+  <data name="DefenderExcluded" xml:space="preserve">
+    <value>Microsoft Defender deja en paz al asistente de carpetas de PatchStudio.</value>
+  </data>
+  <data name="DefenderScansHelper" xml:space="preserve">
+    <value>Microsoft Defender analiza lo que abre el asistente de carpetas de PatchStudio.</value>
+  </data>
+  <data name="DefenderScansHelperProblem" xml:space="preserve">
+    <value>Microsoft Defender analiza dos veces cada archivo que lee una herramienta: en la carpeta Data que PatchStudio prepara para la herramienta, y de nuevo cuando el asistente de carpetas de PatchStudio ({0}) lo lee de su mod. Los dos análisis pueden esperarse el uno al otro y retener DynDOLOD y otras herramientas durante minutos. Con «Excluir asistente», Windows le pide permiso para que Microsoft Defender deje en paz al asistente; los archivos que abren las herramientas se siguen analizando una vez, al abrirlos. Otro antivirus necesita la misma exclusión del asistente.</value>
+  </data>
 </root>

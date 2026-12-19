@@ -225,4 +225,19 @@
   <data name="ArchivesTooManyTextures" xml:space="preserve">
     <value>Загружается архивов текстур: {0}, больше {1}, которые принимает эта версия игры, поэтому она может вылетать при запуске. Помогут меньшее число архивов или DLL, поднимающая предел, например Addictol.</value>
   </data>
+  <data name="DefenderDescription" xml:space="preserve">
+    <value>Проверяет ли Microsoft Defender дважды файлы, которые читают инструменты; это может задерживать DynDOLOD и другие инструменты на минуты.</value>
+  </data>
+  <data name="DefenderOff" xml:space="preserve">
+    <value>Microsoft Defender не проверяет файлы при открытии.</value>
+  </data>
+  <data name="DefenderExcluded" xml:space="preserve">
+    <value>Microsoft Defender не трогает помощник папок PatchStudio.</value>
+  </data>
+  <data name="DefenderScansHelper" xml:space="preserve">
+    <value>Microsoft Defender проверяет то, что открывает помощник папок PatchStudio.</value>
+  </data>
+  <data name="DefenderScansHelperProblem" xml:space="preserve">
+    <value>Microsoft Defender проверяет каждый файл, который читает инструмент, дважды: в папке Data, которую PatchStudio готовит для инструмента, и снова, когда помощник папок PatchStudio ({0}) читает его из мода. Эти две проверки могут ждать друг друга и задерживать DynDOLOD и другие инструменты на минуты. С кнопкой «Исключить помощник» Windows попросит у вас разрешения, чтобы Microsoft Defender не трогал помощник; файлы, которые открывают инструменты, по-прежнему проверяются один раз, при открытии. Другому антивирусу нужно такое же исключение помощника.</value>
+  </data>
 </root>

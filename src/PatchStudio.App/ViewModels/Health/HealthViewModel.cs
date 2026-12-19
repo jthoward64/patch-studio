@@ -28,13 +28,20 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     // the state of the session's patchers, touched only by one request at a time
     private (PatcherSessions Patchers, HealthState State)? _state;
     private HealthReading? _reading;
+    private readonly IMachine _machine;
 
     /// <param name="sessions">The open session after each change and each reopening; null once none is open.</param>
     /// <param name="carryOut">Carries out a finding's fix.</param>
     /// <param name="act">Applies project actions as one undo step.</param>
-    public HealthViewModel(IObservable<ProjectSession?> sessions, Func<FindingAction, Task> carryOut, Func<IReadOnlyList<ProjectAction>, Task> act)
+    /// <param name="machine">The computer.</param>
+    public HealthViewModel(IObservable<ProjectSession?> sessions, Func<FindingAction, Task> carryOut, Func<IReadOnlyList<ProjectAction>, Task> act, IMachine machine)
     {
-        CarryOut = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => carryOut(row.Finding.Action!));
+        _machine = machine;
+        CarryOut = ReactiveCommand.CreateFromTask<FindingRowViewModel>(async row =>
+        {
+            await carryOut(row.Finding.Action!).ConfigureAwait(true);
+            _requests.OnNext(new Request(_session, null));
+        });
         Acknowledge = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => Acknowledging(act, () => _reading!.Acknowledged.Of(row.Check, row.Finding)));
         AcknowledgeKind = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => act([new AcknowledgeFindings([new CodeAcknowledged(row.Check, row.Finding.Code)])]));
         AcknowledgeCheck = ReactiveCommand.CreateFromTask<CheckRowViewModel>(row => act([new AcknowledgeFindings([new CheckAcknowledged(row.Name)])]));
@@ -199,7 +206,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         }
         var state = _state is { } kept && ReferenceEquals(kept.Patchers, session.Patchers) ? kept.State : HealthState.Of(session.Patchers);
         var project = new SessionProjectView(session);
-        state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project) : state.Refresh(session.Modlist, project);
+        state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project, _machine) : state.Refresh(session.Modlist, project, _machine);
         _state = (session.Patchers, state);
         return HealthReading.Of(session, state);
     }

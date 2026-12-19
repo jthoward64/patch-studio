@@ -16,6 +16,8 @@ namespace PatchStudio.Core.Tests.Health;
 /// <summary>A check's inputs change with what it read and nothing else; each change is seen by a session opened after it, as the app reopens one.</summary>
 public sealed class CheckInputsTests
 {
+    private static readonly FakeMachine Machine = new();
+
     private static readonly FormKey Boots = new(ModKey.FromFileName("Base.esm"), 0x800);
     private const string Texture = $"{ToolProjects.Mods}/Base/textures/a.dds";
 
@@ -75,13 +77,13 @@ public sealed class CheckInputsTests
         using var tree = new TempTree();
         var project = Ran(tree);
         var session = ToolProjects.Open(tree, project);
-        var inputs = CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), null);
+        var inputs = CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), null, new MachineRecorder(Machine));
 
         ToolProjects.Plugin(tree, "Base.esm", "Other name");
         tree.File(Texture, "changed");
         var now = ToolProjects.Open(tree, project);
-        inputs.Changed(now.Modlist, null).ShouldBeFalse();
-        inputs.Changed(now.Modlist, new SessionProjectView(now)).ShouldBeTrue();
+        inputs.Changed(now.Modlist, null, Machine).ShouldBeFalse();
+        inputs.Changed(now.Modlist, new SessionProjectView(now), Machine).ShouldBeTrue();
     }
 
     [Fact]
@@ -94,7 +96,7 @@ public sealed class CheckInputsTests
         {
             var recorder = new ProjectViewRecorder(view);
             reads(recorder);
-            return CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), recorder);
+            return CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), recorder, new MachineRecorder(Machine));
         }
         var staleness = Reading(r => r.StalenessOf("t"));
         var layers = Reading(r => _ = r.Layers);
@@ -102,9 +104,34 @@ public sealed class CheckInputsTests
 
         session.AddLayer(id => new RulesLayer(id, "Added", EspWriter.Id));
 
-        staleness.Changed(session.Modlist, view).ShouldBeFalse();
-        problems.Changed(session.Modlist, view).ShouldBeFalse();
-        layers.Changed(session.Modlist, view).ShouldBeTrue();
+        staleness.Changed(session.Modlist, view, Machine).ShouldBeFalse();
+        problems.Changed(session.Modlist, view, Machine).ShouldBeFalse();
+        layers.Changed(session.Modlist, view, Machine).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void MachineReadsAreChangedOnlyByTheFactsThatWereRead()
+    {
+        using var tree = new TempTree();
+        var session = ToolProjects.Open(tree, Ran(tree));
+        var machine = new FakeMachine();
+        CheckInputs Reading(Action<MachineRecorder> reads)
+        {
+            var recorder = new MachineRecorder(machine);
+            reads(recorder);
+            return CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), null, recorder);
+        }
+        var scans = Reading(r => _ = r.DefenderScans);
+        var excluded = Reading(r => _ = r.FolderHelperExcluded);
+        var helper = Reading(r => _ = r.FolderHelper);
+
+        machine.FolderHelperExcluded = true;
+
+        scans.Changed(session.Modlist, null, machine).ShouldBeFalse();
+        helper.Changed(session.Modlist, null, machine).ShouldBeFalse();
+        excluded.Changed(session.Modlist, null, machine).ShouldBeTrue();
+        machine.FolderHelper = "D:/Elsewhere/PatchStudio.VirtualFolder.Helper.exe";
+        helper.Changed(session.Modlist, null, machine).ShouldBeTrue();
     }
 
     private static Project Ran(TempTree tree) => ToolProjects.Ran(tree, new ToolReads(false, [], ["Meshes"]));
@@ -114,8 +141,8 @@ public sealed class CheckInputsTests
         var session = ToolProjects.Open(tree, project);
         var recorder = new InputRecorder(session.Modlist);
         reads(recorder);
-        return CheckInputs.Of(session.Modlist, recorder, null);
+        return CheckInputs.Of(session.Modlist, recorder, null, new MachineRecorder(Machine));
     }
 
-    private static bool Changed(TempTree tree, Project project, CheckInputs inputs) => inputs.Changed(ToolProjects.Open(tree, project).Modlist, null);
+    private static bool Changed(TempTree tree, Project project, CheckInputs inputs) => inputs.Changed(ToolProjects.Open(tree, project).Modlist, null, Machine);
 }

@@ -6153,4 +6153,10 @@
   <data name="HealthRunFullTip" xml:space="preserve">
     <value>執行此檢查完整但較慢的版本</value>
   </data>
+  <data name="HealthActionExcludeHelper" xml:space="preserve">
+    <value>排除助手</value>
+  </data>
+  <data name="HealthHelperNotExcluded" xml:space="preserve">
+    <value>Microsoft Defender 仍會掃描 PatchStudio 的資料夾助手開啟的檔案：Windows 未獲准排除它。</value>
+  </data>
 </root>

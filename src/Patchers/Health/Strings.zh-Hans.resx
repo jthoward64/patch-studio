@@ -225,4 +225,19 @@
   <data name="ArchivesTooManyTextures" xml:space="preserve">
     <value>加载了 {0} 个纹理存档，超过此游戏版本可容纳的 {1} 个，因此可能在启动时崩溃。减少存档，或使用 Addictol 等提高上限的 DLL 即可解决。</value>
   </data>
+  <data name="DefenderDescription" xml:space="preserve">
+    <value>Microsoft Defender 是否对工具读取的文件扫描两次，这可能使 DynDOLOD 和其他工具停滞数分钟。</value>
+  </data>
+  <data name="DefenderOff" xml:space="preserve">
+    <value>Microsoft Defender 不在打开文件时扫描。</value>
+  </data>
+  <data name="DefenderExcluded" xml:space="preserve">
+    <value>Microsoft Defender 不扫描 PatchStudio 的文件夹助手。</value>
+  </data>
+  <data name="DefenderScansHelper" xml:space="preserve">
+    <value>Microsoft Defender 会扫描 PatchStudio 的文件夹助手打开的文件。</value>
+  </data>
+  <data name="DefenderScansHelperProblem" xml:space="preserve">
+    <value>Microsoft Defender 会对工具读取的每个文件扫描两次：一次在 PatchStudio 为该工具准备的 Data 文件夹中，另一次在 PatchStudio 的文件夹助手（{0}）从其模组读取它时。这两次扫描可能互相等待，使 DynDOLOD 和其他工具停滞数分钟。“排除助手”会让 Windows 请您允许 Microsoft Defender 不扫描该助手；工具打开的文件仍会在打开时扫描一次。其他杀毒软件也需要对该助手设置同样的排除。</value>
+  </data>
 </root>

@@ -88,11 +88,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <param name="runs">What each type of Recipe run was last run with, for every project.</param>
     /// <param name="leftOff">Where the user left off in each project, restored as this one opens and kept as it changes.</param>
     /// <param name="previewSex">Whose mesh the 3D preview draws first, read as each record is shown.</param>
+    /// <param name="machine">The computer, as health checks see it.</param>
     /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match, read as each selection is shown; on when null.</param>
     /// <param name="saved">The project as its folder holds it, changes measured against it; <paramref name="project"/> when null.</param>
     public ProjectViewModel(
         string path, Project project, bool readOnly, Core.Modlists.Modlist? modlist, IReadOnlyList<IPatcher> patchers, SessionOptions options, LayoutLibrary layouts, SavedFilters filters, UserPresets presets, RunSettings runs,
-        LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex, Func<bool>? syncsOn = null, Project? saved = null)
+        LeftOffFiles leftOff, Func<MaleFemaleGender> previewSex, Health.Machine machine, Func<bool>? syncsOn = null, Project? saved = null)
     {
         _syncsOn = syncsOn;
         Layouts = layouts;
@@ -156,9 +157,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
             canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync);
-        CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems).CarryOutAsync, canStart);
+        CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems, machine).CarryOutAsync, canStart);
         Health = new Health.HealthViewModel(
-            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask());
+            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), machine);
         _subscriptions.Add(Health.WhenAnyValue(h => h.Layers).Subscribe(Layers.ShowHealth));
         if (modlist?.Source.ReadGame() is { } game)
         {

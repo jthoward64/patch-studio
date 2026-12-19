@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
 using Shouldly;
 using Fallout4 = Mutagen.Bethesda.Fallout4;
@@ -26,9 +27,23 @@ public sealed class HealthPatcherTests
         {
             session.Traits.ShouldBeEmpty();
             session.Recipes.ShouldBeEmpty();
-            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "archives", "light", "links", "dirty", "patchers", "frameworks", "output", "layers", "rules", "records"]);
+            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "archives", "light", "links", "dirty", "defender", "patchers", "frameworks", "output", "layers", "rules", "records"]);
             session.HealthChecks.Where(c => !c.Live).Select(c => c.Info.Name).ShouldBe(["light", "links", "dirty"]);
-            session.HealthChecks.ShouldAllBe(c => c.Run(new HealthAsk(modlist, null)).Findings.Count == 0);
+            session.HealthChecks.ShouldAllBe(c => c.Run(new HealthAsk(modlist, new FakeMachine(), null, false)).Findings.Count == 0);
         }
+    }
+
+    [Fact]
+    public void DefenderIsFineWhenItDoesNotScanOrLeavesTheHelperAloneAndOtherwiseOffersToExcludeTheHelperByItsPath()
+    {
+        var modlist = new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE));
+        var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "defender");
+        HealthResult Run(bool scans, bool excluded) => check.Run(new HealthAsk(modlist, new FakeMachine { DefenderScans = scans, FolderHelperExcluded = excluded }));
+
+        Run(scans: false, excluded: false).Findings.ShouldBeEmpty();
+        Run(scans: true, excluded: true).Findings.ShouldBeEmpty();
+        var found = Run(scans: true, excluded: false).Findings.ShouldHaveSingleItem();
+        (found.Level, found.Code, found.Action, found.Subjects.Count).ShouldBe((HealthLevel.Warning, "scans-helper", new ExcludeFolderHelper(), 0));
+        found.Problem.ShouldBeOfType<PatcherText>().Text.ShouldContain(new FakeMachine().FolderHelper);
     }
 }

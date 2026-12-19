@@ -15,6 +15,7 @@ internal static class FindingActionText
         MoveLayer => Strings.HealthActionMoveLayer,
         OpenLayerSettings => Strings.HealthActionOpenSettings,
         AddToolLayer => Strings.LayersAdd,
+        ExcludeFolderHelper => Strings.HealthActionExcludeHelper,
         RunRecipes => Strings.RecordsRunRecipes,
         RemoveRule => Strings.ProblemsRemoveRule,
     };

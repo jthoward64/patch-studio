@@ -54,7 +54,7 @@ public sealed class ArchiveSlotsTests
     private static HealthResult Run(List<LoadedArchive> loaded, Version? game, IReadOnlyList<string>? plugins = null)
     {
         var modlist = new Installed(new TestModlist(GameRelease.Fallout4, new Fallout4.Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4.Fallout4Release.Fallout4)), loaded, game, plugins ?? []);
-        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "archives").Run(new HealthAsk(modlist));
+        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "archives").Run(new HealthAsk(modlist, new FakeMachine()));
     }
 
     private sealed class Installed(IModlistContext modlist, List<LoadedArchive> loaded, Version? game, IReadOnlyList<string> plugins) : ForwardedModlist(modlist)

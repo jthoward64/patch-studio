@@ -17,6 +17,8 @@ public sealed class HealthStateTests
 {
     private const string Texture = $"{ToolProjects.Mods}/Base/textures/a.dds";
 
+    private static readonly FakeMachine Machine = new();
+
     private static HealthResult Found(HealthLevel level) => new("x", [new Finding(level, "c", new PatcherText("t"), [])]);
 
     private static HealthResult LooksForTexture(HealthAsk ask) => ask.Modlist.FileExists("textures/a.dds") ? HealthResult.Ok("there") : Found(HealthLevel.Problem);
@@ -33,17 +35,38 @@ public sealed class HealthStateTests
         var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [file, nothing, asked])], session.Modlist));
 
         state.Checks.Select(c => (c.Check.Name, c.Result)).ShouldBe([("p:file", null), ("p:nothing", null), ("p:asked", null)]);
-        state = state.Refresh(session.Modlist, null).Refresh(session.Modlist, null);
+        state = state.Refresh(session.Modlist, null, Machine).Refresh(session.Modlist, null, Machine);
         (file.Runs, nothing.Runs, asked.Runs).ShouldBe((1, 1, 0));
 
-        state = state.Run("p:asked", thorough: false, session.Modlist, null);
+        state = state.Run("p:asked", thorough: false, session.Modlist, null, Machine);
         asked.Runs.ShouldBe(1);
         tree.File(Texture, "changed");
         var now = ToolProjects.Open(tree, project).Modlist;
-        state.Checks.Select(c => c.Outdated(now, null)).ShouldBe([true, false, true]);
+        state.Checks.Select(c => c.Outdated(now, null, Machine)).ShouldBe([true, false, true]);
 
-        state = state.Refresh(now, null);
+        state = state.Refresh(now, null, Machine);
         (file.Runs, nothing.Runs, asked.Runs).ShouldBe((2, 1, 1));
+    }
+
+    [Fact]
+    public void ALiveCheckRunsAgainWhenAFactOfTheComputerItReadChangesAndNotForOneItDidNotRead()
+    {
+        using var tree = new TempTree();
+        var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
+        var machine = new FakeMachine { DefenderScans = true };
+        var excluded = new FakeCheck("excluded", live: true, ask => ask.Machine.FolderHelperExcluded ? HealthResult.Ok("left alone") : Found(HealthLevel.Warning));
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [excluded])], modlist)).Refresh(modlist, null, machine);
+
+        machine.DefenderScans = false;
+        state = state.Refresh(modlist, null, machine);
+        excluded.Runs.ShouldBe(1);
+        state.Worst(Acknowledged.None).ShouldBe(HealthLevel.Warning);
+
+        machine.FolderHelperExcluded = true;
+        state.Checks.Single().Outdated(modlist, null, machine).ShouldBeTrue();
+        state = state.Refresh(modlist, null, machine);
+        excluded.Runs.ShouldBe(2);
+        state.Worst(Acknowledged.None).ShouldBe(HealthLevel.Ok);
     }
 
     [Fact]
@@ -52,7 +75,7 @@ public sealed class HealthStateTests
         using var tree = new TempTree();
         var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
         HealthState With(params HealthLevel[] levels) =>
-            HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [.. levels.Select((l, i) => new FakeCheck($"c{i}", true, _ => Found(l)))])], modlist)).Refresh(modlist, null);
+            HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [.. levels.Select((l, i) => new FakeCheck($"c{i}", true, _ => Found(l)))])], modlist)).Refresh(modlist, null, Machine);
         var ok = HealthState.Of(PatcherSessions.Open([], modlist));
 
         ok.Worst(Acknowledged.None).ShouldBe(HealthLevel.Ok);
@@ -70,7 +93,7 @@ public sealed class HealthStateTests
         var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
         var throws = new FakeCheck("throws", live: true, _ => throw new InvalidOperationException("broke"));
 
-        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [throws]), new Unreadable()], modlist)).Refresh(modlist, null);
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [throws]), new Unreadable()], modlist)).Refresh(modlist, null, Machine);
 
         state.Checks.Select(c => (c.Check.Patcher.Id, c.Level(Acknowledged.None), c.Result!.Problem is not null)).ShouldBe([("p", HealthLevel.Warning, true), ("unreadable", HealthLevel.Warning, true)]);
         state.Worst(Acknowledged.None).ShouldBe(HealthLevel.Warning);

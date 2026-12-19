@@ -59,10 +59,13 @@ public sealed class ModlistFolder : IDisposable
     public static ModlistFolder Mount(IEnumerable<(string Path, FolderFile File)> files, string folder, string copies, params IEnumerable<(string Name, FolderFile File)> beside) =>
         Mount([.. files.Select(f => ($"{DataName}/{f.Path}", f.File)), .. beside], [], folder, copies);
 
+    /// <summary>The program that serves the folder.</summary>
+    public static string Helper { get; } = Path.Combine(AppContext.BaseDirectory, "PatchStudio.VirtualFolder.Helper" + (OperatingSystem.IsWindows() ? ".exe" : ""));
+
     private static ModlistFolder Mount(List<(string Path, FolderFile File)> files, IReadOnlyList<string> real, string folder, string copies)
     {
         var mounted = MountedFolder.Mount(
-            Path.Combine(AppContext.BaseDirectory, "PatchStudio.VirtualFolder.Helper" + (OperatingSystem.IsWindows() ? ".exe" : "")),
+            Helper,
             Directory.CreateDirectory(Path.Combine(folder, CacheFolder.Mounted)).FullName, copies, files, Log.For("VirtualFolder").HelperTold);
         return new ModlistFolder(mounted, real);
     }

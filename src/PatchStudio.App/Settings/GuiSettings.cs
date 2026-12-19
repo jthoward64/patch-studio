@@ -57,6 +57,7 @@ internal sealed class GuiSettings
             ? new WindowSize((double)window.Attribute("width")!, (double)window.Attribute("height")!, (bool)window.Attribute("maximized")!)
             : null;
         RuleFolderHelpSeen = (bool?)file.Root?.Element(Namespace + "import")?.Attribute("folderHelpSeen") ?? false;
+        ExcludedHelper = (string?)file.Root?.Element(Namespace + "defender")?.Attribute("excluded");
     }
 
     public static string DefaultPath { get; } =
@@ -99,6 +100,9 @@ internal sealed class GuiSettings
     /// <summary>Whether the user has gone past the help on what folder to pick for Rules From a Folder.</summary>
     public bool RuleFolderHelpSeen { get; set; }
 
+    /// <summary>The folder helper the user had PatchStudio exclude from Microsoft Defender's scans; null for none.</summary>
+    public string? ExcludedHelper { get; set; }
+
     public static GuiSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>
@@ -120,5 +124,6 @@ internal sealed class GuiSettings
                     new XAttribute("width", MainWindow.Width),
                     new XAttribute("height", MainWindow.Height),
                     new XAttribute("maximized", MainWindow.Maximized)),
-            RuleFolderHelpSeen ? new XElement(Namespace + "import", new XAttribute("folderHelpSeen", true)) : null));
+            RuleFolderHelpSeen ? new XElement(Namespace + "import", new XAttribute("folderHelpSeen", true)) : null,
+            ExcludedHelper is null ? null : new XElement(Namespace + "defender", new XAttribute("excluded", ExcludedHelper))));
 }

@@ -33,6 +33,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private readonly UserData _data;
     private readonly CoreSettings _settings;
     private readonly GuiSettings _gui;
+    private readonly Health.Machine _machine;
     private readonly SavedFilters _filters;
     private readonly UserPresets _presets;
     private readonly RunSettings _runs;
@@ -44,6 +45,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         (_loaded, _data) = (patchers, data);
         _settings = CoreSettings.Load(data.Settings);
         _gui = GuiSettings.Load(data.Gui);
+        _machine = Health.Machine.Of(_gui);
         _filters = SavedFilters.Load(data.Filters);
         _presets = UserPresets.Load(data.Presets);
         _runs = RunSettings.Load(data.Runs);
@@ -468,7 +470,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private ProjectViewModel ProjectFor(string path, Project project, bool readOnly, Modlist? modlist, Project? saved = null)
     {
-        var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, () => _gui.AutoSync, saved);
+        var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, _machine, () => _gui.AutoSync, saved);
         opened.DynDolod = opened.DynDolod with { Programs = new(() => _settings.DynDolod, KeepDynDolod), Terrain = new(() => _settings.XLodGen, KeepXLodGen), Grass = new(() => _settings.FasterNgio, KeepFasterNgio) };
         opened.Programs = new(() => _settings.Programs, KeepPrograms);
         if (modlist is { } list)

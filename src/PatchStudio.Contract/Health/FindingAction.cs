@@ -27,6 +27,9 @@ public sealed record OpenLayerSettings(string Layer, string Setting) : FindingAc
 /// <param name="Tool">The tool.</param>
 public sealed record AddToolLayer(Projects.ToolKind Tool) : FindingAction;
 
+/// <summary>Has Microsoft Defender leave alone the files <see cref="IMachine.FolderHelper"/> opens, asking the user to allow it.</summary>
+public sealed record ExcludeFolderHelper : FindingAction;
+
 /// <summary>A Recipe run of a type over only some records, made into a layer of its own.</summary>
 /// <param name="Type">The <see cref="Contract.RecipeType.Id"/>.</param>
 /// <param name="Records">The records it runs over.</param>

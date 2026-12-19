@@ -225,4 +225,22 @@
   <data name="ArchivesTooManyTextures" xml:space="preserve">
     <value>{0} texture archives load, more than the {1} this version of the game takes, so it can crash at startup. Fewer archives, or a DLL that raises the limit such as Addictol, fixes it.</value>
   </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>Microsoft Defender</value>
+  </data>
+  <data name="DefenderDescription" xml:space="preserve">
+    <value>Whether Microsoft Defender scans the files tools read twice, which can hold DynDOLOD and other tools for minutes.</value>
+  </data>
+  <data name="DefenderOff" xml:space="preserve">
+    <value>Microsoft Defender does not scan files as they are opened.</value>
+  </data>
+  <data name="DefenderExcluded" xml:space="preserve">
+    <value>Microsoft Defender leaves PatchStudio's folder helper alone.</value>
+  </data>
+  <data name="DefenderScansHelper" xml:space="preserve">
+    <value>Microsoft Defender scans what PatchStudio's folder helper opens.</value>
+  </data>
+  <data name="DefenderScansHelperProblem" xml:space="preserve">
+    <value>Microsoft Defender scans each file a tool reads twice: in the data folder PatchStudio makes for the tool, and again as PatchStudio's folder helper ({0}) reads it from its mod. The two scans can wait on each other and hold DynDOLOD and other tools for minutes. Exclude Helper has Windows ask you to let Microsoft Defender leave the helper alone; the files tools open are still scanned once, as they open them. Another antivirus program needs the same exclusion of the helper.</value>
+  </data>
 </root>

@@ -9,6 +9,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Settings;
+using PatchStudio.ViewModels.Health;
 using PatchStudio.ViewModels.Projects;
 using Shouldly;
 
@@ -29,10 +30,11 @@ internal static class ProjectSetup
     /// <param name="leftOff">Where the user left off in each project; a new folder when null.</param>
     /// <param name="runs">What each type of Recipe run was last run with; none, in a new file, when null.</param>
     /// <param name="project">The project; a new one when null.</param>
+    /// <param name="machine">The computer; one with no Defender scanning, its settings in a new file, when null.</param>
     public static ProjectViewModel Open(
         Modlist modlist, string? layouts = null, SessionOptions? options = null, string? kind = "Armor", IReadOnlyList<IPatcher>? patchers = null, bool readOnly = false,
         SavedFilters? filters = null, UserPresets? presets = null, string? path = null, LeftOffFiles? leftOff = null,
-        RunSettings? runs = null, Project? project = null)
+        RunSettings? runs = null, Project? project = null, Machine? machine = null)
     {
         options ??= SessionOptions.Default;
         var opened = new ProjectViewModel(
@@ -43,7 +45,8 @@ internal static class ProjectSetup
             presets ?? UserPresets.Load(Path.Combine(TestTemp.Path("presets"), "presets.xml")),
             runs ?? RunSettings.Load(Path.Combine(TestTemp.Path("runs"), "runs.xml")),
             leftOff ?? new LeftOffFiles(TestTemp.Path("leftoff")),
-            () => MaleFemaleGender.Male);
+            () => MaleFemaleGender.Male,
+            machine ?? new Machine(GuiSettings.Load(Path.Combine(TestTemp.Path("gui"), "gui.xml")), () => false, _ => Task.FromResult(false)));
         opened.ShowRunResult.RegisterHandler(context => context.SetOutput(false));
         opened.AskFollowOns.RegisterHandler(context => context.SetOutput(true));
         opened.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));

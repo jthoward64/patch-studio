@@ -25,13 +25,14 @@ public sealed record CheckState(SessionCheck Check, Result<HealthResult>? Result
     }
 
     /// <summary>Whether something it read changed since it ran, so its result may be out of date.</summary>
-    public bool Outdated(ModlistContext modlist, IProjectView? project) => Inputs?.Changed(modlist, project) ?? false;
+    public bool Outdated(ModlistContext modlist, IProjectView? project, IMachine machine) => Inputs?.Changed(modlist, project, machine) ?? false;
 
     /// <summary>Runs the check over the modlist as installed and the open project.</summary>
     /// <param name="modlist">The modlist as installed.</param>
     /// <param name="project">The open project, if any.</param>
+    /// <param name="machine">The computer.</param>
     /// <param name="thorough">Whether the user asked for its fuller run.</param>
-    internal CheckState Run(ModlistContext modlist, IProjectView? project, bool thorough)
+    internal CheckState Run(ModlistContext modlist, IProjectView? project, IMachine machine, bool thorough)
     {
         if (Check.Broken is { } broken)
         {
@@ -39,7 +40,8 @@ public sealed record CheckState(SessionCheck Check, Result<HealthResult>? Result
         }
         var read = new InputRecorder(modlist);
         var asked = project is null ? null : new ProjectViewRecorder(project);
-        var result = Untrusted.Run(() => Check.Check!.Run(new HealthAsk(read, asked, thorough)));
-        return this with { Result = result, Inputs = CheckInputs.Of(modlist, read, asked) };
+        var computer = new MachineRecorder(machine);
+        var result = Untrusted.Run(() => Check.Check!.Run(new HealthAsk(read, computer, asked, thorough)));
+        return this with { Result = result, Inputs = CheckInputs.Of(modlist, read, asked, computer) };
     }
 }

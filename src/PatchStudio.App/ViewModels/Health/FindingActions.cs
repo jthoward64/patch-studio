@@ -17,12 +17,14 @@ namespace PatchStudio.ViewModels.Health;
 /// <param name="runRecipesOn">Runs one Recipe type on given records.</param>
 /// <param name="act">Takes steps on the project, as one undo step.</param>
 /// <param name="problems">Shows why a fix cannot be carried out.</param>
+/// <param name="machine">The computer.</param>
 internal sealed class FindingActions(
     LayersViewModel layers,
     Func<RecordListViewModel?> records,
     ReactiveCommand<(string Type, IReadOnlyList<FormKey> Records), Unit> runRecipesOn,
     ReactiveCommand<IReadOnlyList<Core.Projects.ProjectAction>, Unit> act,
-    Action<string[]> problems)
+    Action<string[]> problems,
+    Machine machine)
 {
     /// <summary>Carries out the action, or says it can no longer be when what it names is gone.</summary>
     public async Task CarryOutAsync(FindingAction action)
@@ -45,7 +47,17 @@ internal sealed class FindingActions(
         AddToolLayer add => Ran(layers.AddTool(add.Tool), Unit.Default),
         RunRecipes run => Ran(runRecipesOn, (run.Type, run.Records)),
         RemoveRule remove => Ran(act, [new Core.Projects.RemoveRule(remove.Rule)]),
+        ExcludeFolderHelper => ExcludedAsync(),
     };
+
+    private async Task<bool> ExcludedAsync()
+    {
+        if (!await machine.ExcludeHelperAsync().ConfigureAwait(true))
+        {
+            problems([Strings.HealthHelperNotExcluded]);
+        }
+        return true;
+    }
 
     private bool Opened(OpenRecord open)
     {

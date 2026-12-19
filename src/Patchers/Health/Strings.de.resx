@@ -225,4 +225,19 @@
   <data name="ArchivesTooManyTextures" xml:space="preserve">
     <value>{0} Textur-Archive werden geladen, mehr als die {1}, die diese Spielversion aufnimmt; das Spiel kann daher beim Start abstürzen. Weniger Archive oder eine DLL, die die Grenze anhebt, etwa Addictol, beheben das.</value>
   </data>
+  <data name="DefenderDescription" xml:space="preserve">
+    <value>Ob Microsoft Defender die Dateien, die Werkzeuge lesen, zweimal prüft, was DynDOLOD und andere Werkzeuge minutenlang aufhalten kann.</value>
+  </data>
+  <data name="DefenderOff" xml:space="preserve">
+    <value>Microsoft Defender prüft Dateien nicht beim Öffnen.</value>
+  </data>
+  <data name="DefenderExcluded" xml:space="preserve">
+    <value>Microsoft Defender lässt den Ordnerhelfer von PatchStudio in Ruhe.</value>
+  </data>
+  <data name="DefenderScansHelper" xml:space="preserve">
+    <value>Microsoft Defender prüft, was der Ordnerhelfer von PatchStudio öffnet.</value>
+  </data>
+  <data name="DefenderScansHelperProblem" xml:space="preserve">
+    <value>Microsoft Defender prüft jede Datei, die ein Werkzeug liest, zweimal: im Data-Ordner, den PatchStudio für das Werkzeug einrichtet, und erneut, wenn der Ordnerhelfer von PatchStudio ({0}) sie aus ihrer Mod liest. Die beiden Prüfungen können aufeinander warten und DynDOLOD und andere Werkzeuge minutenlang aufhalten. Mit „Helfer ausschließen“ fragt Windows Sie, ob Microsoft Defender den Helfer in Ruhe lassen darf; die Dateien, die Werkzeuge öffnen, werden weiterhin einmal geprüft, beim Öffnen. Ein anderes Antivirenprogramm braucht denselben Ausschluss des Helfers.</value>
+  </data>
 </root>

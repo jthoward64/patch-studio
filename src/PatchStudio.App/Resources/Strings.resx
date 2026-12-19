@@ -6207,4 +6207,10 @@
   <data name="HealthRunFullTip" xml:space="preserve">
     <value>Runs the complete, slower version of this check</value>
   </data>
+  <data name="HealthActionExcludeHelper" xml:space="preserve">
+    <value>Exclude Helper</value>
+  </data>
+  <data name="HealthHelperNotExcluded" xml:space="preserve">
+    <value>Microsoft Defender still scans what PatchStudio's folder helper opens: Windows was not allowed to exclude it.</value>
+  </data>
 </root>

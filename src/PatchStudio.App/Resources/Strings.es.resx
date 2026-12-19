@@ -6153,4 +6153,10 @@
   <data name="HealthRunFullTip" xml:space="preserve">
     <value>Ejecuta la versión completa y más lenta de esta comprobación</value>
   </data>
+  <data name="HealthActionExcludeHelper" xml:space="preserve">
+    <value>Excluir asistente</value>
+  </data>
+  <data name="HealthHelperNotExcluded" xml:space="preserve">
+    <value>Microsoft Defender sigue analizando lo que abre el asistente de carpetas de PatchStudio: no se permitió a Windows excluirlo.</value>
+  </data>
 </root>

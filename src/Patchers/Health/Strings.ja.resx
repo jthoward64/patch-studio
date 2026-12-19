@@ -225,4 +225,19 @@
   <data name="ArchivesTooManyTextures" xml:space="preserve">
     <value>テクスチャアーカイブが{0}個読み込まれ、このバージョンのゲームが扱える{1}個を超えているため、起動時にクラッシュすることがあります。アーカイブを減らすか、Addictolのように上限を引き上げるDLLで解決します。</value>
   </data>
+  <data name="DefenderDescription" xml:space="preserve">
+    <value>ツールが読むファイルを Microsoft Defender が二重にスキャンしているかどうか。DynDOLOD などのツールが数分間止まることがあります。</value>
+  </data>
+  <data name="DefenderOff" xml:space="preserve">
+    <value>Microsoft Defender はファイルを開くときにスキャンしていません。</value>
+  </data>
+  <data name="DefenderExcluded" xml:space="preserve">
+    <value>Microsoft Defender は PatchStudio のフォルダーヘルパーをスキャンしません。</value>
+  </data>
+  <data name="DefenderScansHelper" xml:space="preserve">
+    <value>Microsoft Defender は PatchStudio のフォルダーヘルパーが開くファイルをスキャンしています。</value>
+  </data>
+  <data name="DefenderScansHelperProblem" xml:space="preserve">
+    <value>Microsoft Defender は、ツールが読むファイルを 2 回スキャンします。PatchStudio がツール用に準備する Data フォルダーで 1 回、PatchStudio のフォルダーヘルパー ({0}) がそのモッドから読むときにもう 1 回です。2 つのスキャンが互いを待ち、DynDOLOD などのツールが数分間止まることがあります。「ヘルパーを除外」を使うと、Microsoft Defender がヘルパーをスキャンしないよう Windows が許可を求めます。ツールが開くファイルは、開くときに引き続き 1 回スキャンされます。ほかのウイルス対策ソフトにも、ヘルパーの同じ除外が必要です。</value>
+  </data>
 </root>

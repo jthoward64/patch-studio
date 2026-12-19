@@ -315,6 +315,14 @@ internal static class Formats
     public static readonly CompositeFormat PandoraOutputs = CompositeFormat.Parse(Strings.PandoraOutputs);
     public static readonly CompositeFormat PandoraNoticeIntro = CompositeFormat.Parse(Strings.PandoraNoticeIntro);
     public static readonly CompositeFormat PandoraDetail = CompositeFormat.Parse(Strings.PandoraDetail);
+    public static readonly CompositeFormat NpcAppearanceNoticeIntro = CompositeFormat.Parse(Strings.NpcAppearanceNoticeIntro);
+    public static readonly CompositeFormat NpcAppearanceDetail = CompositeFormat.Parse(Strings.NpcAppearanceDetail);
+    public static readonly CompositeFormat NpcsSummary = CompositeFormat.Parse(Strings.NpcsSummary);
+    public static readonly CompositeFormat NpcOptionsOf = CompositeFormat.Parse(Strings.NpcOptionsOf);
+    public static readonly CompositeFormat NpcOptionWillBeRace = CompositeFormat.Parse(Strings.NpcOptionWillBeRace);
+    public static readonly CompositeFormat NpcFaceGenPack = CompositeFormat.Parse(Strings.NpcFaceGenPack);
+    public static readonly CompositeFormat NpcChooseAllTitle = CompositeFormat.Parse(Strings.NpcChooseAllTitle);
+    public static readonly CompositeFormat NpcChooseAllText = CompositeFormat.Parse(Strings.NpcChooseAllText);
     public static readonly CompositeFormat LodQualityPreset = CompositeFormat.Parse(Strings.LodQualityPreset);
     public static readonly CompositeFormat TerrainLevelName = CompositeFormat.Parse(Strings.TerrainLevelName);
     public static readonly CompositeFormat TerrainWorld = CompositeFormat.Parse(Strings.TerrainWorld);

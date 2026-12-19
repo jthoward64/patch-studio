@@ -1,0 +1,43 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.NpcAppearance"
+             xmlns:pv="using:PatchStudio.Views.Projects"
+             xmlns:c="using:PatchStudio.Views.Controls"
+             x:Class="PatchStudio.Views.NpcAppearance.NpcListView"
+             x:DataType="vm:NpcListViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
+      <c:SpillRow Spacing="{StaticResource ToolbarSpacing}">
+        <Button Name="FiltersButton" Content="{Binding Filters.ButtonText}" ToolTip.Tip="{x:Static res:Strings.NpcFiltersTip}"
+                AutomationProperties.Name="{Binding Filters.ButtonText}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <pv:FacetsView DataContext="{Binding Filters}" />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" MinWidth="240">
+          <TextBlock Name="Summary" DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
+          <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.NpcSearch}" AutomationProperties.Name="{x:Static res:Strings.NpcSearch}" />
+        </DockPanel>
+      </c:SpillRow>
+      <pv:FilterChipsView Name="Chips" DataContext="{Binding Filters}" />
+      <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="warning" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <DataGrid Name="Npcs" ItemsSource="{Binding Rows}" SelectionMode="Extended" AutoGenerateColumns="False" IsReadOnly="True" AutomationProperties.Name="{x:Static res:Strings.NpcAppearanceNpcs}"
+              GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnName}" Binding="{Binding Name}" Width="3*" MinWidth="140" x:DataType="vm:NpcRow" />
+        <DataGridTextColumn Header="{x:Static res:Strings.ColumnEditorId}" Binding="{Binding EditorId}" Width="2*" MinWidth="100" x:DataType="vm:NpcRow" />
+        <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnFaces}" Binding="{Binding Faces}" Width="Auto" x:DataType="vm:NpcRow" />
+        <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnFace}" Binding="{Binding Chosen}" Width="2*" MinWidth="100" x:DataType="vm:NpcRow" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

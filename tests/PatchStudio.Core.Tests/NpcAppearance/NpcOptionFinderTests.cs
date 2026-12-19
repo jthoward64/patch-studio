@@ -20,6 +20,7 @@ public sealed class NpcOptionFinderTests : IDisposable
     private readonly Npc _nick;
     private readonly Npc _templated;
     private readonly Npc _robot;
+    private readonly Npc _fixed;
     private readonly Race _human;
     private readonly Race _elf;
     private readonly IReadOnlyList<NpcOptions> _found;
@@ -35,6 +36,7 @@ public sealed class NpcOptionFinderTests : IDisposable
         _templated.DefaultTemplate.SetTo(_piper);
         Person(game, "Plain", 1.0f);
         _robot = Person(game, "Robot", 1.0f);
+        _fixed = Person(game, "Fixed", 1.0f);
         game.WriteToBinary(Path.Combine(_tree.Dir("game/Data"), "Base.esm"));
         var dlc = Plugin("DLC.esm");
         Face(dlc, _robot, 1.3f).Race.SetTo(dlc.Races.AddNew("DlcRace"));
@@ -49,6 +51,7 @@ public sealed class NpcOptionFinderTests : IDisposable
         var carry = Plugin("Carry.esp");
         Face(carry, _piper, 1.1f).Name = "Piper Wright";
         carry.Npcs.GetOrAddAsOverride(_nick).Name = "Nick Valentine";
+        carry.Npcs.GetOrAddAsOverride(_fixed).HeadParts.Add(carry.HeadParts.AddNew("FixedEyes"));
         Write("Carry", carry);
 
         var raceMod = Plugin("RaceMod.esp");
@@ -69,7 +72,7 @@ public sealed class NpcOptionFinderTests : IDisposable
 
     [Fact]
     public void OnlyNpcsWhoseFaceAnOverrideChangesAreListed() =>
-        _found.Select(n => n.EditorId).ShouldBe(["Piper", "Nick", "Templated", "Robot"], ignoreOrder: true);
+        _found.Select(n => n.EditorId).ShouldBe(["Piper", "Nick", "Templated", "Robot", "Fixed"], ignoreOrder: true);
 
     [Fact]
     public void APatchCarryingAFaceForwardIsTheSameAsItsSourceAndAPackGivesFaceGenWhereItsModShipsNone()
@@ -85,6 +88,19 @@ public sealed class NpcOptionFinderTests : IDisposable
         ]);
         (piper.Winner, piper.WinningFaceGenMod, piper.FaceGenMismatch, piper.Template).ShouldBe((ModKey.FromFileName("Carry.esp"), "Pack", true, null));
     }
+
+    [Fact]
+    public void AnOverrideChangingOnlyHeadPartsIsAnOptionThatDoesNotChangeTheFace()
+    {
+        var found = Found(_fixed);
+
+        found.Options.Select(o => (o.Plugin.FileName.String, o.ChangesFace)).ShouldBe([("Base.esm", true), ("Carry.esp", false)]);
+        found.Options[1].Changes.ShouldBe(["HeadParts"]);
+        Found(_piper).Options.ShouldAllBe(o => o.ChangesFace);
+    }
+
+    [Fact]
+    public void AnNpcIsNamedAsItsWinningVersionNamesIt() => (Found(_piper).Name, Found(_robot).Name).ShouldBe(("Piper Wright", null));
 
     [Fact]
     public void AFaceOnARaceOnlyItsModAddsIsFlaggedWithTheRaceTheNpcHasWithoutIt()

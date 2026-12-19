@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Core.Export;
+using PatchStudio.Core.NpcAppearance;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.ViewModels.Tools;
+
+namespace PatchStudio.ViewModels.NpcAppearance;
+
+/// <summary>Adds NPC Appearance layers and builds them.</summary>
+/// <param name="change">Runs a change to the project as the project view does.</param>
+/// <param name="builds">Runs a build into the project's mod.</param>
+internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, LayerBuilds builds) : ILayerBuilder
+{
+    bool ILayerBuilder.Unattended => true;
+
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Faces is not null;
+
+    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
+
+    /// <summary>Adds a layer with no face chosen, which becomes the active one.</summary>
+    public Task AddAsync() => change((s, p) => s.AddLayer(id => new RulesLayer(id, Strings.NpcAppearanceName, EspWriter.Id) { Faces = NpcFaceChoices.None }, p));
+
+    /// <summary>Builds the faces a layer chose.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public Task BuildAsync(string layer, CancellationToken batch = default) => builds.RunAsync(
+        layer,
+        (open, mod, progress, _, cancel) =>
+        {
+            progress.Report((Strings.NpcAppearanceBuilding, null));
+            var built = new NpcFaceBuild(open).Run(layer, mod, cancel);
+            if (built.Problems.Count == 0)
+            {
+                return new LayerMade(built.Step);
+            }
+            var names = FormNames.Of(open, ProblemText.Forms(built.Problems));
+            return new LayerMade(built.Step, new(Strings.NpcAppearanceNoticeTitle, Formats.Format(Formats.NpcAppearanceNoticeIntro, built.Files), [.. built.Problems.Select(p => ProblemText.Of(p, names))]));
+        },
+        _ => null,
+        batch);
+
+    /// <summary>How each enabled NPC Appearance layer stands, by ID.</summary>
+    public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Faces is not null).ToDictionary(
+            l => l.Id,
+            l => LayerBuild.Of(
+                l.Run is { } run ? Formats.Format(Formats.NpcAppearanceDetail, run.Ran.LocalDateTime, l.Faces!.Chosen.Count) : null,
+                [(l.Run is null, Strings.LayerNotBuilt, null)]),
+            StringComparer.Ordinal);
+}

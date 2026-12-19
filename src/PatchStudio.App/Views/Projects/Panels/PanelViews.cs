@@ -56,6 +56,7 @@ internal sealed class PanelViews : IDataTemplate
         {
             null or RecordListViewModel => Padded(new RecordListView(panel), workspace?.List),
             OutfitListViewModel outfits => Padded(new OutfitListView(), outfits),
+            ViewModels.NpcAppearance.NpcListViewModel npcs => Padded(new Views.NpcAppearance.NpcListView(), npcs),
             _ => null,
         };
 
@@ -64,6 +65,7 @@ internal sealed class PanelViews : IDataTemplate
         {
             null or TraitsDocumentViewModel => Padded(new TraitsDocumentView(), workspace?.Editor),
             LayerOutfitsViewModel layer => Padded(new LayerOutfitsView(), layer),
+            ViewModels.NpcAppearance.NpcAppearanceEditorViewModel faces => Padded(new Views.NpcAppearance.NpcAppearanceEditorView(), faces),
             _ => null,
         };
 

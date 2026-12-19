@@ -1,0 +1,104 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Reactive;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using ReactiveUI.Reactive;
+
+namespace PatchStudio.ViewModels.NpcAppearance;
+
+/// <summary>The faces the NPC in focus can take, and choosing among them.</summary>
+internal sealed class NpcOptionsViewModel : ReactiveObject, IDisposable
+{
+    /// <param name="change">Changes the layer's choices, as one undo step.</param>
+    /// <param name="forAll">Chooses an option's mod for every NPC it gives a face.</param>
+    /// <param name="readOnly">Whether the layer cannot be changed.</param>
+    public NpcOptionsViewModel(Action<Func<NpcFaceChoices, NpcFaceChoices>> change, Action<NpcOptionRow> forAll, bool readOnly)
+    {
+        var can = this.WhenAnyValue(o => o.Npc, (NpcRow? npc) => !readOnly && npc is not null);
+        Choose = ReactiveCommand.Create<NpcOptionRow?>(
+            row =>
+            {
+                if ((row ?? Selected) is { } chosen && Npc is { } npc)
+                {
+                    change(f => NpcChoosing.Choose(f, npc.Npc.Npc, chosen.Option));
+                }
+            },
+            can);
+        LeaveToLoadOrder = ReactiveCommand.Create(
+            () =>
+            {
+                if (Npc is { } npc)
+                {
+                    change(f => NpcChoosing.Unchoose(f, npc.Npc.Npc));
+                }
+            },
+            can);
+        ChooseForAll = ReactiveCommand.Create<NpcOptionRow?>(
+            row =>
+            {
+                if ((row ?? Selected) is { } chosen)
+                {
+                    forAll(chosen);
+                }
+            },
+            can);
+    }
+
+    /// <summary>The NPC in focus; null for none.</summary>
+    public NpcRow? Npc
+    {
+        get;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Title));
+        }
+    }
+
+    public string Title => Npc is { } npc ? Formats.Format(Formats.NpcOptionsOf, npc.Name) : Strings.NpcNoneFocused;
+
+    /// <summary>Its faces, alike ones together.</summary>
+    public IReadOnlyList<NpcOptionRow> Rows
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    public NpcOptionRow? Selected
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Gives the NPC the row's face, or the selected one's.</summary>
+    public ReactiveCommand<NpcOptionRow?, Unit> Choose { get; }
+
+    /// <summary>Takes back the face chosen for the NPC.</summary>
+    public ReactiveCommand<Unit, Unit> LeaveToLoadOrder { get; }
+
+    /// <summary>Gives every NPC the row's mod gives a face that mod's face.</summary>
+    public ReactiveCommand<NpcOptionRow?, Unit> ChooseForAll { get; }
+
+    /// <summary>Shows an NPC's faces, keeping the selected one where it still is.</summary>
+    /// <param name="npc">The NPC; null for none.</param>
+    /// <param name="faces">The layer's choices.</param>
+    /// <param name="facesOnly">Whether fixes to head parts and tints are left out.</param>
+    /// <param name="formName">Names races.</param>
+    public void Show(NpcRow? npc, NpcFaceChoices faces, bool facesOnly, Func<FormKey, string> formName)
+    {
+        var kept = Npc == npc ? Selected?.Option.Plugin : null;
+        Npc = npc;
+        Rows = npc is null ? [] : NpcOptionRow.Of(npc.Npc, faces.Chosen.GetValueOrDefault(npc.Npc.Npc), facesOnly, formName);
+        Selected = Rows.FirstOrDefault(r => r.Alike.Any(o => o.Plugin == kept)) ?? Rows.FirstOrDefault(r => r.IsChosen || r.IsLoadOrders);
+    }
+
+    public void Dispose()
+    {
+        Choose.Dispose();
+        LeaveToLoadOrder.Dispose();
+        ChooseForAll.Dispose();
+    }
+}

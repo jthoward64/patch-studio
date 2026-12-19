@@ -12,6 +12,7 @@ using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.MeshShape;
 using PatchStudio.Core.Inspection;
+using PatchStudio.Core.NpcAppearance;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Core.Records.Sets;
@@ -83,6 +84,21 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
     {
         var session = await opening().ConfigureAwait(false);
         return await Task.Run(() => ModlistOutfits.Read(session)).ConfigureAwait(false);
+    }
+
+    /// <summary>The NPCs whose face more than one plugin gives, and the faces each can take.</summary>
+    public async Task<NpcAppearance.ModlistNpcs> NpcsAsync()
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            var npcs = NpcOptionFinder.Find(session.Records);
+            var forms = npcs.SelectMany(n => n.Options.SelectMany(o => o.WillBeRace is { } race ? [o.Race, race] : Array.Empty<FormKey>()).Concat(n.Template is { } t ? [t] : []));
+            var kind = session.Records.Kind("Npc");
+            var catalog = session.Catalog(kind);
+            var summaries = npcs.Select(n => catalog.Find(n.Npc)).OfType<RecordSummary>().ToDictionary(r => r.FormKey);
+            return new NpcAppearance.ModlistNpcs(npcs, kind, summaries, FormNames.Of(session, forms), FaceFields.Of(session.Records.Data.Source.Release));
+        }).ConfigureAwait(false);
     }
 
     [SuppressMessage("Design", "CA1031", Justification = "A texture header that does not read leaves the shape untextured")]

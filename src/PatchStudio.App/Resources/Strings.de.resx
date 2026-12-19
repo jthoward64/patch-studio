@@ -5232,6 +5232,192 @@
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Die Verhaltenspatches der Modliste in eine neue Ebene anwenden</value>
   </data>
+  <data name="NpcAppearanceAdd" xml:space="preserve">
+    <value>_NPC-Aussehen…</value>
+  </data>
+  <data name="NpcAppearanceAddTip" xml:space="preserve">
+    <value>In einer neuen Ebene das Gesicht jedes NPC aus den Mods wählen, die es ändern</value>
+  </data>
+  <data name="NpcAppearanceName" xml:space="preserve">
+    <value>NPC-Aussehen</value>
+  </data>
+  <data name="NpcAppearanceBuilding" xml:space="preserve">
+    <value>Gesichter werden erstellt…</value>
+  </data>
+  <data name="NpcAppearanceNoticeTitle" xml:space="preserve">
+    <value>Nicht jedes Gesicht wurde erstellt</value>
+  </data>
+  <data name="NpcAppearanceNoticeIntro" xml:space="preserve">
+    <value>Gesichtsdateien in der Mod: {0}. Manche Gesichter wurden anders oder gar nicht erstellt:</value>
+  </data>
+  <data name="NpcAppearanceDetail" xml:space="preserve">
+    <value>Erstellt {0:g}, {1} NPCs gewählt</value>
+  </data>
+  <data name="NpcAppearanceNpcs" xml:space="preserve">
+    <value>NPCs</value>
+  </data>
+  <data name="NpcAppearanceReading" xml:space="preserve">
+    <value>NPCs werden gelesen…</value>
+  </data>
+  <data name="NpcSearch" xml:space="preserve">
+    <value>Nach Name oder Editor ID suchen</value>
+  </data>
+  <data name="NpcFiltersTip" xml:space="preserve">
+    <value>NPCs filtern</value>
+  </data>
+  <data name="NpcsSummary" xml:space="preserve">
+    <value>{0} NPCs</value>
+  </data>
+  <data name="NpcColumnFaces" xml:space="preserve">
+    <value>Gesichter</value>
+  </data>
+  <data name="NpcColumnFace" xml:space="preserve">
+    <value>Gesicht</value>
+  </data>
+  <data name="NpcColumnPlugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="NpcColumnFaceGen" xml:space="preserve">
+    <value>FaceGen</value>
+  </data>
+  <data name="NpcColumnChanges" xml:space="preserve">
+    <value>Ändert</value>
+  </data>
+  <data name="NpcColumnNotes" xml:space="preserve">
+    <value>Hinweise</value>
+  </data>
+  <data name="NpcColumnNpcs" xml:space="preserve">
+    <value>NPCs</value>
+  </data>
+  <data name="NpcFilterFaces" xml:space="preserve">
+    <value>Hat andere Gesichter</value>
+  </data>
+  <data name="NpcFilterNoFaces" xml:space="preserve">
+    <value>Hat kein anderes Gesicht</value>
+  </data>
+  <data name="NpcFilterChosen" xml:space="preserve">
+    <value>Gesicht gewählt</value>
+  </data>
+  <data name="NpcFilterNotChosen" xml:space="preserve">
+    <value>Kein Gesicht gewählt</value>
+  </data>
+  <data name="NpcFilterTemplated" xml:space="preserve">
+    <value>Folgt einer Vorlage</value>
+  </data>
+  <data name="NpcFilterOwnFace" xml:space="preserve">
+    <value>Hat ein eigenes Gesicht</value>
+  </data>
+  <data name="NpcFilterMod" xml:space="preserve">
+    <value>Aus Mod</value>
+  </data>
+  <data name="NpcFilterNotMod" xml:space="preserve">
+    <value>Nicht aus Mod</value>
+  </data>
+  <data name="NpcFilterMods" xml:space="preserve">
+    <value>Mods</value>
+  </data>
+  <data name="NpcFilterFlagged" xml:space="preserve">
+    <value>Markiert</value>
+  </data>
+  <data name="NpcFilterNotFlagged" xml:space="preserve">
+    <value>Nicht markiert</value>
+  </data>
+  <data name="NpcFilterFlags" xml:space="preserve">
+    <value>Markierungen</value>
+  </data>
+  <data name="NpcFlagDisabled" xml:space="preserve">
+    <value>Aus einer deaktivierten Mod</value>
+  </data>
+  <data name="NpcFlagRace" xml:space="preserve">
+    <value>Rasse ändert sich beim Zusammenführen</value>
+  </data>
+  <data name="NpcFlagFaceGen" xml:space="preserve">
+    <value>FaceGen aus einer anderen Mod</value>
+  </data>
+  <data name="NpcFollowsTemplate" xml:space="preserve">
+    <value>Folgt seiner Vorlage</value>
+  </data>
+  <data name="NpcLoadOrder" xml:space="preserve">
+    <value>Wie die Ladereihenfolge es vorgibt</value>
+  </data>
+  <data name="NpcNoneFocused" xml:space="preserve">
+    <value>Einen NPC wählen, um seine Gesichter zu sehen</value>
+  </data>
+  <data name="NpcOptionsOf" xml:space="preserve">
+    <value>Gesichter für {0}</value>
+  </data>
+  <data name="NpcOptionChosen" xml:space="preserve">
+    <value>Gewählt</value>
+  </data>
+  <data name="NpcOptionLoadOrder" xml:space="preserve">
+    <value>Die der Ladereihenfolge</value>
+  </data>
+  <data name="NpcOptionWillBeRace" xml:space="preserve">
+    <value>Für {0} gemacht, wird beim Zusammenführen {1}</value>
+  </data>
+  <data name="NpcFaceGenOwn" xml:space="preserve">
+    <value>Die seiner Mod</value>
+  </data>
+  <data name="NpcFaceGenPack" xml:space="preserve">
+    <value>Aus {0}</value>
+  </data>
+  <data name="NpcFaceGenNone" xml:space="preserve">
+    <value>Keines</value>
+  </data>
+  <data name="NpcChoose" xml:space="preserve">
+    <value>_Wählen</value>
+  </data>
+  <data name="NpcChooseTip" xml:space="preserve">
+    <value>Dem NPC das gewählte Gesicht geben</value>
+  </data>
+  <data name="NpcLeaveToLoadOrder" xml:space="preserve">
+    <value>Wie die _Ladereihenfolge lassen</value>
+  </data>
+  <data name="NpcLeaveToLoadOrderTip" xml:space="preserve">
+    <value>Das für den NPC gewählte Gesicht zurücknehmen</value>
+  </data>
+  <data name="NpcChooseForAll" xml:space="preserve">
+    <value>Diese Mod für _jeden NPC wählen, den sie ändert</value>
+  </data>
+  <data name="NpcChooseForAllTip" xml:space="preserve">
+    <value>Jedem NPC, dem diese Mod ein Gesicht gibt, dieses Gesicht geben</value>
+  </data>
+  <data name="NpcChooseAllTitle" xml:space="preserve">
+    <value>{0} für jeden NPC wählen</value>
+  </data>
+  <data name="NpcChooseAllText" xml:space="preserve">
+    <value>{0} gibt {1} NPCs ein Gesicht. Für {2} davon ist ein anderes Gesicht gewählt.</value>
+  </data>
+  <data name="NpcChooseAllReplace" xml:space="preserve">
+    <value>Diese auch _ersetzen</value>
+  </data>
+  <data name="NpcChooseAllKeep" xml:space="preserve">
+    <value>_Nur NPCs ohne Wahl</value>
+  </data>
+  <data name="NpcTabOptions" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="NpcTabEdits" xml:space="preserve">
+    <value>Edits</value>
+  </data>
+  <data name="NpcTabMods" xml:space="preserve">
+    <value>Mods</value>
+  </data>
+  <data name="NpcEditsOfNpc" xml:space="preserve">
+    <value>Dieser NPC</value>
+  </data>
+  <data name="NpcEditsOfLayer" xml:space="preserve">
+    <value>Diese Ebene</value>
+  </data>
+  <data name="NpcModFields" xml:space="preserve">
+    <value>Aus dieser Mod übernommene Felder</value>
+  </data>
+  <data name="NpcKeepAsMaster" xml:space="preserve">
+    <value>Als Master behalten</value>
+  </data>
+  <data name="NpcKeepAsMasterTip" xml:space="preserve">
+    <value>Das Plugin dieser Mod als Master behalten, statt seine Gesichter in die Ebene zusammenzuführen</value>
+  </data>
   <data name="PandoraSettings" xml:space="preserve">
     <value>Verhaltenspatches…</value>
   </data>

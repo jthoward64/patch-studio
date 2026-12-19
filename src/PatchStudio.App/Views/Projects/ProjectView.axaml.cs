@@ -141,6 +141,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new EditValueWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.Layers.AskRetype.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskChooseFaces.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new ConfirmWindow(context.Input).ShowDialog<bool?>(owner).ConfigureAwait(true) : null)),
             project.AskClearEdits.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskLayer.RegisterHandler(async context =>

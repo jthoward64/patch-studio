@@ -18,4 +18,7 @@ public sealed record NpcOption(ModKey Plugin, string Mod, FaceGenSource FaceGen,
 {
     /// <summary>Whether its mod is disabled in the modlist, so its plugin never loads and the face is always merged.</summary>
     public bool Disabled { get; init; }
+
+    /// <summary>Whether it changes more than head parts and tints, as a face mod does rather than a fix; the first plugin's always does.</summary>
+    public bool ChangesFace { get; init; } = true;
 }

@@ -12,6 +12,9 @@ internal interface INpcAppearance
     /// <summary>Every field a face mod can give, the defaults first.</summary>
     IReadOnlyList<NpcField> Fields { get; }
 
+    /// <summary>The fields an override can change without giving a face of its own, such as fixing a head part or a tint.</summary>
+    IReadOnlySet<string> TouchUps { get; }
+
     /// <summary>The getters of the records merging takes in through the linked fields and <see cref="Links"/>.</summary>
     IReadOnlySet<Type> Reached { get; }
 

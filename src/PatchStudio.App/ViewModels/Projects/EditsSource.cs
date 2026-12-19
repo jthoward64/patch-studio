@@ -12,19 +12,21 @@ namespace PatchStudio.ViewModels.Projects;
 internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, CancellationToken, IReadOnlyList<EditRowViewModel>> Read)
 {
     /// <summary>A Traits tab's records' Edits: the project's own, then those frameworks make in game.</summary>
-    public static EditsSource Of(TraitsTarget target) => new(target.Rows.Count > 0, (session, cancel) =>
+    public static EditsSource Of(TraitsTarget target) =>
+        target is { Kind: { } kind, Rows.Count: > 0 } ? Records(kind, [.. target.Rows.Select(r => (r.Record, r.Name))]) : new(target.Rows.Count > 0, (_, _) => []);
+
+    /// <summary>Records' Edits: the project's own, then those frameworks make in game.</summary>
+    /// <param name="kind">Their type.</param>
+    /// <param name="records">The records, with what to call each.</param>
+    public static EditsSource Records(RecordKind kind, IReadOnlyList<(RecordSummary Record, string Name)> records) => new(records.Count > 0, (session, cancel) =>
     {
-        if (target is not { Kind: { } kind, Rows.Count: > 0 })
-        {
-            return [];
-        }
         var now = session.Now;
         var made = now.Replay.EditsOn;
         List<(RecordSummary, string, IReadOnlyList<AppliedEdit>)> edits = [];
-        foreach (var (row, record) in target.Rows.Zip(session.Contexts(kind, target.Rows.Select(r => r.Record))))
+        foreach (var ((summary, name), record) in records.Zip(session.Contexts(kind, records.Select(r => r.Record))))
         {
             cancel.ThrowIfCancellationRequested();
-            edits.Add((row.Record, row.Name, [.. made[record.FormKey], .. now.Baseline(record)]));
+            edits.Add((summary, name, [.. made[record.FormKey], .. now.Baseline(record)]));
         }
         return Rows(session, now, edits.GroupBy(_ => kind));
     });

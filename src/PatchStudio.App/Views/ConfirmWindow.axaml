@@ -15,6 +15,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
       <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding Confirm}" Click="Go" IsDefault="True" MinWidth="88" />
+      <Button Content="{Binding Other}" Click="GoOther" IsVisible="{Binding HasOther}" MinWidth="88" />
       <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="88" />
     </StackPanel>
   </StackPanel>

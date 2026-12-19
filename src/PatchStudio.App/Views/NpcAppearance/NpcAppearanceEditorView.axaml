@@ -1,0 +1,80 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.NpcAppearance"
+             xmlns:p="using:PatchStudio.Views.Projects"
+             x:Class="PatchStudio.Views.NpcAppearance.NpcAppearanceEditorView"
+             x:DataType="vm:NpcAppearanceEditorViewModel">
+  <TabControl Name="Tabs" SelectedIndex="{Binding Tab}">
+    <TabItem Name="OptionsTab" Header="{x:Static res:Strings.NpcTabOptions}">
+      <DockPanel DataContext="{Binding Options}" x:DataType="vm:NpcOptionsViewModel">
+        <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
+          <TextBlock Name="OptionsTitle" Text="{Binding Title}" Classes="heading" />
+          <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <Button Name="Choose" Content="{x:Static res:Strings.NpcChoose}" ToolTip.Tip="{x:Static res:Strings.NpcChooseTip}" Command="{Binding Choose}" CommandParameter="{x:Null}" />
+            <Button Name="LeaveToLoadOrder" Content="{x:Static res:Strings.NpcLeaveToLoadOrder}" ToolTip.Tip="{x:Static res:Strings.NpcLeaveToLoadOrderTip}" Command="{Binding LeaveToLoadOrder}" />
+            <Button Name="ChooseForAll" Content="{x:Static res:Strings.NpcChooseForAll}" ToolTip.Tip="{x:Static res:Strings.NpcChooseForAllTip}" Command="{Binding ChooseForAll}" CommandParameter="{x:Null}" />
+          </WrapPanel>
+        </StackPanel>
+        <DataGrid Name="Options" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Single" AutoGenerateColumns="False" IsReadOnly="True"
+                  AutomationProperties.Name="{x:Static res:Strings.NpcTabOptions}" GridLinesVisibility="None" HeadersVisibility="Column" CanUserResizeColumns="True">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnPlugins}" Binding="{Binding Plugins}" Width="2*" MinWidth="120" x:DataType="vm:NpcOptionRow" />
+            <DataGridTextColumn Header="{x:Static res:Strings.ColumnMod}" Binding="{Binding Mods}" Width="2*" MinWidth="100" x:DataType="vm:NpcOptionRow" />
+            <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnFaceGen}" Binding="{Binding FaceGen}" Width="*" MinWidth="80" x:DataType="vm:NpcOptionRow" />
+            <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnChanges}" Binding="{Binding Changes}" Width="2*" MinWidth="100" x:DataType="vm:NpcOptionRow" />
+            <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnNotes}" Binding="{Binding Notes}" Width="2*" MinWidth="100" x:DataType="vm:NpcOptionRow" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+    </TabItem>
+    <TabItem Name="EditsTab" Header="{x:Static res:Strings.NpcTabEdits}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="{StaticResource SectionMargin}">
+          <RadioButton Name="EditsOfNpc" GroupName="EditsScope" Content="{x:Static res:Strings.NpcEditsOfNpc}" IsChecked="{Binding !EditsOfLayer, Mode=OneWay}" />
+          <RadioButton Name="EditsOfLayer" GroupName="EditsScope" Content="{x:Static res:Strings.NpcEditsOfLayer}" IsChecked="{Binding EditsOfLayer}" />
+        </StackPanel>
+        <p:EditsView DataContext="{Binding Edits}" />
+      </DockPanel>
+    </TabItem>
+    <TabItem Name="ModsTab" Header="{x:Static res:Strings.NpcTabMods}">
+      <DockPanel DataContext="{Binding Mods}" x:DataType="vm:NpcModsViewModel">
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Text="{x:Static res:Strings.NpcModFields}" Classes="heading" />
+          <ItemsControl Name="Fields" ItemsSource="{Binding Selected.Fields}" IsEnabled="{Binding CanChange}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="12" LineSpacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FaceFieldRow">
+                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsTaken}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <DataGrid Name="Mods" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Single" AutoGenerateColumns="False"
+                  AutomationProperties.Name="{x:Static res:Strings.NpcTabMods}" GridLinesVisibility="None" HeadersVisibility="Column" CanUserResizeColumns="True" CanUserSortColumns="True">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="{x:Static res:Strings.ColumnMod}" Binding="{Binding Name}" Width="3*" MinWidth="140" IsReadOnly="True" x:DataType="vm:FaceModRow" />
+            <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnNpcs}" Binding="{Binding Npcs}" Width="Auto" IsReadOnly="True" x:DataType="vm:FaceModRow" />
+            <DataGridTemplateColumn Header="{x:Static res:Strings.NpcKeepAsMaster}" Width="Auto" x:DataType="vm:FaceModRow">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:FaceModRow">
+                  <CheckBox IsChecked="{Binding KeepAsMaster}" HorizontalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.NpcKeepAsMasterTip}"
+                            AutomationProperties.Name="{x:Static res:Strings.NpcKeepAsMaster}"
+                            IsEnabled="{Binding $parent[UserControl].((vm:NpcAppearanceEditorViewModel)DataContext).Mods.CanChange}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+    </TabItem>
+  </TabControl>
+</UserControl>

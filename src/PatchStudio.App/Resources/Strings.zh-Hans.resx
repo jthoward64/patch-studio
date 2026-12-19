@@ -5232,6 +5232,192 @@
   <data name="PandoraAddTip" xml:space="preserve">
     <value>将模组列表的行为补丁应用到新图层</value>
   </data>
+  <data name="NpcAppearanceAdd" xml:space="preserve">
+    <value>NPC 外观(_N)…</value>
+  </data>
+  <data name="NpcAppearanceAddTip" xml:space="preserve">
+    <value>从修改各 NPC 面部的模组中为其选择面部，放入新图层</value>
+  </data>
+  <data name="NpcAppearanceName" xml:space="preserve">
+    <value>NPC 外观</value>
+  </data>
+  <data name="NpcAppearanceBuilding" xml:space="preserve">
+    <value>正在构建面部…</value>
+  </data>
+  <data name="NpcAppearanceNoticeTitle" xml:space="preserve">
+    <value>部分面部未构建</value>
+  </data>
+  <data name="NpcAppearanceNoticeIntro" xml:space="preserve">
+    <value>模组中的面部文件：{0}。部分面部以其他方式构建或未构建：</value>
+  </data>
+  <data name="NpcAppearanceDetail" xml:space="preserve">
+    <value>构建于 {0:g}，已选择 {1} 个 NPC</value>
+  </data>
+  <data name="NpcAppearanceNpcs" xml:space="preserve">
+    <value>NPC</value>
+  </data>
+  <data name="NpcAppearanceReading" xml:space="preserve">
+    <value>正在读取 NPC…</value>
+  </data>
+  <data name="NpcSearch" xml:space="preserve">
+    <value>按名称或 Editor ID 搜索</value>
+  </data>
+  <data name="NpcFiltersTip" xml:space="preserve">
+    <value>筛选 NPC</value>
+  </data>
+  <data name="NpcsSummary" xml:space="preserve">
+    <value>{0} 个 NPC</value>
+  </data>
+  <data name="NpcColumnFaces" xml:space="preserve">
+    <value>面部</value>
+  </data>
+  <data name="NpcColumnFace" xml:space="preserve">
+    <value>面部</value>
+  </data>
+  <data name="NpcColumnPlugins" xml:space="preserve">
+    <value>Plugin</value>
+  </data>
+  <data name="NpcColumnFaceGen" xml:space="preserve">
+    <value>FaceGen</value>
+  </data>
+  <data name="NpcColumnChanges" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="NpcColumnNotes" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="NpcColumnNpcs" xml:space="preserve">
+    <value>NPC</value>
+  </data>
+  <data name="NpcFilterFaces" xml:space="preserve">
+    <value>有其他面部</value>
+  </data>
+  <data name="NpcFilterNoFaces" xml:space="preserve">
+    <value>没有其他面部</value>
+  </data>
+  <data name="NpcFilterChosen" xml:space="preserve">
+    <value>已选择面部</value>
+  </data>
+  <data name="NpcFilterNotChosen" xml:space="preserve">
+    <value>未选择面部</value>
+  </data>
+  <data name="NpcFilterTemplated" xml:space="preserve">
+    <value>遵循模板</value>
+  </data>
+  <data name="NpcFilterOwnFace" xml:space="preserve">
+    <value>有自己的面部</value>
+  </data>
+  <data name="NpcFilterMod" xml:space="preserve">
+    <value>来自模组</value>
+  </data>
+  <data name="NpcFilterNotMod" xml:space="preserve">
+    <value>不来自模组</value>
+  </data>
+  <data name="NpcFilterMods" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="NpcFilterFlagged" xml:space="preserve">
+    <value>已标记</value>
+  </data>
+  <data name="NpcFilterNotFlagged" xml:space="preserve">
+    <value>未标记</value>
+  </data>
+  <data name="NpcFilterFlags" xml:space="preserve">
+    <value>标记</value>
+  </data>
+  <data name="NpcFlagDisabled" xml:space="preserve">
+    <value>来自已禁用的模组</value>
+  </data>
+  <data name="NpcFlagRace" xml:space="preserve">
+    <value>合并后种族改变</value>
+  </data>
+  <data name="NpcFlagFaceGen" xml:space="preserve">
+    <value>来自其他模组的 FaceGen</value>
+  </data>
+  <data name="NpcFollowsTemplate" xml:space="preserve">
+    <value>遵循其模板</value>
+  </data>
+  <data name="NpcLoadOrder" xml:space="preserve">
+    <value>保持加载顺序给出的样子</value>
+  </data>
+  <data name="NpcNoneFocused" xml:space="preserve">
+    <value>选择一个 NPC 以查看其面部</value>
+  </data>
+  <data name="NpcOptionsOf" xml:space="preserve">
+    <value>{0} 的面部</value>
+  </data>
+  <data name="NpcOptionChosen" xml:space="preserve">
+    <value>已选择</value>
+  </data>
+  <data name="NpcOptionLoadOrder" xml:space="preserve">
+    <value>加载顺序的</value>
+  </data>
+  <data name="NpcOptionWillBeRace" xml:space="preserve">
+    <value>为 {0} 制作，合并后为 {1}</value>
+  </data>
+  <data name="NpcFaceGenOwn" xml:space="preserve">
+    <value>其模组的</value>
+  </data>
+  <data name="NpcFaceGenPack" xml:space="preserve">
+    <value>来自 {0}</value>
+  </data>
+  <data name="NpcFaceGenNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="NpcChoose" xml:space="preserve">
+    <value>选择(_C)</value>
+  </data>
+  <data name="NpcChooseTip" xml:space="preserve">
+    <value>为该 NPC 使用所选面部</value>
+  </data>
+  <data name="NpcLeaveToLoadOrder" xml:space="preserve">
+    <value>保持加载顺序(_L)</value>
+  </data>
+  <data name="NpcLeaveToLoadOrderTip" xml:space="preserve">
+    <value>撤销为该 NPC 选择的面部</value>
+  </data>
+  <data name="NpcChooseForAll" xml:space="preserve">
+    <value>为此模组修改的每个 NPC 选择它(_E)</value>
+  </data>
+  <data name="NpcChooseForAllTip" xml:space="preserve">
+    <value>为此模组提供面部的每个 NPC 使用该面部</value>
+  </data>
+  <data name="NpcChooseAllTitle" xml:space="preserve">
+    <value>为每个 NPC 选择 {0}</value>
+  </data>
+  <data name="NpcChooseAllText" xml:space="preserve">
+    <value>{0} 为 {1} 个 NPC 提供面部。其中 {2} 个已选择其他面部。</value>
+  </data>
+  <data name="NpcChooseAllReplace" xml:space="preserve">
+    <value>也替换它们(_R)</value>
+  </data>
+  <data name="NpcChooseAllKeep" xml:space="preserve">
+    <value>仅未选择的 NPC(_O)</value>
+  </data>
+  <data name="NpcTabOptions" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="NpcTabEdits" xml:space="preserve">
+    <value>修改项</value>
+  </data>
+  <data name="NpcTabMods" xml:space="preserve">
+    <value>模组</value>
+  </data>
+  <data name="NpcEditsOfNpc" xml:space="preserve">
+    <value>此 NPC</value>
+  </data>
+  <data name="NpcEditsOfLayer" xml:space="preserve">
+    <value>此图层</value>
+  </data>
+  <data name="NpcModFields" xml:space="preserve">
+    <value>从此模组获取的字段</value>
+  </data>
+  <data name="NpcKeepAsMaster" xml:space="preserve">
+    <value>保留为 master</value>
+  </data>
+  <data name="NpcKeepAsMasterTip" xml:space="preserve">
+    <value>将此模组的 plugin 保留为 master，而不是把其面部合并到图层</value>
+  </data>
   <data name="PandoraSettings" xml:space="preserve">
     <value>行为补丁…</value>
   </data>

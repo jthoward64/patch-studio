@@ -16,7 +16,7 @@ public static class NpcOptionFinder
     {
         var data = records.Data;
         var appearance = KnownGames.For(data.Source.Release).NpcAppearance;
-        var editorIds = records.Catalog(records.Kind("Npc")).Records.ToDictionary(r => r.FormKey, r => r.EditorId);
+        var summaries = records.Catalog(records.Kind("Npc")).Records.ToDictionary(r => r.FormKey);
         var layers = data.LoadOrder.Plugins.Where(p => p.File is not null).ToDictionary(p => p.ModKey, p => p.File!.Value.Layer);
         var disabled = DisabledMods.Of(data);
         string Mod(ModKey plugin) => layers.GetValueOrDefault(plugin)?.Name ?? disabled.ModOf(plugin) ?? plugin.FileName;
@@ -24,7 +24,7 @@ public static class NpcOptionFinder
         return
         [
             .. NpcVersions.Read(records, appearance).AsParallel().AsOrdered()
-                .Select(n => Options(n.Key, editorIds.GetValueOrDefault(n.Key), n.Value, appearance, data, disabled, Mod, Removable)),
+                .Select(n => Options(n.Key, summaries.GetValueOrDefault(n.Key)?.EditorId, n.Value, appearance, data, disabled, Mod, Removable) with { Name = summaries.GetValueOrDefault(n.Key)?.Name }),
         ];
     }
 
@@ -50,7 +50,7 @@ public static class NpcOptionFinder
             var gone = string.Equals(mod(version.Race.ModKey), own, StringComparison.OrdinalIgnoreCase) || disabled.File(version.Race.ModKey) is not null;
             var willBe = removable(version.Plugin) && gone && without is { } race && race != version.Race
                 ? race : (FormKey?)null;
-            options.Add(new NpcOption(version.Plugin, own, source, from, sameAs?.SameAs ?? sameAs?.Plugin, version.Changes, version.Race, willBe) { Disabled = off });
+            options.Add(new NpcOption(version.Plugin, own, source, from, sameAs?.SameAs ?? sameAs?.Plugin, version.Changes, version.Race, willBe) { Disabled = off, ChangesFace = options.Count == 0 || version.Changes.Any(c => !appearance.TouchUps.Contains(c)) });
         }
 
         var winner = versions.Last(v => disabled.File(v.Plugin) is null);

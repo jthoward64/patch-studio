@@ -65,11 +65,13 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Synthesis.SynthesisRunner _synthesis;
     private readonly PgPatcher.PgPatcherRunner _pgPatcher;
     private readonly Pandora.PandoraRunner _pandora;
+    private readonly NpcAppearance.NpcAppearanceRunner _npcAppearance;
     private readonly DynDolod.LodRunners _lod;
     private readonly CustomPrograms.ProgramRunner _programs;
     private readonly Tools.LayerBuilders _builders;
     private readonly BodySlide.BodySlideRunner _bodySlide;
     private readonly OutfitWorkspace? _outfits;
+    private readonly NpcWorkspace? _npcs;
     private readonly Tools.ModlistWatch _watch;
     private readonly IconFiles? _icons;
     private readonly ObservableCollection<TraitsTab> _kept = [];
@@ -136,6 +138,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, _notices, _watch, BuiltMod, () => Layers!.Refresh());
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
+        _npcAppearance = new NpcAppearance.NpcAppearanceRunner(ChangeAsync, builds);
         _lod = new DynDolod.LodRunners(
             new DynDolod.DynDolodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
             new DynDolod.TerrainRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
@@ -143,7 +146,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RunRecipesOn = ReactiveCommand.CreateFromTask<(string Type, IReadOnlyList<FormKey> Records)>(run => _recipes.AskAndRunOnAsync(run.Type, run.Records), canStart);
-        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running, _notices);
+        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _npcAppearance, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running, _notices);
         BuildAll = ReactiveCommand.CreateFromTask(async () => { await _builders.BuildAllAsync().ConfigureAwait(true); }, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), _notices);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
@@ -156,7 +159,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync);
+            canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync, _npcAppearance);
         CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems, machine).CarryOutAsync, canStart);
         Health = new Health.HealthViewModel(
             this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), machine);
@@ -234,9 +237,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Act.Run([.. rows.Select(r => r.Record.FormKey).Where(k => k.ModKey == ProjectRecords.Plugin).Distinct().Select(k => new RemoveRecord(k))])));
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows => ClearEditsIn.Run(rows)));
             _outfits = new OutfitWorkspace(queries, async change => await EditLayers.Execute(change), _bodySlide.CustomizeAsync, ReadOnly, () => BodySlideCache);
+            _npcs = new NpcWorkspace(
+                queries, async change => await EditLayers.Execute(change), AskChooseFaces, (sources, shown) => new EditsViewModel(Open, sources, shown, Act, ShowProblems) { OffersTraits = false }, ReadOnly);
             Workspaces = new WorkspaceSwitch(
             [
                 _outfits,
+                _npcs,
                 new RecordWorkspace(Records, SelectionTraits, queries, _changed.Select(r => r?.Changed).Merge(_rebuilt).Where(Touches).Select(_ => Unit.Default)),
             ]);
             var focuses = Workspaces.Focuses.Where(_ => !_moving).Publish();
@@ -715,6 +721,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Panels?.Dispose();
         Records?.Dispose();
         _outfits?.Dispose();
+        _npcs?.Dispose();
         Layers.Dispose();
         var session = Session;
         // gigabytes may go
@@ -951,6 +958,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks whether to keep what running a layer again put in it.</summary>
     public Interaction<Confirmation, bool> AskRerunKeep { get; } = new();
+
+    /// <summary>Asks whether a mod's faces replace faces chosen otherwise: true to, false to go only where none is chosen, null for neither.</summary>
+    public Interaction<Confirmation, bool?> AskChooseFaces { get; } = new();
 
     /// <summary>Makes the layer the one edits go into, in a read-only project too, as it changes nothing in it.</summary>
     public Task ActivateAsync(string layer) => _disposed ? Task.CompletedTask : ApplyAsync((s, p) => s.Activate(layer, p));

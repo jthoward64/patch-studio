@@ -67,7 +67,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
             else if (option is not null)
             {
                 var settings = faces.SettingsOf(option.Mod);
-                var fields = appearance.Fields.Where(f => f.On ? !settings.Removed.Contains(f.Name) : settings.Added.Contains(f.Name)).ToList();
+                var fields = appearance.Fields.Where(f => settings.Takes(f.Name, f.On)).ToList();
                 chosen.Add(new Chosen(npc, of!, option, choice, fields, option.Disabled || (!settings.KeepAsMaster && layers.GetValueOrDefault(option.Plugin)?.Kind == DataLayerKind.Mod)));
             }
             else

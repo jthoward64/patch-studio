@@ -21,7 +21,7 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
     /// <summary>How the files of each enabled layer a program builds into the project's mod stand, by ID.</summary>
     /// <remarks>Reads files; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        BodySlide.BodySlideRunner.States(open).Concat(PgPatcher.PgPatcherRunner.States(open)).Concat(Pandora.PandoraRunner.States(open))
+        BodySlide.BodySlideRunner.States(open).Concat(PgPatcher.PgPatcherRunner.States(open)).Concat(Pandora.PandoraRunner.States(open)).Concat(NpcAppearance.NpcAppearanceRunner.States(open))
             .Concat(DynDolod.LodRunner.States(open)).ToDictionary(StringComparer.Ordinal);
 
     /// <summary>Whether a layer is built by any of them.</summary>

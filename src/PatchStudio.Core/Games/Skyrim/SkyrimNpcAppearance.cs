@@ -12,6 +12,8 @@ namespace PatchStudio.Core.Games.Skyrim;
 
 internal sealed class SkyrimNpcAppearance : INpcAppearance
 {
+    public IReadOnlySet<string> TouchUps { get; } = new HashSet<string>(StringComparer.Ordinal) { "HeadParts", "TintLayers" };
+
     public IReadOnlyList<NpcField> Fields { get; } = NpcFields.Table(
         typeof(Npc),
         new("FaceMorph", On: true),
@@ -20,11 +22,11 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
         new("TextureLighting", On: true),
         new("Height", On: true),
         new("Weight", On: true),
-        Flag("OppositeSexAnimations", on: false, RecordFlagKind.OppositeGenderAnims),
         new("HeadParts", On: true, n => ((INpcGetter)n).HeadParts.Select(p => p.FormKey)),
         new("HairColor", On: true, n => [((INpcGetter)n).HairColor.FormKey]),
         new("HeadTexture", On: true, n => [((INpcGetter)n).HeadTexture.FormKey]),
         new("WornArmor", On: true, n => [((INpcGetter)n).WornArmor.FormKey]),
+        Flag("OppositeSexAnimations", on: false, RecordFlagKind.OppositeGenderAnims),
         Flag("Sex", on: false, RecordFlagKind.Female));
 
     public IReadOnlySet<Type> Reached { get; } = new HashSet<Type>

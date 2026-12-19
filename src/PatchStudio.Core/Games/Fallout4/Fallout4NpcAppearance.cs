@@ -11,6 +11,8 @@ namespace PatchStudio.Core.Games.Fallout4;
 
 internal sealed class Fallout4NpcAppearance : INpcAppearance
 {
+    public IReadOnlySet<string> TouchUps { get; } = new HashSet<string>(StringComparer.Ordinal) { "HeadParts", "FaceTintingLayers" };
+
     public IReadOnlyList<NpcField> Fields { get; } = NpcFields.Table(
         typeof(Npc),
         new("FaceMorphs", On: true),
@@ -22,12 +24,12 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
         new("HeightMax", On: true),
         new("Weight", On: true),
         new("FacialMorphIntensity", On: true),
-        Flag("OppositeSexAnimations", on: false, RecordFlagKind.OppositeGenderAnims),
         new("HeadParts", On: true, n => ((INpcGetter)n).HeadParts.Select(p => p.FormKey)),
         new("HairColor", On: true, n => [((INpcGetter)n).HairColor.FormKey]),
         new("FacialHairColor", On: true, n => [((INpcGetter)n).FacialHairColor.FormKey]),
         new("HeadTexture", On: true, n => [((INpcGetter)n).HeadTexture.FormKey]),
         new("Skin", On: true, n => [((INpcGetter)n).Skin.FormKey]),
+        Flag("OppositeSexAnimations", on: false, RecordFlagKind.OppositeGenderAnims),
         Flag("Sex", on: false, RecordFlagKind.Female));
 
     public IReadOnlySet<Type> Reached { get; } = new HashSet<Type>

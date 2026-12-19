@@ -143,6 +143,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskChooseFaces.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new ConfirmWindow(context.Input).ShowDialog<bool?>(owner).ConfigureAwait(true) : null)),
+            project.AskFaceFrom.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new NpcAppearance.NpcDonorWindow(context.Input).ShowDialog<Core.NpcAppearance.NpcDonor?>(owner).ConfigureAwait(true) : null)),
             project.AskClearEdits.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskLayer.RegisterHandler(async context =>

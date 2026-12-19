@@ -5418,6 +5418,63 @@
   <data name="NpcKeepAsMasterTip" xml:space="preserve">
     <value>Оставить plugin этого мода как master вместо слияния его лиц в слой</value>
   </data>
+  <data name="NpcColumnWarnings" xml:space="preserve">
+    <value>Предупреждения</value>
+  </data>
+  <data name="NpcColumnRace" xml:space="preserve">
+    <value>Раса</value>
+  </data>
+  <data name="NpcFlagWarning" xml:space="preserve">
+    <value>Сборка предупреждает</value>
+  </data>
+  <data name="NpcWarningsFailed" xml:space="preserve">
+    <value>Не удалось определить предупреждения: {0}</value>
+  </data>
+  <data name="NpcChosenFrom" xml:space="preserve">
+    <value>Лицо {0} ({1})</value>
+  </data>
+  <data name="NpcOptionTakesRace" xml:space="preserve">
+    <value>Берёт его расу, {0}</value>
+  </data>
+  <data name="NpcOptionKeepsRace" xml:space="preserve">
+    <value>Сохраняет свою расу, {0}</value>
+  </data>
+  <data name="NpcHeadPartsLeftOut" xml:space="preserve">
+    <value>Части головы не берутся, но FaceGen этого мода сделан из его собственных, поэтому лица из него могут не совпасть с головой в игре</value>
+  </data>
+  <data name="NpcFaceFrom" xml:space="preserve">
+    <value>Лицо _другого NPC…</value>
+  </data>
+  <data name="NpcFaceFromTip" xml:space="preserve">
+    <value>Дать NPC лицо другого NPC, как его даёт plugin</value>
+  </data>
+  <data name="NpcFaceFromTitle" xml:space="preserve">
+    <value>Лицо другого NPC для {0}</value>
+  </data>
+  <data name="NpcFaceFromIntro" xml:space="preserve">
+    <value>Лицо каждого NPC показано так, как его даёт каждый plugin, включая plugin отключённых модов.</value>
+  </data>
+  <data name="NpcFaceFromSearch" xml:space="preserve">
+    <value>Поиск по имени, Editor ID, plugin или моду</value>
+  </data>
+  <data name="NpcFaceFromChoose" xml:space="preserve">
+    <value>_Взять это лицо</value>
+  </data>
+  <data name="NpcFacesSummary" xml:space="preserve">
+    <value>Лиц: {0}</value>
+  </data>
+  <data name="NpcFaceFromRaceTitle" xml:space="preserve">
+    <value>Раса для лица {0}</value>
+  </data>
+  <data name="NpcFaceFromRaceText" xml:space="preserve">
+    <value>Лицо {1} сделано для {2}, а {0} - {3}. Без его расы лицо может плохо сидеть на теле; с ней {0} станет {2}.</value>
+  </data>
+  <data name="NpcFaceFromTakeRace" xml:space="preserve">
+    <value>_Взять его расу</value>
+  </data>
+  <data name="NpcFaceFromKeepRace" xml:space="preserve">
+    <value>_Оставить {0}</value>
+  </data>
   <data name="PandoraSettings" xml:space="preserve">
     <value>Патчи поведения…</value>
   </data>

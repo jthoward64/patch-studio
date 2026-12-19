@@ -5418,6 +5418,63 @@
   <data name="NpcKeepAsMasterTip" xml:space="preserve">
     <value>顔をレイヤーに統合せず、この MOD の plugin を master として残す</value>
   </data>
+  <data name="NpcColumnWarnings" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="NpcColumnRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="NpcFlagWarning" xml:space="preserve">
+    <value>ビルド時に警告あり</value>
+  </data>
+  <data name="NpcWarningsFailed" xml:space="preserve">
+    <value>警告を算出できませんでした: {0}</value>
+  </data>
+  <data name="NpcChosenFrom" xml:space="preserve">
+    <value>{0} の顔 ({1})</value>
+  </data>
+  <data name="NpcOptionTakesRace" xml:space="preserve">
+    <value>その種族 {0} を取る</value>
+  </data>
+  <data name="NpcOptionKeepsRace" xml:space="preserve">
+    <value>自身の種族 {0} を保つ</value>
+  </data>
+  <data name="NpcHeadPartsLeftOut" xml:space="preserve">
+    <value>頭部パーツは取りませんが、この MOD の FaceGen は自身の頭部パーツから作られているため、ゲーム内で顔と頭が合わないことがあります</value>
+  </data>
+  <data name="NpcFaceFrom" xml:space="preserve">
+    <value>別の NPC の顔(_A)…</value>
+  </data>
+  <data name="NpcFaceFromTip" xml:space="preserve">
+    <value>Plugin が与える別の NPC の顔をこの NPC に与える</value>
+  </data>
+  <data name="NpcFaceFromTitle" xml:space="preserve">
+    <value>{0} に別の NPC の顔</value>
+  </data>
+  <data name="NpcFaceFromIntro" xml:space="preserve">
+    <value>各 NPC の顔を、無効な MOD の plugin も含め plugin ごとに表示します。</value>
+  </data>
+  <data name="NpcFaceFromSearch" xml:space="preserve">
+    <value>名前、Editor ID、plugin、MOD で検索</value>
+  </data>
+  <data name="NpcFaceFromChoose" xml:space="preserve">
+    <value>この顔にする(_T)</value>
+  </data>
+  <data name="NpcFacesSummary" xml:space="preserve">
+    <value>{0} 件の顔</value>
+  </data>
+  <data name="NpcFaceFromRaceTitle" xml:space="preserve">
+    <value>{0} の顔の種族</value>
+  </data>
+  <data name="NpcFaceFromRaceText" xml:space="preserve">
+    <value>{1} の顔は {2} 用で、{0} は {3} です。種族を取らないと顔が体に合わないことがあり、取ると {0} は {2} になります。</value>
+  </data>
+  <data name="NpcFaceFromTakeRace" xml:space="preserve">
+    <value>その種族を取る(_T)</value>
+  </data>
+  <data name="NpcFaceFromKeepRace" xml:space="preserve">
+    <value>{0} を保つ(_K)</value>
+  </data>
   <data name="PandoraSettings" xml:space="preserve">
     <value>動作パッチ…</value>
   </data>

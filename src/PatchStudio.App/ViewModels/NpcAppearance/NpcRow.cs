@@ -8,7 +8,7 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.NpcAppearance;
 
-/// <summary>An NPC with more than one face, as the NPC list shows it.</summary>
+/// <summary>An NPC and its faces, as the NPC list shows it.</summary>
 internal sealed class NpcRow(NpcOptions npc) : ReactiveObject
 {
     public NpcOptions Npc => npc;
@@ -34,15 +34,53 @@ internal sealed class NpcRow(NpcOptions npc) : ReactiveObject
         }
     }
 
+    /// <summary>The name of the NPC whose face it takes, when that is another's.</summary>
+    public string? Donor
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Chosen));
+        }
+    }
+
     /// <summary>What face it takes.</summary>
-    public string Chosen => Choice is { } choice ? choice.Plugin.FileName.String : npc.Template is not null ? Strings.NpcFollowsTemplate : Strings.NpcLoadOrder;
+    public string Chosen => Choice switch
+    {
+        { Donor: not null } choice => Formats.Format(Formats.NpcChosenFrom, Donor, choice.Plugin.FileName),
+        { } choice => choice.Plugin.FileName.String,
+        _ => npc.Template is not null ? Strings.NpcFollowsTemplate : Strings.NpcLoadOrder,
+    };
+
+    /// <summary>What building the layer would warn about it.</summary>
+    public IReadOnlyList<string> Warnings
+    {
+        get;
+        set
+        {
+            if (!value.SequenceEqual(field))
+            {
+                field = value;
+                this.RaisePropertyChanged();
+                this.RaisePropertyChanged(nameof(HasWarnings));
+                this.RaisePropertyChanged(nameof(WarningText));
+                this.RaisePropertyChanged(nameof(Flags));
+            }
+        }
+    } = [];
+
+    public bool HasWarnings => Warnings.Count > 0;
+
+    public string WarningText => string.Join(Environment.NewLine, Warnings);
 
     /// <summary>What it is flagged for.</summary>
-    public IReadOnlyList<NpcFlag> Flags { get; } =
+    public IReadOnlyList<NpcFlag> Flags =>
     [
         .. npc.Options.Any(o => o.Disabled) ? [NpcFlag.Disabled] : Array.Empty<NpcFlag>(),
         .. npc.Options.Any(o => o.WillBeRace is not null) ? [NpcFlag.Race] : Array.Empty<NpcFlag>(),
         .. npc.FaceGenMismatch ? [NpcFlag.FaceGen] : Array.Empty<NpcFlag>(),
+        .. HasWarnings ? [NpcFlag.Warning] : Array.Empty<NpcFlag>(),
     ];
 }
 
@@ -57,4 +95,7 @@ internal enum NpcFlag
 
     /// <summary>The FaceGen the game uses comes from another mod than the winning plugin's.</summary>
     FaceGen,
+
+    /// <summary>Building the layer would warn about it.</summary>
+    Warning,
 }

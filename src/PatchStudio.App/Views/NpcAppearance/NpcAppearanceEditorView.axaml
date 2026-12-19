@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
           <WrapPanel ItemSpacing="8" LineSpacing="6">
             <Button Name="Choose" Content="{x:Static res:Strings.NpcChoose}" ToolTip.Tip="{x:Static res:Strings.NpcChooseTip}" Command="{Binding Choose}" CommandParameter="{x:Null}" />
             <Button Name="LeaveToLoadOrder" Content="{x:Static res:Strings.NpcLeaveToLoadOrder}" ToolTip.Tip="{x:Static res:Strings.NpcLeaveToLoadOrderTip}" Command="{Binding LeaveToLoadOrder}" />
+            <Button Name="ChooseFromAnother" Content="{x:Static res:Strings.NpcFaceFrom}" ToolTip.Tip="{x:Static res:Strings.NpcFaceFromTip}" Command="{Binding ChooseFromAnother}" />
             <Button Name="ChooseForAll" Content="{x:Static res:Strings.NpcChooseForAll}" ToolTip.Tip="{x:Static res:Strings.NpcChooseForAllTip}" Command="{Binding ChooseForAll}" CommandParameter="{x:Null}" />
           </WrapPanel>
         </StackPanel>
@@ -54,6 +55,13 @@ SPDX-License-Identifier: GPL-3.0-only
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:FaceFieldRow">
                 <CheckBox Content="{Binding Name}" IsChecked="{Binding IsTaken}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl Name="ModWarnings" ItemsSource="{Binding Selected.Warnings}" IsVisible="{Binding Selected.HasWarnings}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="warning" Text="{Binding}" TextWrapping="Wrap" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

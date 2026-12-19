@@ -17,7 +17,9 @@ internal static class NpcFaceChoicesXml
             Name("npc"),
             new XAttribute("record", c.Key.ToString()),
             new XAttribute("plugin", c.Value.Plugin.FileName.String),
-            c.Value.FaceGenMod is { } faceGen ? new XAttribute("faceGen", faceGen) : null)),
+            c.Value.FaceGenMod is { } faceGen ? new XAttribute("faceGen", faceGen) : null,
+            c.Value.Donor is { } donor ? new XAttribute("donor", donor.ToString()) : null,
+            c.Value.TakesRace is { } race ? new XAttribute("takesRace", race) : null)),
         choices.Mods.Where(m => m.Value != FaceModSettings.Default).OrderBy(m => m.Key, StringComparer.OrdinalIgnoreCase).Select(m => new XElement(
             Name("mod"),
             new XAttribute("name", m.Key),
@@ -30,7 +32,11 @@ internal static class NpcFaceChoicesXml
     {
         Chosen = element.Elements(Name("npc"))
             .Select(n => FormKey.TryFactory((string?)n.Attribute("record"), out var npc) && ModKey.TryFromFileName((string?)n.Attribute("plugin"), out var plugin)
-                ? (Npc: npc, Choice: new NpcFaceChoice(plugin, (string?)n.Attribute("faceGen")))
+                ? (Npc: npc, Choice: new NpcFaceChoice(plugin, (string?)n.Attribute("faceGen"))
+                {
+                    Donor = FormKey.TryFactory((string?)n.Attribute("donor"), out var donor) ? donor : null,
+                    TakesRace = (bool?)n.Attribute("takesRace"),
+                })
                 : ((FormKey Npc, NpcFaceChoice Choice)?)null)
             .OfType<(FormKey Npc, NpcFaceChoice Choice)>()
             .DistinctBy(c => c.Npc)

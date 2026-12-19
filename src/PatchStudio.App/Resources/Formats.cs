@@ -323,6 +323,15 @@ internal static class Formats
     public static readonly CompositeFormat NpcFaceGenPack = CompositeFormat.Parse(Strings.NpcFaceGenPack);
     public static readonly CompositeFormat NpcChooseAllTitle = CompositeFormat.Parse(Strings.NpcChooseAllTitle);
     public static readonly CompositeFormat NpcChooseAllText = CompositeFormat.Parse(Strings.NpcChooseAllText);
+    public static readonly CompositeFormat NpcWarningsFailed = CompositeFormat.Parse(Strings.NpcWarningsFailed);
+    public static readonly CompositeFormat NpcChosenFrom = CompositeFormat.Parse(Strings.NpcChosenFrom);
+    public static readonly CompositeFormat NpcOptionTakesRace = CompositeFormat.Parse(Strings.NpcOptionTakesRace);
+    public static readonly CompositeFormat NpcOptionKeepsRace = CompositeFormat.Parse(Strings.NpcOptionKeepsRace);
+    public static readonly CompositeFormat NpcFaceFromTitle = CompositeFormat.Parse(Strings.NpcFaceFromTitle);
+    public static readonly CompositeFormat NpcFacesSummary = CompositeFormat.Parse(Strings.NpcFacesSummary);
+    public static readonly CompositeFormat NpcFaceFromRaceTitle = CompositeFormat.Parse(Strings.NpcFaceFromRaceTitle);
+    public static readonly CompositeFormat NpcFaceFromRaceText = CompositeFormat.Parse(Strings.NpcFaceFromRaceText);
+    public static readonly CompositeFormat NpcFaceFromKeepRace = CompositeFormat.Parse(Strings.NpcFaceFromKeepRace);
     public static readonly CompositeFormat LodQualityPreset = CompositeFormat.Parse(Strings.LodQualityPreset);
     public static readonly CompositeFormat TerrainLevelName = CompositeFormat.Parse(Strings.TerrainLevelName);
     public static readonly CompositeFormat TerrainWorld = CompositeFormat.Parse(Strings.TerrainWorld);

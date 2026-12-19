@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -14,14 +13,16 @@ internal sealed class NpcOptionsViewModel : ReactiveObject, IDisposable
 {
     /// <param name="change">Changes the layer's choices, as one undo step.</param>
     /// <param name="forAll">Chooses an option's mod for every NPC it gives a face.</param>
+    /// <param name="borrow">Asks which other NPC's face an NPC takes, and gives it that.</param>
     /// <param name="readOnly">Whether the layer cannot be changed.</param>
-    public NpcOptionsViewModel(Action<Func<NpcFaceChoices, NpcFaceChoices>> change, Action<NpcOptionRow> forAll, bool readOnly)
+    public NpcOptionsViewModel(Action<Func<NpcFaceChoices, NpcFaceChoices>> change, Action<NpcOptionRow> forAll, Action<NpcRow> borrow, bool readOnly)
     {
         var can = this.WhenAnyValue(o => o.Npc, (NpcRow? npc) => !readOnly && npc is not null);
         Choose = ReactiveCommand.Create<NpcOptionRow?>(
             row =>
             {
-                if ((row ?? Selected) is { } chosen && Npc is { } npc)
+                // another NPC's face is chosen already when it is listed
+                if ((row ?? Selected) is { Donor: null } chosen && Npc is { } npc)
                 {
                     change(f => NpcChoosing.Choose(f, npc.Npc.Npc, chosen.Option));
                 }
@@ -33,6 +34,15 @@ internal sealed class NpcOptionsViewModel : ReactiveObject, IDisposable
                 if (Npc is { } npc)
                 {
                     change(f => NpcChoosing.Unchoose(f, npc.Npc.Npc));
+                }
+            },
+            can);
+        ChooseFromAnother = ReactiveCommand.Create(
+            () =>
+            {
+                if (Npc is { } npc)
+                {
+                    borrow(npc);
                 }
             },
             can);
@@ -79,6 +89,9 @@ internal sealed class NpcOptionsViewModel : ReactiveObject, IDisposable
     /// <summary>Takes back the face chosen for the NPC.</summary>
     public ReactiveCommand<Unit, Unit> LeaveToLoadOrder { get; }
 
+    /// <summary>Gives the NPC another NPC's face, asking which.</summary>
+    public ReactiveCommand<Unit, Unit> ChooseFromAnother { get; }
+
     /// <summary>Gives every NPC the row's mod gives a face that mod's face.</summary>
     public ReactiveCommand<NpcOptionRow?, Unit> ChooseForAll { get; }
 
@@ -86,19 +99,20 @@ internal sealed class NpcOptionsViewModel : ReactiveObject, IDisposable
     /// <param name="npc">The NPC; null for none.</param>
     /// <param name="faces">The layer's choices.</param>
     /// <param name="facesOnly">Whether fixes to head parts and tints are left out.</param>
-    /// <param name="formName">Names races.</param>
-    public void Show(NpcRow? npc, NpcFaceChoices faces, bool facesOnly, Func<FormKey, string> formName)
+    /// <param name="npcs">The modlist's NPCs, naming races and the NPCs whose faces others take.</param>
+    public void Show(NpcRow? npc, NpcFaceChoices faces, bool facesOnly, ModlistNpcs npcs)
     {
-        var kept = Npc == npc ? Selected?.Option.Plugin : null;
+        var (plugin, donor) = Npc == npc ? (Selected?.Option.Plugin, Selected?.Donor) : default;
         Npc = npc;
-        Rows = npc is null ? [] : NpcOptionRow.Of(npc.Npc, faces.Chosen.GetValueOrDefault(npc.Npc.Npc), facesOnly, formName);
-        Selected = Rows.FirstOrDefault(r => r.Alike.Any(o => o.Plugin == kept)) ?? Rows.FirstOrDefault(r => r.IsChosen || r.IsLoadOrders);
+        Rows = npc is null ? [] : NpcOptionRow.Of(npc.Npc, faces.Chosen.GetValueOrDefault(npc.Npc.Npc), facesOnly, npcs);
+        Selected = Rows.FirstOrDefault(r => r.Donor == donor && r.Alike.Any(o => o.Plugin == plugin)) ?? Rows.FirstOrDefault(r => r.IsChosen || r.IsLoadOrders);
     }
 
     public void Dispose()
     {
         Choose.Dispose();
         LeaveToLoadOrder.Dispose();
+        ChooseFromAnother.Dispose();
         ChooseForAll.Dispose();
     }
 }

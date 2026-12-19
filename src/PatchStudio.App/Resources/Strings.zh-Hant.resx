@@ -5418,6 +5418,63 @@
   <data name="NpcKeepAsMasterTip" xml:space="preserve">
     <value>將此模組的 plugin 保留為 master，而不是把其臉部合併到圖層</value>
   </data>
+  <data name="NpcColumnWarnings" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="NpcColumnRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="NpcFlagWarning" xml:space="preserve">
+    <value>建置時有警告</value>
+  </data>
+  <data name="NpcWarningsFailed" xml:space="preserve">
+    <value>無法計算警告：{0}</value>
+  </data>
+  <data name="NpcChosenFrom" xml:space="preserve">
+    <value>{0} 的臉（{1}）</value>
+  </data>
+  <data name="NpcOptionTakesRace" xml:space="preserve">
+    <value>採用其種族 {0}</value>
+  </data>
+  <data name="NpcOptionKeepsRace" xml:space="preserve">
+    <value>保留自身種族 {0}</value>
+  </data>
+  <data name="NpcHeadPartsLeftOut" xml:space="preserve">
+    <value>未採用頭部部件，但此模組的 FaceGen 由其自身的頭部部件產生，遊戲中臉部可能與頭部不符</value>
+  </data>
+  <data name="NpcFaceFrom" xml:space="preserve">
+    <value>其他 NPC 的臉(_A)…</value>
+  </data>
+  <data name="NpcFaceFromTip" xml:space="preserve">
+    <value>將某個 plugin 給出的另一個 NPC 的臉賦予此 NPC</value>
+  </data>
+  <data name="NpcFaceFromTitle" xml:space="preserve">
+    <value>為 {0} 選擇其他 NPC 的臉</value>
+  </data>
+  <data name="NpcFaceFromIntro" xml:space="preserve">
+    <value>依每個 plugin 給出的樣子列出每個 NPC 的臉，包括已停用模組的 plugin。</value>
+  </data>
+  <data name="NpcFaceFromSearch" xml:space="preserve">
+    <value>依名稱、Editor ID、plugin 或模組搜尋</value>
+  </data>
+  <data name="NpcFaceFromChoose" xml:space="preserve">
+    <value>使用此臉(_T)</value>
+  </data>
+  <data name="NpcFacesSummary" xml:space="preserve">
+    <value>{0} 張臉</value>
+  </data>
+  <data name="NpcFaceFromRaceTitle" xml:space="preserve">
+    <value>{0} 的臉所用種族</value>
+  </data>
+  <data name="NpcFaceFromRaceText" xml:space="preserve">
+    <value>{1} 的臉為 {2} 製作，而 {0} 是 {3}。不採用其種族，臉可能與身體不符；採用則 {0} 成為 {2}。</value>
+  </data>
+  <data name="NpcFaceFromTakeRace" xml:space="preserve">
+    <value>採用其種族(_T)</value>
+  </data>
+  <data name="NpcFaceFromKeepRace" xml:space="preserve">
+    <value>保留 {0}(_K)</value>
+  </data>
   <data name="PandoraSettings" xml:space="preserve">
     <value>行為修補…</value>
   </data>

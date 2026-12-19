@@ -5481,6 +5481,63 @@
   <data name="NpcKeepAsMasterTip" xml:space="preserve">
     <value>Keep this mod's plugin as a master rather than merging its faces into the layer</value>
   </data>
+  <data name="NpcColumnWarnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="NpcColumnRace" xml:space="preserve">
+    <value>Race</value>
+  </data>
+  <data name="NpcFlagWarning" xml:space="preserve">
+    <value>Building warns about it</value>
+  </data>
+  <data name="NpcWarningsFailed" xml:space="preserve">
+    <value>Warnings could not be worked out: {0}</value>
+  </data>
+  <data name="NpcChosenFrom" xml:space="preserve">
+    <value>Face of {0} ({1})</value>
+  </data>
+  <data name="NpcOptionTakesRace" xml:space="preserve">
+    <value>Takes its race, {0}</value>
+  </data>
+  <data name="NpcOptionKeepsRace" xml:space="preserve">
+    <value>Keeps its own race, {0}</value>
+  </data>
+  <data name="NpcHeadPartsLeftOut" xml:space="preserve">
+    <value>Head parts are not taken, but this mod's FaceGen is made from its own, so faces from it may not match the head in game</value>
+  </data>
+  <data name="NpcFaceFrom" xml:space="preserve">
+    <value>Face From _Another NPC…</value>
+  </data>
+  <data name="NpcFaceFromTip" xml:space="preserve">
+    <value>Give the NPC another NPC's face, as a plugin gives it</value>
+  </data>
+  <data name="NpcFaceFromTitle" xml:space="preserve">
+    <value>Face From Another NPC for {0}</value>
+  </data>
+  <data name="NpcFaceFromIntro" xml:space="preserve">
+    <value>Each NPC's face is listed as each plugin gives it, including plugins of disabled mods.</value>
+  </data>
+  <data name="NpcFaceFromSearch" xml:space="preserve">
+    <value>Search by name, Editor ID, plugin or mod</value>
+  </data>
+  <data name="NpcFaceFromChoose" xml:space="preserve">
+    <value>_Take This Face</value>
+  </data>
+  <data name="NpcFacesSummary" xml:space="preserve">
+    <value>{0} faces</value>
+  </data>
+  <data name="NpcFaceFromRaceTitle" xml:space="preserve">
+    <value>Race for the Face of {0}</value>
+  </data>
+  <data name="NpcFaceFromRaceText" xml:space="preserve">
+    <value>The face of {1} is made for {2}, and {0} is {3}. Without its race the face can sit wrong on the body; with it, {0} plays as {2}.</value>
+  </data>
+  <data name="NpcFaceFromTakeRace" xml:space="preserve">
+    <value>_Take Its Race</value>
+  </data>
+  <data name="NpcFaceFromKeepRace" xml:space="preserve">
+    <value>_Keep {0}</value>
+  </data>
   <data name="PandoraSettings" xml:space="preserve">
     <value>Behavior Patches…</value>
   </data>

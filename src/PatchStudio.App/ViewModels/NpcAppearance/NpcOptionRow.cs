@@ -17,7 +17,13 @@ internal sealed record NpcOptionRow(IReadOnlyList<NpcOption> Alike, bool IsChose
     /// <summary>The option choosing it picks: the last plugin giving it.</summary>
     public NpcOption Option => Alike[^1];
 
-    public string Plugins => Punctuation.List(Alike.Select(o => o.Plugin.FileName.String));
+    /// <summary>The name of the NPC whose face it is, when the layer chose another NPC's face.</summary>
+    public string? Donor { get; init; }
+
+    /// <summary>What else to know about it, after what every row says.</summary>
+    public IReadOnlyList<string> Extra { get; init; } = [];
+
+    public string Plugins => Donor is { } donor ? Formats.Format(Formats.NpcChosenFrom, donor, Option.Plugin.FileName) : Punctuation.List(Alike.Select(o => o.Plugin.FileName.String));
 
     public string Mods => Punctuation.List(Alike.Select(o => o.Mod).Distinct(StringComparer.OrdinalIgnoreCase));
 
@@ -38,16 +44,30 @@ internal sealed record NpcOptionRow(IReadOnlyList<NpcOption> Alike, bool IsChose
         .. IsLoadOrders ? [Strings.NpcOptionLoadOrder] : Array.Empty<string>(),
         .. Alike.Any(o => o.Disabled) ? [Strings.NpcFlagDisabled] : Array.Empty<string>(),
         .. Option.WillBeRace is { } race ? [Formats.Format(Formats.NpcOptionWillBeRace, formName(Option.Race), formName(race))] : Array.Empty<string>(),
+        .. Extra,
     ]);
 
-    /// <returns>Its faces, alike ones together, in load order; with <paramref name="facesOnly"/>, fixes to head parts and tints left out.</returns>
-    public static IReadOnlyList<NpcOptionRow> Of(NpcOptions npc, Core.Projects.NpcFaceChoice? choice, bool facesOnly, Func<FormKey, string> formName)
+    /// <returns>Its faces, alike ones together, in load order, after another NPC's face the layer chose for it; with <paramref name="facesOnly"/>, fixes to
+    /// head parts and tints left out.</returns>
+    public static IReadOnlyList<NpcOptionRow> Of(NpcOptions npc, Core.Projects.NpcFaceChoice? choice, bool facesOnly, ModlistNpcs npcs)
     {
         var loadOrders = npc.Options.LastOrDefault(o => o.Plugin == npc.Winner) ?? npc.Options[0];
+        var own = choice is { Donor: null } ? choice : null;
+        var borrowed = choice is { Donor: { } donor } && npcs.Donor(donor, choice.Plugin) is { } face
+            ? new NpcOptionRow([face.Option], true, false, npcs.FormName) { Donor = npcs.NameOf(donor), Extra = RaceNote(choice.TakesRace, face, NpcChoosing.RaceOf(npc, npcs), npcs.FormName) }
+            : null;
         return
         [
+            .. borrowed is null ? Array.Empty<NpcOptionRow>() : [borrowed],
             .. npc.Options.Where(o => !facesOnly || o.ChangesFace).GroupBy(o => o.SameAs ?? o.Plugin)
-                .Select(g => new NpcOptionRow([.. g], g.Any(o => o.Plugin == choice?.Plugin), choice is null && g.Key == (loadOrders.SameAs ?? loadOrders.Plugin), formName)),
+                .Select(g => new NpcOptionRow([.. g], g.Any(o => o.Plugin == own?.Plugin), choice is null && g.Key == (loadOrders.SameAs ?? loadOrders.Plugin), npcs.FormName)),
         ];
     }
+
+    private static IReadOnlyList<string> RaceNote(bool? takes, NpcDonor face, FormKey race, Func<FormKey, string> formName) => takes switch
+    {
+        true => [Formats.Format(Formats.NpcOptionTakesRace, formName(face.Race))],
+        false => [Formats.Format(Formats.NpcOptionKeepsRace, formName(race))],
+        _ => [],
+    };
 }

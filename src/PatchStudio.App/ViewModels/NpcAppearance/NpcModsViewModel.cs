@@ -26,21 +26,38 @@ internal sealed class NpcModsViewModel(Action<string, Func<FaceModSettings, Face
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Lists the mods giving the NPCs a face of their own.</summary>
-    public void Read(ModlistNpcs npcs) => Rows =
-    [
-        .. npcs.Npcs.SelectMany(n => n.Options.Where(o => o.ChangesFace).Select(o => o.Mod).Distinct(StringComparer.OrdinalIgnoreCase))
-            .GroupBy(m => m, StringComparer.OrdinalIgnoreCase)
-            .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
-            .Select(g => new FaceModRow(g.Key, g.Count(), npcs.Fields, change)),
-    ];
+    private ModlistNpcs? _npcs;
+    private IReadOnlyDictionary<string, int> _gives = new Dictionary<string, int>();
 
-    /// <summary>Shows how the layer takes each mod.</summary>
-    public void Show(NpcFaceChoices faces)
+    /// <summary>Lists the mods giving NPCs other than the first plugin's face of their own.</summary>
+    public void Read(ModlistNpcs npcs)
     {
+        _npcs = npcs;
+        _gives = npcs.Npcs.SelectMany(n => n.Options.Skip(1).Where(o => o.ChangesFace).Select(o => o.Mod).Distinct(StringComparer.OrdinalIgnoreCase))
+            .GroupBy(m => m, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        Rows = [];
+    }
+
+    /// <summary>Shows how the layer takes each mod, those its NPCs take other NPCs' faces from among them, and what building would warn about each.</summary>
+    public void Show(NpcFaceChoices faces, NpcWarnings warnings)
+    {
+        if (_npcs is not { } npcs)
+        {
+            return;
+        }
+        var lent = faces.Chosen.Values.Where(c => c.Donor is not null).Select(c => npcs.Donor(c.Donor!.Value, c.Plugin)?.Mod).OfType<string>()
+            .GroupBy(m => m, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        var names = _gives.Keys.Concat(lent.Keys).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (!names.SequenceEqual(Rows.Select(r => r.Name), StringComparer.OrdinalIgnoreCase))
+        {
+            var kept = Rows.ToDictionary(r => r.Name, StringComparer.OrdinalIgnoreCase);
+            Rows = [.. names.Select(n => kept.GetValueOrDefault(n) ?? new FaceModRow(n, npcs.Fields, change))];
+        }
         foreach (var row in Rows)
         {
-            row.Show(faces.SettingsOf(row.Name));
+            row.Npcs = _gives.GetValueOrDefault(row.Name) + lent.GetValueOrDefault(row.Name);
+            row.Show(faces.SettingsOf(row.Name), warnings.Of(row.Name));
         }
     }
 }

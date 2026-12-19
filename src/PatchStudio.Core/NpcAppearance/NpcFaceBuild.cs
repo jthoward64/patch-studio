@@ -20,7 +20,7 @@ namespace PatchStudio.Core.NpcAppearance;
 /// <summary>Builds an NPC Appearance layer: the faces chosen, the records and files their mods give, and the races they need.</summary>
 public sealed class NpcFaceBuild(ProjectSession session)
 {
-    private sealed record Chosen(FormKey Npc, NpcOptions Options, NpcOption Option, NpcFaceChoice Choice, IReadOnlyList<NpcField> Fields, bool Merged);
+    private sealed record Chosen(FormKey Npc, FormKey Face, NpcOptions? Options, NpcOption Option, NpcFaceChoice Choice, IReadOnlyList<NpcField> Fields, bool Merged);
 
     /// <summary>Builds the layer's faces, and puts the files they need into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>
@@ -30,6 +30,46 @@ public sealed class NpcFaceBuild(ProjectSession session)
     /// <exception cref="ProblemException">A file of the layer's last build was changed since, or a file in the mod is in the way.</exception>
     public NpcFaceBuilt Run(string layer, string mod, CancellationToken cancel = default)
     {
+        var built = new BuiltMod(mod);
+        built.Repair();
+        session.BuiltFolder = mod;
+        WholeBuilds.ThrowIfEdited(built, layer);
+        var plan = Plan(layer, cancel);
+        var data = session.Records.Data;
+        var folder = LayerFolder.In(session.LayerRoot);
+        try
+        {
+            FaceFiles.Write(data, plan.Files, folder.Location, cancel);
+            foreach (var (nif, textures) in plan.Retargets)
+            {
+                FaceGenRetarget.Apply(Path.Combine(folder.Location, nif), textures);
+            }
+            var id = Guid.NewGuid().ToString("N");
+            var part = BuiltPart.Of(id, folder.Location, plan.Files.Keys) with { Layer = layer };
+            WholeBuilds.Place(built, session.Project.Id, part, folder.Location);
+            var run = new LayerRun(
+                NpcAppearanceGenerator.Id, NpcAppearanceGenerator.Version,
+                new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    [LayerRun.BuiltSetting] = id,
+                },
+                DateTimeOffset.Now)
+            {
+                Inputs = session.FileInputs([.. plan.Read, .. plan.Files.Keys]),
+            };
+            return new NpcFaceBuilt(new GeneratedStep("NPC Appearance", EspWriter.Id, run, plan.Actions) { Carried = plan.Carried }, plan.Files.Count, plan.Problems);
+        }
+        finally
+        {
+            folder.Discard();
+        }
+    }
+
+    /// <summary>Works out what building the layer's faces gives, the problems included, without writing anything.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
+    public NpcFacePlan Plan(string layer, CancellationToken cancel = default)
+    {
         var project = session.Project;
         var faces = project.Layers.First(l => l.Id == layer).Faces ?? NpcFaceChoices.None;
         var records = session.Records;
@@ -38,37 +78,34 @@ public sealed class NpcFaceBuild(ProjectSession session)
         var appearance = KnownGames.For(release).NpcAppearance;
         var reader = RecordReaders.For(release);
         var plugins = new PluginReader(data);
-        var built = new BuiltMod(mod);
-        built.Repair();
-        session.BuiltFolder = mod;
-        WholeBuilds.ThrowIfEdited(built, layer);
 
-        var layers = data.LoadOrder.Plugins.Where(p => p.File is not null).ToDictionary(p => p.ModKey, p => p.File!.Value.Layer);
-        var disabled = DisabledMods.Of(data);
-        bool Off(ModKey plugin) => disabled.File(plugin) is not null;
-        string ModOf(ModKey plugin) => layers.GetValueOrDefault(plugin)?.Name ?? disabled.ModOf(plugin) ?? plugin.FileName;
-        bool OfMod(ModKey plugin, string name) => string.Equals(ModOf(plugin), name, StringComparison.OrdinalIgnoreCase);
+        var mods = new PluginMods(data);
+        var disabled = mods.Disabled;
         var problems = new List<Problem>();
         var options = NpcOptionFinder.Find(records).ToDictionary(o => o.Npc);
         var npcKind = records.Kind("Npc");
         var offNpcs = disabled.Having(npcKind);
-        var npcChains = records.Catalog(npcKind).Records.Where(r => faces.Chosen.ContainsKey(r.FormKey)).ToDictionary(r => r.FormKey, r => r.Overrides);
+        var wanted = faces.Chosen.SelectMany(c => (FormKey[])[c.Key, c.Value.FaceOf(c.Key)]).ToHashSet();
+        var npcChains = records.Catalog(npcKind).Records.Where(r => wanted.Contains(r.FormKey)).ToDictionary(r => r.FormKey, r => r.Overrides);
         bool Has(FormKey npc, ModKey plugin) => npcChains.GetValueOrDefault(npc)?.Contains(plugin) is true || offNpcs.GetValueOrDefault(npc)?.Contains(plugin) is true;
         var chosen = new List<Chosen>();
         foreach (var (npc, choice) in faces.Chosen.OrderBy(c => c.Key.ToString(), StringComparer.Ordinal))
         {
             // a plugin having the NPC is an option only when it changes the face, so one that is not has the first plugin's
+            var face = choice.FaceOf(npc);
             var of = options.GetValueOrDefault(npc);
-            var option = of?.Options.FirstOrDefault(o => o.Plugin == choice.Plugin) ?? (of is not null && Has(npc, choice.Plugin) ? of.Options[0] : null);
-            if (of is null && Has(npc, choice.Plugin))
+            var donated = options.GetValueOrDefault(face);
+            var option = donated?.Options.FirstOrDefault(o => o.Plugin == choice.Plugin)
+                ?? (!Has(face, choice.Plugin) ? null : face != npc ? DonorOption(face, choice.Plugin) : of?.Options[0]);
+            if (face == npc && of?.Options.Count is null or 1 && Has(npc, choice.Plugin))
             {
                 problems.Add(new FaceAlreadyLoads(npc, choice.Plugin));
             }
             else if (option is not null)
             {
                 var settings = faces.SettingsOf(option.Mod);
-                var fields = appearance.Fields.Where(f => settings.Takes(f.Name, f.On)).ToList();
-                chosen.Add(new Chosen(npc, of!, option, choice, fields, option.Disabled || (!settings.KeepAsMaster && layers.GetValueOrDefault(option.Plugin)?.Kind == DataLayerKind.Mod)));
+                var fields = appearance.Fields.Where(f => f.Name == "Race" && choice.TakesRace is { } race ? race : settings.Takes(f.Name, f.On)).ToList();
+                chosen.Add(new Chosen(npc, face, of, option, choice, fields, option.Disabled || (!settings.KeepAsMaster && mods.InMod(option.Plugin))));
             }
             else
             {
@@ -77,19 +114,19 @@ public sealed class NpcFaceBuild(ProjectSession session)
         }
         cancel.ThrowIfCancellationRequested();
 
-        var faceOf = PluginVersions.Copies(plugins, chosen.Select(c => (c.Option.Plugin, npcKind, c.Npc)));
+        var faceOf = PluginVersions.Copies(plugins, chosen.Select(c => (c.Option.Plugin, npcKind, c.Face)));
         // the version an NPC falls back to for what its face does not give: the last not of a merged mod
         ModKey Staying(Chosen c) => npcChains.GetValueOrDefault(c.Npc) is { Count: > 0 } chain
-            ? c.Merged ? chain.LastOrDefault(p => !OfMod(p, c.Option.Mod)) : chain[^1]
+            ? c.Merged ? chain.LastOrDefault(p => !mods.Is(p, c.Option.Mod)) : chain[^1]
             : default;
         var staying = PluginVersions.Copies(plugins, chosen.Select(c => (Staying(c), npcKind, c.Npc)).Where(s => !s.Item1.IsNull));
         var merged = chosen.Where(c => c.Merged).Select(c => c.Option.Mod).ToHashSet(StringComparer.OrdinalIgnoreCase);
         // a merged face also takes what it reaches in any disabled plugin, as none loads
-        bool Takes(ModKey plugin, string mod) => OfMod(plugin, mod) || (merged.Contains(mod) && Off(plugin));
+        bool Takes(ModKey plugin, string mod) => mods.Is(plugin, mod) || (merged.Contains(mod) && mods.Off(plugin));
         var chains = Chains(records, disabled, appearance);
         var walks = chosen.GroupBy(c => c.Option.Mod, StringComparer.OrdinalIgnoreCase).ToDictionary(
             g => g.Key,
-            g => FaceWalk.Of(plugins, chains, appearance, p => Takes(p, g.Key), g.SelectMany(c => Linked(c, faceOf[(c.Option.Plugin, c.Npc)]))),
+            g => FaceWalk.Of(plugins, chains, appearance, p => Takes(p, g.Key), g.SelectMany(c => Linked(c, faceOf[(c.Option.Plugin, c.Face)]))),
             StringComparer.OrdinalIgnoreCase);
         cancel.ThrowIfCancellationRequested();
 
@@ -123,9 +160,10 @@ public sealed class NpcFaceBuild(ProjectSession session)
         List<IMajorRecordGetter> carried = [.. content.Stored];
         var edits = new List<Edit>();
         var looked = new List<string>();
+        var retargets = new List<(string Nif, IReadOnlyDictionary<string, string> Textures)>();
         foreach (var c in chosen)
         {
-            var source = faceOf[(c.Option.Plugin, c.Npc)];
+            var source = faceOf[(c.Option.Plugin, c.Face)];
             var walk = walks[c.Option.Mod];
             var through = walk.Through(Linked(c, source)).ToList();
             if (through.FirstOrDefault(walk.Missing.Contains) is { IsNull: false } missing)
@@ -140,7 +178,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
                 problems.Add(new FaceRaceKept(c.Npc, race, c.Option.Mod));
                 fields = [.. fields.Where(f => f.Name != "Race")];
             }
-            var stored = source.DeepCopy();
+            var stored = source.Duplicate(c.Npc);
             if (c.Merged)
             {
                 var probe = RecordBlank.Of(release, source.GetType(), source.FormKey);
@@ -151,7 +189,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
             [
                 .. fields.OfType<NpcFlagField>().Select(f => new SetRecordFlag(f.Kind, f.Of(source))),
                 .. fields.Where(f => f is not NpcFlagField).Select(f => new CarryField(f.Name)),
-                .. c.Options.Template is not null ? [new SetRecordFlag(RecordFlagKind.TemplateTraits, false)] : Array.Empty<Change>(),
+                .. Template(c) is not null ? [new SetRecordFlag(RecordFlagKind.TemplateTraits, false)] : Array.Empty<Change>(),
             ];
             actions.Add(new AddRule(new Rule(new FormIs(c.Npc), changes)));
             carried.Add(stored);
@@ -163,44 +201,39 @@ public sealed class NpcFaceBuild(ProjectSession session)
             edits.AddRange(FaceRaces.Of(walk, k => map?.GetValueOrDefault(k, k) ?? k, appearance, reader, headParts, skin, becomes, race));
 
             var faceGenMod = c.Choice.FaceGenMod ?? c.Option.FaceGenMod;
-            var faceGen = appearance.FaceGenFiles(c.Npc);
-            looked.AddRange(faceGen);
-            var found = faceGenMod is null ? [] : faceGen.Select(p => FaceFiles.Of(data, p, faceGenMod)).OfType<GameFile>().ToList();
+            // a donor's FaceGen goes to the NPC's own paths, where the game looks for it
+            var from = appearance.FaceGenFiles(c.Face);
+            var to = appearance.FaceGenFiles(c.Npc);
+            looked.AddRange(from);
+            var found = faceGenMod is null ? [] : from.Zip(to).Select(p => (To: p.Second, File: FaceFiles.Of(data, p.First, faceGenMod))).Where(p => p.File is not null).ToList();
             if (found.Count == 0)
             {
                 problems.Add(new FaceGenMissing(c.Npc, faceGenMod));
             }
-            foreach (var file in found)
+            foreach (var (path, file) in found)
             {
-                files[file.Path] = file;
+                files[path] = file!;
+            }
+            if (c.Face != c.Npc && found.Any(f => f.To == to[0]))
+            {
+                retargets.Add((to[0], from.Skip(1).Zip(to.Skip(1)).ToDictionary(p => p.First, p => p.Second, StringComparer.OrdinalIgnoreCase)));
             }
         }
         actions.AddRange(edits.Distinct().Select(e => new AddRule(e)));
         cancel.ThrowIfCancellationRequested();
+        var read = walks.Values.SelectMany(w => w.Read).Concat(chosen.Select(c => c.Option.Plugin)).Distinct().Select(p => p.FileName.String);
+        return new NpcFacePlan(actions, carried, files, retargets, problems, [.. read, .. looked]);
 
-        var folder = LayerFolder.In(session.LayerRoot);
-        try
+        // the template an NPC takes its face from, which a face of its own replaces
+        FormKey? Template(Chosen c) => c.Options is { } of ? of.Template
+            : staying.GetValueOrDefault((Staying(c), c.Npc)) is { } stays ? appearance.FaceTemplate(stays) : null;
+
+        // a donor's version that is not one of its options, with the FaceGen its mod or else the load order gives
+        NpcOption DonorOption(FormKey donor, ModKey plugin)
         {
-            FaceFiles.Write(data, files, folder.Location, cancel);
-            var id = Guid.NewGuid().ToString("N");
-            var part = BuiltPart.Of(id, folder.Location, files.Keys) with { Layer = layer };
-            WholeBuilds.Place(built, project.Id, part, folder.Location);
-            var read = walks.Values.SelectMany(w => w.Read).Concat(chosen.Select(c => c.Option.Plugin)).Distinct().Select(p => p.FileName.String);
-            var run = new LayerRun(
-                NpcAppearanceGenerator.Id, NpcAppearanceGenerator.Version,
-                new Dictionary<string, object>(StringComparer.Ordinal)
-                {
-                    [LayerRun.BuiltSetting] = id,
-                },
-                DateTimeOffset.Now)
-            {
-                Inputs = session.FileInputs([.. read, .. files.Keys, .. looked]),
-            };
-            return new NpcFaceBuilt(new GeneratedStep("NPC Appearance", EspWriter.Id, run, actions) { Carried = carried }, files.Count, problems);
-        }
-        finally
-        {
-            folder.Discard();
+            var mod = mods.Of(plugin);
+            var (source, faceGenMod) = NpcDonors.FaceGenOf(data, appearance, donor, mod);
+            return new NpcOption(plugin, mod, source, faceGenMod, null, [], default, null) { Disabled = mods.Off(plugin) };
         }
 
         // links to the merged mod's records become their copies'; any other of its records a link names is left out, so its plugin is not needed

@@ -9,7 +9,7 @@ using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.NpcAppearance;
 
-/// <summary>The NPCs of a modlist whose face more than one plugin gives, and the faces each can take.</summary>
+/// <summary>The NPCs of a modlist and the faces each can take, one for an NPC no override changes the face of.</summary>
 public static class NpcOptionFinder
 {
     public static IReadOnlyList<NpcOptions> Find(RecordResolver records)
@@ -17,14 +17,12 @@ public static class NpcOptionFinder
         var data = records.Data;
         var appearance = KnownGames.For(data.Source.Release).NpcAppearance;
         var summaries = records.Catalog(records.Kind("Npc")).Records.ToDictionary(r => r.FormKey);
-        var layers = data.LoadOrder.Plugins.Where(p => p.File is not null).ToDictionary(p => p.ModKey, p => p.File!.Value.Layer);
-        var disabled = DisabledMods.Of(data);
-        string Mod(ModKey plugin) => layers.GetValueOrDefault(plugin)?.Name ?? disabled.ModOf(plugin) ?? plugin.FileName;
-        bool Removable(ModKey plugin) => layers.GetValueOrDefault(plugin)?.Kind == DataLayerKind.Mod || disabled.File(plugin) is not null;
+        var mods = new PluginMods(data);
+        bool Removable(ModKey plugin) => mods.InMod(plugin) || mods.Off(plugin);
         return
         [
             .. NpcVersions.Read(records, appearance).AsParallel().AsOrdered()
-                .Select(n => Options(n.Key, summaries.GetValueOrDefault(n.Key)?.EditorId, n.Value, appearance, data, disabled, Mod, Removable) with { Name = summaries.GetValueOrDefault(n.Key)?.Name }),
+                .Select(n => Options(n.Key, summaries.GetValueOrDefault(n.Key)?.EditorId, n.Value, appearance, data, mods.Disabled, mods.Of, Removable) with { Name = summaries.GetValueOrDefault(n.Key)?.Name }),
         ];
     }
 
@@ -32,7 +30,7 @@ public static class NpcOptionFinder
         FormKey npc, string? editorId, IReadOnlyList<NpcVersion> versions, INpcAppearance appearance, GameData data, DisabledMods disabled, Func<ModKey, string> mod,
         Func<ModKey, bool> removable)
     {
-        var faces = versions.Where(v => v.Face is not null).ToList();
+        var faces = versions.Where(v => versions.Count == 1 || v.Face is not null).ToList();
         var faceMods = faces.Select(v => mod(v.Plugin)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var faceGenPath = appearance.FaceGenFiles(npc)[0];
         var faceGen = data.Providers(faceGenPath).Select(f => f.Installed.Layer.Name).ToList();

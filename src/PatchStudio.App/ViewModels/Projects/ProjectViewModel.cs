@@ -238,7 +238,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             _subscriptions.Add(Records.ClearEdits.Subscribe(rows => ClearEditsIn.Run(rows)));
             _outfits = new OutfitWorkspace(queries, async change => await EditLayers.Execute(change), _bodySlide.CustomizeAsync, ReadOnly, () => BodySlideCache);
             _npcs = new NpcWorkspace(
-                queries, async change => await EditLayers.Execute(change), AskChooseFaces, (sources, shown) => new EditsViewModel(Open, sources, shown, Act, ShowProblems) { OffersTraits = false }, ReadOnly);
+                queries, async change => await EditLayers.Execute(change), AskChooseFaces, AskFaceFrom, (sources, shown) => new EditsViewModel(Open, sources, shown, Act, ShowProblems) { OffersTraits = false }, ReadOnly);
             Workspaces = new WorkspaceSwitch(
             [
                 _outfits,
@@ -968,6 +968,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks whether a mod's faces replace faces chosen otherwise: true to, false to go only where none is chosen, null for neither.</summary>
     public Interaction<Confirmation, bool?> AskChooseFaces { get; } = new();
+
+    /// <summary>Asks which other NPC's face an NPC takes; null for none.</summary>
+    public Interaction<NpcAppearance.NpcDonorPickerViewModel, Core.NpcAppearance.NpcDonor?> AskFaceFrom { get; } = new();
 
     /// <summary>Makes the layer the one edits go into, in a read-only project too, as it changes nothing in it.</summary>
     public Task ActivateAsync(string layer) => _disposed ? Task.CompletedTask : ApplyAsync((s, p) => s.Activate(layer, p));

@@ -14,7 +14,7 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.NpcAppearance;
 
-/// <summary>The modlist's NPCs with more than one face, searched and filtered, with the face the active layer chose for each.</summary>
+/// <summary>The modlist's NPCs, searched and filtered, with the face the active layer chose for each and what building it would warn about.</summary>
 internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowList<NpcRow>, IDisposable
 {
     // rows that pass again come back in their place
@@ -70,6 +70,13 @@ internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowLis
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Why what building the layer would warn about cannot be worked out; null when it can.</summary>
+    public string? WarningsError
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Why the NPCs cannot be listed.</summary>
     public string? Error
     {
@@ -109,11 +116,24 @@ internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowLis
     }
 
     /// <summary>Marks the faces the layer chose.</summary>
-    public void Show(NpcFaceChoices faces)
+    /// <param name="faces">The layer's choices.</param>
+    /// <param name="nameOf">Names the NPCs whose faces others take.</param>
+    public void Show(NpcFaceChoices faces, Func<FormKey, string> nameOf)
     {
         foreach (var row in _rows.Items)
         {
             row.Choice = faces.Chosen.GetValueOrDefault(row.Npc.Npc);
+            row.Donor = row.Choice?.Donor is { } donor ? nameOf(donor) : null;
+        }
+        Filters.Refresh();
+    }
+
+    /// <summary>Marks what building the layer would warn about.</summary>
+    public void Show(NpcWarnings warnings)
+    {
+        foreach (var row in _rows.Items)
+        {
+            row.Warnings = warnings.Of(row.Npc.Npc);
         }
         Filters.Refresh();
     }

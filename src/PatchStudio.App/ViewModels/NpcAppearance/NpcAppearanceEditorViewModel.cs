@@ -15,12 +15,13 @@ internal sealed class NpcAppearanceEditorViewModel : ReactiveObject, IDisposable
 
     /// <param name="change">Changes the layer's choices, as one undo step.</param>
     /// <param name="forAll">Chooses an option's mod for every NPC it gives a face.</param>
+    /// <param name="borrow">Asks which other NPC's face an NPC takes, and gives it that.</param>
     /// <param name="edits">Makes the Edits list, given whether its tab is the one shown.</param>
     /// <param name="readOnly">Whether the layer cannot be changed.</param>
     public NpcAppearanceEditorViewModel(
-        Action<Func<NpcFaceChoices, NpcFaceChoices>> change, Action<NpcOptionRow> forAll, Func<IObservable<bool>, EditsViewModel> edits, bool readOnly)
+        Action<Func<NpcFaceChoices, NpcFaceChoices>> change, Action<NpcOptionRow> forAll, Action<NpcRow> borrow, Func<IObservable<bool>, EditsViewModel> edits, bool readOnly)
     {
-        Options = new(change, forAll, readOnly);
+        Options = new(change, forAll, borrow, readOnly);
         Mods = new((mod, c) => change(f => f with { Mods = new Dictionary<string, FaceModSettings>(f.Mods, StringComparer.OrdinalIgnoreCase) { [mod] = c(f.SettingsOf(mod)) } }), readOnly);
         Edits = edits(this.WhenAnyValue(e => e.Tab).Select(t => t == EditsTab));
     }

@@ -82,7 +82,8 @@ SPDX-License-Identifier: GPL-3.0-only
     </xs:sequence>
   </xs:group>
 
-  <!-- the faces an NPC Appearance layer gives: per NPC the plugin giving its face and, when picked, the mod giving its FaceGen; per face mod
+  <!-- the faces an NPC Appearance layer gives: per NPC the plugin giving its face, when picked the mod giving its FaceGen, and for a face
+       taken from another NPC that donor; whether the face's race is taken, when answered rather than left to the mod's settings; per face mod
        whether it stays a master and the fields copied besides or instead of the game's defaults -->
   <xs:complexType name="NpcAppearance">
     <xs:sequence>
@@ -91,6 +92,8 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="record" type="p:Form" use="required"/>
           <xs:attribute name="plugin" type="xs:string" use="required"/>
           <xs:attribute name="faceGen" type="xs:string"/>
+          <xs:attribute name="donor" type="p:Form"/>
+          <xs:attribute name="takesRace" type="xs:boolean"/>
         </xs:complexType>
       </xs:element>
       <xs:element name="mod" minOccurs="0" maxOccurs="unbounded">

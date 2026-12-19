@@ -17,7 +17,8 @@ using Shouldly;
 
 namespace PatchStudio.Tests.NpcAppearance;
 
-/// <summary>The main window while an NPC Appearance layer is active: the NPCs a modlist gives more than one face, choosing among them, and building the layer.</summary>
+/// <summary>The main window while an NPC Appearance layer is active: the modlist's NPCs, choosing among their faces or another NPC's, what building would
+/// warn about, and building the layer.</summary>
 public sealed class NpcWorkspaceTests
 {
     private static readonly ModKey FaceA = ModKey.FromFileName("FaceA.esp");
@@ -102,6 +103,78 @@ public sealed class NpcWorkspaceTests
     });
 
     [Fact]
+    public Task AnotherNpcsFaceIsPickedWithItsRaceAskedThenListedWarnedAboutAndBuilt() => Headless.Run(async () =>
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        using var game = new SkyrimMo2();
+        var (_, faendal) = Npcs(game);
+        var preset = game.Master.Npcs.AddNew("Preset");
+        preset.Race.SetTo(game.Master.Races.AddNew("ImperialRace"));
+        using var project = ProjectSetup.Open(game.Write());
+        using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
+        List<NpcDonorRow> offered = [];
+        using var picking = project.AskFaceFrom.RegisterHandler(context =>
+        {
+            offered.AddRange(context.Input.Rows);
+            context.Input.Narrow("faendal facea");
+            context.SetOutput(context.Input.Rows.Single().Face);
+        });
+        List<Confirmation> asked = [];
+        using var asking = project.AskChooseFaces.RegisterHandler(context =>
+        {
+            asked.Add(context.Input);
+            context.SetOutput(true);
+        });
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddNpcAppearance.Execute().ToTask().ConfigureAwait(true);
+        var list = project.Workspaces!.Current.List.ShouldBeOfType<NpcListViewModel>();
+        var editor = project.Workspaces.Current.Editor.ShouldBeOfType<NpcAppearanceEditorViewModel>();
+        await Ui.Until(() => list.Rows.Count > 0, "the NPCs read").ConfigureAwait(true);
+        NpcFaceChoices Faces() => project.Session!.Project.Layers.Single(l => l.Faces is not null).Faces!;
+        LayerRow Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.IsNpcAppearance);
+
+        list.Rows.ShouldNotContain(r => r.EditorId == "Preset");
+        var facesChip = list.Filters.Chips.Single(c => c.Kind == NpcFilterKinds.Faces);
+        var hasFaces = facesChip.Values[0];
+        list.Filters.Remove(facesChip);
+        list.Selected = list.Rows.Single(r => r.EditorId == "Preset");
+        await editor.Options.ChooseFromAnother.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Faces().Chosen.ContainsKey(preset.FormKey), "the Preset's face").ConfigureAwait(true);
+
+        offered.ShouldNotContain(r => r.Face.Npc == preset.FormKey);
+        offered.Where(r => r.EditorId == "Faendal").Select(r => r.Plugin).ShouldBe(["Skyrim.esm", "FaceA.esp"], ignoreOrder: true);
+        var question = asked.Single();
+        (question.Title, question.Confirm).ShouldBe((Formats.Format(Formats.NpcFaceFromRaceTitle, "Faendal"), Strings.NpcFaceFromTakeRace));
+        question.Other.ShouldNotBeNull().ShouldContain("ImperialRace");
+        Faces().Chosen[preset.FormKey].ShouldBe(new NpcFaceChoice(FaceA) { Donor = faendal, TakesRace = true });
+
+        list.Filters.Add(hasFaces);
+        var row = list.Rows.Single(r => r.EditorId == "Preset");
+        row.Chosen.ShouldBe(Formats.Format(Formats.NpcChosenFrom, "Faendal", "FaceA.esp"));
+        list.Selected = row;
+        var borrowed = editor.Options.Rows[0];
+        (borrowed.Plugins, borrowed.IsChosen).ShouldBe((Formats.Format(Formats.NpcChosenFrom, "Faendal", "FaceA.esp"), true));
+        borrowed.Notes.ShouldContain("NordRace");
+        editor.Options.Rows.Skip(1).ShouldAllBe(r => !r.IsChosen);
+
+        // FaceA ships no FaceGen for Faendal
+        await Ui.Until(() => row.HasWarnings, "the Preset's warning").ConfigureAwait(true);
+        row.Warnings.Single().ShouldContain("Preset");
+        row.Flags.ShouldContain(NpcFlag.Warning);
+        list.Rows.ShouldNotContain(r => r.HasWarnings && r != row);
+
+        var faceA = editor.Mods.Rows.Single(r => r.Name == "FaceA");
+        (faceA.Npcs, faceA.HasWarnings).ShouldBe((3, false));
+        faceA.Fields.Single(f => f.Name == "HeadParts").IsTaken = false;
+        await Ui.Until(() => faceA.Warnings.SequenceEqual([Strings.NpcHeadPartsLeftOut]), "FaceA's head parts warning").ConfigureAwait(true);
+
+        await project.Layers.Build.Execute(Found()).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Found().Build is { Tag: null }, "the layer built", () => $"{Found().Build}").ConfigureAwait(true);
+        (editor.EditsOfLayer, editor.Tab) = (true, NpcAppearanceEditorViewModel.EditsTab);
+        await Ui.Until(() => editor.Edits.Rows.Any(r => r.Summary.FormKey == preset.FormKey), "the Preset's Edits").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task TheListAndEveryTabBindWithoutErrors() => Headless.Run(async () =>
     {
         using var errors = Views.BindingErrors.Capture();
@@ -123,6 +196,19 @@ public sealed class NpcWorkspaceTests
             editor.Tab = tab;
             await Ui.Until(() => window.IsVisible, "the tab").ConfigureAwait(true);
         }
+
+        var picked = 0;
+        using var picking = project.AskFaceFrom.RegisterHandler(context =>
+        {
+            var picker = new NpcDonorWindow(context.Input);
+            picker.Show();
+            context.Input.Selected = context.Input.Rows[0];
+            picked = context.Input.Rows.Count;
+            picker.Close();
+            context.SetOutput(null);
+        });
+        await editor.Options.ChooseFromAnother.Execute().ToTask().ConfigureAwait(true);
+        picked.ShouldBeGreaterThan(0);
 
         errors.Logged.ShouldBeEmpty();
         window.Close();

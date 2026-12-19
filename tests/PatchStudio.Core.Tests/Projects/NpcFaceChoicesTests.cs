@@ -17,6 +17,7 @@ public sealed class NpcFaceChoicesTests
 {
     private static readonly FormKey Piper = FormKey.Factory("002F1E:Fallout4.esm");
     private static readonly FormKey Nick = FormKey.Factory("002F25:Fallout4.esm");
+    private static readonly FormKey Cait = FormKey.Factory("079305:Fallout4.esm");
 
     private static NpcFaceChoices Choices => new()
     {
@@ -24,6 +25,7 @@ public sealed class NpcFaceChoicesTests
         {
             [Piper] = new(ModKey.FromFileName("NPC Visuals CR.esp"), "Fens Sheriff's Department - Bleachers 2 FaceGen"),
             [Nick] = new(ModKey.FromFileName("HighPoly_Base.esp")),
+            [Cait] = new(ModKey.FromFileName("NPC Visuals CR.esp")) { Donor = Piper, TakesRace = false },
         },
         Mods = new Dictionary<string, FaceModSettings>
         {

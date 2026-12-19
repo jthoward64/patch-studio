@@ -14,6 +14,14 @@ internal static class NpcChoosing
     public static NpcFaceChoices Choose(NpcFaceChoices faces, FormKey npc, NpcOption option) =>
         faces with { Chosen = new Dictionary<FormKey, NpcFaceChoice>(faces.Chosen) { [npc] = new(option.Plugin) } };
 
+    /// <returns>The choices with the NPC taking another NPC's face as a plugin gives it, and its race when <paramref name="takesRace"/> says.</returns>
+    public static NpcFaceChoices Borrow(NpcFaceChoices faces, FormKey npc, NpcDonor face, bool? takesRace) =>
+        faces with { Chosen = new Dictionary<FormKey, NpcFaceChoice>(faces.Chosen) { [npc] = new(face.Plugin) { Donor = face.Npc, TakesRace = takesRace } } };
+
+    /// <returns>The NPC's race as the load order leaves it.</returns>
+    public static FormKey RaceOf(NpcOptions npc, ModlistNpcs npcs) =>
+        npcs.Donor(npc.Npc, npc.Winner)?.Race ?? (npc.Options.LastOrDefault(o => o.Plugin == npc.Winner) ?? npc.Options[0]).Race;
+
     /// <returns>The choices with the NPC left as the load order has it.</returns>
     public static NpcFaceChoices Unchoose(NpcFaceChoices faces, FormKey npc)
     {

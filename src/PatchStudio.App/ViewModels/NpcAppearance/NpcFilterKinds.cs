@@ -9,7 +9,8 @@ namespace PatchStudio.ViewModels.NpcAppearance;
 /// <summary>What the NPC list can be narrowed by.</summary>
 internal static class NpcFilterKinds
 {
-    /// <summary>A face mod gives it a face of its own; on until taken off, so fixes to head parts and tints do not list every NPC a gameplay mod touches.</summary>
+    /// <summary>A face mod gives it a face of its own, or it takes another NPC's; on until taken off, so neither every NPC of the game nor fixes to head parts
+    /// and tints by gameplay mods are listed.</summary>
     public static FilterKind Faces { get; } = new("NpcFaces", [], () => Strings.NpcFilterFaces, () => Strings.NpcFilterNoFaces, _ => false);
 
     public static FilterKind Chosen { get; } = new("NpcChosen", [], () => Strings.NpcFilterChosen, () => Strings.NpcFilterNotChosen, _ => false);
@@ -32,17 +33,18 @@ internal static class NpcFilterKinds
         HasFaces,
         new(Chosen, "", true),
         new(Templated, "", true),
-        .. rows.SelectMany(r => r.Npc.Options.Select(o => o.Mod)).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase)
+        .. rows.Where(r => r.Npc.Options.Count > 1).SelectMany(r => r.Npc.Options.Select(o => o.Mod)).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase)
             .Select(m => new FilterOffer(Mod, m, m)),
         new(Flag, Strings.NpcFlagDisabled, NpcFlag.Disabled),
         new(Flag, Strings.NpcFlagRace, NpcFlag.Race),
         new(Flag, Strings.NpcFlagFaceGen, NpcFlag.FaceGen),
+        new(Flag, Strings.NpcFlagWarning, NpcFlag.Warning),
     ];
 
     /// <returns>The keys of a kind's values the NPC has.</returns>
     public static IEnumerable<object> KeysOf(FilterKind kind, NpcRow row) =>
         kind == Mod ? row.Npc.Options.Select(o => o.Mod).Distinct(StringComparer.OrdinalIgnoreCase)
         : kind == Flag ? row.Flags.Cast<object>()
-        : (kind == Faces ? row.HasFaces : kind == Chosen ? row.Choice is not null : row.Npc.Template is not null) ? [true]
+        : (kind == Faces ? row.HasFaces || row.Choice?.Donor is not null : kind == Chosen ? row.Choice is not null : row.Npc.Template is not null) ? [true]
         : [];
 }

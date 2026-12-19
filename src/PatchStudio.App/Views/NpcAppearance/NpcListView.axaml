@@ -29,6 +29,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <pv:FilterChipsView Name="Chips" DataContext="{Binding Filters}" />
       <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Classes="warning" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Name="WarningsError" Classes="warning" Text="{Binding WarningsError}" TextWrapping="Wrap"
+                 IsVisible="{Binding WarningsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
     <DataGrid Name="Npcs" ItemsSource="{Binding Rows}" SelectionMode="Extended" AutoGenerateColumns="False" IsReadOnly="True" AutomationProperties.Name="{x:Static res:Strings.NpcAppearanceNpcs}"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserSortColumns="True" CanUserResizeColumns="True">
@@ -37,6 +39,14 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataGridTextColumn Header="{x:Static res:Strings.ColumnEditorId}" Binding="{Binding EditorId}" Width="2*" MinWidth="100" x:DataType="vm:NpcRow" />
         <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnFaces}" Binding="{Binding Faces}" Width="Auto" x:DataType="vm:NpcRow" />
         <DataGridTextColumn Header="{x:Static res:Strings.NpcColumnFace}" Binding="{Binding Chosen}" Width="2*" MinWidth="100" x:DataType="vm:NpcRow" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.NpcColumnWarnings}" Width="Auto" x:DataType="vm:NpcRow">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:NpcRow">
+              <TextBlock Classes="warning" Text="⚠" HorizontalAlignment="Center" IsVisible="{Binding HasWarnings}" ToolTip.Tip="{Binding WarningText}"
+                         AutomationProperties.Name="{Binding WarningText}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

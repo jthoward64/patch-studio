@@ -12,22 +12,25 @@ namespace PatchStudio.Core.NpcAppearance;
 
 internal static class NpcVersions
 {
-    /// <summary>Every version of each NPC more than one plugin has, in load order then disabled mods' plugins, kept for those an override changes the face of.</summary>
+    /// <summary>Every NPC's versions, in load order then disabled mods' plugins: of one more than one plugin has, the first and each changing its
+    /// face; of one only one has, that one, without a copy of its record.</summary>
     /// <remarks>Each plugin is opened once per pass: the first versions, then the overrides, compared as they are read.</remarks>
     public static IReadOnlyDictionary<FormKey, IReadOnlyList<NpcVersion>> Read(RecordResolver records, INpcAppearance appearance)
     {
         var kind = records.Kind("Npc");
         var disabled = DisabledMods.Of(records.Data).Having(kind);
-        var overridden = records.Catalog(kind).Records
+        var all = records.Catalog(kind).Records
             .Select(r => (r.FormKey, Overrides: (IReadOnlyList<ModKey>)[.. r.Overrides, .. disabled.GetValueOrDefault(r.FormKey) ?? []]))
-            .Where(r => r.Overrides.Count > 1)
             .ToList();
+        var overridden = all.Where(r => r.Overrides.Count > 1).ToList();
+        var compared = overridden.Select(r => r.FormKey).ToHashSet();
         var reader = new PluginReader(records.Data);
         var defaults = appearance.Fields.Where(f => f.On).ToList();
 
         var firsts = new ConcurrentDictionary<FormKey, NpcVersion>();
-        PluginVersions.Each(reader, overridden.Select(r => (r.Overrides[0], kind, r.FormKey)), (plugin, record) =>
-            firsts[record.FormKey] = new NpcVersion(plugin, appearance.Race(record), appearance.FaceTemplate(record), RecordCopy.WithoutChildren(record), []));
+        PluginVersions.Each(reader, all.Select(r => (r.Overrides[0], kind, r.FormKey)), (plugin, record) =>
+            firsts[record.FormKey] = new NpcVersion(
+                plugin, appearance.Race(record), appearance.FaceTemplate(record), compared.Contains(record.FormKey) ? RecordCopy.WithoutChildren(record) : null, []));
 
         var later = new ConcurrentDictionary<(FormKey Npc, ModKey Plugin), NpcVersion>();
         PluginVersions.Each(reader, overridden.SelectMany(r => r.Overrides.Skip(1).Select(p => (p, kind, r.FormKey))), (plugin, record) =>
@@ -41,10 +44,11 @@ internal static class NpcVersions
             }
         });
 
-        return overridden
-            .Where(r => firsts.ContainsKey(r.FormKey) && r.Overrides.Skip(1).Any(p => later.GetValueOrDefault((r.FormKey, p))?.Face is not null))
+        // an NPC no override changes the face of has its first version alone, as one only one plugin has
+        return all
+            .Where(r => firsts.ContainsKey(r.FormKey))
             .ToDictionary(
                 r => r.FormKey,
-                IReadOnlyList<NpcVersion> (r) => [firsts[r.FormKey], .. r.Overrides.Skip(1).Select(p => later.GetValueOrDefault((r.FormKey, p))).OfType<NpcVersion>()]);
+                IReadOnlyList<NpcVersion> (r) => [firsts[r.FormKey], .. r.Overrides.Skip(1).Select(p => later.GetValueOrDefault((r.FormKey, p))).Where(v => v?.Face is not null).OfType<NpcVersion>()]);
     }
 }

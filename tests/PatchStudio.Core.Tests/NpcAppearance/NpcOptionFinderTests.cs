@@ -71,8 +71,11 @@ public sealed class NpcOptionFinderTests : IDisposable
     }
 
     [Fact]
-    public void OnlyNpcsWhoseFaceAnOverrideChangesAreListed() =>
-        _found.Select(n => n.EditorId).ShouldBe(["Piper", "Nick", "Templated", "Robot", "Fixed"], ignoreOrder: true);
+    public void EveryNpcIsListedOneNoOverrideChangesWithItsOwnFaceAlone()
+    {
+        _found.Select(n => n.EditorId).ShouldBe(["Piper", "Nick", "Templated", "Plain", "Robot", "Fixed"], ignoreOrder: true);
+        _found.Single(n => n.EditorId == "Plain").Options.Select(o => (o.Plugin, o.ChangesFace)).ShouldBe([(ModKey.FromFileName("Base.esm"), true)]);
+    }
 
     [Fact]
     public void APatchCarryingAFaceForwardIsTheSameAsItsSourceAndAPackGivesFaceGenWhereItsModShipsNone()

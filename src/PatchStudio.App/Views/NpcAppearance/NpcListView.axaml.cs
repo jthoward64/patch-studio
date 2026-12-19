@@ -10,7 +10,7 @@ using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Views.NpcAppearance;
 
-/// <summary>The NPCs a modlist gives more than one face, and the face the active NPC Appearance layer chose for each.</summary>
+/// <summary>The modlist's NPCs, the face the active NPC Appearance layer chose for each, and what building it would warn about.</summary>
 internal sealed partial class NpcListView : UserControl
 {
     private readonly GridSelection<NpcRow> _selection;

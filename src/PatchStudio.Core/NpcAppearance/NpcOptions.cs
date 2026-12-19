@@ -5,7 +5,7 @@ using Mutagen.Bethesda.Plugins;
 
 namespace PatchStudio.Core.NpcAppearance;
 
-/// <summary>An NPC whose face more than one plugin gives.</summary>
+/// <summary>An NPC and the faces it can take.</summary>
 /// <param name="Npc">The NPC.</param>
 /// <param name="EditorId">Its winning version's editor ID.</param>
 /// <param name="Options">Its faces in load order: the first plugin's, then each override changing a default field; the winner's is the last of them only when the winner changes the face.</param>

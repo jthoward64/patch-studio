@@ -342,4 +342,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0} est obsolète : {1}.</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>Sorties externes</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>Sortie qu'un programme comme Pandora a laissée dans un mod activé, exécuté hors de PatchStudio, créée avant que ce qu'il lit ne change.</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>Aucune sortie créée hors de PatchStudio n'est décalée par rapport à la liste de mods.</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>Une partie de la sortie créée hors de PatchStudio est décalée par rapport à la liste de mods : relancer le programme, ou ajouter un calque pour lui, la met à jour.</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>La sortie de {0} dans {1} a été créée avant l'installation de ces patchs de comportement, elle ne les inclut donc pas : {2}.</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>La sortie de {0} dans {1} a été créée avec des patchs de comportement qui ne sont plus installés : {2}.</value>
+  </data>
 </root>

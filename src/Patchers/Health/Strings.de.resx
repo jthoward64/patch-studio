@@ -342,4 +342,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0} ist veraltet: {1}.</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>Externe Ausgaben</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>Ausgabe, die ein Programm wie Pandora außerhalb von PatchStudio in einer aktivierten Mod hinterlassen hat, erstellt, bevor sich änderte, was es liest.</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>Keine außerhalb von PatchStudio erstellte Ausgabe passt nicht mehr zur Modliste.</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>Einige außerhalb von PatchStudio erstellte Ausgaben passen nicht mehr zur Modliste: Das Programm erneut auszuführen oder eine Ebene dafür hinzuzufügen, bringt sie auf den neuesten Stand.</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>Die Ausgabe von {0} in {1} wurde erstellt, bevor diese Verhaltenspatches installiert wurden, daher fehlen sie darin: {2}.</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>Die Ausgabe von {0} in {1} wurde mit Verhaltenspatches erstellt, die nicht mehr installiert sind: {2}.</value>
+  </data>
 </root>

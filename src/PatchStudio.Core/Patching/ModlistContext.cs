@@ -34,6 +34,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<FormKey, int?>? _questsPointingAt;
     private readonly Lazy<IReadOnlyList<UnresolvedLink>>? _unresolvedLinks;
     private readonly Func<IEnumerable<IRuntimeLayer>>? _runtimeLayers;
+    private readonly Func<IReadOnlyList<OutsideRun>>? _outsideRuns;
     private readonly Lazy<PluginRecordWalk> _walk;
     private readonly Lazy<Version?> _gameVersion;
     private readonly Lazy<Version?> _extenderVersion;
@@ -57,6 +58,7 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="timesPlaced">How many references place a base object; null to leave it unknown.</param>
     /// <param name="questsPointingAt">How many quests point at a record; null to leave it unknown.</param>
     /// <param name="runtimeLayers">The patchers' runtime layers as they stand when asked; null for none.</param>
+    /// <param name="outsideRuns">What programs run outside PatchStudio last ran with, read when asked; null for none.</param>
     /// <param name="recordKinds">The record types, listed and placed, that name records in what it reports; none to name them by Mutagen's own names.</param>
     /// <param name="unresolvedLinks">The winning records' links to forms no active plugin gives, found once when first asked; null to find none.</param>
     public ModlistContext(
@@ -65,10 +67,12 @@ public sealed class ModlistContext : IModlistContext
         Func<FormKey, string, IRecordContext?>? record = null, Func<string, RecordLink, IReadOnlySet<FormKey>?>? linkValues = null,
         Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false,
         Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null, Func<IReadOnlyList<UnresolvedLink>>? unresolvedLinks = null,
-        IReadOnlyList<RecordKind>? recordKinds = null, Func<IEnumerable<IRuntimeLayer>>? runtimeLayers = null)
+        IReadOnlyList<RecordKind>? recordKinds = null, Func<IEnumerable<IRuntimeLayer>>? runtimeLayers = null,
+        Func<IReadOnlyList<OutsideRun>>? outsideRuns = null)
     {
         _unresolvedLinks = unresolvedLinks is null ? null : new(unresolvedLinks);
         _runtimeLayers = runtimeLayers;
+        _outsideRuns = outsideRuns;
         _walk = new(() => PluginRecordWalk.Of(data, recordKinds ?? []));
         _gameVersion = new(() => GameExecutable.Version(data.Source));
         _extenderVersion = new(() => GameExecutable.ExtenderVersion(data.Source));
@@ -166,6 +170,8 @@ public sealed class ModlistContext : IModlistContext
     public Version? ExtenderVersion => _extenderVersion.Value;
 
     public IReadOnlyList<ExtenderPlugin> ExtenderPlugins => field ??= ExtenderPluginReader.Of(Data);
+
+    public IReadOnlyList<OutsideRun> OutsideRuns => _outsideRuns?.Invoke() ?? [];
 
     public IReadOnlyList<RuntimeFramework> RuntimeFrameworks => _runtimeLayers is null ? [] : Patching.RuntimeFrameworks.Of(_runtimeLayers());
 

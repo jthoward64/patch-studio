@@ -45,6 +45,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual IReadOnlyList<ExtenderPlugin> ExtenderPlugins => modlist.ExtenderPlugins;
 
     /// <inheritdoc/>
+    public virtual IReadOnlyList<OutsideRun> OutsideRuns => modlist.OutsideRuns;
+
+    /// <inheritdoc/>
     public virtual ArchiveListing Archives => modlist.Archives;
 
     /// <inheritdoc/>

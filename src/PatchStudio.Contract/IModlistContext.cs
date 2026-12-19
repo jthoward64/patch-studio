@@ -40,6 +40,9 @@ public interface IModlistContext
     /// <summary>The loose DLLs in the script extender's plugin folder that export its plugin functions.</summary>
     IReadOnlyList<ExtenderPlugin> ExtenderPlugins => [];
 
+    /// <summary>What programs run outside PatchStudio last ran with, for those whose output in an enabled mod records it.</summary>
+    IReadOnlyList<OutsideRun> OutsideRuns => [];
+
     /// <summary>The archives in the data folder, loaded and not.</summary>
     ArchiveListing Archives => new([], []);
 

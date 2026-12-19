@@ -345,4 +345,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0} is out of date: {1}.</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>Outside Outputs</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>Output a program such as Pandora left in an enabled mod when run outside PatchStudio, made before what it reads changed.</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>No output made outside PatchStudio is out of step with the modlist.</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>Some output made outside PatchStudio is out of step with the modlist: running the program again, or adding a layer for it, brings it up to date.</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>{0}'s output in {1} was made before these behavior patches were installed, so it leaves them out: {2}.</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>{0}'s output in {1} was made with behavior patches that are no longer installed: {2}.</value>
+  </data>
 </root>

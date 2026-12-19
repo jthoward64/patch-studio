@@ -342,4 +342,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0} 已过时：{1}。</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>外部输出</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>在 PatchStudio 之外运行的 Pandora 等程序留在已启用 Mod 中、在其读取内容更改前生成的输出。</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>没有在 PatchStudio 之外生成且与模组列表不一致的输出。</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>部分在 PatchStudio 之外生成的输出与模组列表不一致：重新运行该程序或为其添加图层即可更新。</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>{1} 中 {0} 的输出是在安装这些行为补丁之前生成的，因此不包含它们：{2}。</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>{1} 中 {0} 的输出是用已不再安装的行为补丁生成的：{2}。</value>
+  </data>
 </root>

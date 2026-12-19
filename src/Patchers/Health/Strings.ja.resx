@@ -342,4 +342,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0}は古くなっています: {1}。</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>外部の出力</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>PatchStudioの外で実行したPandoraなどのプログラムが有効なModに残した出力のうち、読み込む内容が変わる前に作られたもの。</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>PatchStudioの外で作られた出力に、Mod リストと食い違うものはありません。</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>PatchStudioの外で作られた出力の一部がMod リストと食い違っています。プログラムを再実行するか、そのレイヤーを追加すると最新になります。</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>{1}にある{0}の出力は、これらの動作パッチをインストールする前に作られたため、含まれていません: {2}。</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>{1}にある{0}の出力は、もうインストールされていない動作パッチで作られています: {2}。</value>
+  </data>
 </root>

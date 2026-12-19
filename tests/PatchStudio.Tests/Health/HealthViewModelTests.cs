@@ -12,6 +12,7 @@ using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.Tests.Pandora;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Tests.Traits;
 using PatchStudio.ViewModels.Health;
@@ -114,7 +115,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -338,6 +339,25 @@ public sealed class HealthViewModelTests
         await health.CarryOut.Execute(row).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Stale()!.Findings.Count == 0, "the layer built again", () => health.Message ?? string.Join("; ", project.Problems)).ConfigureAwait(true);
         fixture.TakeAsked().ShouldBe([fixture.Plain]);
+    });
+
+    [Fact]
+    public Task PandoraOutputMadeBeforeABehaviorPatchWasInstalledOrWithOneSinceRemovedIsAWarningOfferingAPandoraLayer() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        PandoraRunnerTests.Patch(game, "one", "One", "bFromOne");
+        PandoraRunnerTests.Patch(game, "two", "Two", "bFromTwo");
+        game.Files("Pandora Output", "Pandora_Engine/ActiveMods.json", """{"one": {"Priority": 1, "Active": true}, "old": {"Priority": 2, "Active": false}}""");
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Outside() => health.Checks.FirstOrDefault(c => c.Name == "health:outside");
+        await Ui.Until(() => Outside()?.Findings.Count > 0, "the outside output findings", () => health.Message ?? "").ConfigureAwait(true);
+
+        Outside()!.Findings.Select(f => (f.Finding.Code, f.SubjectList, f.Text, f.Finding.Action)).ShouldBe([
+            ("OutsideAdded", "Pandora Output\nMoves", "Pandora's output in Pandora Output was made before these behavior patches were installed, so it leaves them out: Two.",
+                new AddToolLayer(Contract.Projects.ToolKind.Pandora)),
+            ("OutsideGone", "Pandora Output", "Pandora's output in Pandora Output was made with behavior patches that are no longer installed: old.",
+                new AddToolLayer(Contract.Projects.ToolKind.Pandora))]);
     });
 
     [Fact]

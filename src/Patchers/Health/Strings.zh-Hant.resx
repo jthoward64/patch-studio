@@ -342,4 +342,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0} 已過時：{1}。</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>外部輸出</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>在 PatchStudio 之外執行的 Pandora 等程式留在已啟用 Mod 中、在其讀取內容變更前產生的輸出。</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>沒有在 PatchStudio 之外產生且與模組清單不一致的輸出。</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>部分在 PatchStudio 之外產生的輸出與模組清單不一致：重新執行該程式或為其新增圖層即可更新。</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>{1} 中 {0} 的輸出是在安裝這些行為修補之前產生的，因此不包含它們：{2}。</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>{1} 中 {0} 的輸出是用已不再安裝的行為修補產生的：{2}。</value>
+  </data>
 </root>

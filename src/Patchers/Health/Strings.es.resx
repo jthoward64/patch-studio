@@ -342,4 +342,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0} está desactualizada: {1}.</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>Salidas externas</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>Salida que un programa como Pandora dejó en un mod activado al ejecutarse fuera de PatchStudio, creada antes de que cambiara lo que lee.</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>Ninguna salida creada fuera de PatchStudio está desfasada respecto a la lista de mods.</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>Parte de la salida creada fuera de PatchStudio está desfasada respecto a la lista de mods: ejecutar el programa de nuevo, o añadir una capa para él, la pone al día.</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>La salida de {0} en {1} se creó antes de instalar estos parches de comportamiento, así que no los incluye: {2}.</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>La salida de {0} en {1} se creó con parches de comportamiento que ya no están instalados: {2}.</value>
+  </data>
 </root>

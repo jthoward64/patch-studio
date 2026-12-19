@@ -181,7 +181,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done, Timed: w.Timed));
                 }
             });
-            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, Tools = ToolOf }, working));
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, Tools = ToolOf, OutsideRuns = OutsideRunsOf }, working));
             var queries = new ProjectQueries(Open);
             _queries = queries;
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
@@ -464,6 +464,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks which Trait groups a pass of a run's follow-ons reaches to apply: false to drop the run.</summary>
     public Interaction<FollowOnsViewModel, bool> AskFollowOns { get; } = new();
+
+    // what programs run outside PatchStudio last ran with, from their outputs in the modlist
+    private static IReadOnlyList<Contract.OutsideRun> OutsideRunsOf(Core.Modlists.GameData data) =>
+        global::PatchStudio.Pandora.PandoraOutputs.LastRun(data) is { } pandora ? [pandora] : [];
 
     // the program that made a layer: the version it would run at now, null when that cannot be told, and its earlier outputs
     private LayerTool ToolOf(LayerRun run) => ToolGenerator.ToolOf(run.Generator) switch

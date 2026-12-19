@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.Json;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -43,6 +45,23 @@ public static class PandoraOutputs
             if (file is not null && Read(file) is { } choice)
             {
                 return (PatchingOf(choice, patches), mod);
+            }
+        }
+        return null;
+    }
+
+    /// <summary>What Pandora last ran with, from the highest enabled layer holding its output, beside the patches installed now; null when no enabled
+    /// layer holds a choice it can read.</summary>
+    public static OutsideRun? LastRun(GameData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        foreach (var layer in Enumerable.Reverse(data.Source.Layers))
+        {
+            if (Find(layer.Root, Choice) is { } file && Read(file) is { } choice)
+            {
+                return new OutsideRun(ToolKind.Pandora, layer.Name,
+                    [.. choice.Select(c => c.Code).Where(c => !c.Equals(BehaviorPatches.Own, StringComparison.OrdinalIgnoreCase))],
+                    [.. BehaviorInputs.Of(data).Patches.Select(p => new RunInput(p.Code, p.Name, p.Mod))]);
             }
         }
         return null;

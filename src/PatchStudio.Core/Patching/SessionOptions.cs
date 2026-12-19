@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
+using PatchStudio.Core.Modlists;
+
 namespace PatchStudio.Core.Patching;
 
 /// <summary>How a project is opened, fixed for as long as it stays open.</summary>
@@ -21,4 +24,7 @@ public sealed record SessionOptions(
     /// <summary>What the host knows of the program that made a layer: the version it would run at now, such as a Synthesis patcher's from its source as
     /// last fetched, and its earlier outputs; null, or a null answer, leaves each run at its own version with nothing superseded.</summary>
     public Func<Projects.LayerRun, ILayerTool?>? Tools { get; init; }
+
+    /// <summary>What programs run outside PatchStudio last ran with, as the host reads their outputs in the modlist; null reads none.</summary>
+    public Func<GameData, IReadOnlyList<OutsideRun>>? OutsideRuns { get; init; }
 }

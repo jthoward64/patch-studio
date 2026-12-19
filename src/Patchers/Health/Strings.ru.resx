@@ -342,4 +342,22 @@
   <data name="LayerStale" xml:space="preserve">
     <value>{0} устарел: {1}.</value>
   </data>
+  <data name="CheckOutsideName" xml:space="preserve">
+    <value>Внешние результаты</value>
+  </data>
+  <data name="CheckOutsideDescription" xml:space="preserve">
+    <value>Результат, который программа вроде Pandora оставила во включённом моде при запуске вне PatchStudio, созданный до изменения того, что она читает.</value>
+  </data>
+  <data name="CheckOutsideOk" xml:space="preserve">
+    <value>Нет результатов, созданных вне PatchStudio и не соответствующих списку модов.</value>
+  </data>
+  <data name="CheckOutsideFound" xml:space="preserve">
+    <value>Часть результатов, созданных вне PatchStudio, не соответствует списку модов: повторный запуск программы или добавление слоя для неё обновит их.</value>
+  </data>
+  <data name="OutsideAdded" xml:space="preserve">
+    <value>Результат {0} в {1} создан до установки этих патчей поведения, поэтому они в него не входят: {2}.</value>
+  </data>
+  <data name="OutsideGone" xml:space="preserve">
+    <value>Результат {0} в {1} создан с патчами поведения, которые больше не установлены: {2}.</value>
+  </data>
 </root>

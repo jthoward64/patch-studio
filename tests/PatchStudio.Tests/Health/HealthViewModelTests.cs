@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Health;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -115,7 +116,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -358,6 +359,41 @@ public sealed class HealthViewModelTests
                 new AddToolLayer(Contract.Projects.ToolKind.Pandora)),
             ("OutsideGone", "Pandora Output", "Pandora's output in Pandora Output was made with behavior patches that are no longer installed: old.",
                 new AddToolLayer(Contract.Projects.ToolKind.Pandora))]);
+    });
+
+    [Fact]
+    public Task ADynDolodLayerWhoseInstalledPresetHasGrassOffOverAGrassCacheIsAWarningOpeningItsSettingsAtGrass() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Files("Grass Cache", "grass/Tamriel_0_0.cgid", "g");
+        var program = FakeDynDolod.Write(game.Tree);
+        FakeDynDolod.Preset(game.Tree, "[DynDOLOD]\nDoGrass=0\n");
+        var modlist = game.Write();
+        var run = new LayerRun(ToolGenerator.Of(Contract.Projects.ToolKind.DynDolod), "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
+        var layered = new Project("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test"),
+            [new RulesLayer("d", "Detail", EspWriter.Id) { Lod = Contract.Projects.LodSettings.Default, Run = run }], [new LayerItem("d")]);
+        using var project = ProjectSetup.Open(modlist, project: layered);
+        project.DynDolod = new([]) { Programs = new(() => program, _ => { }) };
+        var health = project.Health;
+        CheckRowViewModel? Tools() => health.Checks.FirstOrDefault(c => c.Name == "health:tools");
+        await Ui.Until(() => Tools() is not null, "the tool layers check", () => health.Message ?? "").ConfigureAwait(true);
+        await health.Run.Execute(Tools()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Tools()!.Findings.Count == 1, "grass off read from the preset", () => health.Message ?? "").ConfigureAwait(true);
+
+        Tools()!.Findings.Select(f => (f.Finding.Code, f.Text, f.Finding.Action)).ShouldBe([
+            ("LodGrassOff", "The DynDOLOD layer Detail has grass off, so it makes no grass LOD from the grass cache below it.", new OpenLayerSettings("d", "DoGrass"))]);
+        List<string?> highlighted = [];
+        using var setting = project.AskDynDolod.Settings.RegisterHandler(context =>
+        {
+            highlighted.Add(context.Input.Saving.Highlight);
+            context.SetOutput(false);
+        });
+        await health.CarryOut.Execute(Tools()!.Findings.Single()).ToTask().ConfigureAwait(true);
+        highlighted.ShouldBe(["DoGrass"]);
+
+        FakeDynDolod.Preset(game.Tree, "[DynDOLOD]\nDoGrass=1\n");
+        await health.Run.Execute(Tools()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Tools()!.Findings.Count == 0, "grass on read from the preset", () => health.Message ?? "").ConfigureAwait(true);
     });
 
     [Fact]

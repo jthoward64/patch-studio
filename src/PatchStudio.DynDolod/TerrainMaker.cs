@@ -72,7 +72,7 @@ public sealed class TerrainMaker(ProjectSession session, TerrainProgram program,
             {
                 return (settings, null);
             }
-            settings = settings with { Worlds = LodSettings.Same(said.Worlds, run.Worlds) ? null : said.Worlds };
+            settings = settings with { Worlds = LodSettings.SameWorlds(said.Worlds, run.Worlds) ? null : said.Worlds };
         }
         else if (!said.Finished || presser.NoWorlds)
         {

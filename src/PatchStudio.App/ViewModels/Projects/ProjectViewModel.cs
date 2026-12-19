@@ -181,7 +181,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done, Timed: w.Timed));
                 }
             });
-            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, Tools = ToolOf, OutsideRuns = OutsideRunsOf }, working));
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, Tools = ToolOf, OutsideRuns = OutsideRunsOf, LodAsRun = LodAsRun }, working));
             var queries = new ProjectQueries(Open);
             _queries = queries;
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());
@@ -464,6 +464,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks which Trait groups a pass of a run's follow-ons reaches to apply: false to drop the run.</summary>
     public Interaction<FollowOnsViewModel, bool> AskFollowOns { get; } = new();
+
+    // a DynDOLOD layer's settings over the preset of the DynDOLOD set up
+    private Contract.Projects.LodSettings? LodAsRun(Contract.Projects.LodSettings settings) => DynDolod.Find()?.Preset().Under(settings);
 
     // what programs run outside PatchStudio last ran with, from their outputs in the modlist
     private static IReadOnlyList<Contract.OutsideRun> OutsideRunsOf(Core.Modlists.GameData data) =>

@@ -363,4 +363,28 @@
   <data name="OutsideGone" xml:space="preserve">
     <value>{0}'s output in {1} was made with behavior patches that are no longer installed: {2}.</value>
   </data>
+  <data name="CheckToolsName" xml:space="preserve">
+    <value>Tool Layers</value>
+  </data>
+  <data name="CheckToolsDescription" xml:space="preserve">
+    <value>Tool layers in an order or with settings that leave out what another tool makes, such as PGPatcher below BodySlide or DynDOLOD without the grass cache.</value>
+  </data>
+  <data name="CheckToolsOk" xml:space="preserve">
+    <value>Each tool layer sees what the tools below it make.</value>
+  </data>
+  <data name="CheckToolsFound" xml:space="preserve">
+    <value>Some tool layers leave out what another tool makes.</value>
+  </data>
+  <data name="PgPatcherBelowBodySlide" xml:space="preserve">
+    <value>The PGPatcher layer {0} is below the BodySlide layer {1}, so it does not patch the meshes BodySlide builds; move it above.</value>
+  </data>
+  <data name="GrassCacheAbove" xml:space="preserve">
+    <value>The grass cache layer {0} is above the DynDOLOD layer {1}, so DynDOLOD does not read it for grass LOD; move it below.</value>
+  </data>
+  <data name="LodGrassOff" xml:space="preserve">
+    <value>The DynDOLOD layer {0} has grass off, so it makes no grass LOD from the grass cache below it.</value>
+  </data>
+  <data name="LodGrassNoCache" xml:space="preserve">
+    <value>The DynDOLOD layer {0} has grass on, but there is no grass cache in the modlist or the layers below, so it makes no grass LOD.</value>
+  </data>
 </root>

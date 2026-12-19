@@ -10,4 +10,6 @@ namespace PatchStudio.Contract.Projects;
 /// <param name="Enabled">Whether it counts: shown, exported and seen by the layers above.</param>
 /// <param name="Made">What made it; null for a layer made by hand.</param>
 /// <param name="Tool">The program that made it, when <paramref name="Made"/> is a tool.</param>
-public sealed record ProjectLayer(string Id, string Name, string Target, bool Enabled, GeneratorKind? Made = null, ToolKind? Tool = null);
+/// <param name="Lod">A DynDOLOD layer's settings as its run takes them, the preset installed filled in under the layer's own; null for other layers and
+/// when DynDOLOD is not found.</param>
+public sealed record ProjectLayer(string Id, string Name, string Target, bool Enabled, GeneratorKind? Made = null, ToolKind? Tool = null, LodSettings? Lod = null);

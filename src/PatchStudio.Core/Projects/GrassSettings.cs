@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
+
 namespace PatchStudio.Core.Projects;
 
 /// <summary>How a grass cache layer makes the cache.</summary>
@@ -20,7 +22,7 @@ public sealed record GrassSettings
 
     /// <inheritdoc/>
     public bool Equals(GrassSettings? other) =>
-        other is not null && AsInGame == other.AsInGame && OnGraphicsCard == other.OnGraphicsCard && LodSettings.Same(Worlds, other.Worlds);
+        other is not null && AsInGame == other.AsInGame && OnGraphicsCard == other.OnGraphicsCard && LodSettings.SameWorlds(Worlds, other.Worlds);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Worlds?.Count, AsInGame, OnGraphicsCard);

@@ -10,13 +10,16 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="tip">What it does or needs; null when its name says it.</param>
 /// <param name="on">Whether it starts on.</param>
 /// <param name="hint">What was found to say it should be; null for nothing.</param>
-internal sealed class SwitchRow(string name, string? tip, bool on, SwitchHint? hint = null) : ReactiveObject
+/// <param name="key">The setting anchor key its control answers to; null for none.</param>
+internal sealed class SwitchRow(string name, string? tip, bool on, SwitchHint? hint = null, string? key = null) : ReactiveObject
 {
     public string Name => name;
 
     public string? Tip => tip;
 
     public SwitchHint? Hint => hint;
+
+    public string? Key => key;
 
     public bool IsOn
     {

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
+
 namespace PatchStudio.Core.Projects;
 
 /// <summary>Operations on a project's layers, each giving the project after it.</summary>

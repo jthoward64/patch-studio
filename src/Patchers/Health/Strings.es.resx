@@ -360,4 +360,28 @@
   <data name="OutsideGone" xml:space="preserve">
     <value>La salida de {0} en {1} se creó con parches de comportamiento que ya no están instalados: {2}.</value>
   </data>
+  <data name="CheckToolsName" xml:space="preserve">
+    <value>Capas de herramientas</value>
+  </data>
+  <data name="CheckToolsDescription" xml:space="preserve">
+    <value>Capas de herramientas en un orden o con ajustes que dejan fuera lo que hace otra herramienta, como PGPatcher debajo de BodySlide o DynDOLOD sin la caché de hierba.</value>
+  </data>
+  <data name="CheckToolsOk" xml:space="preserve">
+    <value>Cada capa de herramienta ve lo que hacen las herramientas de debajo.</value>
+  </data>
+  <data name="CheckToolsFound" xml:space="preserve">
+    <value>Algunas capas de herramientas dejan fuera lo que hace otra herramienta.</value>
+  </data>
+  <data name="PgPatcherBelowBodySlide" xml:space="preserve">
+    <value>La capa de PGPatcher {0} está debajo de la capa de BodySlide {1}, así que no parchea las mallas que construye BodySlide; muévala encima.</value>
+  </data>
+  <data name="GrassCacheAbove" xml:space="preserve">
+    <value>La capa de caché de hierba {0} está encima de la capa de DynDOLOD {1}, así que DynDOLOD no la lee para el LOD de hierba; muévala debajo.</value>
+  </data>
+  <data name="LodGrassOff" xml:space="preserve">
+    <value>La capa de DynDOLOD {0} tiene la hierba desactivada, así que no hace LOD de hierba a partir de la caché de hierba de debajo.</value>
+  </data>
+  <data name="LodGrassNoCache" xml:space="preserve">
+    <value>La capa de DynDOLOD {0} tiene la hierba activada, pero no hay caché de hierba en la lista de mods ni en las capas de abajo, así que no hace LOD de hierba.</value>
+  </data>
 </root>

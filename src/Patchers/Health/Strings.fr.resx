@@ -360,4 +360,28 @@
   <data name="OutsideGone" xml:space="preserve">
     <value>La sortie de {0} dans {1} a été créée avec des patchs de comportement qui ne sont plus installés : {2}.</value>
   </data>
+  <data name="CheckToolsName" xml:space="preserve">
+    <value>Calques d'outils</value>
+  </data>
+  <data name="CheckToolsDescription" xml:space="preserve">
+    <value>Calques d'outils dans un ordre ou avec des réglages qui laissent de côté ce qu'un autre outil produit, comme PGPatcher sous BodySlide ou DynDOLOD sans le cache d'herbe.</value>
+  </data>
+  <data name="CheckToolsOk" xml:space="preserve">
+    <value>Chaque calque d'outil voit ce que produisent les outils du dessous.</value>
+  </data>
+  <data name="CheckToolsFound" xml:space="preserve">
+    <value>Certains calques d'outils laissent de côté ce qu'un autre outil produit.</value>
+  </data>
+  <data name="PgPatcherBelowBodySlide" xml:space="preserve">
+    <value>Le calque PGPatcher {0} est sous le calque BodySlide {1}, il ne patche donc pas les maillages que BodySlide construit ; placez-le au-dessus.</value>
+  </data>
+  <data name="GrassCacheAbove" xml:space="preserve">
+    <value>Le calque de cache d'herbe {0} est au-dessus du calque DynDOLOD {1}, DynDOLOD ne le lit donc pas pour le LOD d'herbe ; placez-le en dessous.</value>
+  </data>
+  <data name="LodGrassOff" xml:space="preserve">
+    <value>Le calque DynDOLOD {0} a l'herbe désactivée, il ne fait donc aucun LOD d'herbe à partir du cache d'herbe du dessous.</value>
+  </data>
+  <data name="LodGrassNoCache" xml:space="preserve">
+    <value>Le calque DynDOLOD {0} a l'herbe activée, mais il n'y a aucun cache d'herbe dans la liste de mods ni dans les calques du dessous, il ne fait donc aucun LOD d'herbe.</value>
+  </data>
 </root>

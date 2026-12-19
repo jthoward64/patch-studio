@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
-using PatchStudio.Core.Projects;
+using PatchStudio.Contract.Projects;
 
 namespace PatchStudio.DynDolod;
 
@@ -19,6 +19,9 @@ public sealed record LodPreset(IReadOnlyDictionary<string, string> Options, IRea
     private const string Rule = "LODGen";
 
     private const string RulesSection = "[Skyrim LODGen]";
+
+    // the options that choose among the rules a quality has
+    private static readonly string[] Choosing = ["LoadCandles", "LoadFXGlow"];
 
     /// <summary>One that sets nothing.</summary>
     public static LodPreset Empty { get; } = new(new Dictionary<string, string>(), []);
@@ -69,7 +72,25 @@ public sealed record LodPreset(IReadOnlyDictionary<string, string> Options, IRea
         {
             options[Quality] = quality;
         }
-        return new(options, settings.Rules ?? (LodSettings.Choosing.Append(Quality).All(o => options.GetValueOrDefault(o) == Options.GetValueOrDefault(o)) ? Rules : []));
+        return new(options, settings.Rules ?? (Choosing.Append(Quality).All(o => options.GetValueOrDefault(o) == Options.GetValueOrDefault(o)) ? Rules : []));
+    }
+
+    /// <summary>Whether DynDOLOD loads the same rules for both.</summary>
+    /// <param name="one">One layer's settings.</param>
+    /// <param name="other">The other's.</param>
+    public static bool LoadSameRules(LodSettings one, LodSettings other)
+    {
+        ArgumentNullException.ThrowIfNull(one);
+        ArgumentNullException.ThrowIfNull(other);
+        return one.Quality == other.Quality && Choosing.All(o => one.Options.GetValueOrDefault(o) == other.Options.GetValueOrDefault(o));
+    }
+
+    /// <summary>A layer's settings with what this sets filled in under them.</summary>
+    /// <param name="settings">What the layer sets.</param>
+    public LodSettings Under(LodSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings with { Quality = settings.Quality ?? Options.GetValueOrDefault(Quality), Options = Over(settings.Options) };
     }
 
     /// <summary>What a layer has to set over others for DynDOLOD and TexGen to start with these.</summary>

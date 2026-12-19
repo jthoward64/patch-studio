@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
+
 namespace PatchStudio.Core.Projects;
 
 /// <summary>How an xLODGen layer makes distant terrain; only what differs from what PatchStudio starts with.</summary>
@@ -16,7 +18,7 @@ public sealed record TerrainSettings
     public IReadOnlyDictionary<string, string> Options { get; init; } = new Dictionary<string, string>();
 
     /// <inheritdoc/>
-    public bool Equals(TerrainSettings? other) => other is not null && LodSettings.Same(Options, other.Options) && LodSettings.Same(Worlds, other.Worlds);
+    public bool Equals(TerrainSettings? other) => other is not null && LodSettings.SameOptions(Options, other.Options) && LodSettings.SameWorlds(Worlds, other.Worlds);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Worlds?.Count, Options.Count);

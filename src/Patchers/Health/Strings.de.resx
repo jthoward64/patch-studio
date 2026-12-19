@@ -360,4 +360,28 @@
   <data name="OutsideGone" xml:space="preserve">
     <value>Die Ausgabe von {0} in {1} wurde mit Verhaltenspatches erstellt, die nicht mehr installiert sind: {2}.</value>
   </data>
+  <data name="CheckToolsName" xml:space="preserve">
+    <value>Werkzeugebenen</value>
+  </data>
+  <data name="CheckToolsDescription" xml:space="preserve">
+    <value>Werkzeugebenen in einer Reihenfolge oder mit Einstellungen, die auslassen, was ein anderes Werkzeug erstellt, etwa PGPatcher unter BodySlide oder DynDOLOD ohne den Grascache.</value>
+  </data>
+  <data name="CheckToolsOk" xml:space="preserve">
+    <value>Jede Werkzeugebene sieht, was die Werkzeuge darunter erstellen.</value>
+  </data>
+  <data name="CheckToolsFound" xml:space="preserve">
+    <value>Einige Werkzeugebenen lassen aus, was ein anderes Werkzeug erstellt.</value>
+  </data>
+  <data name="PgPatcherBelowBodySlide" xml:space="preserve">
+    <value>Die PGPatcher-Ebene {0} liegt unter der BodySlide-Ebene {1} und patcht daher nicht die Meshes, die BodySlide baut; verschieben Sie sie darüber.</value>
+  </data>
+  <data name="GrassCacheAbove" xml:space="preserve">
+    <value>Die Grascache-Ebene {0} liegt über der DynDOLOD-Ebene {1}, daher liest DynDOLOD sie für Gras-LOD nicht; verschieben Sie sie darunter.</value>
+  </data>
+  <data name="LodGrassOff" xml:space="preserve">
+    <value>Die DynDOLOD-Ebene {0} hat Gras ausgeschaltet und erstellt daher kein Gras-LOD aus dem Grascache darunter.</value>
+  </data>
+  <data name="LodGrassNoCache" xml:space="preserve">
+    <value>Die DynDOLOD-Ebene {0} hat Gras eingeschaltet, aber in der Modliste und den Ebenen darunter gibt es keinen Grascache, daher erstellt sie kein Gras-LOD.</value>
+  </data>
 </root>

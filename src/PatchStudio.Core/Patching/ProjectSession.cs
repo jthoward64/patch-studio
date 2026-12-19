@@ -192,6 +192,10 @@ public sealed class ProjectSession
     // what every session on the project is opened with, whatever its modlist
     private sealed record Opening(string Folder, IReadOnlyList<IPatcher> Patchers, SessionOptions Options, IProgress<RuntimeWork?>? Working);
 
+    /// <summary>A DynDOLOD layer's settings as its run takes them, as <see cref="SessionOptions.LodAsRun"/> tells.</summary>
+    /// <param name="settings">The layer's own.</param>
+    public Contract.Projects.LodSettings? LodAsRun(Contract.Projects.LodSettings settings) => _opening.Options.LodAsRun?.Invoke(settings);
+
     /// <summary>The project's folder.</summary>
     public string Folder => _opening.Folder;
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using PatchStudio.Core.Projects;
+using PatchStudio.Contract.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Tools;
@@ -43,7 +43,7 @@ internal sealed class LodViewModel : ReactiveObject
             new("Low", Strings.LodLow), new("Medium", Strings.LodMedium), new("High", Strings.LodHigh),
         ];
         Quality = Qualities.FirstOrDefault(q => q.Quality == settings.Quality) ?? Qualities[0];
-        Options = [.. Switches.Select(s => new SwitchRow(s.Name, s.Tip, Value(s.Sets[0].Option) is { } value ? value == s.Sets[0].On : s.Default, hints?.GetValueOrDefault(s.Sets[0].Option)))];
+        Options = [.. Switches.Select(s => new SwitchRow(s.Name, s.Tip, Value(s.Sets[0].Option) is { } value ? value == s.Sets[0].On : s.Default, hints?.GetValueOrDefault(s.Sets[0].Option), s.Sets[0].Option))];
         Worlds = new(worlds, Strings.WorldsPreset, preset.On(worlds), settings.Worlds);
     }
 
@@ -76,7 +76,7 @@ internal sealed class LodViewModel : ReactiveObject
             }
             var now = _before with { Quality = Quality.Quality, Options = options, Worlds = Worlds.Custom };
             // the rules are those of the quality, candles and glow they were loaded for
-            return now.LoadsAs(_before) ? now : now with { Rules = null };
+            return LodPreset.LoadSameRules(now, _before) ? now : now with { Rules = null };
         }
     }
 

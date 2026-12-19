@@ -360,4 +360,28 @@
   <data name="OutsideGone" xml:space="preserve">
     <value>{1} 中 {0} 的輸出是用已不再安裝的行為修補產生的：{2}。</value>
   </data>
+  <data name="CheckToolsName" xml:space="preserve">
+    <value>工具圖層</value>
+  </data>
+  <data name="CheckToolsDescription" xml:space="preserve">
+    <value>順序或設定會遺漏其他工具產生內容的工具圖層，例如 BodySlide 下方的 PGPatcher，或不使用草地快取的 DynDOLOD。</value>
+  </data>
+  <data name="CheckToolsOk" xml:space="preserve">
+    <value>每個工具圖層都能讀到其下方工具產生的內容。</value>
+  </data>
+  <data name="CheckToolsFound" xml:space="preserve">
+    <value>部分工具圖層遺漏了其他工具產生的內容。</value>
+  </data>
+  <data name="PgPatcherBelowBodySlide" xml:space="preserve">
+    <value>PGPatcher 圖層 {0} 位於 BodySlide 圖層 {1} 下方，因此不會修補 BodySlide 產生的網格；請將其移到上方。</value>
+  </data>
+  <data name="GrassCacheAbove" xml:space="preserve">
+    <value>草地快取圖層 {0} 位於 DynDOLOD 圖層 {1} 上方，因此 DynDOLOD 不會為草地 LOD 讀取它；請將其移到下方。</value>
+  </data>
+  <data name="LodGrassOff" xml:space="preserve">
+    <value>DynDOLOD 圖層 {0} 關閉了草，因此不會用下方的草地快取產生草地 LOD。</value>
+  </data>
+  <data name="LodGrassNoCache" xml:space="preserve">
+    <value>DynDOLOD 圖層 {0} 開啟了草，但模組清單和下方圖層中都沒有草地快取，因此不會產生草地 LOD。</value>
+  </data>
 </root>

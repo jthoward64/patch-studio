@@ -5,7 +5,7 @@ using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using PatchStudio.Core.Projects;
+using PatchStudio.Contract.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;

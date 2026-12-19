@@ -5,6 +5,7 @@ using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;

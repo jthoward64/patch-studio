@@ -13,6 +13,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.Tests.Traits;
 using PatchStudio.ViewModels.Health;
 using Shouldly;
 
@@ -113,7 +114,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -306,6 +307,37 @@ public sealed class HealthViewModelTests
         (row.Finding.Code, row.SubjectList, row.Text).ShouldBe(("DllGameVersion", "SKSE/Plugins/OldTweaks.dll",
             "OldTweaks.dll is built for game versions 1.6.640, not 1.6.1170, so SKSE does not load it."));
         Extender()!.Text.ShouldBe("2 DLL plugins in SKSE/Plugins; some do not load or are missing something they need.");
+    });
+
+    [Fact]
+    public Task AGeneratedLayerGoneStaleIsAWarningWhoseBuildActionBringsItUpToDate() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var fixture = RecipeRunFixture.Add(game);
+        using var project = ProjectSetup.Open(game.Write(), patchers: [fixture.Patcher, BuiltPatchers.Get("health")]);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var session = project.Session!;
+        using var asked = project.AskRunRecipes.RegisterHandler(context => context.SetOutput(true));
+        await project.CarryOut.Execute(new RunRecipes("a:armor", [fixture.Plain])).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => session.Project.Layers.Count == 2, "the run's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        var run = session.Project.Layers.Single(l => l.Run is not null);
+        fixture.TakeAsked().ShouldBe([fixture.Plain]);
+        var health = project.Health;
+        CheckRowViewModel? Stale() => health.Checks.FirstOrDefault(c => c.Name == "health:stale");
+        await Ui.Until(() => Stale() is { Findings.Count: 0 }, "the fresh layer read", () => $"{health.Message}; {Stale()?.Text}").ConfigureAwait(true);
+        Stale()!.Text.ShouldBe("Every layer a generator or tool made is up to date.");
+
+        var plugin = game.Tree.Path("MO2/mods/Armory/Armory.esp");
+        File.SetLastWriteTimeUtc(plugin, File.GetLastWriteTimeUtc(plugin).AddMinutes(1));
+        await health.Run.Execute(Stale()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Stale()!.Findings.Count == 1, "the stale layer", () => health.Message ?? "").ConfigureAwait(true);
+        var row = Stale()!.Findings[0];
+        (row.Finding.Code, row.Finding.Level, row.Finding.Action, row.ActionText).ShouldBe(("LayerStale", HealthLevel.Warning, new RerunLayer(run.Id), Strings.LayersBuild));
+        row.Text.ShouldStartWith($"{run.Name} is out of date: ", Case.Sensitive);
+
+        await health.CarryOut.Execute(row).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Stale()!.Findings.Count == 0, "the layer built again", () => health.Message ?? string.Join("; ", project.Problems)).ConfigureAwait(true);
+        fixture.TakeAsked().ShouldBe([fixture.Plain]);
     });
 
     [Fact]

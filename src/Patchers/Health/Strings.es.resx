@@ -312,4 +312,34 @@
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} necesita {1} {2} o posterior, y está instalado {1} {3}, así que {1} no lo carga.</value>
   </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>cambió lo que la hizo</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>cambió el orden de carga</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>cambiaron registros que leyó</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>cambiaron archivos que leyó</value>
+  </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>cambió su configuración</value>
+  </data>
+  <data name="CheckStaleName" xml:space="preserve">
+    <value>Capas desactualizadas</value>
+  </data>
+  <data name="CheckStaleDescription" xml:space="preserve">
+    <value>Capas creadas por un generador o una herramienta cuyas entradas o ajustes cambiaron desde que se generaron.</value>
+  </data>
+  <data name="CheckStaleOk" xml:space="preserve">
+    <value>Todas las capas creadas por un generador o una herramienta están al día.</value>
+  </data>
+  <data name="CheckStaleFound" xml:space="preserve">
+    <value>Algunas capas están desactualizadas: generarlas de nuevo las pone al día.</value>
+  </data>
+  <data name="LayerStale" xml:space="preserve">
+    <value>{0} está desactualizada: {1}.</value>
+  </data>
 </root>

@@ -315,4 +315,34 @@
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} needs {1} {2} or later, and {1} {3} is installed, so {1} does not load it.</value>
   </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>generator changed</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>the load order changed</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>input records changed</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>input files changed</value>
+  </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>its settings changed</value>
+  </data>
+  <data name="CheckStaleName" xml:space="preserve">
+    <value>Out-of-Date Layers</value>
+  </data>
+  <data name="CheckStaleDescription" xml:space="preserve">
+    <value>Layers a generator or tool made whose inputs or settings changed since they were built.</value>
+  </data>
+  <data name="CheckStaleOk" xml:space="preserve">
+    <value>Every layer a generator or tool made is up to date.</value>
+  </data>
+  <data name="CheckStaleFound" xml:space="preserve">
+    <value>Some layers are out of date: building them again brings them up to date.</value>
+  </data>
+  <data name="LayerStale" xml:space="preserve">
+    <value>{0} is out of date: {1}.</value>
+  </data>
 </root>

@@ -312,4 +312,34 @@
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} 需要 {1} {2} 或更高版本，而已安装的是 {1} {3}，因此 {1} 不会加载它。</value>
   </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>生成它的内容已更改</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>加载顺序已更改</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>它读取的记录已更改</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>它读取的文件已更改</value>
+  </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>它的设置已更改</value>
+  </data>
+  <data name="CheckStaleName" xml:space="preserve">
+    <value>过时的图层</value>
+  </data>
+  <data name="CheckStaleDescription" xml:space="preserve">
+    <value>由生成器或工具创建、在构建后输入或设置已更改的图层。</value>
+  </data>
+  <data name="CheckStaleOk" xml:space="preserve">
+    <value>由生成器或工具创建的图层均为最新。</value>
+  </data>
+  <data name="CheckStaleFound" xml:space="preserve">
+    <value>部分图层已过时：重新构建即可更新。</value>
+  </data>
+  <data name="LayerStale" xml:space="preserve">
+    <value>{0} 已过时：{1}。</value>
+  </data>
 </root>

@@ -312,4 +312,34 @@
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} nécessite {1} {2} ou ultérieur, et {1} {3} est installé, donc {1} ne le charge pas.</value>
   </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>ce qui l'a produit a changé</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>l'ordre de chargement a changé</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>des enregistrements lus ont changé</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>des fichiers lus ont changé</value>
+  </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>ses paramètres ont changé</value>
+  </data>
+  <data name="CheckStaleName" xml:space="preserve">
+    <value>Calques obsolètes</value>
+  </data>
+  <data name="CheckStaleDescription" xml:space="preserve">
+    <value>Calques créés par un générateur ou un outil dont les entrées ou les réglages ont changé depuis leur génération.</value>
+  </data>
+  <data name="CheckStaleOk" xml:space="preserve">
+    <value>Tous les calques créés par un générateur ou un outil sont à jour.</value>
+  </data>
+  <data name="CheckStaleFound" xml:space="preserve">
+    <value>Certains calques sont obsolètes : les générer à nouveau les met à jour.</value>
+  </data>
+  <data name="LayerStale" xml:space="preserve">
+    <value>{0} est obsolète : {1}.</value>
+  </data>
 </root>

@@ -312,4 +312,34 @@
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} требует {1} {2} или новее, а установлен {1} {3}, поэтому {1} его не загружает.</value>
   </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>изменилось то, что его создало</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>изменился порядок загрузки</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>изменились прочитанные записи</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>изменились прочитанные файлы</value>
+  </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>изменились его настройки</value>
+  </data>
+  <data name="CheckStaleName" xml:space="preserve">
+    <value>Устаревшие слои</value>
+  </data>
+  <data name="CheckStaleDescription" xml:space="preserve">
+    <value>Слои, созданные генератором или инструментом, у которых входные данные или настройки изменились после сборки.</value>
+  </data>
+  <data name="CheckStaleOk" xml:space="preserve">
+    <value>Все слои, созданные генератором или инструментом, актуальны.</value>
+  </data>
+  <data name="CheckStaleFound" xml:space="preserve">
+    <value>Некоторые слои устарели: повторная сборка обновит их.</value>
+  </data>
+  <data name="LayerStale" xml:space="preserve">
+    <value>{0} устарел: {1}.</value>
+  </data>
 </root>

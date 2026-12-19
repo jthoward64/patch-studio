@@ -312,4 +312,34 @@
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} braucht {1} {2} oder neuer, installiert ist {1} {3}, daher lädt {1} es nicht.</value>
   </data>
+  <data name="StaleGenerator" xml:space="preserve">
+    <value>was sie erzeugt hat, hat sich geändert</value>
+  </data>
+  <data name="StaleLoadOrder" xml:space="preserve">
+    <value>die Ladereihenfolge hat sich geändert</value>
+  </data>
+  <data name="StaleRecords" xml:space="preserve">
+    <value>gelesene Records haben sich geändert</value>
+  </data>
+  <data name="StaleFiles" xml:space="preserve">
+    <value>gelesene Dateien haben sich geändert</value>
+  </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>seine Einstellungen haben sich geändert</value>
+  </data>
+  <data name="CheckStaleName" xml:space="preserve">
+    <value>Veraltete Ebenen</value>
+  </data>
+  <data name="CheckStaleDescription" xml:space="preserve">
+    <value>Ebenen, die ein Generator oder Werkzeug erstellt hat und deren Eingaben oder Einstellungen sich seit dem Erstellen geändert haben.</value>
+  </data>
+  <data name="CheckStaleOk" xml:space="preserve">
+    <value>Alle Ebenen, die ein Generator oder Werkzeug erstellt hat, sind aktuell.</value>
+  </data>
+  <data name="CheckStaleFound" xml:space="preserve">
+    <value>Einige Ebenen sind veraltet: Erneutes Erstellen bringt sie auf den neuesten Stand.</value>
+  </data>
+  <data name="LayerStale" xml:space="preserve">
+    <value>{0} ist veraltet: {1}.</value>
+  </data>
 </root>

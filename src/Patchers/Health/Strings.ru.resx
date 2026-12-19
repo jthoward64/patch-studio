@@ -169,13 +169,13 @@
     <value>Грязные правки</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>Plugins, удаляющие records своих masters</value>
+    <value>Plugins, которые удаляют records своих masters или содержат их без изменений</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Ни один plugin не удаляет records своих masters.</value>
+    <value>Ни один plugin не удаляет records своих masters и не содержит их без изменений.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Некоторые plugins удаляют records своих masters.</value>
+    <value>Некоторые plugins удаляют records своих masters или содержат их без изменений.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} удаляет records своих masters ({1}). Удалённый record, который ещё использует другой plugin, может сломать игру; очистка plugin в xEdit восстанавливает и отключает размещённые.</value>
@@ -194,5 +194,20 @@
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} не загружается: ни один активный plugin не назван как он и ни один INI его не перечисляет, поэтому игра никогда не читает его файлы.</value>
+  </data>
+  <data name="CheckDirtyResult" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="CheckDirtyByOrigin" xml:space="preserve">
+    <value>Records сравнивались с plugin, который их добавляет; «Запустить полностью» сравнивает их с masters каждого plugin.</value>
+  </data>
+  <data name="CheckDirtyByMaster" xml:space="preserve">
+    <value>Records сравнивались с последним master каждого plugin, в котором они есть.</value>
+  </data>
+  <data name="DirtySameAsOrigin" xml:space="preserve">
+    <value>{0} содержит records без изменений из plugins, которые их добавляют ({1}), отменяя любые их изменения в plugins, загружаемых раньше. «Запустить полностью» сверяет их с его masters.</value>
+  </data>
+  <data name="DirtySameAsMaster" xml:space="preserve">
+    <value>{0} содержит records без изменений из своих masters ({1}), отменяя их изменения в plugins, загружаемых между ним и этими masters. Очистка plugin в xEdit удаляет их.</value>
   </data>
 </root>

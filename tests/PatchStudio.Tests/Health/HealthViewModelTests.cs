@@ -234,6 +234,44 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
+    public Task DirtyEditsCompareWithEachRecordsOriginAndRunFullComparesWithTheLastMasterThatHasIt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var fix = game.Mod("Fix");
+        var patch = game.Mod("Patch");
+        var plain = armory.Armors.AddNew("Plain");
+        var fancy = armory.Armors.AddNew("Fancy");
+        fancy.Value = 10;
+        fix.Armors.GetOrAddAsOverride(plain).Value = 5;
+        var fixKeyword = fix.Keywords.AddNew("FixKeyword");
+        patch.Armors.GetOrAddAsOverride(plain);
+        var sameFancy = patch.Armors.GetOrAddAsOverride(fancy);
+        (sameFancy.VersionControl, sameFancy.FormVersion) = (7, 43);
+        patch.Armors.GetOrAddAsOverride(armory.Armors.AddNew("Changed")).Value = 3;
+        patch.Armors.AddNew("Own").Keywords = [fixKeyword.ToLink()];
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Dirty() => health.Checks.FirstOrDefault(c => c.Name == "health:dirty");
+        await Ui.Until(() => Dirty() is not null, "the dirty edits check", () => health.Message ?? "").ConfigureAwait(true);
+        (Dirty()!.CanRun, Dirty()!.CanRunFull).ShouldBe((true, true));
+
+        await health.Run.Execute(Dirty()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Dirty()!.Findings.Count == 1, "the origin comparison", () => health.Message ?? "").ConfigureAwait(true);
+        var origin = Dirty()!.Findings[0];
+        (origin.Finding.Code, origin.SubjectList).ShouldBe(("SameAsOrigin", "Patch.esp\nPlain\nFancy"));
+        origin.Text.ShouldStartWith("Patch.esp carries records unchanged from the plugins that add them (2)", Case.Sensitive);
+        Dirty()!.Text.ShouldEndWith("Records were compared with the plugin that adds them; Run Full compares them with each plugin's masters.", Case.Sensitive);
+
+        await health.RunFull.Execute(Dirty()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Dirty()!.Findings is [{ Finding.Code: "SameAsMaster" }], "the full comparison", () => health.Message ?? "").ConfigureAwait(true);
+        var full = Dirty()!.Findings.ShouldHaveSingleItem();
+        (full.SubjectList, full.Text).ShouldBe(("Patch.esp\nFancy",
+            "Patch.esp carries records unchanged from its masters (1), undoing changes to them by plugins loading between it and those masters. Cleaning the plugin in xEdit removes them."));
+        Dirty()!.Text.ShouldBe("Some plugins delete records of their masters or carry them unchanged. Records were compared with each plugin's last master that has them.");
+    });
+
+    [Fact]
     public Task SaysWhenNoPatcherHasChecks() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

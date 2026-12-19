@@ -6144,4 +6144,10 @@
   <data name="BuildBelowProgram" xml:space="preserve">
     <value>{0}: {1}。這是程式，請自行執行。</value>
   </data>
+  <data name="HealthRunFull" xml:space="preserve">
+    <value>完整執行</value>
+  </data>
+  <data name="HealthRunFullTip" xml:space="preserve">
+    <value>執行此檢查完整但較慢的版本</value>
+  </data>
 </root>

@@ -40,7 +40,7 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
         List<CheckRowViewModel> checks =
         [
             .. state.Checks.Select(c => new CheckRowViewModel(
-                    c.Check.Name, c.Check.Info.DisplayName, c.Check.Info.Description, c.Level(acknowledged), TextOf(c), !c.Check.Live,
+                    c.Check.Name, c.Check.Info.DisplayName, c.Check.Info.Description, c.Level(acknowledged), TextOf(c), !c.Check.Live, !c.Check.Live && c.Check.Info.Thorough,
                     [
                         .. c.Findings.Select(f => Row(c.Check.Name, f))
                             .OrderBy(f => f.IsAcknowledged).ThenByDescending(f => f.Finding.Level),

@@ -169,13 +169,13 @@
     <value>Dirty Edits</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>Plugins that delete records of their masters</value>
+    <value>Plugins that delete records of their masters or carry them unchanged</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>No plugin deletes records of its masters.</value>
+    <value>No plugin deletes records of its masters or carries them unchanged.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Some plugins delete records of their masters.</value>
+    <value>Some plugins delete records of their masters or carry them unchanged.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} deletes records of its masters ({1}). A deleted record another plugin still uses can break the game; cleaning the plugin in xEdit undeletes and disables placed ones.</value>
@@ -194,5 +194,20 @@
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} is not loaded: no active plugin is named after it and no INI lists it, so the game never reads its files.</value>
+  </data>
+  <data name="CheckDirtyResult" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="CheckDirtyByOrigin" xml:space="preserve">
+    <value>Records were compared with the plugin that adds them; Run Full compares them with each plugin's masters.</value>
+  </data>
+  <data name="CheckDirtyByMaster" xml:space="preserve">
+    <value>Records were compared with each plugin's last master that has them.</value>
+  </data>
+  <data name="DirtySameAsOrigin" xml:space="preserve">
+    <value>{0} carries records unchanged from the plugins that add them ({1}), undoing any change plugins loading before it make to them. Run Full checks them against its masters.</value>
+  </data>
+  <data name="DirtySameAsMaster" xml:space="preserve">
+    <value>{0} carries records unchanged from its masters ({1}), undoing changes to them by plugins loading between it and those masters. Cleaning the plugin in xEdit removes them.</value>
   </data>
 </root>

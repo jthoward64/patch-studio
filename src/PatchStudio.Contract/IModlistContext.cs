@@ -35,6 +35,10 @@ public interface IModlistContext
     /// <summary>The records of their masters that active plugins mark deleted, in load order; read with <see cref="NewForms"/>.</summary>
     IReadOnlyList<DeletedRecord> DeletedRecords() => [];
 
+    /// <summary>The records active plugins carry unchanged from a master, in load order.</summary>
+    /// <param name="full">Compare each with the last of the plugin's masters that has it; otherwise only with the plugin that adds it, which is quicker but also finds records that undo a later master's change.</param>
+    IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => [];
+
     /// <summary>Whether the plugin is in the active load order.</summary>
     bool IsActive(ModKey plugin);
 

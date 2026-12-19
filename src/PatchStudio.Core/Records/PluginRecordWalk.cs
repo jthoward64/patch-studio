@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Reading;
@@ -33,14 +32,11 @@ public sealed record PluginRecordWalk(IReadOnlyList<NewForms> NewForms, IReadOnl
                 }
                 else if (record.IsDeleted)
                 {
-                    deleted.Add(new DeletedRecord(p.ModKey, record.FormKey, NameOf(record, kinds)));
+                    deleted.Add(new DeletedRecord(p.ModKey, record.FormKey, RecordTypeNames.Of(record, kinds)));
                 }
             }
             return (new NewForms(p.ModKey, ids.Count, ids.Count == 0 ? null : ids.Min(), ids.Count == 0 ? null : ids.Max()), deleted);
         }).TryGet(out var plugin, out _) ? plugin : ((NewForms, List<DeletedRecord>)?)null).OfType<(NewForms New, List<DeletedRecord> Deleted)>().ToList();
         return new([.. read.Select(r => r.New)], [.. read.SelectMany(r => r.Deleted)]);
     }
-
-    private static string NameOf(IMajorRecordGetter record, IReadOnlyList<RecordKind> kinds) =>
-        kinds.FirstOrDefault(k => k.Getter.IsInstanceOfType(record))?.Name ?? record.Registration.Name;
 }

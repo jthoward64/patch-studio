@@ -12,9 +12,10 @@ namespace PatchStudio.ViewModels.Health;
 /// <param name="Level">Its level, leaving out what the user acknowledged.</param>
 /// <param name="Text">What it found, why it failed, or that it has not run.</param>
 /// <param name="CanRun">Whether it runs only when asked, so it has a Run button.</param>
+/// <param name="CanRunFull">Whether it runs only when asked and has a fuller run, so it has a Run Full button.</param>
 /// <param name="Findings">Its findings, acknowledged ones too.</param>
 internal sealed record CheckRowViewModel(
-    string Name, string Title, string? Description, HealthLevel Level, string Text, bool CanRun, IReadOnlyList<FindingRowViewModel> Findings)
+    string Name, string Title, string? Description, HealthLevel Level, string Text, bool CanRun, bool CanRunFull, IReadOnlyList<FindingRowViewModel> Findings)
 {
     public string Glyph => HealthGlyph.Of(Level);
 

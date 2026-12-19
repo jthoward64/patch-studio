@@ -5,4 +5,5 @@ namespace PatchStudio.Contract.Health;
 
 /// <param name="Modlist">The modlist as installed, before the project's layers.</param>
 /// <param name="Project">The open project; null when none is open.</param>
-public sealed record HealthAsk(IModlistContext Modlist, Projects.IProjectView? Project = null);
+/// <param name="Thorough">Whether the user asked for the check's fuller, slower run.</param>
+public sealed record HealthAsk(IModlistContext Modlist, Projects.IProjectView? Project = null, bool Thorough = false);

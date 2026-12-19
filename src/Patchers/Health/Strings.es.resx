@@ -169,13 +169,13 @@
     <value>Ediciones sucias</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>Plugins que eliminan records de sus masters</value>
+    <value>Plugins que eliminan records de sus masters o los incluyen sin cambios</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Ningún plugin elimina records de sus masters.</value>
+    <value>Ningún plugin elimina records de sus masters ni los incluye sin cambios.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Algunos plugins eliminan records de sus masters.</value>
+    <value>Algunos plugins eliminan records de sus masters o los incluyen sin cambios.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} elimina records de sus masters ({1}). Un record eliminado que otro plugin aún usa puede romper el juego; limpiar el plugin en xEdit restaura y desactiva los colocados.</value>
@@ -194,5 +194,20 @@
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} no se carga: ningún plugin activo tiene su nombre y ningún INI lo lista, así que el juego nunca lee sus archivos.</value>
+  </data>
+  <data name="CheckDirtyResult" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="CheckDirtyByOrigin" xml:space="preserve">
+    <value>Los records se compararon con el plugin que los añade; Ejecutar completo los compara con los masters de cada plugin.</value>
+  </data>
+  <data name="CheckDirtyByMaster" xml:space="preserve">
+    <value>Los records se compararon con el último master de cada plugin que los tiene.</value>
+  </data>
+  <data name="DirtySameAsOrigin" xml:space="preserve">
+    <value>{0} incluye records sin cambios de los plugins que los añaden ({1}), deshaciendo cualquier cambio que les hagan los plugins que cargan antes. Ejecutar completo los compara con sus masters.</value>
+  </data>
+  <data name="DirtySameAsMaster" xml:space="preserve">
+    <value>{0} incluye records sin cambios de sus masters ({1}), deshaciendo los cambios que les hacen los plugins que cargan entre él y esos masters. Limpiar el plugin en xEdit los elimina.</value>
   </data>
 </root>

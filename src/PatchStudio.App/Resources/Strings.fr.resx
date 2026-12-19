@@ -6144,4 +6144,10 @@
   <data name="BuildBelowProgram" xml:space="preserve">
     <value>{0} : {1}. C'est un programme : lancez-le vous-même.</value>
   </data>
+  <data name="HealthRunFull" xml:space="preserve">
+    <value>Lancer en entier</value>
+  </data>
+  <data name="HealthRunFullTip" xml:space="preserve">
+    <value>Lance la version complète, plus lente, de cette vérification</value>
+  </data>
 </root>

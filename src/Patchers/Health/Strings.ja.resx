@@ -169,13 +169,13 @@
     <value>ダーティな編集</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>masterのrecordを削除しているplugin</value>
+    <value>masterのrecordを削除している、または変更せずに含んでいるplugin</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>masterのrecordを削除しているpluginはありません。</value>
+    <value>masterのrecordを削除したり、変更せずに含んだりしているpluginはありません。</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>masterのrecordを削除しているpluginがあります。</value>
+    <value>masterのrecordを削除したり、変更せずに含んだりしているpluginがあります。</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0}はmasterのrecordを削除しています：{1}個。他のpluginがまだ使う削除済みrecordはゲームを壊すことがあります。xEditでpluginをクリーニングすると、配置されたものは復元されて無効化されます。</value>
@@ -194,5 +194,20 @@
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0}は読み込まれません。有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームはそのファイルを読みません。</value>
+  </data>
+  <data name="CheckDirtyResult" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="CheckDirtyByOrigin" xml:space="preserve">
+    <value>recordはそれを追加するpluginと比較されました。「完全に実行」は各pluginのmasterと比較します。</value>
+  </data>
+  <data name="CheckDirtyByMaster" xml:space="preserve">
+    <value>recordは各pluginのmasterのうち、それを持つ最後のものと比較されました。</value>
+  </data>
+  <data name="DirtySameAsOrigin" xml:space="preserve">
+    <value>{0}は、recordを追加したpluginから変更せずに含んでいます（{1}個）。先に読み込まれるpluginによる変更は取り消されます。「完全に実行」でmasterと比較できます。</value>
+  </data>
+  <data name="DirtySameAsMaster" xml:space="preserve">
+    <value>{0}はmasterのrecordを変更せずに含んでいます（{1}個）。そのmasterとの間に読み込まれるpluginによる変更は取り消されます。xEditでpluginをクリーニングすると削除されます。</value>
   </data>
 </root>

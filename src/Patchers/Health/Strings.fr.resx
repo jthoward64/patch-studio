@@ -169,13 +169,13 @@
     <value>Modifications sales</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>Plugins qui suppriment des records de leurs masters</value>
+    <value>Plugins qui suppriment des records de leurs masters ou les reprennent sans changement</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Aucun plugin ne supprime de records de ses masters.</value>
+    <value>Aucun plugin ne supprime de records de ses masters ni ne les reprend sans changement.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Certains plugins suppriment des records de leurs masters.</value>
+    <value>Certains plugins suppriment des records de leurs masters ou les reprennent sans changement.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} supprime des records de ses masters ({1}). Un record supprimé qu'un autre plugin utilise encore peut casser le jeu ; nettoyer le plugin dans xEdit restaure et désactive ceux placés.</value>
@@ -194,5 +194,20 @@
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} n'est pas chargée : aucun plugin actif ne porte son nom et aucun INI ne la liste, donc le jeu ne lit jamais ses fichiers.</value>
+  </data>
+  <data name="CheckDirtyResult" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="CheckDirtyByOrigin" xml:space="preserve">
+    <value>Les records ont été comparés au plugin qui les ajoute ; Lancer en entier les compare aux masters de chaque plugin.</value>
+  </data>
+  <data name="CheckDirtyByMaster" xml:space="preserve">
+    <value>Les records ont été comparés au dernier master de chaque plugin qui les contient.</value>
+  </data>
+  <data name="DirtySameAsOrigin" xml:space="preserve">
+    <value>{0} reprend des records sans changement des plugins qui les ajoutent ({1}), annulant toute modification que leur apportent les plugins chargés avant lui. Lancer en entier les compare à ses masters.</value>
+  </data>
+  <data name="DirtySameAsMaster" xml:space="preserve">
+    <value>{0} reprend des records sans changement de ses masters ({1}), annulant les modifications des plugins chargés entre lui et ces masters. Nettoyer le plugin dans xEdit les retire.</value>
   </data>
 </root>

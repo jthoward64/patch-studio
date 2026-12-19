@@ -169,13 +169,13 @@
     <value>髒編輯</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>刪除其 master 中 record 的 plugin</value>
+    <value>刪除其 master 中的 record 或原樣包含它們的 plugin</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>沒有 plugin 刪除其 master 中的 record。</value>
+    <value>沒有 plugin 刪除其 master 中的 record 或原樣包含它們。</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>部分 plugin 刪除了其 master 中的 record。</value>
+    <value>部分 plugin 刪除了其 master 中的 record 或原樣包含它們。</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} 刪除了其 master 中的 record：{1} 個。仍被其他 plugin 使用的已刪除 record 可能破壞遊戲；在 xEdit 中清理該 plugin 會還原並停用已放置的 record。</value>
@@ -194,5 +194,20 @@
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} 未載入：沒有同名的作用中 plugin，也沒有 INI 列出它，因此遊戲從不讀取其中的檔案。</value>
+  </data>
+  <data name="CheckDirtyResult" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="CheckDirtyByOrigin" xml:space="preserve">
+    <value>record 已與新增它們的 plugin 比較；「完整執行」會與每個 plugin 的 master 比較。</value>
+  </data>
+  <data name="CheckDirtyByMaster" xml:space="preserve">
+    <value>record 已與每個 plugin 中包含它們的最後一個 master 比較。</value>
+  </data>
+  <data name="DirtySameAsOrigin" xml:space="preserve">
+    <value>{0} 原樣包含來自新增它們的 plugin 的 record（{1} 個），會撤銷在它之前載入的 plugin 對其所做的任何變更。「完整執行」會將它們與其 master 比較。</value>
+  </data>
+  <data name="DirtySameAsMaster" xml:space="preserve">
+    <value>{0} 原樣包含其 master 中的 record（{1} 個），會撤銷在它與這些 master 之間載入的 plugin 對其所做的變更。在 xEdit 中清理該 plugin 會移除它們。</value>
   </data>
 </root>

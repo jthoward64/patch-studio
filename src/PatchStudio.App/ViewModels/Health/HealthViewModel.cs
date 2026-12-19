@@ -43,6 +43,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         Forget = ReactiveCommand.CreateFromTask<UnusedRowViewModel>(row => act([new AcknowledgeFindings([row.Acknowledgement], Clear: true)]));
         ShowAll = ReactiveCommand.Create(() => ShowLayer(null));
         Run = ReactiveCommand.Create<CheckRowViewModel>(row => _requests.OnNext(new Request(_session, row.Name)));
+        RunFull = ReactiveCommand.Create<CheckRowViewModel>(row => _requests.OnNext(new Request(_session, row.Name, Thorough: true)));
         _subscriptions.Add(Observable.Merge(CarryOut.ThrownExceptions, Acknowledge.ThrownExceptions, AcknowledgeKind.ThrownExceptions, AcknowledgeCheck.ThrownExceptions,
                 Unacknowledge.ThrownExceptions, Forget.ThrownExceptions)
             .Subscribe(e => Message = ProblemText.Of(e)));
@@ -168,6 +169,9 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <summary>Runs a check that runs only when asked.</summary>
     public ReactiveCommand<CheckRowViewModel, Unit> Run { get; }
 
+    /// <summary>Runs a check's fuller, slower run.</summary>
+    public ReactiveCommand<CheckRowViewModel, Unit> RunFull { get; }
+
     /// <summary>Lists only the findings about a layer, or every finding.</summary>
     /// <param name="layer">The layer's ID; null for every finding.</param>
     public void ShowLayer(string? layer)
@@ -195,7 +199,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         }
         var state = _state is { } kept && ReferenceEquals(kept.Patchers, session.Patchers) ? kept.State : HealthState.Of(session.Patchers);
         var project = new SessionProjectView(session);
-        state = request.Check is { } check ? state.Run(check, session.Modlist, project) : state.Refresh(session.Modlist, project);
+        state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project) : state.Refresh(session.Modlist, project);
         _state = (session.Patchers, state);
         return HealthReading.Of(session, state);
     }
@@ -239,5 +243,5 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     }
 
     // a check named runs whether live or not; none named refreshes the live ones
-    private sealed record Request(ProjectSession? Session, string? Check);
+    private sealed record Request(ProjectSession? Session, string? Check, bool Thorough = false);
 }

@@ -39,6 +39,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual IReadOnlyList<DeletedRecord> DeletedRecords() => modlist.DeletedRecords();
 
     /// <inheritdoc/>
+    public virtual IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => modlist.IdenticalRecords(full);
+
+    /// <inheritdoc/>
     public virtual IEnumerable<FormKey> Keywords => modlist.Keywords;
 
     /// <inheritdoc/>

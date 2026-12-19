@@ -34,6 +34,8 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<FormKey, int?>? _questsPointingAt;
     private readonly Lazy<IReadOnlyList<UnresolvedLink>>? _unresolvedLinks;
     private readonly Lazy<PluginRecordWalk> _walk;
+    private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsOrigin;
+    private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsMaster;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -63,6 +65,8 @@ public sealed class ModlistContext : IModlistContext
     {
         _unresolvedLinks = unresolvedLinks is null ? null : new(unresolvedLinks);
         _walk = new(() => PluginRecordWalk.Of(data, recordKinds ?? []));
+        _sameAsOrigin = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: false));
+        _sameAsMaster = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: true));
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
         _formsOf = formsOf;
@@ -145,6 +149,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<NewForms> NewForms() => _walk.Value.NewForms;
 
     public IReadOnlyList<DeletedRecord> DeletedRecords() => _walk.Value.Deleted;
+
+    public IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => (full ? _sameAsMaster : _sameAsOrigin).Value;
 
     public ArchiveListing Archives => field ??= ArchiveFiles.Of(Data);
 

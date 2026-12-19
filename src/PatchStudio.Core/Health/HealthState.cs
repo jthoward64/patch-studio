@@ -26,12 +26,13 @@ public sealed record HealthState(IReadOnlyList<CheckState> Checks)
     /// <param name="modlist">The modlist as installed.</param>
     /// <param name="project">The open project; null with none open.</param>
     public HealthState Refresh(ModlistContext modlist, IProjectView? project) =>
-        new([.. Checks.AsParallel().AsOrdered().Select(c => c.Check.Live && (c.Inputs is null || c.Inputs.Changed(modlist, project)) ? c.Run(modlist, project) : c)]);
+        new([.. Checks.AsParallel().AsOrdered().Select(c => c.Check.Live && (c.Inputs is null || c.Inputs.Changed(modlist, project)) ? c.Run(modlist, project, thorough: false) : c)]);
 
     /// <summary>Runs one check, live or not, as the user asks.</summary>
     /// <param name="check">Its qualified name.</param>
+    /// <param name="thorough">Whether the user asked for its fuller run.</param>
     /// <param name="modlist">The modlist as installed.</param>
     /// <param name="project">The open project; null with none open.</param>
-    public HealthState Run(string check, ModlistContext modlist, IProjectView? project) =>
-        new([.. Checks.Select(c => c.Check.Name == check ? c.Run(modlist, project) : c)]);
+    public HealthState Run(string check, bool thorough, ModlistContext modlist, IProjectView? project) =>
+        new([.. Checks.Select(c => c.Check.Name == check ? c.Run(modlist, project, thorough) : c)]);
 }

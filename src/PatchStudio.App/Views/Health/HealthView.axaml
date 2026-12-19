@@ -34,6 +34,9 @@ SPDX-License-Identifier: GPL-3.0-only
                   </DockPanel.ContextFlyout>
                   <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ProgramRun}" IsVisible="{Binding CanRun}" CommandParameter="{Binding}"
                           Command="{Binding $parent[UserControl].((vm:HealthViewModel)DataContext).Run}" />
+                  <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.HealthRunFull}" IsVisible="{Binding CanRunFull}" CommandParameter="{Binding}"
+                          ToolTip.Tip="{x:Static res:Strings.HealthRunFullTip}"
+                          Command="{Binding $parent[UserControl].((vm:HealthViewModel)DataContext).RunFull}" />
                   <TextBlock Text="{Binding Glyph}" Width="18" VerticalAlignment="Center"
                              Classes.success="{Binding IsOk}" Classes.warning="{Binding IsWarning}" Classes.danger="{Binding IsProblem}" />
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" ToolTip.Tip="{Binding Description}" />

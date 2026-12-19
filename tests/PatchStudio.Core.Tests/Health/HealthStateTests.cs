@@ -36,7 +36,7 @@ public sealed class HealthStateTests
         state = state.Refresh(session.Modlist, null).Refresh(session.Modlist, null);
         (file.Runs, nothing.Runs, asked.Runs).ShouldBe((1, 1, 0));
 
-        state = state.Run("p:asked", session.Modlist, null);
+        state = state.Run("p:asked", thorough: false, session.Modlist, null);
         asked.Runs.ShouldBe(1);
         tree.File(Texture, "changed");
         var now = ToolProjects.Open(tree, project).Modlist;

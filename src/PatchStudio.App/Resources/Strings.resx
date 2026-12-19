@@ -6198,4 +6198,10 @@
   <data name="BuildBelowProgram" xml:space="preserve">
     <value>{0}: {1}. A program: run it yourself.</value>
   </data>
+  <data name="HealthRunFull" xml:space="preserve">
+    <value>Run Full</value>
+  </data>
+  <data name="HealthRunFullTip" xml:space="preserve">
+    <value>Runs the complete, slower version of this check</value>
+  </data>
 </root>

@@ -6144,4 +6144,10 @@
   <data name="BuildBelowProgram" xml:space="preserve">
     <value>{0}: {1}. Ein Programm: selbst ausführen.</value>
   </data>
+  <data name="HealthRunFull" xml:space="preserve">
+    <value>Vollständig ausführen</value>
+  </data>
+  <data name="HealthRunFullTip" xml:space="preserve">
+    <value>Führt die vollständige, langsamere Version dieser Prüfung aus</value>
+  </data>
 </root>

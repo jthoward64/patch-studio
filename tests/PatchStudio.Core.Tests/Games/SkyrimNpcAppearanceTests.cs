@@ -77,7 +77,7 @@ public sealed class SkyrimNpcAppearanceTests : IDisposable
     public void EveryFieldReadsAndCopiesAlone()
     {
         Appearance.Fields.Where(f => f.On).Select(f => f.Name).ShouldBe(
-            ["FaceMorph", "FaceParts", "TintLayers", "TextureLighting", "Height", "Weight", "OppositeSexAnimations", "HeadParts", "HairColor", "HeadTexture", "WornArmor"]);
+            ["FaceMorph", "FaceParts", "TintLayers", "TextureLighting", "Height", "Weight", "HeadParts", "HairColor", "HeadTexture", "WornArmor"]);
         Appearance.Fields.Select(f => f.Name).ShouldContain("Race");
         Appearance.Fields.Select(f => f.Name).ShouldNotContain("EditorID");
 

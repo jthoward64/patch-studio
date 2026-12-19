@@ -20,7 +20,7 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
         new("TextureLighting", On: true),
         new("Height", On: true),
         new("Weight", On: true),
-        Flag("OppositeSexAnimations", on: true, RecordFlagKind.OppositeGenderAnims),
+        Flag("OppositeSexAnimations", on: false, RecordFlagKind.OppositeGenderAnims),
         new("HeadParts", On: true, n => ((INpcGetter)n).HeadParts.Select(p => p.FormKey)),
         new("HairColor", On: true, n => [((INpcGetter)n).HairColor.FormKey]),
         new("HeadTexture", On: true, n => [((INpcGetter)n).HeadTexture.FormKey]),

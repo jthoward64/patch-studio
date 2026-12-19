@@ -22,7 +22,7 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
         new("HeightMax", On: true),
         new("Weight", On: true),
         new("FacialMorphIntensity", On: true),
-        Flag("OppositeSexAnimations", on: true, RecordFlagKind.OppositeGenderAnims),
+        Flag("OppositeSexAnimations", on: false, RecordFlagKind.OppositeGenderAnims),
         new("HeadParts", On: true, n => ((INpcGetter)n).HeadParts.Select(p => p.FormKey)),
         new("HairColor", On: true, n => [((INpcGetter)n).HairColor.FormKey]),
         new("FacialHairColor", On: true, n => [((INpcGetter)n).FacialHairColor.FormKey]),

@@ -94,7 +94,7 @@ public sealed class Fallout4NpcAppearanceTests : IDisposable
         Appearance.Fields.Where(f => f.On).Select(f => f.Name).ShouldBe(
         [
             "FaceMorphs", "Morphs", "FaceTintingLayers", "TextureLighting", "BodyMorphRegionValues", "HeightMin", "HeightMax", "Weight", "FacialMorphIntensity",
-            "OppositeSexAnimations", "HeadParts", "HairColor", "FacialHairColor", "HeadTexture", "Skin",
+            "HeadParts", "HairColor", "FacialHairColor", "HeadTexture", "Skin",
         ]);
         Appearance.Fields.Select(f => f.Name).ShouldContain("Race");
 

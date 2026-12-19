@@ -4515,6 +4515,9 @@
   <data name="StaleFiles" xml:space="preserve">
     <value>読み取ったファイルが変わりました</value>
   </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>設定が変わりました</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>そのレコードを選択</value>
   </data>

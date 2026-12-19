@@ -14,7 +14,4 @@ internal static class TerrainSettingsXml
     public static XElement ToXml(TerrainSettings settings) => new(Name(Element), LodSettingsXml.Worlds(settings.Worlds), LodSettingsXml.Options("option", settings.Options));
 
     public static TerrainSettings FromXml(XElement element) => new() { Worlds = LodSettingsXml.Worlds(element), Options = LodSettingsXml.Options(element, "option") };
-
-    /// <summary>Another for other settings.</summary>
-    public static string PrintOf(TerrainSettings settings) => LodSettingsXml.PrintOf(ToXml(settings));
 }

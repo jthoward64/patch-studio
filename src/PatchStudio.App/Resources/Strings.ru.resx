@@ -4515,6 +4515,9 @@
   <data name="StaleFiles" xml:space="preserve">
     <value>изменились прочитанные файлы</value>
   </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>изменились его настройки</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Выбрать его записи</value>
   </data>

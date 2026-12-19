@@ -133,7 +133,6 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
                 new Dictionary<string, object>(StringComparer.Ordinal)
                 {
                     [LayerRun.BuiltSetting] = id,
-                    [PatchStatus.Asked] = PatchStatus.PrintOf(patching),
                     [PatchStatus.Below] = dressed.Print,
                 },
                 DateTimeOffset.Now)

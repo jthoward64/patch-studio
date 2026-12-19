@@ -18,6 +18,9 @@ public enum StaleReason
     /// <summary>A file it read, a folder it listed, or a rule file installed for a framework that changes records of the types it read changed, appeared
     /// or went away.</summary>
     Files,
+
+    /// <summary>The layer's own settings changed since it ran.</summary>
+    Settings,
 }
 
 /// <summary>Whether a generated layer is stale, and why.</summary>

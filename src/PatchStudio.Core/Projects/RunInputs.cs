@@ -16,13 +16,16 @@ public sealed record RunInputs(
     /// <summary>Whether the files read and folders listed were those the layers below leave over the modlist's, as a tool sees them.</summary>
     public bool OverLayers { get; init; }
 
+    /// <summary>A fingerprint of the layer's own settings as it ran; null for a layer with none.</summary>
+    public string? Settings { get; init; }
+
     /// <summary>Inputs of a run that recorded none.</summary>
     public static RunInputs None { get; } =
         new(null, new Dictionary<string, string>(), new Dictionary<string, string>(), new HashSet<FormKey>());
 
     /// <summary>Whether the inputs are the same.</summary>
     public bool SameAs(RunInputs other) =>
-        Below == other.Below && OverLayers == other.OverLayers && Same(Files, other.Files) && Same(Listings, other.Listings) && Asked.SetEquals(other.Asked);
+        Below == other.Below && OverLayers == other.OverLayers && Settings == other.Settings && Same(Files, other.Files) && Same(Listings, other.Listings) && Asked.SetEquals(other.Asked);
 
     private static bool Same<TKey>(IReadOnlyDictionary<TKey, string> a, IReadOnlyDictionary<TKey, string> b) =>
         a.Count == b.Count && a.All(p => b.TryGetValue(p.Key, out var v) && v == p.Value);

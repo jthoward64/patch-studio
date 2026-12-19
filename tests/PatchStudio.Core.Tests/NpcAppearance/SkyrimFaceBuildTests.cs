@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.NpcAppearance;
@@ -23,6 +24,8 @@ public sealed class SkyrimFaceBuildTests : IDisposable
     private readonly Npc _lydia;
     private readonly Npc _faendal;
     private readonly Npc _camilla;
+    private readonly DataSource _source;
+    private readonly ProjectSession _session;
     private readonly Npc _plain;
     private readonly Npc _hulda;
     private readonly Race _nord;
@@ -72,9 +75,9 @@ public sealed class SkyrimFaceBuildTests : IDisposable
             },
             Mods = new Dictionary<string, FaceModSettings>(StringComparer.OrdinalIgnoreCase) { ["FaceA"] = new() { Added = new HashSet<string>(StringComparer.Ordinal) { "Sex" } } },
         };
-        var source = new DataSource(
+        var source = _source = new DataSource(
             GameRelease.SkyrimSE, [DataSource.GameLayer(_tree.Path("game"), IdentityMap.Instance), Layer("FaceA"), Layer("Carry")], _tree.Path("plugins.txt"), [], []);
-        var session = new ProjectSession(
+        var session = _session = new ProjectSession(
             GameData.Load(source),
             new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = faces }], [new LayerItem("f")]),
             _tree.Path("project"),
@@ -127,6 +130,31 @@ public sealed class SkyrimFaceBuildTests : IDisposable
 
         written.Npcs.Single(n => n.FormKey == _hulda.FormKey).Height.ShouldBe(1.0f);
         _built.Problems.OfType<FaceAlreadyLoads>().ShouldBe([new FaceAlreadyLoads(_plain.FormKey, Carry)]);
+    }
+
+    [Fact]
+    public void ABuiltLayerIsOutOfDateForItsSettingsOnceAChoiceChangesAndUpToDateAgainOnUndo()
+    {
+        _session.StalenessOf("f").Reasons.ShouldBeEmpty();
+
+        var faces = _session.Project.Layers.Single(l => l.Id == "f").Faces!;
+        _session.Edit(p => LayerOperations.Choose(p, "f", faces with { Chosen = faces.Chosen.Where(c => c.Key != _lydia.FormKey).ToDictionary() }));
+        _session.StalenessOf("f").Reasons.ShouldBe([StaleReason.Settings]);
+
+        _session.Undo();
+        _session.StalenessOf("f").Reasons.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ABuiltLayerSavedAndOpenedAgainKeepsItsChoicesAndIsUpToDate()
+    {
+        var folder = _tree.Path("saved");
+        ProjectFolder.Create(folder, _session.Project);
+
+        var again = new ProjectSession(GameData.Load(_source), ProjectFolder.Load(folder).Unwrap().Project, folder, []);
+
+        again.Project.Layers.Single(l => l.Id == "f").Faces!.Chosen.ShouldBe(_session.Project.Layers.Single(l => l.Id == "f").Faces!.Chosen, ignoreOrder: true);
+        again.StalenessOf("f").Reasons.ShouldBeEmpty();
     }
 
     public void Dispose() => _tree.Dispose();

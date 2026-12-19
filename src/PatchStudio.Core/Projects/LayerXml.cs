@@ -15,12 +15,7 @@ internal static class LayerXml
         new XAttribute("id", layer.Id),
         new XAttribute("name", layer.Name),
         new XAttribute("target", layer.Target),
-        layer.Patching is { } patching ? MeshPatchingXml.ToXml(patching) : null,
-        layer.Behaviors is { } behaviors ? BehaviorPatchingXml.ToXml(behaviors) : null,
-        layer.Lod is { } lod ? LodSettingsXml.ToXml(lod) : null,
-        layer.Terrain is { } terrain ? TerrainSettingsXml.ToXml(terrain) : null,
-        layer.Grass is { } grass ? GrassSettingsXml.ToXml(grass) : null,
-        layer.Faces is { } faces ? NpcFaceChoicesXml.ToXml(faces) : null,
+        LayerSettings.Elements(layer),
         layer.Run is { } run
             ? RunElement(run, ContentHash(layer) ?? throw new InvalidOperationException($"Layer {layer.Id}'s content has no name yet"))
             : layer.Outfits is { } outfits ? OutfitChoicesXml.ToXml(outfits)
@@ -107,12 +102,12 @@ internal static class LayerXml
             return null;
         }
         var mask = element.Element(Name("mask"))?.Elements(Name("entry")).Select(Masked).ToList() ?? [];
-        var faces = element.Element(Name(NpcFaceChoicesXml.Element)) is { } chosen ? NpcFaceChoicesXml.FromXml(chosen) : null;
         var patching = element.Element(Name(MeshPatchingXml.Element)) is { } patched ? MeshPatchingXml.FromXml(patched) : null;
         var behaviors = element.Element(Name(BehaviorPatchingXml.Element)) is { } applied ? BehaviorPatchingXml.FromXml(applied) : null;
         var lod = element.Element(Name(LodSettingsXml.Element)) is { } distant ? LodSettingsXml.FromXml(distant) : null;
         var terrain = element.Element(Name(TerrainSettingsXml.Element)) is { } land ? TerrainSettingsXml.FromXml(land) : null;
         var grass = element.Element(Name(GrassSettingsXml.Element)) is { } grown ? GrassSettingsXml.FromXml(grown) : null;
+        var faces = element.Element(Name(NpcFaceChoicesXml.Element)) is { } chosen ? NpcFaceChoicesXml.FromXml(chosen) : null;
         LayerRun? run = null;
         if (element.Element(Name("run")) is { } ran)
         {

@@ -56,7 +56,7 @@ public static class LayerOperations
     /// <param name="created">The new content's created records.</param>
     /// <param name="run">The new run.</param>
     public static Project Rerun(Project project, string layer, IReadOnlyList<Contract.Rules.Rule> rules, IReadOnlyList<CreateRecord> created, LayerRun run) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Rules = rules, Created = created, Run = run } : l)] };
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Rules = rules, Created = created, Run = LayerSettings.Stamped(l, run) } : l)] };
 
     /// <summary>The project with what a BodySlide layer has built replaced.</summary>
     public static Project Choose(Project project, string layer, OutfitChoices outfits) =>

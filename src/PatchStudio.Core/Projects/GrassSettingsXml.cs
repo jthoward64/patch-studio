@@ -23,7 +23,4 @@ internal static class GrassSettingsXml
         AsInGame = (bool?)element.Attribute("asInGame") ?? false,
         OnGraphicsCard = (bool?)element.Attribute("onGraphicsCard") ?? false,
     };
-
-    /// <summary>Another for other settings.</summary>
-    public static string PrintOf(GrassSettings settings) => LodSettingsXml.PrintOf(ToXml(settings));
 }

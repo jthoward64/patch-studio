@@ -4566,6 +4566,9 @@
   <data name="StaleFiles" xml:space="preserve">
     <value>input files changed</value>
   </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>its settings changed</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Select Its Records</value>
   </data>

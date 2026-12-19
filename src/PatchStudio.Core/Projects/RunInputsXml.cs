@@ -12,7 +12,7 @@ internal static class RunInputsXml
 {
     /// <returns>Null for a run that recorded none.</returns>
     public static XElement? ToXml(RunInputs inputs) =>
-        inputs.Below is null && inputs.Files.Count == 0 && inputs.Listings.Count == 0 && inputs.Asked.Count == 0
+        inputs.Below is null && inputs.Settings is null && inputs.Files.Count == 0 && inputs.Listings.Count == 0 && inputs.Asked.Count == 0
             ? null
             : new XElement(
                 Name("inputs"),
@@ -26,6 +26,7 @@ internal static class RunInputsXml
                     }
                     : null,
                 inputs.OverLayers ? new XAttribute("overLayers", true) : null,
+                inputs.Settings is { } settings ? new XAttribute("settings", settings) : null,
                 inputs.Files.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => new XElement(Name("file"), new XAttribute("path", f.Key), new XAttribute("print", f.Value))),
                 inputs.Listings.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => new XElement(Name("listing"), new XAttribute("folder", f.Key), new XAttribute("print", f.Value))),
                 inputs.Asked.Select(a => a.ToString()).Order(StringComparer.Ordinal).Select(a => new XElement(Name("asked"), new XAttribute("record", a))));
@@ -51,6 +52,7 @@ internal static class RunInputsXml
             asked)
         {
             OverLayers = (bool?)inputs.Attribute("overLayers") ?? false,
+            Settings = (string?)inputs.Attribute("settings"),
         };
     }
 }

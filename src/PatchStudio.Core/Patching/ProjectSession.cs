@@ -403,6 +403,7 @@ public sealed class ProjectSession
             .. below is not null && InputFingerprints.PluginsNow(Modlist.Data) != below.Plugins ? [StaleReason.LoadOrder] : Array.Empty<StaleReason>(),
             .. below is not null && state.Replay.LayerPrints.Below(Counted(state, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
             .. frameworks || files ? [StaleReason.Files] : Array.Empty<StaleReason>(),
+            .. LayerSettings.Print(state.Project.Layers.First(l => l.Id == layer)) != inputs.Settings ? [StaleReason.Settings] : Array.Empty<StaleReason>(),
         ];
         return new Staleness(reasons);
     }

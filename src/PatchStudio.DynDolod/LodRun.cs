@@ -162,11 +162,10 @@ internal sealed class LodRun : IDisposable
     /// <param name="name">What the layer's step is called.</param>
     /// <param name="generator">What its layers name their generator by.</param>
     /// <param name="version">The program's.</param>
-    /// <param name="asked">Tells the settings from others.</param>
     /// <param name="outputs">The folders they wrote into, of which the last wins.</param>
     /// <param name="messages">Errors and warnings along the way.</param>
     /// <param name="cancel">Stops it.</param>
-    public LodOutcome Take(string name, string generator, string version, string asked, IReadOnlyList<string> outputs, IReadOnlyList<string> messages, CancellationToken cancel)
+    public LodOutcome Take(string name, string generator, string version, IReadOnlyList<string> outputs, IReadOnlyList<string> messages, CancellationToken cancel)
     {
         _pinned.Dispose();
         if (new DriveInfo(_kept.Root).AvailableFreeSpace < Room)
@@ -191,7 +190,6 @@ internal sealed class LodRun : IDisposable
                 new Dictionary<string, object>(StringComparer.Ordinal)
                 {
                     [LayerRun.BuiltSetting] = part.Recipe,
-                    [LodStatus.Asked] = asked,
                     [LodStatus.Read] = _print,
                 },
                 DateTimeOffset.Now);

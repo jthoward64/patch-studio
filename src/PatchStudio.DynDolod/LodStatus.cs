@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
@@ -16,9 +17,6 @@ public sealed record LodStatus(WholeBuild? Built, bool Settings, bool Changed)
     /// <summary>The setting of a run that keeps what it read.</summary>
     internal const string Read = "read";
 
-    /// <summary>The setting of a run that keeps what it was asked for.</summary>
-    internal const string Asked = "asked";
-
     /// <param name="session">The project.</param>
     /// <param name="layer">A DynDOLOD, xLODGen or grass cache layer of it.</param>
     public static LodStatus Of(ProjectSession session, RulesLayer layer)
@@ -30,12 +28,12 @@ public sealed record LodStatus(WholeBuild? Built, bool Settings, bool Changed)
             return new(null, false, false);
         }
         var run = layer.Run!.Settings;
-        var (asked, sources) = layer switch
+        var sources = layer switch
         {
-            { Terrain: { } terrain } => (TerrainSettingsXml.PrintOf(terrain), LodSources.Terrain),
-            { Grass: { } grass } => (GrassSettingsXml.PrintOf(grass), LodSources.Grass),
-            _ => (LodSettingsXml.PrintOf(layer.Lod ?? LodSettings.Default), LodSources.Detail),
+            { Terrain: not null } => LodSources.Terrain,
+            { Grass: not null } => LodSources.Grass,
+            _ => LodSources.Detail,
         };
-        return new(built, (run.GetValueOrDefault(Asked) as string) != asked, (run.GetValueOrDefault(Read) as string) != LodInputs.Print(session, layer.Id, sources));
+        return new(built, session.StalenessOf(layer.Id).Reasons.Contains(StaleReason.Settings), (run.GetValueOrDefault(Read) as string) != LodInputs.Print(session, layer.Id, sources));
     }
 }

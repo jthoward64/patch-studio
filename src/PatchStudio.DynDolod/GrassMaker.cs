@@ -84,7 +84,7 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
         {
             File.WriteAllBytes(Path.Combine(grass, Path.GetFileName(path)), None);
         }
-        return run.Take(Name, Generator, program.Version(), GrassSettingsXml.PrintOf(settings), [made], warnings, cancel) with { Skipped = Skipped(worlds, settings, files) };
+        return run.Take(Name, Generator, program.Version(), [made], warnings, cancel) with { Skipped = Skipped(worlds, settings, files) };
     }
 
     private (FolderChanges Changes, IReadOnlyList<string> Warnings) Ran(

@@ -83,6 +83,6 @@ public sealed class TerrainMaker(ProjectSession session, TerrainProgram program,
             throw new LodFailedException(LodFailure.Stopped, string.Join(", ", others));
         }
         progress?.Report(new(LodStage.Taking));
-        return (settings, run.Take(Name, Generator, program.Version(), TerrainSettingsXml.PrintOf(settings), [output], said.Messages, cancel));
+        return (settings, run.Take(Name, Generator, program.Version(), [output], said.Messages, cancel));
     }
 }

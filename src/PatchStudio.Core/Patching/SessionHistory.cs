@@ -183,7 +183,7 @@ internal sealed class SessionHistory
                     var resolved = TraitGestures.Resolve(
                         step.Actions, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                     var filled = LayerEdits.Apply(into, id, resolved);
-                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = step.Run, Carried = step.Carried, Files = step.Files, State = step.State } : l)] };
+                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = LayerSettings.Stamped(l, step.Run), Carried = step.Carried, Files = step.Files, State = step.State } : l)] };
                 }
                 _history.Do(project);
                 if (active is not null)

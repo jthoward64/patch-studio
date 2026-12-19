@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Security.Cryptography;
-using System.Text;
 using System.Xml.Linq;
 using static PatchStudio.Core.Projects.ProjectXmlNames;
 
@@ -29,11 +27,6 @@ internal static class LodSettingsXml
         TexGen = Options(element, "texGen"),
         Rules = element.Element(Name("rules")) is { } rules ? [.. rules.Elements(Name("rule")).Select(r => r.Value)] : null,
     };
-
-    /// <summary>Another for other settings.</summary>
-    public static string PrintOf(LodSettings settings) => PrintOf(ToXml(settings));
-
-    internal static string PrintOf(XElement settings) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(settings.ToString(SaveOptions.DisableFormatting))))[..16];
 
     internal static XElement? Worlds(IReadOnlyList<string>? worlds) =>
         worlds is null ? null : new(Name("worlds"), worlds.Order(StringComparer.OrdinalIgnoreCase).Select(w => new XElement(Name("world"), new XAttribute("name", w))));

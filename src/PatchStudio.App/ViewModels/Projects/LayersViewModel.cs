@@ -759,6 +759,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         StaleReason.Generator => Strings.StaleGenerator,
         StaleReason.LoadOrder => Strings.StaleLoadOrder,
         StaleReason.Records => Strings.StaleRecords,
+        StaleReason.Settings => Strings.StaleSettings,
         _ => Strings.StaleFiles,
     };
 

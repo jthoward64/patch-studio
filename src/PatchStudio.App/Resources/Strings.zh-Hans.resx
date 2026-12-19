@@ -4515,6 +4515,9 @@
   <data name="StaleFiles" xml:space="preserve">
     <value>它读取的文件已更改</value>
   </data>
+  <data name="StaleSettings" xml:space="preserve">
+    <value>它的设置已更改</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>选择其记录</value>
   </data>

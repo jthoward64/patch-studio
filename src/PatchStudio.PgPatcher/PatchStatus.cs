@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
@@ -17,9 +18,6 @@ namespace PatchStudio.PgPatcher;
 /// <param name="Hidden">Whether a BodySlide layer is above it, whose meshes it does not see.</param>
 public sealed record PatchStatus(bool Built, int Files, string? Edited, bool Broken, bool Settings, bool Outfits, bool Hidden)
 {
-    /// <summary>The setting of a run that keeps what the layer asked for.</summary>
-    internal const string Asked = "patching";
-
     /// <summary>The setting of a run that keeps what the outfits below came to.</summary>
     internal const string Below = "outfits";
 
@@ -39,17 +37,9 @@ public sealed record PatchStatus(bool Built, int Files, string? Edited, bool Bro
             whole.Files,
             whole.Edited,
             whole.Broken,
-            (layer.Run!.Settings.GetValueOrDefault(Asked) as string) != PrintOf(layer.Patching ?? MeshPatching.Default),
+            session.StalenessOf(layer.Id).Reasons.Contains(StaleReason.Settings),
             (layer.Run!.Settings.GetValueOrDefault(Below) as string) != OutfitsBelow.Of(session, layer.Id).Print,
             hidden);
     }
 
-    /// <summary>Tells one way of patching from another.</summary>
-    internal static string PrintOf(MeshPatching patching) => string.Join('\n',
-    [
-        .. Enum.GetValues<MeshOption>().Where(patching.IsOn).Select(o => o.ToString()),
-        .. (patching.Only ?? []).Select(m => $"only|{m}"),
-        .. (patching.Never ?? MeshDefaults.Never).Select(m => $"never|{m}"),
-        .. patching.Mods.Select(m => $"{m.Place}|{m.Mod}|{m.Other}"),
-    ]);
 }

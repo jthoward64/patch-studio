@@ -83,7 +83,7 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
                 }
             }
             progress?.Report(new(LodStage.Taking));
-            var outcome = run.Take("DynDOLOD", Generator, program.Version(), LodSettingsXml.PrintOf(settings), [made, over], [.. texGenSaid, .. detail.Messages], cancel);
+            var outcome = run.Take("DynDOLOD", Generator, program.Version(), [made, over], [.. texGenSaid, .. detail.Messages], cancel);
             return (settings, outcome with { Summary = LodSummary.Keep(app.Folder, ProjectFolder.LayerOwn(session.Folder, layer)), TexturesFrom = texturesFrom });
         }
         finally

@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using PatchStudio.Contract;
+using PatchStudio.Contract.Health;
+using PatchStudio.Patchers.Kit;
+
+namespace PatchStudio.Patchers.Health;
+
+/// <summary>DLL plugins installed without the script extender that loads them, or without one or an Address Library for the game's version.</summary>
+internal sealed class ExtenderCheck : IHealthCheck
+{
+    public HealthCheckInfo Info { get; } = new("extender", Strings.CheckExtenderName, Strings.CheckExtenderDescription);
+
+    public bool Live => true;
+
+    public HealthResult Run(HealthAsk ask)
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        if (ScriptExtender.Of(ask.Modlist.Release) is not { } extender)
+        {
+            return HealthResult.Ok(Strings.CheckExtenderNone);
+        }
+        List<string> installed = [.. ask.Modlist.FilesUnder(extender.Plugins, nested: false).Select(Path.GetFileName).OfType<string>()];
+        List<string> dlls = [.. installed.Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))];
+        if (dlls.Count == 0)
+        {
+            return HealthResult.Ok(Strings.FormatCheckExtenderNoPlugins(extender.Plugins));
+        }
+        var game = ask.Modlist.GameVersion;
+        var folder = ask.Modlist.GameFolderFiles.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<FileSubject> plugins = [.. dlls.Select(d => new FileSubject($"{extender.Plugins}/{d}"))];
+        List<Finding> findings = [];
+        if (!folder.Contains(extender.Loader))
+        {
+            findings.Add(new(HealthLevel.Problem, "ExtenderMissing", new PatcherText(Strings.FormatExtenderMissing(dlls.Count, extender.Plugins, extender.Name, extender.Loader)), [.. plugins]));
+        }
+        else if (game is not null && !folder.Contains(extender.Runtime(game)))
+        {
+            List<string> others = [.. folder.Where(f => f.StartsWith(extender.RuntimePrefix, StringComparison.OrdinalIgnoreCase) && f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.OrdinalIgnoreCase)];
+            findings.Add(new(HealthLevel.Problem, "ExtenderVersion", new PatcherText(Strings.FormatExtenderVersion(
+                extender.Name, game.ToString(3), extender.Runtime(game), others.Count == 0 ? Strings.ExtenderNoRuntime : Punctuation.List(others))), [.. plugins]));
+        }
+        if (game is not null && !extender.AddressLibrary(game).Any(f => installed.Contains(f, StringComparer.OrdinalIgnoreCase)))
+        {
+            findings.Add(new(HealthLevel.Warning, "AddressLibraryMissing", new PatcherText(Strings.FormatAddressLibraryMissing(
+                extender.Name, game.ToString(), extender.AddressLibrary(game).First(), extender.Plugins)), [.. plugins]));
+        }
+        var text = findings.Count > 0 ? Strings.FormatCheckExtenderFound(dlls.Count, extender.Plugins)
+            : game is null ? Strings.FormatCheckExtenderInstalled(dlls.Count, extender.Plugins, extender.Name)
+            : Strings.FormatCheckExtenderOk(dlls.Count, extender.Plugins, extender.Name, game.ToString(3));
+        return new HealthResult(game is null ? Strings.FormatSentences(text, Strings.ExtenderVersionUnknown) : text, findings);
+    }
+}

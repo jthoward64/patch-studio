@@ -240,4 +240,58 @@
   <data name="DefenderScansHelperProblem" xml:space="preserve">
     <value>Microsoft Defender проверяет каждый файл, который читает инструмент, дважды: в папке Data, которую PatchStudio готовит для инструмента, и снова, когда помощник папок PatchStudio ({0}) читает его из мода. Эти две проверки могут ждать друг друга и задерживать DynDOLOD и другие инструменты на минуты. С кнопкой «Исключить помощник» Windows попросит у вас разрешения, чтобы Microsoft Defender не трогал помощник; файлы, которые открывают инструменты, по-прежнему проверяются один раз, при открытии. Другому антивирусу нужно такое же исключение помощника.</value>
   </data>
+  <data name="FrameworkMissing" xml:space="preserve">
+    <value>Правила {0} установлены ({1}), но {2} нет, поэтому игра их никогда не применяет.</value>
+  </data>
+  <data name="FrameworkUnused" xml:space="preserve">
+    <value>{0} установлен ({1}), но правил для него нет, поэтому он ничего не делает.</value>
+  </data>
+  <data name="CheckExtenderName" xml:space="preserve">
+    <value>Script Extender</value>
+  </data>
+  <data name="CheckExtenderDescription" xml:space="preserve">
+    <value>DLL-plugins, установленные без загружающего их script extender, или без script extender или Address Library для версии игры</value>
+  </data>
+  <data name="CheckExtenderNone" xml:space="preserve">
+    <value>Для этой игры нет script extender для проверки.</value>
+  </data>
+  <data name="CheckExtenderNoPlugins" xml:space="preserve">
+    <value>В {0} не установлено ни одного DLL-plugin.</value>
+  </data>
+  <data name="CheckExtenderOk" xml:space="preserve">
+    <value>DLL-plugins в {1}: {0}; {2} {3} и его Address Library установлены для версии игры.</value>
+  </data>
+  <data name="CheckExtenderInstalled" xml:space="preserve">
+    <value>DLL-plugins в {1}: {0}; {2} установлен.</value>
+  </data>
+  <data name="CheckExtenderFound" xml:space="preserve">
+    <value>DLL-plugins в {1}: {0}, и чего-то нужного им не хватает.</value>
+  </data>
+  <data name="ExtenderMissing" xml:space="preserve">
+    <value>В {1} есть DLL-plugins ({0}), но {2} не установлен: {3} нет в папке игры, поэтому ни один не загружается.</value>
+  </data>
+  <data name="ExtenderVersion" xml:space="preserve">
+    <value>{0} для версии игры {1} не установлен: в папке игры нужен {2}, а есть {3}. Plugins для {0} не загрузятся, пока версия не совпадёт.</value>
+  </data>
+  <data name="ExtenderNoRuntime" xml:space="preserve">
+    <value>ни одной DLL runtime</value>
+  </data>
+  <data name="AddressLibraryMissing" xml:space="preserve">
+    <value>Address Library для версии игры {1} не установлена: {2} нет в {3}. Большинству plugins {0} она нужна для запуска.</value>
+  </data>
+  <data name="ExtenderVersionUnknown" xml:space="preserve">
+    <value>Не удалось прочитать версию игры, поэтому версии script extender и Address Library не проверялись.</value>
+  </data>
+  <data name="CheckInstalledName" xml:space="preserve">
+    <value>Установленные фреймворки</value>
+  </data>
+  <data name="CheckInstalledDescription" xml:space="preserve">
+    <value>Правила для неустановленного фреймворка и установленные фреймворки, для которых ничего нет</value>
+  </data>
+  <data name="CheckInstalledOk" xml:space="preserve">
+    <value>Каждый фреймворк с правилами установлен, и у каждого установленного есть правила.</value>
+  </data>
+  <data name="CheckInstalledFound" xml:space="preserve">
+    <value>Некоторые фреймворки стоит проверить.</value>
+  </data>
 </root>

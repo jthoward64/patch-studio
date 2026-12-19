@@ -243,4 +243,58 @@
   <data name="DefenderScansHelperProblem" xml:space="preserve">
     <value>Microsoft Defender scans each file a tool reads twice: in the data folder PatchStudio makes for the tool, and again as PatchStudio's folder helper ({0}) reads it from its mod. The two scans can wait on each other and hold DynDOLOD and other tools for minutes. Exclude Helper has Windows ask you to let Microsoft Defender leave the helper alone; the files tools open are still scanned once, as they open them. Another antivirus program needs the same exclusion of the helper.</value>
   </data>
+  <data name="FrameworkMissing" xml:space="preserve">
+    <value>{0} rules are installed ({1}), but {2} is not, so the game never applies them.</value>
+  </data>
+  <data name="FrameworkUnused" xml:space="preserve">
+    <value>{0} is installed ({1}), but no rules are installed for it, so it does nothing.</value>
+  </data>
+  <data name="CheckExtenderName" xml:space="preserve">
+    <value>Script Extender</value>
+  </data>
+  <data name="CheckExtenderDescription" xml:space="preserve">
+    <value>DLL plugins installed without the script extender that loads them, or without a script extender or Address Library for the game's version</value>
+  </data>
+  <data name="CheckExtenderNone" xml:space="preserve">
+    <value>This game has no script extender to check.</value>
+  </data>
+  <data name="CheckExtenderNoPlugins" xml:space="preserve">
+    <value>No DLL plugins are installed in {0}.</value>
+  </data>
+  <data name="CheckExtenderOk" xml:space="preserve">
+    <value>{0} DLL plugins in {1}; {2} {3} and its Address Library are installed for the game's version.</value>
+  </data>
+  <data name="CheckExtenderInstalled" xml:space="preserve">
+    <value>{0} DLL plugins in {1}; {2} is installed.</value>
+  </data>
+  <data name="CheckExtenderFound" xml:space="preserve">
+    <value>{0} DLL plugins in {1}, and something they need is missing.</value>
+  </data>
+  <data name="ExtenderMissing" xml:space="preserve">
+    <value>{0} DLL plugins are in {1}, but {2} is not installed: {3} is not in the game folder, so none of them load.</value>
+  </data>
+  <data name="ExtenderVersion" xml:space="preserve">
+    <value>{0} for game version {1} is not installed: the game folder needs {2}, and has {3}. Plugins built for {0} do not load until it matches.</value>
+  </data>
+  <data name="ExtenderNoRuntime" xml:space="preserve">
+    <value>no runtime DLL</value>
+  </data>
+  <data name="AddressLibraryMissing" xml:space="preserve">
+    <value>No Address Library for game version {1} is installed: {2} is not in {3}. Most {0} plugins need it to start.</value>
+  </data>
+  <data name="ExtenderVersionUnknown" xml:space="preserve">
+    <value>The game's version could not be read, so the script extender's and Address Library's versions were not checked.</value>
+  </data>
+  <data name="CheckInstalledName" xml:space="preserve">
+    <value>Installed Frameworks</value>
+  </data>
+  <data name="CheckInstalledDescription" xml:space="preserve">
+    <value>Rules installed for a framework that is not, and frameworks installed with nothing for them</value>
+  </data>
+  <data name="CheckInstalledOk" xml:space="preserve">
+    <value>Every framework with rules is installed, and every installed one has rules.</value>
+  </data>
+  <data name="CheckInstalledFound" xml:space="preserve">
+    <value>Some frameworks need a look.</value>
+  </data>
 </root>

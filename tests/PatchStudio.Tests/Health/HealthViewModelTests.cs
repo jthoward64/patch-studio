@@ -113,7 +113,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:light", "health:links", "health:dirty", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -269,6 +269,22 @@ public sealed class HealthViewModelTests
         (full.SubjectList, full.Text).ShouldBe(("Patch.esp\nFancy",
             "Patch.esp carries records unchanged from its masters (1), undoing changes to them by plugins loading between it and those masters. Cleaning the plugin in xEdit removes them."));
         Dirty()!.Text.ShouldBe("Some plugins delete records of their masters or carry them unchanged. Records were compared with each plugin's last master that has them.");
+    });
+
+    [Fact]
+    public Task KeywordItemDistributorRulesWithoutItsDllAreAWarningListingTheirFiles() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        game.Mod("Armory").Armors.AddNew("Plain");
+        game.Files("Rules", "Armory_KID.ini", "Keyword = ArmorHeavy|Armor");
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Frameworks() => health.Checks.FirstOrDefault(c => c.Name == "health:installed");
+        await Ui.Until(() => Frameworks()?.Findings.Count > 0, "the frameworks finding", () => health.Message ?? "").ConfigureAwait(true);
+
+        var row = Frameworks()!.Findings.ShouldHaveSingleItem();
+        (row.Finding.Code, row.SubjectList).ShouldBe(("RulesWithoutFramework", "Armory_KID.ini"));
+        row.Text.ShouldEndWith("rules are installed (1), but SKSE/Plugins/po3_KeywordItemDistributor.dll is not, so the game never applies them.", Case.Sensitive);
     });
 
     [Fact]

@@ -240,4 +240,58 @@
   <data name="DefenderScansHelperProblem" xml:space="preserve">
     <value>Microsoft Defender 会对工具读取的每个文件扫描两次：一次在 PatchStudio 为该工具准备的 Data 文件夹中，另一次在 PatchStudio 的文件夹助手（{0}）从其模组读取它时。这两次扫描可能互相等待，使 DynDOLOD 和其他工具停滞数分钟。“排除助手”会让 Windows 请您允许 Microsoft Defender 不扫描该助手；工具打开的文件仍会在打开时扫描一次。其他杀毒软件也需要对该助手设置同样的排除。</value>
   </data>
+  <data name="FrameworkMissing" xml:space="preserve">
+    <value>已安装 {0} 规则（{1} 条），但未安装 {2}，因此游戏从不应用它们。</value>
+  </data>
+  <data name="FrameworkUnused" xml:space="preserve">
+    <value>{0} 已安装（{1}），但没有为它安装规则，因此它不起作用。</value>
+  </data>
+  <data name="CheckExtenderName" xml:space="preserve">
+    <value>Script Extender</value>
+  </data>
+  <data name="CheckExtenderDescription" xml:space="preserve">
+    <value>安装了 DLL plugin，却没有加载它们的 script extender，或没有适合游戏版本的 script extender 或 Address Library</value>
+  </data>
+  <data name="CheckExtenderNone" xml:space="preserve">
+    <value>此游戏没有可检查的 script extender。</value>
+  </data>
+  <data name="CheckExtenderNoPlugins" xml:space="preserve">
+    <value>{0} 中没有安装 DLL plugin。</value>
+  </data>
+  <data name="CheckExtenderOk" xml:space="preserve">
+    <value>{1} 中有 {0} 个 DLL plugin；已为游戏版本安装 {2} {3} 及其 Address Library。</value>
+  </data>
+  <data name="CheckExtenderInstalled" xml:space="preserve">
+    <value>{1} 中有 {0} 个 DLL plugin；已安装 {2}。</value>
+  </data>
+  <data name="CheckExtenderFound" xml:space="preserve">
+    <value>{1} 中有 {0} 个 DLL plugin，但缺少它们需要的东西。</value>
+  </data>
+  <data name="ExtenderMissing" xml:space="preserve">
+    <value>{1} 中有 {0} 个 DLL plugin，但未安装 {2}：游戏文件夹中没有 {3}，因此它们都不会加载。</value>
+  </data>
+  <data name="ExtenderVersion" xml:space="preserve">
+    <value>未安装适用于游戏版本 {1} 的 {0}：游戏文件夹需要 {2}，但现有的是 {3}。在版本匹配前，为 {0} 构建的 plugin 不会加载。</value>
+  </data>
+  <data name="ExtenderNoRuntime" xml:space="preserve">
+    <value>没有运行时 DLL</value>
+  </data>
+  <data name="AddressLibraryMissing" xml:space="preserve">
+    <value>未安装适用于游戏版本 {1} 的 Address Library：{3} 中没有 {2}。大多数 {0} plugin 需要它才能启动。</value>
+  </data>
+  <data name="ExtenderVersionUnknown" xml:space="preserve">
+    <value>无法读取游戏版本，因此未检查 script extender 和 Address Library 的版本。</value>
+  </data>
+  <data name="CheckInstalledName" xml:space="preserve">
+    <value>已安装的框架</value>
+  </data>
+  <data name="CheckInstalledDescription" xml:space="preserve">
+    <value>为未安装的框架安装的规则，以及没有任何内容可用的已安装框架</value>
+  </data>
+  <data name="CheckInstalledOk" xml:space="preserve">
+    <value>每个有规则的框架都已安装，每个已安装的框架都有规则。</value>
+  </data>
+  <data name="CheckInstalledFound" xml:space="preserve">
+    <value>部分框架需要查看。</value>
+  </data>
 </root>

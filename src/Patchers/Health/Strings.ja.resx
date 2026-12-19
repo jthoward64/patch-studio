@@ -240,4 +240,58 @@
   <data name="DefenderScansHelperProblem" xml:space="preserve">
     <value>Microsoft Defender は、ツールが読むファイルを 2 回スキャンします。PatchStudio がツール用に準備する Data フォルダーで 1 回、PatchStudio のフォルダーヘルパー ({0}) がそのモッドから読むときにもう 1 回です。2 つのスキャンが互いを待ち、DynDOLOD などのツールが数分間止まることがあります。「ヘルパーを除外」を使うと、Microsoft Defender がヘルパーをスキャンしないよう Windows が許可を求めます。ツールが開くファイルは、開くときに引き続き 1 回スキャンされます。ほかのウイルス対策ソフトにも、ヘルパーの同じ除外が必要です。</value>
   </data>
+  <data name="FrameworkMissing" xml:space="preserve">
+    <value>{0}のルールがインストールされています（{1}個）が、{2}がないため、ゲームはそれらを適用しません。</value>
+  </data>
+  <data name="FrameworkUnused" xml:space="preserve">
+    <value>{0}はインストールされています（{1}）が、そのためのルールがないため、何もしません。</value>
+  </data>
+  <data name="CheckExtenderName" xml:space="preserve">
+    <value>Script Extender</value>
+  </data>
+  <data name="CheckExtenderDescription" xml:space="preserve">
+    <value>読み込むscript extenderがない、またはゲームのバージョンに合うscript extenderやAddress LibraryがないDLLプラグイン</value>
+  </data>
+  <data name="CheckExtenderNone" xml:space="preserve">
+    <value>このゲームには確認するscript extenderがありません。</value>
+  </data>
+  <data name="CheckExtenderNoPlugins" xml:space="preserve">
+    <value>{0}にDLLプラグインはインストールされていません。</value>
+  </data>
+  <data name="CheckExtenderOk" xml:space="preserve">
+    <value>{1}にDLLプラグインが{0}個あります。ゲームのバージョンに合う{2} {3}とAddress Libraryがインストールされています。</value>
+  </data>
+  <data name="CheckExtenderInstalled" xml:space="preserve">
+    <value>{1}にDLLプラグインが{0}個あります。{2}はインストールされています。</value>
+  </data>
+  <data name="CheckExtenderFound" xml:space="preserve">
+    <value>{1}にDLLプラグインが{0}個ありますが、必要なものが不足しています。</value>
+  </data>
+  <data name="ExtenderMissing" xml:space="preserve">
+    <value>{1}にDLLプラグインが{0}個ありますが、{2}がインストールされていません。ゲームフォルダに{3}がないため、どれも読み込まれません。</value>
+  </data>
+  <data name="ExtenderVersion" xml:space="preserve">
+    <value>ゲームバージョン{1}用の{0}がインストールされていません。ゲームフォルダには{2}が必要ですが、あるのは{3}です。一致するまで{0}用のプラグインは読み込まれません。</value>
+  </data>
+  <data name="ExtenderNoRuntime" xml:space="preserve">
+    <value>ランタイムDLLなし</value>
+  </data>
+  <data name="AddressLibraryMissing" xml:space="preserve">
+    <value>ゲームバージョン{1}用のAddress Libraryがインストールされていません。{3}に{2}がありません。ほとんどの{0}プラグインは起動にこれを必要とします。</value>
+  </data>
+  <data name="ExtenderVersionUnknown" xml:space="preserve">
+    <value>ゲームのバージョンを読み取れなかったため、script extenderとAddress Libraryのバージョンは確認していません。</value>
+  </data>
+  <data name="CheckInstalledName" xml:space="preserve">
+    <value>インストール済みフレームワーク</value>
+  </data>
+  <data name="CheckInstalledDescription" xml:space="preserve">
+    <value>インストールされていないフレームワーク用のルール、および何も用意されていないインストール済みフレームワーク</value>
+  </data>
+  <data name="CheckInstalledOk" xml:space="preserve">
+    <value>ルールのあるフレームワークはすべてインストールされ、インストール済みのものにはすべてルールがあります。</value>
+  </data>
+  <data name="CheckInstalledFound" xml:space="preserve">
+    <value>確認が必要なフレームワークがあります。</value>
+  </data>
 </root>

@@ -22,6 +22,12 @@ public interface IModlistContext
     /// <summary>Every plugin the load order lists, in its order, enabled or not, each with its masters and why it cannot load if it cannot.</summary>
     IReadOnlyList<ListedPlugin> Plugins => [];
 
+    /// <summary>The runtime frameworks the patchers reproduce, one per DLL, and what is installed for each.</summary>
+    IReadOnlyList<RuntimeFramework> RuntimeFrameworks => [];
+
+    /// <summary>The names of the files in the game's folder, beside its executable, such as a script extender's loader.</summary>
+    IReadOnlyList<string> GameFolderFiles => [];
+
     /// <summary>The version of the game's executable; null when it cannot be read.</summary>
     Version? GameVersion => null;
 

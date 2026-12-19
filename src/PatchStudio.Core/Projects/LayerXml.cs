@@ -107,6 +107,7 @@ internal static class LayerXml
             return null;
         }
         var mask = element.Element(Name("mask"))?.Elements(Name("entry")).Select(Masked).ToList() ?? [];
+        var faces = element.Element(Name(NpcFaceChoicesXml.Element)) is { } chosen ? NpcFaceChoicesXml.FromXml(chosen) : null;
         var patching = element.Element(Name(MeshPatchingXml.Element)) is { } patched ? MeshPatchingXml.FromXml(patched) : null;
         var behaviors = element.Element(Name(BehaviorPatchingXml.Element)) is { } applied ? BehaviorPatchingXml.FromXml(applied) : null;
         var lod = element.Element(Name(LodSettingsXml.Element)) is { } distant ? LodSettingsXml.FromXml(distant) : null;
@@ -123,7 +124,6 @@ internal static class LayerXml
             element = content;
         }
         var outfits = element.Element(Name(OutfitChoicesXml.Element)) is { } choices ? OutfitChoicesXml.FromXml(choices) : null;
-        var faces = element.Element(Name(NpcFaceChoicesXml.Element)) is { } chosen ? NpcFaceChoicesXml.FromXml(chosen) : null;
         var rules = element.Element(Name("rules"))?.Elements(Name("rule")).Select(RuleXml.FromXml).ToList() ?? [];
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
         return !lenient && (rules.Contains(null) || created.Contains(null) || mask.Contains(null))

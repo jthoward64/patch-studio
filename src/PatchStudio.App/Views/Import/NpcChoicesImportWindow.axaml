@@ -1,0 +1,42 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<rxui:ReactiveWindow xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:rxui="using:ReactiveUI.Avalonia.Reactive"
+                     xmlns:vm="using:PatchStudio.ViewModels.Import"
+                     xmlns:res="using:PatchStudio.Resources"
+                     xmlns:c="using:PatchStudio.Views.Controls"
+                     x:Class="PatchStudio.Views.Import.NpcChoicesImportWindow"
+                     x:TypeArguments="vm:NpcChoicesImportViewModel"
+                     x:DataType="vm:NpcChoicesImportViewModel"
+                     Title="{x:Static res:Strings.NpcChoicesImportTitle}"
+                     Width="620" Height="460"
+                     WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Spacing="{StaticResource FormRowSpacing}" Margin="{StaticResource DialogFooterMargin}">
+      <c:WorkingBar IsVisible="{Binding Working}" />
+      <TextBlock Text="{Binding Result}" TextWrapping="Wrap" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource DialogButtonSpacing}">
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ImportRun}" Command="{Binding Import}" IsDefault="True" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ExportClose}" Command="{Binding Close}" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="secondary" Text="{Binding File}" TextTrimming="CharacterEllipsis" Margin="{StaticResource SectionMargin}" />
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource FormRowSpacing}" IsVisible="{Binding IsReading}" Margin="{StaticResource SectionMargin}">
+      <TextBlock Text="{x:Static res:Strings.NpcChoicesReading}" />
+      <c:WorkingBar />
+    </StackPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding Defaults}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Defaults, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Classes="hint" DockPanel.Dock="Top" Text="{x:Static res:Strings.NpcChoicesHint}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}" IsVisible="{Binding Imported, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Problems}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String"><TextBlock Classes="secondary" Text="{Binding}" FontSize="11" TextWrapping="Wrap" /></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</rxui:ReactiveWindow>

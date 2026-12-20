@@ -83,6 +83,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         Export = ReactiveCommand.CreateFromTask(ExportAsync, canWork);
         Import = ReactiveCommand.CreateFromTask(ImportAsync, canWork);
         ImportRuleFolder = ReactiveCommand.CreateFromTask(ImportRuleFolderAsync, canWork);
+        ImportNpcChoices = ReactiveCommand.CreateFromTask(ImportNpcChoicesAsync, canWork);
         ReviewProblems = ReactiveCommand.CreateFromTask(async () =>
         {
             if (Project is { Problems.Count: > 0 } project)
@@ -92,7 +93,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         Observable.Merge(
                 NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
-                SaveProject.ThrownExceptions, CloseProject.ThrownExceptions, ExportProjectZip.ThrownExceptions, ImportProjectZip.ThrownExceptions, ImportLayersZip.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
+                SaveProject.ThrownExceptions, CloseProject.ThrownExceptions, ExportProjectZip.ThrownExceptions, ImportProjectZip.ThrownExceptions, ImportLayersZip.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ImportNpcChoices.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
             .Subscribe(e => Status = new(ProblemText.Of(e), StatusTone.Error));
         // a finished job's tone lasts until it reads as plain or another status replaces it
         Observable.Switch(this.WhenAnyValue(m => m.Status)
@@ -118,9 +119,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
                     .. rules.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p), canWork))),
                     .. rules.Count == 0 ? Array.Empty<ImportSource>() : [new ImportSource(Strings.ImportRuleFolder, ImportRuleFolder)],
                     .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i), canWork))),
+                    new ImportSource(Strings.ImportNpcChoices, ImportNpcChoices),
                 ];
                 // a project's own entries listen to this window until disposed
-                foreach (var own in previous.Select(s => s.Open).Where(c => c != Import && c != ImportRuleFolder))
+                foreach (var own in previous.Select(s => s.Open).Where(c => c != Import && c != ImportRuleFolder && c != ImportNpcChoices))
                 {
                     own.Dispose();
                 }
@@ -293,6 +295,15 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     /// <summary>Takes in the rules of a folder laid out as a data folder, such as a patch not installed.</summary>
     public ReactiveCommand<Unit, Unit> ImportRuleFolder { get; }
+
+    /// <summary>Picks an EasyNPC or NPC2 file and imports its face choices as a new NPC Appearance layer.</summary>
+    public ReactiveCommand<Unit, Unit> ImportNpcChoices { get; }
+
+    /// <summary>Asks the view for an EasyNPC or NPC2 file; null when cancelled.</summary>
+    public Interaction<Unit, string?> PickNpcChoicesFile { get; } = new();
+
+    /// <summary>Asks the view to show the NPC choices import dialog until it closes.</summary>
+    public Interaction<NpcChoicesImportViewModel, Unit> ShowNpcChoicesImport { get; } = new();
 
     /// <summary>Asks for a folder to take rules in from; null when none is picked.</summary>
     public Interaction<Unit, string?> PickRuleFolder { get; } = new();
@@ -587,6 +598,16 @@ internal sealed class MainWindowViewModel : ReactiveObject
         Status = new(ImportText.WithUnmatched(said(new TakenIn(
             promoted.Sum(f => f.Rules.Count(r => r.Changes.Any(Keep))), promoted.Count(f => f.Rules.Any(r => r.Changes.Any(Keep))), whole, files.Count - whole.Count)),
             promoted.Sum(f => f.Unmatched)), StatusTone.Done);
+    }
+
+    private async Task ImportNpcChoicesAsync()
+    {
+        var project = Project!;
+        if (await PickNpcChoicesFile.Handle(Unit.Default).ConfigureAwait(true) is not { } path || Project != project)
+        {
+            return;
+        }
+        await ShowNpcChoicesImport.Handle(new NpcChoicesImportViewModel(path, () => project.ReadNpcChoicesAsync(path), project.AddNpcAppearanceAsync)).ConfigureAwait(true);
     }
 
     private async Task ImportFromAsync(IImporter importer)

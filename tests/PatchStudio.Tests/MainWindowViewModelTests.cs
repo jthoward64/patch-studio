@@ -24,6 +24,7 @@ using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Settings;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Import;
 using Shouldly;
 
 namespace PatchStudio.Tests;
@@ -676,12 +677,12 @@ public sealed class MainWindowViewModelTests
             context.SetOutput(Unit.Default);
         });
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => main.ImportSources.Count > 1, "the frameworks to be listed").ConfigureAwait(true);
+        await Ui.Until(() => main.ImportSources.Count > 2, "the frameworks to be listed").ConfigureAwait(true);
 
         main.ImportSources.Select(s => s.Label).ShouldBe(
             [
                 Strings.ImportPlugin, .. RuleReaders.Select(n => Formats.Format(Formats.ImportRules, n)), Strings.ImportRuleFolder,
-                "Outfit Keyword Tagger…",
+                "Outfit Keyword Tagger…", Strings.ImportNpcChoices,
             ],
             ignoreOrder: true);
         main.ImportSources[0].Label.ShouldBe(Strings.ImportPlugin);
@@ -702,11 +703,11 @@ public sealed class MainWindowViewModelTests
 
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => main.Status == new StatusMessage(FailingOncePatcher.Failure, StatusTone.Error), "the failure to be said", () => $"{main.Status}; asked {patcher.Asked}").ConfigureAwait(true);
-        main.ImportSources.Select(s => s.Label).ShouldBe([Strings.ImportPlugin]);
+        main.ImportSources.Select(s => s.Label).ShouldBe([Strings.ImportPlugin, Strings.ImportNpcChoices]);
         await main.NewProject.Execute().ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => main.ImportSources.Count == 2, "the next project's sources", () => $"asked {patcher.Asked}").ConfigureAwait(true);
-        main.ImportSources.Select(s => s.Label).ShouldBe([Strings.ImportPlugin, "Late Importer…"]);
+        await Ui.Until(() => main.ImportSources.Count == 3, "the next project's sources", () => $"asked {patcher.Asked}").ConfigureAwait(true);
+        main.ImportSources.Select(s => s.Label).ShouldBe([Strings.ImportPlugin, "Late Importer…", Strings.ImportNpcChoices]);
         main.Project!.Dispose();
     });
 
@@ -803,6 +804,53 @@ public sealed class MainWindowViewModelTests
 
         main.Project!.Project.Actions(TestOrder.Plain).ShouldBeEmpty();
         main.Project.IsDirty.ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task AnEasyNpcProfilesFacesAreShownWithWhatCannotBeTakenAndAddedAsANewNpcAppearanceLayerInOneUndoStep() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var (lydia, faendal) = NpcAppearance.NpcWorkspaceTests.Npcs(game);
+        var profile = game.Tree.File("profile.txt", $"Skyrim.esm#{lydia.ID:X6}=Skyrim.esm|FaceA.esp|\nSkyrim.esm#{faendal.ID:X6}=Skyrim.esm|Missing.esp|\n");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.ChooseRuleGroups.RegisterHandler(context => context.SetOutput(context.Input.Cancel.Execute().Wait()));
+        var picked = profile;
+        main.PickNpcChoicesFile.RegisterHandler(context => context.SetOutput(picked));
+        List<NpcChoicesImportViewModel> shown = [];
+        var import = true;
+        main.ShowNpcChoicesImport.RegisterHandler(async context =>
+        {
+            shown.Add(context.Input);
+            await context.Input.Reading.ConfigureAwait(true);
+            if (import)
+            {
+                await context.Input.Import.Execute().ToTask().ConfigureAwait(true);
+            }
+            context.SetOutput(Unit.Default);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null && main.ImportSources.Any(s => s.Label == Strings.ImportNpcChoices), "the NPC choices import to be offered").ConfigureAwait(true);
+        var layer = Formats.Format(Formats.NpcChoicesLayer, Strings.NpcChoiceToolEasyNpc);
+
+        await main.ImportSources.Single(s => s.Label == Strings.ImportNpcChoices).Open.Execute().ToTask().ConfigureAwait(true);
+
+        var dialog = shown.ShouldHaveSingleItem();
+        dialog.Summary.ShouldBe(Formats.Format(Formats.NpcChoicesFound, Strings.NpcChoiceToolEasyNpc, 2, 1));
+        dialog.Problems.ShouldBe([Formats.Format(Formats.NpcChoicesNoFace, Punctuation.Qualified("Faendal", faendal), "Missing.esp")]);
+        dialog.Defaults.ShouldBe(Formats.Format(Formats.NpcChoicesOtherDefaults, Strings.NpcChoiceToolEasyNpc, 1));
+        dialog.Result.ShouldBe(Formats.Format(Formats.NpcChoicesImported, layer, 1));
+        dialog.Import.CanExecute.FirstAsync().Wait().ShouldBeFalse();
+        var added = main.Project!.Session!.Project.Layers.Single(l => l.Faces is not null);
+        (added.Name, main.Project.Session.ActiveLayer).ShouldBe((layer, added.Id));
+        added.Faces!.Chosen.ShouldBe(new Dictionary<FormKey, NpcFaceChoice> { [lydia] = new(ModKey.FromFileName("FaceA.esp")) });
+        await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
+        main.Project.Session.Project.Layers.Any(l => l.Faces is not null).ShouldBeFalse();
+
+        (picked, import) = (game.Tree.File("notes.txt", "nothing here\n"), false);
+        await main.ImportSources.Single(s => s.Label == Strings.ImportNpcChoices).Open.Execute().ToTask().ConfigureAwait(true);
+        (shown[^1].Summary, shown[^1].Problems.Count, shown[^1].Import.CanExecute.FirstAsync().Wait()).ShouldBe((Strings.NpcChoicesUnknown, 0, false));
     });
 
     [Fact]

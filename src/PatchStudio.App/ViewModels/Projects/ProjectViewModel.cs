@@ -983,6 +983,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Puts what a run or an import gave into a new generated layer, of another type the user picks when its own cannot hold it.</summary>
     public Task GenerateAsync(GeneratedStep step) => GenerateAsync([step]);
 
+    /// <summary>What an EasyNPC or NPC2 file's face choices come to in the modlist; null when the file is neither.</summary>
+    public Task<Core.NpcAppearance.Import.NpcImported?> ReadNpcChoicesAsync(string path) => _queries?.NpcChoicesAsync(path) ?? Task.FromResult<Core.NpcAppearance.Import.NpcImported?>(null);
+
+    /// <summary>Adds an NPC Appearance layer choosing the faces given, which becomes the active one.</summary>
+    public Task AddNpcAppearanceAsync(string name, NpcFaceChoices faces) => _npcAppearance.AddAsync(name, faces);
+
     /// <summary>Puts what runs or imports gave into new generated layers as one undo step, each of another type the user picks when its own cannot
     /// hold it.</summary>
     public async Task GenerateAsync(IReadOnlyList<GeneratedStep> steps)

@@ -792,6 +792,54 @@
   <data name="ImportRuleFolder" xml:space="preserve">
     <value>Rules From a Folder…</value>
   </data>
+  <data name="ImportNpcChoices" xml:space="preserve">
+    <value>NPC Choices From EasyNPC or NPC2…</value>
+  </data>
+  <data name="NpcChoicesPickTitle" xml:space="preserve">
+    <value>Open an EasyNPC Profile or NPC2 File</value>
+  </data>
+  <data name="NpcChoicesFilter" xml:space="preserve">
+    <value>EasyNPC profiles and NPC2 files</value>
+  </data>
+  <data name="NpcChoicesImportTitle" xml:space="preserve">
+    <value>Import NPC Choices</value>
+  </data>
+  <data name="NpcChoicesReading" xml:space="preserve">
+    <value>Reading the file and the faces the modlist has…</value>
+  </data>
+  <data name="NpcChoicesUnknown" xml:space="preserve">
+    <value>This file is not an EasyNPC profile, nor NPC Plugin Chooser 2 settings, an Export Choices file or a token.</value>
+  </data>
+  <data name="NpcChoicesFound" xml:space="preserve">
+    <value>{0} chooses faces for {1} NPCs; {2} can be taken.</value>
+  </data>
+  <data name="NpcChoicesOtherDefaults" xml:space="preserve">
+    <value>{0} takes the rest of {1} NPCs from a plugin other than the load order's winner. An NPC Appearance layer chooses faces only, so the rest of them follows the load order.</value>
+  </data>
+  <data name="NpcChoicesHint" xml:space="preserve">
+    <value>Import adds a new NPC Appearance layer with these faces in one undo step; build it to make them.</value>
+  </data>
+  <data name="NpcChoicesLayer" xml:space="preserve">
+    <value>NPC Appearance ({0})</value>
+  </data>
+  <data name="NpcChoicesImported" xml:space="preserve">
+    <value>Added the layer {0}, choosing faces for {1} NPCs.</value>
+  </data>
+  <data name="NpcChoicesNoNpc" xml:space="preserve">
+    <value>{0}: not in the load order</value>
+  </data>
+  <data name="NpcChoicesNoFace" xml:space="preserve">
+    <value>{0}: no face of its own in {1}</value>
+  </data>
+  <data name="NpcChoicesNoFaceGen" xml:space="preserve">
+    <value>{0}: no FaceGen for it in {1}; taken with the plugin's FaceGen</value>
+  </data>
+  <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
+    <value>EasyNPC</value>
+  </data>
+  <data name="NpcChoiceToolNpc2" xml:space="preserve">
+    <value>NPC Plugin Chooser 2</value>
+  </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>Reading rules in {0}…</value>
   </data>

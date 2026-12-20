@@ -107,6 +107,13 @@ internal static class Formats
     public static readonly CompositeFormat DistributeBadNumber = CompositeFormat.Parse(Strings.DistributeBadNumber);
     public static readonly CompositeFormat NewProjectTookIn = CompositeFormat.Parse(Strings.NewProjectTookIn);
     public static readonly CompositeFormat PatcherImportDone = CompositeFormat.Parse(Strings.PatcherImportDone);
+    public static readonly CompositeFormat NpcChoicesFound = CompositeFormat.Parse(Strings.NpcChoicesFound);
+    public static readonly CompositeFormat NpcChoicesOtherDefaults = CompositeFormat.Parse(Strings.NpcChoicesOtherDefaults);
+    public static readonly CompositeFormat NpcChoicesLayer = CompositeFormat.Parse(Strings.NpcChoicesLayer);
+    public static readonly CompositeFormat NpcChoicesImported = CompositeFormat.Parse(Strings.NpcChoicesImported);
+    public static readonly CompositeFormat NpcChoicesNoNpc = CompositeFormat.Parse(Strings.NpcChoicesNoNpc);
+    public static readonly CompositeFormat NpcChoicesNoFace = CompositeFormat.Parse(Strings.NpcChoicesNoFace);
+    public static readonly CompositeFormat NpcChoicesNoFaceGen = CompositeFormat.Parse(Strings.NpcChoicesNoFaceGen);
     public static readonly CompositeFormat RuleImportDone = CompositeFormat.Parse(Strings.RuleImportDone);
     public static readonly CompositeFormat ExportChoice = CompositeFormat.Parse(Strings.ExportChoice);
     public static readonly CompositeFormat PatcherDetails = CompositeFormat.Parse(Strings.PatcherDetails);

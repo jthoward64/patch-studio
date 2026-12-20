@@ -774,6 +774,54 @@
   <data name="ImportRuleFolder" xml:space="preserve">
     <value>来自文件夹的规则…</value>
   </data>
+  <data name="ImportNpcChoices" xml:space="preserve">
+    <value>来自 EasyNPC 或 NPC2 的 NPC 选择…</value>
+  </data>
+  <data name="NpcChoicesPickTitle" xml:space="preserve">
+    <value>打开 EasyNPC 配置文件或 NPC2 文件</value>
+  </data>
+  <data name="NpcChoicesFilter" xml:space="preserve">
+    <value>EasyNPC 配置文件和 NPC2 文件</value>
+  </data>
+  <data name="NpcChoicesImportTitle" xml:space="preserve">
+    <value>导入 NPC 选择</value>
+  </data>
+  <data name="NpcChoicesReading" xml:space="preserve">
+    <value>正在读取文件和模组列表中的面部…</value>
+  </data>
+  <data name="NpcChoicesUnknown" xml:space="preserve">
+    <value>此文件既不是 EasyNPC 配置文件，也不是 NPC Plugin Chooser 2 的设置、导出选择或令牌文件。</value>
+  </data>
+  <data name="NpcChoicesFound" xml:space="preserve">
+    <value>{0} 为 {1} 个 NPC 选择了面部；可采用 {2} 个。</value>
+  </data>
+  <data name="NpcChoicesOtherDefaults" xml:space="preserve">
+    <value>{0} 从加载顺序胜出者以外的 plugin 获取 {1} 个 NPC 的其余部分。NPC 外观层只选择面部，因此其余部分遵循加载顺序。</value>
+  </data>
+  <data name="NpcChoicesHint" xml:space="preserve">
+    <value>导入会添加一个包含这些面部的新 NPC 外观层，可一步撤销；构建它即可生成面部。</value>
+  </data>
+  <data name="NpcChoicesLayer" xml:space="preserve">
+    <value>NPC 外观（{0}）</value>
+  </data>
+  <data name="NpcChoicesImported" xml:space="preserve">
+    <value>已添加图层 {0}，为 {1} 个 NPC 选择面部。</value>
+  </data>
+  <data name="NpcChoicesNoNpc" xml:space="preserve">
+    <value>{0}：不在加载顺序中</value>
+  </data>
+  <data name="NpcChoicesNoFace" xml:space="preserve">
+    <value>{0}：{1} 中没有其自己的面部</value>
+  </data>
+  <data name="NpcChoicesNoFaceGen" xml:space="preserve">
+    <value>{0}：{1} 中没有其 FaceGen；采用 plugin 的 FaceGen</value>
+  </data>
+  <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
+    <value>EasyNPC</value>
+  </data>
+  <data name="NpcChoiceToolNpc2" xml:space="preserve">
+    <value>NPC Plugin Chooser 2</value>
+  </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>正在读取 {0} 中的规则…</value>
   </data>

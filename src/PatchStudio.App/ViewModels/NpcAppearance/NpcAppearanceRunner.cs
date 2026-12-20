@@ -21,8 +21,11 @@ internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<Ch
 
     Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
-    /// <summary>Adds a layer with no face chosen, which becomes the active one.</summary>
-    public Task AddAsync() => change((s, p) => s.AddLayer(id => new RulesLayer(id, Strings.NpcAppearanceName, EspWriter.Id) { Faces = NpcFaceChoices.None }, p));
+    /// <summary>Adds a layer, which becomes the active one.</summary>
+    /// <param name="name">Its name; NPC Appearance when null.</param>
+    /// <param name="faces">The faces it chooses; none when null.</param>
+    public Task AddAsync(string? name = null, NpcFaceChoices? faces = null) =>
+        change((s, p) => s.AddLayer(id => new RulesLayer(id, name ?? Strings.NpcAppearanceName, EspWriter.Id) { Faces = faces ?? NpcFaceChoices.None }, p));
 
     /// <summary>Builds the faces a layer chose.</summary>
     /// <param name="layer">The layer's ID.</param>

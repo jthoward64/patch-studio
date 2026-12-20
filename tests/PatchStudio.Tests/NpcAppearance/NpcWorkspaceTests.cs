@@ -252,7 +252,7 @@ public sealed class NpcWorkspaceTests
         window.Close();
     });
 
-    private static (FormKey Lydia, FormKey Faendal) Npcs(SkyrimMo2 game)
+    internal static (FormKey Lydia, FormKey Faendal) Npcs(SkyrimMo2 game)
     {
         var race = game.Master.Races.AddNew("NordRace");
         Npc Person(string editorId)

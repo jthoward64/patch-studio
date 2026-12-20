@@ -777,6 +777,54 @@
   <data name="ImportRuleFolder" xml:space="preserve">
     <value>フォルダーからのルール…</value>
   </data>
+  <data name="ImportNpcChoices" xml:space="preserve">
+    <value>EasyNPC または NPC2 の NPC 選択…</value>
+  </data>
+  <data name="NpcChoicesPickTitle" xml:space="preserve">
+    <value>EasyNPC プロファイルまたは NPC2 ファイルを開く</value>
+  </data>
+  <data name="NpcChoicesFilter" xml:space="preserve">
+    <value>EasyNPC プロファイルと NPC2 ファイル</value>
+  </data>
+  <data name="NpcChoicesImportTitle" xml:space="preserve">
+    <value>NPC 選択のインポート</value>
+  </data>
+  <data name="NpcChoicesReading" xml:space="preserve">
+    <value>ファイルと modlist の顔を読み込んでいます…</value>
+  </data>
+  <data name="NpcChoicesUnknown" xml:space="preserve">
+    <value>このファイルは EasyNPC のプロファイルでも、NPC Plugin Chooser 2 の設定、選択のエクスポート、トークンのファイルでもありません。</value>
+  </data>
+  <data name="NpcChoicesFound" xml:space="preserve">
+    <value>{0} は {1} 体の NPC の顔を選択しています。取り込めるのは {2} 体です。</value>
+  </data>
+  <data name="NpcChoicesOtherDefaults" xml:space="preserve">
+    <value>{0} は {1} 体の NPC の顔以外をロード順の勝者以外の plugin から取っています。NPCの外見レイヤーは顔だけを選ぶため、それ以外はロード順に従います。</value>
+  </data>
+  <data name="NpcChoicesHint" xml:space="preserve">
+    <value>インポートすると、これらの顔を持つ新しい NPCの外見レイヤーが 1 ステップで元に戻せる形で追加されます。顔を作るにはビルドしてください。</value>
+  </data>
+  <data name="NpcChoicesLayer" xml:space="preserve">
+    <value>NPCの外見（{0}）</value>
+  </data>
+  <data name="NpcChoicesImported" xml:space="preserve">
+    <value>{1} 体の NPC の顔を選ぶレイヤー {0} を追加しました。</value>
+  </data>
+  <data name="NpcChoicesNoNpc" xml:space="preserve">
+    <value>{0}：ロード順にありません</value>
+  </data>
+  <data name="NpcChoicesNoFace" xml:space="preserve">
+    <value>{0}：{1} に固有の顔がありません</value>
+  </data>
+  <data name="NpcChoicesNoFaceGen" xml:space="preserve">
+    <value>{0}：{1} に FaceGen がありません。plugin の FaceGen で取り込みます</value>
+  </data>
+  <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
+    <value>EasyNPC</value>
+  </data>
+  <data name="NpcChoiceToolNpc2" xml:space="preserve">
+    <value>NPC Plugin Chooser 2</value>
+  </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>{0}のルールを読み込んでいます…</value>
   </data>

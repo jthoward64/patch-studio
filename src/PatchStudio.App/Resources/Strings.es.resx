@@ -777,6 +777,54 @@
   <data name="ImportRuleFolder" xml:space="preserve">
     <value>Reglas de una carpeta…</value>
   </data>
+  <data name="ImportNpcChoices" xml:space="preserve">
+    <value>Elecciones de PNJ de EasyNPC o NPC2…</value>
+  </data>
+  <data name="NpcChoicesPickTitle" xml:space="preserve">
+    <value>Abrir un perfil de EasyNPC o un archivo de NPC2</value>
+  </data>
+  <data name="NpcChoicesFilter" xml:space="preserve">
+    <value>Perfiles de EasyNPC y archivos de NPC2</value>
+  </data>
+  <data name="NpcChoicesImportTitle" xml:space="preserve">
+    <value>Importar elecciones de PNJ</value>
+  </data>
+  <data name="NpcChoicesReading" xml:space="preserve">
+    <value>Leyendo el archivo y las caras de la lista de mods…</value>
+  </data>
+  <data name="NpcChoicesUnknown" xml:space="preserve">
+    <value>Este archivo no es un perfil de EasyNPC ni un archivo de configuración, de exportación de elecciones o de token de NPC Plugin Chooser 2.</value>
+  </data>
+  <data name="NpcChoicesFound" xml:space="preserve">
+    <value>{0} elige caras para {1} PNJ; se pueden tomar {2}.</value>
+  </data>
+  <data name="NpcChoicesOtherDefaults" xml:space="preserve">
+    <value>{0} toma el resto de {1} PNJ de un plugin distinto del ganador del orden de carga. Una capa de Apariencia de PNJ solo elige caras, así que el resto sigue el orden de carga.</value>
+  </data>
+  <data name="NpcChoicesHint" xml:space="preserve">
+    <value>Importar añade una nueva capa de Apariencia de PNJ con estas caras, que se deshace en un paso; genérela para crearlas.</value>
+  </data>
+  <data name="NpcChoicesLayer" xml:space="preserve">
+    <value>Apariencia de PNJ ({0})</value>
+  </data>
+  <data name="NpcChoicesImported" xml:space="preserve">
+    <value>Se añadió la capa {0}, que elige caras para {1} PNJ.</value>
+  </data>
+  <data name="NpcChoicesNoNpc" xml:space="preserve">
+    <value>{0}: no está en el orden de carga</value>
+  </data>
+  <data name="NpcChoicesNoFace" xml:space="preserve">
+    <value>{0}: sin cara propia en {1}</value>
+  </data>
+  <data name="NpcChoicesNoFaceGen" xml:space="preserve">
+    <value>{0}: sin FaceGen en {1}; se toma con el FaceGen del plugin</value>
+  </data>
+  <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
+    <value>EasyNPC</value>
+  </data>
+  <data name="NpcChoiceToolNpc2" xml:space="preserve">
+    <value>NPC Plugin Chooser 2</value>
+  </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>Leyendo las reglas de {0}…</value>
   </data>

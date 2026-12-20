@@ -777,6 +777,54 @@
   <data name="ImportRuleFolder" xml:space="preserve">
     <value>來自資料夾的規則…</value>
   </data>
+  <data name="ImportNpcChoices" xml:space="preserve">
+    <value>來自 EasyNPC 或 NPC2 的 NPC 選擇…</value>
+  </data>
+  <data name="NpcChoicesPickTitle" xml:space="preserve">
+    <value>開啟 EasyNPC 設定檔或 NPC2 檔案</value>
+  </data>
+  <data name="NpcChoicesFilter" xml:space="preserve">
+    <value>EasyNPC 設定檔和 NPC2 檔案</value>
+  </data>
+  <data name="NpcChoicesImportTitle" xml:space="preserve">
+    <value>匯入 NPC 選擇</value>
+  </data>
+  <data name="NpcChoicesReading" xml:space="preserve">
+    <value>正在讀取檔案和 mod 清單中的臉部…</value>
+  </data>
+  <data name="NpcChoicesUnknown" xml:space="preserve">
+    <value>此檔案既不是 EasyNPC 設定檔，也不是 NPC Plugin Chooser 2 的設定、匯出選擇或權杖檔案。</value>
+  </data>
+  <data name="NpcChoicesFound" xml:space="preserve">
+    <value>{0} 為 {1} 個 NPC 選擇了臉部；可採用 {2} 個。</value>
+  </data>
+  <data name="NpcChoicesOtherDefaults" xml:space="preserve">
+    <value>{0} 從載入順序勝出者以外的 plugin 取得 {1} 個 NPC 的其餘部分。NPC 外觀圖層只選擇臉部，因此其餘部分遵循載入順序。</value>
+  </data>
+  <data name="NpcChoicesHint" xml:space="preserve">
+    <value>匯入會新增一個包含這些臉部的新 NPC 外觀圖層，可一步復原；建置它即可產生臉部。</value>
+  </data>
+  <data name="NpcChoicesLayer" xml:space="preserve">
+    <value>NPC 外觀（{0}）</value>
+  </data>
+  <data name="NpcChoicesImported" xml:space="preserve">
+    <value>已新增圖層 {0}，為 {1} 個 NPC 選擇臉部。</value>
+  </data>
+  <data name="NpcChoicesNoNpc" xml:space="preserve">
+    <value>{0}：不在載入順序中</value>
+  </data>
+  <data name="NpcChoicesNoFace" xml:space="preserve">
+    <value>{0}：{1} 中沒有其自己的臉部</value>
+  </data>
+  <data name="NpcChoicesNoFaceGen" xml:space="preserve">
+    <value>{0}：{1} 中沒有其 FaceGen；採用 plugin 的 FaceGen</value>
+  </data>
+  <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
+    <value>EasyNPC</value>
+  </data>
+  <data name="NpcChoiceToolNpc2" xml:space="preserve">
+    <value>NPC Plugin Chooser 2</value>
+  </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>正在讀取 {0} 中的規則…</value>
   </data>

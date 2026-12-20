@@ -13,6 +13,7 @@ using PatchStudio.Core.Caching;
 using PatchStudio.Core.MeshShape;
 using PatchStudio.Core.Inspection;
 using PatchStudio.Core.NpcAppearance;
+using PatchStudio.Core.NpcAppearance.Import;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Core.Records.Sets;
@@ -101,6 +102,13 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
             var summaries = npcs.Select(n => catalog.Find(n.Npc)).OfType<RecordSummary>().ToDictionary(r => r.FormKey);
             return new NpcAppearance.ModlistNpcs(npcs, kind, summaries, FormNames.Of(session, forms), FaceFields.Of(session.Records.Data.Source.Release), donors);
         }).ConfigureAwait(false);
+    }
+
+    /// <summary>What an EasyNPC or NPC2 file's face choices come to in the modlist; null when the file is neither.</summary>
+    public async Task<NpcImported?> NpcChoicesAsync(string path)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(() => ImportedFaces.Read(path) is { } faces ? NpcChoiceImport.Resolve(session.Records, faces) : null).ConfigureAwait(false);
     }
 
     /// <summary>A face as one plugin gives an NPC, to draw: its FaceGen head from the mod that has it, and the body it is made for; null when the plugin has no such NPC.</summary>

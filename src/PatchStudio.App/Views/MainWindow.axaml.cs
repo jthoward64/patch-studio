@@ -20,6 +20,8 @@ namespace PatchStudio.Views;
 
 internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 {
+    private static readonly FilePickerFileType NpcChoiceFiles = new(Strings.NpcChoicesFilter) { Patterns = ["*.txt", "*.log", "*.json"] };
+
     private static readonly FilePickerFileType ProjectZips = new(Strings.ProjectZipType) { Patterns = ["*" + ProjectArchive.Extension] };
 
     private readonly Size _defaultSize;
@@ -64,6 +66,17 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             {
                 await new PatcherImportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
+            }));
+            disposables(ViewModel.ShowNpcChoicesImport.RegisterHandler(async context =>
+            {
+                await new NpcChoicesImportWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
+                context.SetOutput(Unit.Default);
+            }));
+            disposables(ViewModel.PickNpcChoicesFile.RegisterHandler(async context =>
+            {
+                var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = Strings.NpcChoicesPickTitle, FileTypeFilter = [NpcChoiceFiles, FilePickerFileTypes.All] })
+                    .ConfigureAwait(true);
+                context.SetOutput(picked is [var file, ..] ? file.TryGetLocalPath() : null);
             }));
             disposables(ViewModel.ShowRuleImport.RegisterHandler(async context =>
             {

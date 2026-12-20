@@ -774,6 +774,54 @@
   <data name="ImportRuleFolder" xml:space="preserve">
     <value>Правила из папки…</value>
   </data>
+  <data name="ImportNpcChoices" xml:space="preserve">
+    <value>Выбор NPC из EasyNPC или NPC2…</value>
+  </data>
+  <data name="NpcChoicesPickTitle" xml:space="preserve">
+    <value>Открыть профиль EasyNPC или файл NPC2</value>
+  </data>
+  <data name="NpcChoicesFilter" xml:space="preserve">
+    <value>Профили EasyNPC и файлы NPC2</value>
+  </data>
+  <data name="NpcChoicesImportTitle" xml:space="preserve">
+    <value>Импорт выбора NPC</value>
+  </data>
+  <data name="NpcChoicesReading" xml:space="preserve">
+    <value>Чтение файла и лиц из списка модов…</value>
+  </data>
+  <data name="NpcChoicesUnknown" xml:space="preserve">
+    <value>Этот файл не является ни профилем EasyNPC, ни файлом настроек, экспорта выбора или токена NPC Plugin Chooser 2.</value>
+  </data>
+  <data name="NpcChoicesFound" xml:space="preserve">
+    <value>{0} выбирает лица для NPC: {1}; можно взять: {2}.</value>
+  </data>
+  <data name="NpcChoicesOtherDefaults" xml:space="preserve">
+    <value>{0} берёт остальное у NPC (их {1}) из plugin, который не побеждает в порядке загрузки. Слой «Внешность NPC» выбирает только лица, поэтому остальное следует порядку загрузки.</value>
+  </data>
+  <data name="NpcChoicesHint" xml:space="preserve">
+    <value>Импорт добавляет новый слой «Внешность NPC» с этими лицами одним отменяемым шагом; соберите его, чтобы создать их.</value>
+  </data>
+  <data name="NpcChoicesLayer" xml:space="preserve">
+    <value>Внешность NPC ({0})</value>
+  </data>
+  <data name="NpcChoicesImported" xml:space="preserve">
+    <value>Добавлен слой {0}, выбирающий лица для NPC: {1}.</value>
+  </data>
+  <data name="NpcChoicesNoNpc" xml:space="preserve">
+    <value>{0}: нет в порядке загрузки</value>
+  </data>
+  <data name="NpcChoicesNoFace" xml:space="preserve">
+    <value>{0}: в {1} нет собственного лица</value>
+  </data>
+  <data name="NpcChoicesNoFaceGen" xml:space="preserve">
+    <value>{0}: в {1} нет FaceGen для него; взято с FaceGen из plugin</value>
+  </data>
+  <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
+    <value>EasyNPC</value>
+  </data>
+  <data name="NpcChoiceToolNpc2" xml:space="preserve">
+    <value>NPC Plugin Chooser 2</value>
+  </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>Чтение правил в {0}…</value>
   </data>

@@ -750,6 +750,54 @@
   <data name="ImportRuleFolder" xml:space="preserve">
     <value>Regeln aus einem Ordner…</value>
   </data>
+  <data name="ImportNpcChoices" xml:space="preserve">
+    <value>NPC-Auswahl aus EasyNPC oder NPC2…</value>
+  </data>
+  <data name="NpcChoicesPickTitle" xml:space="preserve">
+    <value>EasyNPC-Profil oder NPC2-Datei öffnen</value>
+  </data>
+  <data name="NpcChoicesFilter" xml:space="preserve">
+    <value>EasyNPC-Profile und NPC2-Dateien</value>
+  </data>
+  <data name="NpcChoicesImportTitle" xml:space="preserve">
+    <value>NPC-Auswahl importieren</value>
+  </data>
+  <data name="NpcChoicesReading" xml:space="preserve">
+    <value>Datei und Gesichter der Modliste werden gelesen…</value>
+  </data>
+  <data name="NpcChoicesUnknown" xml:space="preserve">
+    <value>Diese Datei ist weder ein EasyNPC-Profil noch eine Einstellungs-, Export- oder Token-Datei von NPC Plugin Chooser 2.</value>
+  </data>
+  <data name="NpcChoicesFound" xml:space="preserve">
+    <value>{0} wählt Gesichter für {1} NPCs; {2} können übernommen werden.</value>
+  </data>
+  <data name="NpcChoicesOtherDefaults" xml:space="preserve">
+    <value>{0} übernimmt den Rest von {1} NPCs aus einem anderen Plugin als dem Gewinner der Ladereihenfolge. Eine NPC-Aussehen-Ebene wählt nur Gesichter, der Rest folgt also der Ladereihenfolge.</value>
+  </data>
+  <data name="NpcChoicesHint" xml:space="preserve">
+    <value>Der Import fügt in einem rückgängig zu machenden Schritt eine neue NPC-Aussehen-Ebene mit diesen Gesichtern hinzu; erstelle sie, um sie zu erzeugen.</value>
+  </data>
+  <data name="NpcChoicesLayer" xml:space="preserve">
+    <value>NPC-Aussehen ({0})</value>
+  </data>
+  <data name="NpcChoicesImported" xml:space="preserve">
+    <value>Ebene {0} hinzugefügt, die Gesichter für {1} NPCs wählt.</value>
+  </data>
+  <data name="NpcChoicesNoNpc" xml:space="preserve">
+    <value>{0}: nicht in der Ladereihenfolge</value>
+  </data>
+  <data name="NpcChoicesNoFace" xml:space="preserve">
+    <value>{0}: kein eigenes Gesicht in {1}</value>
+  </data>
+  <data name="NpcChoicesNoFaceGen" xml:space="preserve">
+    <value>{0}: kein FaceGen dafür in {1}; mit dem FaceGen des Plugins übernommen</value>
+  </data>
+  <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
+    <value>EasyNPC</value>
+  </data>
+  <data name="NpcChoiceToolNpc2" xml:space="preserve">
+    <value>NPC Plugin Chooser 2</value>
+  </data>
   <data name="ReadingRuleFolder" xml:space="preserve">
     <value>Regeln in {0} werden gelesen…</value>
   </data>

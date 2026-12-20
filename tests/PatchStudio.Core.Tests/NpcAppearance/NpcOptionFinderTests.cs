@@ -89,7 +89,7 @@ public sealed class NpcOptionFinderTests : IDisposable
             new NpcOption(ModKey.FromFileName("FaceA.esp"), "FaceA", FaceGenSource.Own, "FaceA", null, [], _human.FormKey, null),
             new NpcOption(ModKey.FromFileName("Carry.esp"), "Carry", FaceGenSource.Pack, "Pack", ModKey.FromFileName("FaceA.esp"), [], _human.FormKey, null),
         ]);
-        (piper.Winner, piper.WinningFaceGenMod, piper.FaceGenMismatch, piper.Template).ShouldBe((ModKey.FromFileName("Carry.esp"), "Pack", true, null));
+        (piper.Winner, piper.WinningFaceGenMod, piper.Template).ShouldBe((ModKey.FromFileName("Carry.esp"), "Pack", null));
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class NpcOptionFinderTests : IDisposable
         nick.Options.Select(o => o.Plugin.FileName.String).ShouldBe(["Base.esm", "RaceMod.esp"]);
         Unchanged(nick.Options[1]).ShouldBe(new NpcOption(ModKey.FromFileName("RaceMod.esp"), "RaceMod", FaceGenSource.None, null, null, [], _elf.FormKey, _human.FormKey));
         nick.Options[1].Changes.ShouldBe(["HeightMin"]);
-        (nick.WinningFaceGenMod, nick.FaceGenMismatch).ShouldBe(("Data", true));
+        nick.WinningFaceGenMod.ShouldBe("Data");
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class NpcOptionFinderTests : IDisposable
     {
         var templated = Found(_templated);
 
-        (templated.Template, templated.FaceGenMismatch, templated.WinningFaceGenMod).ShouldBe((_piper.FormKey, false, null));
+        (templated.Template, templated.WinningFaceGenMod).ShouldBe((_piper.FormKey, null));
         templated.Options.Select(o => o.FaceGen).ShouldBe([FaceGenSource.None, FaceGenSource.None]);
     }
 

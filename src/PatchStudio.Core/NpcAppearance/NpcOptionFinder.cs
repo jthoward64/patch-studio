@@ -52,10 +52,7 @@ public static class NpcOptionFinder
         }
 
         var winner = versions.Last(v => disabled.File(v.Plugin) is null);
-        var winningFace = options.LastOrDefault(o => o.Plugin == winner.Plugin) ?? options[0];
-        var winningFaceMods = options.Where(o => (o.SameAs ?? o.Plugin) == (winningFace.SameAs ?? winningFace.Plugin)).Select(o => o.Mod).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var winningFaceGen = faceGen.LastOrDefault();
-        return new NpcOptions(npc, editorId, options, winner.Plugin, winningFaceGen, winningFaceGen is not null && !winningFaceMods.Contains(winningFaceGen), winner.Template);
+        return new NpcOptions(npc, editorId, options, winner.Plugin, faceGen.LastOrDefault(), winner.Template);
     }
 
     private static bool Same(INpcAppearance appearance, IMajorRecordGetter first, IMajorRecordGetter second)

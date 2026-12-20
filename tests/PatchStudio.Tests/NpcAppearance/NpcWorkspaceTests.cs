@@ -54,6 +54,10 @@ public sealed class NpcWorkspaceTests
         list.Rows.Select(r => r.EditorId).ShouldBe(["Faendal", "Lydia"]);
         list.Filters.Remove(list.Filters.Chips.Single(c => c.Kind == NpcFilterKinds.Faces));
         list.Rows.Select(r => r.EditorId).ShouldBe(["Camilla", "Faendal", "Lydia"]);
+        // Lydia's FaceGen mesh does not read; Faendal has none
+        await Ui.Until(() => list.Rows.Single(r => r.EditorId == "Lydia").FaceGenMismatch, "Lydia's FaceGen flag").ConfigureAwait(true);
+        list.Rows.Single(r => r.EditorId == "Lydia").Flags.ShouldContain(NpcFlag.FaceGen);
+        list.Rows.Where(r => r.FaceGenMismatch).Select(r => r.EditorId).ShouldBe(["Lydia"]);
 
         list.Selected = list.Rows.Single(r => r.EditorId == "Lydia");
         editor.Options.Rows.Select(r => (r.Plugins, r.IsChosen, r.IsLoadOrders)).ShouldBe([("Skyrim.esm", false, false), ("FaceA.esp", false, false), ("FaceB.esp", false, true)]);

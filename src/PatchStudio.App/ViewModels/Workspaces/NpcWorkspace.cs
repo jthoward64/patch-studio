@@ -125,6 +125,7 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
             _list.Read(npcs);
             _editor.Mods.Read(npcs);
             Show();
+            _ = FaceGenAsync(read);
         }
         catch (Exception e) when (read == _reads)
         {
@@ -136,6 +137,23 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
             {
                 _list.Status = null;
             }
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031", Justification = "Whatever keeps the FaceGen meshes from being read is shown with the warnings")]
+    private async Task FaceGenAsync(int read)
+    {
+        try
+        {
+            var mismatched = await _queries.FaceGenMismatchesAsync().ConfigureAwait(true);
+            if (read == _reads)
+            {
+                _list.ShowFaceGen(mismatched);
+            }
+        }
+        catch (Exception e) when (read == _reads)
+        {
+            _list.WarningsError = Formats.Format(Formats.NpcWarningsFailed, ProblemText.Of(e));
         }
     }
 

@@ -5383,7 +5383,7 @@
     <value>Rasse ändert sich beim Zusammenführen</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen aus einer anderen Mod</value>
+    <value>FaceGen für andere Kopfteile gemacht</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>Folgt seiner Vorlage</value>

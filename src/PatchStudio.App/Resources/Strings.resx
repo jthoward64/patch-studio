@@ -5446,7 +5446,7 @@
     <value>Race changes when merged</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen from another mod</value>
+    <value>FaceGen made for other head parts</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>Follows its template</value>

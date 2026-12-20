@@ -118,6 +118,13 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
         return await Task.Run(() => NpcHeads.Of(session, face, plugin, faceGenMod)).ConfigureAwait(false);
     }
 
+    /// <summary>The NPCs whose winning FaceGen mesh lacks a head part their winning record gives them.</summary>
+    public async Task<IReadOnlySet<FormKey>> FaceGenMismatchesAsync()
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(IReadOnlySet<FormKey> () => session.Modlist.FaceGenMismatches().Select(m => m.Npc).ToHashSet()).ConfigureAwait(false);
+    }
+
     /// <summary>What building the NPC Appearance layer would name on its log, worked out without building.</summary>
     public async Task<NpcAppearance.NpcWarnings> NpcWarningsAsync(string layer, CancellationToken cancel)
     {

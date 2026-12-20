@@ -45,4 +45,16 @@ internal interface INpcAppearance
 
     /// <summary>The NPC or leveled list its face comes from; null when it has its own.</summary>
     FormKey? FaceTemplate(IMajorRecordGetter npc);
+
+    /// <summary>The getters of NPCs, head parts and races.</summary>
+    (Type Npc, Type HeadPart, Type Race) FaceGetters { get; }
+
+    /// <summary>The NPC's own head parts in order; null for an empty link.</summary>
+    IReadOnlyList<FormKey?> HeadParts(IMajorRecordGetter npc);
+
+    /// <summary>What matching FaceGen to head parts reads from a head part.</summary>
+    NpcAppearance.FacePart FacePart(IMajorRecordGetter headPart);
+
+    /// <summary>The race's default head parts for one sex, filling slots its NPCs leave unset; empty when its head data overlays theirs instead.</summary>
+    IReadOnlyList<FormKey> RaceHeadParts(IMajorRecordGetter race, MaleFemaleGender sex);
 }

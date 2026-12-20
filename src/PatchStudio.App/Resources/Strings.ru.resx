@@ -5383,7 +5383,7 @@
     <value>Раса меняется при слиянии</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen из другого мода</value>
+    <value>FaceGen сделан для других частей головы</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>Следует своему шаблону</value>

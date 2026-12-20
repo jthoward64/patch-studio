@@ -66,6 +66,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual IReadOnlyList<RegressedRecord> Regressions() => modlist.Regressions();
 
     /// <inheritdoc/>
+    public virtual IReadOnlyList<FaceGenMismatch> FaceGenMismatches() => modlist.FaceGenMismatches();
+
+    /// <inheritdoc/>
     public virtual IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => modlist.IdenticalRecords(full);
 
     /// <inheritdoc/>

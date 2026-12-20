@@ -5383,7 +5383,7 @@
     <value>統合するとレースが変わる</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>別の MOD の FaceGen</value>
+    <value>別の頭部パーツ用の FaceGen</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>テンプレートに従う</value>

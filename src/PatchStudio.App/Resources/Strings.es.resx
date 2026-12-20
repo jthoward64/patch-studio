@@ -5383,7 +5383,7 @@
     <value>La raza cambia al fusionar</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen de otro mod</value>
+    <value>FaceGen hecho para otras partes de la cabeza</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>Sigue su plantilla</value>

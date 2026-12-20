@@ -128,6 +128,16 @@ internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowLis
         Filters.Refresh();
     }
 
+    /// <summary>Marks the NPCs whose winning FaceGen mesh lacks a head part their winning record gives them.</summary>
+    public void ShowFaceGen(IReadOnlySet<FormKey> mismatched)
+    {
+        foreach (var row in _rows.Items)
+        {
+            row.FaceGenMismatch = mismatched.Contains(row.Npc.Npc);
+        }
+        Filters.Refresh();
+    }
+
     /// <summary>Marks what building the layer would warn about.</summary>
     public void Show(NpcWarnings warnings)
     {

@@ -74,12 +74,27 @@ internal sealed class NpcRow(NpcOptions npc) : ReactiveObject
 
     public string WarningText => string.Join(Environment.NewLine, Warnings);
 
+    /// <summary>Whether its winning FaceGen mesh lacks a head part its winning record gives it.</summary>
+    public bool FaceGenMismatch
+    {
+        get;
+        set
+        {
+            if (value != field)
+            {
+                field = value;
+                this.RaisePropertyChanged();
+                this.RaisePropertyChanged(nameof(Flags));
+            }
+        }
+    }
+
     /// <summary>What it is flagged for.</summary>
     public IReadOnlyList<NpcFlag> Flags =>
     [
         .. npc.Options.Any(o => o.Disabled) ? [NpcFlag.Disabled] : Array.Empty<NpcFlag>(),
         .. npc.Options.Any(o => o.WillBeRace is not null) ? [NpcFlag.Race] : Array.Empty<NpcFlag>(),
-        .. npc.FaceGenMismatch ? [NpcFlag.FaceGen] : Array.Empty<NpcFlag>(),
+        .. FaceGenMismatch ? [NpcFlag.FaceGen] : Array.Empty<NpcFlag>(),
         .. HasWarnings ? [NpcFlag.Warning] : Array.Empty<NpcFlag>(),
     ];
 }
@@ -93,7 +108,7 @@ internal enum NpcFlag
     /// <summary>A face is made for a race only its mod adds.</summary>
     Race,
 
-    /// <summary>The FaceGen the game uses comes from another mod than the winning plugin's.</summary>
+    /// <summary>The FaceGen mesh the game uses lacks a head part the winning record gives.</summary>
     FaceGen,
 
     /// <summary>Building the layer would warn about it.</summary>

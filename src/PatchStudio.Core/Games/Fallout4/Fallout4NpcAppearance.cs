@@ -71,6 +71,26 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
             ? template
             : null;
 
+    public (Type Npc, Type HeadPart, Type Race) FaceGetters { get; } = (typeof(INpcGetter), typeof(IHeadPartGetter), typeof(IRaceGetter));
+
+    public IReadOnlyList<FormKey?> HeadParts(IMajorRecordGetter npc) => [.. ((INpcGetter)npc).HeadParts.Select(p => p.IsNull ? (FormKey?)null : p.FormKey)];
+
+    public NpcAppearance.FacePart FacePart(IMajorRecordGetter headPart)
+    {
+        var part = (IHeadPartGetter)headPart;
+        return new(
+            part.EditorID, part.Type?.ToString(),
+            part.Type is HeadPart.TypeEnum.Eyes or HeadPart.TypeEnum.Hair or HeadPart.TypeEnum.Face or HeadPart.TypeEnum.Eyebrows or HeadPart.TypeEnum.FacialHair,
+            part.Model?.File is not null || part.Parts.Count > 0, part.Model?.File,
+            [.. part.ExtraParts.Select(p => p.IsNull ? (FormKey?)null : p.FormKey)]);
+    }
+
+    public IReadOnlyList<FormKey> RaceHeadParts(IMajorRecordGetter race, MaleFemaleGender sex)
+    {
+        var r = (IRaceGetter)race;
+        return r.Flags.HasFlag(Mutagen.Bethesda.Fallout4.Race.Flag.OverlayHeadPartList) ? [] : [.. ((sex == MaleFemaleGender.Female ? r.HeadData?.Female : r.HeadData?.Male)?.HeadParts ?? []).Select(p => p.Head.FormKey).Where(k => !k.IsNull)];
+    }
+
     public FormKey Skin(IMajorRecordGetter npc) => ((INpcGetter)npc).Skin.FormKey;
 
     public MaleFemaleGender Sex(IMajorRecordGetter npc) => ((INpcGetter)npc).Flags.HasFlag(Npc.Flag.Female) ? MaleFemaleGender.Female : MaleFemaleGender.Male;

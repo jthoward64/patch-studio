@@ -42,6 +42,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsMaster;
     private readonly Lazy<IReadOnlyList<MergedList>> _merged;
     private readonly Lazy<IReadOnlyList<RegressedRecord>> _regressed;
+    private readonly Lazy<IReadOnlyList<FaceGenMismatch>> _faceGen;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -87,6 +88,7 @@ public sealed class ModlistContext : IModlistContext
             .. Records.Regressions.RegressionScan.Of(data)
                 .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, fieldNames?.Invoke(f.Field.Name) ?? f.Field.Name, f.Setter, f.Tagged))])),
         ]);
+        _faceGen = new(() => NpcAppearance.FaceGenScan.Of(data));
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
         _formsOf = formsOf;
@@ -173,6 +175,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<MergedList> MergedLists() => _merged.Value;
 
     public IReadOnlyList<RegressedRecord> Regressions() => _regressed.Value;
+
+    public IReadOnlyList<FaceGenMismatch> FaceGenMismatches() => _faceGen.Value;
 
     public IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => (full ? _sameAsMaster : _sameAsOrigin).Value;
 

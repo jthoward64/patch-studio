@@ -5383,7 +5383,7 @@
     <value>La race change à la fusion</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen d'un autre mod</value>
+    <value>FaceGen fait pour d'autres parties de tête</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>Suit son modèle</value>

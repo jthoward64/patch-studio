@@ -5383,7 +5383,7 @@
     <value>合併後種族改變</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>來自其他模組的 FaceGen</value>
+    <value>FaceGen 為其他頭部部件產生</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>遵循其範本</value>

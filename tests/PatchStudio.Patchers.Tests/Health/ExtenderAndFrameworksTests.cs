@@ -74,6 +74,11 @@ public sealed class ExtenderAndFrameworksTests
         Loads(F4se(2, 2, [new(1, 10, 984, 0)]), fallout4, GameRelease.Fallout4).ShouldBe(
             "DllGameVersion: Old.dll is built for game versions 1.10.984, not 1.11.191, so F4SE does not load it.");
         Loads(F4se(1, 1, [], reservedBreaking: 1), fallout4, GameRelease.Fallout4).ShouldStartWith("DllGameVersion:", Case.Sensitive);
+
+        Version oldGen = new(1, 10, 163, 0);
+        Loads(F4se(2, 2, [new(1, 10, 984, 0)], query: true), oldGen, GameRelease.Fallout4).ShouldBe("loads");
+        Loads(F4se(2, 2, [new(1, 10, 984, 0)]), oldGen, GameRelease.Fallout4).ShouldBe(
+            "DllGameVersion: Old.dll is not built for game version 1.10.163, so F4SE does not load it.");
     }
 
     [Fact]
@@ -94,8 +99,8 @@ public sealed class ExtenderAndFrameworksTests
     private static ExtenderPlugin Skse(uint flags, uint extended, Version[] versions, Version? minimum = null, Machine machine = Machine.Amd64, DateTimeOffset? built = null) =>
         new("Old.dll", machine, built ?? DateTimeOffset.FromUnixTimeSeconds(1_700_000_000), false, new(flags, extended, versions, minimum, 0));
 
-    private static ExtenderPlugin F4se(uint address, uint structure, Version[] versions, uint reservedBreaking = 0) =>
-        new("Old.dll", Machine.Amd64, DateTimeOffset.UnixEpoch, false, new(address, structure, versions, null, reservedBreaking));
+    private static ExtenderPlugin F4se(uint address, uint structure, Version[] versions, uint reservedBreaking = 0, bool query = false) =>
+        new("Old.dll", Machine.Amd64, DateTimeOffset.UnixEpoch, query, new(address, structure, versions, null, reservedBreaking));
 
     // the code and text of the one finding about the DLL with the extender and Address Library in place, or "loads"
     private static string Loads(ExtenderPlugin dll, Version? game = null, GameRelease release = GameRelease.SkyrimSE, Version? extender = null)

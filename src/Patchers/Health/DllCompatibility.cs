@@ -58,7 +58,7 @@ internal static class DllCompatibility
         {
             return null;
         }
-        if (!fallout4 && game < Anniversary)
+        if (game < (fallout4 ? NextGen : Anniversary))
         {
             return plugin.HasQuery ? null : new(DllProblem.GameVersion, []);
         }

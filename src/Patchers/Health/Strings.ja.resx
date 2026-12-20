@@ -259,7 +259,7 @@
     <value>{0}にDLLプラグインはインストールされていません。</value>
   </data>
   <data name="CheckExtenderOk" xml:space="preserve">
-    <value>{1}にDLLプラグインが{0}個あります。ゲームのバージョンに合う{2} {3}とAddress Libraryがインストールされています。</value>
+    <value>{1}にDLLプラグインが{0}個あります。ゲームのバージョン{3}に合う{2}とAddress Libraryがインストールされています。</value>
   </data>
   <data name="CheckExtenderInstalled" xml:space="preserve">
     <value>{1}にDLLプラグインが{0}個あります。{2}はインストールされています。</value>

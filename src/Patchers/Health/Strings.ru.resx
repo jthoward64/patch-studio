@@ -259,7 +259,7 @@
     <value>В {0} не установлено ни одного DLL-plugin.</value>
   </data>
   <data name="CheckExtenderOk" xml:space="preserve">
-    <value>DLL-plugins в {1}: {0}; {2} {3} и его Address Library установлены для версии игры.</value>
+    <value>DLL-plugins в {1}: {0}; {2} и его Address Library установлены для версии игры {3}.</value>
   </data>
   <data name="CheckExtenderInstalled" xml:space="preserve">
     <value>DLL-plugins в {1}: {0}; {2} установлен.</value>

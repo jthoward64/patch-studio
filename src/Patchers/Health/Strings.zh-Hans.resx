@@ -259,7 +259,7 @@
     <value>{0} 中没有安装 DLL plugin。</value>
   </data>
   <data name="CheckExtenderOk" xml:space="preserve">
-    <value>{1} 中有 {0} 个 DLL plugin；已为游戏版本安装 {2} {3} 及其 Address Library。</value>
+    <value>{1} 中有 {0} 个 DLL plugin；已为游戏版本 {3} 安装 {2} 及其 Address Library。</value>
   </data>
   <data name="CheckExtenderInstalled" xml:space="preserve">
     <value>{1} 中有 {0} 个 DLL plugin；已安装 {2}。</value>

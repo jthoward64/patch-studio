@@ -35,7 +35,7 @@ public sealed class ExtenderAndFrameworksTests
 
         var fine = Extender(new Installed([.. plugins, "SKSE/Plugins/versionlib-1-6-1170-0.bin"], ["skse64_loader.exe", "skse64_1_6_1170.dll"], Game));
         fine.Findings.ShouldBeEmpty();
-        fine.Text.ShouldBe("1 DLL plugins in SKSE/Plugins; SKSE 1.6.1170 and its Address Library are installed for the game's version.");
+        fine.Text.ShouldBe("1 DLL plugins in SKSE/Plugins; SKSE and its Address Library are installed for game version 1.6.1170.");
 
         var unread = Extender(new Installed(plugins, ["skse64_loader.exe"], null));
         unread.Findings.ShouldBeEmpty();

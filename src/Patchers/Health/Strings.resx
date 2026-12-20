@@ -262,7 +262,7 @@
     <value>No DLL plugins are installed in {0}.</value>
   </data>
   <data name="CheckExtenderOk" xml:space="preserve">
-    <value>{0} DLL plugins in {1}; {2} {3} and its Address Library are installed for the game's version.</value>
+    <value>{0} DLL plugins in {1}; {2} and its Address Library are installed for game version {3}.</value>
   </data>
   <data name="CheckExtenderInstalled" xml:space="preserve">
     <value>{0} DLL plugins in {1}; {2} is installed.</value>

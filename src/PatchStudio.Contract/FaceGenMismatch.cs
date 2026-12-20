@@ -23,3 +23,8 @@ public sealed record MissingFacePart(string EditorId, string Slot, bool FromRace
 /// <param name="Unreadable">Whether the mesh could not be read, so nothing else was compared.</param>
 public sealed record FaceGenMismatch(
     FormKey Npc, ModKey Winner, string FaceGenMod, IReadOnlyList<MissingFacePart> Missing, IReadOnlyList<FormKey> Unresolved, int NullLinks, bool Unreadable = false);
+
+/// <summary>The NPCs whose FaceGen mesh lacks a head part, and the plugins whose NPCs, head parts or races could not be read for it.</summary>
+/// <param name="Mismatches">The NPCs, by NPC.</param>
+/// <param name="UnreadablePlugins">Plugins left out of the reading, a lower plugin's version of their records counting instead.</param>
+public sealed record FaceGenReading(IReadOnlyList<FaceGenMismatch> Mismatches, IReadOnlyList<ModKey> UnreadablePlugins);

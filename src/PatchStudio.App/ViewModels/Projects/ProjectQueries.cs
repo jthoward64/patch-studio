@@ -122,7 +122,7 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
     public async Task<IReadOnlySet<FormKey>> FaceGenMismatchesAsync()
     {
         var session = await opening().ConfigureAwait(false);
-        return await Task.Run(IReadOnlySet<FormKey> () => session.Modlist.FaceGenMismatches().Select(m => m.Npc).ToHashSet()).ConfigureAwait(false);
+        return await Task.Run(IReadOnlySet<FormKey> () => session.Modlist.FaceGen().Mismatches.Select(m => m.Npc).ToHashSet()).ConfigureAwait(false);
     }
 
     /// <summary>What building the NPC Appearance layer would name on its log, worked out without building.</summary>

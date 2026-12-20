@@ -447,4 +447,7 @@
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>un lien de partie de tête vide</value>
   </data>
+  <data name="FaceGenPluginsUnreadable" xml:space="preserve">
+    <value>Les PNJ, parties de tête ou races de {0} ne peuvent pas être lus, donc la vérification prend à la place la version de ces enregistrements d'un plugin inférieur.</value>
+  </data>
 </root>

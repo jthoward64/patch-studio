@@ -66,7 +66,7 @@ public interface IModlistContext
 
     /// <summary>The NPCs whose winning FaceGen mesh lacks a head part their winning record gives them, by NPC; reads every NPC's mesh, so it is slow
     /// the first time on a modlist.</summary>
-    IReadOnlyList<FaceGenMismatch> FaceGenMismatches() => [];
+    FaceGenReading FaceGen() => new([], []);
 
     /// <summary>The records active plugins carry unchanged from a master, in load order.</summary>
     /// <param name="full">Compare each with the last of the plugin's masters that has it; otherwise only with the plugin that adds it, which is quicker but also finds records that undo a later master's change.</param>

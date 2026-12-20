@@ -450,4 +450,7 @@
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>an empty head part link</value>
   </data>
+  <data name="FaceGenPluginsUnreadable" xml:space="preserve">
+    <value>NPCs, head parts or races in {0} cannot be read, so the check takes a lower plugin's version of those records instead.</value>
+  </data>
 </root>

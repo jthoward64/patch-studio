@@ -42,7 +42,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsMaster;
     private readonly Lazy<IReadOnlyList<MergedList>> _merged;
     private readonly Lazy<IReadOnlyList<RegressedRecord>> _regressed;
-    private readonly Lazy<IReadOnlyList<FaceGenMismatch>> _faceGen;
+    private readonly Lazy<FaceGenReading> _faceGen;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -176,7 +176,7 @@ public sealed class ModlistContext : IModlistContext
 
     public IReadOnlyList<RegressedRecord> Regressions() => _regressed.Value;
 
-    public IReadOnlyList<FaceGenMismatch> FaceGenMismatches() => _faceGen.Value;
+    public FaceGenReading FaceGen() => _faceGen.Value;
 
     public IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => (full ? _sameAsMaster : _sameAsOrigin).Value;
 

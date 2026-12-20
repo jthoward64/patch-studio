@@ -447,4 +447,7 @@
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>ein leerer Kopfteil-Verweis</value>
   </data>
+  <data name="FaceGenPluginsUnreadable" xml:space="preserve">
+    <value>NPCs, Kopfteile oder Rassen in {0} lassen sich nicht lesen, daher nimmt die Prüfung stattdessen die Version dieser Datensätze aus einem tieferen Plugin.</value>
+  </data>
 </root>

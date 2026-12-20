@@ -447,4 +447,7 @@
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>空の頭部パーツリンク</value>
   </data>
+  <data name="FaceGenPluginsUnreadable" xml:space="preserve">
+    <value>{0} の NPC、頭部パーツ、種族を読み込めないため、チェックは代わりに下位の plugin にあるそれらのレコードを使います。</value>
+  </data>
 </root>

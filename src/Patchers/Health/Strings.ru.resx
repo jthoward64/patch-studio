@@ -447,4 +447,7 @@
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>пустая ссылка на часть головы</value>
   </data>
+  <data name="FaceGenPluginsUnreadable" xml:space="preserve">
+    <value>NPC, части головы или расы в {0} не читаются, поэтому проверка берёт вместо них версию этих записей из нижнего plugin.</value>
+  </data>
 </root>

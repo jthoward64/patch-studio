@@ -22,9 +22,10 @@ internal sealed class FaceGenCheck : IHealthCheck
     {
         ArgumentNullException.ThrowIfNull(ask);
         var layer = ask.Project?.Layers.FirstOrDefault(l => l.Made == GeneratorKind.NpcAppearance)?.Id;
+        var reading = ask.Modlist.FaceGen();
         List<Finding> findings =
         [
-            .. ask.Modlist.FaceGenMismatches().GroupBy(m => (m.FaceGenMod, m.Unreadable)).Select(g => new Finding(
+            .. reading.Mismatches.GroupBy(m => (m.FaceGenMod, m.Unreadable)).Select(g => new Finding(
                 HealthLevel.Warning, g.Key.Unreadable ? "Unreadable" : "Mismatched",
                 new PatcherText(g.Key.Unreadable
                     ? Strings.FormatFaceGenUnreadable(g.Count(), g.Key.FaceGenMod)
@@ -32,7 +33,15 @@ internal sealed class FaceGenCheck : IHealthCheck
                 [new ModSubject(g.Key.FaceGenMod), .. g.Select(m => new RecordSubject(m.Npc, "Npc"))],
                 layer is null ? null : new OpenNpcAppearance(layer, [.. g.Select(m => m.Npc)]))),
         ];
-        return findings.Count == 0 ? HealthResult.Ok(Strings.CheckFaceGenOk) : new HealthResult(Strings.CheckFaceGenFound, findings);
+        var text = findings.Count == 0 ? Strings.CheckFaceGenOk : Strings.CheckFaceGenFound;
+        if (reading.UnreadablePlugins.Count > 0)
+        {
+            findings.Add(new(
+                HealthLevel.Info, "PluginsUnreadable",
+                new PatcherText(Strings.FormatFaceGenPluginsUnreadable(Punctuation.Shortened([.. reading.UnreadablePlugins.Select(p => p.FileName.String)], Shown))),
+                [.. reading.UnreadablePlugins.Select(p => new PluginSubject(p))]));
+        }
+        return new HealthResult(text, findings);
     }
 
     private static IEnumerable<string> Parts(FaceGenMismatch mismatch) =>

@@ -54,18 +54,31 @@ public sealed class FaceGenTests
         (clean.Findings.Count, clean.Text).ShouldBe((0, "Every NPC's FaceGen mesh has its head parts."));
     }
 
-    private static HealthResult Run(IReadOnlyList<FaceGenMismatch> mismatched, IReadOnlyList<ProjectLayer>? layers)
+    [Fact]
+    public void PluginsWhoseRecordsDoNotReadAreInformationBesideAnAllClearNamingThem()
     {
-        var modlist = new Mismatching(mismatched);
+        var result = Run([], null, [Eyes]);
+
+        (result.Level, result.Text).ShouldBe((HealthLevel.Info, "Every NPC's FaceGen mesh has its head parts."));
+        var finding = result.Findings.Single();
+        (finding.Code, ((PatcherText)finding.Problem).Text).ShouldBe(
+            ("PluginsUnreadable", "NPCs, head parts or races in Eyes.esp cannot be read, so the check takes a lower plugin's version of those records instead."));
+        finding.Subjects.ShouldBe([new PluginSubject(Eyes)]);
+        Run(Mismatched, null, [Eyes]).Findings.Select(f => f.Level).ShouldBe([HealthLevel.Warning, HealthLevel.Warning, HealthLevel.Info]);
+    }
+
+    private static HealthResult Run(IReadOnlyList<FaceGenMismatch> mismatched, IReadOnlyList<ProjectLayer>? layers, IReadOnlyList<ModKey>? unreadable = null)
+    {
+        var modlist = new Mismatching(mismatched, unreadable ?? []);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "facegen");
         (check.Live, check.Info.Thorough).ShouldBe((false, true));
         return check.Run(new HealthAsk(modlist, new FakeMachine(), layers is null ? null : new View(layers)));
     }
 
-    private sealed class Mismatching(IReadOnlyList<FaceGenMismatch> mismatched)
+    private sealed class Mismatching(IReadOnlyList<FaceGenMismatch> mismatched, IReadOnlyList<ModKey> unreadable)
         : ForwardedModlist(new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(Base, Skyrim.SkyrimRelease.SkyrimSE)))
     {
-        public override IReadOnlyList<FaceGenMismatch> FaceGenMismatches() => mismatched;
+        public override FaceGenReading FaceGen() => new(mismatched, unreadable);
     }
 
     private sealed class View(IReadOnlyList<ProjectLayer> layers) : IProjectView

@@ -447,4 +447,7 @@
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>空的頭部部件連結</value>
   </data>
+  <data name="FaceGenPluginsUnreadable" xml:space="preserve">
+    <value>無法讀取 {0} 中的 NPC、頭部部件或種族，因此檢查改用較低 plugin 中這些記錄的版本。</value>
+  </data>
 </root>

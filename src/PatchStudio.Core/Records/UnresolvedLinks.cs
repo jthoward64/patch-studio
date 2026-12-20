@@ -11,7 +11,13 @@ namespace PatchStudio.Core.Records;
 /// <summary>The links of winning records to forms no active plugin gives.</summary>
 public static class UnresolvedLinks
 {
-    /// <summary>The index's unseen forms that are not a record of any type in their own active plugin, each with the winning records that link to it.</summary>
+    private const uint None = 0xFFFFFF;
+    private const uint FirstModId = 0x800;
+
+    /// <summary>
+    /// The index's unseen forms that are not a record of any type in their own active plugin, each with the winning records that link to it;
+    /// leaves out the game's own masters' IDs below 0x800, which the engine defines, and the ID FFFFFF, which stands for none.
+    /// </summary>
     /// <param name="data">The modlist's data.</param>
     /// <param name="index">The load order's links.</param>
     public static IReadOnlyList<UnresolvedLink> Of(GameData data, LinkIndex index)
@@ -20,7 +26,8 @@ public static class UnresolvedLinks
         ArgumentNullException.ThrowIfNull(index);
         var active = data.LoadOrder.Active.Select(p => p.ModKey).ToHashSet();
         var reader = new PluginReader(data);
-        var gone = index.Unseen.GroupBy(f => f.ModKey).AsParallel().AsOrdered().SelectMany(IEnumerable<FormKey> (group) =>
+        var engine = Implicits.Get(data.Source.Release).Listings.ToHashSet();
+        var gone = index.Unseen.Where(f => f.ID != None && !(f.ID < FirstModId && engine.Contains(f.ModKey))).GroupBy(f => f.ModKey).AsParallel().AsOrdered().SelectMany(IEnumerable<FormKey> (group) =>
         {
             if (!active.Contains(group.Key))
             {

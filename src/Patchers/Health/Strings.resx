@@ -133,7 +133,7 @@
     <value>Some winning records link to records that are not there.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Links to {0}, which no active plugin gives.</value>
+    <value>Winning records link to forms of {0} that no active plugin gives ({1}): {2}.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} of {1} full and {2} of {3} light plugin slots used.</value>

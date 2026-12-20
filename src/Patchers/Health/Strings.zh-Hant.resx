@@ -133,7 +133,7 @@
     <value>部分勝出 record 連結到不存在的 record。</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>連結到 {0}，但任何作用中 plugin 都沒有它。</value>
+    <value>勝出的記錄連結到任何作用中 plugin 都沒有的 {0} 表單（{1}）：{2}。</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>已使用 {1} 個完整 plugin 槽位中的 {0} 個，{3} 個輕量 plugin 槽位中的 {2} 個。</value>

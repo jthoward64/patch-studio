@@ -384,4 +384,7 @@
   <data name="TypeMoveRecipesDescription" xml:space="preserve">
     <value>Recetas de fabricación trasladadas a otros bancos de trabajo</value>
   </data>
+  <data name="ListShortened" xml:space="preserve">
+    <value>{0} y {1} más</value>
+  </data>
 </root>

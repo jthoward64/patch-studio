@@ -133,7 +133,7 @@
     <value>Certains records gagnants pointent vers des records absents.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Pointe vers {0}, qu'aucun plugin actif ne fournit.</value>
+    <value>Des enregistrements gagnants pointent vers des formulaires de {0} qu'aucun plugin actif ne fournit ({1}) : {2}.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} sur {1} emplacements de plugins complets et {2} sur {3} légers utilisés.</value>

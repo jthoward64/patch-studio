@@ -133,7 +133,7 @@
     <value>Einige gewinnende Records verweisen auf Records, die es nicht gibt.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Verweist auf {0}, das kein aktives Plugin liefert.</value>
+    <value>Gewinnende Datensätze verweisen auf Formulare von {0}, die kein aktives Plugin liefert ({1}): {2}.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} von {1} vollen und {2} von {3} leichten Plugin-Plätzen belegt.</value>

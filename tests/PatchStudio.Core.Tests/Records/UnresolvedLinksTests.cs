@@ -15,12 +15,14 @@ namespace PatchStudio.Core.Tests.Records;
 public sealed class UnresolvedLinksTests
 {
     [Fact]
-    public void AWinningRecordsLinkToAFormItsPluginLacksIsUnresolvedAndOneToARecordOfATypeTheIndexDidNotReadIsNot()
+    public void AWinningRecordsLinkToAFormItsPluginLacksIsUnresolvedButNotOneToARecordOfATypeTheIndexDidNotReadAnEngineFormOrNone()
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var gone = new FormKey(game.Master.ModKey, 0xABC);
         var plain = game.Mod("Armory").Armors.AddNew("Plain");
-        plain.Keywords = [game.Keyword("ArmorHeavy").ToLink<IKeywordGetter>(), gone.ToLink<IKeywordGetter>()];
+        var engine = new FormKey(game.Master.ModKey, 0x14);
+        var none = new FormKey(plain.FormKey.ModKey, 0xFFFFFF);
+        plain.Keywords = [game.Keyword("ArmorHeavy").ToLink<IKeywordGetter>(), gone.ToLink<IKeywordGetter>(), engine.ToLink<IKeywordGetter>(), none.ToLink<IKeywordGetter>()];
         var modlist = game.Write();
         var data = GameData.Load(modlist.Open().Source);
         var resolver = new RecordResolver(data, RecordKinds.For(data.Source.Release));
@@ -28,12 +30,12 @@ public sealed class UnresolvedLinksTests
 
         using (var every = LinkIndexCache.Get(data, [.. resolver.Kinds, .. resolver.PlacedKinds], null))
         {
-            every.Unseen.ShouldBe([gone]);
+            every.Unseen.ShouldBe([gone, engine, none], ignoreOrder: true);
             UnresolvedLinks.Of(data, every).ShouldBe(expected);
         }
         using (var armorOnly = LinkIndexCache.Get(data, [resolver.Kind("Armor")], null))
         {
-            armorOnly.Unseen.ShouldBe([game.Keyword("ArmorHeavy"), gone], ignoreOrder: true);
+            armorOnly.Unseen.ShouldBe([game.Keyword("ArmorHeavy"), gone, engine, none], ignoreOrder: true);
             UnresolvedLinks.Of(data, armorOnly).ShouldBe(expected);
         }
         SkyrimMo2.Open(modlist, Project.Of([])).Modlist.UnresolvedLinks().ShouldBe(expected);

@@ -12,14 +12,17 @@ internal sealed class LinksCheck : IHealthCheck
 {
     public HealthCheckInfo Info { get; } = new("links", Strings.CheckLinksName, Strings.CheckLinksDescription);
 
+    private const int Shown = 5;
+
     public bool Live => false;
 
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        List<Finding> findings = [.. ask.Modlist.UnresolvedLinks().GroupBy(l => (l.Record, l.RecordType)).Select(g => new Finding(
-            HealthLevel.Warning, "Unresolved", new PatcherText(Strings.FormatLinksUnresolved(Punctuation.List(g.Select(l => l.Target)))),
-            [new RecordSubject(g.Key.Record, g.Key.RecordType)], new OpenRecord(g.Key.Record, g.Key.RecordType)))];
+        List<Finding> findings = [.. ask.Modlist.UnresolvedLinks().GroupBy(l => l.Target.ModKey).Select(g => new Finding(
+            HealthLevel.Warning, "Unresolved",
+            new PatcherText(Strings.FormatLinksUnresolved(g.Key.FileName.String, g.DistinctBy(l => l.Record).Count(), Punctuation.Shortened([.. g.Select(l => l.Target).Distinct()], Shown))),
+            [new PluginSubject(g.Key), .. g.DistinctBy(l => l.Record).Select(l => new RecordSubject(l.Record, l.RecordType))]))];
         return findings.Count == 0 ? HealthResult.Ok(Strings.CheckLinksOk) : new HealthResult(Strings.CheckLinksFound, findings);
     }
 }

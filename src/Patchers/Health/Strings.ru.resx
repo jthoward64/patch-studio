@@ -133,7 +133,7 @@
     <value>Некоторые побеждающие records ссылаются на отсутствующие records.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Ссылается на {0}, которых нет ни в одном активном plugin.</value>
+    <value>Побеждающие записи ссылаются на формы {0}, которых нет ни в одном активном plugin ({1}): {2}.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>Занято {0} из {1} полных и {2} из {3} лёгких слотов plugins.</value>

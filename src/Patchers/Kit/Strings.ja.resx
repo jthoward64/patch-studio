@@ -384,4 +384,7 @@
   <data name="TypeMoveRecipesDescription" xml:space="preserve">
     <value>ほかの作業台へ移すクラフトレシピ</value>
   </data>
+  <data name="ListShortened" xml:space="preserve">
+    <value>{0} ほか{1}件</value>
+  </data>
 </root>

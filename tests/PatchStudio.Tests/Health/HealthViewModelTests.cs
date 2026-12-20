@@ -155,7 +155,7 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
-    public Task TheLinksCheckRunsWhenAskedAndOpensEachWinningRecordLinkingToAFormNoPluginGives() => Headless.Run(async () =>
+    public Task TheLinksCheckRunsWhenAskedAndListsTheWinningRecordsLinkingToFormsNoPluginGivesByTheirPlugin() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");
         var gone = new FormKey(game.Master.ModKey, 0xABC);
@@ -171,8 +171,8 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Links()!.Findings.Count == 1, "the record's finding", () => health.Message ?? "").ConfigureAwait(true);
 
         var row = Links()!.Findings[0];
-        (Links()!.Glyph, row.Text, row.SubjectList, row.ActionText).ShouldBe(("⚠", $"Links to {gone}, which no active plugin gives.", "Plain", Strings.HealthActionOpenRecord));
-        row.Finding.Action.ShouldBe(new OpenRecord(plain.FormKey, "Armor"));
+        (Links()!.Glyph, row.Text, row.SubjectList).ShouldBe(("⚠", $"Winning records link to forms of Skyrim.esm that no active plugin gives (1): {gone}.", "Skyrim.esm\nPlain"));
+        row.Finding.Action.ShouldBeNull();
     });
 
     [Fact]

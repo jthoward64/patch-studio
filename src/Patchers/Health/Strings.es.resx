@@ -133,7 +133,7 @@
     <value>Algunos records ganadores enlazan a records que no existen.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Enlaza a {0}, que ningún plugin activo aporta.</value>
+    <value>Registros ganadores enlazan a formularios de {0} que ningún plugin activo aporta ({1}): {2}.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} de {1} espacios de plugins completos y {2} de {3} ligeros en uso.</value>

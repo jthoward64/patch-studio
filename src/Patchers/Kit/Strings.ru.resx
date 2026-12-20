@@ -384,4 +384,7 @@
   <data name="TypeMoveRecipesDescription" xml:space="preserve">
     <value>Рецепты изготовления, перенесённые на другие верстаки</value>
   </data>
+  <data name="ListShortened" xml:space="preserve">
+    <value>{0} и ещё {1}</value>
+  </data>
 </root>

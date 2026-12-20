@@ -133,7 +133,7 @@
     <value>存在しないrecordにリンクしている勝ち残りのrecordがあります。</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>{0}にリンクしていますが、有効なpluginのどれにもありません。</value>
+    <value>勝っているレコードが、有効なpluginのどれにもない{0}のフォームにリンクしています（{1}）：{2}。</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>通常pluginスロット{1}個中{0}個、ライトpluginスロット{3}個中{2}個を使用中。</value>

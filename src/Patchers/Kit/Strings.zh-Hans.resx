@@ -384,4 +384,7 @@
   <data name="TypeMoveRecipesDescription" xml:space="preserve">
     <value>移至其他工作台的制作配方</value>
   </data>
+  <data name="ListShortened" xml:space="preserve">
+    <value>{0} 等另外 {1} 项</value>
+  </data>
 </root>

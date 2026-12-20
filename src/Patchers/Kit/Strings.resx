@@ -390,4 +390,7 @@
   <data name="TypeMoveRecipesDescription" xml:space="preserve">
     <value>Move crafting recipes to other workbenches</value>
   </data>
+  <data name="ListShortened" xml:space="preserve">
+    <value>{0} and {1} more</value>
+  </data>
 </root>

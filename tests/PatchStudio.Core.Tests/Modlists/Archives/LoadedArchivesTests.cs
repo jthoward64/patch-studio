@@ -38,4 +38,25 @@ public sealed class LoadedArchivesTests
         archives.Select(a => a.Path).ShouldBe(
             ["Skyrim - Misc.bsa", "Skyrim - Textures0.bsa", "Skyrim.bsa", "B.bsa", "A.bsa", "A - Textures.bsa", "A - Meshes.bsa"]);
     }
+
+    [Fact]
+    public void APluginWhoseNameHasADashLoadsTheArchivesNamedAfterItsWholeName()
+    {
+        using var tree = new TempTree();
+        foreach (var plugin in new[] { "Skyrim.esm", "C - Long Name.esp" })
+        {
+            TestPlugins.Write(tree, "game/Data/" + plugin);
+        }
+        foreach (var archive in new[] { "C - Long Name - Textures.bsa", "C - Long Name.bsa", "C - Other.bsa" })
+        {
+            tree.File("game/Data/" + archive);
+        }
+        var plugins = tree.File("plugins.txt", "*C - Long Name.esp\n");
+        var source = DataSource.FromGameData(GameRelease.SkyrimSE, tree.Path("game"), plugins, tree.Path("inis"));
+        var loose = DataFileIndex.Build(source);
+
+        var archives = LoadedArchives.Select(source, loose, PluginLoadOrder.Build(source, loose));
+
+        archives.Select(a => a.Path).ShouldBe(["C - Long Name.bsa", "C - Long Name - Textures.bsa"]);
+    }
 }

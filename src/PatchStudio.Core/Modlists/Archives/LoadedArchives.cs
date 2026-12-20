@@ -19,12 +19,13 @@ internal static class LoadedArchives
         var available = loose.Files
             .Where(f => !f.Path.Contains('/', StringComparison.Ordinal) && f.Path.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
             .ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
-        var byPlugin = available.Values.ToLookup(f => ArchiveNames.Plugin(f.Path), StringComparer.OrdinalIgnoreCase);
+        var byPlugin = available.Values.SelectMany(f => ArchiveNames.Plugins(f.Path).Select(plugin => (plugin, f)))
+            .ToLookup(p => p.plugin, p => p.f, StringComparer.OrdinalIgnoreCase);
 
         var fromIni = IniArchives(source).Where(available.ContainsKey).Select(name => available[name]);
         var fromPlugins = order.Active.SelectMany(plugin => byPlugin[plugin.ModKey.Name]
             .Where(a => Archive.IsApplicable(source.Release, plugin.ModKey, new FileName(a.Path)))
-            .OrderBy(a => ArchiveNames.Suffix(a.Path), ArchiveSuffixOrder.Instance));
+            .OrderBy(a => ArchiveNames.Suffix(a.Path, plugin.ModKey.Name), ArchiveSuffixOrder.Instance));
         return [.. fromIni.Concat(fromPlugins).DistinctBy(a => a.Path, StringComparer.OrdinalIgnoreCase)];
     }
 

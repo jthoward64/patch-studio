@@ -8,16 +8,22 @@ internal static class ArchiveNames
 {
     private const string Delimiter = " - ";
 
-    /// <returns>The name before the last <c> - </c>, or the whole name.</returns>
-    public static string Plugin(string archive) => Split(archive).Plugin;
-
-    /// <returns>The part after the last <c> - </c>, or null.</returns>
-    public static string? Suffix(string archive) => Split(archive).Suffix;
-
-    private static (string Plugin, string? Suffix) Split(string archive)
+    /// <returns>The plugin names the archive can belong to: its whole name, then the name before the last <c> - </c>.</returns>
+    public static IEnumerable<string> Plugins(string archive)
     {
         var name = Path.GetFileNameWithoutExtension(archive);
+        yield return name;
         var delimiter = name.LastIndexOf(Delimiter, StringComparison.OrdinalIgnoreCase);
-        return delimiter < 0 ? (name, null) : (name[..delimiter], name[(delimiter + Delimiter.Length)..]);
+        if (delimiter >= 0)
+        {
+            yield return name[..delimiter];
+        }
+    }
+
+    /// <returns>The part after the plugin's name and <c> - </c>, or null when the archive is named after the plugin alone.</returns>
+    public static string? Suffix(string archive, string plugin)
+    {
+        var name = Path.GetFileNameWithoutExtension(archive);
+        return name.Length > plugin.Length + Delimiter.Length ? name[(plugin.Length + Delimiter.Length)..] : null;
     }
 }

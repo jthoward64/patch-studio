@@ -450,4 +450,31 @@
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
     <value>无法读取 {0} 中的 NPC、头部部件或种族，因此检查改用较低 plugin 中这些记录的版本。</value>
   </data>
+  <data name="CheckBodySlideName" xml:space="preserve">
+    <value>BodySlide 服装</value>
+  </data>
+  <data name="CheckBodySlideDescription" xml:space="preserve">
+    <value>BodySlide 服装生成但没有模组提供的网格，以及 BodySlide 搁置的服装和生成结果</value>
+  </data>
+  <data name="CheckBodySlideOk" xml:space="preserve">
+    <value>BodySlide 服装生成的每个网格都在模组列表中。</value>
+  </data>
+  <data name="CheckBodySlideFound" xml:space="preserve">
+    <value>部分 BodySlide 服装生成的网格不在任何模组中，游戏不会为其绘制任何内容。</value>
+  </data>
+  <data name="BodySlideMissing" xml:space="preserve">
+    <value>没有模组提供 {0} 套 BodySlide 服装的网格，游戏不会为其绘制任何内容：{1}。</value>
+  </data>
+  <data name="BodySlideShipped" xml:space="preserve">
+    <value>{0} 套 BodySlide 服装使用其模组自带的网格，未按你的体型生成：{1}。</value>
+  </data>
+  <data name="BodySlideNoSource" xml:space="preserve">
+    <value>{0} 套 BodySlide 服装缺少生成所用的网格，BodySlide 无法生成：{1}。</value>
+  </data>
+  <data name="BodySlideLeftovers" xml:space="preserve">
+    <value>{1} 中有 {0} 个网格不由任何 BodySlide 服装生成：{2}。</value>
+  </data>
+  <data name="CheckBodySlideNone" xml:space="preserve">
+    <value>模组列表中没有 BodySlide 服装。</value>
+  </data>
 </root>

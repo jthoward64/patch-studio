@@ -117,7 +117,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:regressions", "health:facegen", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:regressions", "health:facegen", "health:bodyslide", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -370,6 +370,23 @@ public sealed class HealthViewModelTests
                 new AddToolLayer(Contract.Projects.ToolKind.Pandora)),
             ("OutsideGone", "Pandora Output", "Pandora's output in Pandora Output was made with behavior patches that are no longer installed: old.",
                 new AddToolLayer(Contract.Projects.ToolKind.Pandora))]);
+    });
+
+    [Fact]
+    public Task BodySlideOutfitsWhoseMeshesNoModGivesAreAWarningOfferingABodySlideLayer() => Headless.Run(async () =>
+    {
+        using var game = BodySlide.BodySlideGame.Make();
+        game.Files("Output", "meshes/dress_0.nif", "thin");
+        game.Files("Output", "meshes/dress_1.nif", "fat");
+        game.Files("Output", "meshes/old_0.nif", "built long ago");
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Built() => health.Checks.FirstOrDefault(c => c.Name == "health:bodyslide");
+        await Ui.Until(() => Built()?.Findings.Count > 0, "the BodySlide findings", () => health.Message ?? "").ConfigureAwait(true);
+
+        Built()!.Findings.Select(f => (f.Finding.Code, f.SubjectList, f.Text, f.Finding.Action)).ShouldBe([
+            ("MeshMissing", "Output", "No mod gives the meshes of 1 BodySlide outfits, so the game draws nothing for them: Boots.", new AddToolLayer(Contract.Projects.ToolKind.BodySlide)),
+            ("Leftovers", "Output\nmeshes/old_0.nif", "1 meshes in Output are built by no BodySlide outfit: meshes/old_0.nif.", null)]);
     });
 
     [Fact]

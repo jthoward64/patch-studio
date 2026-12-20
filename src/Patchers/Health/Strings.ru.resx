@@ -450,4 +450,31 @@
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
     <value>NPC, части головы или расы в {0} не читаются, поэтому проверка берёт вместо них версию этих записей из нижнего plugin.</value>
   </data>
+  <data name="CheckBodySlideName" xml:space="preserve">
+    <value>Наряды BodySlide</value>
+  </data>
+  <data name="CheckBodySlideDescription" xml:space="preserve">
+    <value>Сетки, которые строят наряды BodySlide и которых нет ни в одном моде, а также наряды и сборки, которые BodySlide оставляет в стороне</value>
+  </data>
+  <data name="CheckBodySlideOk" xml:space="preserve">
+    <value>Каждая сетка, которую строит наряд BodySlide, есть в списке модов.</value>
+  </data>
+  <data name="CheckBodySlideFound" xml:space="preserve">
+    <value>Некоторых сеток, которые строят наряды BodySlide, нет ни в одном моде, поэтому игра ничего для них не рисует.</value>
+  </data>
+  <data name="BodySlideMissing" xml:space="preserve">
+    <value>Ни один мод не даёт сетки нарядов BodySlide, поэтому игра ничего для них не рисует ({0}): {1}.</value>
+  </data>
+  <data name="BodySlideShipped" xml:space="preserve">
+    <value>Наряды BodySlide, использующие сетку из своего мода, не собранную под ваше тело ({0}): {1}.</value>
+  </data>
+  <data name="BodySlideNoSource" xml:space="preserve">
+    <value>Наряды BodySlide без сетки, из которой они строятся, поэтому BodySlide не может их собрать ({0}): {1}.</value>
+  </data>
+  <data name="BodySlideLeftovers" xml:space="preserve">
+    <value>Сетки в {1}, которые не строит ни один наряд BodySlide ({0}): {2}.</value>
+  </data>
+  <data name="CheckBodySlideNone" xml:space="preserve">
+    <value>В списке модов нет нарядов BodySlide.</value>
+  </data>
 </root>

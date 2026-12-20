@@ -450,4 +450,31 @@
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
     <value>No se pueden leer los PNJ, partes de la cabeza o razas de {0}, así que la comprobación toma en su lugar la versión de esos registros de un plugin inferior.</value>
   </data>
+  <data name="CheckBodySlideName" xml:space="preserve">
+    <value>Atuendos de BodySlide</value>
+  </data>
+  <data name="CheckBodySlideDescription" xml:space="preserve">
+    <value>Mallas que construyen los atuendos de BodySlide y que ningún mod da, y los atuendos y construcciones que BodySlide deja de lado</value>
+  </data>
+  <data name="CheckBodySlideOk" xml:space="preserve">
+    <value>Cada malla que construye un atuendo de BodySlide está en la lista de mods.</value>
+  </data>
+  <data name="CheckBodySlideFound" xml:space="preserve">
+    <value>Algunas mallas que construyen los atuendos de BodySlide no están en ningún mod, así que el juego no dibuja nada para ellas.</value>
+  </data>
+  <data name="BodySlideMissing" xml:space="preserve">
+    <value>Ningún mod da las mallas de {0} atuendos de BodySlide, así que el juego no dibuja nada para ellos: {1}.</value>
+  </data>
+  <data name="BodySlideShipped" xml:space="preserve">
+    <value>{0} atuendos de BodySlide usan la malla que trae su mod, no construida para tu cuerpo: {1}.</value>
+  </data>
+  <data name="BodySlideNoSource" xml:space="preserve">
+    <value>A {0} atuendos de BodySlide les falta la malla de la que se construyen, así que BodySlide no puede construirlos: {1}.</value>
+  </data>
+  <data name="BodySlideLeftovers" xml:space="preserve">
+    <value>{0} mallas de {1} no las construye ningún atuendo de BodySlide: {2}.</value>
+  </data>
+  <data name="CheckBodySlideNone" xml:space="preserve">
+    <value>La lista de mods no tiene atuendos de BodySlide.</value>
+  </data>
 </root>

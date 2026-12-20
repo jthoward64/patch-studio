@@ -134,6 +134,31 @@ public sealed class CheckInputsTests
         helper.Changed(session.Modlist, null, machine).ShouldBeTrue();
     }
 
+    [Fact]
+    public void ACheckThatReadBodySlideBuildsIsChangedByAMeshTheyNameAndByTheBodySlideFolderButNotByAnotherFile()
+    {
+        using var tree = new TempTree();
+        var project = Ran(tree);
+        var builds = new BodySlideBuilds(null, [], [], [], []) { Files = ["meshes/a_0.nif"], Folders = ["CalienteTools/BodySlide"] };
+        CheckInputs Reading()
+        {
+            var session = ToolProjects.Open(tree, project);
+            var recorder = new InputRecorder(new Building(session.Modlist, builds));
+            recorder.BodySlideBuilds().ShouldBe(builds);
+            return CheckInputs.Of(session.Modlist, recorder, null, new MachineRecorder(Machine));
+        }
+
+        var inputs = Reading();
+        tree.File(Texture, "changed");
+        Changed(tree, project, inputs).ShouldBeFalse();
+        tree.File($"{ToolProjects.Mods}/Base/meshes/a_0.nif", "built");
+        Changed(tree, project, inputs).ShouldBeTrue();
+
+        inputs = Reading();
+        tree.File($"{ToolProjects.Mods}/Base/CalienteTools/BodySlide/SliderSets/new.osp", "set");
+        Changed(tree, project, inputs).ShouldBeTrue();
+    }
+
     private static Project Ran(TempTree tree) => ToolProjects.Ran(tree, new ToolReads(false, [], ["Meshes"]));
 
     private static CheckInputs Read(TempTree tree, Project project, Action<InputRecorder> reads)
@@ -142,6 +167,11 @@ public sealed class CheckInputsTests
         var recorder = new InputRecorder(session.Modlist);
         reads(recorder);
         return CheckInputs.Of(session.Modlist, recorder, null, new MachineRecorder(Machine));
+    }
+
+    private sealed class Building(IModlistContext modlist, BodySlideBuilds builds) : ForwardedModlist(modlist)
+    {
+        public override BodySlideBuilds? BodySlideBuilds() => builds;
     }
 
     private static bool Changed(TempTree tree, Project project, CheckInputs inputs) => inputs.Changed(ToolProjects.Open(tree, project).Modlist, null, Machine);

@@ -68,6 +68,10 @@ public interface IModlistContext
     /// the first time on a modlist.</summary>
     FaceGenReading FaceGen() => new([], []);
 
+    /// <summary>BodySlide's outfits as built into the modlist outside any project; null when the host does not read BodySlide. Reads every slider set,
+    /// so it is slow the first time on a modlist.</summary>
+    BodySlideBuilds? BodySlideBuilds() => null;
+
     /// <summary>The records active plugins carry unchanged from a master, in load order.</summary>
     /// <param name="full">Compare each with the last of the plugin's masters that has it; otherwise only with the plugin that adds it, which is quicker but also finds records that undo a later master's change.</param>
     IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => [];

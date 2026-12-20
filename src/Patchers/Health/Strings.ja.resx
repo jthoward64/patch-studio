@@ -450,4 +450,31 @@
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
     <value>{0} の NPC、頭部パーツ、種族を読み込めないため、チェックは代わりに下位の plugin にあるそれらのレコードを使います。</value>
   </data>
+  <data name="CheckBodySlideName" xml:space="preserve">
+    <value>BodySlide の衣装</value>
+  </data>
+  <data name="CheckBodySlideDescription" xml:space="preserve">
+    <value>BodySlide の衣装がビルドするのにどの MOD にもないメッシュと、BodySlide が使わない衣装やビルド</value>
+  </data>
+  <data name="CheckBodySlideOk" xml:space="preserve">
+    <value>BodySlide の衣装がビルドするメッシュはすべて MOD リストにあります。</value>
+  </data>
+  <data name="CheckBodySlideFound" xml:space="preserve">
+    <value>BodySlide の衣装がビルドするメッシュの一部がどの MOD にもないため、ゲームでは何も描かれません。</value>
+  </data>
+  <data name="BodySlideMissing" xml:space="preserve">
+    <value>{0} 個の BodySlide の衣装のメッシュをどの MOD も提供していないため、ゲームでは何も描かれません: {1}。</value>
+  </data>
+  <data name="BodySlideShipped" xml:space="preserve">
+    <value>{0} 個の BodySlide の衣装が、体型に合わせてビルドされていない MOD 付属のメッシュを使っています: {1}。</value>
+  </data>
+  <data name="BodySlideNoSource" xml:space="preserve">
+    <value>{0} 個の BodySlide の衣装にビルド元のメッシュがないため、BodySlide はビルドできません: {1}。</value>
+  </data>
+  <data name="BodySlideLeftovers" xml:space="preserve">
+    <value>{1} のメッシュのうち {0} 個はどの BodySlide の衣装もビルドしません: {2}。</value>
+  </data>
+  <data name="CheckBodySlideNone" xml:space="preserve">
+    <value>MOD リストに BodySlide の衣装はありません。</value>
+  </data>
 </root>

@@ -48,6 +48,20 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override IReadOnlyList<OutsideRun> OutsideRuns => Given(Inner.OutsideRuns);
 
+    public override BodySlideBuilds? BodySlideBuilds()
+    {
+        var built = Inner.BodySlideBuilds();
+        foreach (var file in built?.Files ?? [])
+        {
+            Read.File(file);
+        }
+        foreach (var folder in built?.Folders ?? [])
+        {
+            Read.Listing(folder, nested: true);
+        }
+        return built;
+    }
+
     public override IReadOnlyList<RuntimeFramework> RuntimeFrameworks => Given(Inner.RuntimeFrameworks);
 
     public override IReadOnlyList<string> GameFolderFiles => Given(Inner.GameFolderFiles);

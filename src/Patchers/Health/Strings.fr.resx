@@ -450,4 +450,31 @@
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
     <value>Les PNJ, parties de tête ou races de {0} ne peuvent pas être lus, donc la vérification prend à la place la version de ces enregistrements d'un plugin inférieur.</value>
   </data>
+  <data name="CheckBodySlideName" xml:space="preserve">
+    <value>Tenues BodySlide</value>
+  </data>
+  <data name="CheckBodySlideDescription" xml:space="preserve">
+    <value>Maillages que construisent les tenues BodySlide et qu'aucun mod ne donne, et les tenues et constructions que BodySlide laisse de côté</value>
+  </data>
+  <data name="CheckBodySlideOk" xml:space="preserve">
+    <value>Chaque maillage que construit une tenue BodySlide est dans la liste de mods.</value>
+  </data>
+  <data name="CheckBodySlideFound" xml:space="preserve">
+    <value>Certains maillages que construisent les tenues BodySlide ne sont dans aucun mod, donc le jeu n'affiche rien pour eux.</value>
+  </data>
+  <data name="BodySlideMissing" xml:space="preserve">
+    <value>Aucun mod ne donne les maillages de {0} tenues BodySlide, donc le jeu n'affiche rien pour elles : {1}.</value>
+  </data>
+  <data name="BodySlideShipped" xml:space="preserve">
+    <value>{0} tenues BodySlide utilisent le maillage fourni par leur mod, non construit pour votre corps : {1}.</value>
+  </data>
+  <data name="BodySlideNoSource" xml:space="preserve">
+    <value>{0} tenues BodySlide n'ont pas le maillage à partir duquel elles sont construites, donc BodySlide ne peut pas les construire : {1}.</value>
+  </data>
+  <data name="BodySlideLeftovers" xml:space="preserve">
+    <value>{0} maillages de {1} ne sont construits par aucune tenue BodySlide : {2}.</value>
+  </data>
+  <data name="CheckBodySlideNone" xml:space="preserve">
+    <value>La liste de mods n'a pas de tenues BodySlide.</value>
+  </data>
 </root>

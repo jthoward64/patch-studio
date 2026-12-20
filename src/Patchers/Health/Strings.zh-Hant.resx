@@ -450,4 +450,31 @@
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
     <value>無法讀取 {0} 中的 NPC、頭部部件或種族，因此檢查改用較低 plugin 中這些記錄的版本。</value>
   </data>
+  <data name="CheckBodySlideName" xml:space="preserve">
+    <value>BodySlide 服裝</value>
+  </data>
+  <data name="CheckBodySlideDescription" xml:space="preserve">
+    <value>BodySlide 服裝產生但沒有模組提供的網格，以及 BodySlide 擱置的服裝和產生結果</value>
+  </data>
+  <data name="CheckBodySlideOk" xml:space="preserve">
+    <value>BodySlide 服裝產生的每個網格都在模組清單中。</value>
+  </data>
+  <data name="CheckBodySlideFound" xml:space="preserve">
+    <value>部分 BodySlide 服裝產生的網格不在任何模組中，遊戲不會為其繪製任何內容。</value>
+  </data>
+  <data name="BodySlideMissing" xml:space="preserve">
+    <value>沒有模組提供 {0} 套 BodySlide 服裝的網格，遊戲不會為其繪製任何內容：{1}。</value>
+  </data>
+  <data name="BodySlideShipped" xml:space="preserve">
+    <value>{0} 套 BodySlide 服裝使用其模組附帶的網格，未按你的體型產生：{1}。</value>
+  </data>
+  <data name="BodySlideNoSource" xml:space="preserve">
+    <value>{0} 套 BodySlide 服裝缺少產生所用的網格，BodySlide 無法產生：{1}。</value>
+  </data>
+  <data name="BodySlideLeftovers" xml:space="preserve">
+    <value>{1} 中有 {0} 個網格不由任何 BodySlide 服裝產生：{2}。</value>
+  </data>
+  <data name="CheckBodySlideNone" xml:space="preserve">
+    <value>模組清單中沒有 BodySlide 服裝。</value>
+  </data>
 </root>

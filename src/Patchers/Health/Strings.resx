@@ -453,4 +453,31 @@
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
     <value>NPCs, head parts or races in {0} cannot be read, so the check takes a lower plugin's version of those records instead.</value>
   </data>
+  <data name="CheckBodySlideName" xml:space="preserve">
+    <value>BodySlide Outfits</value>
+  </data>
+  <data name="CheckBodySlideDescription" xml:space="preserve">
+    <value>Meshes BodySlide outfits build that no mod gives, and outfits and builds BodySlide leaves aside</value>
+  </data>
+  <data name="CheckBodySlideOk" xml:space="preserve">
+    <value>Every mesh a BodySlide outfit builds is in the modlist.</value>
+  </data>
+  <data name="CheckBodySlideFound" xml:space="preserve">
+    <value>Some meshes BodySlide outfits build are in no mod, so the game draws nothing for them.</value>
+  </data>
+  <data name="BodySlideMissing" xml:space="preserve">
+    <value>No mod gives the meshes of {0} BodySlide outfits, so the game draws nothing for them: {1}.</value>
+  </data>
+  <data name="BodySlideShipped" xml:space="preserve">
+    <value>{0} BodySlide outfits use the mesh their mod ships, not built to your body: {1}.</value>
+  </data>
+  <data name="BodySlideNoSource" xml:space="preserve">
+    <value>{0} BodySlide outfits lack the mesh they are built from, so BodySlide cannot build them: {1}.</value>
+  </data>
+  <data name="BodySlideLeftovers" xml:space="preserve">
+    <value>{0} meshes in {1} are built by no BodySlide outfit: {2}.</value>
+  </data>
+  <data name="CheckBodySlideNone" xml:space="preserve">
+    <value>The modlist has no BodySlide outfits.</value>
+  </data>
 </root>

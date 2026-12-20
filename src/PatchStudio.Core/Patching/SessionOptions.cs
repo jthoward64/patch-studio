@@ -31,6 +31,9 @@ public sealed record SessionOptions(
     /// <summary>What programs run outside PatchStudio last ran with, as the host reads their outputs in the modlist; null reads none.</summary>
     public Func<GameData, IReadOnlyList<OutsideRun>>? OutsideRuns { get; init; }
 
+    /// <summary>BodySlide's outfits as built into the modlist outside any project, as the host reads them; null reads none.</summary>
+    public Func<GameData, BodySlideBuilds>? BodySlideBuilds { get; init; }
+
     /// <summary>A DynDOLOD layer's settings as its run takes them, the preset installed filled in under the layer's own; null, or a null answer, when that
     /// cannot be told.</summary>
     public Func<Contract.Projects.LodSettings, Contract.Projects.LodSettings?>? LodAsRun { get; init; }

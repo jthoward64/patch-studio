@@ -144,7 +144,7 @@ public sealed class ProjectSession
             data, Records.Catalog(Records.Kind("Keyword")), _meshShape is { } meshShape ? () => meshShape.Value : null, usage.On, effects, Records.IsRecordType, editorIds.Named,
             LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing, b => Records.ReferencesAsync().Result.Of(b).Count, quests.Of,
             () => UnresolvedLinks.Of(data, Records.LinksAsync().Result), [.. Records.Kinds, .. Records.PlacedKinds], () => Patchers.RuntimeLayers,
-            options.OutsideRuns is { } outside ? () => outside(data) : null, options.FieldNames);
+            options.OutsideRuns is { } outside ? () => outside(data) : null, options.FieldNames, options.BodySlideBuilds is { } built ? () => built(data) : null);
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {

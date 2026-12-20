@@ -373,6 +373,28 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
+    public Task ABodySlideLayerWithOutfitsNotBuiltIsAWarningOfTheStaleCheckInItsRowsWords() => Headless.Run(async () =>
+    {
+        using var game = BodySlide.BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        var editor = project.Workspaces!.Current.Editor.ShouldBeOfType<ViewModels.BodySlide.LayerOutfitsViewModel>();
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        editor.Preset = editor.Presets.Single(p => p.Label == "Slim");
+        var health = project.Health;
+        CheckRowViewModel? Stale() => health.Checks.FirstOrDefault(c => c.Name == "health:stale");
+        await Ui.Until(() => Stale()?.Findings.Any(f => f.Finding.Code == "LayerUnbuilt") == true, "the unbuilt layer", () => health.Message ?? "").ConfigureAwait(true);
+
+        var finding = Stale()!.Findings.Single(f => f.Finding.Code == "LayerUnbuilt");
+        var layer = project.Session!.Project.Layers.Single(l => l.Outfits is not null);
+        finding.Finding.Action.ShouldBe(new RerunLayer(layer.Id));
+        finding.Text.ShouldStartWith($"{layer.Name} needs building: ");
+        finding.Text.ShouldContain(Formats.Format(Formats.BodySlideTied, "meshes/dress", 2));
+    });
+
+    [Fact]
     public Task BodySlideOutfitsWhoseMeshesNoModGivesAreAWarningOfferingABodySlideLayer() => Headless.Run(async () =>
     {
         using var game = BodySlide.BodySlideGame.Make();

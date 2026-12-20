@@ -80,7 +80,7 @@ public sealed class RegressionsTests
         var modlist = new Regressing(regressed);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "regressions");
         check.Live.ShouldBeTrue();
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), layers is null ? null : new View(layers)));
+        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Regressing(IReadOnlyList<RegressedRecord> regressed)
@@ -89,12 +89,4 @@ public sealed class RegressionsTests
         public override IReadOnlyList<RegressedRecord> Regressions() => regressed;
     }
 
-    private sealed class View(IReadOnlyList<ProjectLayer> layers) : IProjectView
-    {
-        public IReadOnlyList<ProjectLayer> Layers => layers;
-
-        public IReadOnlyList<ProjectProblem> Problems => [];
-
-        public Staleness StalenessOf(string layer) => Staleness.Fresh;
-    }
 }

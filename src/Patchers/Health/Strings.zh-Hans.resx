@@ -87,9 +87,6 @@
   <data name="CheckRecordsFound" xml:space="preserve">
     <value>部分记录值得一看。</value>
   </data>
-  <data name="NoProject" xml:space="preserve">
-    <value>没有打开的项目。</value>
-  </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>插件</value>
   </data>
@@ -476,5 +473,11 @@
   </data>
   <data name="CheckBodySlideNone" xml:space="preserve">
     <value>模组列表中没有 BodySlide 服装。</value>
+  </data>
+  <data name="LayerUnbuilt" xml:space="preserve">
+    <value>{0} 需要生成：{1}。</value>
+  </data>
+  <data name="ReasonSeparator" xml:space="preserve">
+    <value>；</value>
   </data>
 </root>

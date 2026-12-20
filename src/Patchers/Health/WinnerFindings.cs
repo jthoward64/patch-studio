@@ -26,7 +26,7 @@ internal sealed record WinnerFindings(GeneratorKind Kind, string Code, string La
         HealthAsk ask, Func<IReadOnlyList<T>> read, Func<T, ModKey> winner, Func<T, RecordSubject> subject, Func<ModKey, IReadOnlyList<T>, string> text, Func<T, HealthLevel>? level = null)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        if (ask.Project?.Layers.Any(l => l.Enabled && l.Made == Kind) is true)
+        if (ask.Project.Layers.Any(l => l.Enabled && l.Made == Kind))
         {
             return HealthResult.Ok(Layered);
         }

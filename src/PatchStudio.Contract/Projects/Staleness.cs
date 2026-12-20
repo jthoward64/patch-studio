@@ -27,8 +27,11 @@ public enum StaleReason
 /// <param name="Reasons">Why, each once; none when it is not stale.</param>
 public sealed record Staleness(IReadOnlyList<StaleReason> Reasons)
 {
+    /// <summary>Why the program building a tool's layer would build it again, in its own words; none when it would not.</summary>
+    public IReadOnlyList<string> Build { get; init; } = [];
+
     /// <inheritdoc/>
-    public bool Equals(Staleness? other) => other is not null && Reasons.SequenceEqual(other.Reasons);
+    public bool Equals(Staleness? other) => other is not null && Reasons.SequenceEqual(other.Reasons) && Build.SequenceEqual(other.Build, StringComparer.Ordinal);
 
     /// <inheritdoc/>
     public override int GetHashCode() => Reasons.Count;
@@ -37,5 +40,5 @@ public sealed record Staleness(IReadOnlyList<StaleReason> Reasons)
     public static Staleness Fresh { get; } = new([]);
 
     /// <summary>Whether running it again would say something else.</summary>
-    public bool Stale => Reasons.Count > 0;
+    public bool Stale => Reasons.Count > 0 || Build.Count > 0;
 }

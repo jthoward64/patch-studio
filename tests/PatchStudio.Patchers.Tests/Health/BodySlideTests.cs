@@ -55,7 +55,7 @@ public sealed class BodySlideTests
         var modlist = new Building(built);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "bodyslide");
         (check.Live, check.Info.Thorough).ShouldBe((true, false));
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), layers is null ? null : new View(layers)));
+        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Building(BodySlideBuilds? built)
@@ -64,12 +64,4 @@ public sealed class BodySlideTests
         public override BodySlideBuilds? BodySlideBuilds() => built;
     }
 
-    private sealed class View(IReadOnlyList<ProjectLayer> layers) : IProjectView
-    {
-        public IReadOnlyList<ProjectLayer> Layers => layers;
-
-        public IReadOnlyList<ProjectProblem> Problems => [];
-
-        public Staleness StalenessOf(string layer) => Staleness.Fresh;
-    }
 }

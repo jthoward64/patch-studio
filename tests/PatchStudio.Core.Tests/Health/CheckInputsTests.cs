@@ -72,18 +72,17 @@ public sealed class CheckInputsTests
     }
 
     [Fact]
-    public void ACheckThatReadNothingIsChangedOnlyByAProjectOpeningOrClosing()
+    public void ACheckThatReadNothingIsNotChangedByPluginsFilesOrTheProject()
     {
         using var tree = new TempTree();
         var project = Ran(tree);
         var session = ToolProjects.Open(tree, project);
-        var inputs = CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), null, new MachineRecorder(Machine));
+        var inputs = CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), new ProjectViewRecorder(new SessionProjectView(session)), new MachineRecorder(Machine));
 
         ToolProjects.Plugin(tree, "Base.esm", "Other name");
         tree.File(Texture, "changed");
         var now = ToolProjects.Open(tree, project);
-        inputs.Changed(now.Modlist, null, Machine).ShouldBeFalse();
-        inputs.Changed(now.Modlist, new SessionProjectView(now), Machine).ShouldBeTrue();
+        inputs.Changed(now.Modlist, new SessionProjectView(now), Machine).ShouldBeFalse();
     }
 
     [Fact]
@@ -119,7 +118,7 @@ public sealed class CheckInputsTests
         {
             var recorder = new MachineRecorder(machine);
             reads(recorder);
-            return CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), null, recorder);
+            return CheckInputs.Of(session.Modlist, new InputRecorder(session.Modlist), new ProjectViewRecorder(new SessionProjectView(session)), recorder);
         }
         var scans = Reading(r => _ = r.DefenderScans);
         var excluded = Reading(r => _ = r.FolderHelperExcluded);
@@ -127,11 +126,11 @@ public sealed class CheckInputsTests
 
         machine.FolderHelperExcluded = true;
 
-        scans.Changed(session.Modlist, null, machine).ShouldBeFalse();
-        helper.Changed(session.Modlist, null, machine).ShouldBeFalse();
-        excluded.Changed(session.Modlist, null, machine).ShouldBeTrue();
+        scans.Changed(session.Modlist, new SessionProjectView(session), machine).ShouldBeFalse();
+        helper.Changed(session.Modlist, new SessionProjectView(session), machine).ShouldBeFalse();
+        excluded.Changed(session.Modlist, new SessionProjectView(session), machine).ShouldBeTrue();
         machine.FolderHelper = "D:/Elsewhere/PatchStudio.VirtualFolder.Helper.exe";
-        helper.Changed(session.Modlist, null, machine).ShouldBeTrue();
+        helper.Changed(session.Modlist, new SessionProjectView(session), machine).ShouldBeTrue();
     }
 
     [Fact]
@@ -145,7 +144,7 @@ public sealed class CheckInputsTests
             var session = ToolProjects.Open(tree, project);
             var recorder = new InputRecorder(new Building(session.Modlist, builds));
             recorder.BodySlideBuilds().ShouldBe(builds);
-            return CheckInputs.Of(session.Modlist, recorder, null, new MachineRecorder(Machine));
+            return CheckInputs.Of(session.Modlist, recorder, new ProjectViewRecorder(new SessionProjectView(session)), new MachineRecorder(Machine));
         }
 
         var inputs = Reading();
@@ -166,7 +165,7 @@ public sealed class CheckInputsTests
         var session = ToolProjects.Open(tree, project);
         var recorder = new InputRecorder(session.Modlist);
         reads(recorder);
-        return CheckInputs.Of(session.Modlist, recorder, null, new MachineRecorder(Machine));
+        return CheckInputs.Of(session.Modlist, recorder, new ProjectViewRecorder(new SessionProjectView(session)), new MachineRecorder(Machine));
     }
 
     private sealed class Building(IModlistContext modlist, BodySlideBuilds builds) : ForwardedModlist(modlist)
@@ -174,5 +173,7 @@ public sealed class CheckInputsTests
         public override BodySlideBuilds? BodySlideBuilds() => builds;
     }
 
-    private static bool Changed(TempTree tree, Project project, CheckInputs inputs) => inputs.Changed(ToolProjects.Open(tree, project).Modlist, null, Machine);
+    private static bool Changed(TempTree tree, Project project, CheckInputs inputs) => Changed(ToolProjects.Open(tree, project), inputs);
+
+    private static bool Changed(ProjectSession session, CheckInputs inputs) => inputs.Changed(session.Modlist, new SessionProjectView(session), Machine);
 }

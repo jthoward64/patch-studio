@@ -72,7 +72,7 @@ public sealed class FaceGenTests
         var modlist = new Mismatching(mismatched, unreadable ?? []);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "facegen");
         (check.Live, check.Info.Thorough).ShouldBe((false, true));
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), layers is null ? null : new View(layers)));
+        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Mismatching(IReadOnlyList<FaceGenMismatch> mismatched, IReadOnlyList<ModKey> unreadable)
@@ -81,12 +81,4 @@ public sealed class FaceGenTests
         public override FaceGenReading FaceGen() => new(mismatched, unreadable);
     }
 
-    private sealed class View(IReadOnlyList<ProjectLayer> layers) : IProjectView
-    {
-        public IReadOnlyList<ProjectLayer> Layers => layers;
-
-        public IReadOnlyList<ProjectProblem> Problems => [];
-
-        public Staleness StalenessOf(string layer) => Staleness.Fresh;
-    }
 }

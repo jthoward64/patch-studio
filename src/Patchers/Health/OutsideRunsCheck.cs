@@ -18,7 +18,7 @@ internal sealed class OutsideRunsCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        var layered = ask.Project?.Layers.Select(l => l.Tool).OfType<ToolKind>().ToHashSet() ?? [];
+        var layered = ask.Project.Layers.Select(l => l.Tool).OfType<ToolKind>().ToHashSet();
         List<Finding> findings = [.. ask.Modlist.OutsideRuns.Where(r => !layered.Contains(r.Tool)).SelectMany(Of)];
         return findings.Count == 0 ? HealthResult.Ok(Strings.CheckOutsideOk) : new HealthResult(Strings.CheckOutsideFound, findings);
     }

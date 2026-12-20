@@ -19,19 +19,19 @@ public sealed class OutsideRunsTests
     [Fact]
     public void InputsInstalledSinceTheRunAndThoseItRanWithNowGoneAreWarningsUnlessTheProjectHasALayerOfTheProgram()
     {
-        var found = Check(Stale, null);
+        var found = Check(Stale, new FakeProject());
 
         found.Findings.Select(f => (f.Code, ((PatcherText)f.Problem).Text, string.Join("|", f.Subjects), f.Action)).ShouldBe([
             ("OutsideAdded", "Pandora's output in Behaviors Output was made before these behavior patches were installed, so it leaves them out: Two, Three.",
                 $"{new ModSubject("Behaviors Output")}|{new ModSubject("Moves")}", new AddToolLayer(ToolKind.Pandora)),
             ("OutsideGone", "Pandora's output in Behaviors Output was made with behavior patches that are no longer installed: old.",
                 $"{new ModSubject("Behaviors Output")}", new AddToolLayer(ToolKind.Pandora))]);
-        Check(Stale, new View([new ProjectLayer("p", "Behaviors", "pandora", false, GeneratorKind.Tool, ToolKind.Pandora)])).Findings.ShouldBeEmpty();
-        var current = Check(Stale with { RanWith = ["one", "two", "three"] }, new View([]));
+        Check(Stale, new FakeProject([new ProjectLayer("p", "Behaviors", "pandora", false, GeneratorKind.Tool, ToolKind.Pandora)])).Findings.ShouldBeEmpty();
+        var current = Check(Stale with { RanWith = ["one", "two", "three"] }, new FakeProject([]));
         (current.Findings.Count, current.Text).ShouldBe((0, "No output made outside PatchStudio is out of step with the modlist."));
     }
 
-    private static HealthResult Check(OutsideRun run, IProjectView? project)
+    private static HealthResult Check(OutsideRun run, IProjectView project)
     {
         var modlist = new Runs(run);
         return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "outside").Run(new HealthAsk(modlist, new FakeMachine(), project));
@@ -43,12 +43,4 @@ public sealed class OutsideRunsTests
         public override IReadOnlyList<OutsideRun> OutsideRuns => [run];
     }
 
-    private sealed class View(IReadOnlyList<ProjectLayer> layers) : IProjectView
-    {
-        public IReadOnlyList<ProjectLayer> Layers => layers;
-
-        public IReadOnlyList<ProjectProblem> Problems => [];
-
-        public Staleness StalenessOf(string layer) => Staleness.Fresh;
-    }
 }

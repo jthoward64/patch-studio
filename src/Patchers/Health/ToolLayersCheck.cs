@@ -20,7 +20,7 @@ internal sealed class ToolLayersCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        var layers = ask.Project?.Layers.Where(l => l.Enabled).ToList() ?? [];
+        var layers = ask.Project.Layers.Where(l => l.Enabled).ToList();
         var cached = ask.Modlist.FilesUnder("grass").Any(f => f.EndsWith(".cgid", StringComparison.OrdinalIgnoreCase));
         List<Finding> findings = [];
         // PGPatcher patches the meshes BodySlide builds only from above it

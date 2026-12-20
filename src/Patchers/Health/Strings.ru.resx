@@ -87,9 +87,6 @@
   <data name="CheckRecordsFound" xml:space="preserve">
     <value>Некоторые записи стоит проверить.</value>
   </data>
-  <data name="NoProject" xml:space="preserve">
-    <value>Ни один проект не открыт.</value>
-  </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>Plugins</value>
   </data>
@@ -476,5 +473,11 @@
   </data>
   <data name="CheckBodySlideNone" xml:space="preserve">
     <value>В списке модов нет нарядов BodySlide.</value>
+  </data>
+  <data name="LayerUnbuilt" xml:space="preserve">
+    <value>{0} нужно собрать: {1}.</value>
+  </data>
+  <data name="ReasonSeparator" xml:space="preserve">
+    <value>; </value>
   </data>
 </root>

@@ -21,7 +21,7 @@ internal sealed class FaceGenCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        var layer = ask.Project?.Layers.FirstOrDefault(l => l.Made == GeneratorKind.NpcAppearance)?.Id;
+        var layer = ask.Project.Layers.FirstOrDefault(l => l.Made == GeneratorKind.NpcAppearance)?.Id;
         var reading = ask.Modlist.FaceGen();
         List<Finding> findings =
         [

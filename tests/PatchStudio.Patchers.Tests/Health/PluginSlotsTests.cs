@@ -34,7 +34,7 @@ public sealed class PluginSlotsTests
     private static HealthResult Run(IReadOnlyList<ListedPlugin> plugins)
     {
         var modlist = new Listed(new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE)), plugins);
-        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "plugins").Run(new HealthAsk(modlist, new FakeMachine()));
+        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "plugins").Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject()));
     }
 
     private sealed class Listed(IModlistContext modlist, IReadOnlyList<ListedPlugin> plugins) : ForwardedModlist(modlist)

@@ -117,7 +117,7 @@ public sealed class ExtenderAndFrameworksTests
     private static HealthResult Frameworks(IModlistContext modlist) => Check(modlist, "installed");
 
     private static HealthResult Check(IModlistContext modlist, string name) =>
-        BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == name).Run(new HealthAsk(modlist, new FakeMachine()));
+        BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == name).Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject()));
 
     private sealed class Installed(IReadOnlyList<string> data, IReadOnlyList<string> gameFolder, Version? game, IReadOnlyList<RuntimeFramework>? frameworks = null,
         GameRelease release = GameRelease.SkyrimSE, IReadOnlyList<ExtenderPlugin>? dlls = null, Version? extender = null)

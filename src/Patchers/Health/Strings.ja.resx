@@ -87,9 +87,6 @@
   <data name="CheckRecordsFound" xml:space="preserve">
     <value>確認したほうがよいレコードがあります。</value>
   </data>
-  <data name="NoProject" xml:space="preserve">
-    <value>プロジェクトが開かれていません。</value>
-  </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>プラグイン</value>
   </data>
@@ -476,5 +473,11 @@
   </data>
   <data name="CheckBodySlideNone" xml:space="preserve">
     <value>MOD リストに BodySlide の衣装はありません。</value>
+  </data>
+  <data name="LayerUnbuilt" xml:space="preserve">
+    <value>{0} はビルドが必要です: {1}。</value>
+  </data>
+  <data name="ReasonSeparator" xml:space="preserve">
+    <value>、</value>
   </data>
 </root>

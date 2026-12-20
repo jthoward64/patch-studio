@@ -20,11 +20,7 @@ internal sealed class ProjectProblemsCheck(ProblemArea area, HealthCheckInfo inf
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        if (ask.Project is not { } project)
-        {
-            return HealthResult.Ok(Strings.NoProject);
-        }
-        List<Finding> findings = [.. project.Problems.Where(p => p.Area == area).Select(p => p.Finding)];
+        List<Finding> findings = [.. ask.Project.Problems.Where(p => p.Area == area).Select(p => p.Finding)];
         return findings.Count == 0 ? HealthResult.Ok(ok) : new HealthResult(found, findings);
     }
 

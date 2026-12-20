@@ -25,7 +25,7 @@ internal sealed class BodySlideCheck : IHealthCheck
             return HealthResult.Ok(Strings.CheckBodySlideNone);
         }
         Subject[] mod = built.OutputMod is { } output ? [new ModSubject(output)] : [];
-        var noLayer = ask.Project?.Layers.Any(l => l.Tool == ToolKind.BodySlide) != true;
+        var noLayer = !ask.Project.Layers.Any(l => l.Tool == ToolKind.BodySlide);
         List<Finding> findings = [];
         if (built.Missing.Count > 0)
         {

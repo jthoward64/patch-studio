@@ -87,9 +87,6 @@
   <data name="CheckRecordsFound" xml:space="preserve">
     <value>Conviene revisar algunos registros.</value>
   </data>
-  <data name="NoProject" xml:space="preserve">
-    <value>No hay ningún proyecto abierto.</value>
-  </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>Plugins</value>
   </data>
@@ -476,5 +473,11 @@
   </data>
   <data name="CheckBodySlideNone" xml:space="preserve">
     <value>La lista de mods no tiene atuendos de BodySlide.</value>
+  </data>
+  <data name="LayerUnbuilt" xml:space="preserve">
+    <value>{0} necesita construirse: {1}.</value>
+  </data>
+  <data name="ReasonSeparator" xml:space="preserve">
+    <value>; </value>
   </data>
 </root>

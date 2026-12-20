@@ -18,19 +18,25 @@ internal sealed class StaleLayersCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        if (ask.Project is not { } project)
-        {
-            return HealthResult.Ok(Strings.NoProject);
-        }
-        List<Finding> findings = [.. project.Layers
-            .Where(l => l.Enabled && l.Made is not null)
-            .Select(l => (Layer: l, Staleness: project.StalenessOf(l.Id)))
-            .Where(l => l.Staleness.Stale)
-            .Select(l => new Finding(HealthLevel.Warning, "LayerStale",
-                new PatcherText(Strings.FormatLayerStale(l.Layer.Name, Punctuation.List([.. l.Staleness.Reasons.Select(Reason)]))),
-                [new LayerSubject(l.Layer.Id)], new RerunLayer(l.Layer.Id)))];
+        var project = ask.Project;
+        List<Finding> findings = [.. project.Layers.Where(l => l.Enabled && l.Made is not null).SelectMany(l => Found(l, project.StalenessOf(l.Id)))];
         return findings.Count == 0 ? HealthResult.Ok(Strings.CheckStaleOk) : new HealthResult(Strings.CheckStaleFound, findings);
     }
+
+    private static IEnumerable<Finding> Found(ProjectLayer layer, Staleness staleness)
+    {
+        if (staleness.Reasons.Count > 0)
+        {
+            yield return Found(layer, "LayerStale", Strings.FormatLayerStale(layer.Name, Punctuation.List([.. staleness.Reasons.Select(Reason)])));
+        }
+        if (staleness.Build.Count > 0)
+        {
+            yield return Found(layer, "LayerUnbuilt", Strings.FormatLayerUnbuilt(layer.Name, string.Join(Strings.ReasonSeparator, staleness.Build)));
+        }
+    }
+
+    private static Finding Found(ProjectLayer layer, string code, string text) =>
+        new(HealthLevel.Warning, code, new PatcherText(text), [new LayerSubject(layer.Id)], new RerunLayer(layer.Id));
 
     private static string Reason(StaleReason reason) => reason switch
     {

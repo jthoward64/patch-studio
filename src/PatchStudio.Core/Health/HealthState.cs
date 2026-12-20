@@ -24,17 +24,17 @@ public sealed record HealthState(IReadOnlyList<CheckState> Checks)
 
     /// <summary>Runs each live check that has not run or whose reads changed; the others stay as they are.</summary>
     /// <param name="modlist">The modlist as installed.</param>
-    /// <param name="project">The open project; null with none open.</param>
+    /// <param name="project">The open project.</param>
     /// <param name="machine">The computer.</param>
-    public HealthState Refresh(ModlistContext modlist, IProjectView? project, IMachine machine) =>
+    public HealthState Refresh(ModlistContext modlist, IProjectView project, IMachine machine) =>
         new([.. Checks.AsParallel().AsOrdered().Select(c => c.Check.Live && (c.Inputs is null || c.Inputs.Changed(modlist, project, machine)) ? c.Run(modlist, project, machine, thorough: false) : c)]);
 
     /// <summary>Runs one check, live or not, as the user asks.</summary>
     /// <param name="check">Its qualified name.</param>
     /// <param name="thorough">Whether the user asked for its fuller run.</param>
     /// <param name="modlist">The modlist as installed.</param>
-    /// <param name="project">The open project; null with none open.</param>
+    /// <param name="project">The open project.</param>
     /// <param name="machine">The computer.</param>
-    public HealthState Run(string check, bool thorough, ModlistContext modlist, IProjectView? project, IMachine machine) =>
+    public HealthState Run(string check, bool thorough, ModlistContext modlist, IProjectView project, IMachine machine) =>
         new([.. Checks.Select(c => c.Check.Name == check ? c.Run(modlist, project, machine, thorough) : c)]);
 }

@@ -50,11 +50,11 @@ public sealed class ToolLayersTests
     }
 
     [Fact]
-    public void WithNoProjectOrNothingWrongItIsOk()
+    public void WithNoToolLayersOrNothingWrongItIsOk()
     {
         var modlist = new Cached(false);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "tools");
-        foreach (var project in new[] { null, new View([Bodies, Meshes]) })
+        foreach (var project in new[] { new FakeProject(), new FakeProject([Bodies, Meshes]) })
         {
             var result = check.Run(new HealthAsk(modlist, new FakeMachine(), project));
             (result.Findings.Count, result.Text).ShouldBe((0, "Each tool layer sees what the tools below it make."));
@@ -66,7 +66,7 @@ public sealed class ToolLayersTests
     private static IReadOnlyList<(string Code, string Text, FindingAction? Action)> Codes(bool cached, params ProjectLayer[] layers)
     {
         var modlist = new Cached(cached);
-        var result = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "tools").Run(new HealthAsk(modlist, new FakeMachine(), new View(layers)));
+        var result = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "tools").Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
         return [.. result.Findings.Select(f => (f.Code, ((PatcherText)f.Problem).Text, f.Action))];
     }
 
@@ -77,12 +77,4 @@ public sealed class ToolLayersTests
             cached && folder == "grass" ? ["grass/Tamriel_0_0.cgid"] : base.FilesUnder(folder, nested);
     }
 
-    private sealed class View(IReadOnlyList<ProjectLayer> layers) : IProjectView
-    {
-        public IReadOnlyList<ProjectLayer> Layers => layers;
-
-        public IReadOnlyList<ProjectProblem> Problems => [];
-
-        public Staleness StalenessOf(string layer) => Staleness.Fresh;
-    }
 }

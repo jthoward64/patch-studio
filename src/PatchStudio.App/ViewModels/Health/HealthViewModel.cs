@@ -209,7 +209,8 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
             return null;
         }
         var state = _state is { } kept && ReferenceEquals(kept.Patchers, session.Patchers) ? kept.State : HealthState.Of(session.Patchers);
-        var project = new SessionProjectView(session);
+        var project = new SessionProjectView(session, () => Tools.LayerBuilders.States(session).Where(s => s.Value.Needed)
+            .ToDictionary(s => s.Key, s => (IReadOnlyList<string>)(s.Value.Reasons?.Split('\n') ?? [s.Value.Tag!]), StringComparer.Ordinal));
         state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project, _machine) : state.Refresh(session.Modlist, project, _machine);
         _state = (session.Patchers, state);
         return HealthReading.Of(session, state);

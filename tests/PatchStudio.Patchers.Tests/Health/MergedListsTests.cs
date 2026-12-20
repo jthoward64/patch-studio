@@ -64,7 +64,7 @@ public sealed class MergedListsTests
         var modlist = new Merging(merged);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "merges");
         check.Live.ShouldBeTrue();
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), layers is null ? null : new View(layers)));
+        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Merging(IReadOnlyList<MergedList> merged)
@@ -73,12 +73,4 @@ public sealed class MergedListsTests
         public override IReadOnlyList<MergedList> MergedLists() => merged;
     }
 
-    private sealed class View(IReadOnlyList<ProjectLayer> layers) : IProjectView
-    {
-        public IReadOnlyList<ProjectLayer> Layers => layers;
-
-        public IReadOnlyList<ProjectProblem> Problems => [];
-
-        public Staleness StalenessOf(string layer) => Staleness.Fresh;
-    }
 }

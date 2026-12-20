@@ -3,7 +3,6 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
 using Microsoft.Win32.SafeHandles;
 
 namespace PatchStudio.VirtualFolder.Helper.Fuse;
@@ -12,8 +11,6 @@ namespace PatchStudio.VirtualFolder.Helper.Fuse;
 /// <c>fusermount3</c> sees the socket between them close and unmounts it.</summary>
 internal sealed class FuseMount : IDisposable
 {
-    private const string Mounter = "fusermount3";
-
     private readonly string _folder;
     private readonly int _socket;
 
@@ -31,10 +28,8 @@ internal sealed class FuseMount : IDisposable
         Native.Close(theirs);
         try
         {
-            var start = Command("-o", "fsname=patchstudio,subtype=patchstudio,auto_unmount", "--", folder);
-            start.Environment["_FUSE_COMMFD"] = given.ToString(CultureInfo.InvariantCulture);
             // left running: it waits to unmount
-            using var mounter = Start(start);
+            using var mounter = Start(Mounter.Command(given, "-o", "fsname=patchstudio,subtype=patchstudio,auto_unmount", "--", folder));
             Native.Close(given);
             given = -1;
             return Native.ReceiveFile(ours) is { } device ? new FuseMount(folder, ours, device)
@@ -54,16 +49,13 @@ internal sealed class FuseMount : IDisposable
     // takes the folder away at once, also from who still has files in it open
     public void Dispose()
     {
-        using (var unmounter = Start(Command("-u", "-z", "--", _folder)))
+        using (var unmounter = Start(Mounter.Command(null, "-u", "-z", "--", _folder)))
         {
             unmounter.WaitForExit();
         }
         Device.Dispose();
         Native.Close(_socket);
     }
-
-    private static ProcessStartInfo Command(params string[] arguments) =>
-        new(Mounter, arguments) { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
 
     private static Process Start(ProcessStartInfo start)
     {
@@ -73,7 +65,7 @@ internal sealed class FuseMount : IDisposable
         }
         catch (Win32Exception failed)
         {
-            throw new MountException($"{Mounter}: {failed.Message}", failed) { NotInstalled = true };
+            throw new MountException($"{start.FileName}: {failed.Message}", failed) { NotInstalled = true };
         }
     }
 }

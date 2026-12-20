@@ -61,6 +61,10 @@ public sealed class MountedFolder : IDisposable
         string helper, string folder, string copies, IReadOnlyCollection<(string Path, FolderFile File)> files, Action<string>? told = null)
     {
         ArgumentNullException.ThrowIfNull(helper);
+        if (!CanMount)
+        {
+            throw new MountException(OperatingSystem.IsWindows() ? "WinFsp is not installed" : $"{Mounter.Name} is not installed") { NotInstalled = true };
+        }
         (folder, copies) = (Path.GetFullPath(folder), Path.GetFullPath(copies));
         var mounted = new MountedFolder(Start(helper), folder, told);
         try
@@ -147,10 +151,10 @@ public sealed class MountedFolder : IDisposable
     }
 
     // the folder it was mounted on is empty again, also where unmounting takes it away
-    /// <summary>Whether what mounts folders here is installed: <c>fusermount3</c> on the path on Linux, WinFsp on Windows.</summary>
+    /// <summary>Whether what mounts folders here is installed: <see cref="Mounter"/> on Linux, WinFsp on Windows.</summary>
     public static bool CanMount =>
         OperatingSystem.IsWindows() ? Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\WinFsp", "InstallDir", null) is string
-        : OperatingSystem.IsLinux() && (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Any(f => File.Exists(Path.Combine(f, "fusermount3")));
+        : OperatingSystem.IsLinux() && Mounter.Installed;
 
     private void Gone()
     {

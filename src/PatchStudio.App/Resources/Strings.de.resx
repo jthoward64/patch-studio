@@ -4885,7 +4885,7 @@
     <value>{0}: Wert nicht unterstützt</value>
   </data>
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
-    <value>Nicht gefunden; installieren Sie das Paket fuse3</value>
+    <value>Nicht gefunden; installieren Sie das Paket fuse3 auf Ihrem System</value>
   </data>
   <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
     <value>Nicht gefunden; installieren Sie WinFsp</value>
@@ -4960,7 +4960,7 @@
     <value>Der Data-Ordner dafür konnte nicht eingerichtet werden: {0}</value>
   </data>
   <data name="MountMissing" xml:space="preserve">
-    <value>Der Data-Ordner dafür konnte nicht eingerichtet werden; installieren Sie das Paket fuse3</value>
+    <value>Der Data-Ordner dafür konnte nicht eingerichtet werden; installieren Sie das Paket fuse3 auf Ihrem System</value>
   </data>
   <data name="MountMissingWinFsp" xml:space="preserve">
     <value>Der Data-Ordner dafür konnte nicht eingerichtet werden; installieren Sie WinFsp</value>

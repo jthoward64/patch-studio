@@ -12,6 +12,8 @@ finish-args:
   # the Synthesis patcher list, git and NuGet
   - --share=network
   - --device=dri
+  # tools' data folders are mounted by the host's fusermount3, through flatpak-spawn --host
+  - --talk-name=org.freedesktop.Flatpak
   - --filesystem=host
   # ~/.var/app stays hidden under host; launchers and mod managers whose games, prefixes or configs live there
   - --filesystem=~/.var/app/com.valvesoftware.Steam

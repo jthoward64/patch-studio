@@ -4936,7 +4936,7 @@
     <value>{0}: value not supported</value>
   </data>
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
-    <value>Not found; install the fuse3 package</value>
+    <value>Not found; install the fuse3 package on your system</value>
   </data>
   <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
     <value>Not found; install WinFsp</value>
@@ -5011,7 +5011,7 @@
     <value>its data folder could not be set up: {0}</value>
   </data>
   <data name="MountMissing" xml:space="preserve">
-    <value>its data folder could not be set up; install the fuse3 package</value>
+    <value>its data folder could not be set up; install the fuse3 package on your system</value>
   </data>
   <data name="MountMissingWinFsp" xml:space="preserve">
     <value>its data folder could not be set up; install WinFsp</value>

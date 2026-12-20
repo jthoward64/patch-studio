@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Diagnostics;
+using System.Globalization;
+
+namespace PatchStudio.VirtualFolder;
+
+/// <summary><c>fusermount3</c>, which mounts and unmounts folders on Linux: the system's own, run on the host from inside a Flatpak.</summary>
+public static class Mounter
+{
+    /// <summary>The program's name.</summary>
+    public const string Name = "fusermount3";
+
+    private const string Socket = "_FUSE_COMMFD";
+    private const string HostPrograms = "/run/host/usr/bin";
+
+    /// <summary>Whether this runs inside a Flatpak.</summary>
+    public static bool InFlatpak => File.Exists("/.flatpak-info");
+
+    /// <summary>Whether the program is installed.</summary>
+    public static bool Installed => Found(InFlatpak, Environment.GetEnvironmentVariable("PATH"), HostPrograms);
+
+    /// <summary>Starts the program with these arguments, its output redirected.</summary>
+    /// <param name="socket">The socket it hands the device over, inherited by what is started; null when it is not mounting.</param>
+    /// <param name="arguments">The program's arguments.</param>
+    public static ProcessStartInfo Command(int? socket, params IEnumerable<string> arguments) => Command(InFlatpak, socket, arguments);
+
+    internal static bool Found(bool onHost, string? path, string hostPrograms) =>
+        onHost ? File.Exists(Path.Combine(hostPrograms, Name)) : (path ?? "").Split(Path.PathSeparator).Any(f => f.Length > 0 && File.Exists(Path.Combine(f, Name)));
+
+    internal static ProcessStartInfo Command(bool onHost, int? socket, IEnumerable<string> arguments)
+    {
+        var given = socket?.ToString(CultureInfo.InvariantCulture);
+        string[] host = !onHost ? [] : given is null ? ["--host", Name] : ["--host", $"--forward-fd={given}", $"--env={Socket}={given}", Name];
+        var start = new ProcessStartInfo(onHost ? "flatpak-spawn" : Name, [.. host, .. arguments])
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        if (!onHost && given is not null)
+        {
+            start.Environment[Socket] = given;
+        }
+        return start;
+    }
+}

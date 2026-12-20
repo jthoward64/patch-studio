@@ -4885,7 +4885,7 @@
     <value>{0}: valor no admitido</value>
   </data>
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
-    <value>No se encuentra; instale el paquete fuse3</value>
+    <value>No se encuentra; instale el paquete fuse3 en su sistema</value>
   </data>
   <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
     <value>No se encuentra; instale WinFsp</value>
@@ -4960,7 +4960,7 @@
     <value>No se pudo preparar su carpeta Data: {0}</value>
   </data>
   <data name="MountMissing" xml:space="preserve">
-    <value>No se pudo preparar su carpeta Data; instale el paquete fuse3</value>
+    <value>No se pudo preparar su carpeta Data; instale el paquete fuse3 en su sistema</value>
   </data>
   <data name="MountMissingWinFsp" xml:space="preserve">
     <value>No se pudo preparar su carpeta Data; instale WinFsp</value>

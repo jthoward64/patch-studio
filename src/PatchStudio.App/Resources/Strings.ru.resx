@@ -4885,7 +4885,7 @@
     <value>{0}: значение не поддерживается</value>
   </data>
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
-    <value>Не найдено; установите пакет fuse3</value>
+    <value>Не найдено; установите пакет fuse3 в системе</value>
   </data>
   <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
     <value>Не найдено; установите WinFsp</value>
@@ -4960,7 +4960,7 @@
     <value>не удалось подготовить для него папку Data: {0}</value>
   </data>
   <data name="MountMissing" xml:space="preserve">
-    <value>не удалось подготовить для него папку Data; установите пакет fuse3</value>
+    <value>не удалось подготовить для него папку Data; установите пакет fuse3 в системе</value>
   </data>
   <data name="MountMissingWinFsp" xml:space="preserve">
     <value>не удалось подготовить для него папку Data; установите WinFsp</value>

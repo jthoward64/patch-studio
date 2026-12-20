@@ -4885,7 +4885,7 @@
     <value>{0}：不支援的值</value>
   </data>
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
-    <value>找不到；請安裝 fuse3 套件</value>
+    <value>找不到；請在系統中安裝 fuse3 套件</value>
   </data>
   <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
     <value>找不到；請安裝 WinFsp</value>
@@ -4960,7 +4960,7 @@
     <value>無法準備它所用的 Data 資料夾：{0}</value>
   </data>
   <data name="MountMissing" xml:space="preserve">
-    <value>無法準備它所用的 Data 資料夾；請安裝 fuse3 套件</value>
+    <value>無法準備它所用的 Data 資料夾；請在系統中安裝 fuse3 套件</value>
   </data>
   <data name="MountMissingWinFsp" xml:space="preserve">
     <value>無法準備它所用的 Data 資料夾；請安裝 WinFsp</value>

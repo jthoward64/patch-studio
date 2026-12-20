@@ -4885,7 +4885,7 @@
     <value>{0}：対応していない値です</value>
   </data>
   <data name="SynthesisToolsMissingFuse" xml:space="preserve">
-    <value>見つかりません。fuse3 パッケージをインストールしてください</value>
+    <value>見つかりません。システムに fuse3 パッケージをインストールしてください</value>
   </data>
   <data name="SynthesisToolsMissingWinFsp" xml:space="preserve">
     <value>見つかりません。WinFsp をインストールしてください</value>
@@ -4960,7 +4960,7 @@
     <value>使用する Data フォルダーを準備できませんでした: {0}</value>
   </data>
   <data name="MountMissing" xml:space="preserve">
-    <value>使用する Data フォルダーを準備できませんでした。fuse3 パッケージをインストールしてください</value>
+    <value>使用する Data フォルダーを準備できませんでした。システムに fuse3 パッケージをインストールしてください</value>
   </data>
   <data name="MountMissingWinFsp" xml:space="preserve">
     <value>使用する Data フォルダーを準備できませんでした。WinFsp をインストールしてください</value>

@@ -63,6 +63,7 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="outsideRuns">What programs run outside PatchStudio last ran with, read when asked; null for none.</param>
     /// <param name="recordKinds">The record types, listed and placed, that name records in what it reports; none to name them by Mutagen's own names.</param>
     /// <param name="unresolvedLinks">The winning records' links to forms no active plugin gives, found once when first asked; null to find none.</param>
+    /// <param name="fieldNames">The words for a record field, by Mutagen's name for it; null leaves the name.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<IMeshShape?>? meshShape = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, IReadOnlyList<FormKey>>? formsNamed = null,
@@ -70,7 +71,7 @@ public sealed class ModlistContext : IModlistContext
         Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false,
         Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null, Func<IReadOnlyList<UnresolvedLink>>? unresolvedLinks = null,
         IReadOnlyList<RecordKind>? recordKinds = null, Func<IEnumerable<IRuntimeLayer>>? runtimeLayers = null,
-        Func<IReadOnlyList<OutsideRun>>? outsideRuns = null)
+        Func<IReadOnlyList<OutsideRun>>? outsideRuns = null, Func<string, string>? fieldNames = null)
     {
         _unresolvedLinks = unresolvedLinks is null ? null : new(unresolvedLinks);
         _runtimeLayers = runtimeLayers;
@@ -84,7 +85,7 @@ public sealed class ModlistContext : IModlistContext
         _regressed = new(() =>
         [
             .. Records.Regressions.RegressionScan.Of(data)
-                .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, f.Setter, f.Tagged))])),
+                .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, fieldNames?.Invoke(f.Field.Name) ?? f.Field.Name, f.Setter, f.Tagged))])),
         ]);
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;

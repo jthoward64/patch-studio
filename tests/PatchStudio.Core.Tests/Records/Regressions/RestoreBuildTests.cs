@@ -46,7 +46,7 @@ public sealed class RestoreBuildTests
         candidates.Select(c => (c.Pick.Field, c.EditorId, c.Winner.FileName.String, c.Setter.FileName.String, c.Tagged)).ShouldBe(
             [("Lighting", "Hall", "Winner.esp", "Lower.esp", true), ("Music", "Hall", "Winner.esp", "Lower.esp", true), ("PublicArea", "Hall", "Winner.esp", "Lower.esp", true)], ignoreOrder: true);
         var music = candidates.Single(c => c.Pick.Field == "Music");
-        (music.Pick.Record, music.Edit, music.Now, music.Restored).ShouldBe((hall, Contract.Edits.RecordLink.Music, null, tune));
+        (music.Pick.Record, music.Now, music.Restored).ShouldBe((hall, null, tune));
         var flag = candidates.Single(c => c.Pick.Field == "PublicArea");
         (flag.Now, flag.Restored).ShouldBe((false, true));
 

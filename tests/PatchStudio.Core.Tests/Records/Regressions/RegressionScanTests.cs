@@ -114,6 +114,47 @@ public sealed class RegressionScanTests
             .Select(f => (f.Field.Name, f.Tagged)).ShouldBe([("EditorID", true), ("Music", false), ("PublicArea", false)], ignoreOrder: true);
     }
 
+    [Fact]
+    public void EachGamesTablesNameOnlyFieldsTheirRecordsHaveOnceEach()
+    {
+        foreach (var release in new[] { GameRelease.SkyrimSE, GameRelease.Fallout4 })
+        {
+            var kinds = RegressionKind.For(release);
+            kinds.Select(k => k.RecordType).ShouldBeUnique();
+            kinds.Single(k => k.RecordType == "Npc").Fields.Single(f => f.Field.Name == "Factions").ShouldBeOfType<UnionField>().Tags.ShouldContain("Actors.Factions.Add");
+            kinds.Single(k => k.RecordType == "Armor").Fields.Select(f => f.Field.Name).ShouldContain("Keywords");
+        }
+    }
+
+    [Fact]
+    public void AnArmorsNamePutBackIsAWarningOnlyOverANamesTaggedPluginAndAFactionAPluginGaveAnNpcIsMissingByItsFaction()
+    {
+        using var tree = new TempTree();
+        var armor = _base.Armors.AddNew("Cuirass");
+        armor.Name = "Cuirass";
+        var (guards, thieves) = (_base.Factions.AddNew("Guards"), _base.Factions.AddNew("Thieves"));
+        var npc = _base.Npcs.AddNew("Guard");
+        npc.Factions.Add(new RankPlacement { Faction = guards.ToLink(), Rank = 0 });
+        var renamed = new SkyrimMod(ModKey.FromFileName("Renamed.esp"), SkyrimRelease.SkyrimSE);
+        renamed.Armors.Add(new Armor(armor.FormKey, SkyrimRelease.SkyrimSE) { EditorID = "Cuirass", Name = "Steel Cuirass" });
+        var recruited = renamed.Npcs.GetOrAddAsOverride(npc);
+        recruited.Factions.Add(new RankPlacement { Faction = thieves.ToLink(), Rank = 2 });
+        recruited.Factions[0].Rank = 1;
+        var winner = new SkyrimMod(ModKey.FromFileName("Winner.esp"), SkyrimRelease.SkyrimSE);
+        winner.Armors.Add(new Armor(armor.FormKey, SkyrimRelease.SkyrimSE) { EditorID = "Cuirass", Name = "Cuirass", Value = 50 });
+        winner.Npcs.GetOrAddAsOverride(npc).Factions[0].Rank = 0;
+
+        var found = RegressionScan.Of(SetArmors.Data(tree, _base, renamed, winner));
+        found.Select(r => (r.Kind.RecordType, r.Fields.Single().Field.Name, r.Fields.Single().Setter, r.Fields.Single().Tagged))
+            .ShouldBe([("Armor", "Name", renamed.ModKey, false), ("Npc", "Factions", renamed.ModKey, false)], ignoreOrder: true);
+        var factions = ((INpcGetter)found.Single(r => r.Kind.RecordType == "Npc").Fields.Single().Source).Factions;
+        factions.Select(f => (f.Faction.FormKey, f.Rank)).ShouldBe([(guards.FormKey, 0), (thieves.FormKey, 2)]);
+
+        renamed.ModHeader.Description = "{{BASH:Names}}";
+        using var other = new TempTree();
+        RegressionScan.Of(SetArmors.Data(other, _base, renamed, winner)).Single(r => r.Kind.RecordType == "Armor").Fields.Single().Tagged.ShouldBeTrue();
+    }
+
     private Cell Interior(string editorId)
     {
         var cell = new Cell(_base.GetNextFormKey(), SkyrimRelease.SkyrimSE) { EditorID = editorId, Flags = Cell.Flag.IsInteriorCell };

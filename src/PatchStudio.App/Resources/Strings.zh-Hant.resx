@@ -6534,4 +6534,679 @@
   <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
     <value>*無標籤* 修改它的 plugin 缺少對應的 Wrye Bash 標籤</value>
   </data>
+  <data name="FieldNameAbbreviation" xml:space="preserve">
+    <value>縮寫</value>
+  </data>
+  <data name="FieldNameActivateTextOverride" xml:space="preserve">
+    <value>啟動文字</value>
+  </data>
+  <data name="FieldNameActivationSound" xml:space="preserve">
+    <value>啟動音效</value>
+  </data>
+  <data name="FieldNameActorEffect" xml:space="preserve">
+    <value>法術</value>
+  </data>
+  <data name="FieldNameAggression" xml:space="preserve">
+    <value>攻擊性</value>
+  </data>
+  <data name="FieldNameAggroRadiusAttack" xml:space="preserve">
+    <value>仇恨半徑：攻擊</value>
+  </data>
+  <data name="FieldNameAggroRadiusBehaviorEnabled" xml:space="preserve">
+    <value>仇恨半徑行為</value>
+  </data>
+  <data name="FieldNameAggroRadiusWarn" xml:space="preserve">
+    <value>仇恨半徑：警告</value>
+  </data>
+  <data name="FieldNameAggroRadiusWarnOrAttack" xml:space="preserve">
+    <value>仇恨半徑：警告或攻擊</value>
+  </data>
+  <data name="FieldNameAIData" xml:space="preserve">
+    <value>AI 資料</value>
+  </data>
+  <data name="FieldNameAmbientSound" xml:space="preserve">
+    <value>環境音效</value>
+  </data>
+  <data name="FieldNameArchetype" xml:space="preserve">
+    <value>原型</value>
+  </data>
+  <data name="FieldNameArmature" xml:space="preserve">
+    <value>護甲附加件</value>
+  </data>
+  <data name="FieldNameArmorRating" xml:space="preserve">
+    <value>護甲值</value>
+  </data>
+  <data name="FieldNameAssistance" xml:space="preserve">
+    <value>援助</value>
+  </data>
+  <data name="FieldNameAttackFailSound" xml:space="preserve">
+    <value>攻擊失敗音效</value>
+  </data>
+  <data name="FieldNameAttackLoopSound" xml:space="preserve">
+    <value>攻擊循環音效</value>
+  </data>
+  <data name="FieldNameAttackRace" xml:space="preserve">
+    <value>攻擊種族</value>
+  </data>
+  <data name="FieldNameAttackSound" xml:space="preserve">
+    <value>攻擊音效</value>
+  </data>
+  <data name="FieldNameAttackSound2D" xml:space="preserve">
+    <value>攻擊音效（2D）</value>
+  </data>
+  <data name="FieldNameBacklightMaskOrSpecular" xml:space="preserve">
+    <value>背光或高光貼圖</value>
+  </data>
+  <data name="FieldNameBaseCarryWeight" xml:space="preserve">
+    <value>基礎負重</value>
+  </data>
+  <data name="FieldNameBaseCost" xml:space="preserve">
+    <value>基礎消耗</value>
+  </data>
+  <data name="FieldNameBaseEnchantment" xml:space="preserve">
+    <value>基礎附魔</value>
+  </data>
+  <data name="FieldNameBasicStats" xml:space="preserve">
+    <value>基本屬性</value>
+  </data>
+  <data name="FieldNameBleedoutOverride" xml:space="preserve">
+    <value>瀕死閾值</value>
+  </data>
+  <data name="FieldNameBodyTemplate" xml:space="preserve">
+    <value>身體範本</value>
+  </data>
+  <data name="FieldNameBookText" xml:space="preserve">
+    <value>書本文字</value>
+  </data>
+  <data name="FieldNameCalcMaxLevel" xml:space="preserve">
+    <value>最高等級</value>
+  </data>
+  <data name="FieldNameCalcMinLevel" xml:space="preserve">
+    <value>最低等級</value>
+  </data>
+  <data name="FieldNameCameraPath" xml:space="preserve">
+    <value>鏡頭路徑</value>
+  </data>
+  <data name="FieldNameCastDuration" xml:space="preserve">
+    <value>施法時長</value>
+  </data>
+  <data name="FieldNameCastingArt" xml:space="preserve">
+    <value>施法特效</value>
+  </data>
+  <data name="FieldNameCastingLight" xml:space="preserve">
+    <value>施法光源</value>
+  </data>
+  <data name="FieldNameCastingSoundLevel" xml:space="preserve">
+    <value>施法音量</value>
+  </data>
+  <data name="FieldNameCastType" xml:space="preserve">
+    <value>施法類型</value>
+  </data>
+  <data name="FieldNameCategory" xml:space="preserve">
+    <value>類別</value>
+  </data>
+  <data name="FieldNameChargeTime" xml:space="preserve">
+    <value>充能時間</value>
+  </data>
+  <data name="FieldNameClass" xml:space="preserve">
+    <value>職業</value>
+  </data>
+  <data name="FieldNameCloseSound" xml:space="preserve">
+    <value>關閉音效</value>
+  </data>
+  <data name="FieldNameColor" xml:space="preserve">
+    <value>顏色</value>
+  </data>
+  <data name="FieldNameCombatOverridePackageList" xml:space="preserve">
+    <value>戰鬥行為包覆蓋</value>
+  </data>
+  <data name="FieldNameCombatStyle" xml:space="preserve">
+    <value>戰鬥風格</value>
+  </data>
+  <data name="FieldNameConfidence" xml:space="preserve">
+    <value>自信</value>
+  </data>
+  <data name="FieldNameConfiguration" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="FieldNameConsumeSound" xml:space="preserve">
+    <value>消耗音效</value>
+  </data>
+  <data name="FieldNameCountdownSound" xml:space="preserve">
+    <value>倒數音效</value>
+  </data>
+  <data name="FieldNameCrimeFaction" xml:space="preserve">
+    <value>犯罪陣營</value>
+  </data>
+  <data name="FieldNameCritical" xml:space="preserve">
+    <value>爆擊資料</value>
+  </data>
+  <data name="FieldNameDamage" xml:space="preserve">
+    <value>傷害</value>
+  </data>
+  <data name="FieldNameData" xml:space="preserve">
+    <value>資料</value>
+  </data>
+  <data name="FieldNameDeathItem" xml:space="preserve">
+    <value>死亡物品</value>
+  </data>
+  <data name="FieldNameDecal" xml:space="preserve">
+    <value>貼花</value>
+  </data>
+  <data name="FieldNameDecalData" xml:space="preserve">
+    <value>貼花資料</value>
+  </data>
+  <data name="FieldNameDefaultOutfit" xml:space="preserve">
+    <value>預設服裝</value>
+  </data>
+  <data name="FieldNameDescription" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="FieldNameDetectionSoundLevel" xml:space="preserve">
+    <value>偵測音量</value>
+  </data>
+  <data name="FieldNameDiffuse" xml:space="preserve">
+    <value>漫反射貼圖</value>
+  </data>
+  <data name="FieldNameDirectionalAmbientLightingColors" xml:space="preserve">
+    <value>方向環境光顏色</value>
+  </data>
+  <data name="FieldNameDisaleSound" xml:space="preserve">
+    <value>停用音效</value>
+  </data>
+  <data name="FieldNameDispositionBase" xml:space="preserve">
+    <value>基礎好感度</value>
+  </data>
+  <data name="FieldNameDualCastArt" xml:space="preserve">
+    <value>雙持施法特效</value>
+  </data>
+  <data name="FieldNameDualCastScale" xml:space="preserve">
+    <value>雙持施法比例</value>
+  </data>
+  <data name="FieldNameEnchantArt" xml:space="preserve">
+    <value>附魔特效</value>
+  </data>
+  <data name="FieldNameEnchantmentAmount" xml:space="preserve">
+    <value>附魔充能</value>
+  </data>
+  <data name="FieldNameEnchantmentCost" xml:space="preserve">
+    <value>附魔消耗</value>
+  </data>
+  <data name="FieldNameEnchantShader" xml:space="preserve">
+    <value>附魔著色器</value>
+  </data>
+  <data name="FieldNameEnchantType" xml:space="preserve">
+    <value>附魔類型</value>
+  </data>
+  <data name="FieldNameEnchantVisuals" xml:space="preserve">
+    <value>附魔視覺效果</value>
+  </data>
+  <data name="FieldNameEnergyLevel" xml:space="preserve">
+    <value>活力</value>
+  </data>
+  <data name="FieldNameEnvironment" xml:space="preserve">
+    <value>環境貼圖</value>
+  </data>
+  <data name="FieldNameEnvironmentMaskOrSubsurfaceTint" xml:space="preserve">
+    <value>環境遮罩或次表面色調</value>
+  </data>
+  <data name="FieldNameEnvironmentType" xml:space="preserve">
+    <value>環境類型</value>
+  </data>
+  <data name="FieldNameEquipAbility" xml:space="preserve">
+    <value>裝備能力</value>
+  </data>
+  <data name="FieldNameEquipSound" xml:space="preserve">
+    <value>裝備音效</value>
+  </data>
+  <data name="FieldNameExplosion" xml:space="preserve">
+    <value>爆炸</value>
+  </data>
+  <data name="FieldNameFactions" xml:space="preserve">
+    <value>陣營</value>
+  </data>
+  <data name="FieldNameFadeDuration" xml:space="preserve">
+    <value>淡出時長</value>
+  </data>
+  <data name="FieldNameFadeValue" xml:space="preserve">
+    <value>淡出</value>
+  </data>
+  <data name="FieldNameFalloffExponent" xml:space="preserve">
+    <value>衰減指數</value>
+  </data>
+  <data name="FieldNameFirstPersonModel" xml:space="preserve">
+    <value>第一人稱模型</value>
+  </data>
+  <data name="FieldNameFlags" xml:space="preserve">
+    <value>旗標</value>
+  </data>
+  <data name="FieldNameFlickerIntensityAmplitude" xml:space="preserve">
+    <value>閃爍強度</value>
+  </data>
+  <data name="FieldNameFlickerMovementAmplitude" xml:space="preserve">
+    <value>閃爍移動</value>
+  </data>
+  <data name="FieldNameFlickerPeriod" xml:space="preserve">
+    <value>閃爍週期</value>
+  </data>
+  <data name="FieldNameFootstepSound" xml:space="preserve">
+    <value>腳步音效</value>
+  </data>
+  <data name="FieldNameFOV" xml:space="preserve">
+    <value>視野</value>
+  </data>
+  <data name="FieldNameGlowOrDetailMap" xml:space="preserve">
+    <value>發光或細節貼圖</value>
+  </data>
+  <data name="FieldNameGuardWarnOverridePackageList" xml:space="preserve">
+    <value>守衛警告行為包覆蓋</value>
+  </data>
+  <data name="FieldNameHalfCostPerk" xml:space="preserve">
+    <value>半消耗專長</value>
+  </data>
+  <data name="FieldNameHarvestSound" xml:space="preserve">
+    <value>採集音效</value>
+  </data>
+  <data name="FieldNameHeight" xml:space="preserve">
+    <value>身高</value>
+  </data>
+  <data name="FieldNameHitEffectArt" xml:space="preserve">
+    <value>命中特效</value>
+  </data>
+  <data name="FieldNameHitShader" xml:space="preserve">
+    <value>命中著色器</value>
+  </data>
+  <data name="FieldNameHitVisuals" xml:space="preserve">
+    <value>命中視覺效果</value>
+  </data>
+  <data name="FieldNameIcon" xml:space="preserve">
+    <value>圖示</value>
+  </data>
+  <data name="FieldNameIcons" xml:space="preserve">
+    <value>圖示</value>
+  </data>
+  <data name="FieldNameIdleSound" xml:space="preserve">
+    <value>待機音效</value>
+  </data>
+  <data name="FieldNameImageSpaceModifier" xml:space="preserve">
+    <value>影像空間修改器</value>
+  </data>
+  <data name="FieldNameImpactData" xml:space="preserve">
+    <value>衝擊資料</value>
+  </data>
+  <data name="FieldNameImpactDataSet" xml:space="preserve">
+    <value>衝擊資料集</value>
+  </data>
+  <data name="FieldNameInitialRotation" xml:space="preserve">
+    <value>初始旋轉</value>
+  </data>
+  <data name="FieldNameInitialScale" xml:space="preserve">
+    <value>初始比例</value>
+  </data>
+  <data name="FieldNameInitialTranslationOffset" xml:space="preserve">
+    <value>初始偏移</value>
+  </data>
+  <data name="FieldNameInventoryArt" xml:space="preserve">
+    <value>物品欄外觀</value>
+  </data>
+  <data name="FieldNameItems" xml:space="preserve">
+    <value>物品</value>
+  </data>
+  <data name="FieldNameLevel" xml:space="preserve">
+    <value>等級</value>
+  </data>
+  <data name="FieldNameLight" xml:space="preserve">
+    <value>光源</value>
+  </data>
+  <data name="FieldNameLoadingScreenNif" xml:space="preserve">
+    <value>載入畫面模型</value>
+  </data>
+  <data name="FieldNameLoopAndRumble" xml:space="preserve">
+    <value>循環與震動</value>
+  </data>
+  <data name="FieldNameLoopingSound" xml:space="preserve">
+    <value>循環音效</value>
+  </data>
+  <data name="FieldNameLoopSound" xml:space="preserve">
+    <value>循環音效</value>
+  </data>
+  <data name="FieldNameMagicSkill" xml:space="preserve">
+    <value>魔法技能</value>
+  </data>
+  <data name="FieldNameMenuDisplayObject" xml:space="preserve">
+    <value>選單顯示物件</value>
+  </data>
+  <data name="FieldNameMinimumSkillLevel" xml:space="preserve">
+    <value>最低技能等級</value>
+  </data>
+  <data name="FieldNameModel" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="FieldNameMood" xml:space="preserve">
+    <value>情緒</value>
+  </data>
+  <data name="FieldNameMultilayer" xml:space="preserve">
+    <value>多層貼圖</value>
+  </data>
+  <data name="FieldNameMuzzleFlash" xml:space="preserve">
+    <value>槍口閃光光源</value>
+  </data>
+  <data name="FieldNameMuzzleFlashDuration" xml:space="preserve">
+    <value>槍口閃光時長</value>
+  </data>
+  <data name="FieldNameMuzzleFlashModel" xml:space="preserve">
+    <value>槍口閃光模型</value>
+  </data>
+  <data name="FieldNameName" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="FieldNameNearClip" xml:space="preserve">
+    <value>近裁剪</value>
+  </data>
+  <data name="FieldNameNormalOrGloss" xml:space="preserve">
+    <value>法線或光澤貼圖</value>
+  </data>
+  <data name="FieldNameNoSlowApproach" xml:space="preserve">
+    <value>不緩慢接近</value>
+  </data>
+  <data name="FieldNameObjectEffect" xml:space="preserve">
+    <value>附魔</value>
+  </data>
+  <data name="FieldNameObserveDeadBodyOverridePackageList" xml:space="preserve">
+    <value>屍體行為包覆蓋</value>
+  </data>
+  <data name="FieldNameOpenSound" xml:space="preserve">
+    <value>開啟音效</value>
+  </data>
+  <data name="FieldNameOutputModel" xml:space="preserve">
+    <value>輸出模型</value>
+  </data>
+  <data name="FieldNamePackages" xml:space="preserve">
+    <value>AI 行為包</value>
+  </data>
+  <data name="FieldNameParent" xml:space="preserve">
+    <value>父級</value>
+  </data>
+  <data name="FieldNameParentTitle" xml:space="preserve">
+    <value>父母稱謂</value>
+  </data>
+  <data name="FieldNamePercentFrequencyShift" xml:space="preserve">
+    <value>頻率偏移</value>
+  </data>
+  <data name="FieldNamePercentFrequencyVariance" xml:space="preserve">
+    <value>頻率變化</value>
+  </data>
+  <data name="FieldNamePerks" xml:space="preserve">
+    <value>專長</value>
+  </data>
+  <data name="FieldNamePerkToApply" xml:space="preserve">
+    <value>施加的專長</value>
+  </data>
+  <data name="FieldNamePickUpSound" xml:space="preserve">
+    <value>拾取音效</value>
+  </data>
+  <data name="FieldNamePlayerSkills" xml:space="preserve">
+    <value>技能與屬性</value>
+  </data>
+  <data name="FieldNamePriority" xml:space="preserve">
+    <value>優先順序</value>
+  </data>
+  <data name="FieldNameProjectile" xml:space="preserve">
+    <value>投射物</value>
+  </data>
+  <data name="FieldNameProperties" xml:space="preserve">
+    <value>屬性</value>
+  </data>
+  <data name="FieldNamePutDownSound" xml:space="preserve">
+    <value>放下音效</value>
+  </data>
+  <data name="FieldNameRace" xml:space="preserve">
+    <value>種族</value>
+  </data>
+  <data name="FieldNameRadius" xml:space="preserve">
+    <value>半徑</value>
+  </data>
+  <data name="FieldNameRange" xml:space="preserve">
+    <value>範圍</value>
+  </data>
+  <data name="FieldNameRelations" xml:space="preserve">
+    <value>關係</value>
+  </data>
+  <data name="FieldNameResistValue" xml:space="preserve">
+    <value>抗性</value>
+  </data>
+  <data name="FieldNameResponsibility" xml:space="preserve">
+    <value>責任感</value>
+  </data>
+  <data name="FieldNameRotationOffsetConstraints" xml:space="preserve">
+    <value>旋轉限制</value>
+  </data>
+  <data name="FieldNameScopeModel" xml:space="preserve">
+    <value>瞄準鏡模型</value>
+  </data>
+  <data name="FieldNameScriptEffectAIDelayTime" xml:space="preserve">
+    <value>腳本效果 AI 延遲</value>
+  </data>
+  <data name="FieldNameScriptEffectAIScore" xml:space="preserve">
+    <value>腳本效果 AI 評分</value>
+  </data>
+  <data name="FieldNameSecondActorValue" xml:space="preserve">
+    <value>第二角色數值</value>
+  </data>
+  <data name="FieldNameSecondActorValueWeight" xml:space="preserve">
+    <value>第二角色數值權重</value>
+  </data>
+  <data name="FieldNameShortName" xml:space="preserve">
+    <value>簡稱</value>
+  </data>
+  <data name="FieldNameSkillBoost0" xml:space="preserve">
+    <value>技能加成 1</value>
+  </data>
+  <data name="FieldNameSkillBoost1" xml:space="preserve">
+    <value>技能加成 2</value>
+  </data>
+  <data name="FieldNameSkillBoost2" xml:space="preserve">
+    <value>技能加成 3</value>
+  </data>
+  <data name="FieldNameSkillBoost3" xml:space="preserve">
+    <value>技能加成 4</value>
+  </data>
+  <data name="FieldNameSkillBoost4" xml:space="preserve">
+    <value>技能加成 5</value>
+  </data>
+  <data name="FieldNameSkillBoost5" xml:space="preserve">
+    <value>技能加成 6</value>
+  </data>
+  <data name="FieldNameSkillBoost6" xml:space="preserve">
+    <value>技能加成 7</value>
+  </data>
+  <data name="FieldNameSkillUsageMultiplier" xml:space="preserve">
+    <value>技能使用倍率</value>
+  </data>
+  <data name="FieldNameSound1" xml:space="preserve">
+    <value>音效</value>
+  </data>
+  <data name="FieldNameSound2" xml:space="preserve">
+    <value>第二音效</value>
+  </data>
+  <data name="FieldNameSound" xml:space="preserve">
+    <value>音效</value>
+  </data>
+  <data name="FieldNameSoundDescriptor" xml:space="preserve">
+    <value>音效描述符</value>
+  </data>
+  <data name="FieldNameSoundFiles" xml:space="preserve">
+    <value>音效檔案</value>
+  </data>
+  <data name="FieldNameSoundLevel" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="FieldNameSounds" xml:space="preserve">
+    <value>音效</value>
+  </data>
+  <data name="FieldNameSpectatorOverridePackageList" xml:space="preserve">
+    <value>旁觀者行為包覆蓋</value>
+  </data>
+  <data name="FieldNameSpellmakingArea" xml:space="preserve">
+    <value>製作法術範圍</value>
+  </data>
+  <data name="FieldNameSpellmakingCastingTime" xml:space="preserve">
+    <value>製作法術施法時間</value>
+  </data>
+  <data name="FieldNameStaticAttenuation" xml:space="preserve">
+    <value>靜態衰減</value>
+  </data>
+  <data name="FieldNameStaticVolumeMultiplier" xml:space="preserve">
+    <value>靜態音量倍率</value>
+  </data>
+  <data name="FieldNameTaperCurve" xml:space="preserve">
+    <value>遞減曲線</value>
+  </data>
+  <data name="FieldNameTaperDuration" xml:space="preserve">
+    <value>遞減時長</value>
+  </data>
+  <data name="FieldNameTaperWeight" xml:space="preserve">
+    <value>遞減權重</value>
+  </data>
+  <data name="FieldNameTargetType" xml:space="preserve">
+    <value>目標類型</value>
+  </data>
+  <data name="FieldNameTextureSet" xml:space="preserve">
+    <value>材質集</value>
+  </data>
+  <data name="FieldNameTime" xml:space="preserve">
+    <value>時間</value>
+  </data>
+  <data name="FieldNameTitle" xml:space="preserve">
+    <value>稱謂</value>
+  </data>
+  <data name="FieldNameTranslation" xml:space="preserve">
+    <value>翻譯</value>
+  </data>
+  <data name="FieldNameType" xml:space="preserve">
+    <value>類型</value>
+  </data>
+  <data name="FieldNameUnarmedDamage" xml:space="preserve">
+    <value>徒手傷害</value>
+  </data>
+  <data name="FieldNameUnarmedReach" xml:space="preserve">
+    <value>徒手攻擊距離</value>
+  </data>
+  <data name="FieldNameUnequipSound" xml:space="preserve">
+    <value>卸下音效</value>
+  </data>
+  <data name="FieldNameUseSoundFromRegion" xml:space="preserve">
+    <value>使用區域音效</value>
+  </data>
+  <data name="FieldNameValue" xml:space="preserve">
+    <value>價值</value>
+  </data>
+  <data name="FieldNameVariance" xml:space="preserve">
+    <value>變化</value>
+  </data>
+  <data name="FieldNameVoice" xml:space="preserve">
+    <value>語音類型</value>
+  </data>
+  <data name="FieldNameVoices" xml:space="preserve">
+    <value>語音類型</value>
+  </data>
+  <data name="FieldNameWeight" xml:space="preserve">
+    <value>重量</value>
+  </data>
+  <data name="FieldNameWorldModel" xml:space="preserve">
+    <value>世界模型</value>
+  </data>
+  <data name="FieldNameWornRestrictions" xml:space="preserve">
+    <value>穿戴限制</value>
+  </data>
+  <data name="FieldNameXpValueOffset" xml:space="preserve">
+    <value>經驗值偏移</value>
+  </data>
+  <data name="FieldNameEditorID" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="FieldNameLocation" xml:space="preserve">
+    <value>地點</value>
+  </data>
+  <data name="FieldNameMusic" xml:space="preserve">
+    <value>音樂</value>
+  </data>
+  <data name="FieldNameAcousticSpace" xml:space="preserve">
+    <value>聲學空間</value>
+  </data>
+  <data name="FieldNameImageSpace" xml:space="preserve">
+    <value>影像空間</value>
+  </data>
+  <data name="FieldNameWater" xml:space="preserve">
+    <value>水體類型</value>
+  </data>
+  <data name="FieldNameWaterHeight" xml:space="preserve">
+    <value>水面高度</value>
+  </data>
+  <data name="FieldNameEncounterZone" xml:space="preserve">
+    <value>遭遇區域</value>
+  </data>
+  <data name="FieldNameLighting" xml:space="preserve">
+    <value>光照</value>
+  </data>
+  <data name="FieldNameLightingTemplate" xml:space="preserve">
+    <value>光照範本</value>
+  </data>
+  <data name="FieldNameSkyAndWeatherFromRegion" xml:space="preserve">
+    <value>天空與天氣區域</value>
+  </data>
+  <data name="FieldNameMaxHeightData" xml:space="preserve">
+    <value>最大高度資料</value>
+  </data>
+  <data name="FieldNameRegions" xml:space="preserve">
+    <value>區域</value>
+  </data>
+  <data name="FieldNameGodRays" xml:space="preserve">
+    <value>體積光</value>
+  </data>
+  <data name="FieldNameExteriorLod" xml:space="preserve">
+    <value>室外 LOD</value>
+  </data>
+  <data name="FieldNameWaterEnvironmentMap" xml:space="preserve">
+    <value>水體環境貼圖</value>
+  </data>
+  <data name="FieldNameNoLodWater" xml:space="preserve">
+    <value>無遠景水面</value>
+  </data>
+  <data name="FieldNamePublicArea" xml:space="preserve">
+    <value>公共區域</value>
+  </data>
+  <data name="FieldNameHandChanged" xml:space="preserve">
+    <value>手動變更</value>
+  </data>
+  <data name="FieldNameShowSky" xml:space="preserve">
+    <value>顯示天空</value>
+  </data>
+  <data name="FieldNameUseSkyLighting" xml:space="preserve">
+    <value>使用天空光照</value>
+  </data>
+  <data name="FieldNameHasWater" xml:space="preserve">
+    <value>有水</value>
+  </data>
+  <data name="FieldNameCantTravelFromHere" xml:space="preserve">
+    <value>無法從此處快速旅行</value>
+  </data>
+  <data name="FieldNamePlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>追隨者無法前往此處</value>
+  </data>
+  <data name="FieldNameDistantLodOnly" xml:space="preserve">
+    <value>僅遠景 LOD</value>
+  </data>
+  <data name="FieldNameSunlightShadows" xml:space="preserve">
+    <value>日光陰影</value>
+  </data>
+  <data name="FieldNameKeywords" xml:space="preserve">
+    <value>關鍵字</value>
+  </data>
+  <data name="FieldNameObjectBounds" xml:space="preserve">
+    <value>物件邊界</value>
+  </data>
+  <data name="FieldNameDestructible" xml:space="preserve">
+    <value>破壞資料</value>
+  </data>
 </root>

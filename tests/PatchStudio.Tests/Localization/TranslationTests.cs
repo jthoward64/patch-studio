@@ -130,6 +130,9 @@ public sealed partial class TranslationTests
 
         // slot names are read by a key made from the game and the slot, and the shipped presets' by keys made from their IDs
         var presets = PresetText.Keys(Core.Presets.PresetCatalog.Shipped).ToHashSet(StringComparer.Ordinal);
+        // field names are read by a key made from Mutagen's name for each field the regression checks report
+        presets.UnionWith(new[] { Mutagen.Bethesda.GameRelease.SkyrimSE, Mutagen.Bethesda.GameRelease.Fallout4 }
+            .SelectMany(Core.Records.Regressions.RegressionFields.Of).Select(f => "FieldName" + f));
         ResxFile.Read(Path.Combine(app, "Resources", "Strings.resx")).Keys
             .Where(k => !used.Contains(k) && !SlotKeyRegex().IsMatch(k) && !presets.Contains(k))
             .ShouldBeEmpty("strings nothing shows");

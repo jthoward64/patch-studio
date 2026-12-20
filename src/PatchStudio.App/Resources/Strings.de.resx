@@ -6534,4 +6534,679 @@
   <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
     <value>*Ohne Tag* Dem Plugin, das es geändert hat, fehlt das passende Wrye-Bash-Tag</value>
   </data>
+  <data name="FieldNameAbbreviation" xml:space="preserve">
+    <value>Abkürzung</value>
+  </data>
+  <data name="FieldNameActivateTextOverride" xml:space="preserve">
+    <value>Aktivierungstext</value>
+  </data>
+  <data name="FieldNameActivationSound" xml:space="preserve">
+    <value>Aktivierungsgeräusch</value>
+  </data>
+  <data name="FieldNameActorEffect" xml:space="preserve">
+    <value>Zauber</value>
+  </data>
+  <data name="FieldNameAggression" xml:space="preserve">
+    <value>Aggression</value>
+  </data>
+  <data name="FieldNameAggroRadiusAttack" xml:space="preserve">
+    <value>Aggroradius: Angriff</value>
+  </data>
+  <data name="FieldNameAggroRadiusBehaviorEnabled" xml:space="preserve">
+    <value>Aggroradius-Verhalten</value>
+  </data>
+  <data name="FieldNameAggroRadiusWarn" xml:space="preserve">
+    <value>Aggroradius: Warnung</value>
+  </data>
+  <data name="FieldNameAggroRadiusWarnOrAttack" xml:space="preserve">
+    <value>Aggroradius: Warnung oder Angriff</value>
+  </data>
+  <data name="FieldNameAIData" xml:space="preserve">
+    <value>KI-Daten</value>
+  </data>
+  <data name="FieldNameAmbientSound" xml:space="preserve">
+    <value>Umgebungsgeräusch</value>
+  </data>
+  <data name="FieldNameArchetype" xml:space="preserve">
+    <value>Archetyp</value>
+  </data>
+  <data name="FieldNameArmature" xml:space="preserve">
+    <value>Rüstungs-Addons</value>
+  </data>
+  <data name="FieldNameArmorRating" xml:space="preserve">
+    <value>Rüstungswert</value>
+  </data>
+  <data name="FieldNameAssistance" xml:space="preserve">
+    <value>Hilfsbereitschaft</value>
+  </data>
+  <data name="FieldNameAttackFailSound" xml:space="preserve">
+    <value>Geräusch bei Fehlangriff</value>
+  </data>
+  <data name="FieldNameAttackLoopSound" xml:space="preserve">
+    <value>Angriffsschleifengeräusch</value>
+  </data>
+  <data name="FieldNameAttackRace" xml:space="preserve">
+    <value>Angriffsrasse</value>
+  </data>
+  <data name="FieldNameAttackSound" xml:space="preserve">
+    <value>Angriffsgeräusch</value>
+  </data>
+  <data name="FieldNameAttackSound2D" xml:space="preserve">
+    <value>Angriffsgeräusch (2D)</value>
+  </data>
+  <data name="FieldNameBacklightMaskOrSpecular" xml:space="preserve">
+    <value>Hintergrundlicht- oder Glanzkarte</value>
+  </data>
+  <data name="FieldNameBaseCarryWeight" xml:space="preserve">
+    <value>Basis-Tragkraft</value>
+  </data>
+  <data name="FieldNameBaseCost" xml:space="preserve">
+    <value>Grundkosten</value>
+  </data>
+  <data name="FieldNameBaseEnchantment" xml:space="preserve">
+    <value>Basisverzauberung</value>
+  </data>
+  <data name="FieldNameBasicStats" xml:space="preserve">
+    <value>Grundwerte</value>
+  </data>
+  <data name="FieldNameBleedoutOverride" xml:space="preserve">
+    <value>Ausbluten-Schwelle</value>
+  </data>
+  <data name="FieldNameBodyTemplate" xml:space="preserve">
+    <value>Körpervorlage</value>
+  </data>
+  <data name="FieldNameBookText" xml:space="preserve">
+    <value>Buchtext</value>
+  </data>
+  <data name="FieldNameCalcMaxLevel" xml:space="preserve">
+    <value>Höchststufe</value>
+  </data>
+  <data name="FieldNameCalcMinLevel" xml:space="preserve">
+    <value>Mindeststufe</value>
+  </data>
+  <data name="FieldNameCameraPath" xml:space="preserve">
+    <value>Kamerapfad</value>
+  </data>
+  <data name="FieldNameCastDuration" xml:space="preserve">
+    <value>Wirkdauer</value>
+  </data>
+  <data name="FieldNameCastingArt" xml:space="preserve">
+    <value>Wirkeffekt</value>
+  </data>
+  <data name="FieldNameCastingLight" xml:space="preserve">
+    <value>Wirklicht</value>
+  </data>
+  <data name="FieldNameCastingSoundLevel" xml:space="preserve">
+    <value>Wirklautstärke</value>
+  </data>
+  <data name="FieldNameCastType" xml:space="preserve">
+    <value>Wirkart</value>
+  </data>
+  <data name="FieldNameCategory" xml:space="preserve">
+    <value>Kategorie</value>
+  </data>
+  <data name="FieldNameChargeTime" xml:space="preserve">
+    <value>Aufladezeit</value>
+  </data>
+  <data name="FieldNameClass" xml:space="preserve">
+    <value>Klasse</value>
+  </data>
+  <data name="FieldNameCloseSound" xml:space="preserve">
+    <value>Schließgeräusch</value>
+  </data>
+  <data name="FieldNameColor" xml:space="preserve">
+    <value>Farbe</value>
+  </data>
+  <data name="FieldNameCombatOverridePackageList" xml:space="preserve">
+    <value>Ersatz-Kampfpaket</value>
+  </data>
+  <data name="FieldNameCombatStyle" xml:space="preserve">
+    <value>Kampfstil</value>
+  </data>
+  <data name="FieldNameConfidence" xml:space="preserve">
+    <value>Selbstvertrauen</value>
+  </data>
+  <data name="FieldNameConfiguration" xml:space="preserve">
+    <value>Konfiguration</value>
+  </data>
+  <data name="FieldNameConsumeSound" xml:space="preserve">
+    <value>Verbrauchsgeräusch</value>
+  </data>
+  <data name="FieldNameCountdownSound" xml:space="preserve">
+    <value>Countdown-Geräusch</value>
+  </data>
+  <data name="FieldNameCrimeFaction" xml:space="preserve">
+    <value>Verbrechensfraktion</value>
+  </data>
+  <data name="FieldNameCritical" xml:space="preserve">
+    <value>Daten für kritische Treffer</value>
+  </data>
+  <data name="FieldNameDamage" xml:space="preserve">
+    <value>Schaden</value>
+  </data>
+  <data name="FieldNameData" xml:space="preserve">
+    <value>Daten</value>
+  </data>
+  <data name="FieldNameDeathItem" xml:space="preserve">
+    <value>Todesgegenstand</value>
+  </data>
+  <data name="FieldNameDecal" xml:space="preserve">
+    <value>Abziehbild</value>
+  </data>
+  <data name="FieldNameDecalData" xml:space="preserve">
+    <value>Abziehbilddaten</value>
+  </data>
+  <data name="FieldNameDefaultOutfit" xml:space="preserve">
+    <value>Standardausrüstung</value>
+  </data>
+  <data name="FieldNameDescription" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="FieldNameDetectionSoundLevel" xml:space="preserve">
+    <value>Entdeckungslautstärke</value>
+  </data>
+  <data name="FieldNameDiffuse" xml:space="preserve">
+    <value>Diffuse-Karte</value>
+  </data>
+  <data name="FieldNameDirectionalAmbientLightingColors" xml:space="preserve">
+    <value>Gerichtete Umgebungsfarben</value>
+  </data>
+  <data name="FieldNameDisaleSound" xml:space="preserve">
+    <value>Deaktivierungsgeräusch</value>
+  </data>
+  <data name="FieldNameDispositionBase" xml:space="preserve">
+    <value>Grundhaltung</value>
+  </data>
+  <data name="FieldNameDualCastArt" xml:space="preserve">
+    <value>Doppelwirkeffekt</value>
+  </data>
+  <data name="FieldNameDualCastScale" xml:space="preserve">
+    <value>Doppelwirkskalierung</value>
+  </data>
+  <data name="FieldNameEnchantArt" xml:space="preserve">
+    <value>Verzauberungseffekt</value>
+  </data>
+  <data name="FieldNameEnchantmentAmount" xml:space="preserve">
+    <value>Verzauberungsladung</value>
+  </data>
+  <data name="FieldNameEnchantmentCost" xml:space="preserve">
+    <value>Verzauberungskosten</value>
+  </data>
+  <data name="FieldNameEnchantShader" xml:space="preserve">
+    <value>Verzauberungs-Shader</value>
+  </data>
+  <data name="FieldNameEnchantType" xml:space="preserve">
+    <value>Verzauberungsart</value>
+  </data>
+  <data name="FieldNameEnchantVisuals" xml:space="preserve">
+    <value>Verzauberungsoptik</value>
+  </data>
+  <data name="FieldNameEnergyLevel" xml:space="preserve">
+    <value>Energieniveau</value>
+  </data>
+  <data name="FieldNameEnvironment" xml:space="preserve">
+    <value>Umgebungskarte</value>
+  </data>
+  <data name="FieldNameEnvironmentMaskOrSubsurfaceTint" xml:space="preserve">
+    <value>Umgebungsmaske oder Subsurface-Tönung</value>
+  </data>
+  <data name="FieldNameEnvironmentType" xml:space="preserve">
+    <value>Umgebungsart</value>
+  </data>
+  <data name="FieldNameEquipAbility" xml:space="preserve">
+    <value>Ausrüstungsfähigkeit</value>
+  </data>
+  <data name="FieldNameEquipSound" xml:space="preserve">
+    <value>Ausrüstungsgeräusch</value>
+  </data>
+  <data name="FieldNameExplosion" xml:space="preserve">
+    <value>Explosion</value>
+  </data>
+  <data name="FieldNameFactions" xml:space="preserve">
+    <value>Fraktionen</value>
+  </data>
+  <data name="FieldNameFadeDuration" xml:space="preserve">
+    <value>Ausblenddauer</value>
+  </data>
+  <data name="FieldNameFadeValue" xml:space="preserve">
+    <value>Ausblendung</value>
+  </data>
+  <data name="FieldNameFalloffExponent" xml:space="preserve">
+    <value>Abfallexponent</value>
+  </data>
+  <data name="FieldNameFirstPersonModel" xml:space="preserve">
+    <value>Ego-Modell</value>
+  </data>
+  <data name="FieldNameFlags" xml:space="preserve">
+    <value>Flags</value>
+  </data>
+  <data name="FieldNameFlickerIntensityAmplitude" xml:space="preserve">
+    <value>Flackerintensität</value>
+  </data>
+  <data name="FieldNameFlickerMovementAmplitude" xml:space="preserve">
+    <value>Flackerbewegung</value>
+  </data>
+  <data name="FieldNameFlickerPeriod" xml:space="preserve">
+    <value>Flackerperiode</value>
+  </data>
+  <data name="FieldNameFootstepSound" xml:space="preserve">
+    <value>Schrittgeräusch</value>
+  </data>
+  <data name="FieldNameFOV" xml:space="preserve">
+    <value>Sichtfeld</value>
+  </data>
+  <data name="FieldNameGlowOrDetailMap" xml:space="preserve">
+    <value>Leucht- oder Detailkarte</value>
+  </data>
+  <data name="FieldNameGuardWarnOverridePackageList" xml:space="preserve">
+    <value>Ersatz-Wachwarnungspaket</value>
+  </data>
+  <data name="FieldNameHalfCostPerk" xml:space="preserve">
+    <value>Talent für halbe Kosten</value>
+  </data>
+  <data name="FieldNameHarvestSound" xml:space="preserve">
+    <value>Erntegeräusch</value>
+  </data>
+  <data name="FieldNameHeight" xml:space="preserve">
+    <value>Größe</value>
+  </data>
+  <data name="FieldNameHitEffectArt" xml:space="preserve">
+    <value>Treffereffekt</value>
+  </data>
+  <data name="FieldNameHitShader" xml:space="preserve">
+    <value>Treffer-Shader</value>
+  </data>
+  <data name="FieldNameHitVisuals" xml:space="preserve">
+    <value>Trefferoptik</value>
+  </data>
+  <data name="FieldNameIcon" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="FieldNameIcons" xml:space="preserve">
+    <value>Symbole</value>
+  </data>
+  <data name="FieldNameIdleSound" xml:space="preserve">
+    <value>Leerlaufgeräusch</value>
+  </data>
+  <data name="FieldNameImageSpaceModifier" xml:space="preserve">
+    <value>Bildraum-Modifikator</value>
+  </data>
+  <data name="FieldNameImpactData" xml:space="preserve">
+    <value>Einschlagdaten</value>
+  </data>
+  <data name="FieldNameImpactDataSet" xml:space="preserve">
+    <value>Einschlagsatz</value>
+  </data>
+  <data name="FieldNameInitialRotation" xml:space="preserve">
+    <value>Anfangsdrehung</value>
+  </data>
+  <data name="FieldNameInitialScale" xml:space="preserve">
+    <value>Anfangsskalierung</value>
+  </data>
+  <data name="FieldNameInitialTranslationOffset" xml:space="preserve">
+    <value>Anfangsversatz</value>
+  </data>
+  <data name="FieldNameInventoryArt" xml:space="preserve">
+    <value>Inventargrafik</value>
+  </data>
+  <data name="FieldNameItems" xml:space="preserve">
+    <value>Gegenstände</value>
+  </data>
+  <data name="FieldNameLevel" xml:space="preserve">
+    <value>Stufe</value>
+  </data>
+  <data name="FieldNameLight" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="FieldNameLoadingScreenNif" xml:space="preserve">
+    <value>Ladebildschirm-Modell</value>
+  </data>
+  <data name="FieldNameLoopAndRumble" xml:space="preserve">
+    <value>Schleife und Vibration</value>
+  </data>
+  <data name="FieldNameLoopingSound" xml:space="preserve">
+    <value>Schleifengeräusch</value>
+  </data>
+  <data name="FieldNameLoopSound" xml:space="preserve">
+    <value>Schleifengeräusch</value>
+  </data>
+  <data name="FieldNameMagicSkill" xml:space="preserve">
+    <value>Magiefertigkeit</value>
+  </data>
+  <data name="FieldNameMenuDisplayObject" xml:space="preserve">
+    <value>Menüanzeigeobjekt</value>
+  </data>
+  <data name="FieldNameMinimumSkillLevel" xml:space="preserve">
+    <value>Mindestfertigkeitsstufe</value>
+  </data>
+  <data name="FieldNameModel" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="FieldNameMood" xml:space="preserve">
+    <value>Stimmung</value>
+  </data>
+  <data name="FieldNameMultilayer" xml:space="preserve">
+    <value>Mehrschichtkarte</value>
+  </data>
+  <data name="FieldNameMuzzleFlash" xml:space="preserve">
+    <value>Mündungsfeuerlicht</value>
+  </data>
+  <data name="FieldNameMuzzleFlashDuration" xml:space="preserve">
+    <value>Mündungsfeuerdauer</value>
+  </data>
+  <data name="FieldNameMuzzleFlashModel" xml:space="preserve">
+    <value>Mündungsfeuermodell</value>
+  </data>
+  <data name="FieldNameName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="FieldNameNearClip" xml:space="preserve">
+    <value>Nahe Schnittebene</value>
+  </data>
+  <data name="FieldNameNormalOrGloss" xml:space="preserve">
+    <value>Normal- oder Glanzkarte</value>
+  </data>
+  <data name="FieldNameNoSlowApproach" xml:space="preserve">
+    <value>Keine langsame Annäherung</value>
+  </data>
+  <data name="FieldNameObjectEffect" xml:space="preserve">
+    <value>Verzauberung</value>
+  </data>
+  <data name="FieldNameObserveDeadBodyOverridePackageList" xml:space="preserve">
+    <value>Ersatz-Leichenpaket</value>
+  </data>
+  <data name="FieldNameOpenSound" xml:space="preserve">
+    <value>Öffnungsgeräusch</value>
+  </data>
+  <data name="FieldNameOutputModel" xml:space="preserve">
+    <value>Ausgabemodell</value>
+  </data>
+  <data name="FieldNamePackages" xml:space="preserve">
+    <value>KI-Pakete</value>
+  </data>
+  <data name="FieldNameParent" xml:space="preserve">
+    <value>Übergeordnet</value>
+  </data>
+  <data name="FieldNameParentTitle" xml:space="preserve">
+    <value>Elterntitel</value>
+  </data>
+  <data name="FieldNamePercentFrequencyShift" xml:space="preserve">
+    <value>Frequenzverschiebung</value>
+  </data>
+  <data name="FieldNamePercentFrequencyVariance" xml:space="preserve">
+    <value>Frequenzschwankung</value>
+  </data>
+  <data name="FieldNamePerks" xml:space="preserve">
+    <value>Talente</value>
+  </data>
+  <data name="FieldNamePerkToApply" xml:space="preserve">
+    <value>Anzuwendendes Talent</value>
+  </data>
+  <data name="FieldNamePickUpSound" xml:space="preserve">
+    <value>Aufhebgeräusch</value>
+  </data>
+  <data name="FieldNamePlayerSkills" xml:space="preserve">
+    <value>Fertigkeiten und Attribute</value>
+  </data>
+  <data name="FieldNamePriority" xml:space="preserve">
+    <value>Priorität</value>
+  </data>
+  <data name="FieldNameProjectile" xml:space="preserve">
+    <value>Projektil</value>
+  </data>
+  <data name="FieldNameProperties" xml:space="preserve">
+    <value>Eigenschaften</value>
+  </data>
+  <data name="FieldNamePutDownSound" xml:space="preserve">
+    <value>Ablegegeräusch</value>
+  </data>
+  <data name="FieldNameRace" xml:space="preserve">
+    <value>Rasse</value>
+  </data>
+  <data name="FieldNameRadius" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="FieldNameRange" xml:space="preserve">
+    <value>Reichweite</value>
+  </data>
+  <data name="FieldNameRelations" xml:space="preserve">
+    <value>Beziehungen</value>
+  </data>
+  <data name="FieldNameResistValue" xml:space="preserve">
+    <value>Widerstanden durch</value>
+  </data>
+  <data name="FieldNameResponsibility" xml:space="preserve">
+    <value>Verantwortung</value>
+  </data>
+  <data name="FieldNameRotationOffsetConstraints" xml:space="preserve">
+    <value>Drehgrenzen</value>
+  </data>
+  <data name="FieldNameScopeModel" xml:space="preserve">
+    <value>Zielfernrohrmodell</value>
+  </data>
+  <data name="FieldNameScriptEffectAIDelayTime" xml:space="preserve">
+    <value>KI-Verzögerung des Skripteffekts</value>
+  </data>
+  <data name="FieldNameScriptEffectAIScore" xml:space="preserve">
+    <value>KI-Wertung des Skripteffekts</value>
+  </data>
+  <data name="FieldNameSecondActorValue" xml:space="preserve">
+    <value>Zweiter Akteurwert</value>
+  </data>
+  <data name="FieldNameSecondActorValueWeight" xml:space="preserve">
+    <value>Gewichtung des zweiten Akteurwerts</value>
+  </data>
+  <data name="FieldNameShortName" xml:space="preserve">
+    <value>Kurzname</value>
+  </data>
+  <data name="FieldNameSkillBoost0" xml:space="preserve">
+    <value>Fertigkeitsbonus 1</value>
+  </data>
+  <data name="FieldNameSkillBoost1" xml:space="preserve">
+    <value>Fertigkeitsbonus 2</value>
+  </data>
+  <data name="FieldNameSkillBoost2" xml:space="preserve">
+    <value>Fertigkeitsbonus 3</value>
+  </data>
+  <data name="FieldNameSkillBoost3" xml:space="preserve">
+    <value>Fertigkeitsbonus 4</value>
+  </data>
+  <data name="FieldNameSkillBoost4" xml:space="preserve">
+    <value>Fertigkeitsbonus 5</value>
+  </data>
+  <data name="FieldNameSkillBoost5" xml:space="preserve">
+    <value>Fertigkeitsbonus 6</value>
+  </data>
+  <data name="FieldNameSkillBoost6" xml:space="preserve">
+    <value>Fertigkeitsbonus 7</value>
+  </data>
+  <data name="FieldNameSkillUsageMultiplier" xml:space="preserve">
+    <value>Fertigkeitsnutzungsfaktor</value>
+  </data>
+  <data name="FieldNameSound1" xml:space="preserve">
+    <value>Geräusch</value>
+  </data>
+  <data name="FieldNameSound2" xml:space="preserve">
+    <value>Zweites Geräusch</value>
+  </data>
+  <data name="FieldNameSound" xml:space="preserve">
+    <value>Geräusch</value>
+  </data>
+  <data name="FieldNameSoundDescriptor" xml:space="preserve">
+    <value>Geräuschbeschreibung</value>
+  </data>
+  <data name="FieldNameSoundFiles" xml:space="preserve">
+    <value>Tondateien</value>
+  </data>
+  <data name="FieldNameSoundLevel" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="FieldNameSounds" xml:space="preserve">
+    <value>Geräusche</value>
+  </data>
+  <data name="FieldNameSpectatorOverridePackageList" xml:space="preserve">
+    <value>Ersatz-Zuschauerpaket</value>
+  </data>
+  <data name="FieldNameSpellmakingArea" xml:space="preserve">
+    <value>Zaubererschaffungsbereich</value>
+  </data>
+  <data name="FieldNameSpellmakingCastingTime" xml:space="preserve">
+    <value>Zaubererschaffungs-Wirkzeit</value>
+  </data>
+  <data name="FieldNameStaticAttenuation" xml:space="preserve">
+    <value>Statische Dämpfung</value>
+  </data>
+  <data name="FieldNameStaticVolumeMultiplier" xml:space="preserve">
+    <value>Statischer Lautstärkefaktor</value>
+  </data>
+  <data name="FieldNameTaperCurve" xml:space="preserve">
+    <value>Abklingkurve</value>
+  </data>
+  <data name="FieldNameTaperDuration" xml:space="preserve">
+    <value>Abklingdauer</value>
+  </data>
+  <data name="FieldNameTaperWeight" xml:space="preserve">
+    <value>Abklinggewichtung</value>
+  </data>
+  <data name="FieldNameTargetType" xml:space="preserve">
+    <value>Zielart</value>
+  </data>
+  <data name="FieldNameTextureSet" xml:space="preserve">
+    <value>Texturensatz</value>
+  </data>
+  <data name="FieldNameTime" xml:space="preserve">
+    <value>Zeit</value>
+  </data>
+  <data name="FieldNameTitle" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="FieldNameTranslation" xml:space="preserve">
+    <value>Übersetzung</value>
+  </data>
+  <data name="FieldNameType" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="FieldNameUnarmedDamage" xml:space="preserve">
+    <value>Waffenloser Schaden</value>
+  </data>
+  <data name="FieldNameUnarmedReach" xml:space="preserve">
+    <value>Waffenlose Reichweite</value>
+  </data>
+  <data name="FieldNameUnequipSound" xml:space="preserve">
+    <value>Ablegegeräusch beim Ausziehen</value>
+  </data>
+  <data name="FieldNameUseSoundFromRegion" xml:space="preserve">
+    <value>Geräusch der Region verwenden</value>
+  </data>
+  <data name="FieldNameValue" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="FieldNameVariance" xml:space="preserve">
+    <value>Schwankung</value>
+  </data>
+  <data name="FieldNameVoice" xml:space="preserve">
+    <value>Stimmtyp</value>
+  </data>
+  <data name="FieldNameVoices" xml:space="preserve">
+    <value>Stimmtypen</value>
+  </data>
+  <data name="FieldNameWeight" xml:space="preserve">
+    <value>Gewicht</value>
+  </data>
+  <data name="FieldNameWorldModel" xml:space="preserve">
+    <value>Weltmodell</value>
+  </data>
+  <data name="FieldNameWornRestrictions" xml:space="preserve">
+    <value>Tragebeschränkungen</value>
+  </data>
+  <data name="FieldNameXpValueOffset" xml:space="preserve">
+    <value>EP-Wert-Versatz</value>
+  </data>
+  <data name="FieldNameEditorID" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="FieldNameLocation" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="FieldNameMusic" xml:space="preserve">
+    <value>Musik</value>
+  </data>
+  <data name="FieldNameAcousticSpace" xml:space="preserve">
+    <value>Akustikraum</value>
+  </data>
+  <data name="FieldNameImageSpace" xml:space="preserve">
+    <value>Image Space</value>
+  </data>
+  <data name="FieldNameWater" xml:space="preserve">
+    <value>Wasserart</value>
+  </data>
+  <data name="FieldNameWaterHeight" xml:space="preserve">
+    <value>Wasserhöhe</value>
+  </data>
+  <data name="FieldNameEncounterZone" xml:space="preserve">
+    <value>Begegnungszone</value>
+  </data>
+  <data name="FieldNameLighting" xml:space="preserve">
+    <value>Beleuchtung</value>
+  </data>
+  <data name="FieldNameLightingTemplate" xml:space="preserve">
+    <value>Beleuchtungsvorlage</value>
+  </data>
+  <data name="FieldNameSkyAndWeatherFromRegion" xml:space="preserve">
+    <value>Himmels- und Wetterregion</value>
+  </data>
+  <data name="FieldNameMaxHeightData" xml:space="preserve">
+    <value>Maximalhöhendaten</value>
+  </data>
+  <data name="FieldNameRegions" xml:space="preserve">
+    <value>Regionen</value>
+  </data>
+  <data name="FieldNameGodRays" xml:space="preserve">
+    <value>Lichtstrahlen</value>
+  </data>
+  <data name="FieldNameExteriorLod" xml:space="preserve">
+    <value>Außen-LOD</value>
+  </data>
+  <data name="FieldNameWaterEnvironmentMap" xml:space="preserve">
+    <value>Wasser-Umgebungskarte</value>
+  </data>
+  <data name="FieldNameNoLodWater" xml:space="preserve">
+    <value>Kein entferntes Wasser</value>
+  </data>
+  <data name="FieldNamePublicArea" xml:space="preserve">
+    <value>Öffentlicher Bereich</value>
+  </data>
+  <data name="FieldNameHandChanged" xml:space="preserve">
+    <value>Von Hand geändert</value>
+  </data>
+  <data name="FieldNameShowSky" xml:space="preserve">
+    <value>Himmel anzeigen</value>
+  </data>
+  <data name="FieldNameUseSkyLighting" xml:space="preserve">
+    <value>Himmelsbeleuchtung verwenden</value>
+  </data>
+  <data name="FieldNameHasWater" xml:space="preserve">
+    <value>Hat Wasser</value>
+  </data>
+  <data name="FieldNameCantTravelFromHere" xml:space="preserve">
+    <value>Schnellreise von hier nicht möglich</value>
+  </data>
+  <data name="FieldNamePlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>Gefolgsleute können hier nicht hinreisen</value>
+  </data>
+  <data name="FieldNameDistantLodOnly" xml:space="preserve">
+    <value>Nur entfernter LOD</value>
+  </data>
+  <data name="FieldNameSunlightShadows" xml:space="preserve">
+    <value>Sonnenlicht-Schatten</value>
+  </data>
+  <data name="FieldNameKeywords" xml:space="preserve">
+    <value>Schlüsselwörter</value>
+  </data>
+  <data name="FieldNameObjectBounds" xml:space="preserve">
+    <value>Objektgrenzen</value>
+  </data>
+  <data name="FieldNameDestructible" xml:space="preserve">
+    <value>Zerstörungsdaten</value>
+  </data>
 </root>

@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using PatchStudio.Contract;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records.Regressions;
 using PatchStudio.ViewModels.RestoredFields;
@@ -21,9 +19,9 @@ public sealed class RestoredFieldsViewModelTests
 
     private static readonly RestoreCandidate[] Candidates =
     [
-        new(new(Hall, "Music"), "Cell", "Hall", Patch, Lighting, true, RecordLink.Music, null, Tune),
-        new(new(Hall, "PublicArea"), "Cell", "Hall", Patch, Lighting, false, RecordFlagKind.PublicArea, false, true),
-        new(new(Field, "Regions"), "Cell", null, Patch, Lighting, false, RecordList.Regions, new List<object?> { Tune }, new List<object?> { Tune, Field }),
+        new(new(Hall, "Music"), "Cell", "Hall", Patch, Lighting, true, null, Tune),
+        new(new(Hall, "PublicArea"), "Cell", "Hall", Patch, Lighting, false, false, true),
+        new(new(Field, "Regions"), "Cell", null, Patch, Lighting, false, new List<object?> { Tune }, new List<object?> { Tune, Field }),
     ];
 
     [Fact]

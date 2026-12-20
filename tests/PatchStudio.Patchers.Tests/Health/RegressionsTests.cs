@@ -20,9 +20,9 @@ public sealed class RegressionsTests
 
     private static readonly RegressedRecord[] Regressed =
     [
-        new(new FormKey(Base, 0x10), "Cell", Patch, [new("Music", Lower), new("PublicArea", Lower)]),
-        new(new FormKey(Base, 0x11), "Cell", Patch, [new("Music", Lower), new("Regions", Lower)]),
-        new(new FormKey(Base, 0x12), "Cell", Other, [new("SomethingNew", Lower)]),
+        new(new FormKey(Base, 0x10), "Cell", Patch, [new("Music", "Music", Lower), new("PublicArea", "Public area", Lower)]),
+        new(new FormKey(Base, 0x11), "Cell", Patch, [new("Music", "Music", Lower), new("Regions", "Regions", Lower)]),
+        new(new FormKey(Base, 0x12), "Cell", Other, [new("SomethingNew", "SomethingNew", Lower)]),
     ];
 
     [Fact]
@@ -44,14 +44,14 @@ public sealed class RegressionsTests
     [Fact]
     public void FieldsWhoseSetterLacksTheirTagAreInformationBesideTheWarningForTaggedOnes()
     {
-        var result = Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Music", Lower, Tagged: true), new("Regions", Other, Tagged: false)])], null);
+        var result = Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Music", "Music", Lower, Tagged: true), new("Regions", "Regions", Other, Tagged: false)])], null);
 
         result.Findings.Select(f => (f.Level, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
             (HealthLevel.Warning, "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Music. A Restored Fields layer gives them back."),
             (HealthLevel.Info, "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Regions. A Restored Fields layer gives them back."),
         ]);
-        Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Regions", Other, Tagged: false)])], null).Level.ShouldBe(HealthLevel.Info);
+        Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Regions", "Regions", Other, Tagged: false)])], null).Level.ShouldBe(HealthLevel.Info);
     }
 
     [Fact]

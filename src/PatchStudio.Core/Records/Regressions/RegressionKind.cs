@@ -16,8 +16,8 @@ internal sealed record RegressionKind(string RecordType, Type Class, Type Getter
 {
     public static IReadOnlyList<RegressionKind> For(GameRelease release) => release.ToCategory() switch
     {
-        GameCategory.Skyrim => [CellRegressions.Skyrim(release)],
-        GameCategory.Fallout4 => [CellRegressions.Fallout4(release)],
+        GameCategory.Skyrim => [CellRegressions.Skyrim(release), .. SkyrimRegressions.Kinds()],
+        GameCategory.Fallout4 => [CellRegressions.Fallout4(release), .. Fallout4Regressions.Kinds(CellRegressions.Partial)],
         _ => [],
     };
 }

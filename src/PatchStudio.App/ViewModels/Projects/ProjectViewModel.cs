@@ -183,7 +183,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                     _runtimeWork.OnNext(w is null ? null : new BusyWork(w.What, w.Done, Timed: w.Timed));
                 }
             });
-            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, Tools = ToolOf, OutsideRuns = OutsideRunsOf, LodAsRun = LodAsRun }, working));
+            _session = Task.Run(() => ProjectSession.Open(modlist.Open().Source, project, path, patchers, progress, options with { MeshSiblings = MeshSiblingsText.Words, Modlist = modlist.Id, Tools = ToolOf, OutsideRuns = OutsideRunsOf, LodAsRun = LodAsRun, FieldNames = FieldNames.Of }, working));
             var queries = new ProjectQueries(Open);
             _queries = queries;
             Opened = _session.ContinueWith(EndOpening, TaskScheduler.FromCurrentSynchronizationContext());

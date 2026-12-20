@@ -21,7 +21,7 @@ internal sealed class RegressionsCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask) => Findings.Run(
         ask, () => (IReadOnlyList<RegressedRecord>)[.. ask.Modlist.Regressions().SelectMany(Split)], r => r.Winner, r => new RecordSubject(r.Record, r.RecordType),
         (winner, records) => Strings.FormatFieldsRegressed(
-            winner.FileName.String, records.Count, string.Join(Strings.FieldSeparator, records.SelectMany(r => r.Fields).Select(f => f.Field).Distinct(StringComparer.Ordinal).Select(FieldLabels.Of))),
+            winner.FileName.String, records.Count, string.Join(Strings.FieldSeparator, records.SelectMany(r => r.Fields).Select(f => f.Label).Distinct(StringComparer.Ordinal))),
         r => r.Fields[0].Tagged ? HealthLevel.Warning : HealthLevel.Info);
 
     // one part per record holding its tagged fields, one its others

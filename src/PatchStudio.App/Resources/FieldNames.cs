@@ -11,14 +11,15 @@ namespace PatchStudio.Resources;
 internal static class FieldNames
 {
     /// <param name="name">The field's name as the record's reader gives it.</param>
-    /// <returns>The label of a field the editor knows; a list entry's position from 1, nothing for one named by its value; else the name in words.</returns>
+    /// <returns>The label of a field the editor knows, or else of one the regression checks report (its <c>FieldName</c> string); a list entry's position
+    /// from 1, nothing for one named by its value; else the name in words.</returns>
     public static string Of(string name) => name switch
     {
         ['[', .. var inner, ']'] when int.TryParse(inner, NumberStyles.None, CultureInfo.InvariantCulture, out var index) => $"#{index + 1}",
         ['[', ..] => "",
         _ when Enum.IsDefined(typeof(RecordField), name) => RecordLabels.Field(Enum.Parse<RecordField>(name)),
         _ when Enum.IsDefined(typeof(RecordLink), name) => RecordLabels.Link(Enum.Parse<RecordLink>(name)),
-        _ => Words(name),
+        _ => Strings.ResourceManager.GetString("FieldName" + name, CultureInfo.CurrentUICulture) ?? Words(name),
     };
 
     /// <returns>A name from code as words: <c>ArmorRating</c> as "Armor rating", <c>EditorID</c> as "Editor ID", <c>ActsLike44</c> as "Acts like 44".</returns>

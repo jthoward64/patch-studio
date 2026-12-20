@@ -6534,4 +6534,679 @@
   <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
     <value>*Без тега* У изменившего его plugin нет соответствующего тега Wrye Bash</value>
   </data>
+  <data name="FieldNameAbbreviation" xml:space="preserve">
+    <value>Сокращение</value>
+  </data>
+  <data name="FieldNameActivateTextOverride" xml:space="preserve">
+    <value>Текст активации</value>
+  </data>
+  <data name="FieldNameActivationSound" xml:space="preserve">
+    <value>Звук активации</value>
+  </data>
+  <data name="FieldNameActorEffect" xml:space="preserve">
+    <value>Заклинания</value>
+  </data>
+  <data name="FieldNameAggression" xml:space="preserve">
+    <value>Агрессивность</value>
+  </data>
+  <data name="FieldNameAggroRadiusAttack" xml:space="preserve">
+    <value>Радиус агрессии: атака</value>
+  </data>
+  <data name="FieldNameAggroRadiusBehaviorEnabled" xml:space="preserve">
+    <value>Поведение радиуса агрессии</value>
+  </data>
+  <data name="FieldNameAggroRadiusWarn" xml:space="preserve">
+    <value>Радиус агрессии: предупреждение</value>
+  </data>
+  <data name="FieldNameAggroRadiusWarnOrAttack" xml:space="preserve">
+    <value>Радиус агрессии: предупреждение или атака</value>
+  </data>
+  <data name="FieldNameAIData" xml:space="preserve">
+    <value>Данные ИИ</value>
+  </data>
+  <data name="FieldNameAmbientSound" xml:space="preserve">
+    <value>Фоновый звук</value>
+  </data>
+  <data name="FieldNameArchetype" xml:space="preserve">
+    <value>Архетип</value>
+  </data>
+  <data name="FieldNameArmature" xml:space="preserve">
+    <value>Дополнения брони</value>
+  </data>
+  <data name="FieldNameArmorRating" xml:space="preserve">
+    <value>Класс брони</value>
+  </data>
+  <data name="FieldNameAssistance" xml:space="preserve">
+    <value>Помощь</value>
+  </data>
+  <data name="FieldNameAttackFailSound" xml:space="preserve">
+    <value>Звук неудачной атаки</value>
+  </data>
+  <data name="FieldNameAttackLoopSound" xml:space="preserve">
+    <value>Зацикленный звук атаки</value>
+  </data>
+  <data name="FieldNameAttackRace" xml:space="preserve">
+    <value>Раса атаки</value>
+  </data>
+  <data name="FieldNameAttackSound" xml:space="preserve">
+    <value>Звук атаки</value>
+  </data>
+  <data name="FieldNameAttackSound2D" xml:space="preserve">
+    <value>Звук атаки (2D)</value>
+  </data>
+  <data name="FieldNameBacklightMaskOrSpecular" xml:space="preserve">
+    <value>Карта подсветки или блика</value>
+  </data>
+  <data name="FieldNameBaseCarryWeight" xml:space="preserve">
+    <value>Базовый переносимый вес</value>
+  </data>
+  <data name="FieldNameBaseCost" xml:space="preserve">
+    <value>Базовая стоимость</value>
+  </data>
+  <data name="FieldNameBaseEnchantment" xml:space="preserve">
+    <value>Базовое зачарование</value>
+  </data>
+  <data name="FieldNameBasicStats" xml:space="preserve">
+    <value>Основные характеристики</value>
+  </data>
+  <data name="FieldNameBleedoutOverride" xml:space="preserve">
+    <value>Порог кровотечения</value>
+  </data>
+  <data name="FieldNameBodyTemplate" xml:space="preserve">
+    <value>Шаблон тела</value>
+  </data>
+  <data name="FieldNameBookText" xml:space="preserve">
+    <value>Текст книги</value>
+  </data>
+  <data name="FieldNameCalcMaxLevel" xml:space="preserve">
+    <value>Максимальный уровень</value>
+  </data>
+  <data name="FieldNameCalcMinLevel" xml:space="preserve">
+    <value>Минимальный уровень</value>
+  </data>
+  <data name="FieldNameCameraPath" xml:space="preserve">
+    <value>Путь камеры</value>
+  </data>
+  <data name="FieldNameCastDuration" xml:space="preserve">
+    <value>Длительность сотворения</value>
+  </data>
+  <data name="FieldNameCastingArt" xml:space="preserve">
+    <value>Эффект сотворения</value>
+  </data>
+  <data name="FieldNameCastingLight" xml:space="preserve">
+    <value>Свет сотворения</value>
+  </data>
+  <data name="FieldNameCastingSoundLevel" xml:space="preserve">
+    <value>Громкость сотворения</value>
+  </data>
+  <data name="FieldNameCastType" xml:space="preserve">
+    <value>Тип сотворения</value>
+  </data>
+  <data name="FieldNameCategory" xml:space="preserve">
+    <value>Категория</value>
+  </data>
+  <data name="FieldNameChargeTime" xml:space="preserve">
+    <value>Время зарядки</value>
+  </data>
+  <data name="FieldNameClass" xml:space="preserve">
+    <value>Класс</value>
+  </data>
+  <data name="FieldNameCloseSound" xml:space="preserve">
+    <value>Звук закрытия</value>
+  </data>
+  <data name="FieldNameColor" xml:space="preserve">
+    <value>Цвет</value>
+  </data>
+  <data name="FieldNameCombatOverridePackageList" xml:space="preserve">
+    <value>Замена пакета боя</value>
+  </data>
+  <data name="FieldNameCombatStyle" xml:space="preserve">
+    <value>Стиль боя</value>
+  </data>
+  <data name="FieldNameConfidence" xml:space="preserve">
+    <value>Уверенность</value>
+  </data>
+  <data name="FieldNameConfiguration" xml:space="preserve">
+    <value>Конфигурация</value>
+  </data>
+  <data name="FieldNameConsumeSound" xml:space="preserve">
+    <value>Звук употребления</value>
+  </data>
+  <data name="FieldNameCountdownSound" xml:space="preserve">
+    <value>Звук отсчёта</value>
+  </data>
+  <data name="FieldNameCrimeFaction" xml:space="preserve">
+    <value>Фракция преступлений</value>
+  </data>
+  <data name="FieldNameCritical" xml:space="preserve">
+    <value>Данные критического удара</value>
+  </data>
+  <data name="FieldNameDamage" xml:space="preserve">
+    <value>Урон</value>
+  </data>
+  <data name="FieldNameData" xml:space="preserve">
+    <value>Данные</value>
+  </data>
+  <data name="FieldNameDeathItem" xml:space="preserve">
+    <value>Предмет при смерти</value>
+  </data>
+  <data name="FieldNameDecal" xml:space="preserve">
+    <value>Декаль</value>
+  </data>
+  <data name="FieldNameDecalData" xml:space="preserve">
+    <value>Данные декали</value>
+  </data>
+  <data name="FieldNameDefaultOutfit" xml:space="preserve">
+    <value>Комплект по умолчанию</value>
+  </data>
+  <data name="FieldNameDescription" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="FieldNameDetectionSoundLevel" xml:space="preserve">
+    <value>Громкость обнаружения</value>
+  </data>
+  <data name="FieldNameDiffuse" xml:space="preserve">
+    <value>Диффузная карта</value>
+  </data>
+  <data name="FieldNameDirectionalAmbientLightingColors" xml:space="preserve">
+    <value>Направленные цвета окружения</value>
+  </data>
+  <data name="FieldNameDisaleSound" xml:space="preserve">
+    <value>Звук отключения</value>
+  </data>
+  <data name="FieldNameDispositionBase" xml:space="preserve">
+    <value>Базовое отношение</value>
+  </data>
+  <data name="FieldNameDualCastArt" xml:space="preserve">
+    <value>Эффект двойного сотворения</value>
+  </data>
+  <data name="FieldNameDualCastScale" xml:space="preserve">
+    <value>Масштаб двойного сотворения</value>
+  </data>
+  <data name="FieldNameEnchantArt" xml:space="preserve">
+    <value>Эффект зачарования</value>
+  </data>
+  <data name="FieldNameEnchantmentAmount" xml:space="preserve">
+    <value>Заряд зачарования</value>
+  </data>
+  <data name="FieldNameEnchantmentCost" xml:space="preserve">
+    <value>Стоимость зачарования</value>
+  </data>
+  <data name="FieldNameEnchantShader" xml:space="preserve">
+    <value>Шейдер зачарования</value>
+  </data>
+  <data name="FieldNameEnchantType" xml:space="preserve">
+    <value>Тип зачарования</value>
+  </data>
+  <data name="FieldNameEnchantVisuals" xml:space="preserve">
+    <value>Визуальные эффекты зачарования</value>
+  </data>
+  <data name="FieldNameEnergyLevel" xml:space="preserve">
+    <value>Уровень энергии</value>
+  </data>
+  <data name="FieldNameEnvironment" xml:space="preserve">
+    <value>Карта окружения</value>
+  </data>
+  <data name="FieldNameEnvironmentMaskOrSubsurfaceTint" xml:space="preserve">
+    <value>Маска окружения или подповерхностный оттенок</value>
+  </data>
+  <data name="FieldNameEnvironmentType" xml:space="preserve">
+    <value>Тип окружения</value>
+  </data>
+  <data name="FieldNameEquipAbility" xml:space="preserve">
+    <value>Способность при экипировке</value>
+  </data>
+  <data name="FieldNameEquipSound" xml:space="preserve">
+    <value>Звук экипировки</value>
+  </data>
+  <data name="FieldNameExplosion" xml:space="preserve">
+    <value>Взрыв</value>
+  </data>
+  <data name="FieldNameFactions" xml:space="preserve">
+    <value>Фракции</value>
+  </data>
+  <data name="FieldNameFadeDuration" xml:space="preserve">
+    <value>Длительность затухания</value>
+  </data>
+  <data name="FieldNameFadeValue" xml:space="preserve">
+    <value>Затухание</value>
+  </data>
+  <data name="FieldNameFalloffExponent" xml:space="preserve">
+    <value>Показатель затухания</value>
+  </data>
+  <data name="FieldNameFirstPersonModel" xml:space="preserve">
+    <value>Модель от первого лица</value>
+  </data>
+  <data name="FieldNameFlags" xml:space="preserve">
+    <value>Флаги</value>
+  </data>
+  <data name="FieldNameFlickerIntensityAmplitude" xml:space="preserve">
+    <value>Интенсивность мерцания</value>
+  </data>
+  <data name="FieldNameFlickerMovementAmplitude" xml:space="preserve">
+    <value>Движение мерцания</value>
+  </data>
+  <data name="FieldNameFlickerPeriod" xml:space="preserve">
+    <value>Период мерцания</value>
+  </data>
+  <data name="FieldNameFootstepSound" xml:space="preserve">
+    <value>Звук шагов</value>
+  </data>
+  <data name="FieldNameFOV" xml:space="preserve">
+    <value>Угол обзора</value>
+  </data>
+  <data name="FieldNameGlowOrDetailMap" xml:space="preserve">
+    <value>Карта свечения или детализации</value>
+  </data>
+  <data name="FieldNameGuardWarnOverridePackageList" xml:space="preserve">
+    <value>Замена пакета предупреждения стражи</value>
+  </data>
+  <data name="FieldNameHalfCostPerk" xml:space="preserve">
+    <value>Перк половинной стоимости</value>
+  </data>
+  <data name="FieldNameHarvestSound" xml:space="preserve">
+    <value>Звук сбора</value>
+  </data>
+  <data name="FieldNameHeight" xml:space="preserve">
+    <value>Рост</value>
+  </data>
+  <data name="FieldNameHitEffectArt" xml:space="preserve">
+    <value>Эффект попадания</value>
+  </data>
+  <data name="FieldNameHitShader" xml:space="preserve">
+    <value>Шейдер попадания</value>
+  </data>
+  <data name="FieldNameHitVisuals" xml:space="preserve">
+    <value>Визуальные эффекты попадания</value>
+  </data>
+  <data name="FieldNameIcon" xml:space="preserve">
+    <value>Значок</value>
+  </data>
+  <data name="FieldNameIcons" xml:space="preserve">
+    <value>Значки</value>
+  </data>
+  <data name="FieldNameIdleSound" xml:space="preserve">
+    <value>Звук бездействия</value>
+  </data>
+  <data name="FieldNameImageSpaceModifier" xml:space="preserve">
+    <value>Модификатор пространства изображения</value>
+  </data>
+  <data name="FieldNameImpactData" xml:space="preserve">
+    <value>Данные удара</value>
+  </data>
+  <data name="FieldNameImpactDataSet" xml:space="preserve">
+    <value>Набор ударов</value>
+  </data>
+  <data name="FieldNameInitialRotation" xml:space="preserve">
+    <value>Начальный поворот</value>
+  </data>
+  <data name="FieldNameInitialScale" xml:space="preserve">
+    <value>Начальный масштаб</value>
+  </data>
+  <data name="FieldNameInitialTranslationOffset" xml:space="preserve">
+    <value>Начальное смещение</value>
+  </data>
+  <data name="FieldNameInventoryArt" xml:space="preserve">
+    <value>Изображение в инвентаре</value>
+  </data>
+  <data name="FieldNameItems" xml:space="preserve">
+    <value>Предметы</value>
+  </data>
+  <data name="FieldNameLevel" xml:space="preserve">
+    <value>Уровень</value>
+  </data>
+  <data name="FieldNameLight" xml:space="preserve">
+    <value>Свет</value>
+  </data>
+  <data name="FieldNameLoadingScreenNif" xml:space="preserve">
+    <value>Модель экрана загрузки</value>
+  </data>
+  <data name="FieldNameLoopAndRumble" xml:space="preserve">
+    <value>Зацикливание и вибрация</value>
+  </data>
+  <data name="FieldNameLoopingSound" xml:space="preserve">
+    <value>Зацикленный звук</value>
+  </data>
+  <data name="FieldNameLoopSound" xml:space="preserve">
+    <value>Зацикленный звук</value>
+  </data>
+  <data name="FieldNameMagicSkill" xml:space="preserve">
+    <value>Магический навык</value>
+  </data>
+  <data name="FieldNameMenuDisplayObject" xml:space="preserve">
+    <value>Объект в меню</value>
+  </data>
+  <data name="FieldNameMinimumSkillLevel" xml:space="preserve">
+    <value>Минимальный уровень навыка</value>
+  </data>
+  <data name="FieldNameModel" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="FieldNameMood" xml:space="preserve">
+    <value>Настроение</value>
+  </data>
+  <data name="FieldNameMultilayer" xml:space="preserve">
+    <value>Многослойная карта</value>
+  </data>
+  <data name="FieldNameMuzzleFlash" xml:space="preserve">
+    <value>Свет дульной вспышки</value>
+  </data>
+  <data name="FieldNameMuzzleFlashDuration" xml:space="preserve">
+    <value>Длительность дульной вспышки</value>
+  </data>
+  <data name="FieldNameMuzzleFlashModel" xml:space="preserve">
+    <value>Модель дульной вспышки</value>
+  </data>
+  <data name="FieldNameName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="FieldNameNearClip" xml:space="preserve">
+    <value>Ближняя плоскость отсечения</value>
+  </data>
+  <data name="FieldNameNormalOrGloss" xml:space="preserve">
+    <value>Карта нормалей или глянца</value>
+  </data>
+  <data name="FieldNameNoSlowApproach" xml:space="preserve">
+    <value>Без медленного приближения</value>
+  </data>
+  <data name="FieldNameObjectEffect" xml:space="preserve">
+    <value>Зачарование</value>
+  </data>
+  <data name="FieldNameObserveDeadBodyOverridePackageList" xml:space="preserve">
+    <value>Замена пакета осмотра трупа</value>
+  </data>
+  <data name="FieldNameOpenSound" xml:space="preserve">
+    <value>Звук открытия</value>
+  </data>
+  <data name="FieldNameOutputModel" xml:space="preserve">
+    <value>Модель вывода</value>
+  </data>
+  <data name="FieldNamePackages" xml:space="preserve">
+    <value>Пакеты ИИ</value>
+  </data>
+  <data name="FieldNameParent" xml:space="preserve">
+    <value>Родитель</value>
+  </data>
+  <data name="FieldNameParentTitle" xml:space="preserve">
+    <value>Звание родителя</value>
+  </data>
+  <data name="FieldNamePercentFrequencyShift" xml:space="preserve">
+    <value>Сдвиг частоты</value>
+  </data>
+  <data name="FieldNamePercentFrequencyVariance" xml:space="preserve">
+    <value>Разброс частоты</value>
+  </data>
+  <data name="FieldNamePerks" xml:space="preserve">
+    <value>Перки</value>
+  </data>
+  <data name="FieldNamePerkToApply" xml:space="preserve">
+    <value>Применяемый перк</value>
+  </data>
+  <data name="FieldNamePickUpSound" xml:space="preserve">
+    <value>Звук подбора</value>
+  </data>
+  <data name="FieldNamePlayerSkills" xml:space="preserve">
+    <value>Навыки и атрибуты</value>
+  </data>
+  <data name="FieldNamePriority" xml:space="preserve">
+    <value>Приоритет</value>
+  </data>
+  <data name="FieldNameProjectile" xml:space="preserve">
+    <value>Снаряд</value>
+  </data>
+  <data name="FieldNameProperties" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="FieldNamePutDownSound" xml:space="preserve">
+    <value>Звук выкладывания</value>
+  </data>
+  <data name="FieldNameRace" xml:space="preserve">
+    <value>Раса</value>
+  </data>
+  <data name="FieldNameRadius" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="FieldNameRange" xml:space="preserve">
+    <value>Дальность</value>
+  </data>
+  <data name="FieldNameRelations" xml:space="preserve">
+    <value>Отношения</value>
+  </data>
+  <data name="FieldNameResistValue" xml:space="preserve">
+    <value>Сопротивление</value>
+  </data>
+  <data name="FieldNameResponsibility" xml:space="preserve">
+    <value>Ответственность</value>
+  </data>
+  <data name="FieldNameRotationOffsetConstraints" xml:space="preserve">
+    <value>Пределы поворота</value>
+  </data>
+  <data name="FieldNameScopeModel" xml:space="preserve">
+    <value>Модель прицела</value>
+  </data>
+  <data name="FieldNameScriptEffectAIDelayTime" xml:space="preserve">
+    <value>Задержка ИИ скриптового эффекта</value>
+  </data>
+  <data name="FieldNameScriptEffectAIScore" xml:space="preserve">
+    <value>Оценка ИИ скриптового эффекта</value>
+  </data>
+  <data name="FieldNameSecondActorValue" xml:space="preserve">
+    <value>Второе значение персонажа</value>
+  </data>
+  <data name="FieldNameSecondActorValueWeight" xml:space="preserve">
+    <value>Вес второго значения персонажа</value>
+  </data>
+  <data name="FieldNameShortName" xml:space="preserve">
+    <value>Краткое название</value>
+  </data>
+  <data name="FieldNameSkillBoost0" xml:space="preserve">
+    <value>Бонус навыка 1</value>
+  </data>
+  <data name="FieldNameSkillBoost1" xml:space="preserve">
+    <value>Бонус навыка 2</value>
+  </data>
+  <data name="FieldNameSkillBoost2" xml:space="preserve">
+    <value>Бонус навыка 3</value>
+  </data>
+  <data name="FieldNameSkillBoost3" xml:space="preserve">
+    <value>Бонус навыка 4</value>
+  </data>
+  <data name="FieldNameSkillBoost4" xml:space="preserve">
+    <value>Бонус навыка 5</value>
+  </data>
+  <data name="FieldNameSkillBoost5" xml:space="preserve">
+    <value>Бонус навыка 6</value>
+  </data>
+  <data name="FieldNameSkillBoost6" xml:space="preserve">
+    <value>Бонус навыка 7</value>
+  </data>
+  <data name="FieldNameSkillUsageMultiplier" xml:space="preserve">
+    <value>Множитель использования навыка</value>
+  </data>
+  <data name="FieldNameSound1" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="FieldNameSound2" xml:space="preserve">
+    <value>Второй звук</value>
+  </data>
+  <data name="FieldNameSound" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="FieldNameSoundDescriptor" xml:space="preserve">
+    <value>Дескриптор звука</value>
+  </data>
+  <data name="FieldNameSoundFiles" xml:space="preserve">
+    <value>Звуковые файлы</value>
+  </data>
+  <data name="FieldNameSoundLevel" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="FieldNameSounds" xml:space="preserve">
+    <value>Звуки</value>
+  </data>
+  <data name="FieldNameSpectatorOverridePackageList" xml:space="preserve">
+    <value>Замена пакета зрителя</value>
+  </data>
+  <data name="FieldNameSpellmakingArea" xml:space="preserve">
+    <value>Область создания заклинаний</value>
+  </data>
+  <data name="FieldNameSpellmakingCastingTime" xml:space="preserve">
+    <value>Время сотворения при создании</value>
+  </data>
+  <data name="FieldNameStaticAttenuation" xml:space="preserve">
+    <value>Статическое ослабление</value>
+  </data>
+  <data name="FieldNameStaticVolumeMultiplier" xml:space="preserve">
+    <value>Множитель статической громкости</value>
+  </data>
+  <data name="FieldNameTaperCurve" xml:space="preserve">
+    <value>Кривая затухания</value>
+  </data>
+  <data name="FieldNameTaperDuration" xml:space="preserve">
+    <value>Длительность затухания эффекта</value>
+  </data>
+  <data name="FieldNameTaperWeight" xml:space="preserve">
+    <value>Вес затухания</value>
+  </data>
+  <data name="FieldNameTargetType" xml:space="preserve">
+    <value>Тип цели</value>
+  </data>
+  <data name="FieldNameTextureSet" xml:space="preserve">
+    <value>Набор текстур</value>
+  </data>
+  <data name="FieldNameTime" xml:space="preserve">
+    <value>Время</value>
+  </data>
+  <data name="FieldNameTitle" xml:space="preserve">
+    <value>Звание</value>
+  </data>
+  <data name="FieldNameTranslation" xml:space="preserve">
+    <value>Перевод</value>
+  </data>
+  <data name="FieldNameType" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="FieldNameUnarmedDamage" xml:space="preserve">
+    <value>Урон без оружия</value>
+  </data>
+  <data name="FieldNameUnarmedReach" xml:space="preserve">
+    <value>Досягаемость без оружия</value>
+  </data>
+  <data name="FieldNameUnequipSound" xml:space="preserve">
+    <value>Звук снятия</value>
+  </data>
+  <data name="FieldNameUseSoundFromRegion" xml:space="preserve">
+    <value>Звук из региона</value>
+  </data>
+  <data name="FieldNameValue" xml:space="preserve">
+    <value>Цена</value>
+  </data>
+  <data name="FieldNameVariance" xml:space="preserve">
+    <value>Разброс</value>
+  </data>
+  <data name="FieldNameVoice" xml:space="preserve">
+    <value>Тип голоса</value>
+  </data>
+  <data name="FieldNameVoices" xml:space="preserve">
+    <value>Типы голосов</value>
+  </data>
+  <data name="FieldNameWeight" xml:space="preserve">
+    <value>Вес</value>
+  </data>
+  <data name="FieldNameWorldModel" xml:space="preserve">
+    <value>Модель в мире</value>
+  </data>
+  <data name="FieldNameWornRestrictions" xml:space="preserve">
+    <value>Ограничения ношения</value>
+  </data>
+  <data name="FieldNameXpValueOffset" xml:space="preserve">
+    <value>Смещение опыта</value>
+  </data>
+  <data name="FieldNameEditorID" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="FieldNameLocation" xml:space="preserve">
+    <value>Локация</value>
+  </data>
+  <data name="FieldNameMusic" xml:space="preserve">
+    <value>Музыка</value>
+  </data>
+  <data name="FieldNameAcousticSpace" xml:space="preserve">
+    <value>Акустическое пространство</value>
+  </data>
+  <data name="FieldNameImageSpace" xml:space="preserve">
+    <value>Пространство изображения</value>
+  </data>
+  <data name="FieldNameWater" xml:space="preserve">
+    <value>Тип воды</value>
+  </data>
+  <data name="FieldNameWaterHeight" xml:space="preserve">
+    <value>Высота воды</value>
+  </data>
+  <data name="FieldNameEncounterZone" xml:space="preserve">
+    <value>Зона встреч</value>
+  </data>
+  <data name="FieldNameLighting" xml:space="preserve">
+    <value>Освещение</value>
+  </data>
+  <data name="FieldNameLightingTemplate" xml:space="preserve">
+    <value>Шаблон освещения</value>
+  </data>
+  <data name="FieldNameSkyAndWeatherFromRegion" xml:space="preserve">
+    <value>Регион неба и погоды</value>
+  </data>
+  <data name="FieldNameMaxHeightData" xml:space="preserve">
+    <value>Данные максимальной высоты</value>
+  </data>
+  <data name="FieldNameRegions" xml:space="preserve">
+    <value>Регионы</value>
+  </data>
+  <data name="FieldNameGodRays" xml:space="preserve">
+    <value>Лучи света</value>
+  </data>
+  <data name="FieldNameExteriorLod" xml:space="preserve">
+    <value>Внешний LOD</value>
+  </data>
+  <data name="FieldNameWaterEnvironmentMap" xml:space="preserve">
+    <value>Карта окружения воды</value>
+  </data>
+  <data name="FieldNameNoLodWater" xml:space="preserve">
+    <value>Нет дальней воды</value>
+  </data>
+  <data name="FieldNamePublicArea" xml:space="preserve">
+    <value>Общественное место</value>
+  </data>
+  <data name="FieldNameHandChanged" xml:space="preserve">
+    <value>Изменено вручную</value>
+  </data>
+  <data name="FieldNameShowSky" xml:space="preserve">
+    <value>Показывать небо</value>
+  </data>
+  <data name="FieldNameUseSkyLighting" xml:space="preserve">
+    <value>Освещение неба</value>
+  </data>
+  <data name="FieldNameHasWater" xml:space="preserve">
+    <value>Есть вода</value>
+  </data>
+  <data name="FieldNameCantTravelFromHere" xml:space="preserve">
+    <value>Нельзя быстро переместиться отсюда</value>
+  </data>
+  <data name="FieldNamePlayerFollowersCannotTravelHere" xml:space="preserve">
+    <value>Спутники не могут сюда переместиться</value>
+  </data>
+  <data name="FieldNameDistantLodOnly" xml:space="preserve">
+    <value>Только дальний LOD</value>
+  </data>
+  <data name="FieldNameSunlightShadows" xml:space="preserve">
+    <value>Тени от солнца</value>
+  </data>
+  <data name="FieldNameKeywords" xml:space="preserve">
+    <value>Ключевые слова</value>
+  </data>
+  <data name="FieldNameObjectBounds" xml:space="preserve">
+    <value>Границы объекта</value>
+  </data>
+  <data name="FieldNameDestructible" xml:space="preserve">
+    <value>Данные разрушения</value>
+  </data>
 </root>

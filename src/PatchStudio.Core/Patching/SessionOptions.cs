@@ -25,6 +25,9 @@ public sealed record SessionOptions(
     /// last fetched, and its earlier outputs; null, or a null answer, leaves each run at its own version with nothing superseded.</summary>
     public Func<Projects.LayerRun, ILayerTool?>? Tools { get; init; }
 
+    /// <summary>The host's words for a record field, by Mutagen's name for it, which patchers are given; null leaves the name.</summary>
+    public Func<string, string>? FieldNames { get; init; }
+
     /// <summary>What programs run outside PatchStudio last ran with, as the host reads their outputs in the modlist; null reads none.</summary>
     public Func<GameData, IReadOnlyList<OutsideRun>>? OutsideRuns { get; init; }
 

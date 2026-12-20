@@ -40,7 +40,7 @@ internal static class RegressionScan
             {
                 if (field.Find(versions, based, () => RecordBlank.Of(release, chain.Kind.Class, chain.Record)) is { } setter)
                 {
-                    fields.Add(setter with { Tagged = field.Tag is null || tagged[setter.Setter].Contains(field.Tag), Edit = field.Edit });
+                    fields.Add(setter with { Tagged = field.Tags.Count == 0 || field.Tags.Any(tagged[setter.Setter].Contains) });
                 }
             }
             if (fields.Count > 0)

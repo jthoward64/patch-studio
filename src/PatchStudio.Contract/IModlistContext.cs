@@ -56,6 +56,10 @@ public interface IModlistContext
     /// <summary>The records of their masters that active plugins mark deleted, in load order; read with <see cref="NewForms"/>.</summary>
     IReadOnlyList<DeletedRecord> DeletedRecords() => [];
 
+    /// <summary>The leveled lists, containers and NPC inventories whose merge over the plugins overriding them differs from the winner's, by type and
+    /// then record; reads every plugin's records, so it is slow the first time on a modlist.</summary>
+    IReadOnlyList<MergedList> MergedLists() => [];
+
     /// <summary>The records active plugins carry unchanged from a master, in load order.</summary>
     /// <param name="full">Compare each with the last of the plugin's masters that has it; otherwise only with the plugin that adds it, which is quicker but also finds records that undo a later master's change.</param>
     IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => [];

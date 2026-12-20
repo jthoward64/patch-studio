@@ -317,6 +317,8 @@ internal static class Formats
     public static readonly CompositeFormat PandoraDetail = CompositeFormat.Parse(Strings.PandoraDetail);
     public static readonly CompositeFormat NpcAppearanceNoticeIntro = CompositeFormat.Parse(Strings.NpcAppearanceNoticeIntro);
     public static readonly CompositeFormat NpcAppearanceDetail = CompositeFormat.Parse(Strings.NpcAppearanceDetail);
+
+    public static readonly CompositeFormat MergedListsDetail = CompositeFormat.Parse(Strings.MergedListsDetail);
     public static readonly CompositeFormat NpcsSummary = CompositeFormat.Parse(Strings.NpcsSummary);
     public static readonly CompositeFormat NpcOptionsOf = CompositeFormat.Parse(Strings.NpcOptionsOf);
     public static readonly CompositeFormat NpcOptionWillBeRace = CompositeFormat.Parse(Strings.NpcOptionWillBeRace);

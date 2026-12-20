@@ -384,4 +384,22 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>La capa de DynDOLOD {0} tiene la hierba activada, pero no hay caché de hierba en la lista de mods ni en las capas de abajo, así que no hace LOD de hierba.</value>
   </data>
+  <data name="CheckMergesName" xml:space="preserve">
+    <value>Listas fusionadas</value>
+  </data>
+  <data name="CheckMergesDescription" xml:space="preserve">
+    <value>Listas por nivel, contenedores e inventarios de PNJ que cambian dos o más plugins, cuyo plugin ganador omite lo que los demás añaden o quitan</value>
+  </data>
+  <data name="CheckMergesOk" xml:space="preserve">
+    <value>Cada lista por nivel, contenedor e inventario de PNJ que cambian dos o más plugins conserva lo que cada uno añade o quita.</value>
+  </data>
+  <data name="CheckMergesFound" xml:space="preserve">
+    <value>Algunas listas por nivel, contenedores o inventarios de PNJ pierden lo que un plugin añade o quita frente a otro que los gana.</value>
+  </data>
+  <data name="CheckMergesLayered" xml:space="preserve">
+    <value>El proyecto fusiona listas por nivel, contenedores e inventarios de PNJ en una capa de listas fusionadas.</value>
+  </data>
+  <data name="ListsUnmerged" xml:space="preserve">
+    <value>{0} gana listas por nivel, contenedores o inventarios de PNJ que otros plugins también cambian, sin lo que estos añaden o quitan ({1}). Una capa de listas fusionadas los fusiona como Wrye Bash.</value>
+  </data>
 </root>

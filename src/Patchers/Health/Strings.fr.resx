@@ -384,4 +384,22 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>Le calque DynDOLOD {0} a l'herbe activée, mais il n'y a aucun cache d'herbe dans la liste de mods ni dans les calques du dessous, il ne fait donc aucun LOD d'herbe.</value>
   </data>
+  <data name="CheckMergesName" xml:space="preserve">
+    <value>Listes fusionnées</value>
+  </data>
+  <data name="CheckMergesDescription" xml:space="preserve">
+    <value>Listes à niveaux, conteneurs et inventaires de PNJ que deux plugins ou plus modifient, dont le plugin gagnant omet ce que les autres ajoutent ou retirent</value>
+  </data>
+  <data name="CheckMergesOk" xml:space="preserve">
+    <value>Chaque liste à niveaux, conteneur et inventaire de PNJ que deux plugins ou plus modifient garde ce que chacun ajoute ou retire.</value>
+  </data>
+  <data name="CheckMergesFound" xml:space="preserve">
+    <value>Certaines listes à niveaux, certains conteneurs ou inventaires de PNJ perdent ce qu'un plugin ajoute ou retire au profit d'un autre qui l'emporte.</value>
+  </data>
+  <data name="CheckMergesLayered" xml:space="preserve">
+    <value>Le projet fusionne les listes à niveaux, conteneurs et inventaires de PNJ dans un calque de listes fusionnées.</value>
+  </data>
+  <data name="ListsUnmerged" xml:space="preserve">
+    <value>{0} l'emporte sur des listes à niveaux, conteneurs ou inventaires de PNJ que d'autres plugins modifient aussi, sans ce qu'ils ajoutent ou retirent ({1}). Un calque de listes fusionnées les fusionne comme Wrye Bash.</value>
+  </data>
 </root>

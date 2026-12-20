@@ -116,7 +116,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -394,6 +394,45 @@ public sealed class HealthViewModelTests
         FakeDynDolod.Preset(game.Tree, "[DynDOLOD]\nDoGrass=1\n");
         await health.Run.Execute(Tools()!).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Tools()!.Findings.Count == 0, "grass on read from the preset", () => health.Message ?? "").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AListTheWinnerLeavesWithoutWhatALowerPluginAddedIsAWarningWhoseFixAddsAMergedListsLayerExportingTheEntryWhole() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var (a, b, c, d) = (game.Master.MiscItems.AddNew("A"), game.Master.MiscItems.AddNew("B"), game.Master.MiscItems.AddNew("C"), game.Master.MiscItems.AddNew("D"));
+        var guild = game.Master.Factions.AddNew("Guild");
+        static LeveledItemEntry Entry(MiscItem item) => new() { Data = new LeveledItemEntryData { Level = 1, Count = 1, Reference = item.ToLink<IItemGetter>() } };
+        var owned = Entry(c);
+        owned.ExtraData = new ExtraData { Owner = new FactionOwner { Faction = guild.ToLink(), RequiredRank = 2 }, ItemCondition = 1 };
+        var list = game.Master.LeveledItems.AddNew("Loot");
+        list.Entries = [Entry(a), Entry(b)];
+        game.Mod("Lower").LeveledItems.GetOrAddAsOverride(list).Entries = [Entry(a), Entry(b), owned];
+        var winner = game.Mod("Winner");
+        winner.LeveledItems.GetOrAddAsOverride(list).Entries = [Entry(a), Entry(b), Entry(d)];
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Merges() => health.Checks.FirstOrDefault(r => r.Name == "health:merges");
+        await Ui.Until(() => Merges() is not null, "the merged lists check", () => health.Message ?? "").ConfigureAwait(true);
+        await health.Run.Execute(Merges()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Merges()!.Findings.Count == 1, "the list Winner.esp leaves short", () => health.Message ?? "").ConfigureAwait(true);
+
+        var finding = Merges()!.Findings.Single().Finding;
+        (finding.Code, finding.Action).ShouldBe(("ListsUnmerged", new AddMergedListsLayer()));
+        finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(list.FormKey, "LeveledItem")]);
+        await health.CarryOut.Execute(Merges()!.Findings.Single()).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Merging is not null && l.Run is not null), "the Merged Lists layer built", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+
+        await health.Run.Execute(Merges()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Merges()!.Findings.Count == 0, "the check quiet over the layer", () => health.Message ?? "").ConfigureAwait(true);
+        var output = Path.Combine(game.Tree.Root, "out");
+        project.Session!.ExportAs(Core.Export.ExportFormat.Plugin, output, "Out").Problems.ShouldBeEmpty();
+        using var esp = SkyrimMod.CreateFromBinaryOverlay(Path.Combine(output, "Out.esp"), SkyrimRelease.SkyrimSE);
+        var written = esp.LeveledItems.ShouldHaveSingleItem();
+        written.Entries!.Select(e => e.Data!.Reference.FormKey).ShouldBe([a.FormKey, b.FormKey, c.FormKey, d.FormKey]);
+        var kept = written.Entries![2].ExtraData.ShouldNotBeNull();
+        var owner = kept.Owner.ShouldBeAssignableTo<IUntypedOwnerGetter>()!;
+        (owner.OwnerData.FormKey, owner.VariableData.FormKey.ID).ShouldBe((guild.FormKey, 2u));
     });
 
     [Fact]

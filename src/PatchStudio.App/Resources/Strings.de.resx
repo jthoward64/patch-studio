@@ -6402,4 +6402,19 @@
   <data name="HealthHelperNotExcluded" xml:space="preserve">
     <value>Microsoft Defender prüft weiterhin, was der Ordnerhelfer von PatchStudio öffnet: Windows durfte ihn nicht ausschließen.</value>
   </data>
+  <data name="MergedListsName" xml:space="preserve">
+    <value>Zusammengeführte Listen</value>
+  </data>
+  <data name="MergedListsAdd" xml:space="preserve">
+    <value>Zusammengeführte _Listen</value>
+  </data>
+  <data name="MergedListsAddTip" xml:space="preserve">
+    <value>Jede Levelliste, jeden Behälter und jedes NPC-Inventar, das zwei oder mehr Plugins ändern, wie Wrye Bash in einer neuen Ebene zusammenführen</value>
+  </data>
+  <data name="MergedListsBuilding" xml:space="preserve">
+    <value>Listen werden zusammengeführt…</value>
+  </data>
+  <data name="MergedListsDetail" xml:space="preserve">
+    <value>Erstellt {0:g}, {1} Datensätze zusammengeführt</value>
+  </data>
 </root>

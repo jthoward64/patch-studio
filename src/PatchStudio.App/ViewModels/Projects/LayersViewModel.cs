@@ -332,13 +332,14 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="programs">Adds and runs layers of the user's programs.</param>
     /// <param name="showHealth">Opens Health Checks at what it found about a layer, by its ID.</param>
     /// <param name="npcAppearance">Adds and builds NPC Appearance layers.</param>
+    /// <param name="mergedLists">Adds and builds Merged Lists layers.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, Func<string, Task> activate, IObservable<Unit> changed,
         Tools.LayerBuilders? builders = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null,
         PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null, CustomPrograms.ProgramRunner? programs = null,
-        Func<string, Task>? showHealth = null, NpcAppearance.NpcAppearanceRunner? npcAppearance = null)
+        Func<string, Task>? showHealth = null, NpcAppearance.NpcAppearanceRunner? npcAppearance = null, MergedLists.MergedListsRunner? mergedLists = null)
     {
         ShowHealthOf = ReactiveCommand.CreateFromTask<LayerRow>(r => showHealth?.Invoke(r.Id) ?? Task.CompletedTask);
         (_bodySlide, _pgPatcher, _pandora, _lod, _builders) = (bodySlide, pgPatcher, pandora, lod, builders);
@@ -352,6 +353,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         AddPandora = ReactiveCommand.CreateFromTask(() => Added(pandora is null ? null : pandora.AddAsync), canRerun);
         SetBehaviors = ReactiveCommand.CreateFromTask<LayerRow>(r => pandora?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         AddNpcAppearance = ReactiveCommand.CreateFromTask(() => npcAppearance?.AddAsync() ?? Task.CompletedTask, canRerun);
+        AddMergedLists = ReactiveCommand.CreateFromTask(() => Added(mergedLists is null ? null : mergedLists.AddAsync), canRerun);
         AddDynDolod = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Detail.AddAsync), canRerun);
         AddTerrain = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Terrain.AddAsync), canRerun);
         AddGrass = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Grass.AddAsync), canRerun);
@@ -410,7 +412,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -490,6 +492,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Adds a layer that builds the faces chosen for NPCs.</summary>
     public ReactiveCommand<Unit, Unit> AddNpcAppearance { get; }
+
+    /// <summary>Adds a Merged Lists layer and builds it.</summary>
+    public ReactiveCommand<Unit, Unit> AddMergedLists { get; }
 
     /// <summary>Sets how a new layer makes distant detail.</summary>
     public ReactiveCommand<Unit, Unit> AddDynDolod { get; }

@@ -33,16 +33,28 @@ internal sealed class LayerBuilds(
     /// <summary>What a run is told: the project, its mod's folder, where to say what it is at and how much of that is done, and when to stop.</summary>
     internal delegate LayerMade Program(ProjectSession open, string mod, IProgress<(string Text, double? Share)> progress, ToolLog log, CancellationToken cancel);
 
+    /// <summary>What a run writing only into its layer is told: the project, where to say what it is at and how much of that is done, and when to stop.</summary>
+    internal delegate LayerMade LayerProgram(ProjectSession open, IProgress<(string Text, double? Share)> progress, ToolLog log, CancellationToken cancel);
+
     /// <param name="layer">The layer's ID.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
     /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
     public async Task RunAsync(string layer, Program run, Func<Exception, string?> said, CancellationToken batch)
     {
-        if (session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
+        if (session() is { } asked && await folder.FindAsync(asked).ConfigureAwait(true) is { } mod)
         {
-            return;
+            await RunAsync(layer, (open, progress, log, cancel) => run(open, mod, progress, log, cancel), said, batch).ConfigureAwait(true);
         }
+    }
+
+    /// <summary>Runs a program that writes nothing into the project's mod, so needs none.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="run">Runs the program, off the UI thread.</param>
+    /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
+    /// <param name="batch">Stops the run of builds it is part of.</param>
+    public async Task RunAsync(string layer, LayerProgram run, Func<Exception, string?> said, CancellationToken batch)
+    {
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var log = new ToolLog();
@@ -65,7 +77,7 @@ internal sealed class LayerBuilds(
             LayerMade outcome;
             try
             {
-                outcome = await Task.Run(() => run(open, mod, progress, log, cancel.Token), CancellationToken.None).ConfigureAwait(true);
+                outcome = await Task.Run(() => run(open, progress, log, cancel.Token), CancellationToken.None).ConfigureAwait(true);
             }
             finally
             {

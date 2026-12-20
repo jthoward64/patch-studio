@@ -384,4 +384,22 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>Die DynDOLOD-Ebene {0} hat Gras eingeschaltet, aber in der Modliste und den Ebenen darunter gibt es keinen Grascache, daher erstellt sie kein Gras-LOD.</value>
   </data>
+  <data name="CheckMergesName" xml:space="preserve">
+    <value>Zusammengeführte Listen</value>
+  </data>
+  <data name="CheckMergesDescription" xml:space="preserve">
+    <value>Levellisten, Behälter und NPC-Inventare, die zwei oder mehr Plugins ändern und deren gewinnendes Plugin auslässt, was die anderen hinzufügen oder entfernen</value>
+  </data>
+  <data name="CheckMergesOk" xml:space="preserve">
+    <value>Jede Levelliste, jeder Behälter und jedes NPC-Inventar, das zwei oder mehr Plugins ändern, behält, was jedes davon hinzufügt oder entfernt.</value>
+  </data>
+  <data name="CheckMergesFound" xml:space="preserve">
+    <value>Einige Levellisten, Behälter oder NPC-Inventare verlieren, was ein Plugin hinzufügt oder entfernt, an ein anderes, das gewinnt.</value>
+  </data>
+  <data name="CheckMergesLayered" xml:space="preserve">
+    <value>Das Projekt führt Levellisten, Behälter und NPC-Inventare in einer Ebene für zusammengeführte Listen zusammen.</value>
+  </data>
+  <data name="ListsUnmerged" xml:space="preserve">
+    <value>{0} gewinnt Levellisten, Behälter oder NPC-Inventare, die auch andere Plugins ändern, ohne das, was diese hinzufügen oder entfernen ({1}). Eine Ebene für zusammengeführte Listen führt sie wie Wrye Bash zusammen.</value>
+  </data>
 </root>

@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
            targetNamespace="urn:patchstudio:project" elementFormDefault="qualified">
   <xs:import namespace="urn:patchstudio:types"/>
 
-  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave, or of BodySlide, holding what is built; one of PGPatcher or NPC Appearance has its settings first -->
+  <!-- a layer: made by hand, holding its content, or generated, naming its run and the content the run gave, or of BodySlide, holding what is built; one of PGPatcher, NPC Appearance or Merged Lists has its settings first -->
   <xs:element name="layer">
     <xs:complexType>
       <xs:sequence>
@@ -17,6 +17,10 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
         <xs:element name="fasterNgio" type="p:FasterNgio" minOccurs="0"/>
         <xs:element name="npcAppearance" type="p:NpcAppearance" minOccurs="0"/>
+        <!-- marks a Merged Lists layer -->
+        <xs:element name="merging" minOccurs="0">
+          <xs:complexType/>
+        </xs:element>
         <xs:choice>
           <xs:element name="run" type="p:Run"/>
           <xs:element name="bodySlide" type="p:BodySlide"/>

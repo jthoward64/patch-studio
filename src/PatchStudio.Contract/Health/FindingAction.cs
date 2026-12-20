@@ -27,6 +27,9 @@ public sealed record OpenLayerSettings(string Layer, string Setting) : FindingAc
 /// <param name="Tool">The tool.</param>
 public sealed record AddToolLayer(Projects.ToolKind Tool) : FindingAction;
 
+/// <summary>Adds a Merged Lists layer, which merges every leveled list, container and NPC inventory two or more plugins override.</summary>
+public sealed record AddMergedListsLayer : FindingAction;
+
 /// <summary>Has Microsoft Defender leave alone the files <see cref="IMachine.FolderHelper"/> opens, asking the user to allow it.</summary>
 public sealed record ExcludeFolderHelper : FindingAction;
 

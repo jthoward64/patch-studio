@@ -35,6 +35,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <MenuItem Name="AddPgPatcher" Header="{x:Static res:Strings.PgPatcherAdd}" ToolTip.Tip="{x:Static res:Strings.PgPatcherAddTip}" Command="{Binding AddPgPatcher}" IsVisible="{Binding OffersPgPatcher}" />
             <MenuItem Name="AddPandora" Header="{x:Static res:Strings.PandoraAdd}" ToolTip.Tip="{x:Static res:Strings.PandoraAddTip}" Command="{Binding AddPandora}" IsVisible="{Binding OffersPandora}" />
             <MenuItem Name="AddNpcAppearance" Header="{x:Static res:Strings.NpcAppearanceAdd}" ToolTip.Tip="{x:Static res:Strings.NpcAppearanceAddTip}" Command="{Binding AddNpcAppearance}" />
+            <MenuItem Name="AddMergedLists" Header="{x:Static res:Strings.MergedListsAdd}" ToolTip.Tip="{x:Static res:Strings.MergedListsAddTip}" Command="{Binding AddMergedLists}" />
             <Separator IsVisible="{Binding OffersLod}" />
             <MenuItem Name="AddGrass" Header="{x:Static res:Strings.GrassAdd}" ToolTip.Tip="{x:Static res:Strings.GrassAddTip}" Command="{Binding AddGrass}" IsVisible="{Binding OffersLod}" />
             <MenuItem Name="AddTerrain" Header="{x:Static res:Strings.TerrainAdd}" ToolTip.Tip="{x:Static res:Strings.TerrainAddTip}" Command="{Binding AddTerrain}" IsVisible="{Binding OffersLod}" />

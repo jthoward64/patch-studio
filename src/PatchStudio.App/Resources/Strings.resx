@@ -6456,4 +6456,19 @@
   <data name="HealthHelperNotExcluded" xml:space="preserve">
     <value>Microsoft Defender still scans what PatchStudio's folder helper opens: Windows was not allowed to exclude it.</value>
   </data>
+  <data name="MergedListsName" xml:space="preserve">
+    <value>Merged Lists</value>
+  </data>
+  <data name="MergedListsAdd" xml:space="preserve">
+    <value>Merged _Lists</value>
+  </data>
+  <data name="MergedListsAddTip" xml:space="preserve">
+    <value>Merge every leveled list, container and NPC inventory two or more plugins change, as Wrye Bash does, in a new layer</value>
+  </data>
+  <data name="MergedListsBuilding" xml:space="preserve">
+    <value>Merging lists…</value>
+  </data>
+  <data name="MergedListsDetail" xml:space="preserve">
+    <value>Built {0:g}, {1} records merged</value>
+  </data>
 </root>

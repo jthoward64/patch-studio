@@ -384,4 +384,22 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>DynDOLOD 圖層 {0} 開啟了草，但模組清單和下方圖層中都沒有草地快取，因此不會產生草地 LOD。</value>
   </data>
+  <data name="CheckMergesName" xml:space="preserve">
+    <value>合併列表</value>
+  </data>
+  <data name="CheckMergesDescription" xml:space="preserve">
+    <value>兩個或更多 plugin 修改的等級列表、容器和 NPC 物品欄，其勝出的 plugin 漏掉了其他 plugin 新增或移除的內容</value>
+  </data>
+  <data name="CheckMergesOk" xml:space="preserve">
+    <value>兩個或更多 plugin 修改的每個等級列表、容器和 NPC 物品欄都保留了各自新增或移除的內容。</value>
+  </data>
+  <data name="CheckMergesFound" xml:space="preserve">
+    <value>某些等級列表、容器或 NPC 物品欄中，一個 plugin 新增或移除的內容被勝出的另一個 plugin 丟掉了。</value>
+  </data>
+  <data name="CheckMergesLayered" xml:space="preserve">
+    <value>專案在合併列表圖層中合併等級列表、容器和 NPC 物品欄。</value>
+  </data>
+  <data name="ListsUnmerged" xml:space="preserve">
+    <value>{0} 在其他 plugin 也修改的等級列表、容器或 NPC 物品欄中勝出，卻漏掉了它們新增或移除的內容（{1}）。合併列表圖層會像 Wrye Bash 一樣合併它們。</value>
+  </data>
 </root>

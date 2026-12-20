@@ -6402,4 +6402,19 @@
   <data name="HealthHelperNotExcluded" xml:space="preserve">
     <value>Microsoft Defender по-прежнему проверяет то, что открывает помощник папок PatchStudio: Windows не разрешили его исключить.</value>
   </data>
+  <data name="MergedListsName" xml:space="preserve">
+    <value>Объединённые списки</value>
+  </data>
+  <data name="MergedListsAdd" xml:space="preserve">
+    <value>Объединённые _списки</value>
+  </data>
+  <data name="MergedListsAddTip" xml:space="preserve">
+    <value>Объединить каждый уровневый список, контейнер и инвентарь NPC, которые меняют два plugin или больше, как Wrye Bash, в новом слое</value>
+  </data>
+  <data name="MergedListsBuilding" xml:space="preserve">
+    <value>Объединение списков…</value>
+  </data>
+  <data name="MergedListsDetail" xml:space="preserve">
+    <value>Собран {0:g}, объединено записей: {1}</value>
+  </data>
 </root>

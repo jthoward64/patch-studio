@@ -6402,4 +6402,19 @@
   <data name="HealthHelperNotExcluded" xml:space="preserve">
     <value>Microsoft Defender sigue analizando lo que abre el asistente de carpetas de PatchStudio: no se permitió a Windows excluirlo.</value>
   </data>
+  <data name="MergedListsName" xml:space="preserve">
+    <value>Listas fusionadas</value>
+  </data>
+  <data name="MergedListsAdd" xml:space="preserve">
+    <value>_Listas fusionadas</value>
+  </data>
+  <data name="MergedListsAddTip" xml:space="preserve">
+    <value>Fusionar cada lista por nivel, contenedor e inventario de PNJ que cambian dos o más plugins, como Wrye Bash, en una capa nueva</value>
+  </data>
+  <data name="MergedListsBuilding" xml:space="preserve">
+    <value>Fusionando listas…</value>
+  </data>
+  <data name="MergedListsDetail" xml:space="preserve">
+    <value>Creada {0:g}, {1} registros fusionados</value>
+  </data>
 </root>

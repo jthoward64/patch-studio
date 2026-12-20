@@ -40,6 +40,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<Version?> _extenderVersion;
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsOrigin;
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsMaster;
+    private readonly Lazy<IReadOnlyList<MergedList>> _merged;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -78,6 +79,7 @@ public sealed class ModlistContext : IModlistContext
         _extenderVersion = new(() => GameExecutable.ExtenderVersion(data.Source));
         _sameAsOrigin = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: false));
         _sameAsMaster = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: true));
+        _merged = new(() => [.. Records.Merges.MergeScan.Of(data).Select(m => new MergedList(m.Record, m.Kind.RecordType, m.Winner, m.Added, m.Removed))]);
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
         _formsOf = formsOf;
@@ -160,6 +162,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<NewForms> NewForms() => _walk.Value.NewForms;
 
     public IReadOnlyList<DeletedRecord> DeletedRecords() => _walk.Value.Deleted;
+
+    public IReadOnlyList<MergedList> MergedLists() => _merged.Value;
 
     public IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => (full ? _sameAsMaster : _sameAsOrigin).Value;
 

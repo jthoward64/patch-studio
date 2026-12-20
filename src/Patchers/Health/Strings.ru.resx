@@ -384,4 +384,22 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>В слое DynDOLOD {0} трава включена, но ни в списке модов, ни в слоях ниже нет кэша травы, поэтому он не создаёт LOD травы.</value>
   </data>
+  <data name="CheckMergesName" xml:space="preserve">
+    <value>Объединённые списки</value>
+  </data>
+  <data name="CheckMergesDescription" xml:space="preserve">
+    <value>Уровневые списки, контейнеры и инвентари NPC, которые меняют два plugin или больше, и выигрывающий plugin упускает то, что добавляют или убирают другие</value>
+  </data>
+  <data name="CheckMergesOk" xml:space="preserve">
+    <value>Каждый уровневый список, контейнер и инвентарь NPC, который меняют два plugin или больше, сохраняет то, что каждый из них добавляет или убирает.</value>
+  </data>
+  <data name="CheckMergesFound" xml:space="preserve">
+    <value>Некоторые уровневые списки, контейнеры или инвентари NPC теряют то, что добавляет или убирает один plugin, из-за другого, который выигрывает.</value>
+  </data>
+  <data name="CheckMergesLayered" xml:space="preserve">
+    <value>Проект объединяет уровневые списки, контейнеры и инвентари NPC в слое объединённых списков.</value>
+  </data>
+  <data name="ListsUnmerged" xml:space="preserve">
+    <value>{0} выигрывает уровневые списки, контейнеры или инвентари NPC, которые меняют и другие plugin, без того, что они добавляют или убирают ({1}). Слой объединённых списков объединяет их, как Wrye Bash.</value>
+  </data>
 </root>

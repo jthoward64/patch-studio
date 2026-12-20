@@ -6402,4 +6402,19 @@
   <data name="HealthHelperNotExcluded" xml:space="preserve">
     <value>Microsoft Defender 仍會掃描 PatchStudio 的資料夾助手開啟的檔案：Windows 未獲准排除它。</value>
   </data>
+  <data name="MergedListsName" xml:space="preserve">
+    <value>合併列表</value>
+  </data>
+  <data name="MergedListsAdd" xml:space="preserve">
+    <value>合併列表(_L)</value>
+  </data>
+  <data name="MergedListsAddTip" xml:space="preserve">
+    <value>在新圖層中像 Wrye Bash 一樣合併兩個或更多 plugin 修改的每個等級列表、容器和 NPC 物品欄</value>
+  </data>
+  <data name="MergedListsBuilding" xml:space="preserve">
+    <value>正在合併列表…</value>
+  </data>
+  <data name="MergedListsDetail" xml:space="preserve">
+    <value>建置於 {0:g}，已合併 {1} 筆記錄</value>
+  </data>
 </root>

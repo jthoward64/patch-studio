@@ -6402,4 +6402,19 @@
   <data name="HealthHelperNotExcluded" xml:space="preserve">
     <value>Microsoft Defender は引き続き PatchStudio のフォルダーヘルパーが開くファイルをスキャンします。Windows に除外が許可されませんでした。</value>
   </data>
+  <data name="MergedListsName" xml:space="preserve">
+    <value>統合リスト</value>
+  </data>
+  <data name="MergedListsAdd" xml:space="preserve">
+    <value>統合リスト(_L)</value>
+  </data>
+  <data name="MergedListsAddTip" xml:space="preserve">
+    <value>2 つ以上の plugin が変更するレベルリスト、コンテナ、NPC のインベントリをすべて、Wrye Bash と同じように新しいレイヤーで統合します</value>
+  </data>
+  <data name="MergedListsBuilding" xml:space="preserve">
+    <value>リストを統合しています…</value>
+  </data>
+  <data name="MergedListsDetail" xml:space="preserve">
+    <value>{0:g} にビルド、{1} 件のレコードを統合</value>
+  </data>
 </root>

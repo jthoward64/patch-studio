@@ -20,4 +20,7 @@ public enum GeneratorKind
 
     /// <summary>The faces an NPC Appearance layer gives.</summary>
     NpcAppearance,
+
+    /// <summary>Leveled lists, containers and NPC inventories merged over the plugins that override them.</summary>
+    MergedLists,
 }

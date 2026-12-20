@@ -384,4 +384,22 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>DynDOLOD のレイヤー {0} は草がオンですが、Mod リストにも下のレイヤーにも草キャッシュがないため、草の LOD を作りません。</value>
   </data>
+  <data name="CheckMergesName" xml:space="preserve">
+    <value>統合リスト</value>
+  </data>
+  <data name="CheckMergesDescription" xml:space="preserve">
+    <value>2 つ以上の plugin が変更するレベルリスト、コンテナ、NPC のインベントリで、勝つ plugin がほかの plugin の追加や削除を含まないもの</value>
+  </data>
+  <data name="CheckMergesOk" xml:space="preserve">
+    <value>2 つ以上の plugin が変更するレベルリスト、コンテナ、NPC のインベントリはすべて、それぞれの追加と削除を保っています。</value>
+  </data>
+  <data name="CheckMergesFound" xml:space="preserve">
+    <value>一部のレベルリスト、コンテナ、NPC のインベントリで、ある plugin の追加や削除が、勝つ別の plugin によって失われています。</value>
+  </data>
+  <data name="CheckMergesLayered" xml:space="preserve">
+    <value>プロジェクトは統合リストのレイヤーでレベルリスト、コンテナ、NPC のインベントリを統合しています。</value>
+  </data>
+  <data name="ListsUnmerged" xml:space="preserve">
+    <value>{0} は、ほかの plugin も変更するレベルリスト、コンテナ、NPC のインベントリで勝ちますが、それらの追加や削除を含みません（{1}）。統合リストのレイヤーが Wrye Bash と同じように統合します。</value>
+  </data>
 </root>

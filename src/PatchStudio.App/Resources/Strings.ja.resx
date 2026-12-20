@@ -6483,4 +6483,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>{0:g} にビルド、{1} 件のレコードを復元</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>復元フィールド</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>フィールドを選択(_F)…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>下位の plugin が意図して変更したのに、勝っている plugin が戻しているフィールドです。チェックしたフィールドには下位の plugin の値が戻ります。plugin が対応する Wrye Bash タグを持つフィールド (⚠) は最初からチェックされ、それ以外 (ℹ) はチェックされていません。</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>plugin、レコード、フィールドを検索</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>下位の plugin が変更したフィールドを戻している勝ち plugin はありません</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>{1} 件のレコードに {0} 個のフィールド、{2} 個を元に戻す</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>現在: {0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} の値: {0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>{0} 個のフィールド</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>{0} 件のレコード</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>独自の値</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>変更した plugin が対応する Wrye Bash タグを持つか、どのタグも対象にしていません</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*タグなし* 変更した plugin に対応する Wrye Bash タグがありません</value>
+  </data>
 </root>

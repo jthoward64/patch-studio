@@ -40,12 +40,12 @@ internal static class RegressionScan
             {
                 if (field.Find(versions, based, () => RecordBlank.Of(release, chain.Kind.Class, chain.Record)) is { } setter)
                 {
-                    fields.Add(setter with { Tagged = field.Tag is null || tagged[setter.Setter].Contains(field.Tag) });
+                    fields.Add(setter with { Tagged = field.Tag is null || tagged[setter.Setter].Contains(field.Tag), Edit = field.Edit });
                 }
             }
             if (fields.Count > 0)
             {
-                found.Add(new(chain.Record, chain.Kind, versions[^1].Plugin, fields));
+                found.Add(new(chain.Record, chain.Kind, versions[^1].Plugin, fields, winner));
             }
         }
         return [.. found.OrderBy(r => r.Record.ToString(), StringComparer.Ordinal)];
@@ -55,7 +55,7 @@ internal static class RegressionScan
     private static IMajorRecordGetter Slim(GameRelease release, RegressionKind kind, IMajorRecordGetter record)
     {
         var slim = RecordBlank.Of(release, kind.Class, record.FormKey);
-        FieldCopy.CopyIn(slim, record, [.. kind.Fields.Select(f => f.Field.Name), "Flags"]);
+        FieldCopy.CopyIn(slim, record, [.. kind.Fields.Select(f => f.Field.Name), "Flags", "EditorID"]);
         return slim;
     }
 }

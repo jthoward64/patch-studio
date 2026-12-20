@@ -15,6 +15,9 @@ internal record RegressionField(CopiedField Field, bool KeepsBlank, Func<IMajorR
     /// <summary>The Bash tag of Wrye Bash's group holding the field; null where the game has none for it.</summary>
     public string? Tag { get; init; }
 
+    /// <summary>The edit that names the field, a <c>RecordLink</c>, <c>RecordField</c>, <c>RecordList</c> or <c>RecordFlagKind</c>; null where none does.</summary>
+    public Enum? Edit { get; init; }
+
     /// <summary>The version that last changed the field on purpose, when the winner does not keep its value (PJM <c>GetLastOverrideWithElementUnlikeBase</c>).</summary>
     /// <param name="versions">The record's readable versions in load order, the winner last.</param>
     /// <param name="based">The plugins whose changes are the base game's.</param>

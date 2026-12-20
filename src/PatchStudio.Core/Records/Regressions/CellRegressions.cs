@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using F = Mutagen.Bethesda.Fallout4;
 using S = Mutagen.Bethesda.Skyrim;
@@ -60,23 +61,23 @@ internal static class CellRegressions
     private static IEnumerable<RegressionField> Shared(Func<IMajorRecordGetter, bool> interior) =>
     [
         new(new CopiedField("EditorID"), KeepsBlank: false),
-        new(new CopiedField("Location"), KeepsBlank: true),
-        new(new CopiedField("Music"), KeepsBlank: true),
-        new(new CopiedField("AcousticSpace"), KeepsBlank: true),
-        new(new CopiedField("ImageSpace"), KeepsBlank: true),
+        new(new CopiedField("Location"), KeepsBlank: true) { Edit = RecordLink.Location },
+        new(new CopiedField("Music"), KeepsBlank: true) { Edit = RecordLink.Music },
+        new(new CopiedField("AcousticSpace"), KeepsBlank: true) { Edit = RecordLink.AcousticSpace },
+        new(new CopiedField("ImageSpace"), KeepsBlank: true) { Edit = RecordLink.ImageSpace },
         new(new CopiedField("Water"), KeepsBlank: true),
-        new(new CopiedField("WaterHeight"), KeepsBlank: true),
-        new(new CopiedField("EncounterZone"), KeepsBlank: true),
+        new(new CopiedField("WaterHeight"), KeepsBlank: true) { Edit = RecordField.WaterHeight },
+        new(new CopiedField("EncounterZone"), KeepsBlank: true) { Edit = RecordLink.EncounterZone },
         new(new CopiedField("Lighting"), KeepsBlank: false, interior),
-        new(new CopiedField("LightingTemplate"), KeepsBlank: true, interior),
-        new(new CopiedField("SkyAndWeatherFromRegion"), KeepsBlank: true, interior),
+        new(new CopiedField("LightingTemplate"), KeepsBlank: true, interior) { Edit = RecordLink.LightingTemplate },
+        new(new CopiedField("SkyAndWeatherFromRegion"), KeepsBlank: true, interior) { Edit = RecordLink.SkyRegion },
         new(new CopiedField("MaxHeightData"), KeepsBlank: false, c => !interior(c)),
-        new UnionField(new CopiedField("Regions"), c => !interior(c)),
+        new UnionField(new CopiedField("Regions"), c => !interior(c)) { Edit = RecordList.Regions },
     ];
 
     private static IEnumerable<RegressionField> Flags(GameRelease release, Func<IMajorRecordGetter, bool> interior, RecordFlagKind[] any, RecordFlagKind[] inside) =>
     [
-        .. any.Select(k => new RegressionField(new CopiedFlag(k.ToString(), true, k, release), KeepsBlank: false)),
-        .. inside.Select(k => new RegressionField(new CopiedFlag(k.ToString(), true, k, release), KeepsBlank: false, interior)),
+        .. any.Select(k => new RegressionField(new CopiedFlag(k.ToString(), true, k, release), KeepsBlank: false) { Edit = k }),
+        .. inside.Select(k => new RegressionField(new CopiedFlag(k.ToString(), true, k, release), KeepsBlank: false, interior) { Edit = k }),
     ];
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -18,5 +19,20 @@ public sealed class DerivedLayerTests
         ProjectFolder.Create(tree.Path("P"), new("P", null, [new RulesLayer("d", "Derived", EspWriter.Id) { Derived = kind }], [new LayerItem("d")]));
 
         ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Derived.ShouldBe(kind);
+    }
+
+    [Fact]
+    public void ARestoredFieldsLayerKeepsOnlyThePicksThatDifferFromTheDefaultAndReadsThemBack()
+    {
+        using var tree = new TempTree();
+        var (music, regions) = (new FieldPick(FormKey.Factory("000B44:DLCCoast.esm"), "Music"), new FieldPick(FormKey.Factory("000025:Fallout4.esm"), "Regions"));
+        var picks = FieldPicks.Default.With(music, tagged: true, picked: false).With(regions, tagged: false, picked: true).With(music, tagged: true, picked: false);
+        (picks.Picked(music, true), picks.Picked(regions, false), picks.Picked(new(music.Record, "Lighting"), true), picks.Picked(new(music.Record, "Water"), false)).ShouldBe((false, true, true, false));
+        FieldPicks.Default.With(music, tagged: true, picked: true).ShouldBe(FieldPicks.Default);
+
+        ProjectFolder.Create(tree.Path("P"), new("P", null, [new RulesLayer("d", "Restored Fields", EspWriter.Id) { Derived = DerivedLayer.RestoredFields, Picks = picks }], [new LayerItem("d")]));
+
+        var read = ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single();
+        (read.Picks, read.Picks.On.Single(), read.Picks.Off.Single()).ShouldBe((picks, regions, music));
     }
 }

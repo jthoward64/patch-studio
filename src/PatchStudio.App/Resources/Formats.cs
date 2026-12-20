@@ -328,6 +328,18 @@ internal static class Formats
     public static readonly CompositeFormat MergedListsDetail = CompositeFormat.Parse(Strings.MergedListsDetail);
 
     public static readonly CompositeFormat RestoredFieldsDetail = CompositeFormat.Parse(Strings.RestoredFieldsDetail);
+
+    public static readonly CompositeFormat RestoredFieldsNow = CompositeFormat.Parse(Strings.RestoredFieldsNow);
+
+    public static readonly CompositeFormat RestoredFieldsFrom = CompositeFormat.Parse(Strings.RestoredFieldsFrom);
+
+    public static readonly CompositeFormat RestoredFieldsRecord = CompositeFormat.Parse(Strings.RestoredFieldsRecord);
+
+    public static readonly CompositeFormat RestoredFieldsSummary = CompositeFormat.Parse(Strings.RestoredFieldsSummary);
+
+    public static readonly CompositeFormat RestoredFieldsFieldCount = CompositeFormat.Parse(Strings.RestoredFieldsFieldCount);
+
+    public static readonly CompositeFormat RestoredFieldsRecordCount = CompositeFormat.Parse(Strings.RestoredFieldsRecordCount);
     public static readonly CompositeFormat NpcsSummary = CompositeFormat.Parse(Strings.NpcsSummary);
     public static readonly CompositeFormat NpcOptionsOf = CompositeFormat.Parse(Strings.NpcOptionsOf);
     public static readonly CompositeFormat NpcOptionWillBeRace = CompositeFormat.Parse(Strings.NpcOptionWillBeRace);

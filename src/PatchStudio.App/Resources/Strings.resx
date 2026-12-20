@@ -6537,4 +6537,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>Built {0:g}, {1} records restored</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>Restored Fields</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>Choose _Fields…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>These are fields a winning plugin puts back after a lower plugin changed them on purpose. A ticked field gets the lower plugin's value back. Fields whose plugin carries Wrye Bash's tag for them (⚠) start ticked; the others (ℹ) start unticked.</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>Search plugins, records and fields</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>No winning plugin puts back a field a lower plugin changed</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>{0} fields in {1} records, {2} given back</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>Now: {0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} gave: {0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>{0} fields</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>{0} records</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>its own values</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>The plugin that changed it carries Wrye Bash's tag for it, or no tag covers it</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*Untagged* The plugin that changed it lacks Wrye Bash's tag for it</value>
+  </data>
 </root>

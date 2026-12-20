@@ -6483,4 +6483,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>Généré le {0:g}, {1} enregistrements restaurés</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>Champs restaurés</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>Choisir les _champs…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>Voici les champs qu'un plugin gagnant rétablit après qu'un plugin inférieur les a changés exprès. Un champ coché retrouve la valeur du plugin inférieur. Les champs dont le plugin porte l'étiquette Wrye Bash correspondante (⚠) sont cochés au départ ; les autres (ℹ) ne le sont pas.</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>Rechercher des plugins, enregistrements et champs</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>Aucun plugin gagnant ne rétablit un champ qu'un plugin inférieur a changé</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>{0} champs dans {1} enregistrements, {2} redonnés</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>Actuellement : {0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} donnait : {0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>{0} champs</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>{0} enregistrements</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>aucun</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>activé</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>désactivé</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>ses propres valeurs</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>Le plugin qui l'a changé porte l'étiquette Wrye Bash correspondante, ou aucune étiquette ne le couvre</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*Sans étiquette* Le plugin qui l'a changé n'a pas l'étiquette Wrye Bash correspondante</value>
+  </data>
 </root>

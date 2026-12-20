@@ -6483,4 +6483,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>Erstellt {0:g}, {1} Datensätze wiederhergestellt</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>Wiederhergestellte Felder</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>_Felder wählen…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>Dies sind Felder, die ein gewinnendes Plugin zurücksetzt, nachdem ein tieferes Plugin sie absichtlich geändert hat. Ein angehaktes Feld erhält den Wert des tieferen Plugins zurück. Felder, deren Plugin das passende Wrye-Bash-Tag trägt (⚠), sind anfangs angehakt, die übrigen (ℹ) nicht.</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>Plugins, Datensätze und Felder durchsuchen</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>Kein gewinnendes Plugin setzt ein Feld zurück, das ein tieferes Plugin geändert hat</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>{0} Felder in {1} Datensätzen, {2} zurückgegeben</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>Jetzt: {0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} setzte: {0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>{0} Felder</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>{0} Datensätze</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>keiner</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>an</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>aus</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>eigene Werte</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>Das Plugin, das es geändert hat, trägt das passende Wrye-Bash-Tag, oder kein Tag deckt es ab</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*Ohne Tag* Dem Plugin, das es geändert hat, fehlt das passende Wrye-Bash-Tag</value>
+  </data>
 </root>

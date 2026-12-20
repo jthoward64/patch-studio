@@ -53,6 +53,9 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>Which derived layer it is; null for other layers.</summary>
     public DerivedLayer? Derived { get; init; }
 
+    /// <summary>Which fields a Restored Fields layer gives back, as changes from the default; the default with none.</summary>
+    public FieldPicks Picks { get; init; } = FieldPicks.Default;
+
     /// <summary>How an xLODGen layer makes distant terrain; null for any other layer.</summary>
     public TerrainSettings? Terrain { get; init; }
 
@@ -87,7 +90,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Faces, other.Faces) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Derived == other.Derived && Equals(Terrain, other.Terrain) && Equals(Grass, other.Grass)
+        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Faces, other.Faces) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Derived == other.Derived && Picks.Equals(other.Picks) && Equals(Terrain, other.Terrain) && Equals(Grass, other.Grass)
         && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
         && Files.Equals(other.Files) && State.Equals(other.State);

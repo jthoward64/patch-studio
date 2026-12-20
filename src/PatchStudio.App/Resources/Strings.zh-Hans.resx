@@ -6483,4 +6483,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>构建于 {0:g}，已恢复 {1} 条记录</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>恢复的字段</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>选择字段(_F)…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>这些是下方 plugin 有意修改、却被胜出的 plugin 还原的字段。勾选的字段会恢复下方 plugin 的值。其 plugin 带有对应 Wrye Bash 标签的字段（⚠）默认勾选，其余（ℹ）默认不勾选。</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>搜索 plugin、记录和字段</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>没有胜出的 plugin 还原下方 plugin 修改的字段</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>{1} 条记录中的 {0} 个字段，恢复 {2} 个</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>当前：{0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} 的值：{0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>{0} 个字段</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>{0} 条记录</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>自有的值</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>修改它的 plugin 带有对应的 Wrye Bash 标签，或没有标签涵盖它</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*无标签* 修改它的 plugin 缺少对应的 Wrye Bash 标签</value>
+  </data>
 </root>

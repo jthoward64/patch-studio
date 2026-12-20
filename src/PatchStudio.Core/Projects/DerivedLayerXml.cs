@@ -11,7 +11,7 @@ internal static class DerivedLayerXml
 {
     public const string Element = "derived";
 
-    public static XElement ToXml(DerivedLayer kind) => new(Name(Element), new XAttribute("kind", kind.ToString()));
+    public static XElement ToXml(DerivedLayer kind, FieldPicks picks) => new(Name(Element), new XAttribute("kind", kind.ToString()), FieldPicksXml.ToXml(picks));
 
     public static DerivedLayer? FromXml(XElement element) =>
         Enum.TryParse<DerivedLayer>((string?)element.Attribute("kind"), out var kind) && Enum.IsDefined(kind) ? kind : null;

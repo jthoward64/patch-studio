@@ -12,6 +12,9 @@ namespace PatchStudio.Core.Records.Regressions;
 /// <param name="Source">The setter's version, holding only the checked fields, to restore the value from.</param>
 internal sealed record RegressionSetter(CopiedField Field, ModKey Setter, IMajorRecordGetter Source)
 {
+    /// <summary>The edit that names the field; null where none does.</summary>
+    public Enum? Edit { get; init; }
+
     /// <summary>Whether the setter carries the Bash tag for the field's group, or no tag covers the field.</summary>
     public bool Tagged { get; init; }
 }
@@ -21,4 +24,5 @@ internal sealed record RegressionSetter(CopiedField Field, ModKey Setter, IMajor
 /// <param name="Kind">Its type's checks.</param>
 /// <param name="Winner">The plugin whose version wins.</param>
 /// <param name="Fields">The fields it puts back.</param>
-internal sealed record Regression(FormKey Record, RegressionKind Kind, ModKey Winner, IReadOnlyList<RegressionSetter> Fields);
+/// <param name="Won">The winner's version, holding only the checked fields.</param>
+internal sealed record Regression(FormKey Record, RegressionKind Kind, ModKey Winner, IReadOnlyList<RegressionSetter> Fields, IMajorRecordGetter Won);

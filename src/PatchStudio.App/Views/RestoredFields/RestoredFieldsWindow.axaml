@@ -1,0 +1,60 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.RestoredFields"
+        x:Class="PatchStudio.Views.RestoredFields.RestoredFieldsWindow"
+        x:DataType="vm:RestoredFieldsViewModel"
+        Title="{x:Static res:Strings.RestoredFieldsTitle}"
+        Width="900" Height="640" MinWidth="600" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Name="AddAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolAddAndBuild}" Click="Build"
+                IsVisible="{Binding Saving.Adding}" IsDefault="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Name="AddOnly" Content="{x:Static res:Strings.ToolAddOnly}" Click="Save" IsVisible="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save"
+                IsVisible="{Binding !Saving.Adding}" IsDefault="{Binding !Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+      <TextBlock Name="Summary" Classes="secondary" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+    </DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.RestoredFieldsIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <TextBox Name="Search" DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RestoredFieldsSearch}"
+             AutomationProperties.Name="{x:Static res:Strings.RestoredFieldsSearch}" Margin="0,0,0,8" />
+    <Panel>
+      <TreeView Name="Fields" ItemsSource="{Binding Winners}">
+        <TreeView.Styles>
+          <Style Selector="TreeViewItem" x:DataType="vm:PickNode">
+            <Setter Property="IsVisible" Value="{Binding IsShown}" />
+          </Style>
+        </TreeView.Styles>
+        <TreeView.DataTemplates>
+          <TreeDataTemplate DataType="vm:GroupPickNode" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <CheckBox IsThreeState="False" IsChecked="{Binding IsOn}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
+              <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+              <TextBlock Classes="secondary" Text="{Binding Detail}" VerticalAlignment="Center" />
+            </StackPanel>
+          </TreeDataTemplate>
+          <DataTemplate DataType="vm:FieldPickNode">
+            <Grid ColumnDefinitions="Auto,Auto,200,*" ColumnSpacing="8">
+              <CheckBox IsChecked="{Binding IsOn}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
+              <TextBlock Grid.Column="1" Text="{Binding Glyph}" ToolTip.Tip="{Binding Tip}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                <TextBlock Classes="secondary" Text="{Binding Now}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Restored}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </TreeView.DataTemplates>
+      </TreeView>
+      <TextBlock Text="{x:Static res:Strings.RestoredFieldsNone}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Panel>
+  </DockPanel>
+</Window>

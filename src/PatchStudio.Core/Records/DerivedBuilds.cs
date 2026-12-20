@@ -12,13 +12,16 @@ namespace PatchStudio.Core.Records;
 public static class DerivedBuilds
 {
     /// <param name="session">The open project, whose modlist is read without the project's own export.</param>
-    /// <param name="layer">Which kind of layer.</param>
-    /// <param name="name">The layer's name.</param>
+    /// <param name="layer">The layer, a derived one.</param>
     /// <returns>What the layer is to take, and how many records it holds.</returns>
-    public static (GeneratedStep Step, int Records) Run(ProjectSession session, DerivedLayer layer, string name) => layer switch
+    public static (GeneratedStep Step, int Records) Run(ProjectSession session, RulesLayer layer)
     {
-        DerivedLayer.MergedLists => ListMergeBuild.Run(session, name),
-        DerivedLayer.RestoredFields => RestoreBuild.Run(session, name),
-        _ => throw new ArgumentOutOfRangeException(nameof(layer), layer, null),
-    };
+        ArgumentNullException.ThrowIfNull(layer);
+        return layer.Derived switch
+        {
+            DerivedLayer.MergedLists => ListMergeBuild.Run(session, layer.Name),
+            DerivedLayer.RestoredFields => RestoreBuild.Run(session, layer.Name, layer.Picks),
+            _ => throw new ArgumentException($"{layer.Id} is not a derived layer", nameof(layer)),
+        };
+    }
 }

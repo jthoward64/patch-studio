@@ -17,6 +17,7 @@ using PatchStudio.Tests.Pandora;
 using PatchStudio.Tests.Projects;
 using PatchStudio.Tests.Traits;
 using PatchStudio.ViewModels.Health;
+using PatchStudio.ViewModels.RestoredFields;
 using Shouldly;
 
 namespace PatchStudio.Tests.Health;
@@ -462,9 +463,21 @@ public sealed class HealthViewModelTests
         (finding.Code, finding.Level, finding.Action).ShouldBe(("FieldsRegressed", HealthLevel.Info, new AddGeneratedLayer(Contract.Projects.GeneratorKind.RestoredFields)));
         (Regressions()!.Glyph, health.Worst, health.IsOk).ShouldBe(("ℹ", HealthLevel.Ok, true));
         finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(hall.FormKey, "Cell")]);
+        List<(bool? On, string Glyph, string Now, string Restored)> offered = [];
+        using var picking = project.AskRestoredFields.RegisterHandler(context =>
+        {
+            var field = (FieldPickNode)((GroupPickNode)context.Input.Winners.Single().Children.Single()).Children.Single();
+            offered.Add((field.IsOn, field.Glyph, field.Now, field.Restored));
+            context.Input.Winners.Single().IsOn = true;
+            context.Input.Saving.Build = true;
+            context.SetOutput(true);
+        });
         await health.CarryOut.Execute(Regressions()!.Findings.Single()).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Derived == DerivedLayer.RestoredFields && l.Run is not null), "the Restored Fields layer built",
             () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        offered.ShouldBe([(false, "ℹ", "Now: none", $"Lower.esp gave: {tune.FormKey}")]);
+        var layer = project.Session!.Project.Layers.Single(l => l.Derived == DerivedLayer.RestoredFields);
+        (layer.Picks.On.Single(), layer.Picks.Off.Count).ShouldBe((new FieldPick(hall.FormKey, "Music"), 0));
 
         await health.Run.Execute(Regressions()!).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Regressions()!.Findings.Count == 0, "the check quiet over the layer", () => health.Message ?? "").ConfigureAwait(true);
@@ -473,6 +486,16 @@ public sealed class HealthViewModelTests
         using var esp = SkyrimMod.CreateFromBinaryOverlay(Path.Combine(output, "Out.esp"), SkyrimRelease.SkyrimSE);
         var written = esp.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
         (written.Music.FormKey, written.Name?.String).ShouldBe((tune.FormKey, "Great Hall"));
+
+        picking.Dispose();
+        using var unpicking = project.AskRestoredFields.RegisterHandler(context =>
+        {
+            context.Input.Winners.Single().IsOn = false;
+            context.SetOutput(true);
+        });
+        await project.Layers.PickFields.Execute(project.Layers.Row(layer.Id)!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Single(l => l.Id == layer.Id).Picks.Equals(Core.Projects.FieldPicks.Default), "the field left out").ConfigureAwait(true);
+        project.Session!.StalenessOf(layer.Id).ShouldNotBe(Contract.Projects.Staleness.Fresh);
     });
 
     [Fact]

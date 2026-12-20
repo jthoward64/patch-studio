@@ -17,9 +17,13 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
         <xs:element name="fasterNgio" type="p:FasterNgio" minOccurs="0"/>
         <xs:element name="npcAppearance" type="p:NpcAppearance" minOccurs="0"/>
-        <!-- marks a layer worked out from the load order's records -->
+        <!-- marks a layer worked out from the load order's records; a Restored Fields layer lists the fields given back or left out against its default -->
         <xs:element name="derived" minOccurs="0">
           <xs:complexType>
+            <xs:sequence>
+              <xs:element name="on" type="p:FieldPick" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="off" type="p:FieldPick" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
             <xs:attribute name="kind" use="required">
               <xs:simpleType>
                 <xs:restriction base="xs:string">
@@ -122,6 +126,12 @@ SPDX-License-Identifier: GPL-3.0-only
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="NpcField">
+    <xs:attribute name="field" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <!-- one field of one record, by Mutagen's name for it -->
+  <xs:complexType name="FieldPick">
+    <xs:attribute name="record" type="xs:string" use="required"/>
     <xs:attribute name="field" type="xs:string" use="required"/>
   </xs:complexType>
 

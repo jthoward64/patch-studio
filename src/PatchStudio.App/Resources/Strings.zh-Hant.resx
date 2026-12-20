@@ -6483,4 +6483,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>建置於 {0:g}，已恢復 {1} 筆記錄</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>恢復的欄位</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>選擇欄位(_F)…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>這些是下方 plugin 有意修改、卻被勝出的 plugin 還原的欄位。勾選的欄位會恢復下方 plugin 的值。其 plugin 帶有對應 Wrye Bash 標籤的欄位（⚠）預設勾選，其餘（ℹ）預設不勾選。</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>搜尋 plugin、記錄和欄位</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>沒有勝出的 plugin 還原下方 plugin 修改的欄位</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>{1} 筆記錄中的 {0} 個欄位，恢復 {2} 個</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>目前：{0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} 的值：{0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>{0} 個欄位</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>{0} 筆記錄</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>開</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>關</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>自有的值</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>修改它的 plugin 帶有對應的 Wrye Bash 標籤，或沒有標籤涵蓋它</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*無標籤* 修改它的 plugin 缺少對應的 Wrye Bash 標籤</value>
+  </data>
 </root>

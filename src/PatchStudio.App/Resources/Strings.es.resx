@@ -6483,4 +6483,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>Creada {0:g}, {1} registros restaurados</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>Campos restaurados</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>Elegir _campos…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>Estos son campos que un plugin ganador revierte después de que un plugin inferior los cambiara a propósito. Un campo marcado recupera el valor del plugin inferior. Los campos cuyo plugin lleva la etiqueta de Wrye Bash correspondiente (⚠) empiezan marcados; los demás (ℹ), sin marcar.</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>Buscar plugins, registros y campos</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>Ningún plugin ganador revierte un campo que un plugin inferior cambió</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>{0} campos en {1} registros, {2} restituidos</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>Ahora: {0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} dio: {0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>{0} campos</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>{0} registros</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>ninguno</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>activado</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>desactivado</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>valores propios</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>El plugin que lo cambió lleva la etiqueta de Wrye Bash correspondiente, o ninguna etiqueta lo cubre</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*Sin etiqueta* El plugin que lo cambió no lleva la etiqueta de Wrye Bash correspondiente</value>
+  </data>
 </root>

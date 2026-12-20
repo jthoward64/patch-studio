@@ -156,6 +156,9 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>Whether Pandora makes the layer.</summary>
     public bool IsPandora { get; init; }
 
+    /// <summary>Whether it is a Restored Fields layer.</summary>
+    public bool IsRestoredFields { get; init; }
+
     /// <summary>Whether it builds the faces chosen for NPCs.</summary>
     public bool IsNpcAppearance { get; init; }
 
@@ -312,6 +315,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private readonly BodySlide.BodySlideRunner? _bodySlide;
     private readonly PgPatcher.PgPatcherRunner? _pgPatcher;
     private readonly Pandora.PandoraRunner? _pandora;
+    private readonly Tools.DerivedLayerRunner? _derived;
     private readonly DynDolod.LodRunners? _lod;
     private readonly Tools.LayerBuilders? _builders;
 
@@ -342,7 +346,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         Func<string, Task>? showHealth = null, NpcAppearance.NpcAppearanceRunner? npcAppearance = null, Tools.DerivedLayerRunner? derived = null)
     {
         ShowHealthOf = ReactiveCommand.CreateFromTask<LayerRow>(r => showHealth?.Invoke(r.Id) ?? Task.CompletedTask);
-        (_bodySlide, _pgPatcher, _pandora, _lod, _builders) = (bodySlide, pgPatcher, pandora, lod, builders);
+        (_bodySlide, _pgPatcher, _pandora, _lod, _builders, _derived) = (bodySlide, pgPatcher, pandora, lod, builders, derived);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
         AddCustomOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync(custom: true) ?? Task.CompletedTask, canRerun);
         Build = ReactiveCommand.CreateFromTask<LayerRow>(r => builders?.BuildAsync(r.Id) ?? Task.CompletedTask, canRerun);
@@ -352,6 +356,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         PatchFresh = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => pgPatcher?.BuildAsync(r.Id, fresh: true)), canRerun);
         AddPandora = ReactiveCommand.CreateFromTask(() => Added(pandora is null ? null : pandora.AddAsync), canRerun);
         SetBehaviors = ReactiveCommand.CreateFromTask<LayerRow>(r => pandora?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
+        PickFields = ReactiveCommand.CreateFromTask<LayerRow>(r => derived?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         AddNpcAppearance = ReactiveCommand.CreateFromTask(() => npcAppearance?.AddAsync() ?? Task.CompletedTask, canRerun);
         AddMergedLists = ReactiveCommand.CreateFromTask(() => Added(derived is null ? null : () => derived.AddAsync(DerivedLayer.MergedLists)), canRerun);
         AddRestoredFields = ReactiveCommand.CreateFromTask(() => Added(derived is null ? null : () => derived.AddAsync(DerivedLayer.RestoredFields)), canRerun);
@@ -413,7 +418,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, PickFields.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -490,6 +495,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Changes the behavior patches a Pandora layer applies.</summary>
     public ReactiveCommand<LayerRow, Unit> SetBehaviors { get; }
+
+    /// <summary>Changes which fields a Restored Fields layer gives back.</summary>
+    public ReactiveCommand<LayerRow, Unit> PickFields { get; }
 
     /// <summary>Adds a layer that builds the faces chosen for NPCs.</summary>
     public ReactiveCommand<Unit, Unit> AddNpcAppearance { get; }
@@ -685,6 +693,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             { Patching: not null } => _pgPatcher?.ChooseAsync(layer, highlight),
             { Behaviors: not null } => _pandora?.ChooseAsync(layer, highlight),
+            { Derived: DerivedLayer.RestoredFields } => _derived?.ChooseAsync(layer, highlight),
             _ => _lod?.Of(found)?.ChooseAsync(layer, highlight),
         };
         if (opening is null)
@@ -823,6 +832,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                     IsBodySlide = layer.Outfits is not null,
                     IsPgPatcher = layer.Patching is not null,
                     IsPandora = layer.Behaviors is not null,
+                    IsRestoredFields = layer.Derived is DerivedLayer.RestoredFields,
                     IsNpcAppearance = layer.Faces is not null,
                     IsDynDolod = layer.Lod is not null,
                     IsTerrain = layer.Terrain is not null,

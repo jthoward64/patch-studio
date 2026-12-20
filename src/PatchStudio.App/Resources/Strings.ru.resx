@@ -6483,4 +6483,55 @@
   <data name="RestoredFieldsDetail" xml:space="preserve">
     <value>Собран {0:g}, восстановлено записей: {1}</value>
   </data>
+  <data name="RestoredFieldsTitle" xml:space="preserve">
+    <value>Восстановленные поля</value>
+  </data>
+  <data name="RestoredFieldsSettings" xml:space="preserve">
+    <value>Выбрать _поля…</value>
+  </data>
+  <data name="RestoredFieldsIntro" xml:space="preserve">
+    <value>Это поля, которые побеждающий plugin возвращает после того, как нижний plugin намеренно их изменил. Отмеченное поле получает обратно значение нижнего plugin. Поля, чей plugin несёт соответствующий тег Wrye Bash (⚠), изначально отмечены, остальные (ℹ) нет.</value>
+  </data>
+  <data name="RestoredFieldsSearch" xml:space="preserve">
+    <value>Поиск plugin, записей и полей</value>
+  </data>
+  <data name="RestoredFieldsNone" xml:space="preserve">
+    <value>Ни один побеждающий plugin не возвращает поле, изменённое нижним plugin</value>
+  </data>
+  <data name="RestoredFieldsSummary" xml:space="preserve">
+    <value>Полей: {0} в записях: {1}, возвращено: {2}</value>
+  </data>
+  <data name="RestoredFieldsNow" xml:space="preserve">
+    <value>Сейчас: {0}</value>
+  </data>
+  <data name="RestoredFieldsFrom" xml:space="preserve">
+    <value>{1} задавал: {0}</value>
+  </data>
+  <data name="RestoredFieldsRecord" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="RestoredFieldsFieldCount" xml:space="preserve">
+    <value>Полей: {0}</value>
+  </data>
+  <data name="RestoredFieldsRecordCount" xml:space="preserve">
+    <value>Записей: {0}</value>
+  </data>
+  <data name="RestoredFieldsEmpty" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="RestoredFieldsOn" xml:space="preserve">
+    <value>вкл.</value>
+  </data>
+  <data name="RestoredFieldsOff" xml:space="preserve">
+    <value>выкл.</value>
+  </data>
+  <data name="RestoredFieldsOwnValues" xml:space="preserve">
+    <value>свои значения</value>
+  </data>
+  <data name="RestoredFieldsTaggedTip" xml:space="preserve">
+    <value>Изменивший его plugin несёт соответствующий тег Wrye Bash, или его не покрывает ни один тег</value>
+  </data>
+  <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
+    <value>*Без тега* У изменившего его plugin нет соответствующего тега Wrye Bash</value>
+  </data>
 </root>

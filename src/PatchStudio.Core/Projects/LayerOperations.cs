@@ -88,6 +88,10 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, GrassSettings settings) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Grass is not null ? l with { Grass = settings } : l)] };
 
+    /// <summary>The project with which fields a Restored Fields layer gives back replaced.</summary>
+    public static Project Choose(Project project, string layer, FieldPicks picks) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Derived is DerivedLayer.RestoredFields ? l with { Picks = picks } : l)] };
+
     /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
     public static Project MoveToBottom(Project project, string layer) =>
         StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;

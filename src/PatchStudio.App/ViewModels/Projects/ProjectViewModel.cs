@@ -140,7 +140,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         _npcAppearance = new NpcAppearance.NpcAppearanceRunner(ChangeAsync, builds);
-        _derived = new Tools.DerivedLayerRunner(ChangeAsync, builds);
+        _derived = new Tools.DerivedLayerRunner(() => Session, ChangeAsync, builds, AskRestoredFields);
         _lod = new DynDolod.LodRunners(
             new DynDolod.DynDolodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
             new DynDolod.TerrainRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
@@ -523,6 +523,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks which behavior patches a Pandora layer applies: true to use them.</summary>
     public Interaction<Pandora.PandoraViewModel, bool> AskBehaviors { get; } = new();
+
+    /// <summary>Asks which fields a Restored Fields layer gives back: true to use them.</summary>
+    public Interaction<RestoredFields.RestoredFieldsViewModel, bool> AskRestoredFields { get; } = new();
 
     /// <summary>Where Pandora's runs' folders are made.</summary>
     internal string PandoraCache { get; set; } = System.IO.Path.Combine(Core.Caching.CacheFolder.Root, "tools");

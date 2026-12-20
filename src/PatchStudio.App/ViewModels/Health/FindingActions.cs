@@ -18,13 +18,15 @@ namespace PatchStudio.ViewModels.Health;
 /// <param name="act">Takes steps on the project, as one undo step.</param>
 /// <param name="problems">Shows why a fix cannot be carried out.</param>
 /// <param name="machine">The computer.</param>
+/// <param name="showFaceGen">Shows the NPCs flagged for their FaceGen in the NPC workspace, selecting the first of those given.</param>
 internal sealed class FindingActions(
     LayersViewModel layers,
     Func<RecordListViewModel?> records,
     ReactiveCommand<(string Type, IReadOnlyList<FormKey> Records), Unit> runRecipesOn,
     ReactiveCommand<IReadOnlyList<Core.Projects.ProjectAction>, Unit> act,
     Action<string[]> problems,
-    Machine machine)
+    Machine machine,
+    Action<IReadOnlyList<FormKey>> showFaceGen)
 {
     /// <summary>Carries out the action, or says it can no longer be when what it names is gone.</summary>
     public async Task CarryOutAsync(FindingAction action)
@@ -40,6 +42,7 @@ internal sealed class FindingActions(
     {
         OpenRecord open => Task.FromResult(Opened(open)),
         SelectRecords select => Task.FromResult(Selected(select)),
+        OpenNpcAppearance open => OpenedAsync(open),
         RerunLayer rerun => layers.Row(rerun.Layer) is { } row ? Ran(layers.Build, row) : Task.FromResult(false),
         MoveLayer move => layers.CanDrop(move.Layer, move.Other)
             ? Ran(layers.Drop, (move.Layer, move.Other, move.Above ? LayerDrop.Above : LayerDrop.Below))
@@ -72,6 +75,17 @@ internal sealed class FindingActions(
             list.Kind = kind;
         }
         list.Reveal(kind, open.Record);
+        return true;
+    }
+
+    private async Task<bool> OpenedAsync(OpenNpcAppearance open)
+    {
+        if (layers.Row(open.Layer) is not { } row)
+        {
+            return false;
+        }
+        await Ran(layers.Activate, row).ConfigureAwait(true);
+        showFaceGen(open.Npcs);
         return true;
     }
 

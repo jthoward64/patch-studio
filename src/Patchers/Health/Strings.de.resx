@@ -420,4 +420,31 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} gewinnt Datensätze und setzt Felder zurück, die tiefere Plugins absichtlich geändert haben ({1}): {2}. Eine Ebene „Wiederhergestellte Felder“ gibt sie zurück.</value>
   </data>
+  <data name="CheckFaceGenName" xml:space="preserve">
+    <value>NPC-Gesichter</value>
+  </data>
+  <data name="CheckFaceGenDescription" xml:space="preserve">
+    <value>NPCs, deren FaceGen-Mesh ein Kopfteil fehlt, das ihr Datensatz ihnen gibt, was das Spiel mit dunklem Gesicht zeichnet</value>
+  </data>
+  <data name="CheckFaceGenOk" xml:space="preserve">
+    <value>Das FaceGen-Mesh jedes NPCs hat seine Kopfteile.</value>
+  </data>
+  <data name="CheckFaceGenFound" xml:space="preserve">
+    <value>Die FaceGen-Meshes einiger NPCs wurden für andere Kopfteile gemacht, daher zeichnet das Spiel sie mit dunklem Gesicht.</value>
+  </data>
+  <data name="FaceGenMismatched" xml:space="preserve">
+    <value>{0} NPCs nutzen Kopfteile, für die die FaceGen-Meshes von {1} keine Form haben: {2}.</value>
+  </data>
+  <data name="FaceGenUnreadable" xml:space="preserve">
+    <value>{0} FaceGen-Meshes aus {1} lassen sich nicht lesen.</value>
+  </data>
+  <data name="FaceGenInPlaceOf" xml:space="preserve">
+    <value>{0} statt {1}</value>
+  </data>
+  <data name="FaceGenNoPlugin" xml:space="preserve">
+    <value>{0}, das kein Plugin gibt</value>
+  </data>
+  <data name="FaceGenEmptyLink" xml:space="preserve">
+    <value>ein leerer Kopfteil-Verweis</value>
+  </data>
 </root>

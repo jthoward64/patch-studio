@@ -117,7 +117,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:regressions", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:regressions", "health:facegen", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 

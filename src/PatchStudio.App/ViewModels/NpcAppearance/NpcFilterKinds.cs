@@ -27,6 +27,9 @@ internal static class NpcFilterKinds
     /// <summary>The offer turned on when the list is first read.</summary>
     public static FilterOffer HasFaces { get; } = new(Faces, "", true);
 
+    /// <summary>NPCs whose FaceGen mesh lacks a head part their record gives them.</summary>
+    public static FilterOffer FaceGen { get; } = new(Flag, Strings.NpcFlagFaceGen, NpcFlag.FaceGen);
+
     /// <returns>What NPCs can be filtered by.</returns>
     public static IReadOnlyList<FilterOffer> Offers(IEnumerable<NpcRow> rows) =>
     [
@@ -37,7 +40,7 @@ internal static class NpcFilterKinds
             .Select(m => new FilterOffer(Mod, m, m)),
         new(Flag, Strings.NpcFlagDisabled, NpcFlag.Disabled),
         new(Flag, Strings.NpcFlagRace, NpcFlag.Race),
-        new(Flag, Strings.NpcFlagFaceGen, NpcFlag.FaceGen),
+        FaceGen,
         new(Flag, Strings.NpcFlagWarning, NpcFlag.Warning),
     ];
 

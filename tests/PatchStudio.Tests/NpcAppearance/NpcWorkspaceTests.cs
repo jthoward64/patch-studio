@@ -58,6 +58,10 @@ public sealed class NpcWorkspaceTests
         await Ui.Until(() => list.Rows.Single(r => r.EditorId == "Lydia").FaceGenMismatch, "Lydia's FaceGen flag").ConfigureAwait(true);
         list.Rows.Single(r => r.EditorId == "Lydia").Flags.ShouldContain(NpcFlag.FaceGen);
         list.Rows.Where(r => r.FaceGenMismatch).Select(r => r.EditorId).ShouldBe(["Lydia"]);
+        await project.CarryOut.Execute(new Contract.Health.OpenNpcAppearance(Found()!.Id, [lydia])).ToTask().ConfigureAwait(true);
+        list.Filters.Chips.ShouldContain(c => c.Values.Contains(NpcFilterKinds.FaceGen));
+        (list.Rows.Select(r => r.EditorId).Single(), list.Selected?.EditorId).ShouldBe(("Lydia", "Lydia"));
+        list.Filters.Remove(list.Filters.Chips.Single(c => c.Values.Contains(NpcFilterKinds.FaceGen)));
 
         list.Selected = list.Rows.Single(r => r.EditorId == "Lydia");
         editor.Options.Rows.Select(r => (r.Plugins, r.IsChosen, r.IsLoadOrders)).ShouldBe([("Skyrim.esm", false, false), ("FaceA.esp", false, false), ("FaceB.esp", false, true)]);

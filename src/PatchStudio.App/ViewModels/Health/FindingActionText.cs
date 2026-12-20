@@ -12,6 +12,7 @@ internal static class FindingActionText
     {
         OpenRecord => Strings.HealthActionOpenRecord,
         SelectRecords => Strings.HealthSelectRecords,
+        OpenNpcAppearance => Strings.HealthActionOpenNpcAppearance,
         RerunLayer => Strings.LayersBuild,
         MoveLayer => Strings.HealthActionMoveLayer,
         OpenLayerSettings => Strings.HealthActionOpenSettings,

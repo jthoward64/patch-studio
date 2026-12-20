@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
@@ -89,6 +90,9 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
         }
         Show();
     }
+
+    /// <summary>Lists the NPCs flagged for their FaceGen, selecting the first of those given once listed.</summary>
+    public void ShowFaceGen(IReadOnlyList<FormKey> npcs) => _list.ShowFaceGen(npcs);
 
     public void Leave()
     {

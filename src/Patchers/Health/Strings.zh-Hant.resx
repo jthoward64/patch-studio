@@ -420,4 +420,31 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} 勝出記錄並還原了下方 plugin 有意修改的欄位（{1}）：{2}。「恢復的欄位」圖層可將其恢復。</value>
   </data>
+  <data name="CheckFaceGenName" xml:space="preserve">
+    <value>NPC 臉部</value>
+  </data>
+  <data name="CheckFaceGenDescription" xml:space="preserve">
+    <value>FaceGen 網格缺少其記錄所給頭部部件的 NPC，遊戲會將其臉部畫得發黑</value>
+  </data>
+  <data name="CheckFaceGenOk" xml:space="preserve">
+    <value>每個 NPC 的 FaceGen 網格都有其頭部部件。</value>
+  </data>
+  <data name="CheckFaceGenFound" xml:space="preserve">
+    <value>部分 NPC 的 FaceGen 網格為其他頭部部件產生，遊戲會將其臉部畫得發黑。</value>
+  </data>
+  <data name="FaceGenMismatched" xml:space="preserve">
+    <value>{0} 個 NPC 使用了 {1} 的 FaceGen 網格中沒有形狀的頭部部件：{2}。</value>
+  </data>
+  <data name="FaceGenUnreadable" xml:space="preserve">
+    <value>{1} 中有 {0} 個 FaceGen 網格無法讀取。</value>
+  </data>
+  <data name="FaceGenInPlaceOf" xml:space="preserve">
+    <value>{0} 代替 {1}</value>
+  </data>
+  <data name="FaceGenNoPlugin" xml:space="preserve">
+    <value>{0}（沒有 plugin 提供）</value>
+  </data>
+  <data name="FaceGenEmptyLink" xml:space="preserve">
+    <value>空的頭部部件連結</value>
+  </data>
 </root>

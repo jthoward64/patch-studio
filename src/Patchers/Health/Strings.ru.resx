@@ -420,4 +420,31 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} побеждает в записях и возвращает поля, намеренно изменённые нижними plugin ({1}): {2}. Слой восстановленных полей возвращает их.</value>
   </data>
+  <data name="CheckFaceGenName" xml:space="preserve">
+    <value>Лица NPC</value>
+  </data>
+  <data name="CheckFaceGenDescription" xml:space="preserve">
+    <value>NPC, в сетке FaceGen которых нет части головы, которую им даёт их запись; игра рисует их с тёмным лицом</value>
+  </data>
+  <data name="CheckFaceGenOk" xml:space="preserve">
+    <value>Сетка FaceGen каждого NPC содержит его части головы.</value>
+  </data>
+  <data name="CheckFaceGenFound" xml:space="preserve">
+    <value>Сетки FaceGen некоторых NPC сделаны для других частей головы, поэтому игра рисует их с тёмными лицами.</value>
+  </data>
+  <data name="FaceGenMismatched" xml:space="preserve">
+    <value>NPC, берущие части головы, которых нет в сетках FaceGen из {1}: {0}; {2}.</value>
+  </data>
+  <data name="FaceGenUnreadable" xml:space="preserve">
+    <value>Сетки FaceGen из {1}, которые не читаются: {0}.</value>
+  </data>
+  <data name="FaceGenInPlaceOf" xml:space="preserve">
+    <value>{0} вместо {1}</value>
+  </data>
+  <data name="FaceGenNoPlugin" xml:space="preserve">
+    <value>{0}, которого не даёт ни один plugin</value>
+  </data>
+  <data name="FaceGenEmptyLink" xml:space="preserve">
+    <value>пустая ссылка на часть головы</value>
+  </data>
 </root>

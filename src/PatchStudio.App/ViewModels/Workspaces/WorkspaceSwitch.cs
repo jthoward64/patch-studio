@@ -21,6 +21,9 @@ internal sealed class WorkspaceSwitch : ReactiveObject
             .Select((w, at) => at == 0 ? w.Focuses : w.Focuses.Select(f => (ISubject?)f).StartWith(w.Focused)));
     }
 
+    /// <summary>The workspace of that type; null when the project has none.</summary>
+    public T? Of<T>() where T : class, IWorkspace => _workspaces.OfType<T>().FirstOrDefault();
+
     public IWorkspace Current
     {
         get;

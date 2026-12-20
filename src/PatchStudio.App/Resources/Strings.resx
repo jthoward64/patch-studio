@@ -7266,4 +7266,7 @@
   <data name="HealthSelectRecords" xml:space="preserve">
     <value>Select Records</value>
   </data>
+  <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
+    <value>Open NPC Appearance</value>
+  </data>
 </root>

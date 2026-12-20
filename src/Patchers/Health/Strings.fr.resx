@@ -420,4 +420,31 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} gagne des enregistrements et rétablit des champs que des plugins inférieurs ont changés exprès ({1}) : {2}. Un calque Champs restaurés les redonne.</value>
   </data>
+  <data name="CheckFaceGenName" xml:space="preserve">
+    <value>Visages des PNJ</value>
+  </data>
+  <data name="CheckFaceGenDescription" xml:space="preserve">
+    <value>PNJ dont le maillage FaceGen n'a pas une partie de tête que leur enregistrement leur donne, que le jeu affiche avec un visage sombre</value>
+  </data>
+  <data name="CheckFaceGenOk" xml:space="preserve">
+    <value>Le maillage FaceGen de chaque PNJ a ses parties de tête.</value>
+  </data>
+  <data name="CheckFaceGenFound" xml:space="preserve">
+    <value>Les maillages FaceGen de certains PNJ ont été faits pour d'autres parties de tête, donc le jeu les affiche avec un visage sombre.</value>
+  </data>
+  <data name="FaceGenMismatched" xml:space="preserve">
+    <value>{0} PNJ prennent des parties de tête dont les maillages FaceGen de {1} n'ont pas de forme : {2}.</value>
+  </data>
+  <data name="FaceGenUnreadable" xml:space="preserve">
+    <value>{0} maillages FaceGen de {1} ne se lisent pas.</value>
+  </data>
+  <data name="FaceGenInPlaceOf" xml:space="preserve">
+    <value>{0} au lieu de {1}</value>
+  </data>
+  <data name="FaceGenNoPlugin" xml:space="preserve">
+    <value>{0}, qu'aucun plugin ne donne</value>
+  </data>
+  <data name="FaceGenEmptyLink" xml:space="preserve">
+    <value>un lien de partie de tête vide</value>
+  </data>
 </root>

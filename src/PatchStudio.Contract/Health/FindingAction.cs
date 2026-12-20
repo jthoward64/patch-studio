@@ -13,6 +13,10 @@ public closed record FindingAction;
 /// <param name="RecordType">Its type's name, as <see cref="IRecordContext.RecordType"/> gives it.</param>
 public sealed record OpenRecord(FormKey Record, string RecordType) : FindingAction;
 
+/// <param name="Layer">The project's NPC Appearance layer, by its ID.</param>
+/// <param name="Npcs">The NPCs to show in it, flagged for their FaceGen.</param>
+public sealed record OpenNpcAppearance(string Layer, IReadOnlyList<FormKey> Npcs) : FindingAction;
+
 /// <param name="Records">The records, selected together in the record list.</param>
 public sealed record SelectRecords(IReadOnlyList<FormKey> Records) : FindingAction;
 

@@ -162,7 +162,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
             canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync, _npcAppearance, _derived);
-        CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems, machine).CarryOutAsync, canStart);
+        CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems, machine, npcs => Workspaces?.Of<PatchStudio.ViewModels.Workspaces.NpcWorkspace>()?.ShowFaceGen(npcs)).CarryOutAsync, canStart);
         Health = new Health.HealthViewModel(
             this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), machine);
         _subscriptions.Add(Health.WhenAnyValue(h => h.Layers).Subscribe(Layers.ShowHealth));

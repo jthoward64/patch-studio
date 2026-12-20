@@ -423,4 +423,31 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} wins records and puts back fields lower plugins changed on purpose ({1}): {2}. A Restored Fields layer gives them back.</value>
   </data>
+  <data name="CheckFaceGenName" xml:space="preserve">
+    <value>NPC Faces</value>
+  </data>
+  <data name="CheckFaceGenDescription" xml:space="preserve">
+    <value>NPCs whose FaceGen mesh lacks a head part their record gives them, which the game draws with a dark face</value>
+  </data>
+  <data name="CheckFaceGenOk" xml:space="preserve">
+    <value>Every NPC's FaceGen mesh has its head parts.</value>
+  </data>
+  <data name="CheckFaceGenFound" xml:space="preserve">
+    <value>Some NPCs' FaceGen meshes were made for other head parts, so the game draws them with dark faces.</value>
+  </data>
+  <data name="FaceGenMismatched" xml:space="preserve">
+    <value>{0} NPCs take head parts that {1}'s FaceGen meshes have no shape of: {2}.</value>
+  </data>
+  <data name="FaceGenUnreadable" xml:space="preserve">
+    <value>{0} FaceGen meshes from {1} do not read.</value>
+  </data>
+  <data name="FaceGenInPlaceOf" xml:space="preserve">
+    <value>{0} in place of {1}</value>
+  </data>
+  <data name="FaceGenNoPlugin" xml:space="preserve">
+    <value>{0}, which no plugin gives</value>
+  </data>
+  <data name="FaceGenEmptyLink" xml:space="preserve">
+    <value>an empty head part link</value>
+  </data>
 </root>

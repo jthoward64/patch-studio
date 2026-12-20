@@ -7212,4 +7212,7 @@
   <data name="HealthSelectRecords" xml:space="preserve">
     <value>Sélectionner les enregistrements</value>
   </data>
+  <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
+    <value>Ouvrir Apparence des PNJ</value>
+  </data>
 </root>

@@ -7212,4 +7212,7 @@
   <data name="HealthSelectRecords" xml:space="preserve">
     <value>选择记录</value>
   </data>
+  <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
+    <value>打开 NPC 外观</value>
+  </data>
 </root>

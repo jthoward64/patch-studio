@@ -35,6 +35,8 @@ internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowLis
 
     public NpcFilters Filters { get; } = new();
 
+    private IReadOnlyList<FormKey>? _revealing;
+
     public ReadOnlyObservableCollection<NpcRow> Rows => _visibleRows;
 
     public IReadOnlyList<NpcRow> SelectedRows
@@ -136,6 +138,26 @@ internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowLis
             row.FaceGenMismatch = mismatched.Contains(row.Npc.Npc);
         }
         Filters.Refresh();
+        Reveal();
+    }
+
+    /// <summary>Lists only the NPCs flagged for their FaceGen, selecting the first of those given once it is listed.</summary>
+    public void ShowFaceGen(IReadOnlyList<FormKey> npcs)
+    {
+        if (!Filters.Chips.Any(c => c.Values.Contains(NpcFilterKinds.FaceGen)))
+        {
+            Filters.Add(NpcFilterKinds.FaceGen);
+        }
+        _revealing = npcs;
+        Reveal();
+    }
+
+    private void Reveal()
+    {
+        if (_revealing is not null && Rows.FirstOrDefault(r => r.FaceGenMismatch && _revealing.Contains(r.Npc.Npc)) is { } row)
+        {
+            (Selected, _revealing) = (row, null);
+        }
     }
 
     /// <summary>Marks what building the layer would warn about.</summary>

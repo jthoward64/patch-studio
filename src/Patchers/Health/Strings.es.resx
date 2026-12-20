@@ -420,4 +420,31 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} gana registros y revierte campos que plugins inferiores cambiaron a propósito ({1}): {2}. Una capa de campos restaurados los restituye.</value>
   </data>
+  <data name="CheckFaceGenName" xml:space="preserve">
+    <value>Caras de PNJ</value>
+  </data>
+  <data name="CheckFaceGenDescription" xml:space="preserve">
+    <value>PNJ cuya malla FaceGen no tiene una parte de la cabeza que su registro les da, que el juego dibuja con la cara oscura</value>
+  </data>
+  <data name="CheckFaceGenOk" xml:space="preserve">
+    <value>La malla FaceGen de cada PNJ tiene sus partes de la cabeza.</value>
+  </data>
+  <data name="CheckFaceGenFound" xml:space="preserve">
+    <value>Las mallas FaceGen de algunos PNJ se hicieron para otras partes de la cabeza, así que el juego los dibuja con la cara oscura.</value>
+  </data>
+  <data name="FaceGenMismatched" xml:space="preserve">
+    <value>{0} PNJ llevan partes de la cabeza de las que las mallas FaceGen de {1} no tienen forma: {2}.</value>
+  </data>
+  <data name="FaceGenUnreadable" xml:space="preserve">
+    <value>{0} mallas FaceGen de {1} no se pueden leer.</value>
+  </data>
+  <data name="FaceGenInPlaceOf" xml:space="preserve">
+    <value>{0} en lugar de {1}</value>
+  </data>
+  <data name="FaceGenNoPlugin" xml:space="preserve">
+    <value>{0}, que ningún plugin da</value>
+  </data>
+  <data name="FaceGenEmptyLink" xml:space="preserve">
+    <value>un enlace vacío de parte de la cabeza</value>
+  </data>
 </root>

@@ -420,4 +420,31 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} がレコードに勝ち、下位の plugin が意図して変更したフィールドを戻しています ({1}): {2}。復元フィールドのレイヤーで元に戻せます。</value>
   </data>
+  <data name="CheckFaceGenName" xml:space="preserve">
+    <value>NPCの顔</value>
+  </data>
+  <data name="CheckFaceGenDescription" xml:space="preserve">
+    <value>レコードが与える頭部パーツが FaceGen メッシュにない NPC。ゲームでは顔が暗く描かれます</value>
+  </data>
+  <data name="CheckFaceGenOk" xml:space="preserve">
+    <value>すべての NPC の FaceGen メッシュに頭部パーツがあります。</value>
+  </data>
+  <data name="CheckFaceGenFound" xml:space="preserve">
+    <value>一部の NPC の FaceGen メッシュは別の頭部パーツ用に作られているため、ゲームでは顔が暗く描かれます。</value>
+  </data>
+  <data name="FaceGenMismatched" xml:space="preserve">
+    <value>{1} の FaceGen メッシュに形状がない頭部パーツを使う NPC が {0} 体あります: {2}。</value>
+  </data>
+  <data name="FaceGenUnreadable" xml:space="preserve">
+    <value>{1} の FaceGen メッシュのうち {0} 個が読み込めません。</value>
+  </data>
+  <data name="FaceGenInPlaceOf" xml:space="preserve">
+    <value>{1} の代わりに {0}</value>
+  </data>
+  <data name="FaceGenNoPlugin" xml:space="preserve">
+    <value>{0}（どの plugin にもありません）</value>
+  </data>
+  <data name="FaceGenEmptyLink" xml:space="preserve">
+    <value>空の頭部パーツリンク</value>
+  </data>
 </root>

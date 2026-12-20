@@ -42,6 +42,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
             await carryOut(row.Finding.Action!).ConfigureAwait(true);
             _requests.OnNext(new Request(_session, null));
         });
+        ChooseRecords = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => carryOut(new SelectRecords(row.Records)));
         Acknowledge = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => Acknowledging(act, () => _reading!.Acknowledged.Of(row.Check, row.Finding)));
         AcknowledgeKind = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => act([new AcknowledgeFindings([new CodeAcknowledged(row.Check, row.Finding.Code)])]));
         AcknowledgeCheck = ReactiveCommand.CreateFromTask<CheckRowViewModel>(row => act([new AcknowledgeFindings([new CheckAcknowledged(row.Name)])]));
@@ -51,7 +52,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         ShowAll = ReactiveCommand.Create(() => ShowLayer(null));
         Run = ReactiveCommand.Create<CheckRowViewModel>(row => _requests.OnNext(new Request(_session, row.Name)));
         RunFull = ReactiveCommand.Create<CheckRowViewModel>(row => _requests.OnNext(new Request(_session, row.Name, Thorough: true)));
-        _subscriptions.Add(Observable.Merge(CarryOut.ThrownExceptions, Acknowledge.ThrownExceptions, AcknowledgeKind.ThrownExceptions, AcknowledgeCheck.ThrownExceptions,
+        _subscriptions.Add(Observable.Merge(CarryOut.ThrownExceptions, ChooseRecords.ThrownExceptions, Acknowledge.ThrownExceptions, AcknowledgeKind.ThrownExceptions, AcknowledgeCheck.ThrownExceptions,
                 Unacknowledge.ThrownExceptions, Forget.ThrownExceptions)
             .Subscribe(e => Message = ProblemText.Of(e)));
         _subscriptions.Add(this.WhenAnyValue(h => h.Worst).Subscribe(_ =>
@@ -162,6 +163,9 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     public IObservable<Unit> Worsened => _worsened;
 
     public ReactiveCommand<FindingRowViewModel, Unit> CarryOut { get; }
+
+    /// <summary>Selects the records a finding lists in the record list.</summary>
+    public ReactiveCommand<FindingRowViewModel, Unit> ChooseRecords { get; }
 
     public ReactiveCommand<FindingRowViewModel, Unit> Acknowledge { get; }
 

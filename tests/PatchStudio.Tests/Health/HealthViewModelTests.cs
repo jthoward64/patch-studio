@@ -271,6 +271,10 @@ public sealed class HealthViewModelTests
         var origin = Dirty()!.Findings[0];
         (origin.Finding.Code, origin.SubjectList).ShouldBe(("SameAsOrigin", "Patch.esp\nPlain\nFancy"));
         origin.Text.ShouldStartWith("Patch.esp carries records unchanged from the plugins that add them (2)", Case.Sensitive);
+        origin.Records.ShouldBe([plain.FormKey, fancy.FormKey]);
+        await health.ChooseRecords.Execute(origin).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Records!.SelectedRows.Count == 2, "the finding's records selected").ConfigureAwait(true);
+        project.Records!.SelectedRows.Select(r => r.Record.FormKey).ShouldBe([plain.FormKey, fancy.FormKey], ignoreOrder: true);
         Dirty()!.Text.ShouldEndWith("Records were compared with the plugin that adds them; Run Full compares them with each plugin's masters.", Case.Sensitive);
 
         await health.RunFull.Execute(Dirty()!).ToTask().ConfigureAwait(true);

@@ -7263,4 +7263,7 @@
   <data name="FieldNameDestructible" xml:space="preserve">
     <value>Destruction data</value>
   </data>
+  <data name="HealthSelectRecords" xml:space="preserve">
+    <value>Select Records</value>
+  </data>
 </root>

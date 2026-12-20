@@ -7209,4 +7209,7 @@
   <data name="FieldNameDestructible" xml:space="preserve">
     <value>破壊データ</value>
   </data>
+  <data name="HealthSelectRecords" xml:space="preserve">
+    <value>レコードを選択</value>
+  </data>
 </root>

@@ -13,6 +13,9 @@ public closed record FindingAction;
 /// <param name="RecordType">Its type's name, as <see cref="IRecordContext.RecordType"/> gives it.</param>
 public sealed record OpenRecord(FormKey Record, string RecordType) : FindingAction;
 
+/// <param name="Records">The records, selected together in the record list.</param>
+public sealed record SelectRecords(IReadOnlyList<FormKey> Records) : FindingAction;
+
 /// <param name="Layer">The project's layer, by its ID.</param>
 public sealed record RerunLayer(string Layer) : FindingAction;
 

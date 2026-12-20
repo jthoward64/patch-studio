@@ -23,7 +23,7 @@ namespace PatchStudio.Tests.Health;
 public sealed class FindingActionsTests
 {
     [Fact]
-    public Task RunsRecipesOpensARecordMovesALayerAndRerunsItAndSaysWhenWhatAFixNamesIsGone() => Headless.Run(async () =>
+    public Task RunsRecipesOpensARecordSelectsRecordsMovesALayerAndRerunsItAndSaysWhenWhatAFixNamesIsGone() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var fixture = RecipeRunFixture.Add(game);
@@ -41,6 +41,10 @@ public sealed class FindingActionsTests
 
         await CarryOut(new OpenRecord(fixture.Other, "Armor")).ConfigureAwait(true);
         await Ui.Until(() => project.Records!.Selected?.Record.FormKey == fixture.Other, "the other armor selected").ConfigureAwait(true);
+
+        await CarryOut(new SelectRecords([fixture.Plain, fixture.Other])).ConfigureAwait(true);
+        await Ui.Until(() => project.Records!.SelectedRows.Select(r => r.Record.FormKey).Order().SequenceEqual(new[] { fixture.Plain, fixture.Other }.Order()),
+            "both armors selected").ConfigureAwait(true);
 
         await Ui.Until(() => Order().Count == 2, "both layers listed").ConfigureAwait(true);
         var below = Order().IndexOf(hand) > Order().IndexOf(run);

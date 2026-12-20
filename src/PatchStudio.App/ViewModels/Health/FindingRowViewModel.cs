@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Health;
 using PatchStudio.Resources;
 
@@ -28,6 +29,9 @@ internal sealed record FindingRowViewModel(
     public bool IsProblem => Finding.Level == HealthLevel.Problem;
 
     public string Text => ProblemText.Of(Finding.Problem);
+
+    /// <summary>The records it lists, to select together; empty when it lists none or offers to open its one.</summary>
+    public IReadOnlyList<FormKey> Records => Finding.Action is OpenRecord ? [] : [.. Finding.Subjects.OfType<RecordSubject>().Select(s => s.Record).Distinct()];
 
     /// <summary>The fix's button; null when nothing can fix it.</summary>
     public string? ActionText => Finding.Action is { } action ? FindingActionText.Of(action) : null;

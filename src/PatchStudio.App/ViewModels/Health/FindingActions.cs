@@ -39,6 +39,7 @@ internal sealed class FindingActions(
     private Task<bool> CarriedOutAsync(FindingAction action) => action switch
     {
         OpenRecord open => Task.FromResult(Opened(open)),
+        SelectRecords select => Task.FromResult(Selected(select)),
         RerunLayer rerun => layers.Row(rerun.Layer) is { } row ? Ran(layers.Build, row) : Task.FromResult(false),
         MoveLayer move => layers.CanDrop(move.Layer, move.Other)
             ? Ran(layers.Drop, (move.Layer, move.Other, move.Above ? LayerDrop.Above : LayerDrop.Below))
@@ -71,6 +72,16 @@ internal sealed class FindingActions(
             list.Kind = kind;
         }
         list.Reveal(kind, open.Record);
+        return true;
+    }
+
+    private bool Selected(SelectRecords select)
+    {
+        if (records() is not { } list)
+        {
+            return false;
+        }
+        list.Choose(select.Records.ToHashSet());
         return true;
     }
 

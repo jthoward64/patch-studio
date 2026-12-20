@@ -11,6 +11,7 @@ internal static class FindingActionText
     public static string Of(FindingAction action) => action switch
     {
         OpenRecord => Strings.HealthActionOpenRecord,
+        SelectRecords => Strings.HealthSelectRecords,
         RerunLayer => Strings.LayersBuild,
         MoveLayer => Strings.HealthActionMoveLayer,
         OpenLayerSettings => Strings.HealthActionOpenSettings,

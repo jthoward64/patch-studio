@@ -19,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <DropDownButton Name="ViewOptions" Content="⋯" ToolTip.Tip="{x:Static res:Strings.Mesh3DViewOptions}" AutomationProperties.Name="{x:Static res:Strings.Mesh3DViewOptions}">
           <DropDownButton.Flyout>
             <MenuFlyout>
-              <MenuItem Header="{x:Static res:Strings.Mesh3DShowBody}" ToggleType="CheckBox" IsChecked="{Binding ShowBody, Mode=TwoWay}" IsEnabled="{Binding IsWorn}" />
+              <MenuItem Header="{x:Static res:Strings.Mesh3DShowBody}" ToggleType="CheckBox" IsChecked="{Binding ShowBody, Mode=TwoWay}" IsEnabled="{Binding CanShowBody}" />
               <MenuItem Header="{x:Static res:Strings.Mesh3DShowSkin}" ToggleType="CheckBox" IsChecked="{Binding ShowSkin, Mode=TwoWay}" ToolTip.Tip="{x:Static res:Strings.Mesh3DShowSkinTip}" />
               <MenuItem Header="{x:Static res:Strings.Mesh3DShowRays}" ToggleType="CheckBox" IsChecked="{Binding ShowRays, Mode=TwoWay}" IsEnabled="{Binding CanShowRays}" />
             </MenuFlyout>

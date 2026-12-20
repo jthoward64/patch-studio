@@ -80,8 +80,25 @@ internal sealed class NpcOptionsViewModel : ReactiveObject, IDisposable
     public NpcOptionRow? Selected
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            if (!_showing)
+            {
+                Picked = value;
+            }
+        }
     }
+
+    /// <summary>The row the user picked for the NPC shown, which the side panels then show; null until one is picked.</summary>
+    public NpcOptionRow? Picked
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    // set while the rows are filled, which leaves what the user picked alone
+    private bool _showing;
 
     /// <summary>Gives the NPC the row's face, or the selected one's.</summary>
     public ReactiveCommand<NpcOptionRow?, Unit> Choose { get; }
@@ -102,10 +119,15 @@ internal sealed class NpcOptionsViewModel : ReactiveObject, IDisposable
     /// <param name="npcs">The modlist's NPCs, naming races and the NPCs whose faces others take.</param>
     public void Show(NpcRow? npc, NpcFaceChoices faces, bool facesOnly, ModlistNpcs npcs)
     {
-        var (plugin, donor) = Npc == npc ? (Selected?.Option.Plugin, Selected?.Donor) : default;
+        var same = Npc == npc;
+        var (plugin, donor) = same ? (Selected?.Option.Plugin, Selected?.Donor) : default;
+        var picked = same ? Picked : null;
         Npc = npc;
         Rows = npc is null ? [] : NpcOptionRow.Of(npc.Npc, faces.Chosen.GetValueOrDefault(npc.Npc.Npc), facesOnly, npcs);
+        _showing = true;
         Selected = Rows.FirstOrDefault(r => r.Donor == donor && r.Alike.Any(o => o.Plugin == plugin)) ?? Rows.FirstOrDefault(r => r.IsChosen || r.IsLoadOrders);
+        _showing = false;
+        Picked = picked is null ? null : Rows.FirstOrDefault(r => r.From == picked.From && r.Alike.Any(o => o.Plugin == picked.Option.Plugin));
     }
 
     public void Dispose()

@@ -6,12 +6,14 @@ using Avalonia.Controls;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Assets;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.NpcAppearance;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Workspaces;
 using PatchStudio.Views.NpcAppearance;
 using Shouldly;
 
@@ -172,6 +174,42 @@ public sealed class NpcWorkspaceTests
         await Ui.Until(() => Found().Build is { Tag: null }, "the layer built", () => $"{Found().Build}").ConfigureAwait(true);
         (editor.EditsOfLayer, editor.Tab) = (true, NpcAppearanceEditorViewModel.EditsTab);
         await Ui.Until(() => editor.Edits.Rows.Any(r => r.Summary.FormKey == preset.FormKey), "the Preset's Edits").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AnNpcFocusesItsWinningHeadAndAPickedFaceItsOwnFromItsModUntilAnotherNpcIs() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var (lydia, _) = Npcs(game);
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddNpcAppearance.Execute().ToTask().ConfigureAwait(true);
+        var workspace = project.Workspaces!.Current;
+        var list = workspace.List.ShouldBeOfType<NpcListViewModel>();
+        var editor = workspace.Editor.ShouldBeOfType<NpcAppearanceEditorViewModel>();
+        await Ui.Until(() => list.Rows.Count > 0, "the NPCs read").ConfigureAwait(true);
+        List<ISubject> focuses = [];
+        using var following = workspace.Focuses.Subscribe(focuses.Add);
+        static bool IsLydias(ModelFile head, FormKey npc) => head.Part == ModelPart.Head && head.Path.EndsWith($"{npc.ID:X8}.nif", StringComparison.OrdinalIgnoreCase);
+
+        list.Selected = list.Rows.Single(r => r.EditorId == "Lydia");
+        var winner = workspace.Focused.ShouldBeOfType<RecordSubject>();
+        var winning = (await winner.MeshesAsync().ConfigureAwait(true)).ShouldHaveSingleItem();
+        (IsLydias(winning, lydia), winning.Mod).ShouldBe((true, null));
+
+        editor.Options.Selected = editor.Options.Rows.Single(r => r.Plugins == "FaceA.esp");
+        var picked = workspace.Focused.ShouldBeOfType<NpcOptionSubject>();
+        focuses[^1].Key.ShouldBe(picked.Key);
+        var head = (await picked.MeshesAsync().ConfigureAwait(true)).ShouldHaveSingleItem();
+        (IsLydias(head, lydia), head.Mod).ShouldBe((true, "FaceA"));
+
+        await editor.Options.Choose.Execute(editor.Options.Picked).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => list.Selected!.Chosen == "FaceA.esp", "Lydia's face").ConfigureAwait(true);
+        workspace.Focused.ShouldNotBeNull().Key.ShouldBe(picked.Key);
+
+        list.Selected = list.Rows.Single(r => r.EditorId == "Faendal");
+        workspace.Focused.ShouldBeOfType<RecordSubject>();
+        focuses[^1].ShouldBeOfType<RecordSubject>();
     });
 
     [Fact]

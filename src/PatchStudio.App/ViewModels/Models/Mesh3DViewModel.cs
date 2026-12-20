@@ -50,6 +50,12 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
             Choices = MeshGroup.Of(Files);
+            this.RaisePropertyChanged(nameof(HasWeights));
+            // an NPC's body starts at its own weight
+            if (Files.Select(f => f.Weight).FirstOrDefault(w => w is not null) is { } weight)
+            {
+                Weight = (int)MathF.Round(weight);
+            }
             var sex = Choice?.Sex ?? previewSex();
             // the user's choice where this record has one like it; else what is worn, of the chosen sex if it has one; another race's meshes only when nothing is worn
             var selected = Choices.FirstOrDefault(g => g.Kind == Choice)
@@ -76,7 +82,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
                 return [];
             }
             var wearer = ShowBody && g.Sex is { } sex ? _body.Where(b => b.Sex == sex).ToList() : [];
-            var cast = ShowRays && rays && g.Sex is { } raySex ? subject.RaysAsync(raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
+            var cast = ShowRays && rays && g.Kind.Part == ModelPart.Addon && g.Sex is { } raySex ? subject.RaysAsync(raySex) : Task.FromResult<IReadOnlyList<RenderPart>>([]);
             var skin = ShowSkin;
             static async Task<IEnumerable<WeightedPart>> Drawn(Task<IReadOnlyList<RenderPart>> high, Task<IReadOnlyList<RenderPart>>? low)
             {
@@ -143,6 +149,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
                 Choice = value.Kind;
             }
             this.RaisePropertyChanged(nameof(IsWorn));
+            this.RaisePropertyChanged(nameof(CanShowBody));
             this.RaisePropertyChanged(nameof(HasWeights));
             this.RaisePropertyChanged(nameof(CanShowRays));
         }
@@ -166,11 +173,14 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
         }
     }
 
-    /// <summary>Whether the meshes drawn are worn, an armor addon's models for one sex, so a body and mesh shape rays go with them.</summary>
-    public bool IsWorn => Selected?.Sex is not null;
+    /// <summary>Whether the meshes drawn are worn, an armor addon's models for one sex, so mesh shape rays go with them.</summary>
+    public bool IsWorn => Selected is { Kind.Part: ModelPart.Addon, Sex: not null };
 
-    /// <summary>Whether the meshes drawn differ by the wearer's weight.</summary>
-    public bool HasWeights => Selected?.HasWeights ?? false;
+    /// <summary>Whether the meshes drawn are for one sex, worn or an NPC's head, so a body can be drawn with them.</summary>
+    public bool CanShowBody => Selected?.Sex is not null;
+
+    /// <summary>Whether the meshes drawn, or the body drawn with them, differ by the wearer's weight.</summary>
+    public bool HasWeights => (Selected?.HasWeights ?? false) || (ShowBody && Selected?.Sex is { } sex && _body.Any(b => b.Sex == sex && b.LowPath is not null));
 
     /// <summary>The wearer's weight, from 0 to 100.</summary>
     public int Weight
@@ -198,7 +208,11 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
     public bool ShowBody
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(HasWeights));
+        }
     } = true;
 
     /// <summary>Whether skin is drawn with its own textures rather than the pattern standing in for it.</summary>

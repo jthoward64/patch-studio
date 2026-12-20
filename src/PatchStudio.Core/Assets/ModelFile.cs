@@ -10,6 +10,9 @@ public enum ModelPart
     Ground,
     Model,
     Addon,
+
+    /// <summary>An NPC's FaceGen head, its head parts shaped into one mesh.</summary>
+    Head,
 }
 
 /// <param name="Part">Which model of the record.</param>
@@ -27,6 +30,14 @@ public sealed record ModelFile(ModelPart Part, string Path, string? Skeleton = n
     /// <summary>Its mesh at the lowest weight, relative to the data folder, where <see cref="Path"/> is only that at the highest; null where it is one mesh or that is not told.</summary>
     public string? LowPath { get; init; }
 
+    /// <summary>A mod whose own copy of it, and of the textures it names, is read where it has one, enabled or not, as a face mod's
+    /// FaceGen is; null for the copies the game loads.</summary>
+    public string? Mod { get; init; }
+
+    /// <summary>For a <see cref="ModelPart.Head"/>, its NPC's weight from 0 to 100, which its body is drawn at first; null where the game
+    /// shapes bodies otherwise.</summary>
+    public float? Weight { get; init; }
+
     /// <summary>Whether the game puts it on the wearer the item is measured on.</summary>
     public bool Worn { get; init; }
 
@@ -38,9 +49,10 @@ public sealed record ModelFile(ModelPart Part, string Path, string? Skeleton = n
 
     /// <summary>Equal when every part is, its lists compared item by item.</summary>
     public bool Equals(ModelFile? other) =>
-        other is not null && Part == other.Part && Addon == other.Addon && Worn == other.Worn && LowPath == other.LowPath && Key([this]) == Key([other]);
+        other is not null && Part == other.Part && Addon == other.Addon && Worn == other.Worn && LowPath == other.LowPath && Mod == other.Mod && Weight == other.Weight
+        && Key([this]) == Key([other]);
 
-    public override int GetHashCode() => HashCode.Combine(Part, Path, Sex, Addon);
+    public override int GetHashCode() => HashCode.Combine(Part, Path, Sex, Addon, Mod);
 
     /// <summary>What of a set of meshes a cast reads: the files, the skeleton each is placed on, what is drawn with them and what their shapes are drawn with; equal for sets that cast alike.</summary>
     public static string Key(IEnumerable<ModelFile> files) =>

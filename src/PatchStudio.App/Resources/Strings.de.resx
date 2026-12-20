@@ -2889,6 +2889,9 @@
   <data name="ModelGround" xml:space="preserve">
     <value>Boden</value>
   </data>
+  <data name="ModelHead" xml:space="preserve">
+    <value>Kopf</value>
+  </data>
   <data name="ModelModel" xml:space="preserve">
     <value>Modell</value>
   </data>

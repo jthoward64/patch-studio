@@ -8,6 +8,8 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Core.Caching;
+using PatchStudio.Core.Games;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.VirtualFiles;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
@@ -23,11 +25,42 @@ public static class ModelAssets
     public static IReadOnlyList<ModelInfo> Of(ProjectSession session, Contract.IRecordContext record) =>
         [.. Files(session, record).Select(file => Read(session, file))];
 
-    /// <summary>The meshes an item is drawn from, its armor addons resolved to their winning versions, those <see cref="Worn"/> lists first.</summary>
+    /// <summary>The meshes an item is drawn from, its armor addons resolved to their winning versions, those <see cref="Worn"/> lists first;
+    /// for an NPC, its FaceGen head.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The item, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
     public static IReadOnlyList<ModelFile> Files(ProjectSession session, Contract.IRecordContext record) =>
-        ModelFiles.WornFirst(record.Record, Linked(session, record), Wearer(session, record));
+        IsNpc(record.Record) ? [Head(session, record.Record, record.Record.FormKey, null)] : ModelFiles.WornFirst(record.Record, Linked(session, record), Wearer(session, record));
+
+    /// <summary>The FaceGen head an NPC is drawn with, placed on the skeleton of its body for its sex.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="npc">The NPC as the plugin giving its face has it.</param>
+    /// <param name="face">The NPC whose FaceGen it wears: itself, or another whose face it takes.</param>
+    /// <param name="mod">The mod whose FaceGen is read; null for the files the game loads.</param>
+    public static ModelFile Head(ProjectSession session, IMajorRecordGetter npc, FormKey face, string? mod)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(npc);
+        var appearance = KnownGames.For(session.Records.Data.Source.Release).NpcAppearance;
+        var sex = appearance.Sex(npc);
+        var skeleton = Body(session, npc).FirstOrDefault(b => b.Sex == sex)?.Skeleton;
+        return new ModelFile(ModelPart.Head, appearance.FaceGenFiles(face)[0], skeleton, sex) { Mod = mod, Weight = appearance.Weight(npc) };
+    }
+
+    private static bool IsNpc(IMajorRecordGetter record) => record is Skyrim.INpcGetter or Fallout4.INpcGetter;
+
+    /// <summary>An NPC's whole naked body: the armor it wears as its body, else its race's skin.</summary>
+    /// <param name="session">The project.</param>
+    /// <param name="npc">The NPC as a plugin has it.</param>
+    public static IReadOnlyList<ModelFile> Body(ProjectSession session, IMajorRecordGetter npc)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(npc);
+        var appearance = KnownGames.For(session.Records.Data.Source.Release).NpcAppearance;
+        var race = appearance.Race(npc);
+        var own = appearance.Skin(npc);
+        return !own.IsNull && Find(session, own) is { } skin ? ModelFiles.Of(skin, key => Find(session, key), race, 0) : RaceSkin(session, race, 0);
+    }
 
     /// <summary>The meshes an armor puts on whoever wears it, as <see cref="Wearer"/> picks them.</summary>
     /// <param name="session">The project.</param>
@@ -93,8 +126,9 @@ public static class ModelAssets
     /// <summary>The naked body an armor is worn over: its wearer's skin (see <see cref="Wearer"/>), less the parts in the armor's slots.</summary>
     /// <param name="session">The project.</param>
     /// <param name="record">The armor, read earlier through <see cref="ProjectSession.Contexts"/>.</param>
-    /// <returns>Empty for a record that is not an armor, or whose race has no skin.</returns>
-    public static IReadOnlyList<ModelFile> Body(ProjectSession session, Contract.IRecordContext record) => RaceSkin(session, record, whole: false);
+    /// <returns>Empty for a record that is not an armor, or whose race has no skin; for an NPC, its whole body.</returns>
+    public static IReadOnlyList<ModelFile> Body(ProjectSession session, Contract.IRecordContext record) =>
+        IsNpc(record.Record) ? Body(session, record.Record) : RaceSkin(session, record, whole: false);
 
     /// <summary>The whole naked body an armor is worn over, the parts in its slots included.</summary>
     /// <param name="session">The project.</param>
@@ -134,10 +168,12 @@ public static class ModelAssets
     /// <summary>A texture's dimensions, from its header alone; null when the data folder lacks it.</summary>
     /// <param name="session">The project, for the data folder.</param>
     /// <param name="path">Relative to <c>Textures</c>, as a texture set names it.</param>
+    /// <param name="mod">A mod whose own copy is read where it has one; null for the copy the game loads.</param>
     /// <exception cref="InvalidDataException">The file is not a DDS texture.</exception>
-    public static (int Width, int Height)? TextureSize(ProjectSession session, string path)
+    public static (int Width, int Height)? TextureSize(ProjectSession session, string path, string? mod = null)
     {
-        using var stream = session.Modlist.OpenFile(TexturePath(path));
+        ArgumentNullException.ThrowIfNull(session);
+        using var stream = ModFiles.Read(session.Modlist.Data, TexturePath(path), mod) is { } file ? session.Modlist.Data.OpenRead(file) : null;
         return stream is null ? null : DdsImage.Size(stream);
     }
 
@@ -145,9 +181,11 @@ public static class ModelAssets
     /// <param name="session">The project, for the data folder.</param>
     /// <param name="path">Relative to <c>Textures</c>, as a texture set names it.</param>
     /// <param name="maxSize">The largest width or height wanted.</param>
-    public static DdsImage? Texture(ProjectSession session, string path, int maxSize = int.MaxValue)
+    /// <param name="mod">A mod whose own copy is read where it has one; null for the copy the game loads.</param>
+    public static DdsImage? Texture(ProjectSession session, string path, int maxSize = int.MaxValue, string? mod = null)
     {
-        using var stream = session.Modlist.ReadTexture(TexturePath(path), maxSize);
+        ArgumentNullException.ThrowIfNull(session);
+        using var stream = session.Modlist.ReadTexture(TexturePath(path), maxSize, mod);
         return stream is null ? null : DdsImage.Decode(stream, maxSize);
     }
 
@@ -174,7 +212,7 @@ public static class ModelAssets
         {
             try
             {
-                return NifCache.Use(session.Modlist, mesh, file => NifGeometry.Read(file, Skeleton));
+                return NifCache.Use(session.Modlist, mesh, nif => NifGeometry.Read(nif, Skeleton), file.Mod);
             }
             catch (ProblemException e) when (skipped is not null && mesh != file.Path && e.Problem is UnreadableFile)
             {
@@ -283,11 +321,11 @@ public static class ModelAssets
         var shapes = new List<NifShape>();
         foreach (var mesh in new[] { file.Path }.Concat(file.Attachments))
         {
-            if (!session.Modlist.FileExists(mesh))
+            if (ModFiles.Read(session.Modlist.Data, mesh, file.Mod) is null)
             {
                 return new ModelInfo(file, shapes, new NotInDataFolder(mesh));
             }
-            if (!Untrusted.Run(() => NifCache.Use(session.Modlist, mesh, NifShapes.Read)).TryGet(out var read, out var error))
+            if (!Untrusted.Run(() => NifCache.Use(session.Modlist, mesh, NifShapes.Read, file.Mod)).TryGet(out var read, out var error))
             {
                 return new ModelInfo(file, shapes, error);
             }

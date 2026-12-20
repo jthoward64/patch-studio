@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Games;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Records;
 
@@ -42,7 +43,7 @@ public static class NpcDonors
     internal static (FaceGenSource Source, string? Mod) FaceGenOf(Modlists.GameData data, INpcAppearance appearance, FormKey npc, string mod)
     {
         var path = appearance.FaceGenFiles(npc)[0];
-        return FaceFiles.Of(data, path, mod) is not null ? (FaceGenSource.Own, mod)
+        return ModFiles.Of(data, path, mod) is not null ? (FaceGenSource.Own, mod)
             : data.Providers(path) is [.., var pack] ? (FaceGenSource.Pack, pack.Installed.Layer.Name)
             : (FaceGenSource.None, null);
     }

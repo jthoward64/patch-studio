@@ -64,6 +64,10 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
 
     public FormKey Skin(IMajorRecordGetter npc) => ((INpcGetter)npc).WornArmor.FormKey;
 
+    public MaleFemaleGender Sex(IMajorRecordGetter npc) => ((INpcGetter)npc).Configuration.Flags.HasFlag(NpcConfiguration.Flag.Female) ? MaleFemaleGender.Female : MaleFemaleGender.Male;
+
+    public float? Weight(IMajorRecordGetter npc) => ((INpcGetter)npc).Weight;
+
     public IEnumerable<string> Files(IMajorRecordGetter record) =>
         record is IAssetLinkContainerGetter assets ? assets.EnumerateAssetLinks(AssetLinkQuery.Listed).Select(a => a.DataRelativePath.Path) : [];
 

@@ -20,6 +20,9 @@ internal sealed record NpcOptionRow(IReadOnlyList<NpcOption> Alike, bool IsChose
     /// <summary>The name of the NPC whose face it is, when the layer chose another NPC's face.</summary>
     public string? Donor { get; init; }
 
+    /// <summary>The NPC whose face it is, when the layer chose another NPC's face; null for the NPC's own.</summary>
+    public FormKey? From { get; init; }
+
     /// <summary>What else to know about it, after what every row says.</summary>
     public IReadOnlyList<string> Extra { get; init; } = [];
 
@@ -54,7 +57,7 @@ internal sealed record NpcOptionRow(IReadOnlyList<NpcOption> Alike, bool IsChose
         var loadOrders = npc.Options.LastOrDefault(o => o.Plugin == npc.Winner) ?? npc.Options[0];
         var own = choice is { Donor: null } ? choice : null;
         var borrowed = choice is { Donor: { } donor } && npcs.Donor(donor, choice.Plugin) is { } face
-            ? new NpcOptionRow([face.Option], true, false, npcs.FormName) { Donor = npcs.NameOf(donor), Extra = RaceNote(choice.TakesRace, face, NpcChoosing.RaceOf(npc, npcs), npcs.FormName) }
+            ? new NpcOptionRow([face.Option], true, false, npcs.FormName) { Donor = npcs.NameOf(donor), From = donor, Extra = RaceNote(choice.TakesRace, face, NpcChoosing.RaceOf(npc, npcs), npcs.FormName) }
             : null;
         return
         [

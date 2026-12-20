@@ -22,6 +22,8 @@ internal sealed class FakeSubject(string name) : ISubject
 
     public IReadOnlyList<ModelFile> Meshes { get; init; } = [];
 
+    public IReadOnlyList<ModelFile> Body { get; init; } = [];
+
     public object? Look { get; init; }
 
     /// <summary>Draws a mesh, skin with its own textures when asked.</summary>
@@ -44,7 +46,7 @@ internal sealed class FakeSubject(string name) : ISubject
 
     public Task<IReadOnlyList<ModelFile>> MeshesAsync() => Task.FromResult(Meshes);
 
-    public Task<IReadOnlyList<ModelFile>> BodyAsync() => Task.FromResult<IReadOnlyList<ModelFile>>([]);
+    public Task<IReadOnlyList<ModelFile>> BodyAsync() => Task.FromResult(Body);
 
     public Task<IReadOnlyList<RenderPart>> DrawAsync(ModelFile file, bool skin) => Task.FromResult(Drawn(file, skin));
 

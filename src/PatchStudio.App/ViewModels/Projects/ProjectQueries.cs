@@ -103,6 +103,13 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
         }).ConfigureAwait(false);
     }
 
+    /// <summary>A face as one plugin gives an NPC, to draw: its FaceGen head from the mod that has it, and the body it is made for; null when the plugin has no such NPC.</summary>
+    public async Task<(ModelFile? Head, IReadOnlyList<ModelFile> Body)?> NpcFaceAsync(FormKey face, ModKey plugin, string? faceGenMod)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(() => NpcHeads.Of(session, face, plugin, faceGenMod)).ConfigureAwait(false);
+    }
+
     /// <summary>What building the NPC Appearance layer would name on its log, worked out without building.</summary>
     public async Task<NpcAppearance.NpcWarnings> NpcWarningsAsync(string layer, CancellationToken cancel)
     {
@@ -156,7 +163,7 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
     {
         var session = await opening().ConfigureAwait(false);
         return await _read.GetOrCreateValue(session).Drawings.Get(
-            (file, skin), async key => await DrawnAsync(session, await Task.Run(() => ModelAssets.Geometry(session, key.File)).ConfigureAwait(false), key.Skin).ConfigureAwait(false)).ConfigureAwait(false);
+            (file, skin), async key => await DrawnAsync(session, await Task.Run(() => ModelAssets.Geometry(session, key.File)).ConfigureAwait(false), key.Skin, key.File.Mod).ConfigureAwait(false)).ConfigureAwait(false);
     }
 
     /// <summary>Draws a mesh the data folder does not have, with textures from it.</summary>
@@ -165,22 +172,24 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
     public async Task<IReadOnlyList<RenderPart>> DrawAsync(byte[] mesh, bool skin)
     {
         var session = await opening().ConfigureAwait(false);
-        return await DrawnAsync(session, await Task.Run(() => ModelAssets.GeometryOf(session, new MemoryStream(mesh))).ConfigureAwait(false), skin).ConfigureAwait(false);
+        return await DrawnAsync(session, await Task.Run(() => ModelAssets.GeometryOf(session, new MemoryStream(mesh))).ConfigureAwait(false), skin, null).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyList<RenderPart>> DrawnAsync(ProjectSession session, IReadOnlyList<MeshPart> parts, bool skin) =>
+    private async Task<IReadOnlyList<RenderPart>> DrawnAsync(ProjectSession session, IReadOnlyList<MeshPart> parts, bool skin, string? mod) =>
         // shapes the game leaves undrawn, such as an author's hidden helper shell or ground plane, are not drawn either
         await Task.WhenAll(parts.Where(p => p.Shape.Drawn).Select(async part =>
         {
             // skin unasked for: a pattern the size of its texture stands in, whichever mesh carries it
             if (part.Shape.Skin && !skin)
             {
-                var size = part.Shape.Textures is [{ Length: > 0 } texture, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, texture))).ConfigureAwait(false) : null;
+                var size = part.Shape.Textures is [{ Length: > 0 } texture, ..] ? await Task.Run(() => Untrusted(() => ModelAssets.TextureSize(session, texture, mod))).ConfigureAwait(false) : null;
                 return new RenderPart(part, await CheckerAsync(session, size ?? (1024, 1024)).ConfigureAwait(false), null);
             }
-            var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(session, d) : Task.FromResult<RgbaImage?>(null);
-            var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(session, n) : Task.FromResult<RgbaImage?>(null);
-            return new RenderPart(part, await diffuse.ConfigureAwait(false), await normal.ConfigureAwait(false));
+            var diffuse = part.Shape.Textures is [{ Length: > 0 } d, ..] ? DrawnTexture(session, d, mod) : Task.FromResult<RgbaImage?>(null);
+            var normal = part.Shape.Textures is [_, { Length: > 0 } n, ..] ? DrawnTexture(session, n, mod) : Task.FromResult<RgbaImage?>(null);
+            var faceTint = part.Shape is { FaceTint: true, Textures: [_, _, _, _, _, _, { Length: > 0 } t, ..] } ? DrawnTexture(session, t, mod) : Task.FromResult<RgbaImage?>(null);
+            var colour = await diffuse.ConfigureAwait(false) is { } found ? ShapeTints.Apply(found, await faceTint.ConfigureAwait(false), part.Shape.Tint) : null;
+            return new RenderPart(part, colour, await normal.ConfigureAwait(false));
         })).ConfigureAwait(false);
 
     private Task<RgbaImage> CheckerAsync(ProjectSession session, (int Width, int Height) size) =>
@@ -188,12 +197,12 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
 
     // a texture that is missing or does not decode, for whatever reason, leaves its shape untextured
     [SuppressMessage("Design", "CA1031", Justification = "Third-party texture data can fail to decode in any way; the shape is drawn without it")]
-    private async Task<RgbaImage?> DrawnTexture(ProjectSession session, string path)
+    private async Task<RgbaImage?> DrawnTexture(ProjectSession session, string path, string? mod)
     {
         try
         {
             return await _read.GetOrCreateValue(session).DrawnTextures.Get(
-                path, key => Task.Run(() => ModelAssets.Texture(session, key, 1024) is { } image ? RgbaImage.Of(image) : null)).ConfigureAwait(false);
+                mod is null ? path : $"{mod}>{path}", _ => Task.Run(() => ModelAssets.Texture(session, path, 1024, mod) is { } image ? RgbaImage.Of(image) : null)).ConfigureAwait(false);
         }
         catch (Exception)
         {

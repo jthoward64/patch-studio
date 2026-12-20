@@ -31,6 +31,11 @@ internal interface INpcAppearance
     /// <summary>The armor the NPC wears as its body.</summary>
     FormKey Skin(IMajorRecordGetter npc);
 
+    MaleFemaleGender Sex(IMajorRecordGetter npc);
+
+    /// <summary>Its weight from 0 to 100, which picks between its body's thinnest and heaviest meshes; null where the game shapes bodies otherwise.</summary>
+    float? Weight(IMajorRecordGetter npc);
+
     /// <summary>The form list of the races a head part is for; null for none.</summary>
     FormKey? RaceList(IMajorRecordGetter headPart);
 

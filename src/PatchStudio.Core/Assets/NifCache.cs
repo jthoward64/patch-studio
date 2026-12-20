@@ -20,18 +20,20 @@ public static class NifCache
     /// <param name="modlist">The modlist whose data folder holds it.</param>
     /// <param name="path">Relative to the data folder.</param>
     /// <param name="read">What to read from it; one thread reads a file at a time.</param>
+    /// <param name="mod">A mod whose own copy is read where it has one, enabled or not; null for the copy the game loads.</param>
     /// <exception cref="InvalidDataException">The mesh does not parse.</exception>
-    public static T? Use<T>(ModlistContext modlist, string path, Func<NifFile, T> read)
+    public static T? Use<T>(ModlistContext modlist, string path, Func<NifFile, T> read, string? mod = null)
     {
         var cache = Caches.GetValue(modlist, _ => new ByteGenerations<string, NifFile>(Generation, StringComparer.OrdinalIgnoreCase));
-        if (!cache.TryGet(path, out var file))
+        var key = mod is null ? path : $"{mod}>{path}";
+        if (!cache.TryGet(key, out var file))
         {
-            using var stream = modlist.ReadFile(path);
+            using var stream = modlist.ReadFile(path, mod);
             if (stream is null)
             {
                 return default;
             }
-            file = cache.GetOrAdd(path, Load(stream, path));
+            file = cache.GetOrAdd(key, Load(stream, path));
             cache.Charge(stream.Length);
         }
         lock (file)

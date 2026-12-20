@@ -25,6 +25,7 @@ internal sealed record MeshGroup(MeshChoice Kind, IReadOnlyList<ModelFile> Files
     public string Label => Kind.Part switch
     {
         ModelPart.Ground => Strings.ModelGround,
+        ModelPart.Head => Strings.ModelHead,
         ModelPart.Addon when (Sex == MaleFemaleGender.Female ? Strings.SexFemale : Strings.SexMale) is var sex =>
             Worn || Kind.Race is not { Length: > 0 } race ? sex : Punctuation.Qualified(sex, race.EndsWith("Race", StringComparison.Ordinal) ? race[..^4] : race),
         _ => Strings.ModelModel,

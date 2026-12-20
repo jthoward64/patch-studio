@@ -12,6 +12,12 @@ namespace PatchStudio.Core.Assets;
 /// <param name="Hair">Drawn with the hair tint shader: hair, as wigs and hooded hairstyles carry.</param>
 public sealed record NifShape(string Name, IReadOnlyList<string> Textures, string? Material, ShapeAlpha? Alpha = null, bool Skin = false, bool Drawn = true, bool Hair = false)
 {
+    /// <summary>Drawn with the face tint shader, as FaceGen heads are: its texture set's seventh texture is blended over its colour by that texture's alpha.</summary>
+    public bool FaceTint { get; init; }
+
+    /// <summary>The colour its skin or hair tint shader multiplies its own by; null for none, or black, which the game fills at runtime.</summary>
+    public System.Numerics.Vector3? Tint { get; init; }
+
     /// <summary>
     /// The shape as drawn once its textures are known, after the record's swaps and its material: with no texture and no
     /// material, as SMP collision bodies are left, it is not drawn; skin takes the race's own.

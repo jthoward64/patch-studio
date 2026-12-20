@@ -2931,6 +2931,9 @@
   <data name="ModelGround" xml:space="preserve">
     <value>Suelo</value>
   </data>
+  <data name="ModelHead" xml:space="preserve">
+    <value>Cabeza</value>
+  </data>
   <data name="ModelModel" xml:space="preserve">
     <value>Modelo</value>
   </data>

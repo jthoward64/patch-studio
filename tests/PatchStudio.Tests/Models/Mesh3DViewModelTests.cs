@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Assets;
+using PatchStudio.Resources;
 using PatchStudio.Tests.Fakes;
 using PatchStudio.ViewModels.Models;
 using Shouldly;
@@ -73,6 +74,30 @@ public sealed class Mesh3DViewModelTests
 
         await Ui.Until(() => cast.Count == 2 && !mesh.Working, "the second record drawn", () => string.Join(", ", cast)).ConfigureAwait(true);
         cast.ShouldBe(["First", "Second"]);
+    });
+
+    [Fact]
+    public Task AnNpcsHeadIsDrawnOverItsBodyAtItsOwnWeightWithNoRaysToShow() => Headless.Run(async () =>
+    {
+        var head = new ModelFile(ModelPart.Head, "head.nif", Sex: MaleFemaleGender.Female) { Weight = 30 };
+        var body = new ModelFile(ModelPart.Addon, "body_1.nif", Sex: MaleFemaleGender.Female) { Addon = "NakedTorso", LowPath = "body_0.nif" };
+        var drawn = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var cast = new List<string>();
+        using var mesh = new Mesh3DViewModel(
+            true,
+            () => MaleFemaleGender.Male, new Orbit());
+        mesh.ShowRays = true;
+        mesh.IsShown = true;
+
+        mesh.Show(new FakeSubject("Lydia") { Meshes = [head], Body = [body], Drawn = (f, _) => { drawn.Enqueue(f.Path); return []; }, Cast = cast.Add });
+        await Ui.Until(() => drawn.Contains("body_1.nif") && !mesh.Working, "the head and its body drawn", () => string.Join(", ", drawn)).ConfigureAwait(true);
+
+        drawn.ShouldContain("head.nif");
+        mesh.Selected.ShouldNotBeNull().Label.ShouldBe(Strings.ModelHead);
+        (mesh.IsWorn, mesh.CanShowRays, mesh.CanShowBody, mesh.HasWeights, mesh.Weight).ShouldBe((false, false, true, true, 30));
+        cast.ShouldBeEmpty();
+        mesh.ShowBody = false;
+        mesh.HasWeights.ShouldBeFalse();
     });
 
     [Fact]

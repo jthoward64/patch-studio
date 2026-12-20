@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Assets;
@@ -13,9 +14,11 @@ public static class AssetFiles
     /// <summary>A data file read whole into memory, in large reads, for parsers that read it a few bytes at a time; null when the data folder lacks it.</summary>
     /// <param name="modlist">The modlist whose data folder holds it.</param>
     /// <param name="path">Relative to the data folder.</param>
-    public static MemoryStream? ReadFile(this ModlistContext modlist, string path)
+    /// <param name="mod">A mod whose own copy is read where it has one, enabled or not; null for the copy the game loads.</param>
+    public static MemoryStream? ReadFile(this ModlistContext modlist, string path, string? mod = null)
     {
-        using var stream = modlist.OpenFile(path);
+        ArgumentNullException.ThrowIfNull(modlist);
+        using var stream = mod is not null && ModFiles.Of(modlist.Data, path, mod) is { } own ? modlist.Data.OpenRead(own) : modlist.OpenFile(path);
         if (stream is null)
         {
             return null;
@@ -30,6 +33,10 @@ public static class AssetFiles
     /// <param name="modlist">The modlist whose data folder holds it.</param>
     /// <param name="path">Relative to the data folder.</param>
     /// <param name="maxSize">The largest width or height wanted.</param>
-    public static Stream? ReadTexture(this ModlistContext modlist, string path, int maxSize) =>
-        modlist.Data.TryGet(path, out var file) ? modlist.Data.OpenTexture(file, maxSize) : null;
+    /// <param name="mod">A mod whose own copy is read where it has one, enabled or not; null for the copy the game loads.</param>
+    public static Stream? ReadTexture(this ModlistContext modlist, string path, int maxSize, string? mod = null)
+    {
+        ArgumentNullException.ThrowIfNull(modlist);
+        return ModFiles.Read(modlist.Data, path, mod) is { } file ? modlist.Data.OpenTexture(file, maxSize) : null;
+    }
 }

@@ -148,7 +148,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
                 content.Add(copy, null);
                 foreach (var path in appearance.Files(copy))
                 {
-                    if ((FaceFiles.Of(data, path, name) ?? (disabled.Providers(path) is [.., var last] ? last : null)) is { } file)
+                    if ((ModFiles.Of(data, path, name) ?? (disabled.Providers(path) is [.., var last] ? last : null)) is { } file)
                     {
                         files[file.Path] = file;
                     }
@@ -205,7 +205,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
             var from = appearance.FaceGenFiles(c.Face);
             var to = appearance.FaceGenFiles(c.Npc);
             looked.AddRange(from);
-            var found = faceGenMod is null ? [] : from.Zip(to).Select(p => (To: p.Second, File: FaceFiles.Of(data, p.First, faceGenMod))).Where(p => p.File is not null).ToList();
+            var found = faceGenMod is null ? [] : from.Zip(to).Select(p => (To: p.Second, File: ModFiles.Of(data, p.First, faceGenMod))).Where(p => p.File is not null).ToList();
             if (found.Count == 0)
             {
                 problems.Add(new FaceGenMissing(c.Npc, faceGenMod));

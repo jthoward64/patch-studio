@@ -2940,6 +2940,9 @@
   <data name="ModelGround" xml:space="preserve">
     <value>地面</value>
   </data>
+  <data name="ModelHead" xml:space="preserve">
+    <value>頭部</value>
+  </data>
   <data name="ModelModel" xml:space="preserve">
     <value>モデル</value>
   </data>

@@ -72,6 +72,11 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
 
     public FormKey Skin(IMajorRecordGetter npc) => ((INpcGetter)npc).Skin.FormKey;
 
+    public MaleFemaleGender Sex(IMajorRecordGetter npc) => ((INpcGetter)npc).Flags.HasFlag(Npc.Flag.Female) ? MaleFemaleGender.Female : MaleFemaleGender.Male;
+
+    // bodies are shaped by morphs, not by a thinnest and a heaviest mesh
+    public float? Weight(IMajorRecordGetter npc) => null;
+
     public FormKey? RaceList(IMajorRecordGetter headPart) => headPart is IHeadPartGetter { ValidRaces.IsNull: false } part ? part.ValidRaces.FormKey : null;
 
     public IEnumerable<string> Files(IMajorRecordGetter record) => (record switch

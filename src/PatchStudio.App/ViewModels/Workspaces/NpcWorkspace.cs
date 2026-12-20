@@ -67,9 +67,12 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
         set => _shown.OnNext(value);
     }
 
-    public ISubject? Focused => Subject(_list.Selected);
+    /// <summary>The face the user picked among the focused NPC's, else the NPC.</summary>
+    public ISubject? Focused => Subject(_list.Selected, _editor.Options.Picked);
 
-    public IObservable<ISubject> Focuses => _list.WhenAnyValue(l => l.Selected).Skip(1).Select(Subject).WhereNotNull();
+    public IObservable<ISubject> Focuses => _list.WhenAnyValue(l => l.Selected).Skip(1).Select(row => (ISubject?)Subject(row))
+        .Merge(_editor.Options.WhenAnyValue(o => o.Picked).Skip(1).WhereNotNull().Select(picked => Subject(_list.Selected, picked)))
+        .WhereNotNull();
 
     public void Follow(RulesLayer? layer)
     {
@@ -272,6 +275,9 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
         }
         await ChangeAsync(f => NpcChoosing.Borrow(f, row.Npc.Npc, face, takesRace)).ConfigureAwait(true);
     }
+
+    private ISubject? Subject(NpcRow? row, NpcOptionRow? picked) =>
+        picked is not null && Subject(row) is { } npc ? new NpcOptionSubject(npc, picked.Option, picked.From ?? row!.Npc.Npc, _queries) : Subject(row);
 
     private RecordSubject? Subject(NpcRow? row) =>
         row is not null && _npcs is { } npcs && npcs.Records.TryGetValue(row.Npc.Npc, out var record) ? new RecordSubject(npcs.Kind, record, _queries) : null;

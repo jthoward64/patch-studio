@@ -9,7 +9,7 @@ using NiflySharp.Structs;
 
 namespace PatchStudio.Core.Assets;
 
-/// <summary>The triangles of a mesh's shapes in global space, placed as Outfit Studio places them.</summary>
+/// <summary>The triangles of a mesh's shapes in global space, skinned ones placed as <see cref="SkinPlacement"/> places them.</summary>
 public static class NifGeometry
 {
     /// <param name="nif">The mesh.</param>
@@ -35,7 +35,7 @@ public static class NifGeometry
                 continue;
             }
             var bones = shape.IsSkinned ? file.GetShapeBoneNames(shape) : [];
-            var toGlobal = shape.IsSkinned ? SkinPlacement.ToGlobal(file, shape, skeleton?.Invoke(bones)) : NodeChain(file, shape);
+            var toGlobal = shape.IsSkinned ? SkinPlacement.ToGlobal(file, shape, skeleton?.Invoke(bones), positions.Aggregate(Vector3.Zero, (sum, p) => sum + p) / positions.Count) : NodeChain(file, shape);
             parts.Add(new MeshPart(
                 shape.Name?.String ?? "",
                 Flat(positions, toGlobal.Apply),

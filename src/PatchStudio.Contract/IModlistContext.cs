@@ -25,7 +25,7 @@ public interface IModlistContext
     /// <summary>The runtime frameworks the patchers reproduce, one per DLL, and what is installed for each.</summary>
     IReadOnlyList<RuntimeFramework> RuntimeFrameworks => [];
 
-    /// <summary>The names of the files in the game's folder, beside its executable, such as a script extender's loader.</summary>
+    /// <summary>The names of the files in the game's folder, beside its executable, such as a script extender's loader, with those mods put there.</summary>
     IReadOnlyList<string> GameFolderFiles => [];
 
     /// <summary>The version of the game's executable; null when it cannot be read.</summary>

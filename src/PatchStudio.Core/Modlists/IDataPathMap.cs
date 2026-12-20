@@ -21,6 +21,10 @@ public interface IDataPathMap
             .Where(f => f.DataPath is not null)
             .Select(f => (f.LayerPath, f.DataPath!));
 
+    /// <param name="layerPaths">As for <see cref="Place"/>.</param>
+    /// <returns>The files that go to the game's folder outside its data folder, and where, relative to the game's folder.</returns>
+    IEnumerable<(string LayerPath, string GamePath)> PlaceInGame(IReadOnlyList<string> layerPaths) => [];
+
     /// <param name="layerPath">A folder, relative to the layer's root, <c>/</c> separated.</param>
     /// <returns>Whether any file below the folder can reach the data folder.</returns>
     bool EntersDirectory(string layerPath) => true;

@@ -17,17 +17,20 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
 
     private readonly HashSet<string> _managed = new(managedRoots, SymbolicLinks.PathComparer);
 
-    /// <returns>The files that reach the data folder; of two at one path in any case, the later is the one there.</returns>
-    public IReadOnlyList<DataFile> Scan(DataLayer layer)
+    /// <returns>
+    /// The files that reach the data folder, of two at one path in any case the later the one there, and the paths of those that go to the game's folder
+    /// outside it.
+    /// </returns>
+    public (IReadOnlyList<DataFile> Data, IReadOnlyList<string> Game) Scan(DataLayer layer)
     {
         if (!Directory.Exists(layer.Root))
         {
-            return [];
+            return ([], []);
         }
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(layer.Root));
         var files = new List<string>();
         ScanDirectory(root, root, layer.Map).AddTo(files);
-        return [.. layer.Map.Place(files).Select(f => new DataFile(f.DataPath, layer, f.LayerPath))];
+        return ([.. layer.Map.Place(files).Select(f => new DataFile(f.DataPath, layer, f.LayerPath))], [.. layer.Map.PlaceInGame(files).Select(f => f.GamePath)]);
     }
 
     // one folder at a time, its subfolders in parallel: a deployed data folder can hold hundreds of thousands of links

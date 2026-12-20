@@ -18,4 +18,9 @@ internal sealed class AmethystModMap(AmethystModFiles files, AmethystRouting rou
         _root.Contains(layerPath) ? null
         : routing.Route(staged) is { Claimed: true } routed ? AmethystRootMap.InData(routed.Destination)
         : staged;
+
+    protected override string? GameDestination(string layerPath, string staged) =>
+        _root.Contains(layerPath) ? staged
+        : routing.Route(staged) is { Claimed: true, Destination: { } routed } && AmethystRootMap.InData(routed) is null ? routed
+        : null;
 }

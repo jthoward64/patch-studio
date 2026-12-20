@@ -3,6 +3,8 @@
 
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.ModManagers.Amethyst;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
 using Shouldly;
 using static PatchStudio.Tests.Support.TestAmethyst;
 
@@ -63,10 +65,11 @@ public sealed class AmethystModMapTests
         var index = DataFileIndex.Build(AmethystSource.FromProfile(staging, "P", tree.Path("config")));
 
         index.Files.Select(f => f.Path).ShouldBe(["meshes/a.nif", "textures/Data/t.dds"], ignoreOrder: true);
+        index.GameFiles.ShouldBe(["f4se_1_10.dll"]);
     }
 
     [Fact]
-    public void FoldersDroppedFromEveryModAreGoneBeforeRoutingAndIgnoring()
+    public void FoldersDroppedFromEveryModAreGoneBeforeRoutingAndIgnoringAndALoaderRoutedToTheGameFolderIsAmongItsFiles()
     {
         using var tree = new TempTree();
         tree.File($"{Mod}/Data/meshes/a.nif");
@@ -75,6 +78,10 @@ public sealed class AmethystModMapTests
         tree.File($"{Mod}/meshes/Data/b.nif");
 
         Paths(tree).ShouldBe(["meshes/a.nif", "textures/t.dds", "meshes/Data/b.nif"], ignoreOrder: true);
+        DataFileIndex.Build(Profile(tree, "+Mod\n")).GameFiles.ShouldBe(["skse64_loader.exe"]);
+        var data = GameData.Load(Profile(tree, "+Mod\n"));
+        new ModlistContext(data, new RecordResolver(data, RecordKinds.For(data.Source.Release)).Catalog(RecordKinds.For(data.Source.Release).Single(k => k.Name == "Keyword")))
+            .GameFolderFiles.ShouldContain("skse64_loader.exe");
     }
 
     [Fact]

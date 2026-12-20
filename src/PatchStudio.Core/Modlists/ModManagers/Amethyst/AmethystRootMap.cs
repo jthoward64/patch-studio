@@ -14,4 +14,6 @@ internal sealed class AmethystRootMap(AmethystModFiles files, AmethystBlacklist 
         gamePath?.StartsWith(DataPrefix, StringComparison.OrdinalIgnoreCase) == true ? gamePath[DataPrefix.Length..] : null;
 
     protected override string? Destination(string layerPath, string staged) => InData(staged);
+
+    protected override string? GameDestination(string layerPath, string staged) => InData(staged) is null ? staged : null;
 }

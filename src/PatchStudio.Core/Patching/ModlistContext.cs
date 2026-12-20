@@ -189,7 +189,11 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<RuntimeFramework> RuntimeFrameworks => _runtimeLayers is null ? [] : Patching.RuntimeFrameworks.Of(_runtimeLayers());
 
     public IReadOnlyList<string> GameFolderFiles =>
-        Directory.Exists(Data.Source.GameDirectory) ? [.. Directory.EnumerateFiles(Data.Source.GameDirectory).Select(Path.GetFileName).OfType<string>()] : [];
+    [
+        .. (Directory.Exists(Data.Source.GameDirectory) ? Directory.EnumerateFiles(Data.Source.GameDirectory).Select(Path.GetFileName).OfType<string>() : [])
+            .Concat(Data.Loose.GameFiles.Where(f => !f.Contains('/', StringComparison.Ordinal)))
+            .Distinct(StringComparer.OrdinalIgnoreCase),
+    ];
 
     public ArchiveListing Archives => field ??= ArchiveFiles.Of(Data);
 

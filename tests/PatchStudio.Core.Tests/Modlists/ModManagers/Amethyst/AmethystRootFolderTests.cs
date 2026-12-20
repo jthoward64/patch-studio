@@ -24,6 +24,7 @@ public sealed class AmethystRootFolderTests
         tree.File($"{Mod}/Data/changes.md");
 
         Paths(tree).ShouldBe(["Scripts/a.pex"]);
+        DataFileIndex.Build(Profile(tree, "+Mod\n")).GameFiles.ShouldBe(["f4se_loader.exe", "textures/t.dds"], ignoreOrder: true);
     }
 
     [Fact]

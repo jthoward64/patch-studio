@@ -12,7 +12,14 @@ internal abstract class AmethystMap(AmethystModFiles files, AmethystBlacklist bl
 
     public string? ToDataPath(string layerPath) => Place([layerPath]).Select(f => f.DataPath).FirstOrDefault();
 
-    public IEnumerable<(string LayerPath, string DataPath)> Place(IReadOnlyList<string> layerPaths)
+    public IEnumerable<(string LayerPath, string DataPath)> Place(IReadOnlyList<string> layerPaths) =>
+        Kept(layerPaths).Select(f => (f.Path, DataPath: Destination(f.Path, f.Staged))).Where(f => f.DataPath is not null).Select(f => (f.Path, f.DataPath!));
+
+    public IEnumerable<(string LayerPath, string GamePath)> PlaceInGame(IReadOnlyList<string> layerPaths) =>
+        Kept(layerPaths).Select(f => (f.Path, GamePath: GameDestination(f.Path, f.Staged))).Where(f => f.GamePath is not null).Select(f => (f.Path, f.GamePath!));
+
+    // the files deployed anywhere, with their paths after the folders Amethyst drops
+    private IEnumerable<(string Path, string Staged)> Kept(IReadOnlyList<string> layerPaths)
     {
         List<(string Path, string Staged)> scanned =
         [
@@ -21,21 +28,17 @@ internal abstract class AmethystMap(AmethystModFiles files, AmethystBlacklist bl
                 .Select(p => (p, prefixes.Strip(p))),
         ];
         var chosen = Chosen(scanned);
-        foreach (var (path, staged) in scanned)
-        {
-            if (!files.Excluded.Contains(path)
-                && (!chosen.TryGetValue(staged, out var one) || one == path)
-                && !blacklist.Contains(staged)
-                && Destination(path, staged) is { } dataPath)
-            {
-                yield return (path, dataPath);
-            }
-        }
+        return scanned.Where(f => !files.Excluded.Contains(f.Path) && (!chosen.TryGetValue(f.Staged, out var one) || one == f.Path) && !blacklist.Contains(f.Staged));
     }
 
     /// <param name="layerPath">Where the file is in the mod's folder.</param>
     /// <param name="staged">The same without the folders Amethyst drops.</param>
     protected abstract string? Destination(string layerPath, string staged);
+
+    /// <param name="layerPath">Where the file is in the mod's folder.</param>
+    /// <param name="staged">The same without the folders Amethyst drops.</param>
+    /// <returns>Where it goes in the game's folder outside the data folder; null when it goes to the data folder or nowhere.</returns>
+    protected abstract string? GameDestination(string layerPath, string staged);
 
     // the one file taken from each group at the same staged path in any case; null when none is
     private Dictionary<string, string?> Chosen(List<(string Path, string Staged)> scanned)

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Projects;
 
 namespace PatchStudio.Contract.Health;
 
@@ -27,8 +28,9 @@ public sealed record OpenLayerSettings(string Layer, string Setting) : FindingAc
 /// <param name="Tool">The tool.</param>
 public sealed record AddToolLayer(Projects.ToolKind Tool) : FindingAction;
 
-/// <summary>Adds a Merged Lists layer, which merges every leveled list, container and NPC inventory two or more plugins override.</summary>
-public sealed record AddMergedListsLayer : FindingAction;
+/// <summary>Adds a generated layer the host builds from the load order's own records, and builds it.</summary>
+/// <param name="Kind">Which: <see cref="GeneratorKind.MergedLists"/> or <see cref="GeneratorKind.RestoredFields"/>.</param>
+public sealed record AddGeneratedLayer(GeneratorKind Kind) : FindingAction;
 
 /// <summary>Has Microsoft Defender leave alone the files <see cref="IMachine.FolderHelper"/> opens, asking the user to allow it.</summary>
 public sealed record ExcludeFolderHelper : FindingAction;

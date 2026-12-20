@@ -14,7 +14,7 @@ internal static class FindingActionText
         RerunLayer => Strings.LayersBuild,
         MoveLayer => Strings.HealthActionMoveLayer,
         OpenLayerSettings => Strings.HealthActionOpenSettings,
-        AddToolLayer or AddMergedListsLayer => Strings.LayersAdd,
+        AddToolLayer or AddGeneratedLayer => Strings.LayersAdd,
         ExcludeFolderHelper => Strings.HealthActionExcludeHelper,
         RunRecipes => Strings.RecordsRunRecipes,
         RemoveRule => Strings.ProblemsRemoveRule,

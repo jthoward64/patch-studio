@@ -6468,4 +6468,19 @@
   <data name="MergedListsDetail" xml:space="preserve">
     <value>Creada {0:g}, {1} registros fusionados</value>
   </data>
+  <data name="RestoredFieldsName" xml:space="preserve">
+    <value>Campos restaurados</value>
+  </data>
+  <data name="RestoredFieldsAdd" xml:space="preserve">
+    <value>_Campos restaurados</value>
+  </data>
+  <data name="RestoredFieldsAddTip" xml:space="preserve">
+    <value>Restituir en una capa nueva cada campo que un plugin ganador revierte después de que un plugin inferior lo cambiara a propósito, como la iluminación o la música de una celda</value>
+  </data>
+  <data name="RestoredFieldsBuilding" xml:space="preserve">
+    <value>Restaurando campos…</value>
+  </data>
+  <data name="RestoredFieldsDetail" xml:space="preserve">
+    <value>Creada {0:g}, {1} registros restaurados</value>
+  </data>
 </root>

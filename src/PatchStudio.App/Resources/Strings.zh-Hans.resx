@@ -6468,4 +6468,19 @@
   <data name="MergedListsDetail" xml:space="preserve">
     <value>构建于 {0:g}，已合并 {1} 条记录</value>
   </data>
+  <data name="RestoredFieldsName" xml:space="preserve">
+    <value>恢复的字段</value>
+  </data>
+  <data name="RestoredFieldsAdd" xml:space="preserve">
+    <value>恢复的字段(_R)</value>
+  </data>
+  <data name="RestoredFieldsAddTip" xml:space="preserve">
+    <value>在新图层中恢复胜出 plugin 还原的、下方 plugin 有意修改的每个字段，例如单元格的光照或音乐</value>
+  </data>
+  <data name="RestoredFieldsBuilding" xml:space="preserve">
+    <value>正在恢复字段…</value>
+  </data>
+  <data name="RestoredFieldsDetail" xml:space="preserve">
+    <value>构建于 {0:g}，已恢复 {1} 条记录</value>
+  </data>
 </root>

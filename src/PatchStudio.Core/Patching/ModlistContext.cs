@@ -41,6 +41,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsOrigin;
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsMaster;
     private readonly Lazy<IReadOnlyList<MergedList>> _merged;
+    private readonly Lazy<IReadOnlyList<RegressedRecord>> _regressed;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -80,6 +81,11 @@ public sealed class ModlistContext : IModlistContext
         _sameAsOrigin = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: false));
         _sameAsMaster = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: true));
         _merged = new(() => [.. Records.Merges.MergeScan.Of(data).Select(m => new MergedList(m.Record, m.Kind.RecordType, m.Winner, m.Added, m.Removed))]);
+        _regressed = new(() =>
+        [
+            .. Records.Regressions.RegressionScan.Of(data)
+                .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, f.Setter))])),
+        ]);
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
         _formsOf = formsOf;
@@ -164,6 +170,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<DeletedRecord> DeletedRecords() => _walk.Value.Deleted;
 
     public IReadOnlyList<MergedList> MergedLists() => _merged.Value;
+
+    public IReadOnlyList<RegressedRecord> Regressions() => _regressed.Value;
 
     public IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => (full ? _sameAsMaster : _sameAsOrigin).Value;
 

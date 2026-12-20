@@ -6468,4 +6468,19 @@
   <data name="MergedListsDetail" xml:space="preserve">
     <value>Erstellt {0:g}, {1} Datensätze zusammengeführt</value>
   </data>
+  <data name="RestoredFieldsName" xml:space="preserve">
+    <value>Wiederhergestellte Felder</value>
+  </data>
+  <data name="RestoredFieldsAdd" xml:space="preserve">
+    <value>_Wiederhergestellte Felder</value>
+  </data>
+  <data name="RestoredFieldsAddTip" xml:space="preserve">
+    <value>Jedes Feld, das ein gewinnendes Plugin zurücksetzt, nachdem ein tieferes Plugin es absichtlich geändert hat, etwa die Beleuchtung oder Musik einer Zelle, in einer neuen Ebene zurückgeben</value>
+  </data>
+  <data name="RestoredFieldsBuilding" xml:space="preserve">
+    <value>Felder werden wiederhergestellt…</value>
+  </data>
+  <data name="RestoredFieldsDetail" xml:space="preserve">
+    <value>Erstellt {0:g}, {1} Datensätze wiederhergestellt</value>
+  </data>
 </root>

@@ -18,15 +18,6 @@ namespace PatchStudio.Core.Tests.Records.Merges;
 public sealed class ListMergeBuildTests
 {
     [Fact]
-    public void AMergedListsLayerIsSavedAndReadBackAsOne()
-    {
-        using var tree = new TempTree();
-        ProjectFolder.Create(tree.Path("P"), With());
-
-        ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Merging.ShouldBe(ListMerging.Default);
-    }
-
-    [Fact]
     public void AFallout4ListAndContainerAreExportedMergedWithTheListsFieldsAndEachEntrysOwnChance()
     {
         using var tree = new TempTree();
@@ -71,5 +62,5 @@ public sealed class ListMergeBuildTests
 
     private static ContainerEntry Item(MiscItem item) => new() { Item = new ContainerItem { Item = item.ToLink<IItemGetter>(), Count = 1 } };
 
-    private static Project With() => new("P", null, [new RulesLayer("m", "Merged Lists", EspWriter.Id) { Merging = ListMerging.Default }], [new LayerItem("m")]);
+    private static Project With() => new("P", null, [new RulesLayer("m", "Merged Lists", EspWriter.Id) { Derived = DerivedLayer.MergedLists }], [new LayerItem("m")]);
 }

@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
+
+namespace PatchStudio.Core.Records.Regressions;
+
+/// <summary>A field the winner puts back.</summary>
+/// <param name="Field">The field.</param>
+/// <param name="Setter">The last plugin below the winner that changed it on purpose.</param>
+/// <param name="Source">The setter's version, holding only the checked fields, to restore the value from.</param>
+internal sealed record RegressionSetter(CopiedField Field, ModKey Setter, IMajorRecordGetter Source);
+
+/// <summary>A record whose winning override puts back fields lower plugins changed on purpose.</summary>
+/// <param name="Record">The record.</param>
+/// <param name="Kind">Its type's checks.</param>
+/// <param name="Winner">The plugin whose version wins.</param>
+/// <param name="Fields">The fields it puts back.</param>
+internal sealed record Regression(FormKey Record, RegressionKind Kind, ModKey Winner, IReadOnlyList<RegressionSetter> Fields);

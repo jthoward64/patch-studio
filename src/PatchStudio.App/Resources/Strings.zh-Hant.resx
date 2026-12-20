@@ -6468,4 +6468,19 @@
   <data name="MergedListsDetail" xml:space="preserve">
     <value>建置於 {0:g}，已合併 {1} 筆記錄</value>
   </data>
+  <data name="RestoredFieldsName" xml:space="preserve">
+    <value>恢復的欄位</value>
+  </data>
+  <data name="RestoredFieldsAdd" xml:space="preserve">
+    <value>恢復的欄位(_R)</value>
+  </data>
+  <data name="RestoredFieldsAddTip" xml:space="preserve">
+    <value>在新圖層中恢復勝出 plugin 還原的、下方 plugin 有意修改的每個欄位，例如儲存格的光照或音樂</value>
+  </data>
+  <data name="RestoredFieldsBuilding" xml:space="preserve">
+    <value>正在恢復欄位…</value>
+  </data>
+  <data name="RestoredFieldsDetail" xml:space="preserve">
+    <value>建置於 {0:g}，已恢復 {1} 筆記錄</value>
+  </data>
 </root>

@@ -60,6 +60,10 @@ public interface IModlistContext
     /// then record; reads every plugin's records, so it is slow the first time on a modlist.</summary>
     IReadOnlyList<MergedList> MergedLists() => [];
 
+    /// <summary>The records whose winning override puts back fields lower plugins changed on purpose, by record; reads every plugin's records of the
+    /// types checked, so it is slow the first time on a modlist.</summary>
+    IReadOnlyList<RegressedRecord> Regressions() => [];
+
     /// <summary>The records active plugins carry unchanged from a master, in load order.</summary>
     /// <param name="full">Compare each with the last of the plugin's masters that has it; otherwise only with the plugin that adds it, which is quicker but also finds records that undo a later master's change.</param>
     IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => [];

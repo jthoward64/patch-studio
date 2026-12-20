@@ -6468,4 +6468,19 @@
   <data name="MergedListsDetail" xml:space="preserve">
     <value>Généré le {0:g}, {1} enregistrements fusionnés</value>
   </data>
+  <data name="RestoredFieldsName" xml:space="preserve">
+    <value>Champs restaurés</value>
+  </data>
+  <data name="RestoredFieldsAdd" xml:space="preserve">
+    <value>Champs _restaurés</value>
+  </data>
+  <data name="RestoredFieldsAddTip" xml:space="preserve">
+    <value>Redonner dans un nouveau calque chaque champ qu'un plugin gagnant rétablit après qu'un plugin inférieur l'a changé exprès, comme l'éclairage ou la musique d'une cellule</value>
+  </data>
+  <data name="RestoredFieldsBuilding" xml:space="preserve">
+    <value>Restauration des champs…</value>
+  </data>
+  <data name="RestoredFieldsDetail" xml:space="preserve">
+    <value>Généré le {0:g}, {1} enregistrements restaurés</value>
+  </data>
 </root>

@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Games;
 
@@ -10,7 +11,7 @@ namespace PatchStudio.Core.Games;
 internal interface INpcAppearance
 {
     /// <summary>Every field a face mod can give, the defaults first.</summary>
-    IReadOnlyList<NpcField> Fields { get; }
+    IReadOnlyList<CopiedField> Fields { get; }
 
     /// <summary>The fields an override can change without giving a face of its own, such as fixing a head part or a tint.</summary>
     IReadOnlySet<string> TouchUps { get; }

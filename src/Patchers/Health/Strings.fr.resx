@@ -402,4 +402,103 @@
   <data name="ListsUnmerged" xml:space="preserve">
     <value>{0} l'emporte sur des listes à niveaux, conteneurs ou inventaires de PNJ que d'autres plugins modifient aussi, sans ce qu'ils ajoutent ou retirent ({1}). Un calque de listes fusionnées les fusionne comme Wrye Bash.</value>
   </data>
+  <data name="CheckRegressionsName" xml:space="preserve">
+    <value>Champs rétablis</value>
+  </data>
+  <data name="CheckRegressionsDescription" xml:space="preserve">
+    <value>Enregistrements dont le plugin gagnant remet un champ à la valeur du jeu de base après qu'un plugin inférieur l'a changé exprès, comme l'éclairage ou la musique d'une cellule</value>
+  </data>
+  <data name="CheckRegressionsOk" xml:space="preserve">
+    <value>Aucun plugin gagnant ne rétablit un champ qu'un plugin inférieur a changé exprès.</value>
+  </data>
+  <data name="CheckRegressionsFound" xml:space="preserve">
+    <value>Certains plugins gagnants rétablissent des champs que des plugins inférieurs ont changés exprès.</value>
+  </data>
+  <data name="CheckRegressionsLayered" xml:space="preserve">
+    <value>Le projet redonne dans un calque Champs restaurés les champs que les plugins gagnants rétablissent.</value>
+  </data>
+  <data name="FieldsRegressed" xml:space="preserve">
+    <value>{0} gagne des enregistrements et rétablit des champs que des plugins inférieurs ont changés exprès ({1}) : {2}. Un calque Champs restaurés les redonne.</value>
+  </data>
+  <data name="FieldSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="FieldEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="FieldLocation" xml:space="preserve">
+    <value>Lieu</value>
+  </data>
+  <data name="FieldMusic" xml:space="preserve">
+    <value>Musique</value>
+  </data>
+  <data name="FieldAcousticSpace" xml:space="preserve">
+    <value>Espace acoustique</value>
+  </data>
+  <data name="FieldImageSpace" xml:space="preserve">
+    <value>Image space</value>
+  </data>
+  <data name="FieldWater" xml:space="preserve">
+    <value>Type d'eau</value>
+  </data>
+  <data name="FieldWaterHeight" xml:space="preserve">
+    <value>Hauteur de l'eau</value>
+  </data>
+  <data name="FieldEncounterZone" xml:space="preserve">
+    <value>Zone de rencontre</value>
+  </data>
+  <data name="FieldLighting" xml:space="preserve">
+    <value>Éclairage</value>
+  </data>
+  <data name="FieldLightingTemplate" xml:space="preserve">
+    <value>Modèle d'éclairage</value>
+  </data>
+  <data name="FieldSkyRegion" xml:space="preserve">
+    <value>Région du ciel et de la météo</value>
+  </data>
+  <data name="FieldMaxHeight" xml:space="preserve">
+    <value>Données de hauteur maximale</value>
+  </data>
+  <data name="FieldRegions" xml:space="preserve">
+    <value>Régions</value>
+  </data>
+  <data name="FieldGodRays" xml:space="preserve">
+    <value>Rayons crépusculaires</value>
+  </data>
+  <data name="FieldExteriorLod" xml:space="preserve">
+    <value>LOD extérieur</value>
+  </data>
+  <data name="FieldWaterEnvironmentMap" xml:space="preserve">
+    <value>Carte d'environnement de l'eau</value>
+  </data>
+  <data name="FieldNoLodWater" xml:space="preserve">
+    <value>Pas d'eau lointaine</value>
+  </data>
+  <data name="FieldPublicArea" xml:space="preserve">
+    <value>Zone publique</value>
+  </data>
+  <data name="FieldHandChanged" xml:space="preserve">
+    <value>Modifié à la main</value>
+  </data>
+  <data name="FieldShowSky" xml:space="preserve">
+    <value>Afficher le ciel</value>
+  </data>
+  <data name="FieldUseSkyLighting" xml:space="preserve">
+    <value>Utiliser l'éclairage du ciel</value>
+  </data>
+  <data name="FieldHasWater" xml:space="preserve">
+    <value>Contient de l'eau</value>
+  </data>
+  <data name="FieldCantTravelFromHere" xml:space="preserve">
+    <value>Voyage rapide impossible d'ici</value>
+  </data>
+  <data name="FieldFollowersCannotTravelHere" xml:space="preserve">
+    <value>Les suivants ne peuvent pas voyager ici</value>
+  </data>
+  <data name="FieldDistantLodOnly" xml:space="preserve">
+    <value>LOD lointain uniquement</value>
+  </data>
+  <data name="FieldSunlightShadows" xml:space="preserve">
+    <value>Ombres du soleil</value>
+  </data>
 </root>

@@ -6522,4 +6522,19 @@
   <data name="MergedListsDetail" xml:space="preserve">
     <value>Built {0:g}, {1} records merged</value>
   </data>
+  <data name="RestoredFieldsName" xml:space="preserve">
+    <value>Restored Fields</value>
+  </data>
+  <data name="RestoredFieldsAdd" xml:space="preserve">
+    <value>_Restored Fields</value>
+  </data>
+  <data name="RestoredFieldsAddTip" xml:space="preserve">
+    <value>Give back each field a winning plugin puts back after a lower plugin changed it on purpose, such as a cell's lighting or music, in a new layer</value>
+  </data>
+  <data name="RestoredFieldsBuilding" xml:space="preserve">
+    <value>Restoring fields…</value>
+  </data>
+  <data name="RestoredFieldsDetail" xml:space="preserve">
+    <value>Built {0:g}, {1} records restored</value>
+  </data>
 </root>

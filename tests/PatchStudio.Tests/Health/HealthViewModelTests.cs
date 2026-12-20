@@ -116,7 +116,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:regressions", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -418,10 +418,10 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Merges()!.Findings.Count == 1, "the list Winner.esp leaves short", () => health.Message ?? "").ConfigureAwait(true);
 
         var finding = Merges()!.Findings.Single().Finding;
-        (finding.Code, finding.Action).ShouldBe(("ListsUnmerged", new AddMergedListsLayer()));
+        (finding.Code, finding.Action).ShouldBe(("ListsUnmerged", new AddGeneratedLayer(Contract.Projects.GeneratorKind.MergedLists)));
         finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(list.FormKey, "LeveledItem")]);
         await health.CarryOut.Execute(Merges()!.Findings.Single()).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Merging is not null && l.Run is not null), "the Merged Lists layer built", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Derived == DerivedLayer.MergedLists && l.Run is not null), "the Merged Lists layer built", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
 
         await health.Run.Execute(Merges()!).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Merges()!.Findings.Count == 0, "the check quiet over the layer", () => health.Message ?? "").ConfigureAwait(true);
@@ -433,6 +433,45 @@ public sealed class HealthViewModelTests
         var kept = written.Entries![2].ExtraData.ShouldNotBeNull();
         var owner = kept.Owner.ShouldBeAssignableTo<IUntypedOwnerGetter>()!;
         (owner.OwnerData.FormKey, owner.VariableData.FormKey.ID).ShouldBe((guild.FormKey, 2u));
+    });
+
+    [Fact]
+    public Task ACellWhoseWinnerPutsBackALowerPluginsMusicIsAWarningWhoseFixAddsARestoredFieldsLayerExportingTheMusic() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var tune = game.Master.MusicTypes.AddNew("Tune");
+        var hall = new Cell(game.Master.GetNextFormKey(), SkyrimRelease.SkyrimSE) { EditorID = "Hall", Flags = Cell.Flag.IsInteriorCell };
+        static void Place(SkyrimMod mod, Cell cell) => mod.Cells.Records.Add(
+            new CellBlock { BlockNumber = 0, GroupType = GroupTypeEnum.InteriorCellBlock, SubBlocks = [new CellSubBlock { BlockNumber = 0, GroupType = GroupTypeEnum.InteriorCellSubBlock, Cells = [cell] }] });
+        Place(game.Master, hall);
+        var lowered = hall.DeepCopy();
+        lowered.Music.SetTo(tune);
+        Place(game.Mod("Lower"), lowered);
+        var renamed = hall.DeepCopy();
+        renamed.Name = "Great Hall";
+        var winner = game.Mod("Winner");
+        Place(winner, renamed);
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Regressions() => health.Checks.FirstOrDefault(r => r.Name == "health:regressions");
+        await Ui.Until(() => Regressions() is not null, "the regressions check", () => health.Message ?? "").ConfigureAwait(true);
+        await health.Run.Execute(Regressions()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Regressions()!.Findings.Count == 1, "the cell Winner.esp puts back", () => health.Message ?? "").ConfigureAwait(true);
+
+        var finding = Regressions()!.Findings.Single().Finding;
+        (finding.Code, finding.Action).ShouldBe(("FieldsRegressed", new AddGeneratedLayer(Contract.Projects.GeneratorKind.RestoredFields)));
+        finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(hall.FormKey, "Cell")]);
+        await health.CarryOut.Execute(Regressions()!.Findings.Single()).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Derived == DerivedLayer.RestoredFields && l.Run is not null), "the Restored Fields layer built",
+            () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+
+        await health.Run.Execute(Regressions()!).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Regressions()!.Findings.Count == 0, "the check quiet over the layer", () => health.Message ?? "").ConfigureAwait(true);
+        var output = Path.Combine(game.Tree.Root, "out");
+        project.Session!.ExportAs(Core.Export.ExportFormat.Plugin, output, "Out").Problems.ShouldBeEmpty();
+        using var esp = SkyrimMod.CreateFromBinaryOverlay(Path.Combine(output, "Out.esp"), SkyrimRelease.SkyrimSE);
+        var written = esp.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
+        (written.Music.FormKey, written.Name?.String).ShouldBe((tune.FormKey, "Great Hall"));
     });
 
     [Fact]

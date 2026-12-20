@@ -7,6 +7,7 @@ using Mutagen.Bethesda.Plugins.Assets;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Games.Skyrim;
 
@@ -14,7 +15,7 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
 {
     public IReadOnlySet<string> TouchUps { get; } = new HashSet<string>(StringComparer.Ordinal) { "HeadParts", "TintLayers" };
 
-    public IReadOnlyList<NpcField> Fields { get; } = NpcFields.Table(
+    public IReadOnlyList<CopiedField> Fields { get; } = NpcFields.Table(
         typeof(Npc),
         new("FaceMorph", On: true),
         new("FaceParts", On: true),
@@ -75,5 +76,5 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
 
     private static IEnumerable<FormKey> Textures(IModelGetter? model) => model?.AlternateTextures?.Select(t => t.NewTexture.FormKey) ?? [];
 
-    private static NpcFlagField Flag(string name, bool on, RecordFlagKind kind) => new(name, on, kind, GameRelease.SkyrimSE);
+    private static CopiedFlag Flag(string name, bool on, RecordFlagKind kind) => new(name, on, kind, GameRelease.SkyrimSE);
 }

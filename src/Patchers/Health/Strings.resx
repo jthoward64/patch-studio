@@ -405,4 +405,103 @@
   <data name="ListsUnmerged" xml:space="preserve">
     <value>{0} wins leveled lists, containers or NPC inventories other plugins also change, without what they add or take out ({1}). A Merged Lists layer merges them as Wrye Bash does.</value>
   </data>
+  <data name="CheckRegressionsName" xml:space="preserve">
+    <value>Fields Put Back</value>
+  </data>
+  <data name="CheckRegressionsDescription" xml:space="preserve">
+    <value>Records whose winning plugin puts a field back to the base game's value after a lower plugin changed it on purpose, such as a cell's lighting or music</value>
+  </data>
+  <data name="CheckRegressionsOk" xml:space="preserve">
+    <value>No winning plugin puts back a field a lower plugin changed on purpose.</value>
+  </data>
+  <data name="CheckRegressionsFound" xml:space="preserve">
+    <value>Some winning plugins put back fields that lower plugins changed on purpose.</value>
+  </data>
+  <data name="CheckRegressionsLayered" xml:space="preserve">
+    <value>The project gives back the fields winning plugins put back in a Restored Fields layer.</value>
+  </data>
+  <data name="FieldsRegressed" xml:space="preserve">
+    <value>{0} wins records and puts back fields lower plugins changed on purpose ({1}): {2}. A Restored Fields layer gives them back.</value>
+  </data>
+  <data name="FieldSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="FieldEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="FieldLocation" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="FieldMusic" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="FieldAcousticSpace" xml:space="preserve">
+    <value>Acoustic space</value>
+  </data>
+  <data name="FieldImageSpace" xml:space="preserve">
+    <value>Image space</value>
+  </data>
+  <data name="FieldWater" xml:space="preserve">
+    <value>Water type</value>
+  </data>
+  <data name="FieldWaterHeight" xml:space="preserve">
+    <value>Water height</value>
+  </data>
+  <data name="FieldEncounterZone" xml:space="preserve">
+    <value>Encounter zone</value>
+  </data>
+  <data name="FieldLighting" xml:space="preserve">
+    <value>Lighting</value>
+  </data>
+  <data name="FieldLightingTemplate" xml:space="preserve">
+    <value>Lighting template</value>
+  </data>
+  <data name="FieldSkyRegion" xml:space="preserve">
+    <value>Sky and weather region</value>
+  </data>
+  <data name="FieldMaxHeight" xml:space="preserve">
+    <value>Max height data</value>
+  </data>
+  <data name="FieldRegions" xml:space="preserve">
+    <value>Regions</value>
+  </data>
+  <data name="FieldGodRays" xml:space="preserve">
+    <value>God rays</value>
+  </data>
+  <data name="FieldExteriorLod" xml:space="preserve">
+    <value>Exterior LOD</value>
+  </data>
+  <data name="FieldWaterEnvironmentMap" xml:space="preserve">
+    <value>Water environment map</value>
+  </data>
+  <data name="FieldNoLodWater" xml:space="preserve">
+    <value>No distant water</value>
+  </data>
+  <data name="FieldPublicArea" xml:space="preserve">
+    <value>Public area</value>
+  </data>
+  <data name="FieldHandChanged" xml:space="preserve">
+    <value>Hand changed</value>
+  </data>
+  <data name="FieldShowSky" xml:space="preserve">
+    <value>Show sky</value>
+  </data>
+  <data name="FieldUseSkyLighting" xml:space="preserve">
+    <value>Use sky lighting</value>
+  </data>
+  <data name="FieldHasWater" xml:space="preserve">
+    <value>Has water</value>
+  </data>
+  <data name="FieldCantTravelFromHere" xml:space="preserve">
+    <value>Can't fast travel from here</value>
+  </data>
+  <data name="FieldFollowersCannotTravelHere" xml:space="preserve">
+    <value>Followers can't travel here</value>
+  </data>
+  <data name="FieldDistantLodOnly" xml:space="preserve">
+    <value>Distant LOD only</value>
+  </data>
+  <data name="FieldSunlightShadows" xml:space="preserve">
+    <value>Sunlight shadows</value>
+  </data>
 </root>

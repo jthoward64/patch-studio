@@ -45,7 +45,7 @@ internal sealed class FindingActions(
             : Task.FromResult(false),
         OpenLayerSettings settings => layers.OpenSettingsAsync(settings.Layer, settings.Setting),
         AddToolLayer add => Ran(layers.AddTool(add.Tool), Unit.Default),
-        AddMergedListsLayer => Ran(layers.AddMergedLists, Unit.Default),
+        AddGeneratedLayer add => Core.Patching.DerivedGenerator.LayerOf(add.Kind) is { } kind ? Ran(layers.AddDerived(kind), Unit.Default) : Task.FromResult(false),
         RunRecipes run => Ran(runRecipesOn, (run.Type, run.Records)),
         RemoveRule remove => Ran(act, [new Core.Projects.RemoveRule(remove.Rule)]),
         ExcludeFolderHelper => ExcludedAsync(),

@@ -23,4 +23,7 @@ public enum GeneratorKind
 
     /// <summary>Leveled lists, containers and NPC inventories merged over the plugins that override them.</summary>
     MergedLists,
+
+    /// <summary>Fields a winning override puts back to the base game's value, given again the value a lower plugin set.</summary>
+    RestoredFields,
 }

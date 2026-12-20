@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Games.Fallout4;
 
@@ -13,7 +14,7 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
 {
     public IReadOnlySet<string> TouchUps { get; } = new HashSet<string>(StringComparer.Ordinal) { "HeadParts", "FaceTintingLayers" };
 
-    public IReadOnlyList<NpcField> Fields { get; } = NpcFields.Table(
+    public IReadOnlyList<CopiedField> Fields { get; } = NpcFields.Table(
         typeof(Npc),
         new("FaceMorphs", On: true),
         new("Morphs", On: true),
@@ -106,5 +107,5 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
 
     private static FormKey Swap(IModelGetter? model) => model?.MaterialSwap.FormKey ?? FormKey.Null;
 
-    private static NpcFlagField Flag(string name, bool on, RecordFlagKind kind) => new(name, on, kind, GameRelease.Fallout4);
+    private static CopiedFlag Flag(string name, bool on, RecordFlagKind kind) => new(name, on, kind, GameRelease.Fallout4);
 }

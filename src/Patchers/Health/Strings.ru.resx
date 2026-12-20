@@ -402,4 +402,103 @@
   <data name="ListsUnmerged" xml:space="preserve">
     <value>{0} выигрывает уровневые списки, контейнеры или инвентари NPC, которые меняют и другие plugin, без того, что они добавляют или убирают ({1}). Слой объединённых списков объединяет их, как Wrye Bash.</value>
   </data>
+  <data name="CheckRegressionsName" xml:space="preserve">
+    <value>Возвращённые поля</value>
+  </data>
+  <data name="CheckRegressionsDescription" xml:space="preserve">
+    <value>Записи, чей побеждающий plugin возвращает поле к значению базовой игры после того, как нижний plugin намеренно его изменил, например освещение или музыку ячейки</value>
+  </data>
+  <data name="CheckRegressionsOk" xml:space="preserve">
+    <value>Ни один побеждающий plugin не возвращает поле, намеренно изменённое нижним plugin.</value>
+  </data>
+  <data name="CheckRegressionsFound" xml:space="preserve">
+    <value>Некоторые побеждающие plugin возвращают поля, намеренно изменённые нижними plugin.</value>
+  </data>
+  <data name="CheckRegressionsLayered" xml:space="preserve">
+    <value>Проект возвращает поля, которые сбрасывают побеждающие plugin, в слое восстановленных полей.</value>
+  </data>
+  <data name="FieldsRegressed" xml:space="preserve">
+    <value>{0} побеждает в записях и возвращает поля, намеренно изменённые нижними plugin ({1}): {2}. Слой восстановленных полей возвращает их.</value>
+  </data>
+  <data name="FieldSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="FieldEditorId" xml:space="preserve">
+    <value>Editor ID</value>
+  </data>
+  <data name="FieldLocation" xml:space="preserve">
+    <value>Локация</value>
+  </data>
+  <data name="FieldMusic" xml:space="preserve">
+    <value>Музыка</value>
+  </data>
+  <data name="FieldAcousticSpace" xml:space="preserve">
+    <value>Акустическое пространство</value>
+  </data>
+  <data name="FieldImageSpace" xml:space="preserve">
+    <value>Пространство изображения</value>
+  </data>
+  <data name="FieldWater" xml:space="preserve">
+    <value>Тип воды</value>
+  </data>
+  <data name="FieldWaterHeight" xml:space="preserve">
+    <value>Высота воды</value>
+  </data>
+  <data name="FieldEncounterZone" xml:space="preserve">
+    <value>Зона встреч</value>
+  </data>
+  <data name="FieldLighting" xml:space="preserve">
+    <value>Освещение</value>
+  </data>
+  <data name="FieldLightingTemplate" xml:space="preserve">
+    <value>Шаблон освещения</value>
+  </data>
+  <data name="FieldSkyRegion" xml:space="preserve">
+    <value>Регион неба и погоды</value>
+  </data>
+  <data name="FieldMaxHeight" xml:space="preserve">
+    <value>Данные максимальной высоты</value>
+  </data>
+  <data name="FieldRegions" xml:space="preserve">
+    <value>Регионы</value>
+  </data>
+  <data name="FieldGodRays" xml:space="preserve">
+    <value>Лучи света</value>
+  </data>
+  <data name="FieldExteriorLod" xml:space="preserve">
+    <value>Внешний LOD</value>
+  </data>
+  <data name="FieldWaterEnvironmentMap" xml:space="preserve">
+    <value>Карта окружения воды</value>
+  </data>
+  <data name="FieldNoLodWater" xml:space="preserve">
+    <value>Нет дальней воды</value>
+  </data>
+  <data name="FieldPublicArea" xml:space="preserve">
+    <value>Общественное место</value>
+  </data>
+  <data name="FieldHandChanged" xml:space="preserve">
+    <value>Изменено вручную</value>
+  </data>
+  <data name="FieldShowSky" xml:space="preserve">
+    <value>Показывать небо</value>
+  </data>
+  <data name="FieldUseSkyLighting" xml:space="preserve">
+    <value>Освещение неба</value>
+  </data>
+  <data name="FieldHasWater" xml:space="preserve">
+    <value>Есть вода</value>
+  </data>
+  <data name="FieldCantTravelFromHere" xml:space="preserve">
+    <value>Нельзя быстро переместиться отсюда</value>
+  </data>
+  <data name="FieldFollowersCannotTravelHere" xml:space="preserve">
+    <value>Спутники не могут сюда переместиться</value>
+  </data>
+  <data name="FieldDistantLodOnly" xml:space="preserve">
+    <value>Только дальний LOD</value>
+  </data>
+  <data name="FieldSunlightShadows" xml:space="preserve">
+    <value>Тени от солнца</value>
+  </data>
 </root>

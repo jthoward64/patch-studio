@@ -104,7 +104,7 @@ internal static class LayerXml
         var mask = element.Element(Name("mask"))?.Elements(Name("entry")).Select(Masked).ToList() ?? [];
         var patching = element.Element(Name(MeshPatchingXml.Element)) is { } patched ? MeshPatchingXml.FromXml(patched) : null;
         var behaviors = element.Element(Name(BehaviorPatchingXml.Element)) is { } applied ? BehaviorPatchingXml.FromXml(applied) : null;
-        var merging = element.Element(Name(ListMergingXml.Element)) is not null ? ListMerging.Default : null;
+        var derived = element.Element(Name(DerivedLayerXml.Element)) is { } mark ? DerivedLayerXml.FromXml(mark) : null;
         var lod = element.Element(Name(LodSettingsXml.Element)) is { } distant ? LodSettingsXml.FromXml(distant) : null;
         var terrain = element.Element(Name(TerrainSettingsXml.Element)) is { } land ? TerrainSettingsXml.FromXml(land) : null;
         var grass = element.Element(Name(GrassSettingsXml.Element)) is { } grown ? GrassSettingsXml.FromXml(grown) : null;
@@ -124,7 +124,7 @@ internal static class LayerXml
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
         return !lenient && (rules.Contains(null) || created.Contains(null) || mask.Contains(null))
             ? null
-            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Outfits = outfits, Faces = faces, Patching = patching, Behaviors = behaviors, Merging = merging, Lod = lod, Terrain = terrain, Grass = grass, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
+            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Outfits = outfits, Faces = faces, Patching = patching, Behaviors = behaviors, Derived = derived, Lod = lod, Terrain = terrain, Grass = grass, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
     }
 
     private static MaskEntry? Masked(XElement e)

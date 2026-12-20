@@ -18,7 +18,7 @@ internal static class LayerSettings
         layer.Terrain is { } terrain ? TerrainSettingsXml.ToXml(terrain) : null,
         layer.Grass is { } grass ? GrassSettingsXml.ToXml(grass) : null,
         layer.Faces is { } faces ? NpcFaceChoicesXml.ToXml(faces) : null,
-        layer.Merging is not null ? ListMergingXml.ToXml() : null,
+        layer.Derived is { } derived ? DerivedLayerXml.ToXml(derived) : null,
     }.OfType<XElement>();
 
     /// <summary>A fingerprint of the settings; null for a layer with none.</summary>

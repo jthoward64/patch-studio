@@ -20,7 +20,7 @@ namespace PatchStudio.Core.NpcAppearance;
 /// <summary>Builds an NPC Appearance layer: the faces chosen, the records and files their mods give, and the races they need.</summary>
 public sealed class NpcFaceBuild(ProjectSession session)
 {
-    private sealed record Chosen(FormKey Npc, FormKey Face, NpcOptions? Options, NpcOption Option, NpcFaceChoice Choice, IReadOnlyList<NpcField> Fields, bool Merged);
+    private sealed record Chosen(FormKey Npc, FormKey Face, NpcOptions? Options, NpcOption Option, NpcFaceChoice Choice, IReadOnlyList<CopiedField> Fields, bool Merged);
 
     /// <summary>Builds the layer's faces, and puts the files they need into the mod whole or not at all.</summary>
     /// <param name="layer">The layer's ID.</param>
@@ -182,13 +182,12 @@ public sealed class NpcFaceBuild(ProjectSession session)
             if (c.Merged)
             {
                 var probe = RecordBlank.Of(release, source.GetType(), source.FormKey);
-                FieldCopy.CopyIn(probe, source, fields.Where(f => f is not NpcFlagField).Select(f => f.Name));
+                FieldCopy.CopyIn(probe, source, fields.Where(f => f is not CopiedFlag).Select(f => f.Name));
                 Remap(stored, c.Npc, c.Option.Mod, probe.EnumerateFormLinks().Select(l => l.FormKey).ToHashSet());
             }
             List<Change> changes =
             [
-                .. fields.OfType<NpcFlagField>().Select(f => new SetRecordFlag(f.Kind, f.Of(source))),
-                .. fields.Where(f => f is not NpcFlagField).Select(f => new CarryField(f.Name)),
+                .. fields.OrderBy(f => f is not CopiedFlag).Select(f => f.Restore(source)),
                 .. Template(c) is not null ? [new SetRecordFlag(RecordFlagKind.TemplateTraits, false)] : Array.Empty<Change>(),
             ];
             actions.Add(new AddRule(new Rule(new FormIs(c.Npc), changes)));

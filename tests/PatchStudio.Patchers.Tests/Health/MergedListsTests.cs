@@ -35,9 +35,9 @@ public sealed class MergedListsTests
         result.Findings.Select(f => (f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
         [
             ("ListsUnmerged", "Loot.esp wins leveled lists, containers or NPC inventories other plugins also change, without what they add or take out (2). A Merged Lists layer merges them as Wrye Bash does.",
-                new AddMergedListsLayer()),
+                new AddGeneratedLayer(GeneratorKind.MergedLists)),
             ("ListsUnmerged", "Npcs.esp wins leveled lists, containers or NPC inventories other plugins also change, without what they add or take out (1). A Merged Lists layer merges them as Wrye Bash does.",
-                new AddMergedListsLayer()),
+                new AddGeneratedLayer(GeneratorKind.MergedLists)),
         ]);
         result.Findings[0].Subjects.ShouldBe([new PluginSubject(Loot), new RecordSubject(new FormKey(Base, 0x10), "LeveledItem"), new RecordSubject(new FormKey(Base, 0x11), "Container")]);
         result.Findings[1].Subjects.ShouldBe([new PluginSubject(Npcs), new RecordSubject(new FormKey(Base, 0x12), "Npc")]);

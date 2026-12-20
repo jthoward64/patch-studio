@@ -12,15 +12,18 @@ namespace PatchStudio.Core.Tests.Records;
 public sealed class IdenticalRecordsTests
 {
     [Fact]
-    public void TheOriginComparisonFindsRecordsSameAsTheirOriginAndTheFullOneOnlyThoseSameAsTheLastMasterThatHasThem()
+    public void TheOriginComparisonFindsRecordsSameAsTheirOriginAndTheFullOneOnlyThoseSameAsTheLastMasterThatHasThemEachOnlyWhereAPluginBetweenHoldsThem()
     {
         using var game = new SkyrimMo2();
         var armory = game.Mod("Armory");
         var fix = game.Mod("Fix");
+        var tweak = game.Mod("Tweak");
         var patch = game.Mod("Patch");
         var plain = armory.Armors.AddNew("Plain");
         var fancy = armory.Armors.AddNew("Fancy");
         fancy.Value = 10;
+        tweak.Armors.GetOrAddAsOverride(fancy).Value = 20;
+        patch.Armors.GetOrAddAsOverride(armory.Armors.AddNew("Quiet"));
         fix.Armors.GetOrAddAsOverride(plain).Value = 5;
         var fixKeyword = fix.Keywords.AddNew("FixKeyword");
         patch.Armors.GetOrAddAsOverride(plain);

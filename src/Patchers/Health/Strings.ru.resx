@@ -420,7 +420,4 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} побеждает в записях и возвращает поля, намеренно изменённые нижними plugin ({1}): {2}. Слой восстановленных полей возвращает их.</value>
   </data>
-  <data name="FieldSeparator" xml:space="preserve">
-    <value>, </value>
-  </data>
 </root>

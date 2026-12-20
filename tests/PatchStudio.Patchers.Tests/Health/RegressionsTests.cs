@@ -55,6 +55,16 @@ public sealed class RegressionsTests
     }
 
     [Fact]
+    public void PastFiveFieldsTheTextSaysHowManyMore()
+    {
+        var fields = new[] { "Music", "Regions", "Water", "Lighting", "Location", "ImageSpace", "AcousticSpace" };
+        var result = Run([new(new FormKey(Base, 0x10), "Cell", Patch, [.. fields.Select(f => new RegressedField(f, f, Lower))])], null);
+
+        ((PatcherText)result.Findings.Single().Problem).Text.ShouldBe(
+            "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Music, Regions, Water, Lighting, Location and 2 more. A Restored Fields layer gives them back.");
+    }
+
+    [Fact]
     public void AnEnabledRestoredFieldsLayerQuietsItAndWithNothingFoundItIsOk()
     {
         var layered = Run(Regressed, [new ProjectLayer("r", "Restored Fields", "esp", true, GeneratorKind.RestoredFields)]);

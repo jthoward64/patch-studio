@@ -420,7 +420,4 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} gana registros y revierte campos que plugins inferiores cambiaron a propósito ({1}): {2}. Una capa de campos restaurados los restituye.</value>
   </data>
-  <data name="FieldSeparator" xml:space="preserve">
-    <value>, </value>
-  </data>
 </root>

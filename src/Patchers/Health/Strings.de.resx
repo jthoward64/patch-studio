@@ -420,7 +420,4 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} gewinnt Datensätze und setzt Felder zurück, die tiefere Plugins absichtlich geändert haben ({1}): {2}. Eine Ebene „Wiederhergestellte Felder“ gibt sie zurück.</value>
   </data>
-  <data name="FieldSeparator" xml:space="preserve">
-    <value>, </value>
-  </data>
 </root>

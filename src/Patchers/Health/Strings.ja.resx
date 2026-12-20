@@ -420,7 +420,4 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} がレコードに勝ち、下位の plugin が意図して変更したフィールドを戻しています ({1}): {2}。復元フィールドのレイヤーで元に戻せます。</value>
   </data>
-  <data name="FieldSeparator" xml:space="preserve">
-    <value>、</value>
-  </data>
 </root>

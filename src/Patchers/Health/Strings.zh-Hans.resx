@@ -420,7 +420,4 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} 胜出记录并还原了下方 plugin 有意修改的字段（{1}）：{2}。“恢复的字段”图层可将其恢复。</value>
   </data>
-  <data name="FieldSeparator" xml:space="preserve">
-    <value>、</value>
-  </data>
 </root>

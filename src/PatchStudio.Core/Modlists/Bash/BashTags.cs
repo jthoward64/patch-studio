@@ -5,8 +5,7 @@ using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Mutagen.Bethesda.Plugins.Records;
-using F = Mutagen.Bethesda.Fallout4;
-using S = Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Modlists.Reading;
 
 namespace PatchStudio.Core.Modlists.Bash;
 
@@ -40,12 +39,7 @@ public sealed partial class BashTags : ITagFacts
     public IReadOnlySet<string> For(IModGetter plugin)
     {
         ArgumentNullException.ThrowIfNull(plugin);
-        var description = plugin switch
-        {
-            S.ISkyrimModGetter skyrim => skyrim.ModHeader.Description,
-            F.IFallout4ModGetter fallout => fallout.ModHeader.Description,
-            _ => null,
-        };
+        var description = PluginHeaders.Description(plugin);
         var tags = description is not null && InHeader().Match(description) is { Success: true } found
             ? found.Groups[1].Value.Split(',').Select(t => t.Trim()).Where(t => t.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase)
             : [with(StringComparer.OrdinalIgnoreCase)];

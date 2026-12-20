@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Records.Regressions;
 using Shouldly;
 
@@ -127,7 +128,7 @@ public sealed class RegressionScanTests
     }
 
     [Fact]
-    public void AnArmorsNamePutBackIsAWarningOnlyOverANamesTaggedPluginAndAFactionAPluginGaveAnNpcIsMissingByItsFaction()
+    public void AnArmorsNamePutBackIsAWarningOnlyOverANamesTaggedPluginAFactionAPluginGaveAnNpcIsMissingByItsFactionAndAPatchStudioExportIsPassedOver()
     {
         using var tree = new TempTree();
         var armor = _base.Armors.AddNew("Cuirass");
@@ -153,6 +154,10 @@ public sealed class RegressionScanTests
         renamed.ModHeader.Description = "{{BASH:Names}}";
         using var other = new TempTree();
         RegressionScan.Of(SetArmors.Data(other, _base, renamed, winner)).Single(r => r.Kind.RecordType == "Armor").Fields.Single().Tagged.ShouldBeTrue();
+
+        winner.ModHeader.Description = ProjectStamp.Description(Guid.NewGuid());
+        using var exported = new TempTree();
+        RegressionScan.Of(SetArmors.Data(exported, _base, renamed, winner)).ShouldBeEmpty();
     }
 
     private Cell Interior(string editorId)

@@ -4,6 +4,7 @@
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Health;
 
@@ -14,6 +15,8 @@ internal sealed class RegressionsCheck : IHealthCheck
     private static readonly WinnerFindings Findings =
         new(GeneratorKind.RestoredFields, "FieldsRegressed", Strings.CheckRegressionsLayered, Strings.CheckRegressionsOk, Strings.CheckRegressionsFound);
 
+    private const int ShownFields = 5;
+
     public HealthCheckInfo Info { get; } = new("regressions", Strings.CheckRegressionsName, Strings.CheckRegressionsDescription);
 
     public bool Live => true;
@@ -21,7 +24,7 @@ internal sealed class RegressionsCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask) => Findings.Run(
         ask, () => (IReadOnlyList<RegressedRecord>)[.. ask.Modlist.Regressions().SelectMany(Split)], r => r.Winner, r => new RecordSubject(r.Record, r.RecordType),
         (winner, records) => Strings.FormatFieldsRegressed(
-            winner.FileName.String, records.Count, string.Join(Strings.FieldSeparator, records.SelectMany(r => r.Fields).Select(f => f.Label).Distinct(StringComparer.Ordinal))),
+            winner.FileName.String, records.Count, Punctuation.Shortened([.. records.SelectMany(r => r.Fields).Select(f => f.Label).Distinct(StringComparer.Ordinal)], ShownFields)),
         r => r.Fields[0].Tagged ? HealthLevel.Warning : HealthLevel.Info);
 
     // one part per record holding its tagged fields, one its others

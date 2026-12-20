@@ -4,8 +4,10 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Bash;
+using PatchStudio.Core.Modlists.Reading;
 
 namespace PatchStudio.Core.Records.Regressions;
 
@@ -13,7 +15,10 @@ namespace PatchStudio.Core.Records.Regressions;
 /// (FO4Check_PreVisbines.pas V4.9i, <c>GetLastOverrideWithElementUnlikeBase</c>, lines 3173-3250).</summary>
 internal static class RegressionScan
 {
-    /// <summary>Those records, by FormKey; a plugin that cannot be read is left out, and a record whose winning version is a partial form is passed over.</summary>
+    /// <summary>
+    /// Those records, by FormKey; a plugin that cannot be read is left out, and a record whose winning version is a partial form or comes from a PatchStudio
+    /// export is passed over.
+    /// </summary>
     /// <param name="data">The modlist's data.</param>
     public static IReadOnlyList<Regression> Of(GameData data)
     {
@@ -22,13 +27,13 @@ internal static class RegressionScan
         var based = BasePlugins.Of(data);
         var tags = new Lazy<BashTags>(() => BashTags.Of(data));
         var chains = OverrideChains.Of(
-            data, RegressionKind.For(release), k => k.Getter, 3, mod => (mod.ModKey, Tags: tags.Value.For(mod)),
+            data, RegressionKind.For(release), k => k.Getter, 3, mod => (mod.ModKey, Tags: tags.Value.For(mod), Exported: ProjectStamp.Read(PluginHeaders.Description(mod) ?? "") is not null),
             (kind, record) => kind.Partial(record) ? null : Slim(release, kind, record),
             holders => holders.SkipLast(1).Any(h => !based.Contains(h)));
         List<Regression> found = [];
         foreach (var chain in chains)
         {
-            if (chain.Versions[^1].Value is null)
+            if (chain.Versions[^1].Value is null || chain.Versions[^1].Plugin.Exported)
             {
                 continue;
             }

@@ -423,7 +423,4 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} wins records and puts back fields lower plugins changed on purpose ({1}): {2}. A Restored Fields layer gives them back.</value>
   </data>
-  <data name="FieldSeparator" xml:space="preserve">
-    <value>, </value>
-  </data>
 </root>

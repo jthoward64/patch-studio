@@ -420,7 +420,4 @@
   <data name="FieldsRegressed" xml:space="preserve">
     <value>{0} 勝出記錄並還原了下方 plugin 有意修改的欄位（{1}）：{2}。「恢復的欄位」圖層可將其恢復。</value>
   </data>
-  <data name="FieldSeparator" xml:space="preserve">
-    <value>、</value>
-  </data>
 </root>

@@ -176,7 +176,7 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
-    public Task PluginsShowTheirSlotsAndAnOldFormVersionAndTheLightCheckFindsOneOutOfRangeAndOnesThatCouldBeLight() => Headless.Run(async () =>
+    public Task PluginsShowTheirSlotsAndAnOldFormVersionAndTheLightCheckFindsOnePastFffWhateverItsHeaderAndOnesThatCouldBeLight() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Plain");
@@ -184,12 +184,15 @@ public sealed class HealthViewModelTests
         var small = game.Mod("Small");
         small.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
         small.Armors.Add(new Armor(new FormKey(small.ModKey, 0x1000), SkyrimRelease.SkyrimSE) { EditorID = "Far" });
+        var low = game.Mod("Low");
+        (low.ModHeader.Flags, low.ModHeader.Stats.Version) = (low.ModHeader.Flags | SkyrimModHeader.HeaderFlag.Small, 1.7f);
+        low.Armors.Add(new Armor(new FormKey(low.ModKey, 0x600), SkyrimRelease.SkyrimSE) { EditorID = "Low" });
         using var project = ProjectSetup.Open(game.Write());
         var health = project.Health;
         CheckRowViewModel? Check(string name) => health.Checks.FirstOrDefault(c => c.Name == $"health:{name}");
         await Ui.Until(() => Check("plugins")?.Findings.Count == 1 && Check("light") is not null, "the plugins' finding", () => health.Message ?? "").ConfigureAwait(true);
 
-        (Check("plugins")!.Glyph, Check("plugins")!.Text).ShouldBe(("⚠", "Some plugins need a look. 3 of 254 full and 1 of 4096 light plugin slots used."));
+        (Check("plugins")!.Glyph, Check("plugins")!.Text).ShouldBe(("⚠", "Some plugins need a look. 3 of 254 full and 2 of 4096 light plugin slots used."));
         Check("plugins")!.Findings.Select(f => (f.Finding.Code, f.Text, f.SubjectList)).ShouldBe([
             ("OldFormVersion", "Old.esp is saved with form version 43, older than the game's 44; resaving it in the Creation Kit brings it up to date.", "Old.esp")]);
 

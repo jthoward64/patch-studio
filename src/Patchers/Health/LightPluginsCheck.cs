@@ -21,13 +21,13 @@ internal sealed class LightPluginsCheck : IHealthCheck
         var modlist = ask.Modlist;
         var headers = modlist.Plugins.Where(p => p.Active && p.Header is not null).ToDictionary(p => p.Plugin, p => p.Header!);
         var game = modlist.GamePlugins ?? new HashSet<ModKey>();
-        List<Finding> findings = [.. modlist.NewForms().Where(f => headers.ContainsKey(f.Plugin) && !game.Contains(f.Plugin)).Select(f => Of(f, headers[f.Plugin], modlist.Release)).OfType<Finding>()];
+        List<Finding> findings = [.. modlist.NewForms().Where(f => headers.ContainsKey(f.Plugin) && !game.Contains(f.Plugin)).Select(f => Of(f, headers[f.Plugin])).OfType<Finding>()];
         return findings.Count == 0 ? HealthResult.Ok(Strings.CheckLightOk) : new HealthResult(Strings.CheckLightFound, findings);
     }
 
-    private static Finding? Of(NewForms forms, PluginHeader header, Mutagen.Bethesda.GameRelease release)
+    private static Finding? Of(NewForms forms, PluginHeader header)
     {
-        var (lowest, highest) = (PluginSlots.LightLowest(release, header), PluginSlots.LightHighest);
+        var (lowest, highest) = (PluginSlots.LightLowest, PluginSlots.LightHighest);
         var fits = forms.Count == 0 || (forms.Lowest >= lowest && forms.Highest <= highest);
         var name = forms.Plugin.FileName.String;
         return (header.Light, fits) switch

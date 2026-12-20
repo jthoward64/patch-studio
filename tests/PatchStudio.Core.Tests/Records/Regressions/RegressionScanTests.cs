@@ -93,6 +93,27 @@ public sealed class RegressionScanTests
         RegressionScan.Of(SetArmors.Data(kept, _base, lower, keeps)).ShouldBeEmpty();
     }
 
+    [Fact]
+    public void OnSkyrimAFieldIsTaggedWhenItsSetterCarriesWryeBashsTagForItsGroupAndAFieldNoTagCoversAlwaysIs()
+    {
+        using var tree = new TempTree();
+        var (hall, tune) = (Interior("Hall"), _base.MusicTypes.AddNew("Tune"));
+        var tagged = Override("Tagged.esp", hall, c => c.Music.SetTo(tune));
+        tagged.ModHeader.Description = "Hall music {{BASH:C.Music, Names}}";
+        var plain = Override("Plain.esp", hall, c =>
+        {
+            c.Music.SetTo(tune);
+            c.Flags |= Cell.Flag.PublicArea;
+            c.EditorID = "HallRenamed";
+        });
+        var winner = Override("Winner.esp", hall, c => c.Name = "Great Hall");
+
+        RegressionScan.Of(SetArmors.Data(tree, _base, tagged, winner)).ShouldHaveSingleItem().Fields.Select(f => (f.Field.Name, f.Tagged)).ShouldBe([("Music", true)]);
+        using var other = new TempTree();
+        RegressionScan.Of(SetArmors.Data(other, _base, plain, Override("Winner.esp", hall, c => c.Name = "Great Hall"))).ShouldHaveSingleItem().Fields
+            .Select(f => (f.Field.Name, f.Tagged)).ShouldBe([("EditorID", true), ("Music", false), ("PublicArea", false)], ignoreOrder: true);
+    }
+
     private Cell Interior(string editorId)
     {
         var cell = new Cell(_base.GetNextFormKey(), SkyrimRelease.SkyrimSE) { EditorID = editorId, Flags = Cell.Flag.IsInteriorCell };

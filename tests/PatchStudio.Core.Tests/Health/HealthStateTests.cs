@@ -87,6 +87,19 @@ public sealed class HealthStateTests
     }
 
     [Fact]
+    public void InformationIsTheChecksOwnLevelButRaisesNoAlert()
+    {
+        using var tree = new TempTree();
+        var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
+        var ok = HealthState.Of(PatcherSessions.Open([], modlist));
+        var info = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [new FakeCheck("c", true, _ => Found(HealthLevel.Info))])], modlist)).Refresh(modlist, null, Machine);
+
+        info.Checks.Single().Level(Acknowledged.None).ShouldBe(HealthLevel.Info);
+        (info.Worst(Acknowledged.None), info.WorseThan(ok, Acknowledged.None)).ShouldBe((HealthLevel.Ok, false));
+        (HealthLevel.Info.Alerts(), HealthLevel.Warning.Alerts()).ShouldBe((false, true));
+    }
+
+    [Fact]
     public void AFailingCheckOrAPatcherWhoseChecksCannotBeReadStandsAsWorthALook()
     {
         using var tree = new TempTree();

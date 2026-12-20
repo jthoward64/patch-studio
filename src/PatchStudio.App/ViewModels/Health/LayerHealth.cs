@@ -10,9 +10,9 @@ namespace PatchStudio.ViewModels.Health;
 /// <param name="Count">How many findings.</param>
 internal sealed record LayerHealth(HealthLevel Level, int Count)
 {
-    /// <summary>The layers the checks found anything about, by ID.</summary>
+    /// <summary>The layers the checks found anything alerting about, by ID.</summary>
     public static IReadOnlyDictionary<string, LayerHealth> Of(IEnumerable<CheckRowViewModel> checks) =>
-        checks.SelectMany(c => c.Findings).Where(f => !f.IsAcknowledged)
+        checks.SelectMany(c => c.Findings).Where(f => !f.IsAcknowledged && f.Finding.Level.Alerts())
             .SelectMany(f => f.Finding.Subjects.OfType<LayerSubject>().Distinct().Select(s => (s.Layer, Finding: f)))
             .GroupBy(f => f.Layer, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => new LayerHealth(LevelOf(g.Select(f => f.Finding)), g.Count()), StringComparer.Ordinal);

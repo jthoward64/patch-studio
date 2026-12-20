@@ -9,6 +9,9 @@ public enum HealthLevel
     /// <summary>Nothing to look at.</summary>
     Ok,
 
+    /// <summary>Worth knowing: listed with its check, raising no alert.</summary>
+    Info,
+
     /// <summary>Advice, or something that may be intended: worth a look, not wrong.</summary>
     Warning,
 

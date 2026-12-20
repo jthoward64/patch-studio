@@ -10,6 +10,7 @@ internal static class HealthGlyph
     public static string Of(HealthLevel level) => level switch
     {
         HealthLevel.Ok => "✓",
+        HealthLevel.Info => "ℹ",
         HealthLevel.Warning => "⚠",
         HealthLevel.Problem => "✕",
         _ => throw new ArgumentOutOfRangeException(nameof(level), level, null),

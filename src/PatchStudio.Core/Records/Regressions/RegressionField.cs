@@ -12,6 +12,9 @@ namespace PatchStudio.Core.Records.Regressions;
 /// <param name="Applies">Whether the field counts for the record, read from its winning version; always when null.</param>
 internal record RegressionField(CopiedField Field, bool KeepsBlank, Func<IMajorRecordGetter, bool>? Applies = null)
 {
+    /// <summary>The Bash tag of Wrye Bash's group holding the field; null where the game has none for it.</summary>
+    public string? Tag { get; init; }
+
     /// <summary>The version that last changed the field on purpose, when the winner does not keep its value (PJM <c>GetLastOverrideWithElementUnlikeBase</c>).</summary>
     /// <param name="versions">The record's readable versions in load order, the winner last.</param>
     /// <param name="based">The plugins whose changes are the base game's.</param>

@@ -9,7 +9,8 @@ using S = Mutagen.Bethesda.Skyrim;
 
 namespace PatchStudio.Core.Records.Regressions;
 
-/// <summary>The cell fields a winning override should not put back, after PJM's previs checker (FO4Check_PreVisbines.pas V4.9i, lines 941-1010).</summary>
+/// <summary>The cell fields a winning override should not put back, after PJM's previs checker (FO4Check_PreVisbines.pas V4.9i, lines 941-1010); on Skyrim,
+/// each with the tag of Wrye Bash's cell group holding it (6b34d6b <c>game/skyrim/__init__.py</c> <c>cellRecAttrs</c>), which Fallout 4 has none of.</summary>
 internal static class CellRegressions
 {
     private const uint PartialForm = 0x4000;
@@ -19,9 +20,9 @@ internal static class CellRegressions
         static bool Interior(IMajorRecordGetter cell) => ((S.ICellGetter)cell).Flags.HasFlag(S.Cell.Flag.IsInteriorCell);
         return new("Cell", typeof(S.Cell), typeof(S.ICellGetter), _ => false,
         [
-            .. Shared(Interior),
+            .. Shared(Interior).Select(f => f with { Tag = SkyrimTag(f.Field.Name) }),
             .. Flags(release, Interior, [RecordFlagKind.NoLodWater, RecordFlagKind.PublicArea, RecordFlagKind.HandChanged],
-                [RecordFlagKind.ShowSky, RecordFlagKind.UseSkyLighting, RecordFlagKind.HasWater, RecordFlagKind.CantTravelFromHere]),
+                [RecordFlagKind.ShowSky, RecordFlagKind.UseSkyLighting, RecordFlagKind.HasWater, RecordFlagKind.CantTravelFromHere]).Select(f => f with { Tag = SkyrimTag(f.Field.Name) }),
         ]);
     }
 
@@ -38,6 +39,23 @@ internal static class CellRegressions
                 [RecordFlagKind.ShowSky, RecordFlagKind.UseSkyLighting, RecordFlagKind.DistantLodOnly, RecordFlagKind.HasWater, RecordFlagKind.SunlightShadows, RecordFlagKind.CantTravelFromHere]),
         ]);
     }
+
+    private static string? SkyrimTag(string field) => field switch
+    {
+        "AcousticSpace" => "C.Acoustic",
+        "SkyAndWeatherFromRegion" or "ShowSky" => "C.Climate",
+        "EncounterZone" => "C.Encounter",
+        "ImageSpace" => "C.ImageSpace",
+        "Lighting" or "LightingTemplate" => "C.Light",
+        "Location" => "C.Location",
+        "CantTravelFromHere" or "NoLodWater" or "HandChanged" => "C.MiscFlags",
+        "Music" => "C.Music",
+        "PublicArea" => "C.Owner",
+        "Regions" => "C.Regions",
+        "UseSkyLighting" => "C.SkyLighting",
+        "Water" or "WaterHeight" or "HasWater" => "C.Water",
+        _ => null,
+    };
 
     private static IEnumerable<RegressionField> Shared(Func<IMajorRecordGetter, bool> interior) =>
     [

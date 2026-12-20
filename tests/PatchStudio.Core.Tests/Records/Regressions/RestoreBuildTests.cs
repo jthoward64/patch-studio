@@ -10,6 +10,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Regressions;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Records.Regressions;
@@ -40,6 +41,7 @@ public sealed class RestoreBuildTests
         var project = new Project("P", null, [new RulesLayer("r", "Restored Fields", EspWriter.Id) { Derived = DerivedLayer.RestoredFields }], [new LayerItem("r")]);
         var session = new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), project, tree.Path("project"), []);
 
+        RegressionScan.Of(session.Records.Data).ShouldHaveSingleItem().Fields.ShouldAllBe(f => f.Tagged);
         var (step, records) = DerivedBuilds.Run(session, DerivedLayer.RestoredFields, "Restored Fields");
         session.Rerun("r", step);
         session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();

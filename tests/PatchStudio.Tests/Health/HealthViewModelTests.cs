@@ -436,7 +436,7 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
-    public Task ACellWhoseWinnerPutsBackALowerPluginsMusicIsAWarningWhoseFixAddsARestoredFieldsLayerExportingTheMusic() => Headless.Run(async () =>
+    public Task ACellWhoseWinnerPutsBackAnUntaggedPluginsMusicIsInformationWhoseFixAddsARestoredFieldsLayerExportingTheMusic() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var tune = game.Master.MusicTypes.AddNew("Tune");
@@ -459,7 +459,8 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Regressions()!.Findings.Count == 1, "the cell Winner.esp puts back", () => health.Message ?? "").ConfigureAwait(true);
 
         var finding = Regressions()!.Findings.Single().Finding;
-        (finding.Code, finding.Action).ShouldBe(("FieldsRegressed", new AddGeneratedLayer(Contract.Projects.GeneratorKind.RestoredFields)));
+        (finding.Code, finding.Level, finding.Action).ShouldBe(("FieldsRegressed", HealthLevel.Info, new AddGeneratedLayer(Contract.Projects.GeneratorKind.RestoredFields)));
+        (Regressions()!.Glyph, health.Worst, health.IsOk).ShouldBe(("ℹ", HealthLevel.Ok, true));
         finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(hall.FormKey, "Cell")]);
         await health.CarryOut.Execute(Regressions()!.Findings.Single()).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Derived == DerivedLayer.RestoredFields && l.Run is not null), "the Restored Fields layer built",

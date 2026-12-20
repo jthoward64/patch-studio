@@ -16,8 +16,8 @@ public sealed record HealthState(IReadOnlyList<CheckState> Checks)
         new([.. (patchers ?? throw new ArgumentNullException(nameof(patchers))).Sessions.SelectMany(s => SessionCheck.Of(s.Patcher, s.Session))
             .Select(c => new CheckState(c, c.Broken is { } broken ? Result.Err<HealthResult>(broken) : null))]);
 
-    /// <summary>The worst level of any check, leaving out what the user acknowledged.</summary>
-    public HealthLevel Worst(Acknowledged acknowledged) => Checks.Select(c => c.Level(acknowledged)).DefaultIfEmpty(HealthLevel.Ok).Max();
+    /// <summary>The worst level of any check that raises an alert, leaving out what the user acknowledged; ok when only information is open.</summary>
+    public HealthLevel Worst(Acknowledged acknowledged) => Checks.Select(c => c.Level(acknowledged)).Where(l => l.Alerts()).DefaultIfEmpty(HealthLevel.Ok).Max();
 
     /// <summary>Whether it is worse than it was: from ok to worth a look, or to wrong.</summary>
     public bool WorseThan(HealthState before, Acknowledged acknowledged) => Worst(acknowledged) > (before ?? throw new ArgumentNullException(nameof(before))).Worst(acknowledged);

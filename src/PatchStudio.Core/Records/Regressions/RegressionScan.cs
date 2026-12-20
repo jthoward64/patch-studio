@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Bash;
 
 namespace PatchStudio.Core.Records.Regressions;
 
@@ -19,8 +20,9 @@ internal static class RegressionScan
         ArgumentNullException.ThrowIfNull(data);
         var release = data.Source.Release;
         var based = BasePlugins.Of(data);
+        var tags = new Lazy<BashTags>(() => BashTags.Of(data));
         var chains = OverrideChains.Of(
-            data, RegressionKind.For(release), k => k.Getter, 3, mod => mod.ModKey,
+            data, RegressionKind.For(release), k => k.Getter, 3, mod => (mod.ModKey, Tags: tags.Value.For(mod)),
             (kind, record) => kind.Partial(record) ? null : Slim(release, kind, record),
             holders => holders.SkipLast(1).Any(h => !based.Contains(h)));
         List<Regression> found = [];
@@ -30,14 +32,15 @@ internal static class RegressionScan
             {
                 continue;
             }
-            List<(ModKey Plugin, IMajorRecordGetter Slim)> versions = [.. chain.Versions.Where(v => v.Value is not null).Select(v => (v.Plugin, v.Value!))];
+            List<(ModKey Plugin, IMajorRecordGetter Slim)> versions = [.. chain.Versions.Where(v => v.Value is not null).Select(v => (v.Plugin.ModKey, v.Value!))];
+            var tagged = chain.Versions.ToDictionary(v => v.Plugin.ModKey, v => v.Plugin.Tags);
             var winner = versions[^1].Slim;
             List<RegressionSetter> fields = [];
             foreach (var field in chain.Kind.Fields.Where(f => f.Applies?.Invoke(winner) is not false))
             {
                 if (field.Find(versions, based, () => RecordBlank.Of(release, chain.Kind.Class, chain.Record)) is { } setter)
                 {
-                    fields.Add(setter);
+                    fields.Add(setter with { Tagged = field.Tag is null || tagged[setter.Setter].Contains(field.Tag) });
                 }
             }
             if (fields.Count > 0)

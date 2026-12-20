@@ -10,7 +10,11 @@ namespace PatchStudio.Core.Records.Regressions;
 /// <param name="Field">The field.</param>
 /// <param name="Setter">The last plugin below the winner that changed it on purpose.</param>
 /// <param name="Source">The setter's version, holding only the checked fields, to restore the value from.</param>
-internal sealed record RegressionSetter(CopiedField Field, ModKey Setter, IMajorRecordGetter Source);
+internal sealed record RegressionSetter(CopiedField Field, ModKey Setter, IMajorRecordGetter Source)
+{
+    /// <summary>Whether the setter carries the Bash tag for the field's group, or no tag covers the field.</summary>
+    public bool Tagged { get; init; }
+}
 
 /// <summary>A record whose winning override puts back fields lower plugins changed on purpose.</summary>
 /// <param name="Record">The record.</param>

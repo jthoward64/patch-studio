@@ -84,7 +84,7 @@ public sealed class ModlistContext : IModlistContext
         _regressed = new(() =>
         [
             .. Records.Regressions.RegressionScan.Of(data)
-                .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, f.Setter))])),
+                .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, f.Setter, f.Tagged))])),
         ]);
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;

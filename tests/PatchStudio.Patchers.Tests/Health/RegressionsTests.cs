@@ -42,6 +42,19 @@ public sealed class RegressionsTests
     }
 
     [Fact]
+    public void FieldsWhoseSetterLacksTheirTagAreInformationBesideTheWarningForTaggedOnes()
+    {
+        var result = Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Music", Lower, Tagged: true), new("Regions", Other, Tagged: false)])], null);
+
+        result.Findings.Select(f => (f.Level, ((PatcherText)f.Problem).Text)).ShouldBe(
+        [
+            (HealthLevel.Warning, "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Music. A Restored Fields layer gives them back."),
+            (HealthLevel.Info, "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Regions. A Restored Fields layer gives them back."),
+        ]);
+        Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Regions", Other, Tagged: false)])], null).Level.ShouldBe(HealthLevel.Info);
+    }
+
+    [Fact]
     public void AnEnabledRestoredFieldsLayerQuietsItAndWithNothingFoundItIsOk()
     {
         var layered = Run(Regressed, [new ProjectLayer("r", "Restored Fields", "esp", true, GeneratorKind.RestoredFields)]);

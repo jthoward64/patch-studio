@@ -142,7 +142,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <summary>The panel's name and the worst level in words, for the status bar's button.</summary>
     public string Summary => Punctuation.Labeled(Strings.PanelHealth, Worst switch
     {
-        HealthLevel.Ok => Strings.HealthLevelOk,
+        HealthLevel.Ok or HealthLevel.Info => Strings.HealthLevelOk,
         HealthLevel.Warning => Strings.HealthLevelWarning,
         HealthLevel.Problem => Strings.HealthLevelProblem,
         _ => throw new ArgumentOutOfRangeException(nameof(Worst), Worst, null),

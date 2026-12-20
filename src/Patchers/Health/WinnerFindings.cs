@@ -8,7 +8,7 @@ using PatchStudio.Contract.Projects;
 
 namespace PatchStudio.Patchers.Health;
 
-/// <summary>A check whose fix is a generated layer the host builds from the load order: quiet over an enabled one, else one warning per winning plugin.</summary>
+/// <summary>A check whose fix is a generated layer the host builds from the load order: quiet over an enabled one, else one finding per winning plugin and level.</summary>
 /// <param name="Kind">The kind of layer that fixes it.</param>
 /// <param name="Code">The findings' code.</param>
 /// <param name="Layered">The text when the project has such a layer.</param>
@@ -21,7 +21,9 @@ internal sealed record WinnerFindings(GeneratorKind Kind, string Code, string La
     /// <param name="winner">The plugin winning one.</param>
     /// <param name="subject">The record it is.</param>
     /// <param name="text">A winner's finding, given its records.</param>
-    public HealthResult Run<T>(HealthAsk ask, Func<IReadOnlyList<T>> read, Func<T, ModKey> winner, Func<T, RecordSubject> subject, Func<ModKey, IReadOnlyList<T>, string> text)
+    /// <param name="level">How much one matters; a warning when null.</param>
+    public HealthResult Run<T>(
+        HealthAsk ask, Func<IReadOnlyList<T>> read, Func<T, ModKey> winner, Func<T, RecordSubject> subject, Func<ModKey, IReadOnlyList<T>, string> text, Func<T, HealthLevel>? level = null)
     {
         ArgumentNullException.ThrowIfNull(ask);
         if (ask.Project?.Layers.Any(l => l.Enabled && l.Made == Kind) is true)
@@ -30,8 +32,8 @@ internal sealed record WinnerFindings(GeneratorKind Kind, string Code, string La
         }
         List<Finding> findings =
         [
-            .. read().GroupBy(winner).Select(g => new Finding(
-                HealthLevel.Warning, Code, new PatcherText(text(g.Key, [.. g])), [new PluginSubject(g.Key), .. g.Select(subject)], new AddGeneratedLayer(Kind))),
+            .. read().GroupBy(f => (Winner: winner(f), Level: level?.Invoke(f) ?? HealthLevel.Warning)).OrderByDescending(g => g.Key.Level).Select(g => new Finding(
+                g.Key.Level, Code, new PatcherText(text(g.Key.Winner, [.. g])), [new PluginSubject(g.Key.Winner), .. g.Select(subject)], new AddGeneratedLayer(Kind))),
         ];
         return findings.Count == 0 ? HealthResult.Ok(Ok) : new HealthResult(Found, findings);
     }

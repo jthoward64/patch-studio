@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
 using PatchStudio.Contract.Projects;
 
 namespace PatchStudio.Patchers.Health;
 
-/// <summary>Plugins whose winning overrides put back fields lower plugins changed on purpose, while the project has no Restored Fields layer.</summary>
+/// <summary>Plugins whose winning overrides put back fields lower plugins changed on purpose, while the project has no Restored Fields layer: a warning for
+/// fields whose setter carries Wrye Bash's tag for them (or that no tag covers), information for the rest.</summary>
 internal sealed class RegressionsCheck : IHealthCheck
 {
     private static readonly WinnerFindings Findings =
@@ -17,7 +19,12 @@ internal sealed class RegressionsCheck : IHealthCheck
     public bool Live => true;
 
     public HealthResult Run(HealthAsk ask) => Findings.Run(
-        ask, () => ask.Modlist.Regressions(), r => r.Winner, r => new RecordSubject(r.Record, r.RecordType),
+        ask, () => (IReadOnlyList<RegressedRecord>)[.. ask.Modlist.Regressions().SelectMany(Split)], r => r.Winner, r => new RecordSubject(r.Record, r.RecordType),
         (winner, records) => Strings.FormatFieldsRegressed(
-            winner.FileName.String, records.Count, string.Join(Strings.FieldSeparator, records.SelectMany(r => r.Fields).Select(f => f.Field).Distinct(StringComparer.Ordinal).Select(FieldLabels.Of))));
+            winner.FileName.String, records.Count, string.Join(Strings.FieldSeparator, records.SelectMany(r => r.Fields).Select(f => f.Field).Distinct(StringComparer.Ordinal).Select(FieldLabels.Of))),
+        r => r.Fields[0].Tagged ? HealthLevel.Warning : HealthLevel.Info);
+
+    // one part per record holding its tagged fields, one its others
+    private static IEnumerable<RegressedRecord> Split(RegressedRecord record) =>
+        record.Fields.GroupBy(f => f.Tagged).Select(g => record with { Fields = [.. g] });
 }

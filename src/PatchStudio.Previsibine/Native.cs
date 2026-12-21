@@ -1,0 +1,174 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
+
+namespace PatchStudio.Previsibine;
+
+/// <summary>previsibine's C API, <c>external/previsibine-generator/crates/previsibine-ffi/include/pvb.h</c>.</summary>
+internal static unsafe partial class Native
+{
+    public const uint KindStatic = 0;
+    public const uint KindStaticCollection = 1;
+    public const uint KindFurniture = 2;
+    public const uint KindOther = 3;
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("pvb", EntryPoint = "pvb_run")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool Run(PvbStr plugin, PvbCell* cells, nuint cellCount, PvbAssets* assets, nint* result, nint* error);
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("pvb", EntryPoint = "pvb_result_output")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    public static partial PvbOutput* ResultOutput(nint result);
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("pvb", EntryPoint = "pvb_result_free")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    public static partial void ResultFree(nint result);
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("pvb", EntryPoint = "pvb_error_message")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    public static partial PvbStr ErrorMessage(nint error);
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("pvb", EntryPoint = "pvb_error_free")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    public static partial void ErrorFree(nint error);
+
+    public struct PvbStr
+    {
+        public byte* Ptr;
+        public nuint Len;
+
+        public readonly string Text() => System.Text.Encoding.UTF8.GetString(Ptr, checked((int)Len));
+    }
+
+    public struct PvbSubstitution
+    {
+        public PvbStr From;
+        public PvbStr To;
+        public float Remap;
+    }
+
+    public struct PvbRef
+    {
+        public uint FormId;
+        public uint Kind;
+        public PvbStr Model;
+        public PvbSubstitution* Swap;
+        public nuint SwapCount;
+        public float Remap;
+        public fixed float Leaf[2];
+        public fixed float Pos[3];
+        public fixed float Rot[3];
+        public float Scale;
+        public fixed float Obnd[6];
+        public uint RefFlags;
+        public uint BaseFlags;
+        public uint Facts;
+        public uint* Linked;
+        public nuint LinkedCount;
+    }
+
+    public struct PvbMarker
+    {
+        public uint FormId;
+        public byte Portal;
+        public byte Master;
+        public fixed float Pos[3];
+        public fixed float Rot[3];
+        public float Scale;
+        public fixed float HalfExtents[3];
+        public uint* Linked;
+        public nuint LinkedCount;
+    }
+
+    public struct PvbCell
+    {
+        public uint FormId;
+        public PvbStr Plugin;
+        public byte Exterior;
+        public uint WorldspaceId;
+        public PvbStr WorldspacePlugin;
+        public int GridX;
+        public int GridY;
+        public sbyte* LandDeltas;
+        public uint LandId;
+        public float LandOffset;
+        public float DefaultLand;
+        public PvbMarker* Markers;
+        public nuint MarkerCount;
+        public PvbRef* Refs;
+        public nuint RefCount;
+        public uint* Physics;
+        public nuint PhysicsCount;
+        public uint* Combined;
+        public nuint CombinedCount;
+        public byte Precombine;
+        public byte Previs;
+    }
+
+    public struct PvbBytes
+    {
+        public byte* Ptr;
+        public nuint Len;
+        public nint Handle;
+    }
+
+    public struct PvbAssets
+    {
+        public nint Ctx;
+        public delegate* unmanaged[Cdecl]<nint, PvbStr, PvbBytes*, byte> Read;
+        public delegate* unmanaged[Cdecl]<nint, PvbBytes, void> Release;
+    }
+
+    public struct PvbFile
+    {
+        public PvbStr Path;
+        public byte* Data;
+        public nuint Len;
+    }
+
+    public struct PvbMesh
+    {
+        public uint Key;
+        public uint* Refs;
+        public nuint RefCount;
+    }
+
+    public struct PvbApart
+    {
+        public uint FormId;
+        public PvbStr Why;
+    }
+
+    public struct PvbCellOut
+    {
+        public uint FormId;
+        public byte HasCombined;
+        public PvbMesh* Meshes;
+        public nuint MeshCount;
+        public PvbApart* Apart;
+        public nuint ApartCount;
+        public byte HasPhysics;
+        public uint* Physics;
+        public nuint PhysicsCount;
+        public byte HasTomeOf;
+        public uint InTomeOf;
+    }
+
+    public struct PvbOutput
+    {
+        public PvbFile* Files;
+        public nuint FileCount;
+        public PvbCellOut* Cells;
+        public nuint CellCount;
+        public uint* Unnamed;
+        public nuint UnnamedCount;
+    }
+}

@@ -24,3 +24,6 @@
 [submodule "nanosvg"]
 	path = external/nanosvg
 	url = https://github.com/memononen/nanosvg.git
+[submodule "external/previsibine-generator"]
+	path = external/previsibine-generator
+	url = https://github.com/jthoward64/previsibine-generator.git

@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\src\PatchStudio.Pandora\PatchStudio.Pandora.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.PgPatcher\PatchStudio.PgPatcher.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Svg\PatchStudio.Svg.csproj" />
+    <ProjectReference Include="..\..\src\PatchStudio.Previsibine\PatchStudio.Previsibine.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Synthesis.Json\PatchStudio.Synthesis.Json.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.VirtualFolder\PatchStudio.VirtualFolder.csproj" />

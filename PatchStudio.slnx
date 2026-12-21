@@ -12,6 +12,7 @@
     <Project Path="src/PatchStudio.Pandora.Helper/PatchStudio.Pandora.Helper.csproj" />
     <Project Path="src/PatchStudio.Pandora/PatchStudio.Pandora.csproj" />
     <Project Path="src/PatchStudio.PgPatcher/PatchStudio.PgPatcher.csproj" />
+    <Project Path="src/PatchStudio.Previsibine/PatchStudio.Previsibine.csproj" />
     <Project Path="src/PatchStudio.RecordFiles.Fallout4/PatchStudio.RecordFiles.Fallout4.csproj" />
     <Project Path="src/PatchStudio.RecordFiles.Skyrim/PatchStudio.RecordFiles.Skyrim.csproj" />
     <Project Path="src/PatchStudio.Spriggit.Fallout4/PatchStudio.Spriggit.Fallout4.csproj" />

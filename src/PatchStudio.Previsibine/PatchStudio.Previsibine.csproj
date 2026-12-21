@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PvbSource>$(MSBuildThisFileDirectory)..\..\external\previsibine-generator</PvbSource>
+    <PvbBuild>$(MSBuildThisFileDirectory)obj\cargo</PvbBuild>
+    <PvbLibrary Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(PvbBuild)\release\pvb.dll</PvbLibrary>
+    <PvbLibrary Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(PvbBuild)\release\libpvb.so</PvbLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PvbInput Include="$(PvbSource)\Cargo.toml;$(PvbSource)\Cargo.lock;$(PvbSource)\crates\previsibine\**\*;$(PvbSource)\crates\previsibine-ffi\**\*;$(PvbSource)\crates\uvd\**\*" Exclude="$(PvbSource)\crates\previsibine-ffi\include\**" />
+  </ItemGroup>
+  <!-- the toolchain previsibine's mise.toml names, for a rustup without a default -->
+  <Target Name="BuildPvb" BeforeTargets="AssignTargetPaths" Inputs="@(PvbInput)" Outputs="$(PvbLibrary)">
+    <Exec Command="cargo build --release --locked -p previsibine-ffi --target-dir &quot;$(PvbBuild)&quot;" WorkingDirectory="$(PvbSource)" EnvironmentVariables="RUSTUP_TOOLCHAIN=stable" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
+    <Touch Files="$(PvbLibrary)" />
+  </Target>
+  <Target Name="ShipPvb" AfterTargets="BuildPvb" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <None Include="$(PvbLibrary)" Link="$([System.IO.Path]::GetFileName('$(PvbLibrary)'))" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

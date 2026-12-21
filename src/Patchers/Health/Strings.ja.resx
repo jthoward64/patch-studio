@@ -181,7 +181,7 @@
     <value>アーカイブ</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームが読み込まないデータフォルダ内のアーカイブ。Fallout 4では、ゲームが読み込める数を超えた同じ種類のアーカイブ</value>
+    <value>有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームが読み込まないデータフォルダ内のアーカイブ。Fallout 4では、ゲームが読み込める数を超えた同じ種類のアーカイブと、このバージョンのゲームが読み込めないアーカイブ</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>{0}個のアーカイブが読み込まれ、データフォルダ内のアーカイブはすべてその中に含まれます。</value>
@@ -503,5 +503,83 @@
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} 個の BodySlide の衣装がそのメッシュを体型に合わせてビルドします。</value>
+  </data>
+  <data name="ArchivesBackportMissing" xml:space="preserve">
+    <value>{0}個のアーカイブがゲームバージョン1.10.980以降の形式です。バージョン{1}は{2}（Backported Archive2 Support System）なしでは読み込めません: {3}。</value>
+  </data>
+  <data name="ArchivesBackportUnneeded" xml:space="preserve">
+    <value>{0}は1.10.980より前のゲームバージョン用で、新しいアーカイブをそのまま読み込めるバージョン{1}では動作しません。削除してください。</value>
+  </data>
+  <data name="OutsideAnyMod" xml:space="preserve">
+    <value>データフォルダ自体</value>
+  </data>
+  <data name="CheckScriptsName" xml:space="preserve">
+    <value>スクリプト</value>
+  </data>
+  <data name="CheckScriptsDescription" xml:space="preserve">
+    <value>別のゲームバージョン用のものに置き換えられたF4SEスクリプトと、セーブを壊すことが知られているスクリプト</value>
+  </data>
+  <data name="CheckScriptsOk" xml:space="preserve">
+    <value>置き換えられたF4SEスクリプトはなく、セーブを壊すことが知られているスクリプトもありません。</value>
+  </data>
+  <data name="CheckScriptsFound" xml:space="preserve">
+    <value>一部のスクリプトはこのゲームバージョンに合わないか、セーブを壊すことが知られています。</value>
+  </data>
+  <data name="ScriptsOtherVersion" xml:space="preserve">
+    <value>{1}の{0}個のF4SEスクリプトは、{2}とは別のゲームバージョン用です: {3}。</value>
+  </data>
+  <data name="ScriptsNotExtenders" xml:space="preserve">
+    <value>{0}個のF4SEスクリプトが、F4SEに含まれない{1}のものに置き換えられています: {3}。ゲームバージョン{2}用に作られている必要があります。</value>
+  </data>
+  <data name="ScriptBreaksSaving" xml:space="preserve">
+    <value>{1}の{0}は、ゲームのセーブを壊すことが知られているバージョンです。NexusのHUD Capsのページの固定コメントに修正版があります。</value>
+  </data>
+  <data name="CheckLooseName" xml:space="preserve">
+    <value>ルーズファイル</value>
+  </data>
+  <data name="CheckLooseDescription" xml:space="preserve">
+    <value>アーカイブに入れるべきなのにルーズのままのprevisとAnimTextDataのファイル</value>
+  </data>
+  <data name="CheckLooseOk" xml:space="preserve">
+    <value>ルーズのprevisやAnimTextDataのファイルはありません。</value>
+  </data>
+  <data name="CheckLooseFound" xml:space="preserve">
+    <value>アーカイブに入れるべきファイルの一部がルーズのままです。</value>
+  </data>
+  <data name="LoosePrevis" xml:space="preserve">
+    <value>{1}の{0}個のprevisファイルがルーズのため、ロードオーダーに関係なくすべてのアーカイブより優先されます。アーカイブにまとめてください。</value>
+  </data>
+  <data name="LooseAnimTextData" xml:space="preserve">
+    <value>{1}の{0}個のAnimTextDataファイルがルーズです。ゲームがクラッシュするとの報告があります。アーカイブにまとめてください。</value>
+  </data>
+  <data name="CheckAssetsName" xml:space="preserve">
+    <value>マテリアルとテクスチャ</value>
+  </data>
+  <data name="CheckAssetsDescription" xml:space="preserve">
+    <value>ゲームをクラッシュさせたり表示されなかったりすることがある、または存在しないテクスチャを指定しているMODのマテリアルとテクスチャ</value>
+  </data>
+  <data name="CheckAssetsOk" xml:space="preserve">
+    <value>MODのマテリアルとテクスチャはすべて読み込め、マテリアルが指定するテクスチャもすべてあります。</value>
+  </data>
+  <data name="CheckAssetsFound" xml:space="preserve">
+    <value>MODのマテリアルやテクスチャの一部が正しく読み込まれないか、正しく表示されないことがあります。</value>
+  </data>
+  <data name="AssetsJsonMaterial" xml:space="preserve">
+    <value>{1}の{0}個のマテリアルは、ゲームのバイナリ形式ではなくJSONテキストです。メッシュが表示されないか、ゲームがクラッシュすることがあります: {2}。</value>
+  </data>
+  <data name="AssetsLaterMaterial" xml:space="preserve">
+    <value>{1}の{0}個のマテリアルは、Fallout 76以降のゲームの形式です。メッシュが表示されないか、ゲームがクラッシュします。{2}。</value>
+  </data>
+  <data name="AssetsBlendWithoutDecal" xml:space="preserve">
+    <value>{1}の{0}個のマテリアルは、デカールでないのにアルファをブレンドするため、メッシュが見えなくなることがあります: {2}。</value>
+  </data>
+  <data name="AssetsMissingTexture" xml:space="preserve">
+    <value>{1}の{0}個のマテリアルが、どのMODにも読み込まれるアーカイブにもないテクスチャを指定しています: {2}。</value>
+  </data>
+  <data name="AssetsTextureSize" xml:space="preserve">
+    <value>{1}の{0}個のテクスチャは、ゲームをクラッシュさせるサイズです。幅と高さは16384以下で、圧縮テクスチャやキューブマップでは4の倍数である必要があります: {2}。</value>
+  </data>
+  <data name="AssetsDamagedCubemap" xml:space="preserve">
+    <value>{1}の{0}個のキューブマップはヘッダーが破損しているため、ゲームは6面すべてを使いません: {2}。</value>
   </data>
 </root>

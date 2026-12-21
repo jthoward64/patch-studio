@@ -17,7 +17,7 @@ public static class ArchiveFiles
         var extension = Archive.GetExtension(data.Source.Release);
         var loaded = data.Archives.Archives.Concat(data.Archives.Unreadable).Select(a => a.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new(
-            [.. data.Archives.Archives.Select(a => new LoadedArchive(a.Path, GameArchives.HoldsTextures(data.Source.Release, a.FullPath)))],
+            [.. data.Archives.Archives.Select(a => GameArchives.Loaded(data.Source.Release, a))],
             [.. data.Loose.Files.Select(f => f.Path)
                 .Where(p => !p.Contains('/', StringComparison.Ordinal) && p.EndsWith(extension, StringComparison.OrdinalIgnoreCase) && !loaded.Contains(p))
                 .Order(StringComparer.OrdinalIgnoreCase)]);

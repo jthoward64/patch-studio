@@ -36,8 +36,6 @@ internal static class DllCompatibility
     private static readonly Version Anniversary = new(1, 6, 0);
     private static readonly Version Structures629 = new(1, 6, 629);
     private static readonly Version AddressLibraryV5 = new(1, 7, 99);
-    private static readonly Version NextGen = new(1, 10, 980);
-    private static readonly Version Fallout4Anniversary = new(1, 11, 137);
 
     // a real build time between Bethesda's founding and the day the new Address Library's flag became required
     private static readonly DateTimeOffset BuildTimesFrom = DateTimeOffset.FromUnixTimeSeconds(520128000);
@@ -58,7 +56,7 @@ internal static class DllCompatibility
         {
             return null;
         }
-        if (game < (fallout4 ? NextGen : Anniversary))
+        if (game < (fallout4 ? Fallout4Versions.NextGen : Anniversary))
         {
             return plugin.HasQuery ? null : new(DllProblem.GameVersion, []);
         }
@@ -74,7 +72,7 @@ internal static class DllCompatibility
             {
                 return null;
             }
-            var layout = game >= Fallout4Anniversary ? 4u : game >= NextGen ? 2u : 0u;
+            var layout = game >= Fallout4Versions.Anniversary ? 4u : game >= Fallout4Versions.NextGen ? 2u : 0u;
             independent = (flags & (1 | layout)) != 0 && (extended & (1 | layout)) != 0 && data.ReservedBreaking == 0;
         }
         else

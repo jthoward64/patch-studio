@@ -181,7 +181,7 @@
     <value>Архивы</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Архивы в папке данных, которые игра не загружает: ни один активный plugin не назван как они и ни один INI их не перечисляет; в Fallout 4 также больше архивов одного вида, чем загружает игра</value>
+    <value>Архивы в папке данных, которые игра не загружает: ни один активный plugin не назван как они и ни один INI их не перечисляет; в Fallout 4 также больше архивов одного вида, чем загружает игра, или архивы, которые эта версия игры не может прочитать</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>Загружается архивов: {0}, и все архивы в папке данных среди них.</value>
@@ -503,5 +503,83 @@
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>Наряды BodySlide собирают их сетки под ваше тело ({0}).</value>
+  </data>
+  <data name="ArchivesBackportMissing" xml:space="preserve">
+    <value>Архивов в формате версии игры 1.10.980 и новее: {0}. Версия {1} не может прочитать их без {2} (Backported Archive2 Support System): {3}.</value>
+  </data>
+  <data name="ArchivesBackportUnneeded" xml:space="preserve">
+    <value>{0} создан для версий игры до 1.10.980 и не работает с версией {1}, которая сама читает новые архивы. Удалите его.</value>
+  </data>
+  <data name="OutsideAnyMod" xml:space="preserve">
+    <value>самой папки данных</value>
+  </data>
+  <data name="CheckScriptsName" xml:space="preserve">
+    <value>Скрипты</value>
+  </data>
+  <data name="CheckScriptsDescription" xml:space="preserve">
+    <value>Скрипты F4SE, заменённые скриптами для другой версии игры, и скрипты, которые заведомо ломают сохранение</value>
+  </data>
+  <data name="CheckScriptsOk" xml:space="preserve">
+    <value>Ни один скрипт F4SE не заменён, и заведомо ломающих сохранение скриптов нет.</value>
+  </data>
+  <data name="CheckScriptsFound" xml:space="preserve">
+    <value>Некоторые скрипты не подходят к этой версии игры или заведомо ломают сохранение.</value>
+  </data>
+  <data name="ScriptsOtherVersion" xml:space="preserve">
+    <value>Скриптов F4SE из {1}, созданных не для версии игры {2}: {0}; {3}.</value>
+  </data>
+  <data name="ScriptsNotExtenders" xml:space="preserve">
+    <value>Скриптов F4SE, заменённых скриптами из {1}, которых нет в F4SE: {0}; {3}. Они должны быть созданы для версии игры {2}.</value>
+  </data>
+  <data name="ScriptBreaksSaving" xml:space="preserve">
+    <value>{0} из {1}: эта версия заведомо ломает сохранение игры. Исправленная есть в закреплённых комментариях на странице HUD Caps на Nexus.</value>
+  </data>
+  <data name="CheckLooseName" xml:space="preserve">
+    <value>Отдельные файлы</value>
+  </data>
+  <data name="CheckLooseDescription" xml:space="preserve">
+    <value>Файлы previs и AnimTextData, которые должны быть в архиве, но лежат отдельно</value>
+  </data>
+  <data name="CheckLooseOk" xml:space="preserve">
+    <value>Отдельно лежащих файлов previs и AnimTextData нет.</value>
+  </data>
+  <data name="CheckLooseFound" xml:space="preserve">
+    <value>Некоторые файлы, которые должны быть в архиве, лежат отдельно.</value>
+  </data>
+  <data name="LoosePrevis" xml:space="preserve">
+    <value>Отдельно лежащих файлов previs из {1}: {0}. Они побеждают любой архив при любом порядке загрузки. Упакуйте их в архив.</value>
+  </data>
+  <data name="LooseAnimTextData" xml:space="preserve">
+    <value>Отдельно лежащих файлов AnimTextData из {1}: {0}. По сообщениям, из-за этого игра вылетает. Упакуйте их в архив.</value>
+  </data>
+  <data name="CheckAssetsName" xml:space="preserve">
+    <value>Материалы и текстуры</value>
+  </data>
+  <data name="CheckAssetsDescription" xml:space="preserve">
+    <value>Материалы и текстуры из модов, из-за которых игра может вылететь, которые могут быть не видны или называют отсутствующие текстуры</value>
+  </data>
+  <data name="CheckAssetsOk" xml:space="preserve">
+    <value>Все материалы и текстуры из модов загружаются, и все текстуры, названные в материалах, на месте.</value>
+  </data>
+  <data name="CheckAssetsFound" xml:space="preserve">
+    <value>Некоторые материалы или текстуры из модов могут не загрузиться или отображаться неправильно.</value>
+  </data>
+  <data name="AssetsJsonMaterial" xml:space="preserve">
+    <value>Материалов из {1} в виде текста JSON вместо двоичного формата игры: {0}. Их сетки могут быть не видны, или игра может вылететь: {2}.</value>
+  </data>
+  <data name="AssetsLaterMaterial" xml:space="preserve">
+    <value>Материалов из {1} в формате Fallout 76 или более поздней игры: {0}. Их сетки не видны, или игра вылетает. {2}.</value>
+  </data>
+  <data name="AssetsBlendWithoutDecal" xml:space="preserve">
+    <value>Материалов из {1}, которые смешивают альфа-канал, не будучи декалями: {0}. Из-за этого их сетки могут быть невидимы: {2}.</value>
+  </data>
+  <data name="AssetsMissingTexture" xml:space="preserve">
+    <value>Материалов из {1}, называющих текстуры, которых нет ни в одном моде или загруженном архиве: {0}; {2}.</value>
+  </data>
+  <data name="AssetsTextureSize" xml:space="preserve">
+    <value>Текстур из {1} с размером, из-за которого игра вылетает: {0}. Ширина и высота должны быть не больше 16384, а у сжатых текстур и cubemap кратны 4: {2}.</value>
+  </data>
+  <data name="AssetsDamagedCubemap" xml:space="preserve">
+    <value>Cubemap из {1} с повреждённым заголовком: {0}. Игра использует не все шесть граней: {2}.</value>
   </data>
 </root>

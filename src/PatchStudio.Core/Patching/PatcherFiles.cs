@@ -36,6 +36,18 @@ internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : Forwa
         return opened;
     }
 
+    public override string? ModOf(string path)
+    {
+        Read.File(path);
+        return Inner.ModOf(path);
+    }
+
+    public override uint? Checksum(string path)
+    {
+        Read.File(path);
+        return Inner.Checksum(path);
+    }
+
     public override InstalledFile? Installed(string path)
     {
         Read.File(path);

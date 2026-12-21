@@ -7,7 +7,7 @@ using PatchStudio.Contract.Health;
 
 namespace PatchStudio.Patchers.Health;
 
-/// <summary>Archives in the data folder the game does not load, and in Fallout 4 more of a kind than it loads.</summary>
+/// <summary>Archives in the data folder the game does not load, and in Fallout 4 more of a kind than it loads or some of a version it does not read.</summary>
 internal sealed class ArchivesCheck : IHealthCheck
 {
     public HealthCheckInfo Info { get; } = new("archives", Strings.CheckArchivesName, Strings.CheckArchivesDescription);
@@ -23,7 +23,8 @@ internal sealed class ArchivesCheck : IHealthCheck
         if (ask.Modlist.Release.ToCategory() == GameCategory.Fallout4)
         {
             List<LoadedArchive> general = [.. archives.Loaded.Where(a => !a.Textures)], textures = [.. archives.Loaded.Where(a => a.Textures)];
-            var installed = ask.Modlist.FilesUnder("F4SE/Plugins", nested: false).Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var installed = ask.Modlist.FilesUnder("F4SE/Plugins", nested: false).Select(Path.GetFileName).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            findings.AddRange(ArchiveVersions.Of(archives.Loaded, ask.Modlist.GameVersion, installed));
             var raiser = ArchiveSlots.Raisers.FirstOrDefault(installed.Contains);
             if (raiser is not null)
             {

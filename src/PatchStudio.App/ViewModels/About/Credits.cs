@@ -52,6 +52,7 @@ internal static class Credits
         new("Spriggit", "GPL-3.0-only", []),
         new("EasyNPC by focustense", "GPL-3.0", []),
         new("Amethyst Mod Manager by ChrisDKN", "GPL-3.0", []),
+        new("Collective Modding Toolkit by wxMichael", "GPL-2.0-or-later", []),
         new("NPC Plugin Chooser 2 by Piranha91", "GPL-3.0-or-later", []),
         new("Pandora Behaviour Engine by Monitor221hz and contributors", "GPL-3.0-or-later", ["Pandora.Library"]),
         new("XML.Cake.NET by Monitor221hz", "GPL-3.0", []),

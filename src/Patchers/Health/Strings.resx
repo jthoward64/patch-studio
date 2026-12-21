@@ -181,7 +181,7 @@
     <value>Archives</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Archives in the data folder the game does not load, because no active plugin is named after them and no INI lists them; in Fallout 4, more archives of a kind than the game loads</value>
+    <value>Archives in the data folder the game does not load, because no active plugin is named after them and no INI lists them; in Fallout 4, more archives of a kind than the game loads, or archives this version of the game cannot read</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>{0} archives load, and every archive in the data folder is one of them.</value>
@@ -506,5 +506,83 @@
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} BodySlide outfits build their meshes to your body.</value>
+  </data>
+  <data name="ArchivesBackportMissing" xml:space="preserve">
+    <value>{0} archives are in the format of game version 1.10.980 and later, which version {1} cannot read without {2} (Backported Archive2 Support System): {3}.</value>
+  </data>
+  <data name="ArchivesBackportUnneeded" xml:space="preserve">
+    <value>{0} is made for game versions before 1.10.980 and does not work with version {1}, which reads newer archives by itself. Remove it.</value>
+  </data>
+  <data name="OutsideAnyMod" xml:space="preserve">
+    <value>the data folder itself</value>
+  </data>
+  <data name="CheckScriptsName" xml:space="preserve">
+    <value>Scripts</value>
+  </data>
+  <data name="CheckScriptsDescription" xml:space="preserve">
+    <value>F4SE scripts replaced by ones for another game version, and scripts known to break saving</value>
+  </data>
+  <data name="CheckScriptsOk" xml:space="preserve">
+    <value>No F4SE script is replaced, and no script is known to break saving.</value>
+  </data>
+  <data name="CheckScriptsFound" xml:space="preserve">
+    <value>Some scripts do not suit this game version or are known to break saving.</value>
+  </data>
+  <data name="ScriptsOtherVersion" xml:space="preserve">
+    <value>{0} F4SE scripts from {1} are made for another game version than {2}: {3}.</value>
+  </data>
+  <data name="ScriptsNotExtenders" xml:space="preserve">
+    <value>{0} F4SE scripts are replaced by ones from {1} that F4SE does not ship: {3}. They must be made for game version {2}.</value>
+  </data>
+  <data name="ScriptBreaksSaving" xml:space="preserve">
+    <value>{0} from {1} is a version known to break the game's saving. HUD Caps' page on Nexus has a fixed one in its pinned comments.</value>
+  </data>
+  <data name="CheckLooseName" xml:space="preserve">
+    <value>Loose Files</value>
+  </data>
+  <data name="CheckLooseDescription" xml:space="preserve">
+    <value>Previs and AnimTextData files that belong in an archive but are loose</value>
+  </data>
+  <data name="CheckLooseOk" xml:space="preserve">
+    <value>No previs or AnimTextData files are loose.</value>
+  </data>
+  <data name="CheckLooseFound" xml:space="preserve">
+    <value>Some files that belong in an archive are loose.</value>
+  </data>
+  <data name="LoosePrevis" xml:space="preserve">
+    <value>{0} previs files from {1} are loose, so they win over every archive whatever the load order. Pack them into an archive.</value>
+  </data>
+  <data name="LooseAnimTextData" xml:space="preserve">
+    <value>{0} AnimTextData files from {1} are loose, which is reported to crash the game. Pack them into an archive.</value>
+  </data>
+  <data name="CheckAssetsName" xml:space="preserve">
+    <value>Materials and Textures</value>
+  </data>
+  <data name="CheckAssetsDescription" xml:space="preserve">
+    <value>Materials and textures from mods that can crash the game or not show, or that name missing textures</value>
+  </data>
+  <data name="CheckAssetsOk" xml:space="preserve">
+    <value>Every material and texture from mods loads, and every texture their materials name is there.</value>
+  </data>
+  <data name="CheckAssetsFound" xml:space="preserve">
+    <value>Some materials or textures from mods may not load or show as they should.</value>
+  </data>
+  <data name="AssetsJsonMaterial" xml:space="preserve">
+    <value>{0} materials from {1} are JSON text rather than the game's binary format. Their meshes may not show, or the game may crash: {2}.</value>
+  </data>
+  <data name="AssetsLaterMaterial" xml:space="preserve">
+    <value>{0} materials from {1} are in the format of Fallout 76 or a later game: their meshes do not show, or the game crashes. {2}.</value>
+  </data>
+  <data name="AssetsBlendWithoutDecal" xml:space="preserve">
+    <value>{0} materials from {1} blend their alpha without being decals, which can leave their meshes invisible: {2}.</value>
+  </data>
+  <data name="AssetsMissingTexture" xml:space="preserve">
+    <value>{0} materials from {1} name textures that no mod or loaded archive gives: {2}.</value>
+  </data>
+  <data name="AssetsTextureSize" xml:space="preserve">
+    <value>{0} textures from {1} are of a size that crashes the game. Width and height must be at most 16384 and, when compressed or a cubemap, multiples of 4: {2}.</value>
+  </data>
+  <data name="AssetsDamagedCubemap" xml:space="preserve">
+    <value>{0} cubemaps from {1} have a damaged header, so the game does not use all six faces: {2}.</value>
   </data>
 </root>

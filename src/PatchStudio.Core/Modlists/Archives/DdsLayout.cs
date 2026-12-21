@@ -53,14 +53,19 @@ internal sealed record DdsLayout(int Width, int Height, int Mips, int HeaderLeng
         {
             return null;
         }
-        return Int(header, 128) switch
-        {
-            (>= 70 and <= 72) or (>= 79 and <= 81) => new DdsLayout(width, height, mips, Dx10HeaderLength, 8, 0),
-            (>= 73 and <= 78) or (>= 82 and <= 84) or (>= 94 and <= 99) => new DdsLayout(width, height, mips, Dx10HeaderLength, 16, 0),
-            28 or 29 or 87 or 88 or 91 or 93 => new DdsLayout(width, height, mips, Dx10HeaderLength, 0, 4),
-            _ => null,
-        };
+        var format = Int(header, 128);
+        return BlockSize(format) is > 0 and var size ? new DdsLayout(width, height, mips, Dx10HeaderLength, size, 0)
+            : format is 28 or 29 or 87 or 88 or 91 or 93 ? new DdsLayout(width, height, mips, Dx10HeaderLength, 0, 4)
+            : null;
     }
+
+    /// <summary>Bytes in each 4 by 4 block of a DXGI format; 0 for one not block-compressed.</summary>
+    public static int BlockSize(int format) => format switch
+    {
+        (>= 70 and <= 72) or (>= 79 and <= 81) => 8,
+        (>= 73 and <= 78) or (>= 82 and <= 84) or (>= 94 and <= 99) => 16,
+        _ => 0,
+    };
 
     private static int Int(ReadOnlySpan<byte> header, int at) => BinaryPrimitives.ReadInt32LittleEndian(header[at..]);
 

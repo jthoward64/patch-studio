@@ -16,6 +16,10 @@ internal sealed class RuleFilesHidden(IModlistContext modlist, IReadOnlyCollecti
 
     public override Stream? OpenFile(string path) => Hidden(path) ? null : Inner.OpenFile(path);
 
+    public override string? ModOf(string path) => Hidden(path) ? null : Inner.ModOf(path);
+
+    public override uint? Checksum(string path) => Hidden(path) ? null : Inner.Checksum(path);
+
     public override InstalledFile? Installed(string path) => Hidden(path) ? null : Inner.Installed(path);
 
     public override IEnumerable<string> FilesUnder(string folder, bool nested = true) => Inner.FilesUnder(folder, nested).Where(p => !Hidden(p));

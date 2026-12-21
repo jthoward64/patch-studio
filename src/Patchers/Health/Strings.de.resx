@@ -181,7 +181,7 @@
     <value>Archive</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Archive im Datenordner, die das Spiel nicht lädt, weil kein aktives Plugin nach ihnen benannt ist und keine INI sie auflistet; in Fallout 4 mehr Archive einer Art, als das Spiel lädt</value>
+    <value>Archive im Datenordner, die das Spiel nicht lädt, weil kein aktives Plugin nach ihnen benannt ist und keine INI sie auflistet; in Fallout 4 mehr Archive einer Art, als das Spiel lädt, oder Archive, die diese Spielversion nicht lesen kann</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>{0} Archive werden geladen, und jedes Archiv im Datenordner gehört dazu.</value>
@@ -503,5 +503,83 @@
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} BodySlide-Outfits bauen ihre Meshes für deinen Körper.</value>
+  </data>
+  <data name="ArchivesBackportMissing" xml:space="preserve">
+    <value>{0} Archive haben das Format der Spielversion 1.10.980 und neuer, das Version {1} ohne {2} (Backported Archive2 Support System) nicht lesen kann: {3}.</value>
+  </data>
+  <data name="ArchivesBackportUnneeded" xml:space="preserve">
+    <value>{0} ist für Spielversionen vor 1.10.980 gemacht und funktioniert nicht mit Version {1}, die neuere Archive selbst liest. Entferne es.</value>
+  </data>
+  <data name="OutsideAnyMod" xml:space="preserve">
+    <value>dem Datenordner selbst</value>
+  </data>
+  <data name="CheckScriptsName" xml:space="preserve">
+    <value>Skripte</value>
+  </data>
+  <data name="CheckScriptsDescription" xml:space="preserve">
+    <value>F4SE-Skripte, die durch solche für eine andere Spielversion ersetzt sind, und Skripte, die bekanntermaßen das Speichern stören</value>
+  </data>
+  <data name="CheckScriptsOk" xml:space="preserve">
+    <value>Kein F4SE-Skript ist ersetzt, und von keinem Skript ist bekannt, dass es das Speichern stört.</value>
+  </data>
+  <data name="CheckScriptsFound" xml:space="preserve">
+    <value>Einige Skripte passen nicht zu dieser Spielversion oder stören bekanntermaßen das Speichern.</value>
+  </data>
+  <data name="ScriptsOtherVersion" xml:space="preserve">
+    <value>{0} F4SE-Skripte aus {1} sind für eine andere Spielversion als {2} gemacht: {3}.</value>
+  </data>
+  <data name="ScriptsNotExtenders" xml:space="preserve">
+    <value>{0} F4SE-Skripte sind durch solche aus {1} ersetzt, die nicht von F4SE stammen: {3}. Sie müssen für Spielversion {2} gemacht sein.</value>
+  </data>
+  <data name="ScriptBreaksSaving" xml:space="preserve">
+    <value>{0} aus {1} ist eine Version, die bekanntermaßen das Speichern des Spiels stört. Die Nexus-Seite von HUD Caps bietet in den angehefteten Kommentaren eine korrigierte an.</value>
+  </data>
+  <data name="CheckLooseName" xml:space="preserve">
+    <value>Lose Dateien</value>
+  </data>
+  <data name="CheckLooseDescription" xml:space="preserve">
+    <value>Previs- und AnimTextData-Dateien, die in ein Archiv gehören, aber lose sind</value>
+  </data>
+  <data name="CheckLooseOk" xml:space="preserve">
+    <value>Keine Previs- oder AnimTextData-Dateien sind lose.</value>
+  </data>
+  <data name="CheckLooseFound" xml:space="preserve">
+    <value>Einige Dateien, die in ein Archiv gehören, sind lose.</value>
+  </data>
+  <data name="LoosePrevis" xml:space="preserve">
+    <value>{0} Previs-Dateien aus {1} sind lose und setzen sich daher unabhängig von der Ladereihenfolge gegen jedes Archiv durch. Packe sie in ein Archiv.</value>
+  </data>
+  <data name="LooseAnimTextData" xml:space="preserve">
+    <value>{0} AnimTextData-Dateien aus {1} sind lose, was Berichten zufolge das Spiel abstürzen lässt. Packe sie in ein Archiv.</value>
+  </data>
+  <data name="CheckAssetsName" xml:space="preserve">
+    <value>Materialien und Texturen</value>
+  </data>
+  <data name="CheckAssetsDescription" xml:space="preserve">
+    <value>Materialien und Texturen aus Mods, die das Spiel abstürzen lassen können, womöglich nicht angezeigt werden oder fehlende Texturen nennen</value>
+  </data>
+  <data name="CheckAssetsOk" xml:space="preserve">
+    <value>Alle Materialien und Texturen aus Mods werden geladen, und jede Textur, die ihre Materialien nennen, ist vorhanden.</value>
+  </data>
+  <data name="CheckAssetsFound" xml:space="preserve">
+    <value>Einige Materialien oder Texturen aus Mods werden möglicherweise nicht richtig geladen oder angezeigt.</value>
+  </data>
+  <data name="AssetsJsonMaterial" xml:space="preserve">
+    <value>{0} Materialien aus {1} sind JSON-Text statt des Binärformats des Spiels. Ihre Meshes werden womöglich nicht angezeigt, oder das Spiel kann abstürzen: {2}.</value>
+  </data>
+  <data name="AssetsLaterMaterial" xml:space="preserve">
+    <value>{0} Materialien aus {1} haben das Format von Fallout 76 oder eines späteren Spiels: Ihre Meshes werden nicht angezeigt, oder das Spiel stürzt ab. {2}.</value>
+  </data>
+  <data name="AssetsBlendWithoutDecal" xml:space="preserve">
+    <value>{0} Materialien aus {1} überblenden ihr Alpha, ohne Decals zu sein, wodurch ihre Meshes unsichtbar sein können: {2}.</value>
+  </data>
+  <data name="AssetsMissingTexture" xml:space="preserve">
+    <value>{0} Materialien aus {1} nennen Texturen, die keine Mod und kein geladenes Archiv liefert: {2}.</value>
+  </data>
+  <data name="AssetsTextureSize" xml:space="preserve">
+    <value>{0} Texturen aus {1} haben eine Größe, die das Spiel abstürzen lässt. Breite und Höhe dürfen höchstens 16384 sein und müssen bei komprimierten Texturen und Cubemaps Vielfache von 4 sein: {2}.</value>
+  </data>
+  <data name="AssetsDamagedCubemap" xml:space="preserve">
+    <value>{0} Cubemaps aus {1} haben einen beschädigten Header, daher nutzt das Spiel nicht alle sechs Seiten: {2}.</value>
   </data>
 </root>

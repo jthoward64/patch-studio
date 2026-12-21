@@ -21,4 +21,12 @@ internal interface IGameArchive
         using var file = Open(path);
         return DdsTrim.From(file, maxSize);
     }
+
+    /// <summary>What a DDS texture's header says; null when the file is not a DDS.</summary>
+    /// <param name="path">A path from <see cref="Files"/>; either separator, any case.</param>
+    DdsFacts? Facts(string path)
+    {
+        using var file = Open(path);
+        return DdsFacts.Read(file);
+    }
 }

@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Bash;
 
 namespace PatchStudio.Core.Patching;
 
@@ -48,6 +49,18 @@ internal sealed class OverlaidFiles : ForwardedModlist
     public override bool IsPicked(string path) => _files.ContainsKey(DataPath.Normalize(path)) ? _picked : Inner.IsPicked(path);
 
     public override Stream? OpenFile(string path) => _files.TryGetValue(DataPath.Normalize(path), out var open) ? open() : Inner.OpenFile(path);
+
+    public override string? ModOf(string path) => _files.ContainsKey(DataPath.Normalize(path)) ? null : Inner.ModOf(path);
+
+    public override uint? Checksum(string path)
+    {
+        if (!_files.TryGetValue(DataPath.Normalize(path), out var open))
+        {
+            return Inner.Checksum(path);
+        }
+        using var file = open();
+        return Crc32.Of(file);
+    }
 
     public override InstalledFile? Installed(string path) => _files.ContainsKey(DataPath.Normalize(path)) ? null : Inner.Installed(path);
 

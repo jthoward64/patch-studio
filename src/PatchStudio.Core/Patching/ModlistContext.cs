@@ -44,6 +44,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<IReadOnlyList<RegressedRecord>> _regressed;
     private readonly Lazy<FaceGenReading> _faceGen;
     private readonly Lazy<BodySlideBuilds?> _bodySlideBuilds;
+    private readonly Lazy<IReadOnlyList<AssetFault>> _assetFaults;
 
     private readonly Lazy<EditScriptsFolder?> _editScripts;
 
@@ -90,6 +91,7 @@ public sealed class ModlistContext : IModlistContext
             .. Records.Regressions.RegressionScan.Of(data)
                 .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, fieldNames?.Invoke(f.Field.Name) ?? f.Field.Name, f.Setter, f.Tagged))])),
         ]);
+        _assetFaults = new(() => Assets.AssetScan.Of(data));
         _faceGen = new(() => NpcAppearance.FaceGenScan.Of(data));
         _bodySlideBuilds = new(() => bodySlideBuilds?.Invoke());
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
@@ -181,6 +183,8 @@ public sealed class ModlistContext : IModlistContext
 
     public FaceGenReading FaceGen() => _faceGen.Value;
 
+    public IReadOnlyList<AssetFault> AssetFaults() => _assetFaults.Value;
+
     public BodySlideBuilds? BodySlideBuilds() => _bodySlideBuilds.Value;
 
     public IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => (full ? _sameAsMaster : _sameAsOrigin).Value;
@@ -232,6 +236,12 @@ public sealed class ModlistContext : IModlistContext
             return null;
         }
         return file.Installed.Layer.Mod?.Name;
+    }
+
+    public uint? Checksum(string path)
+    {
+        using var file = OpenFile(path);
+        return file is null ? null : Modlists.Bash.Crc32.Of(file);
     }
 
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;

@@ -104,6 +104,17 @@ public interface IModlistContext
     bool IsPicked(string path) => false;
 
     /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    /// <returns>The mod giving the winning file or the archive holding it; null when no mod does, as for the game's own.</returns>
+    string? ModOf(string path) => null;
+
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    /// <returns>The winning file's CRC-32; null when there is none.</returns>
+    uint? Checksum(string path) => null;
+
+    /// <summary>The faults in the materials and textures mods give, by file; reads each of them, so it is slow the first time on a modlist.</summary>
+    IReadOnlyList<AssetFault> AssetFaults() => [];
+
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
     /// <returns>The winning loose or archived file; null when there is none.</returns>
     Stream? OpenFile(string path);
 

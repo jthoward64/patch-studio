@@ -205,6 +205,24 @@ public sealed class GameData
         };
     }
 
+    /// <summary>What a DDS texture's header says, its pixels not read where the file allows; null when the file is not a DDS.</summary>
+    /// <param name="file">The texture.</param>
+    internal DdsFacts? TextureFacts(GameFile file)
+    {
+        Stamp(file);
+        return file.Source switch
+        {
+            DataFile loose => LooseFacts(loose),
+            ArchivedFile archived => OpenArchive(archived.Archive).Facts(archived.Path),
+        };
+    }
+
+    private static DdsFacts? LooseFacts(DataFile file)
+    {
+        using var texture = File.OpenRead(file.FullPath);
+        return DdsFacts.Read(texture);
+    }
+
     private MemoryStream TrimmedLoose(GameFile file, int maxSize)
     {
         using var loose = OpenRead(file);

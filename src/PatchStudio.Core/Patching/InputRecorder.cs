@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Assets;
 
 namespace PatchStudio.Core.Patching;
 
@@ -158,6 +159,25 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
     {
         Read.File(path);
         return Inner.FileExists(path);
+    }
+
+    public override string? ModOf(string path)
+    {
+        Read.File(path);
+        return Inner.ModOf(path);
+    }
+
+    public override uint? Checksum(string path)
+    {
+        Read.File(path);
+        return Inner.Checksum(path);
+    }
+
+    public override IReadOnlyList<AssetFault> AssetFaults()
+    {
+        Read.Listing(AssetScan.Materials, nested: true);
+        Read.Listing(AssetScan.Textures, nested: true);
+        return Inner.AssetFaults();
     }
 
     public override Stream? OpenFile(string path)

@@ -40,15 +40,16 @@ public sealed class Ba2ArchiveTests
     }
 
     [Fact]
-    public void TellsATextureArchiveFromAGeneralOneByItsHeader()
+    public void TellsAnArchivesVersionAndWhetherItHoldsTexturesByItsHeader()
     {
         using var tree = new TempTree();
         TestBa2.Write(tree.Path("General.ba2"), [("a.txt", "a")]);
         TestBa2.WriteTextures(tree.Path("Textures.ba2"), [("t.dds", 4, 4, 87, 1, new byte[64])]);
         tree.File("Other.ba2", "not an archive");
 
-        (Ba2Archive.HoldsTextures(tree.Path("General.ba2")), Ba2Archive.HoldsTextures(tree.Path("Textures.ba2")), Ba2Archive.HoldsTextures(tree.Path("Other.ba2")))
-            .ShouldBe((false, true, false));
+        Ba2Archive.Header(tree.Path("General.ba2")).ShouldBe((8u, false));
+        Ba2Archive.Header(tree.Path("Textures.ba2")).ShouldBe((8u, true));
+        Ba2Archive.Header(tree.Path("Other.ba2")).ShouldBeNull();
     }
 
     [Fact]

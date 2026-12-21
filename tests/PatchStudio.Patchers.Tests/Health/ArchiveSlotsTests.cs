@@ -48,6 +48,27 @@ public sealed class ArchiveSlotsTests
         lifted.Text.ShouldBe("600 archives load, and every archive in the data folder is one of them. 300 general and 300 texture archives load; Addictol.dll raises the limit.");
     }
 
+    [Fact]
+    public void AGameBefore110980LoadingNewerArchivesNeedsTheBackportAndANewerGameMustNotHaveIt()
+    {
+        const string Backport = "F4SE/Plugins/backportedba2support.dll";
+        List<LoadedArchive> newer = [new("Old.ba2", false, 1), new("New - Main.ba2", false, 8), new("New - Textures.ba2", true, 7)];
+
+        var missing = Run(newer, Old).Findings.ShouldHaveSingleItem();
+        (missing.Level, missing.Code).ShouldBe((HealthLevel.Problem, "BackportMissing"));
+        missing.Subjects.ShouldBe([new FileSubject("New - Main.ba2"), new FileSubject("New - Textures.ba2")]);
+        ((PatcherText)missing.Problem).Text.ShouldBe(
+            "2 archives are in the format of game version 1.10.980 and later, which version 1.10.163 cannot read without BackportedBA2Support.dll (Backported Archive2 Support System): New - Main.ba2, New - Textures.ba2.");
+
+        Run(newer, Old, [Backport]).Findings.ShouldBeEmpty();
+        Run([.. newer.Take(1)], Old).Findings.ShouldBeEmpty();
+        Run(newer, null).Findings.ShouldBeEmpty();
+        Run(newer, new Version(1, 10, 980, 0)).Findings.ShouldBeEmpty();
+
+        var unneeded = Run(newer, new Version(1, 10, 980, 0), [Backport]).Findings.ShouldHaveSingleItem();
+        (unneeded.Level, unneeded.Code, unneeded.Subjects.Single()).ShouldBe((HealthLevel.Problem, "BackportUnneeded", new FileSubject("F4SE/Plugins/BackportedBA2Support.dll")));
+    }
+
     private static List<LoadedArchive> Archives(int general, int textures) =>
         [.. Enumerable.Range(0, general).Select(i => new LoadedArchive($"General{i}.ba2", false)), .. Enumerable.Range(0, textures).Select(i => new LoadedArchive($"Textures{i}.ba2", true))];
 

@@ -82,6 +82,16 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public bool IsLoose(string path) => FileExists(path) && !Archived.Contains(Normalize(path));
 
+    /// <summary>The mod giving each file that one gives, by path.</summary>
+    public Dictionary<string, string> Mods { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public string? ModOf(string path) => Mods.GetValueOrDefault(Normalize(path));
+
+    /// <summary>CRC-32s of files, by path; one it lacks has 0.</summary>
+    public Dictionary<string, uint> Checksums { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public uint? Checksum(string path) => FileExists(path) ? Checksums.GetValueOrDefault(Normalize(path)) : null;
+
     /// <summary>Paths, of the data folder or Edit Scripts, whose reading fails as a damaged archive entry does.</summary>
     public HashSet<string> Broken { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 

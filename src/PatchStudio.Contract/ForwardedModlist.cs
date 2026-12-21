@@ -150,6 +150,15 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual bool IsPicked(string path) => modlist.IsPicked(path);
 
     /// <inheritdoc/>
+    public virtual string? ModOf(string path) => modlist.ModOf(path);
+
+    /// <inheritdoc/>
+    public virtual uint? Checksum(string path) => modlist.Checksum(path);
+
+    /// <inheritdoc/>
+    public virtual IReadOnlyList<AssetFault> AssetFaults() => modlist.AssetFaults();
+
+    /// <inheritdoc/>
     public virtual Stream? OpenFile(string path) => modlist.OpenFile(path);
 
     /// <inheritdoc/>

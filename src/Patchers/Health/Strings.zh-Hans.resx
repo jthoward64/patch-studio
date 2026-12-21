@@ -181,7 +181,7 @@
     <value>存档</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>数据文件夹中游戏不会加载的存档：没有同名的活动 plugin，也没有 INI 列出它们；在 Fallout 4 中，还包括超过游戏可加载数量的同类存档</value>
+    <value>数据文件夹中游戏不会加载的存档：没有同名的活动 plugin，也没有 INI 列出它们；在 Fallout 4 中，还包括超过游戏可加载数量的同类存档，以及此版本游戏无法读取的存档</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
     <value>加载了 {0} 个存档，数据文件夹中的每个存档都在其中。</value>
@@ -503,5 +503,83 @@
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} 套 BodySlide 服装可按你的体型生成其网格。</value>
+  </data>
+  <data name="ArchivesBackportMissing" xml:space="preserve">
+    <value>{0} 个存档采用游戏版本 1.10.980 及更高版本的格式，版本 {1} 没有 {2}（Backported Archive2 Support System）就无法读取：{3}。</value>
+  </data>
+  <data name="ArchivesBackportUnneeded" xml:space="preserve">
+    <value>{0} 适用于 1.10.980 之前的游戏版本，不能用于版本 {1}，该版本本身就能读取较新的存档。请将其移除。</value>
+  </data>
+  <data name="OutsideAnyMod" xml:space="preserve">
+    <value>数据文件夹本身</value>
+  </data>
+  <data name="CheckScriptsName" xml:space="preserve">
+    <value>脚本</value>
+  </data>
+  <data name="CheckScriptsDescription" xml:space="preserve">
+    <value>被其他游戏版本的脚本替换的 F4SE 脚本，以及已知会破坏存档功能的脚本</value>
+  </data>
+  <data name="CheckScriptsOk" xml:space="preserve">
+    <value>没有 F4SE 脚本被替换，也没有已知会破坏存档功能的脚本。</value>
+  </data>
+  <data name="CheckScriptsFound" xml:space="preserve">
+    <value>部分脚本不适合此游戏版本，或已知会破坏存档功能。</value>
+  </data>
+  <data name="ScriptsOtherVersion" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个 F4SE 脚本是为 {2} 以外的游戏版本制作的：{3}。</value>
+  </data>
+  <data name="ScriptsNotExtenders" xml:space="preserve">
+    <value>{0} 个 F4SE 脚本被来自 {1} 的非 F4SE 自带脚本替换：{3}。它们必须是为游戏版本 {2} 制作的。</value>
+  </data>
+  <data name="ScriptBreaksSaving" xml:space="preserve">
+    <value>来自 {1} 的 {0} 是已知会破坏游戏存档功能的版本。HUD Caps 的 Nexus 页面置顶评论中有修复版。</value>
+  </data>
+  <data name="CheckLooseName" xml:space="preserve">
+    <value>散文件</value>
+  </data>
+  <data name="CheckLooseDescription" xml:space="preserve">
+    <value>应放在存档中却以散文件形式存在的 previs 和 AnimTextData 文件</value>
+  </data>
+  <data name="CheckLooseOk" xml:space="preserve">
+    <value>没有以散文件形式存在的 previs 或 AnimTextData 文件。</value>
+  </data>
+  <data name="CheckLooseFound" xml:space="preserve">
+    <value>部分应放在存档中的文件是散文件。</value>
+  </data>
+  <data name="LoosePrevis" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个 previs 文件是散文件，因此无论加载顺序如何都会覆盖所有存档。请将它们打包到存档中。</value>
+  </data>
+  <data name="LooseAnimTextData" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个 AnimTextData 文件是散文件，据报告会导致游戏崩溃。请将它们打包到存档中。</value>
+  </data>
+  <data name="CheckAssetsName" xml:space="preserve">
+    <value>材质和纹理</value>
+  </data>
+  <data name="CheckAssetsDescription" xml:space="preserve">
+    <value>模组中可能使游戏崩溃或无法显示，或引用了缺失纹理的材质和纹理</value>
+  </data>
+  <data name="CheckAssetsOk" xml:space="preserve">
+    <value>模组的所有材质和纹理都能加载，其材质引用的纹理也都存在。</value>
+  </data>
+  <data name="CheckAssetsFound" xml:space="preserve">
+    <value>模组的部分材质或纹理可能无法正常加载或显示。</value>
+  </data>
+  <data name="AssetsJsonMaterial" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个材质是 JSON 文本，而不是游戏的二进制格式。其网格可能不会显示，或者游戏可能会崩溃：{2}。</value>
+  </data>
+  <data name="AssetsLaterMaterial" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个材质采用 Fallout 76 或更新游戏的格式：其网格不会显示，或者游戏会崩溃。{2}。</value>
+  </data>
+  <data name="AssetsBlendWithoutDecal" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个材质使用 Alpha 混合却不是贴花，这可能使其网格不可见：{2}。</value>
+  </data>
+  <data name="AssetsMissingTexture" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个材质引用了任何模组或已加载存档都未提供的纹理：{2}。</value>
+  </data>
+  <data name="AssetsTextureSize" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个纹理的尺寸会使游戏崩溃。宽和高不得超过 16384，压缩纹理或立方体贴图还必须是 4 的倍数：{2}。</value>
+  </data>
+  <data name="AssetsDamagedCubemap" xml:space="preserve">
+    <value>来自 {1} 的 {0} 个立方体贴图的文件头已损坏，因此游戏不会使用全部六个面：{2}。</value>
   </data>
 </root>

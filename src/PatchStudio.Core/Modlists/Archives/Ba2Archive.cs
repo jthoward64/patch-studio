@@ -55,16 +55,12 @@ internal sealed class Ba2Archive : IGameArchive
 
     public IReadOnlyList<string> Files { get; }
 
-    /// <summary>Whether the BA2 at <paramref name="path"/> is a texture (DX10) archive, by its header alone.</summary>
-    public static bool HoldsTextures(string path)
+    /// <summary>The format version of the BA2 at <paramref name="path"/> and whether it is a texture (DX10) archive, by its header alone; null when it is
+    /// not a BA2.</summary>
+    public static (uint Version, bool Textures)? Header(string path)
     {
         using var reader = new BinaryReader(File.OpenRead(path), Encoding.Latin1);
-        if (reader.ReadUInt32() != Magic)
-        {
-            return false;
-        }
-        reader.ReadUInt32(); // version
-        return reader.ReadUInt32() != General;
+        return reader.ReadUInt32() == Magic ? (reader.ReadUInt32(), reader.ReadUInt32() != General) : null;
     }
 
     public Stream OpenTexture(string path, int maxSize)
@@ -78,6 +74,16 @@ internal sealed class Ba2Archive : IGameArchive
         using var file = File.OpenRead(_path);
         using var dds = texture.ToDds(file, DdsLayout.Level(texture.Width, texture.Height, texture.Mips, maxSize));
         return DdsTrim.From(dds, maxSize);
+    }
+
+    public DdsFacts? Facts(string path)
+    {
+        if (!_general)
+        {
+            return DdsFacts.Of(_textures[_indices[DataPath.Normalize(path)]]);
+        }
+        using var file = Open(path);
+        return DdsFacts.Read(file);
     }
 
     public Stream Open(string path)

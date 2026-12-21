@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:PatchStudio.Resources"
+        xmlns:toolsvm="using:PatchStudio.ViewModels.Tools"
         xmlns:vm="using:PatchStudio.ViewModels.Pandora"
         xmlns:c="using:PatchStudio.Views.Controls"
         x:Class="PatchStudio.Views.Pandora.PandoraWindow"
@@ -25,6 +26,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </StackPanel>
       <TextBlock Name="Order" Classes="secondary" Text="{Binding OrderDiffers}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
     </DockPanel>
+    <c:PoweredBy DockPanel.Dock="Bottom" Tool="{x:Static toolsvm:ToolCredit.Pandora}" Margin="0,8,0,0" />
     <TextBlock Name="Outputs" DockPanel.Dock="Top" Classes="warning" Text="{Binding Outputs}" TextWrapping="Wrap" Margin="0,0,0,8"
                IsVisible="{Binding Outputs, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.PandoraIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />

@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:bs="using:PatchStudio.BodySlide"
              xmlns:local="using:PatchStudio.Views.BodySlide"
              xmlns:c="using:PatchStudio.Views.Controls"
+             xmlns:toolsvm="using:PatchStudio.ViewModels.Tools"
              x:Class="PatchStudio.Views.BodySlide.LayerOutfitsView"
              x:DataType="vm:LayerOutfitsViewModel">
   <DockPanel>
@@ -39,6 +40,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </ItemsControl>
       </ScrollViewer>
     </StackPanel>
+    <c:PoweredBy DockPanel.Dock="Bottom" Tool="{x:Static toolsvm:ToolCredit.BodySlide}" Margin="0,8,0,0" />
     <Panel>
       <local:OutfitSettingsView Name="Custom" DataContext="{Binding Settings}" IsVisible="{Binding $parent[UserControl].((vm:LayerOutfitsViewModel)DataContext).IsCustom}" />
       <TabControl Name="Tabs" IsEnabled="{Binding CanChange}" IsVisible="{Binding !IsCustom}">

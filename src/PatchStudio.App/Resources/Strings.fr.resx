@@ -6411,6 +6411,9 @@
   <data name="ToolAddOnly" xml:space="preserve">
     <value>Ajouter _seulement</value>
   </data>
+  <data name="ToolPoweredBy" xml:space="preserve">
+    <value>Propulsé par {0} ({1})</value>
+  </data>
   <data name="LayersBuild" xml:space="preserve">
     <value>Générer</value>
   </data>

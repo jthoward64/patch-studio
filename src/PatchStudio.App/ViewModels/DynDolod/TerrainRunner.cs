@@ -26,7 +26,7 @@ internal sealed class TerrainRunner(
 
     protected override string Name => "xLODGen";
 
-    protected override (string Title, string File, Uri Page) Wanted => (Strings.TerrainPickProgram, TerrainProgram.FileName, new("https://dyndolod.info/Help/xLODGen"));
+    protected override (string Title, string File, Uri Page) Wanted => (Strings.TerrainPickProgram, TerrainProgram.FileName, ToolCredit.XLodGen.Page);
 
     protected override (string Title, CompositeFormat Intro) Notice => (Strings.LodNoticeTitle, Formats.TerrainNoticeIntro);
 

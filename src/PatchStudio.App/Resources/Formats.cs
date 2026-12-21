@@ -12,6 +12,7 @@ internal static class Formats
     public static readonly CompositeFormat Qualified = CompositeFormat.Parse(Strings.Qualified);
     public static readonly CompositeFormat Labeled = CompositeFormat.Parse(Strings.Labeled);
     public static readonly CompositeFormat PatcherSummary = CompositeFormat.Parse(Strings.PatcherSummary);
+    public static readonly CompositeFormat ToolPoweredBy = CompositeFormat.Parse(Strings.ToolPoweredBy);
     public static readonly CompositeFormat AboutVersion = CompositeFormat.Parse(Strings.AboutVersion);
     public static readonly CompositeFormat SettingsCachesSummary = CompositeFormat.Parse(Strings.SettingsCachesSummary);
     public static readonly CompositeFormat SettingsCachesLeft = CompositeFormat.Parse(Strings.SettingsCachesLeft);

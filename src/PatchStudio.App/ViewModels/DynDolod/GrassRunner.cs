@@ -25,7 +25,7 @@ internal sealed class GrassRunner(
 
     protected override string Name => "FasterNGIO";
 
-    protected override (string Title, string File, Uri Page) Wanted => (Strings.GrassPickProgram, GrassProgram.FileName, new("https://github.com/panthuncia/FasterNGIO"));
+    protected override (string Title, string File, Uri Page) Wanted => (Strings.GrassPickProgram, GrassProgram.FileName, ToolCredit.FasterNgio.Page);
 
     protected override ToolDownload? Download => ToolDownload.FasterNgio;
 

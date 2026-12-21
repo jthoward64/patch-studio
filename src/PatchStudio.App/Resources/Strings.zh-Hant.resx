@@ -6411,6 +6411,9 @@
   <data name="ToolAddOnly" xml:space="preserve">
     <value>僅新增(_O)</value>
   </data>
+  <data name="ToolPoweredBy" xml:space="preserve">
+    <value>由 {0} ({1}) 提供技術支援</value>
+  </data>
   <data name="LayersBuild" xml:space="preserve">
     <value>建置</value>
   </data>

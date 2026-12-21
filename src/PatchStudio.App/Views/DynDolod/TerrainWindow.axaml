@@ -24,6 +24,7 @@ SPDX-License-Identifier: GPL-3.0-only
               IsVisible="{Binding !Saving.Adding}" IsDefault="{Binding !Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
       <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
     </StackPanel>
+    <c:PoweredBy DockPanel.Dock="Bottom" Tool="{x:Static toolsvm:ToolCredit.XLodGen}" Margin="0,8,0,0" />
     <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.TerrainIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
     <TabControl Name="Tabs">
       <TabItem Header="{x:Static res:Strings.LodOptions}">

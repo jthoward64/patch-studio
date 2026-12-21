@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-only
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:PatchStudio.Resources"
+        xmlns:toolsvm="using:PatchStudio.ViewModels.Tools"
         xmlns:c="using:PatchStudio.Views.Controls"
         xmlns:vm="using:PatchStudio.ViewModels.Synthesis"
         x:Class="PatchStudio.Views.Synthesis.SynthesisSettingsWindow"
@@ -96,6 +97,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
       </StackPanel>
     </DockPanel>
+    <c:PoweredBy DockPanel.Dock="Bottom" Tool="{x:Static toolsvm:ToolCredit.Synthesis}" Margin="0,8,0,0" />
     <TextBlock DockPanel.Dock="Bottom" Classes="danger" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <Panel>
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !IsJson}">

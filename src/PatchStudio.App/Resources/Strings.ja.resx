@@ -6411,6 +6411,9 @@
   <data name="ToolAddOnly" xml:space="preserve">
     <value>追加のみ(_O)</value>
   </data>
+  <data name="ToolPoweredBy" xml:space="preserve">
+    <value>{0} ({1}) を使用</value>
+  </data>
   <data name="LayersBuild" xml:space="preserve">
     <value>ビルド</value>
   </data>

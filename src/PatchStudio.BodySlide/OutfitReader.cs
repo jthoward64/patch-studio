@@ -54,7 +54,7 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
         return new Outfit(
             id, output, weights, !outputFile.Flag("PreventMorphFile"), [.. Zaps(sliders, weights)], mesh is not null && exists(mesh) ? mesh : null, [.. found], [.. missing])
         {
-            Definition = OutfitRecipes.Hash($"{old}{set.ToString(SaveOptions.DisableFormatting)}"),
+            Definition = OutfitRecipes.Hash(old.ToString(System.Globalization.CultureInfo.InvariantCulture), set),
         };
     }
 

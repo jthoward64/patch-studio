@@ -5,6 +5,8 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 
@@ -39,4 +41,23 @@ public sealed class OutfitRecipes(GameData data)
         data.LoosePath(path) is { } real && new FileInfo(real) is { Exists: true } file ? $"{path.ToUpperInvariant()}|{file.Length}|{file.LastWriteTimeUtc.Ticks}" : $"{path}|gone";
 
     internal static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..32];
+
+    /// <returns>As <see cref="Hash(string)"/> gives for the text then the element's own XML unformatted, without writing either out whole.</returns>
+    internal static string Hash(string text, XElement element)
+    {
+        using var sha = SHA256.Create();
+        using (var hashed = new CryptoStream(Stream.Null, sha, CryptoStreamMode.Write, leaveOpen: true))
+        using (var writer = new StreamWriter(hashed, new UTF8Encoding(false), 1 << 16, leaveOpen: true))
+        {
+            writer.Write(text);
+            // as XNode.ToString(SaveOptions.DisableFormatting) writes it
+            using (var xml = XmlWriter.Create(writer, new XmlWriterSettings { OmitXmlDeclaration = true }))
+            {
+                element.WriteTo(xml);
+            }
+            writer.Flush();
+            hashed.FlushFinalBlock();
+        }
+        return Convert.ToHexStringLower(sha.Hash!)[..32];
+    }
 }

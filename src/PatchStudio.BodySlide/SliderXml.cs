@@ -57,6 +57,10 @@ internal static partial class SliderXml
     /// <returns>The path with forward slashes and no empty or relative parts; null when it is empty or leaves the folder.</returns>
     public static string? Within(string path)
     {
+        if (Plain(path))
+        {
+            return path;
+        }
         var parts = new List<string>();
         foreach (var part in path.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
         {
@@ -74,6 +78,24 @@ internal static partial class SliderXml
             }
         }
         return parts.Count == 0 ? null : string.Join('/', parts);
+    }
+
+    // already as Within gives it: forward slashes, no empty, current, parent or drive parts
+    private static bool Plain(ReadOnlySpan<char> path)
+    {
+        if (path.IsEmpty || path.ContainsAny('\\', ':'))
+        {
+            return false;
+        }
+        foreach (var part in path.Split('/'))
+        {
+            var name = path[part];
+            if (name.IsEmpty || name is "." or "..")
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     [GeneratedRegex(@"^\s*<\?xml.*?\?>", RegexOptions.Singleline)]

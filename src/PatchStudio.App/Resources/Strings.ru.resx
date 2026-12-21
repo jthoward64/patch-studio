@@ -3375,6 +3375,12 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>Сторонние компоненты</value>
   </data>
+  <data name="AboutThanks" xml:space="preserve">
+    <value>Благодарности</value>
+  </data>
+  <data name="AboutThanksIntro" xml:space="preserve">
+    <value>Программы, которые запускает PatchStudio, а также моды и скрипты, правилам которых он следует. Ничего из этого в него не входит.</value>
+  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Укажите Editor ID</value>
   </data>

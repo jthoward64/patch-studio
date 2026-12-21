@@ -140,6 +140,9 @@ public sealed class DialogScreenshots
             ["Steel Plate Fur Bikini: Bra (KID)", "Noble Rags: Covered nipples (SPID, KID)"])), $"recipes-kept-{theme}", theme).ConfigureAwait(true);
         await Show(new SaveChangesWindow("Save the changes to Armory Patch before closing it?"), $"save-changes-{theme}", theme).ConfigureAwait(true);
         await Show(new AboutWindow(), $"about-{theme}", theme).ConfigureAwait(true);
+        var thanks = new AboutWindow();
+        thanks.FindControl<TabControl>("Tabs")!.SelectedIndex = 1;
+        await Show(thanks, $"about-thanks-{theme}", theme).ConfigureAwait(true);
         await Show(new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, false, false), () => new PatcherTools(null, false, false), false, inFlatpak: false, onWindows: false)), $"synthesis-tools-{theme}", theme).ConfigureAwait(true);
         await Show(new SynthesisToolsWindow(new SynthesisToolsViewModel(new PatcherTools(null, true, true), () => new PatcherTools(null, true, true), false, inFlatpak: true, onWindows: false)), $"synthesis-tools-flatpak-{theme}", theme).ConfigureAwait(true);
     });

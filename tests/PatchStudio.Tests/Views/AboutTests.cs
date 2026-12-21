@@ -4,7 +4,9 @@
 using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using System.Xml.Linq;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Resources;
@@ -30,13 +32,22 @@ public sealed class AboutTests
         var credited = Credits.All.SelectMany(c => c.Packages).ToList();
 
         credited.ShouldBeUnique();
-        credited.ShouldBe(ShippedPackages.Versions().Keys, ignoreOrder: true);
+        credited.ShouldBe(ShippedPackages.All().Select(p => p.Name).Distinct(), ignoreOrder: true);
+    }
+
+    [Fact]
+    public void PgPatcherAndEveryLibraryCompiledIntoItIsCreditedAndEveryCreditIsShipped()
+    {
+        var credited = Credits.All.SelectMany(c => c.Native).ToList();
+
+        credited.ShouldBeUnique();
+        credited.ShouldBe(ShippedPackages.Native(), ignoreOrder: true);
     }
 
     [Fact]
     public void EveryPackageTheAppShipsIsUnderAnOpenSourceLicence()
     {
-        string[] openSource = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "BSD-3-Clause", "GPL-3.0", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-2.0-or-later", "GPL-3.0 AND MIT", "Public Domain", "CC0-1.0", "Zlib",
+        string[] openSource = ["MIT", "MIT OR Unlicense", "Apache-2.0", "MS-PL", "NCSA", "BSD-3-Clause", "GPL-3.0", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-2.0-or-later", "GPL-3.0 AND MIT", "Public Domain", "CC0-1.0", "Zlib", "BSL-1.0", "BSD-2-Clause", "LGPL-2.1",
             "LicenseRef-GPL-2.0-only-with-mator-exemption"];
         // their nuspecs give no licence expression; each one's licence file, or its upstream repository's at the shipped version, was read
         string[] readByHand =
@@ -44,24 +55,24 @@ public sealed class AboutTests
             "Avalonia.Angle.Windows.Natives", "ILGPU", "Nifly", "Microsoft.DotNet.PlatformAbstractions", "Reloaded.Memory", "K4os.Compression.LZ4",
             "K4os.Compression.LZ4.Streams", "K4os.Hash.xxHash", "Loqui", "Noggog.CSharpExt", "OneOf", "StbImageSharp", "TransparentValueObjects.Abstractions",
             "System.Data.HashFunction.Core", "System.Data.HashFunction.Interfaces", "System.Data.HashFunction.xxHash", "CommandLineParser", "Noggog.SourceGenerators",
-            "FastMember.Signed", "winfsp.net",
+            "FastMember.Signed", "winfsp.net", "Google.FlatBuffers",
         ];
-        var shipped = ShippedPackages.Versions();
+        var shipped = ShippedPackages.All().ToLookup(p => p.Name);
         shipped.Count.ShouldBeGreaterThan(50);
 
         foreach (var credit in Credits.All)
         {
             openSource.ShouldContain(credit.Licence, credit.Name);
-            foreach (var package in credit.Packages)
+            foreach (var package in credit.Packages.SelectMany(p => shipped[p]))
             {
-                var licence = XDocument.Load(Directory.GetFiles(ShippedPackages.Folder(package, shipped[package]), "*.nuspec").Single()).Descendants().SingleOrDefault(e => e.Name.LocalName == "license");
+                var licence = XDocument.Load(Directory.GetFiles(package.Folder, "*.nuspec").Single()).Descendants().SingleOrDefault(e => e.Name.LocalName == "license");
                 if ((string?)licence?.Attribute("type") == "expression")
                 {
-                    licence!.Value.ShouldBe(credit.Licence, package);
+                    licence!.Value.ShouldBe(credit.Licence, package.ToString());
                 }
                 else
                 {
-                    readByHand.ShouldContain(package);
+                    readByHand.ShouldContain(package.Name);
                 }
             }
         }
@@ -93,6 +104,10 @@ public sealed class AboutTests
         using var errors = BindingErrors.Capture();
         var dialog = new AboutWindow();
         dialog.Show();
+        var components = dialog.FindControl<ItemsControl>("Components")!;
+        components.GetVisualDescendants().OfType<TextBlock>().Where(t => t.TranslatePoint(new(t.Bounds.Width, 0), components)!.Value.X > components.Bounds.Width + 1)
+            .Select(t => t.Text)
+            .ShouldBeEmpty();
         var texts = dialog.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
         texts.ShouldContain(Formats.Format(Formats.AboutVersion, AppVersion.Current));
         texts.ShouldContain(Strings.AboutLicence);
@@ -101,6 +116,14 @@ public sealed class AboutTests
         {
             texts.ShouldContain(credit.Name);
             texts.ShouldContain(credit.Licence);
+        }
+        dialog.FindControl<TabControl>("Tabs")!.SelectedIndex = 1;
+        Dispatcher.UIThread.RunJobs();
+        texts = [.. dialog.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)];
+        foreach (var thanks in Thanks.All)
+        {
+            texts.ShouldContain(thanks.Name);
+            texts.ShouldContain(thanks.Authors);
         }
         dialog.Close();
         errors.Logged.ShouldBeEmpty();

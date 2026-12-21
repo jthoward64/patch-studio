@@ -3532,7 +3532,13 @@
     <value>Licensed under the GNU General Public License, version 3 only.</value>
   </data>
   <data name="AboutComponents" xml:space="preserve">
-    <value>Third-party components</value>
+    <value>Third-Party Components</value>
+  </data>
+  <data name="AboutThanks" xml:space="preserve">
+    <value>Acknowledgments</value>
+  </data>
+  <data name="AboutThanksIntro" xml:space="preserve">
+    <value>Programs PatchStudio runs, and mods and scripts whose rules it follows. It includes none of them.</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Enter an editor ID</value>

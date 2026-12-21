@@ -3396,6 +3396,12 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>第三方元件</value>
   </data>
+  <data name="AboutThanks" xml:space="preserve">
+    <value>致謝</value>
+  </data>
+  <data name="AboutThanksIntro" xml:space="preserve">
+    <value>PatchStudio 執行的程式，以及它所遵循規則的模組和指令碼。均未包含在內。</value>
+  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>請提供 editor ID</value>
   </data>

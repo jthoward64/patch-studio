@@ -2,14 +2,16 @@
   <!-- SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev> -->
   <!-- SPDX-License-Identifier: GPL-3.0-only -->
   <!--
-    writes THIRD-PARTY-NOTICES.txt beside the app: the licence and notice files of every package whose files run with it or its patchers,
+    writes THIRD-PARTY-NOTICES.txt beside the app: the licence and notice files of every package whose files run with it, its patchers or PGPatcher,
     its licence taken from the package itself, else from notices/<package or its leading name>.txt, followed by any notice files the package carries;
-    a package with no licence either way fails the build; then each text in LICENSES/, for code ported into PatchStudio's own source
+    a package with no licence either way fails the build; then each text in pgpatcher/licenses, for PGPatcher and what is compiled into it, and in LICENSES/,
+    for code ported into PatchStudio's own source
   -->
   <UsingTask TaskName="WriteThirdPartyNotices" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <Folder ParameterType="System.String" Required="true" />
       <PackageRoot ParameterType="System.String" Required="true" />
+      <PgPatcherPackageRoot ParameterType="System.String" Required="true" />
       <Notices ParameterType="System.String" Required="true" />
       <Licences ParameterType="System.String" Required="true" />
     </ParameterGroup>
@@ -24,8 +26,10 @@
       <Code Type="Fragment" Language="cs"><![CDATA[
         // the JSON reader presents an object's member as an element named for it, or as an item element carrying a name XML cannot take
         Func<XElement, string> key = e => e.Attribute("item") != null ? e.Attribute("item").Value : e.Name.LocalName;
+        var pgPatcher = Path.Combine(Folder, "pgpatcher", "dotnetlib", "PGMutagen.deps.json");
         var lists = Directory.GetFiles(Path.Combine(Folder, "patchers"), "*.deps.json", SearchOption.AllDirectories)
-            .Concat(new[] { Path.Combine(Folder, "PatchStudio.deps.json") }).Where(File.Exists);
+            .Concat(new[] { Path.Combine(Folder, "PatchStudio.deps.json"), pgPatcher }).Where(File.Exists);
+        // the folder each is restored to, by "<package> <version>"
         var shipped = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var list in lists)
         {
@@ -43,7 +47,8 @@
                 if (runs && types.TryGetValue(key(library), out type) && (type == "package" || type == "runtimepack"))
                 {
                     var parts = key(library).Split('/');
-                    shipped[Regex.Replace(parts[0], "^runtimepack\\.", "")] = parts[1];
+                    var package = Regex.Replace(parts[0], "^runtimepack\\.", "");
+                    shipped[package + " " + parts[1]] = Path.Combine(list == pgPatcher ? PgPatcherPackageRoot : PackageRoot, package.ToLowerInvariant(), parts[1].ToLowerInvariant());
                 }
             }
         }
@@ -53,13 +58,13 @@
         var missing = new List<string>();
         foreach (var package in shipped)
         {
-            var folder = Path.Combine(PackageRoot, package.Key.ToLowerInvariant(), package.Value.ToLowerInvariant());
+            var folder = package.Value;
             var own = Directory.Exists(folder)
                 // some packages carry the file inside a folder of the same name
                 ? Directory.GetFileSystemEntries(folder).Where(f => Regex.IsMatch(Path.GetFileName(f), "licen[cs]e|notice|copying", RegexOptions.IgnoreCase))
                     .SelectMany(f => Directory.Exists(f) ? Directory.GetFiles(f) : new[] { f }).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList()
                 : new List<string>();
-            var name = package.Key;
+            var name = package.Key.Split(' ')[0];
             string upstream = null;
             while (upstream == null && name.Length > 0)
             {
@@ -84,7 +89,7 @@
             {
                 texts[text] = new List<string>();
             }
-            texts[text].Add(package.Key + " " + package.Value);
+            texts[text].Add(package.Key);
         }
         if (missing.Count > 0)
         {
@@ -97,7 +102,9 @@
         {
             notices.Append("\n").Append(new string('=', 80)).Append("\n").Append(string.Join("\n", text.Value)).Append("\n").Append(new string('=', 80)).Append("\n\n").Append(text.Key).Append("\n");
         }
-        foreach (var licence in Directory.GetFiles(Licences, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        var others = new[] { Path.Combine(Folder, "pgpatcher", "licenses"), Licences }.Where(Directory.Exists)
+            .SelectMany(d => Directory.GetFiles(d, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
+        foreach (var licence in others)
         {
             notices.Append("\n").Append(new string('=', 80)).Append("\n").Append(Path.GetFileNameWithoutExtension(licence)).Append("\n").Append(new string('=', 80)).Append("\n\n")
                 .Append(File.ReadAllText(licence, Encoding.UTF8).Trim()).Append("\n");
@@ -107,9 +114,9 @@
     </Task>
   </UsingTask>
   <Target Name="WriteBuildNotices" AfterTargets="CopyPatchers">
-    <WriteThirdPartyNotices Folder="$(OutDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" Licences="$(MSBuildThisFileDirectory)../LICENSES" />
+    <WriteThirdPartyNotices Folder="$(OutDir)" PackageRoot="$(NuGetPackageRoot)" PgPatcherPackageRoot="$(MSBuildThisFileDirectory)../src/PatchStudio.PgPatcher/obj/pgpatcher/PGMutagenNE/.nuget/packages" Notices="$(MSBuildThisFileDirectory)notices" Licences="$(MSBuildThisFileDirectory)../LICENSES" />
   </Target>
   <Target Name="WritePublishNotices" AfterTargets="PublishPatchers">
-    <WriteThirdPartyNotices Folder="$(PublishDir)" PackageRoot="$(NuGetPackageRoot)" Notices="$(MSBuildThisFileDirectory)notices" Licences="$(MSBuildThisFileDirectory)../LICENSES" />
+    <WriteThirdPartyNotices Folder="$(PublishDir)" PackageRoot="$(NuGetPackageRoot)" PgPatcherPackageRoot="$(MSBuildThisFileDirectory)../src/PatchStudio.PgPatcher/obj/pgpatcher/PGMutagenNE/.nuget/packages" Notices="$(MSBuildThisFileDirectory)notices" Licences="$(MSBuildThisFileDirectory)../LICENSES" />
   </Target>
 </Project>

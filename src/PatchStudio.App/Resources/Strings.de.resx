@@ -3336,6 +3336,12 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>Komponenten von Drittanbietern</value>
   </data>
+  <data name="AboutThanks" xml:space="preserve">
+    <value>Danksagungen</value>
+  </data>
+  <data name="AboutThanksIntro" xml:space="preserve">
+    <value>Programme, die PatchStudio ausführt, sowie Mods und Skripte, deren Regeln es befolgt. Keines davon ist enthalten.</value>
+  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Geben Sie eine Editor ID an</value>
   </data>

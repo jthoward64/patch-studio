@@ -3396,6 +3396,12 @@
   <data name="AboutComponents" xml:space="preserve">
     <value>サードパーティのコンポーネント</value>
   </data>
+  <data name="AboutThanks" xml:space="preserve">
+    <value>謝辞</value>
+  </data>
+  <data name="AboutThanksIntro" xml:space="preserve">
+    <value>PatchStudio が実行するプログラムと、そのルールに従う Mod やスクリプトです。いずれも同梱していません。</value>
+  </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Editor IDを入力してください</value>
   </data>

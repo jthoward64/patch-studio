@@ -34,7 +34,8 @@
     <Exec Command="$(PgEnvironment)cmake --build &quot;$(PgBuild)&quot; --target pgtools" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
     <Touch Files="$(PgProgram)" />
   </Target>
-  <Target Name="ShipPgPatcher" AfterTargets="BuildPgPatcher" BeforeTargets="AssignTargetPaths">
+  <Import Project="PgPatcherLicences.targets" />
+  <Target Name="ShipPgPatcher" AfterTargets="BuildPgPatcher;WritePgPatcherLicences" BeforeTargets="AssignTargetPaths">
     <ItemGroup>
       <PgShipped Include="$(PgBuild)\bin\**\*" Exclude="$(PgBuild)\bin\**\*.pdb" />
       <None Include="@(PgShipped)" Link="pgpatcher\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

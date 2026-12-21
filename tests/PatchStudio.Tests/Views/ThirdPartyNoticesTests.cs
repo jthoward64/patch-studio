@@ -21,7 +21,7 @@ public sealed partial class ThirdPartyNoticesTests
     {
         var lines = Notices().Split('\n').ToHashSet();
 
-        ShippedPackages.Versions().Select(p => $"{p.Key} {p.Value}").Where(p => !lines.Contains(p)).ShouldBeEmpty();
+        ShippedPackages.All().Select(p => $"{p.Name} {p.Version}").Where(p => !lines.Contains(p)).ShouldBeEmpty();
     }
 
     [Fact]
@@ -42,6 +42,18 @@ public sealed partial class ThirdPartyNoticesTests
 
         Directory.GetFiles(Path.Combine(Repo.Root(), "LICENSES"), "*.txt")
             .Where(f => !notices.Contains($"{Path.GetFileNameWithoutExtension(f)}\n{new string('=', 80)}\n\n{File.ReadAllText(f).Trim()}", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void TheNoticesHoldTheLicenceOfPgPatcherAndOfAllCompiledIntoIt()
+    {
+        var notices = Notices();
+        var texts = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "pgpatcher", "licenses"), "*.txt");
+
+        texts.Length.ShouldBeGreaterThan(15);
+        texts.Where(f => !notices.Contains($"{Path.GetFileNameWithoutExtension(f)}\n{new string('=', 80)}\n\n{File.ReadAllText(f).Trim()}", StringComparison.Ordinal))
             .Select(Path.GetFileName)
             .ShouldBeEmpty();
     }
@@ -87,7 +99,7 @@ public sealed partial class ThirdPartyNoticesTests
 
     // the opening words of each licence the shipped packages come under
     [GeneratedRegex(
-        "Permission is hereby granted|GNU GENERAL PUBLIC LICENSE|Apache License|Redistribution and use in source and binary forms|Microsoft Public License|University of Illinois/NCSA|Public Domain",
+        "Permission is hereby granted|Permission is granted to anyone to use this software|GNU GENERAL PUBLIC LICENSE|Apache License|Redistribution and use in source and binary forms|Microsoft Public License|University of Illinois/NCSA|Public Domain",
         RegexOptions.IgnoreCase)]
     private static partial Regex LicenceRegex();
 }

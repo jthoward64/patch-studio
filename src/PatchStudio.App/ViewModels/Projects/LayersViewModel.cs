@@ -348,6 +348,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         ShowHealthOf = ReactiveCommand.CreateFromTask<LayerRow>(r => showHealth?.Invoke(r.Id) ?? Task.CompletedTask);
         (_bodySlide, _pgPatcher, _pandora, _lod, _builders, _derived) = (bodySlide, pgPatcher, pandora, lod, builders, derived);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
+        ChooseOutfits = ReactiveCommand.CreateFromTask<IReadOnlyCollection<Core.Projects.OutfitId>>(o => bodySlide?.ChooseAsync(o) ?? Task.CompletedTask, canRerun);
         AddCustomOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync(custom: true) ?? Task.CompletedTask, canRerun);
         Build = ReactiveCommand.CreateFromTask<LayerRow>(r => builders?.BuildAsync(r.Id) ?? Task.CompletedTask, canRerun);
         BuildOutfits = ReactiveCommand.CreateFromTask(() => Guarded(LowestOutfits(), () => bodySlide?.BuildAsync()), canRerun);
@@ -456,6 +457,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Adds a layer of outfit groups for BodySlide to build in one shape.</summary>
     public ReactiveCommand<Unit, Unit> AddBodySlide { get; }
+
+    /// <summary>Has the project's BodySlide layer, or a new one, build the outfits, each chosen by itself.</summary>
+    public ReactiveCommand<IReadOnlyCollection<Core.Projects.OutfitId>, Unit> ChooseOutfits { get; }
 
     /// <summary>Adds a layer of outfits for BodySlide to build, each with settings of its own.</summary>
     public ReactiveCommand<Unit, Unit> AddCustomOutfits { get; }

@@ -138,7 +138,7 @@ public sealed class CheckInputsTests
     {
         using var tree = new TempTree();
         var project = Ran(tree);
-        var builds = new BodySlideBuilds(null, [], [], [], []) { Files = ["meshes/a_0.nif"], Folders = ["CalienteTools/BodySlide"] };
+        var builds = new BodySlideBuilds([], [], [], [], []) { Files = ["meshes/a_0.nif"], Folders = ["CalienteTools/BodySlide"] };
         CheckInputs Reading()
         {
             var session = ToolProjects.Open(tree, project);

@@ -5,8 +5,13 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.MeshShape;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Health;
 using PatchStudio.Core.MeshShape;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using Shouldly;
 
 namespace PatchStudio.EndToEnd.Tests.MeshShape;
@@ -28,6 +33,30 @@ public sealed class PoorFitTests
         var (made, same) = Fallout4Wearers.Open(own, "cbbe", "zex");
         Among(made, MaleFemaleGender.Female).ShouldBeEmpty();
         Share(made, same[2]).ShouldBe(0);
+    }
+
+    [Fact]
+    public void HealthReadsEachArmorWithItsMeshesAndTheResultIsOutOfDateOnceTheProjectEditsAnArmor()
+    {
+        using var tree = new TempTree();
+        var (session, armors) = Fallout4Wearers.Open(tree, "fusiongirl", "zex");
+        IReadOnlyList<PoorFitArmor>? found = null;
+        var check = new FakeCheck("fit", live: false, ask =>
+        {
+            found = ask.Project.PoorFit();
+            return HealthResult.Ok("read");
+        });
+        var machine = new FakeMachine();
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [check])], session.Modlist))
+            .Run("p:fit", thorough: true, session.Modlist, new SessionProjectView(session), machine);
+
+        var leggings = found.ShouldNotBeNull().ShouldHaveSingleItem();
+        (leggings.Armor, leggings.Sex, leggings.Meshes.Single()).ShouldBe((armors[2], MaleFemaleGender.Female, $"Meshes/test/{Fallout4Wearers.Meshes[2]}"));
+        (leggings.Mod, leggings.Shared.Count).ShouldBe(("Data", 0));
+        state.Checks.Single().Outdated(session.Modlist, new SessionProjectView(session), machine).ShouldBeFalse();
+
+        session.Do([new AddRule(new Edit(armors[0], new SetField(RecordField.Weight, 3)))]);
+        state.Checks.Single().Outdated(session.Modlist, new SessionProjectView(session), machine).ShouldBeTrue();
     }
 
     [Fact]

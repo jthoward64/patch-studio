@@ -27,9 +27,9 @@ public sealed class HealthPatcherTests
         {
             session.Traits.ShouldBeEmpty();
             session.Recipes.ShouldBeEmpty();
-            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "archives", "installed", "extender", "light", "links", "dirty", "stale", "outside", "tools", "merges", "regressions", "facegen", "bodyslide", "defender", "patchers", "frameworks", "output", "layers", "rules", "records"]);
+            session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "archives", "installed", "extender", "light", "links", "dirty", "stale", "outside", "tools", "merges", "regressions", "facegen", "bodyslide", "poorfit", "defender", "patchers", "frameworks", "output", "layers", "rules", "records"]);
             session.HealthChecks.Select(c => c.Info.Name).ShouldBeUnique();
-            session.HealthChecks.Where(c => !c.Live).Select(c => c.Info.Name).ShouldBe(["light", "links", "dirty", "facegen"]);
+            session.HealthChecks.Where(c => !c.Live).Select(c => c.Info.Name).ShouldBe(["light", "links", "dirty", "facegen", "poorfit"]);
             session.HealthChecks.ShouldAllBe(c => c.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject())).Findings.Count == 0);
         }
     }

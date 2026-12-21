@@ -16,4 +16,9 @@ public interface IProjectView
     /// <param name="layer">The layer's ID.</param>
     /// <returns>Not stale for a layer made by hand or not in the project.</returns>
     Staleness StalenessOf(string layer);
+
+    /// <summary>The armors, as the project leaves them, that the naked body of a wearer of each sex shows through; slow, as it measures every armor's
+    /// meshes.</summary>
+    /// <returns>Null when mesh shape is not measured.</returns>
+    IReadOnlyList<PoorFitArmor>? PoorFit();
 }

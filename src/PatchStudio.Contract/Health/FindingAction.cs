@@ -35,6 +35,10 @@ public sealed record OpenLayerSettings(string Layer, string Setting) : FindingAc
 /// <param name="Tool">The tool.</param>
 public sealed record AddToolLayer(Projects.ToolKind Tool) : FindingAction;
 
+/// <summary>Has the project's BodySlide layer build these outfits, each chosen by itself, adding the layer when the project has none.</summary>
+/// <param name="Outfits">The outfits.</param>
+public sealed record ChooseOutfits(IReadOnlyList<BodySlideSet> Outfits) : FindingAction;
+
 /// <summary>Adds a generated layer the host builds from the load order's own records, and builds it.</summary>
 /// <param name="Kind">Which: <see cref="GeneratorKind.MergedLists"/> or <see cref="GeneratorKind.RestoredFields"/>.</param>
 public sealed record AddGeneratedLayer(GeneratorKind Kind) : FindingAction;

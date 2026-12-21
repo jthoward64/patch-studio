@@ -480,4 +480,28 @@
   <data name="ReasonSeparator" xml:space="preserve">
     <value>、</value>
   </data>
+  <data name="CheckPoorFitName" xml:space="preserve">
+    <value>合わない装備</value>
+  </data>
+  <data name="CheckPoorFitDescription" xml:space="preserve">
+    <value>別の体型向けに作られたなどで、裸の体が透けて見える防具</value>
+  </data>
+  <data name="CheckPoorFitOk" xml:space="preserve">
+    <value>裸の体が透けて見える防具はありません。</value>
+  </data>
+  <data name="CheckPoorFitFound" xml:space="preserve">
+    <value>別の体型向けに作られたなどで、裸の体が透けて見える防具があります。</value>
+  </data>
+  <data name="CheckPoorFitNotMeasured" xml:space="preserve">
+    <value>メッシュ形状チェックがオフのため、防具の合い具合は測定されません。</value>
+  </data>
+  <data name="PoorFitWomen" xml:space="preserve">
+    <value>{1} の防具 {0} 個の女性用メッシュから裸の体が透けて見えます。</value>
+  </data>
+  <data name="PoorFitMen" xml:space="preserve">
+    <value>{1} の防具 {0} 個の男性用メッシュから裸の体が透けて見えます。</value>
+  </data>
+  <data name="PoorFitBodySlide" xml:space="preserve">
+    <value>{0} 個の BodySlide の衣装がそのメッシュを体型に合わせてビルドします。</value>
+  </data>
 </root>

@@ -16,7 +16,7 @@ public sealed class BodySlideTests
     private static readonly ModKey Base = ModKey.FromFileName("Skyrim.esm");
 
     private static readonly BodySlideBuilds Built = new(
-        "BodySlide Output",
+        ["BodySlide Output"],
         [new("meshes/boots", ["Boots"]), new("meshes/gone", ["Gone", "Gone Too"])],
         [new("meshes/cape", ["Cape"])],
         [new("meshes/gone", ["Gone"])],
@@ -46,7 +46,7 @@ public sealed class BodySlideTests
 
         var info = Run(Built with { Missing = [] }, null);
         (info.Level, info.Text).ShouldBe((HealthLevel.Info, "Every mesh a BodySlide outfit builds is in the modlist."));
-        Run(new BodySlideBuilds(null, [], [], [], []), null).Text.ShouldBe("The modlist has no BodySlide outfits.");
+        Run(new BodySlideBuilds([], [], [], [], []), null).Text.ShouldBe("The modlist has no BodySlide outfits.");
         Run(null, null).Text.ShouldBe("The modlist has no BodySlide outfits.");
     }
 

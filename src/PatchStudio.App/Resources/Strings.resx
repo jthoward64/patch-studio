@@ -7269,4 +7269,7 @@
   <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
     <value>Open NPC Appearance</value>
   </data>
+  <data name="HealthActionChooseOutfits" xml:space="preserve">
+    <value>Build with BodySlide</value>
+  </data>
 </root>

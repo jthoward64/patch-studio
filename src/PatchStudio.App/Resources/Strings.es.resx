@@ -7215,4 +7215,7 @@
   <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
     <value>Abrir Apariencia de PNJ</value>
   </data>
+  <data name="HealthActionChooseOutfits" xml:space="preserve">
+    <value>Construir con BodySlide</value>
+  </data>
 </root>

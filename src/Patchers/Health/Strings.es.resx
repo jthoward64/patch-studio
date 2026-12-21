@@ -480,4 +480,28 @@
   <data name="ReasonSeparator" xml:space="preserve">
     <value>; </value>
   </data>
+  <data name="CheckPoorFitName" xml:space="preserve">
+    <value>Mal ajuste</value>
+  </data>
+  <data name="CheckPoorFitDescription" xml:space="preserve">
+    <value>Armaduras a través de las que se ve el cuerpo desnudo, como cuando se hicieron para otro cuerpo</value>
+  </data>
+  <data name="CheckPoorFitOk" xml:space="preserve">
+    <value>Ninguna armadura deja ver el cuerpo desnudo.</value>
+  </data>
+  <data name="CheckPoorFitFound" xml:space="preserve">
+    <value>Algunas armaduras dejan ver el cuerpo desnudo, como cuando se hicieron para otro cuerpo.</value>
+  </data>
+  <data name="CheckPoorFitNotMeasured" xml:space="preserve">
+    <value>Las comprobaciones de forma de malla están desactivadas, así que no se mide el ajuste de las armaduras.</value>
+  </data>
+  <data name="PoorFitWomen" xml:space="preserve">
+    <value>Las mallas femeninas de {0} armaduras de {1} dejan ver el cuerpo desnudo.</value>
+  </data>
+  <data name="PoorFitMen" xml:space="preserve">
+    <value>Las mallas masculinas de {0} armaduras de {1} dejan ver el cuerpo desnudo.</value>
+  </data>
+  <data name="PoorFitBodySlide" xml:space="preserve">
+    <value>{0} atuendos de BodySlide construyen sus mallas para tu cuerpo.</value>
+  </data>
 </root>

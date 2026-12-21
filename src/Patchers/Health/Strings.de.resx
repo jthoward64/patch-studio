@@ -480,4 +480,28 @@
   <data name="ReasonSeparator" xml:space="preserve">
     <value>; </value>
   </data>
+  <data name="CheckPoorFitName" xml:space="preserve">
+    <value>Schlechte Passform</value>
+  </data>
+  <data name="CheckPoorFitDescription" xml:space="preserve">
+    <value>Rüstungen, durch die der nackte Körper scheint, etwa weil sie für einen anderen Körper gemacht wurden</value>
+  </data>
+  <data name="CheckPoorFitOk" xml:space="preserve">
+    <value>Durch keine Rüstung scheint der nackte Körper.</value>
+  </data>
+  <data name="CheckPoorFitFound" xml:space="preserve">
+    <value>Durch einige Rüstungen scheint der nackte Körper, etwa weil sie für einen anderen Körper gemacht wurden.</value>
+  </data>
+  <data name="CheckPoorFitNotMeasured" xml:space="preserve">
+    <value>Mesh-Form-Prüfungen sind aus, daher wird die Passform von Rüstungen nicht gemessen.</value>
+  </data>
+  <data name="PoorFitWomen" xml:space="preserve">
+    <value>Durch die Frauen-Meshes von {0} Rüstungen aus {1} scheint der nackte Körper.</value>
+  </data>
+  <data name="PoorFitMen" xml:space="preserve">
+    <value>Durch die Männer-Meshes von {0} Rüstungen aus {1} scheint der nackte Körper.</value>
+  </data>
+  <data name="PoorFitBodySlide" xml:space="preserve">
+    <value>{0} BodySlide-Outfits bauen ihre Meshes für deinen Körper.</value>
+  </data>
 </root>

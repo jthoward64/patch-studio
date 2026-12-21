@@ -480,4 +480,28 @@
   <data name="ReasonSeparator" xml:space="preserve">
     <value> ; </value>
   </data>
+  <data name="CheckPoorFitName" xml:space="preserve">
+    <value>Mauvais ajustement</value>
+  </data>
+  <data name="CheckPoorFitDescription" xml:space="preserve">
+    <value>Armures à travers lesquelles le corps nu apparaît, comme lorsqu'elles ont été faites pour un autre corps</value>
+  </data>
+  <data name="CheckPoorFitOk" xml:space="preserve">
+    <value>Aucune armure ne laisse apparaître le corps nu.</value>
+  </data>
+  <data name="CheckPoorFitFound" xml:space="preserve">
+    <value>Certaines armures laissent apparaître le corps nu, comme lorsqu'elles ont été faites pour un autre corps.</value>
+  </data>
+  <data name="CheckPoorFitNotMeasured" xml:space="preserve">
+    <value>Les vérifications de forme de maillage sont désactivées, donc l'ajustement des armures n'est pas mesuré.</value>
+  </data>
+  <data name="PoorFitWomen" xml:space="preserve">
+    <value>Les maillages féminins de {0} armures de {1} laissent apparaître le corps nu.</value>
+  </data>
+  <data name="PoorFitMen" xml:space="preserve">
+    <value>Les maillages masculins de {0} armures de {1} laissent apparaître le corps nu.</value>
+  </data>
+  <data name="PoorFitBodySlide" xml:space="preserve">
+    <value>{0} tenues BodySlide construisent leurs maillages pour votre corps.</value>
+  </data>
 </root>

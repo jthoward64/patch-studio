@@ -20,11 +20,11 @@ internal sealed class BodySlideCheck : IHealthCheck
     public HealthResult Run(HealthAsk ask)
     {
         ArgumentNullException.ThrowIfNull(ask);
-        if (ask.Modlist.BodySlideBuilds() is not { } built || built is { OutputMod: null, Missing: [], Shipped: [], NoSource: [] })
+        if (ask.Modlist.BodySlideBuilds() is not { } built || built is { OutputMods: [], Missing: [], Shipped: [], NoSource: [] })
         {
             return HealthResult.Ok(Strings.CheckBodySlideNone);
         }
-        Subject[] mod = built.OutputMod is { } output ? [new ModSubject(output)] : [];
+        Subject[] mod = [.. built.OutputMods.Select(m => new ModSubject(m))];
         var noLayer = !ask.Project.Layers.Any(l => l.Tool == ToolKind.BodySlide);
         List<Finding> findings = [];
         if (built.Missing.Count > 0)
@@ -41,9 +41,9 @@ internal sealed class BodySlideCheck : IHealthCheck
         {
             findings.Add(new(HealthLevel.Info, "NoSource", new PatcherText(Strings.FormatBodySlideNoSource(built.NoSource.Count, Names(built.NoSource))), []));
         }
-        if (built is { OutputMod: { } holder, Leftovers.Count: > 0 })
+        if (built.Leftovers.Count > 0)
         {
-            findings.Add(new(HealthLevel.Info, "Leftovers", new PatcherText(Strings.FormatBodySlideLeftovers(built.Leftovers.Count, holder, Punctuation.Shortened([.. built.Leftovers], Shown))),
+            findings.Add(new(HealthLevel.Info, "Leftovers", new PatcherText(Strings.FormatBodySlideLeftovers(built.Leftovers.Count, Punctuation.List(built.OutputMods), Punctuation.Shortened([.. built.Leftovers], Shown))),
                 [.. mod, .. built.Leftovers.Select(l => new FileSubject(l))]));
         }
         return new HealthResult(built.Missing.Count > 0 ? Strings.CheckBodySlideFound : Strings.CheckBodySlideOk, findings);

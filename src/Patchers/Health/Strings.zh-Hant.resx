@@ -480,4 +480,28 @@
   <data name="ReasonSeparator" xml:space="preserve">
     <value>；</value>
   </data>
+  <data name="CheckPoorFitName" xml:space="preserve">
+    <value>貼合不佳</value>
+  </data>
+  <data name="CheckPoorFitDescription" xml:space="preserve">
+    <value>裸露身體從中穿出的護甲，例如為其他身體製作的護甲</value>
+  </data>
+  <data name="CheckPoorFitOk" xml:space="preserve">
+    <value>沒有護甲讓裸露身體穿出。</value>
+  </data>
+  <data name="CheckPoorFitFound" xml:space="preserve">
+    <value>部分護甲讓裸露身體穿出，例如為其他身體製作的護甲。</value>
+  </data>
+  <data name="CheckPoorFitNotMeasured" xml:space="preserve">
+    <value>網格形狀檢查已關閉，因此不測量護甲貼合度。</value>
+  </data>
+  <data name="PoorFitWomen" xml:space="preserve">
+    <value>來自 {1} 的 {0} 件護甲的女性網格讓裸露身體穿出。</value>
+  </data>
+  <data name="PoorFitMen" xml:space="preserve">
+    <value>來自 {1} 的 {0} 件護甲的男性網格讓裸露身體穿出。</value>
+  </data>
+  <data name="PoorFitBodySlide" xml:space="preserve">
+    <value>{0} 套 BodySlide 服裝可按你的體型產生其網格。</value>
+  </data>
 </root>

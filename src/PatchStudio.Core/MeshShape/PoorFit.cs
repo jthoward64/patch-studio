@@ -7,7 +7,9 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract;
 using PatchStudio.Contract.MeshShape;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Assets;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 
@@ -31,6 +33,8 @@ public static class PoorFit
     // either game's slot for effects, as a critical hit's skeleton
     private const int Effects = 61;
 
+    private static readonly MaleFemaleGender[] Sexes = [MaleFemaleGender.Female, MaleFemaleGender.Male];
+
     private static readonly BodyPart[] Parts = [.. Enum.GetValues<BodyPart>().Where(p => p != BodyPart.Foot)];
 
     // straight out from just inside the skin: what is met first, then what is met past the skin
@@ -52,6 +56,32 @@ public static class PoorFit
             ? RecordsInParallel.Of(session.Effective(session.Contexts(kind, records), cancel), cancel)
                 .Where(r => Share(session, meshShape, r, sex) > Limit).Select(r => r.FormKey).ToHashSet()
             : FrozenSet<FormKey>.Empty;
+
+    /// <returns>Every armor that fits a wearer of either sex poorly, as the project leaves them, women's first; null when mesh shape is not measured.</returns>
+    /// <param name="session">The project.</param>
+    /// <param name="cancel">Stops measuring.</param>
+    public static IReadOnlyList<PoorFitArmor>? All(ProjectSession session, CancellationToken cancel = default)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (session.Modlist.MeshShape is not { } meshShape || session.Records.FindKind("Armor") is not { } kind)
+        {
+            return null;
+        }
+        var records = session.Effective(session.Contexts(kind, session.Catalog(kind).Records), cancel);
+        return [.. RecordsInParallel.Of(records, cancel)
+            .SelectMany(r => Sexes.Where(sex => Share(session, meshShape, r, sex) > Limit).Select(sex => Found(session, r, sex)))
+            .OrderBy(a => a.Sex == MaleFemaleGender.Male).ThenBy(a => a.Armor.ToString(), StringComparer.Ordinal)];
+    }
+
+    private static PoorFitArmor Found(ProjectSession session, IRecordContext record, MaleFemaleGender sex)
+    {
+        var worn = ModelAssets.Worn(session, record);
+        List<string> Of(MaleFemaleGender wearer) => [.. worn.Where(f => f.Sex == wearer).Select(f => DataPath.Normalize(f.Path)).Distinct(StringComparer.OrdinalIgnoreCase)];
+        var meshes = Of(sex);
+        var theirs = Of(sex == MaleFemaleGender.Female ? MaleFemaleGender.Male : MaleFemaleGender.Female).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var mod = meshes.Select(m => session.Records.Data.TryGet(m, out var file) ? file.Installed.Layer.Name : null).FirstOrDefault(m => m is not null);
+        return new(record.FormKey, sex, mod ?? record.FormKey.ModKey.FileName, meshes, [.. meshes.Where(theirs.Contains)]);
+    }
 
     /// <returns>The share of the skin around the cloth that shows through it; null for no meshes for that sex, ones that cannot be read, ones drawing skin of their own, or armor on the head alone.</returns>
     /// <param name="session">The project.</param>

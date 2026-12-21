@@ -483,4 +483,28 @@
   <data name="ReasonSeparator" xml:space="preserve">
     <value>; </value>
   </data>
+  <data name="CheckPoorFitName" xml:space="preserve">
+    <value>Poor Fit</value>
+  </data>
+  <data name="CheckPoorFitDescription" xml:space="preserve">
+    <value>Armor the naked body shows through, as where it was made for another body</value>
+  </data>
+  <data name="CheckPoorFitOk" xml:space="preserve">
+    <value>No armor shows the naked body through.</value>
+  </data>
+  <data name="CheckPoorFitFound" xml:space="preserve">
+    <value>Some armors show the naked body through, as where they were made for another body.</value>
+  </data>
+  <data name="CheckPoorFitNotMeasured" xml:space="preserve">
+    <value>Mesh shape checks are off, so armor fit is not measured.</value>
+  </data>
+  <data name="PoorFitWomen" xml:space="preserve">
+    <value>Women's meshes of {0} armors from {1} show the naked body through.</value>
+  </data>
+  <data name="PoorFitMen" xml:space="preserve">
+    <value>Men's meshes of {0} armors from {1} show the naked body through.</value>
+  </data>
+  <data name="PoorFitBodySlide" xml:space="preserve">
+    <value>{0} BodySlide outfits build their meshes to your body.</value>
+  </data>
 </root>

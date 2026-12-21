@@ -7215,4 +7215,7 @@
   <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
     <value>開啟 NPC 外觀</value>
   </data>
+  <data name="HealthActionChooseOutfits" xml:space="preserve">
+    <value>用 BodySlide 產生</value>
+  </data>
 </root>

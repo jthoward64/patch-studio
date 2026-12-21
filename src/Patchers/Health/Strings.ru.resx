@@ -480,4 +480,28 @@
   <data name="ReasonSeparator" xml:space="preserve">
     <value>; </value>
   </data>
+  <data name="CheckPoorFitName" xml:space="preserve">
+    <value>Плохая посадка</value>
+  </data>
+  <data name="CheckPoorFitDescription" xml:space="preserve">
+    <value>Броня, сквозь которую видно обнажённое тело, как бывает, когда она сделана под другое тело</value>
+  </data>
+  <data name="CheckPoorFitOk" xml:space="preserve">
+    <value>Ни сквозь одну броню не видно обнажённое тело.</value>
+  </data>
+  <data name="CheckPoorFitFound" xml:space="preserve">
+    <value>Сквозь некоторую броню видно обнажённое тело, как бывает, когда она сделана под другое тело.</value>
+  </data>
+  <data name="CheckPoorFitNotMeasured" xml:space="preserve">
+    <value>Проверки формы сеток выключены, поэтому посадка брони не измеряется.</value>
+  </data>
+  <data name="PoorFitWomen" xml:space="preserve">
+    <value>Сквозь женские сетки брони из {1} видно обнажённое тело ({0}).</value>
+  </data>
+  <data name="PoorFitMen" xml:space="preserve">
+    <value>Сквозь мужские сетки брони из {1} видно обнажённое тело ({0}).</value>
+  </data>
+  <data name="PoorFitBodySlide" xml:space="preserve">
+    <value>Наряды BodySlide собирают их сетки под ваше тело ({0}).</value>
+  </data>
 </root>

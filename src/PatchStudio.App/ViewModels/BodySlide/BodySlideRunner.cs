@@ -92,6 +92,25 @@ internal sealed class BodySlideRunner(
         await AddLayerAsync(new() { Custom = outfits.ToDictionary(o => o, o => CustomOutfits.SettingsOf(project, data, o)) }).ConfigureAwait(true);
     }
 
+    /// <summary>Has the first enabled BodySlide layer building groups in one shape build the outfits too, each chosen by itself, and makes it the active
+    /// one; adds a layer building them when the project has none.</summary>
+    /// <param name="outfits">The outfits.</param>
+    public async Task ChooseAsync(IReadOnlyCollection<OutfitId> outfits)
+    {
+        if (session() is not { } open)
+        {
+            return;
+        }
+        if (open.Project.Enabled(open.LayerOrder).FirstOrDefault(l => l.Outfits is { Custom: null }) is { Outfits: { } choices } layer)
+        {
+            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer.Id, choices with { Outfits = choices.Outfits.Union(outfits).ToHashSet() }), p))
+                .ConfigureAwait(true);
+            await activate(layer.Id).ConfigureAwait(true);
+            return;
+        }
+        await AddLayerAsync(OutfitChoices.None with { Outfits = outfits.ToHashSet() }).ConfigureAwait(true);
+    }
+
     private Task AddLayerAsync(OutfitChoices choices) => change((s, p) =>
         s.AddLayer(id => new RulesLayer(id, choices.Custom is null ? "BodySlide" : Strings.BodySlideCustomName, EspWriter.Id) { Outfits = choices }, p));
 

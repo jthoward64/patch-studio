@@ -117,7 +117,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Any(c => c.Name == "health:rules"), "the rules check", () => health.Message ?? "").ConfigureAwait(true);
         CheckRowViewModel Rules() => health.Checks.Single(c => c.Name == "health:rules");
-        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:regressions", "health:facegen", "health:bodyslide", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
+        health.Checks.Select(c => c.Name).ShouldBe(["health:plugins", "health:archives", "health:installed", "health:extender", "health:light", "health:links", "health:dirty", "health:stale", "health:outside", "health:tools", "health:merges", "health:regressions", "health:facegen", "health:bodyslide", "health:poorfit", "health:defender", "health:patchers", "health:frameworks", "health:output", "health:layers", "health:rules", "health:records"], ignoreOrder: true);
         var ok = Rules().Text;
         Rules().IsOk.ShouldBeTrue();
 
@@ -370,6 +370,24 @@ public sealed class HealthViewModelTests
                 new AddToolLayer(Contract.Projects.ToolKind.Pandora)),
             ("OutsideGone", "Pandora Output", "Pandora's output in Pandora Output was made with behavior patches that are no longer installed: old.",
                 new AddToolLayer(Contract.Projects.ToolKind.Pandora))]);
+    });
+
+    [Fact]
+    public Task BuildWithBodySlideAddsALayerChoosingTheOutfitsAndThenChoosesMoreInThatLayer() => Headless.Run(async () =>
+    {
+        using var game = BodySlide.BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        FindingActionText.Of(new ChooseOutfits([])).ShouldBe("Build with BodySlide");
+
+        await project.CarryOut.Execute(new ChooseOutfits([new("boots.osp", "Boots")])).ToTask().ConfigureAwait(true);
+        var layer = project.Session!.Project.Layers.Where(l => l.Outfits is not null).ShouldHaveSingleItem();
+        layer.Outfits!.Outfits.ShouldBe([new OutfitId("boots.osp", "Boots")]);
+
+        await project.CarryOut.Execute(new ChooseOutfits([new("later.osp", "Dress")])).ToTask().ConfigureAwait(true);
+        var chosen = project.Session!.Project.Layers.Where(l => l.Outfits is not null).ShouldHaveSingleItem();
+        (chosen.Id, project.Session.ActiveLayer).ShouldBe((layer.Id, layer.Id));
+        chosen.Outfits!.Outfits.ShouldBe([new OutfitId("boots.osp", "Boots"), new OutfitId("later.osp", "Dress")], ignoreOrder: true);
     });
 
     [Fact]

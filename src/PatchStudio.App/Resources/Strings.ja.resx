@@ -7215,4 +7215,7 @@
   <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
     <value>NPCの外見を開く</value>
   </data>
+  <data name="HealthActionChooseOutfits" xml:space="preserve">
+    <value>BodySlide でビルド</value>
+  </data>
 </root>

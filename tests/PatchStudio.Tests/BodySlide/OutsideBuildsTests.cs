@@ -14,7 +14,7 @@ public sealed class OutsideBuildsTests
     private static readonly string[] Outputs = ["dress", "boots", "hat", "cape", "gone"];
 
     [Fact]
-    public void TheModHoldingMostBuildsIsTheOutputModAndEachMeshIsMissingShippedOrLeftOver()
+    public void ModsMostlyOfMeshesSeveralModsOutfitsBuildAreOutputsAndEachMeshIsMissingShippedOrLeftOver()
     {
         using var game = BodySlideGame.Make();
         static string Set(string name, string output, string source = "s.nif") =>
@@ -27,10 +27,17 @@ public sealed class OutsideBuildsTests
         Weighted(game, "Output", "meshes/hat");
         game.Files("Output", "meshes/old_0.nif", "built long ago");
         game.Files("Output", "meshes/old.tri", "morphs");
+        game.Files("Rewrites", "meshes/dress_0.nif", "rewritten");
+        game.Files("Rewrites", "meshes/hat_0.nif", "rewritten");
+        foreach (var other in new[] { "a", "b", "c", "d", "e" })
+        {
+            game.Files("Rewrites", $"meshes/{other}.nif", "rewritten");
+        }
 
         var built = OutsideBuilds.Of(GameData.Load(game.Write().Open().Source));
 
-        built.OutputMod.ShouldBe("Output");
+        built.OutputMods.ShouldBe(["Output"]);
+        built.BuiltMeshes.ShouldBe(["meshes/dress_0.nif", "meshes/dress_1.nif", "meshes/hat_0.nif", "meshes/hat_1.nif"], ignoreOrder: true);
         built.Missing.Select(o => $"{o.Output}: {string.Join(", ", o.Outfits)}").ShouldBe(["meshes/boots: Boots", "meshes/gone: Gone"], ignoreOrder: true);
         built.Shipped.Select(o => o.Output).ShouldBe(["meshes/cape"]);
         built.NoSource.Select(o => o.Outfits.Single()).ShouldBe(["Gone"]);
@@ -40,16 +47,16 @@ public sealed class OutsideBuildsTests
     }
 
     [Fact]
-    public void WithNothingBuiltTheModShippingMostMeshesCountsAsTheOutputModAndTheRestAreMissing()
+    public void AModHoldingOneModsOutfitsIsNoOutputSoTheyAreShipped()
     {
         using var game = BodySlideGame.Make();
         Weighted(game, "Later", "meshes/dress");
 
         var built = OutsideBuilds.Of(GameData.Load(game.Write().Open().Source));
 
-        (built.OutputMod, built.Leftovers.Count).ShouldBe(("Later", 0));
+        (built.OutputMods.Count, built.Leftovers.Count, built.BuiltMeshes.Count).ShouldBe((0, 0, 0));
         built.Missing.Select(o => o.Output).ShouldBe(["meshes/boots"]);
-        built.Shipped.ShouldBeEmpty();
+        built.Shipped.Select(o => o.Output).ShouldBe(["meshes/dress"]);
     }
 
     // the mesh for each end of the weight slider, as Skyrim's outfits build

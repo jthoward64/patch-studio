@@ -13,12 +13,19 @@ internal sealed class ProjectViewRecorder(IProjectView project) : IProjectView
     private readonly ConcurrentDictionary<string, Staleness> _staleness = new(StringComparer.Ordinal);
     private IReadOnlyList<ProjectLayer>? _layers;
     private IReadOnlyList<ProjectProblem>? _problems;
+    private string? _poorFit;
 
     public IReadOnlyList<ProjectLayer> Layers => _layers ??= project.Layers;
 
     public IReadOnlyList<ProjectProblem> Problems => _problems ??= project.Problems;
 
-    public ProjectReads Read => new(_layers, _problems, new Dictionary<string, Staleness>(_staleness, StringComparer.Ordinal));
+    public ProjectReads Read => new(_layers, _problems, new Dictionary<string, Staleness>(_staleness, StringComparer.Ordinal), _poorFit);
 
     public Staleness StalenessOf(string layer) => _staleness.GetOrAdd(layer, project.StalenessOf);
+
+    public IReadOnlyList<PoorFitArmor>? PoorFit()
+    {
+        _poorFit = ProjectReads.InputsOf(project);
+        return project.PoorFit();
+    }
 }

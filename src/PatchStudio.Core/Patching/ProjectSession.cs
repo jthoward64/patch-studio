@@ -386,6 +386,14 @@ public sealed class ProjectSession
         }),
     ];
 
+    /// <summary>A print of what the enabled layers assert on records of the types, which changes when that does.</summary>
+    /// <param name="types">The record types.</param>
+    public string EditsPrint(IReadOnlySet<string> types)
+    {
+        var state = _history.State;
+        return state.Replay.LayerPrints.Below(Counted(state, null), types);
+    }
+
     /// <summary>Whether the generated layer is stale, worked out from what its run read against the modlist and the layers below it now.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <returns>Not stale for a layer made by hand.</returns>

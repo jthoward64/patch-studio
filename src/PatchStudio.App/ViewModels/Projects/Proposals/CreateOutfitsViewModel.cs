@@ -44,10 +44,10 @@ internal sealed class CreateOutfitsViewModel : ReactiveObject, IDisposable
         ];
         Focused = Cards.Count > 0 ? Cards[0] : null;
         _changes = new CompositeDisposable(
-            Cards.SelectMany(c => c.Variants).Select(v => v.WhenAnyValue(x => x.Take, x => x.EditorId, x => x.Pieces, x => x.Level, (_, _, _, _) => System.Reactive.Unit.Default))
-                .Concat(Cards.Select(c => c.WhenAnyValue(x => x.Helmet, x => x.Chance, (_, _) => System.Reactive.Unit.Default)))
+            Cards.SelectMany(c => c.Variants).Select(v => v.WhenAnyValue(x => x.Take, x => x.EditorId, x => x.Pieces, x => x.Level, (_, _, _, _) => System.Reactive.Unit.Default).Skip(1))
+                .Concat(Cards.Select(c => c.WhenAnyValue(x => x.Helmet, x => x.Chance, (_, _) => System.Reactive.Unit.Default).Skip(1)))
                 .Concat(Cards.SelectMany(c => c.Roles).Select(r => r.Ticks))
-                .Append(this.WhenAnyValue(x => x.Join, x => x.JoinedId, (_, _) => System.Reactive.Unit.Default))
+                .Append(this.WhenAnyValue(x => x.Join, x => x.JoinedId, (_, _) => System.Reactive.Unit.Default).Skip(1))
                 .Merge().Subscribe(_ => Check()),
             Observable.Switch(this.WhenAnyValue(x => x.Focused).Select(Worn))
                 .Select(worn => worn.Select(pieces.GetValueOrDefault).OfType<RecordSummary>().OrderBy(r => r.FormKey != Focused?.Seed).ToList())
@@ -166,8 +166,9 @@ internal sealed class CreateOutfitsViewModel : ReactiveObject, IDisposable
         var taken = Taken;
         var names = OutfitRecords.Names(taken, Joined, EditorIdOf);
         var own = taken.Select(t => t.EditorId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var counts = names.CountBy(n => n, StringComparer.OrdinalIgnoreCase).ToDictionary(StringComparer.OrdinalIgnoreCase);
         Problem = (Join ? Invalid(JoinedId.Trim()) : null)
-            ?? names.Where(n => !own.Contains(n)).FirstOrDefault(n => _existing.Contains(n) || names.Count(m => string.Equals(m, n, StringComparison.OrdinalIgnoreCase)) > 1) switch
+            ?? names.Where(n => !own.Contains(n)).FirstOrDefault(n => _existing.Contains(n) || counts[n] > 1) switch
             {
                 { } clash => Formats.Format(Formats.CreateOutfitsNameClash, clash),
                 null => null,

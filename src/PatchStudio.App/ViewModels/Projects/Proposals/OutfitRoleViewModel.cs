@@ -24,7 +24,7 @@ internal sealed class OutfitRoleViewModel : ReactiveObject
             Choices[chosen].Tick = true;
         }
         (Own, Head, Filled) = (own, head, role.Filled);
-        Ticks = Choices.Select(c => c.WhenAnyValue(x => x.Tick)).Merge().Select(_ => System.Reactive.Unit.Default);
+        Ticks = Choices.Select(c => c.WhenAnyValue(x => x.Tick).Skip(1)).Merge().Select(_ => System.Reactive.Unit.Default);
     }
 
     public IReadOnlyList<RoleChoice> Choices { get; }

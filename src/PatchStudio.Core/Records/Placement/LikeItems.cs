@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 
 namespace PatchStudio.Core.Records.Placement;
@@ -11,6 +12,7 @@ internal sealed class LikeItems
     private readonly IReadOnlyList<FormKey> _items;
     private readonly IReadOnlyList<Dictionary<string, double>> _vectors;
     private readonly IReadOnlyList<string> _names;
+    private readonly ConcurrentDictionary<(int Index, int Count), IReadOnlyList<(FormKey Item, double Alike)>> _nearest = new();
 
     /// <param name="items">Each item with its name and tokens.</param>
     public LikeItems(IReadOnlyList<(FormKey Item, string Name, IReadOnlyList<string> Tokens)> items)
@@ -38,7 +40,9 @@ internal sealed class LikeItems
     /// <summary>The items most like the one at the index, most alike first, each with how alike from 0 to 1; those of its name left out.</summary>
     /// <param name="index">The item's index among those given.</param>
     /// <param name="count">How many.</param>
-    public IReadOnlyList<(FormKey Item, double Alike)> Nearest(int index, int count)
+    public IReadOnlyList<(FormKey Item, double Alike)> Nearest(int index, int count) => _nearest.GetOrAdd((index, count), at => Scored(at.Index, at.Count));
+
+    private IReadOnlyList<(FormKey Item, double Alike)> Scored(int index, int count)
     {
         var own = _vectors[index];
         return

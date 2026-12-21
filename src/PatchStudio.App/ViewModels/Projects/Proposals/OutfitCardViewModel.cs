@@ -33,7 +33,7 @@ internal sealed class OutfitCardViewModel : ReactiveObject, IDisposable
         Previewed = Variants[0];
         Choose();
         Variants[0].Take = take;
-        _choices = Roles.Select(r => r.Ticks).Merge().Skip(Roles.Sum(r => r.Choices.Count))
+        _choices = Roles.Select(r => r.Ticks).Merge()
             .Merge(this.WhenAnyValue(x => x.Helmet).Skip(1).Select(_ => System.Reactive.Unit.Default))
             .Subscribe(_ => Choose());
     }

@@ -75,7 +75,7 @@ internal static class CellRegressions
         new(new CopiedField("Lighting"), KeepsBlank: false, interior),
         new(new CopiedField("LightingTemplate"), KeepsBlank: true, interior),
         new(new CopiedField("SkyAndWeatherFromRegion"), KeepsBlank: true, interior),
-        new(new CopiedField("MaxHeightData"), KeepsBlank: false, c => !interior(c)),
+        new(new MaxHeightField(), KeepsBlank: false, c => !interior(c)),
         new UnionField(new CopiedField("Regions"), c => !interior(c)),
     ];
 

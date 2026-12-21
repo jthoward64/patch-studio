@@ -95,6 +95,21 @@ public sealed class RegressionScanTests
     }
 
     [Fact]
+    public void MaxHeightsALowerPluginRaisesAreARegressionWhenTheWinnerPutsBackTheMastersAndNoneWhenItKeepsThem()
+    {
+        using var tree = new TempTree();
+        var world = _base.Worldspaces.AddNew("World");
+        var field = Exterior(world, "Field", c => c.MaxHeightData = Heights(10));
+        var lower = Override("Lower.esp", world, field, c => c.MaxHeightData = Heights(20));
+        var winner = Override("Winner.esp", world, field, c => c.Name = "Open Field");
+
+        RegressionScan.Of(SetArmors.Data(tree, _base, lower, winner)).ShouldHaveSingleItem().Fields.Select(f => (f.Field.Name, f.Setter)).ShouldBe([("MaxHeightData", lower.ModKey)]);
+        using var kept = new TempTree();
+        var keeps = Override("Keeps.esp", world, field, c => c.MaxHeightData = Heights(20));
+        RegressionScan.Of(SetArmors.Data(kept, _base, lower, keeps)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void OnSkyrimAFieldIsTaggedWhenItsSetterCarriesWryeBashsTagForItsGroupAndAFieldNoTagCoversAlwaysIs()
     {
         using var tree = new TempTree();
@@ -193,6 +208,13 @@ public sealed class RegressionScanTests
         mod.Worldspaces.Add(shell);
         Place(shell, copy);
         return mod;
+    }
+
+    private static CellMaxHeightData Heights(byte peak)
+    {
+        var heights = new CellMaxHeightData { Offset = 64 };
+        heights.HeightMap[5, 7] = peak;
+        return heights;
     }
 
     private static void Place(Worldspace world, Cell cell) =>

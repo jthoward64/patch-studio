@@ -8,6 +8,7 @@
     <PackageReference Include="Mutagen.Bethesda.Skyrim" />
     <PackageReference Include="Mutagen.Bethesda.Serialization" />
     <PackageReference Include="Mutagen.Bethesda.Serialization.Yaml" />
+    <PackageReference Include="YamlDotNet" />
     <PackageReference Include="Mutagen.Bethesda.Serialization.SourceGenerator" PrivateAssets="all" />
   </ItemGroup>
 </Project>

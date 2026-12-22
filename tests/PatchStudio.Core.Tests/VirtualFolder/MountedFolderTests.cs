@@ -389,11 +389,8 @@ public sealed class MountedFolderTests : IDisposable
             () => File.ReadAllBytes(Path.Combine(mounted.Folder, "Data", "Held.esp")), TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning,
             TaskScheduler.Default);
         await Task.Delay(300, TestContext.Current.CancellationToken).ConfigureAwait(true);
-        var writer = new FileStream(pipe, FileMode.Open, FileAccess.Write);
-        await using (writer.ConfigureAwait(true))
-        {
-            writer.WriteByte(1);
-        }
+        // opened only: the file shows as empty, so its reader can close before a byte written arrives
+        File.OpenHandle(pipe, FileMode.Open, FileAccess.Write).Dispose();
         await reading.ConfigureAwait(true);
 
         SpinWait.SpinUntil(() => told.Any(l => l.StartsWith("slow >", StringComparison.Ordinal) && l.Contains(": Open /Data/Held.esp took ", StringComparison.Ordinal)), TimeSpan.FromSeconds(10))

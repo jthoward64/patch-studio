@@ -1,0 +1,10 @@
+{{!-- SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev> --}}
+{{!-- SPDX-License-Identifier: GPL-3.0-only --}}
+The Rust crates compiled into previsibine, under these licences.
+{{#each licenses}}
+
+{{name}}, for {{#each used_by}}{{#if @index}}, {{/if}}{{crate.name}} {{crate.version}}{{/each}}
+--------------------------------------------------------------------------------
+
+{{text}}
+{{/each}}

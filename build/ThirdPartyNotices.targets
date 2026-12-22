@@ -4,8 +4,8 @@
   <!--
     writes THIRD-PARTY-NOTICES.txt beside the app: the licence and notice files of every package whose files run with it, its patchers or PGPatcher,
     its licence taken from the package itself, else from notices/<package or its leading name>.txt, followed by any notice files the package carries;
-    a package with no licence either way fails the build; then each text in pgpatcher/licenses, for PGPatcher and what is compiled into it, and in LICENSES/,
-    for code ported into PatchStudio's own source or compiled into its native libraries
+    a package with no licence either way fails the build; then each text in pgpatcher/licenses, for PGPatcher and what is compiled into it, in
+    notices/crates, for the Rust crates compiled into previsibine, and in LICENSES/, for code ported into PatchStudio's own source or compiled into its native libraries
   -->
   <UsingTask TaskName="WriteThirdPartyNotices" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
@@ -102,7 +102,7 @@
         {
             notices.Append("\n").Append(new string('=', 80)).Append("\n").Append(string.Join("\n", text.Value)).Append("\n").Append(new string('=', 80)).Append("\n\n").Append(text.Key).Append("\n");
         }
-        var others = new[] { Path.Combine(Folder, "pgpatcher", "licenses"), Licences }.Where(Directory.Exists)
+        var others = new[] { Path.Combine(Folder, "pgpatcher", "licenses"), Path.Combine(Notices, "crates"), Licences }.Where(Directory.Exists)
             .SelectMany(d => Directory.GetFiles(d, "*.txt").OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
         foreach (var licence in others)
         {

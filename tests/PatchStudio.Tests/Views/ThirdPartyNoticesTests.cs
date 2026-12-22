@@ -3,6 +3,7 @@
 
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Shouldly;
@@ -112,6 +113,41 @@ public sealed partial class ThirdPartyNoticesTests
     }
 
     private static string Lines(string text) => text.ReplaceLineEndings("\n");
+
+    [Fact]
+    public void TheNoticesHoldTheCratesCompiledIntoPrevisibineAtTheirLockedVersions()
+    {
+        var crates = File.ReadAllText(Path.Combine(Repo.Root(), "build", "notices", "crates", "previsibine crates.txt"));
+        var locked = LockedCrates().Select(c => $"{c.Name} {c.Version}").ToHashSet();
+        var named = CratesRegex().Matches(crates).SelectMany(m => m.Groups[1].Value.Split(", ")).ToList();
+
+        named.ShouldContain("nifly-sys 0.2.0");
+        named.Where(c => !locked.Contains(c))
+            .ShouldBeEmpty("the notices are stale; run build/flatpak/generate-cargo-sources.py");
+        Notices().ShouldContain(crates.Trim());
+    }
+
+    [Fact]
+    public void TheFlatpaksCrateSourcesAreThoseOfPrevisibinesLock()
+    {
+        using var sources = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo.Root(), "build", "flatpak", "cargo-sources.json")));
+        var archives = sources.RootElement.EnumerateArray().Where(s => s.GetProperty("type").GetString() == "archive")
+            .Select(s => $"{s.GetProperty("dest").GetString()} {s.GetProperty("sha256").GetString()}");
+
+        archives.Order(StringComparer.Ordinal).ShouldBe(
+            LockedCrates().Where(c => c.Checksum is not null).Select(c => $"cargo/vendor/{c.Name}-{c.Version} {c.Checksum}").Order(StringComparer.Ordinal),
+            "the crate sources are stale; run build/flatpak/generate-cargo-sources.py");
+    }
+
+    private static IEnumerable<(string Name, string Version, string? Checksum)> LockedCrates() =>
+        File.ReadAllText(Path.Combine(Repo.Root(), "external", "previsibine-generator", "Cargo.lock")).Split("[[package]]").Skip(1).Select(p =>
+        (LockFieldRegex("name").Match(p).Groups[1].Value, LockFieldRegex("version").Match(p).Groups[1].Value, LockFieldRegex("checksum").Match(p) is { Success: true } m ? m.Groups[1].Value : null));
+
+    private static Regex LockFieldRegex(string field) => new($"^{field} = \"([^\"]+)\"$", RegexOptions.Multiline);
+
+    // a licence's heading in the crate notices, naming the crates under it
+    [GeneratedRegex("^.+, for (.+)\\n-{80}$", RegexOptions.Multiline)]
+    private static partial Regex CratesRegex();
 
     [Fact]
     public void EveryPackagesTextHoldsALicenceNotJustNotices()

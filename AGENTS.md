@@ -31,9 +31,11 @@ one too, built the same way into the library that draws SVG icons; leave it at `
 Wheeler's copy lacks and before upstream reads style sheets, which Wheeler's does not. PGPatcher's source is one too,
 built into `pgtools` with CMake, Ninja and vcpkg: set `VCPKG_ROOT` to a vcpkg checkout (on Windows the Visual Studio C++
 build tools are found with vswhere). previsibine's source is one too, built with Cargo into the `libpvb` library that
-makes precombines and previs; a rustup without a default toolchain is given stable. LOOT's Skyrim SE and Fallout 4
-masterlists and its prelude are submodules too (`external/loot-*`), from which the build derives a table of Bash tags:
-it fails on a tag or condition it cannot read, so bump them only on purpose and review what the bump brings.
+makes precombines and previs; a rustup without a default toolchain is given stable. After bumping it, run
+`build/flatpak/generate-cargo-sources.py`, which rewrites the Flatpak's crate sources and, through cargo-about, the
+crates' notices in `build/notices/crates`. LOOT's Skyrim SE and Fallout 4 masterlists and its prelude are submodules too
+(`external/loot-*`), from which the build derives a table of Bash tags: it fails on a tag or condition it cannot read, so
+bump them only on purpose and review what the bump brings.
 
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.

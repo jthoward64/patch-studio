@@ -6,6 +6,8 @@ runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.dotnet11
+  # build-only: compiles previsibine
+  - org.freedesktop.Sdk.Extension.rust-stable
 command: patchstudio
 finish-args:
   - --socket=wayland
@@ -47,12 +49,15 @@ modules:
     buildsystem: simple
     build-options:
       # PGPatcher's CMake runs dotnet itself
-      append-path: /usr/lib/sdk/dotnet11/bin
+      append-path: /usr/lib/sdk/dotnet11/bin:/usr/lib/sdk/rust-stable/bin
       env:
         DOTNET_CLI_TELEMETRY_OPTOUT: '1'
         DOTNET_NOLOGO: '1'
         DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
         MSBUILDDISABLENODEREUSE: '1'
+        # previsibine's crates, offline from cargo-sources.json
+        CARGO_HOME: /run/build/patchstudio/cargo
+        CARGO_NET_OFFLINE: 'true'
         # PGMutagen's own restore, inside PGPatcher's CMake
         RestoreSources: /run/build/patchstudio/nuget-sources;/usr/lib/sdk/dotnet11/nuget/packages
         # PGPatcher's ports, offline: downloads from vcpkg-assets by checksum, registries from the vcpkg checkout
@@ -84,6 +89,7 @@ modules:
         branch: main
       - nuget-sources.json
       - vcpkg-sources.json
+      - cargo-sources.json
       - type: file
         path: dev.jthoward.PatchStudio.desktop
       - type: file

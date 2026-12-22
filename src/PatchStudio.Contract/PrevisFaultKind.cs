@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Contract;
+
+/// <summary>What is wrong with a cell's precombined meshes.</summary>
+public enum PrevisFaultKind
+{
+    /// <summary>The cell comes from a light plugin yet has precombined meshes, which the game does not load there.</summary>
+    LightPlugin,
+
+    /// <summary>The blamed plugin turns previs off for the cell.</summary>
+    PrevisTurnedOff,
+
+    /// <summary>The blamed plugin removes the cell's combined references, turning its precombined meshes off.</summary>
+    PrecombinesRemoved,
+
+    /// <summary>The blamed plugin removes the cell's precombine date, turning its precombined meshes off.</summary>
+    PrecombinesUndated,
+
+    /// <summary>The cell has a precombine date and no combined references, over a version that has them, which the game then takes from it.</summary>
+    ReferencesFromBelow,
+
+    /// <summary>The blamed plugin's override of a combined reference or of the landscape is undated or newer than the precombines, so the game turns them off.</summary>
+    TurnedOffByGame,
+
+    /// <summary>The precombined meshes show a combined reference as it was before the blamed plugin changed it.</summary>
+    Outdated,
+
+    /// <summary>A combined reference is deleted or disabled, yet still drawn in the precombined meshes.</summary>
+    StillDrawn,
+
+    /// <summary>A combined reference is moved, yet still drawn where it was, so it shows twice or the move is lost.</summary>
+    Moved,
+
+    /// <summary>A combined reference's base object is not a static or static collection.</summary>
+    NotCombinable,
+
+    /// <summary>A combined reference's base object has a different model since the precombines were made.</summary>
+    ModelChanged,
+
+    /// <summary>A precombined mesh the cell names is missing.</summary>
+    MeshMissing,
+
+    /// <summary>A precombined mesh comes from the archive of a plugin that does not override the cell.</summary>
+    MeshFromElsewhere,
+
+    /// <summary>The cell's precombined meshes come from several plugins.</summary>
+    MeshesMixed,
+
+    /// <summary>The plugin whose archive holds the cell's precombined meshes overrides the cell as a partial form.</summary>
+    PartialMeshOwner,
+
+    /// <summary>The cell's combined references differ from those of the plugin whose archive holds its precombined meshes.</summary>
+    ReferencesDiffer,
+}

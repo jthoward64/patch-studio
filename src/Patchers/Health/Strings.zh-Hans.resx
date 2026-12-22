@@ -813,4 +813,49 @@
   <data name="KindVoiceLinesUnsolved" xml:space="preserve">
     <value>说话者未知</value>
   </data>
+  <data name="CheckPrevisName" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="CheckPrevisDescription" xml:space="preserve">
+    <value>plugin 破坏、关闭或使其过时的预合并网格或 previs 所在的单元格</value>
+  </data>
+  <data name="CheckPrevisOk" xml:space="preserve">
+    <value>没有 plugin 破坏或关闭预合并网格或 previs。</value>
+  </data>
+  <data name="CheckPrevisFound" xml:space="preserve">
+    <value>一些 plugin 破坏或关闭了单元格的预合并网格或 previs。</value>
+  </data>
+  <data name="PrevisBroken" xml:space="preserve">
+    <value>{0} 破坏了单元格的预合并网格（{1}）：{2}。构建损坏单元格的 Precombines and Previs 图层会重新构建它们。</value>
+  </data>
+  <data name="PrevisTurnedOff" xml:space="preserve">
+    <value>{0} 关闭了单元格的预合并网格或 previs（{1}）：{2}。这可能是有意的。</value>
+  </data>
+  <data name="PrevisLightPlugin" xml:space="preserve">
+    <value>{0} 是一个为单元格提供预合并网格的轻量 plugin，游戏不会从中加载它们（{1}）。</value>
+  </data>
+  <data name="PrevisKindOff" xml:space="preserve">
+    <value>previs 已关闭</value>
+  </data>
+  <data name="PrevisKindPrecombinesOff" xml:space="preserve">
+    <value>precombines 已关闭</value>
+  </data>
+  <data name="PrevisKindFromBelow" xml:space="preserve">
+    <value>来自较低 plugin 的合并引用</value>
+  </data>
+  <data name="PrevisKindGameOff" xml:space="preserve">
+    <value>游戏关闭的 precombines</value>
+  </data>
+  <data name="PrevisKindOutdated" xml:space="preserve">
+    <value>过时的 precombines</value>
+  </data>
+  <data name="PrevisKindReferences" xml:space="preserve">
+    <value>已更改的合并引用</value>
+  </data>
+  <data name="PrevisKindMissing" xml:space="preserve">
+    <value>缺失的网格</value>
+  </data>
+  <data name="PrevisKindElsewhere" xml:space="preserve">
+    <value>来自其他 plugin 的网格</value>
+  </data>
 </root>

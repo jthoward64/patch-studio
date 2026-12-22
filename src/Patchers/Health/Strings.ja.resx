@@ -813,4 +813,49 @@
   <data name="KindVoiceLinesUnsolved" xml:space="preserve">
     <value>話者不明</value>
   </data>
+  <data name="CheckPrevisName" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="CheckPrevisDescription" xml:space="preserve">
+    <value>plugin がプリコンバインメッシュや previs を壊したり、無効にしたり、古いままにしたりしているセル</value>
+  </data>
+  <data name="CheckPrevisOk" xml:space="preserve">
+    <value>プリコンバインメッシュや previs を壊したり無効にしたりする plugin はありません。</value>
+  </data>
+  <data name="CheckPrevisFound" xml:space="preserve">
+    <value>いくつかの plugin がセルのプリコンバインメッシュや previs を壊したり無効にしたりしています。</value>
+  </data>
+  <data name="PrevisBroken" xml:space="preserve">
+    <value>{0} がセルのプリコンバインメッシュを壊しています（{1}）：{2}。壊れたセルをビルドする Precombines and Previs レイヤーが作り直します。</value>
+  </data>
+  <data name="PrevisTurnedOff" xml:space="preserve">
+    <value>{0} がセルのプリコンバインメッシュや previs を無効にしています（{1}）：{2}。意図的な場合もあります。</value>
+  </data>
+  <data name="PrevisLightPlugin" xml:space="preserve">
+    <value>{0} はセルにプリコンバインメッシュを与えるライト plugin ですが、ゲームはそこから読み込みません（{1}）。</value>
+  </data>
+  <data name="PrevisKindOff" xml:space="preserve">
+    <value>previs の無効化</value>
+  </data>
+  <data name="PrevisKindPrecombinesOff" xml:space="preserve">
+    <value>precombines の無効化</value>
+  </data>
+  <data name="PrevisKindFromBelow" xml:space="preserve">
+    <value>下位の plugin の結合参照</value>
+  </data>
+  <data name="PrevisKindGameOff" xml:space="preserve">
+    <value>ゲームが無効にする precombines</value>
+  </data>
+  <data name="PrevisKindOutdated" xml:space="preserve">
+    <value>古い precombines</value>
+  </data>
+  <data name="PrevisKindReferences" xml:space="preserve">
+    <value>変更された結合参照</value>
+  </data>
+  <data name="PrevisKindMissing" xml:space="preserve">
+    <value>見つからないメッシュ</value>
+  </data>
+  <data name="PrevisKindElsewhere" xml:space="preserve">
+    <value>別の plugin のメッシュ</value>
+  </data>
 </root>

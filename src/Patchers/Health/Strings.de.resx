@@ -813,4 +813,49 @@
   <data name="KindVoiceLinesUnsolved" xml:space="preserve">
     <value>Unbekannte Sprecher</value>
   </data>
+  <data name="CheckPrevisName" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="CheckPrevisDescription" xml:space="preserve">
+    <value>Zellen, deren vorkombinierte Meshes oder Previs Plugins beschädigen, abschalten oder veralten lassen</value>
+  </data>
+  <data name="CheckPrevisOk" xml:space="preserve">
+    <value>Kein Plugin beschädigt oder schaltet vorkombinierte Meshes oder Previs ab.</value>
+  </data>
+  <data name="CheckPrevisFound" xml:space="preserve">
+    <value>Einige Plugins beschädigen oder schalten vorkombinierte Meshes oder Previs von Zellen ab.</value>
+  </data>
+  <data name="PrevisBroken" xml:space="preserve">
+    <value>{0} beschädigt die vorkombinierten Meshes von Zellen ({1}): {2}. Eine Ebene Precombines and Previs, die beschädigte Zellen baut, baut sie neu.</value>
+  </data>
+  <data name="PrevisTurnedOff" xml:space="preserve">
+    <value>{0} schaltet die vorkombinierten Meshes oder Previs von Zellen ab ({1}): {2}. Das kann gewollt sein.</value>
+  </data>
+  <data name="PrevisLightPlugin" xml:space="preserve">
+    <value>{0} ist ein Light-Plugin, das Zellen vorkombinierte Meshes gibt, die das Spiel aus ihm nicht lädt ({1}).</value>
+  </data>
+  <data name="PrevisKindOff" xml:space="preserve">
+    <value>Previs abgeschaltet</value>
+  </data>
+  <data name="PrevisKindPrecombinesOff" xml:space="preserve">
+    <value>Precombines abgeschaltet</value>
+  </data>
+  <data name="PrevisKindFromBelow" xml:space="preserve">
+    <value>kombinierte Referenzen aus einem tieferen Plugin</value>
+  </data>
+  <data name="PrevisKindGameOff" xml:space="preserve">
+    <value>Precombines, die das Spiel abschaltet</value>
+  </data>
+  <data name="PrevisKindOutdated" xml:space="preserve">
+    <value>veraltete Precombines</value>
+  </data>
+  <data name="PrevisKindReferences" xml:space="preserve">
+    <value>geänderte kombinierte Referenzen</value>
+  </data>
+  <data name="PrevisKindMissing" xml:space="preserve">
+    <value>fehlende Meshes</value>
+  </data>
+  <data name="PrevisKindElsewhere" xml:space="preserve">
+    <value>Meshes aus einem anderen Plugin</value>
+  </data>
 </root>

@@ -7971,6 +7971,12 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="PrevisCellsAllTip" xml:space="preserve">
     <value>Todas las celdas del orden de carga, lo que tarda mucho más</value>
   </data>
+  <data name="PrevisCellsBroken" xml:space="preserve">
+    <value>Celdas que el or_den de carga rompe</value>
+  </data>
+  <data name="PrevisCellsBrokenTip" xml:space="preserve">
+    <value>Celdas cuyos meshes precombinados rompe el orden de carga, según la comprobación de salud Precombines and Previs</value>
+  </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>Celdas…</value>
   </data>

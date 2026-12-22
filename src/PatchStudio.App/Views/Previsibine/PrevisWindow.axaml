@@ -6,9 +6,11 @@ SPDX-License-Identifier: GPL-3.0-only
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:PatchStudio.Resources"
         xmlns:vm="using:PatchStudio.ViewModels.Previsibine"
+        xmlns:c="using:PatchStudio.Views.Controls"
         x:Class="PatchStudio.Views.Previsibine.PrevisWindow"
         x:DataType="vm:PrevisViewModel"
         Title="{x:Static res:Strings.PrevisTitle}"
+        c:SettingAnchor.Highlight="{Binding Saving.Highlight}"
         Width="480" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner">
   <StackPanel Margin="{StaticResource DialogPadding}" Spacing="{StaticResource FormRowSpacing}">
@@ -17,6 +19,8 @@ SPDX-License-Identifier: GPL-3.0-only
                  IsChecked="{Binding ProjectCells}" />
     <RadioButton Name="AllCells" GroupName="Cells" Content="{x:Static res:Strings.PrevisCellsAll}" ToolTip.Tip="{x:Static res:Strings.PrevisCellsAllTip}"
                  IsChecked="{Binding AllCells}" />
+    <RadioButton Name="BrokenCells" GroupName="Cells" Content="{x:Static res:Strings.PrevisCellsBroken}" ToolTip.Tip="{x:Static res:Strings.PrevisCellsBrokenTip}"
+                 IsChecked="{Binding BrokenCells}" c:SettingAnchor.Key="BrokenCells" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
       <Button Name="AddAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolAddAndBuild}" Click="Save"
               IsVisible="{Binding Saving.Adding}" IsDefault="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />

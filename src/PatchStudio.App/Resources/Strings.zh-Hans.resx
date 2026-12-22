@@ -7971,6 +7971,12 @@
   <data name="PrevisCellsAllTip" xml:space="preserve">
     <value>加载顺序中的所有单元格，耗时会长得多</value>
   </data>
+  <data name="PrevisCellsBroken" xml:space="preserve">
+    <value>加载顺序破坏的单元格(_L)</value>
+  </data>
+  <data name="PrevisCellsBrokenTip" xml:space="preserve">
+    <value>加载顺序破坏了其预合并网格的单元格，即健康检查 Precombines and Previs 找到的那些</value>
+  </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>单元格…</value>
   </data>

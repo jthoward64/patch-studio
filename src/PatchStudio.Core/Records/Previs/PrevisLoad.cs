@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda.Plugins;
+
+namespace PatchStudio.Core.Records.Previs;
+
+/// <summary>What the precombine rules judge.</summary>
+/// <param name="Cells">Every cell of the active plugins.</param>
+/// <param name="References">The versions of each reference a winning cell combines, in load order.</param>
+/// <param name="Combinable">The statics and static collections.</param>
+/// <param name="Bases">The versions of each static or static collection more than one plugin holds, in load order.</param>
+/// <param name="Plugins">The active plugins.</param>
+/// <param name="Game">The game's own plugins, whose faults are not reported.</param>
+/// <param name="Mesh">Where a precombined mesh is read from; null when it is missing.</param>
+/// <param name="SameAsMaster">Whether a plugin's version of a reference is its master's but for the record header.</param>
+internal sealed record PrevisLoad(
+    IReadOnlyList<PrevisCell> Cells, IReadOnlyDictionary<FormKey, IReadOnlyList<PrevisReferenceVersion>> References, IReadOnlySet<FormKey> Combinable,
+    IReadOnlyDictionary<FormKey, IReadOnlyList<PrevisBaseVersion>> Bases, IReadOnlyDictionary<ModKey, PrevisPlugin> Plugins, IReadOnlySet<ModKey> Game,
+    Func<string, PrevisMeshFile?> Mesh, Func<FormKey, ModKey, bool> SameAsMaster);

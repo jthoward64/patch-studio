@@ -813,4 +813,49 @@
   <data name="KindVoiceLinesUnsolved" xml:space="preserve">
     <value>Неизвестные говорящие</value>
   </data>
+  <data name="CheckPrevisName" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="CheckPrevisDescription" xml:space="preserve">
+    <value>Ячейки, чьи предобъединённые меши или previs plugin ломают, отключают или оставляют устаревшими</value>
+  </data>
+  <data name="CheckPrevisOk" xml:space="preserve">
+    <value>Ни один plugin не ломает и не отключает предобъединённые меши или previs.</value>
+  </data>
+  <data name="CheckPrevisFound" xml:space="preserve">
+    <value>Некоторые plugin ломают или отключают предобъединённые меши или previs ячеек.</value>
+  </data>
+  <data name="PrevisBroken" xml:space="preserve">
+    <value>{0} ломает предобъединённые меши ячеек ({1}): {2}. Слой Precombines and Previs, собирающий сломанные ячейки, собирает их заново.</value>
+  </data>
+  <data name="PrevisTurnedOff" xml:space="preserve">
+    <value>{0} отключает предобъединённые меши или previs ячеек ({1}): {2}. Возможно, так задумано.</value>
+  </data>
+  <data name="PrevisLightPlugin" xml:space="preserve">
+    <value>{0} — лёгкий plugin, дающий ячейкам предобъединённые меши, которые игра из него не загружает ({1}).</value>
+  </data>
+  <data name="PrevisKindOff" xml:space="preserve">
+    <value>previs отключён</value>
+  </data>
+  <data name="PrevisKindPrecombinesOff" xml:space="preserve">
+    <value>precombines отключены</value>
+  </data>
+  <data name="PrevisKindFromBelow" xml:space="preserve">
+    <value>объединённые ссылки из нижнего plugin</value>
+  </data>
+  <data name="PrevisKindGameOff" xml:space="preserve">
+    <value>precombines, которые отключает игра</value>
+  </data>
+  <data name="PrevisKindOutdated" xml:space="preserve">
+    <value>устаревшие precombines</value>
+  </data>
+  <data name="PrevisKindReferences" xml:space="preserve">
+    <value>изменённые объединённые ссылки</value>
+  </data>
+  <data name="PrevisKindMissing" xml:space="preserve">
+    <value>отсутствующие меши</value>
+  </data>
+  <data name="PrevisKindElsewhere" xml:space="preserve">
+    <value>меши из другого plugin</value>
+  </data>
 </root>

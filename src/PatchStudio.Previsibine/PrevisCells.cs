@@ -11,4 +11,7 @@ public enum PrevisCells
 
     /// <summary>The cells the project's layers below change, the cell record or its references.</summary>
     Project,
+
+    /// <summary>The cells whose precombined meshes the load order breaks, as the Health check finds them.</summary>
+    Broken,
 }

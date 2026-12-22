@@ -7971,6 +7971,12 @@
   <data name="PrevisCellsAllTip" xml:space="preserve">
     <value>ロードオーダーのすべてのセル。時間がかなり長くかかります</value>
   </data>
+  <data name="PrevisCellsBroken" xml:space="preserve">
+    <value>ロード順が壊すセル(_L)</value>
+  </data>
+  <data name="PrevisCellsBrokenTip" xml:space="preserve">
+    <value>ロード順がプリコンバインメッシュを壊しているセル。ヘルスチェック Precombines and Previs が見つけたもの</value>
+  </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>セル…</value>
   </data>

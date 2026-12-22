@@ -1,0 +1,58 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Records.Previs;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Records.Previs;
+
+public sealed class PrevisScanTests
+{
+    private const ushort Built = 0x3000;
+    private const uint Drawn = 0xABCD;
+    private const uint Lost = 0xEF01;
+
+    [Fact]
+    public void AnOverrideNewerThanTheCellsPrecombinesAndAMeshNoFileGivesAreFoundInTheLoadOrder()
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var rock = new Static(master) { EditorID = "Rock", Model = new Model { File = "Rocks\\Rock.nif" } };
+        master.Statics.Add(rock);
+        var placed = new PlacedObject(master) { Base = rock.ToNullableLink<IPlaceableObjectGetter>(), VersionControl = 0x2000 };
+        var hall = Hall(master.GetNextFormKey(), placed);
+        master.Cells.Records.Add(Block(hall));
+        var mod = new Fallout4Mod(ModKey.FromFileName("Mod.esp"), Fallout4Release.Fallout4);
+        mod.Cells.Records.Add(Block(Hall(hall.FormKey, new PlacedObject(placed.FormKey, Fallout4Release.Fallout4) { Base = placed.Base, VersionControl = 0x3500 })));
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        mod.WriteToBinary(tree.Path("game/Data/Mod.esp"));
+        tree.File($"game/Data/meshes/precombined/Base.esm/{hall.FormKey.ID:x8}_{Drawn:x8}_oc.nif", "");
+        tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n");
+
+        var faults = PrevisScan.Of(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))));
+
+        faults.Select(f => (f.Kind, f.Blamed.FileName.String, f.Subject, f.Mesh)).ShouldBe(
+        [
+            (PrevisFaultKind.TurnedOffByGame, "Mod.esp", placed.FormKey, null),
+            (PrevisFaultKind.MeshMissing, "Base.esm", null, $"meshes/precombined/Base.esm/{hall.FormKey.ID:x8}_{Lost:x8}_oc.nif"),
+        ], ignoreOrder: true);
+    }
+
+    private static Cell Hall(FormKey key, PlacedObject placed) => new(key, Fallout4Release.Fallout4)
+    {
+        EditorID = "Hall",
+        Flags = Cell.Flag.IsInteriorCell,
+        PreCombinedFilesTimestamp = Built,
+        CombinedMeshes = [Drawn, Lost],
+        CombinedMeshReferences = [new CellCombinedMeshReference { Reference = placed.ToLink<IPlacedThingGetter>(), CombinedMesh = Drawn }],
+        Temporary = [placed],
+    };
+
+    private static CellBlock Block(Cell cell) => new() { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [cell] }] };
+}

@@ -7971,6 +7971,12 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="PrevisCellsAllTip" xml:space="preserve">
     <value>Toutes les cellules de l'ordre de chargement, ce qui prend bien plus de temps</value>
   </data>
+  <data name="PrevisCellsBroken" xml:space="preserve">
+    <value>Cellules que l'ordre de _chargement casse</value>
+  </data>
+  <data name="PrevisCellsBrokenTip" xml:space="preserve">
+    <value>Cellules dont l'ordre de chargement casse les meshes précombinés, selon la vérification de santé Precombines and Previs</value>
+  </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>Cellules…</value>
   </data>

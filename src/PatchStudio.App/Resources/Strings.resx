@@ -8025,6 +8025,12 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="PrevisCellsAllTip" xml:space="preserve">
     <value>Every cell of the load order, which takes far longer</value>
   </data>
+  <data name="PrevisCellsBroken" xml:space="preserve">
+    <value>Cells the _load order breaks</value>
+  </data>
+  <data name="PrevisCellsBrokenTip" xml:space="preserve">
+    <value>Cells whose precombined meshes the load order breaks, as the Precombines and Previs health check finds them</value>
+  </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>Cells…</value>
   </data>

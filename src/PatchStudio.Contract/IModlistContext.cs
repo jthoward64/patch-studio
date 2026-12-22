@@ -64,6 +64,10 @@ public interface IModlistContext
     /// types checked, so it is slow the first time on a modlist.</summary>
     IReadOnlyList<RegressedRecord> Regressions() => [];
 
+    /// <summary>The faults in Fallout 4 cells' precombined meshes, by cell; reads every cell and combined reference of every plugin, so it is slow the first
+    /// time on a modlist. Faults a game plugin causes are left out.</summary>
+    IReadOnlyList<PrevisFault> PrevisFaults() => [];
+
     /// <summary>The NPCs whose winning FaceGen mesh lacks a head part their winning record gives them, by NPC; reads every NPC's mesh, so it is slow
     /// the first time on a modlist.</summary>
     FaceGenReading FaceGen() => new([], []);

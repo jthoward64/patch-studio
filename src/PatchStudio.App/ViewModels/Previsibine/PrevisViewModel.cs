@@ -22,6 +22,7 @@ internal sealed class PrevisViewModel(PrevisCells cells) : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(AllCells));
             this.RaisePropertyChanged(nameof(ProjectCells));
+            this.RaisePropertyChanged(nameof(BrokenCells));
         }
     } = cells;
 
@@ -45,6 +46,18 @@ internal sealed class PrevisViewModel(PrevisCells cells) : ReactiveObject
             if (value)
             {
                 Cells = PrevisCells.Project;
+            }
+        }
+    }
+
+    public bool BrokenCells
+    {
+        get => Cells == PrevisCells.Broken;
+        set
+        {
+            if (value)
+            {
+                Cells = PrevisCells.Broken;
             }
         }
     }

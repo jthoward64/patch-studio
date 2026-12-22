@@ -42,6 +42,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsMaster;
     private readonly Lazy<IReadOnlyList<MergedList>> _merged;
     private readonly Lazy<IReadOnlyList<RegressedRecord>> _regressed;
+    private readonly Lazy<IReadOnlyList<PrevisFault>> _previs;
     private readonly Lazy<FaceGenReading> _faceGen;
     private readonly Lazy<VoiceReading> _voiceLines;
     private readonly Lazy<BodySlideBuilds?> _bodySlideBuilds;
@@ -96,6 +97,7 @@ public sealed class ModlistContext : IModlistContext
                 .Where(r => r.Fields.Count > 0)
                 .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, fieldNames?.Invoke(f.Field.Name) ?? f.Field.Name, f.Setter, f.Tagged))])),
         ]);
+        _previs = new(() => Records.Previs.PrevisScan.Of(data));
         _assetFaults = new(() => Assets.AssetScan.Of(data));
         _faceGen = new(() => NpcAppearance.FaceGenScan.Of(data));
         _voiceLines = new(() => Voice.VoiceScan.Of(data, references ?? (() => ReferenceIndex.Build(data))));
@@ -186,6 +188,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<MergedList> MergedLists() => _merged.Value;
 
     public IReadOnlyList<RegressedRecord> Regressions() => _regressed.Value;
+
+    public IReadOnlyList<PrevisFault> PrevisFaults() => _previs.Value;
 
     public FaceGenReading FaceGen() => _faceGen.Value;
 

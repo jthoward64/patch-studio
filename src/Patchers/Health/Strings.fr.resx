@@ -813,4 +813,49 @@
   <data name="KindVoiceLinesUnsolved" xml:space="preserve">
     <value>Locuteurs inconnus</value>
   </data>
+  <data name="CheckPrevisName" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="CheckPrevisDescription" xml:space="preserve">
+    <value>Cellules dont des plugins cassent, désactivent ou laissent périmés les meshes précombinés ou le previs</value>
+  </data>
+  <data name="CheckPrevisOk" xml:space="preserve">
+    <value>Aucun plugin ne casse ni ne désactive de meshes précombinés ou de previs.</value>
+  </data>
+  <data name="CheckPrevisFound" xml:space="preserve">
+    <value>Des plugins cassent ou désactivent les meshes précombinés ou le previs de cellules.</value>
+  </data>
+  <data name="PrevisBroken" xml:space="preserve">
+    <value>{0} casse les meshes précombinés de cellules ({1}) : {2}. Un calque Precombines and Previs qui génère les cellules cassées les régénère.</value>
+  </data>
+  <data name="PrevisTurnedOff" xml:space="preserve">
+    <value>{0} désactive les meshes précombinés ou le previs de cellules ({1}) : {2}. C'est peut-être voulu.</value>
+  </data>
+  <data name="PrevisLightPlugin" xml:space="preserve">
+    <value>{0} est un plugin léger qui donne des meshes précombinés à des cellules, que le jeu ne charge pas depuis lui ({1}).</value>
+  </data>
+  <data name="PrevisKindOff" xml:space="preserve">
+    <value>previs désactivé</value>
+  </data>
+  <data name="PrevisKindPrecombinesOff" xml:space="preserve">
+    <value>precombines désactivés</value>
+  </data>
+  <data name="PrevisKindFromBelow" xml:space="preserve">
+    <value>références combinées d'un plugin inférieur</value>
+  </data>
+  <data name="PrevisKindGameOff" xml:space="preserve">
+    <value>precombines que le jeu désactive</value>
+  </data>
+  <data name="PrevisKindOutdated" xml:space="preserve">
+    <value>precombines périmés</value>
+  </data>
+  <data name="PrevisKindReferences" xml:space="preserve">
+    <value>références combinées modifiées</value>
+  </data>
+  <data name="PrevisKindMissing" xml:space="preserve">
+    <value>meshes manquants</value>
+  </data>
+  <data name="PrevisKindElsewhere" xml:space="preserve">
+    <value>meshes d'un autre plugin</value>
+  </data>
 </root>

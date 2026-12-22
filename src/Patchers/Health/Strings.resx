@@ -813,4 +813,49 @@
   <data name="KindVoiceLinesUnsolved" xml:space="preserve">
     <value>Unknown Speakers</value>
   </data>
+  <data name="CheckPrevisName" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="CheckPrevisDescription" xml:space="preserve">
+    <value>Cells whose precombined meshes or previs plugins break, turn off or leave outdated</value>
+  </data>
+  <data name="CheckPrevisOk" xml:space="preserve">
+    <value>No plugin breaks or turns off precombined meshes or previs.</value>
+  </data>
+  <data name="CheckPrevisFound" xml:space="preserve">
+    <value>Some plugins break or turn off cells' precombined meshes or previs.</value>
+  </data>
+  <data name="PrevisBroken" xml:space="preserve">
+    <value>{0} breaks the precombined meshes of cells ({1}): {2}. A Precombines and Previs layer building broken cells rebuilds them.</value>
+  </data>
+  <data name="PrevisTurnedOff" xml:space="preserve">
+    <value>{0} turns off the precombined meshes or previs of cells ({1}): {2}. This may be meant.</value>
+  </data>
+  <data name="PrevisLightPlugin" xml:space="preserve">
+    <value>{0} is a light plugin giving cells precombined meshes, which the game does not load from it ({1}).</value>
+  </data>
+  <data name="PrevisKindOff" xml:space="preserve">
+    <value>previs turned off</value>
+  </data>
+  <data name="PrevisKindPrecombinesOff" xml:space="preserve">
+    <value>precombines turned off</value>
+  </data>
+  <data name="PrevisKindFromBelow" xml:space="preserve">
+    <value>combined references from a lower plugin</value>
+  </data>
+  <data name="PrevisKindGameOff" xml:space="preserve">
+    <value>precombines the game turns off</value>
+  </data>
+  <data name="PrevisKindOutdated" xml:space="preserve">
+    <value>outdated precombines</value>
+  </data>
+  <data name="PrevisKindReferences" xml:space="preserve">
+    <value>changed combined references</value>
+  </data>
+  <data name="PrevisKindMissing" xml:space="preserve">
+    <value>missing meshes</value>
+  </data>
+  <data name="PrevisKindElsewhere" xml:space="preserve">
+    <value>meshes from another plugin</value>
+  </data>
 </root>

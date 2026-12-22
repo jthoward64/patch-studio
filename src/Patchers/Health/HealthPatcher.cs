@@ -14,5 +14,5 @@ public sealed class HealthPatcher() : GamePatcher("health", Strings.PatcherName,
 {
     protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(new PatcherSession([], healthChecks: [new PluginsCheck(), new ArchivesCheck(), new InstalledFrameworksCheck(), new ExtenderCheck(), new LightPluginsCheck(), new LinksCheck(), new DirtyEditsCheck(), new StaleLayersCheck(), new OutsideRunsCheck(), new ToolLayersCheck(), new MergedListsCheck(), new RegressionsCheck(), new FaceGenCheck(), new BodySlideCheck(), new PoorFitCheck(), new DefenderCheck(), new VoiceLinesCheck(), .. modlist.Release.ToCategory() == GameCategory.Fallout4 ? Fallout4() : [], .. ProjectProblemsCheck.All()]));
 
-    private static IEnumerable<IHealthCheck> Fallout4() => [new ScriptsCheck(), new LooseFilesCheck(), new AssetsCheck()];
+    private static IEnumerable<IHealthCheck> Fallout4() => [new ScriptsCheck(), new LooseFilesCheck(), new AssetsCheck(), new PrevisCheck()];
 }

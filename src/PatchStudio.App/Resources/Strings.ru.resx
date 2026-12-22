@@ -7971,6 +7971,12 @@
   <data name="PrevisCellsAllTip" xml:space="preserve">
     <value>Все ячейки порядка загрузки, что занимает гораздо больше времени</value>
   </data>
+  <data name="PrevisCellsBroken" xml:space="preserve">
+    <value>Ячейки, которые _ломает порядок загрузки</value>
+  </data>
+  <data name="PrevisCellsBrokenTip" xml:space="preserve">
+    <value>Ячейки, чьи предобъединённые меши ломает порядок загрузки, как их находит проверка Precombines and Previs</value>
+  </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>Ячейки…</value>
   </data>

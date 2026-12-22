@@ -5,6 +5,7 @@ using System.Reflection;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Patching;
@@ -60,9 +61,12 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
             List<IFallout4ModGetter> mods = [.. opened.Cast<IFallout4ModGetter>(), (IFallout4ModGetter)run.Session.PluginBelow(run.Again).Plugin];
             var links = mods.ToImmutableLinkCache();
             var places = CellPlaces.Of(mods, links);
-            var wanted = cells == PrevisCells.All
-                ? places.Keys
-                : mods[^1].EnumerateMajorRecordContexts<ICell, ICellGetter>(links).Select(c => c.Record.FormKey).Where(places.ContainsKey);
+            var wanted = cells switch
+            {
+                PrevisCells.All => places.Keys,
+                PrevisCells.Broken => run.Session.Modlist.PrevisFaults().Where(f => f.Kind.Rebuilds()).Select(f => f.Cell).Distinct().Where(places.ContainsKey),
+                _ => mods[^1].EnumerateMajorRecordContexts<ICell, ICellGetter>(links).Select(c => c.Record.FormKey).Where(places.ContainsKey),
+            };
             var reader = new PrevisCellReader(mods, links);
             var installed = opened.Select((m, i) => (m.ModKey, i)).ToDictionary(p => p.ModKey, p => p.i);
             var named = new Dictionary<FormKey, IReadOnlySet<ModKey>>();

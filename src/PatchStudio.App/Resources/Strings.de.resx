@@ -7971,6 +7971,12 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="PrevisCellsAllTip" xml:space="preserve">
     <value>Alle Zellen der Ladereihenfolge, was viel länger dauert</value>
   </data>
+  <data name="PrevisCellsBroken" xml:space="preserve">
+    <value>Zellen, die die _Ladereihenfolge beschädigt</value>
+  </data>
+  <data name="PrevisCellsBrokenTip" xml:space="preserve">
+    <value>Zellen, deren vorkombinierte Meshes die Ladereihenfolge beschädigt, wie die Zustandsprüfung Precombines and Previs sie findet</value>
+  </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>Zellen…</value>
   </data>

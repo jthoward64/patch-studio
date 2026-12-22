@@ -53,6 +53,21 @@ public sealed class PrevisToolTests
         plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).Select(c => c.FormKey).ShouldBe([hall, den], ignoreOrder: true);
     }
 
+    [Fact]
+    public void BrokenBuildsTheCellsWhosePrecombinesTheLoadOrderBreaks()
+    {
+        using var tree = new TempTree();
+        var (session, _, den) = Open(tree);
+
+        if (Run(session, PrevisCells.Broken) is not { } output)
+        {
+            return;
+        }
+
+        using var plugin = Written(tree, output);
+        plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).Select(c => c.FormKey).ShouldBe([den]);
+    }
+
     private static ToolOutput? Run(ProjectSession session, PrevisCells cells)
     {
         try
@@ -73,7 +88,7 @@ public sealed class PrevisToolTests
         return Fallout4Mod.CreateFromBinaryOverlay(tree.Path("Previsibine.esp"), Fallout4Release.Fallout4);
     }
 
-    // two interiors of Base.esm, both overridden by Mod.esp, a chair in the hall
+    // two interiors of Base.esm, both overridden by Mod.esp, a chair in the hall and in the den a precombined rock Mod.esp moves after the precombines
     private static (ProjectSession Session, FormKey Hall, FormKey Den) Open(TempTree tree)
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
@@ -81,10 +96,17 @@ public sealed class PrevisToolTests
         master.Furniture.Add(chair);
         var hall = new Cell(master) { EditorID = "Hall", Flags = Cell.Flag.IsInteriorCell };
         hall.Temporary.Add(new PlacedObject(master) { Base = chair.ToNullableLink<IPlaceableObjectGetter>() });
-        var den = new Cell(master) { EditorID = "Den", Flags = Cell.Flag.IsInteriorCell };
+        var rock = new Static(master) { EditorID = "Rock", Model = new Model { File = "Rocks\\Rock.nif" } };
+        master.Statics.Add(rock);
+        var stone = new PlacedObject(master) { Base = rock.ToNullableLink<IPlaceableObjectGetter>(), VersionControl = 0x2000 };
+        var den = new Cell(master) { EditorID = "Den", Flags = Cell.Flag.IsInteriorCell, Temporary = [stone] };
+        Precombined(den, stone);
         master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [hall, den] }] });
         var mod = new Fallout4Mod(ModKey.FromFileName("Mod.esp"), Fallout4Release.Fallout4);
         var copies = new[] { hall, den }.Select(c => new Cell(c.FormKey, Fallout4Release.Fallout4) { EditorID = c.EditorID, Flags = c.Flags }).ToList();
+        var moved = new PlacedObject(stone.FormKey, Fallout4Release.Fallout4) { Base = stone.Base, Position = new(5, 0, 0), VersionControl = 0x3500 };
+        copies[1].Temporary.Add(moved);
+        Precombined(copies[1], moved);
         mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [.. copies] }] });
         tree.Dir("game/Data");
         master.WriteToBinary(tree.Path("game/Data/Base.esm"));
@@ -92,5 +114,12 @@ public sealed class PrevisToolTests
         tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
         return (new ProjectSession(data, Project.Of([]), tree.Path("project"), []), hall.FormKey, den.FormKey);
+    }
+
+    private static void Precombined(Cell cell, PlacedObject placed)
+    {
+        cell.PreCombinedFilesTimestamp = 0x3000;
+        cell.CombinedMeshes.Add(0xABCD);
+        cell.CombinedMeshReferences.Add(new CellCombinedMeshReference { Reference = placed.ToLink<IPlacedThingGetter>(), CombinedMesh = 0xABCD });
     }
 }

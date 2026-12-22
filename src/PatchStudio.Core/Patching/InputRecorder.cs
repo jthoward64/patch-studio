@@ -98,6 +98,8 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override IReadOnlyList<RegressedRecord> Regressions() => Given(Inner.Regressions());
 
+    public override IReadOnlyList<PrevisFault> PrevisFaults() => Given(Inner.PrevisFaults());
+
     public override IReadOnlyList<IdenticalRecord> IdenticalRecords(bool full) => Given(Inner.IdenticalRecords(full));
 
     public override IReadOnlySet<ModKey>? GamePlugins => Given(Inner.GamePlugins);

@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
+using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
+using Shouldly;
+using Fallout4 = Mutagen.Bethesda.Fallout4;
+
+namespace PatchStudio.Patchers.Tests.Health;
+
+public sealed class PrevisTests
+{
+    private static readonly ModKey Base = ModKey.FromFileName("Fallout4.esm");
+    private static readonly ModKey Houses = ModKey.FromFileName("Houses.esp");
+    private static readonly ModKey Quiet = ModKey.FromFileName("Quiet.esp");
+    private static readonly ModKey Tiny = ModKey.FromFileName("Tiny.esl");
+    private static readonly FormKey Hall = new(Base, 0x10);
+    private static readonly FormKey Den = new(Base, 0x11);
+
+    private static readonly PrevisFault[] Faults =
+    [
+        new(Hall, PrevisFaultKind.TurnedOffByGame, Houses, new FormKey(Base, 0x20)),
+        new(Den, PrevisFaultKind.MeshMissing, Houses, Mesh: "meshes/precombined/00000011_0000abcd_oc.nif"),
+        new(Den, PrevisFaultKind.Moved, Houses, new FormKey(Base, 0x21)),
+        new(Hall, PrevisFaultKind.PrevisTurnedOff, Quiet),
+        new(new FormKey(Tiny, 0x800), PrevisFaultKind.LightPlugin, Tiny),
+    ];
+
+    private static readonly ProjectLayer Layer = new("p", "Precombines and Previs", "esp", true, Tool: ToolKind.Previsibine);
+
+    [Fact]
+    public void APluginBreakingPrecombinesIsAProblemNamingItsCellsAndWhatBreaksThemOfferingAPrevisLayer()
+    {
+        var result = Run(Faults, []);
+
+        result.Text.ShouldBe("Some plugins break or turn off cells' precombined meshes or previs.");
+        result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
+        [
+            (HealthLevel.Problem, "PrevisBroken",
+                "Houses.esp breaks the precombined meshes of cells (2): precombines the game turns off, missing meshes, changed combined references. A Precombines and Previs layer building broken cells rebuilds them.",
+                new AddToolLayer(ToolKind.Previsibine)),
+            (HealthLevel.Problem, "PrevisTurnedOff", "Tiny.esl is a light plugin giving cells precombined meshes, which the game does not load from it (1).", null),
+            (HealthLevel.Warning, "PrevisTurnedOff", "Quiet.esp turns off the precombined meshes or previs of cells (1): previs turned off. This may be meant.", null),
+        ]);
+        result.Findings[0].Subjects.ShouldBe([new PluginSubject(Houses), new RecordSubject(Hall, "Cell"), new RecordSubject(Den, "Cell")]);
+    }
+
+    [Fact]
+    public void WithAnEnabledPrevisLayerTheFixIsItsBrokenCellsSetting()
+    {
+        Run(Faults, [Layer]).Findings[0].Action.ShouldBe(new OpenLayerSettings("p", "BrokenCells"));
+        Run(Faults, [Layer with { Enabled = false }]).Findings[0].Action.ShouldBe(new AddToolLayer(ToolKind.Previsibine));
+    }
+
+    [Fact]
+    public void WithNoFaultItIsOk()
+    {
+        var result = Run([], []);
+
+        (result.Findings.Count, result.Text).ShouldBe((0, "No plugin breaks or turns off precombined meshes or previs."));
+    }
+
+    private static HealthResult Run(IReadOnlyList<PrevisFault> faults, IReadOnlyList<ProjectLayer> layers)
+    {
+        var modlist = new Faulty(faults);
+        var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "previs");
+        check.Live.ShouldBeFalse();
+        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
+    }
+
+    private sealed class Faulty(IReadOnlyList<PrevisFault> faults)
+        : ForwardedModlist(new TestModlist(GameRelease.Fallout4, new Fallout4.Fallout4Mod(Base, Fallout4.Fallout4Release.Fallout4)))
+    {
+        public override IReadOnlyList<PrevisFault> PrevisFaults() => faults;
+    }
+}

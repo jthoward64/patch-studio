@@ -27,6 +27,8 @@ Tests that mount a folder are skipped where nothing mounts one; `PATCHSTUDIO_MUS
   `LIP_GENERATOR` names the Creation Kit's `LipGenerator.exe` in a Fallout 4 folder, to compare the lip data it makes for
   lines of the game's with the game's own; Wine's Flatpak cannot see `/tmp`, so point `TMPDIR` elsewhere.
   `XVASYNTH` names an `xVASynth.exe` with Fallout 4 voices installed, to have one of each kind say lines, `TMPDIR` likewise.
+  `PATCHSTUDIO_PREVIS_MODLIST` names a Fallout 4 modlist (its name or Amethyst profile) whose cells' precombines and previs
+  are scanned, with the time, memory and faults written to `previs-scan.txt` in the folder `PATCHSTUDIO_PREVIS` names.
 - `PatchStudio.Patchers.Tests`: each built patcher, against in-memory plugins.
 - `PatchStudio.EndToEnd.Tests`: a modlist written to disk, every built patcher, actions, export, and the exported files
   read back, through the same entry points the app uses.

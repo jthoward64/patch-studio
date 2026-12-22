@@ -13,20 +13,36 @@ namespace PatchStudio.Previsibine;
 /// <summary>Fallout 4 cells as the load order resolves them, for a run.</summary>
 /// <param name="mods">The load order.</param>
 /// <param name="links">Its link cache.</param>
-/// <param name="masters">The masters of the plugin the cells are written to, in order, then that plugin: what form ids are numbered by.</param>
-public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILinkCache<IFallout4Mod, IFallout4ModGetter> links, IReadOnlyList<ModKey> masters)
+public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILinkCache<IFallout4Mod, IFallout4ModGetter> links)
 {
     private readonly ILinkCache<IFallout4Mod, IFallout4ModGetter> _links = links;
     private readonly IReadOnlyList<IFallout4ModGetter> _mods = mods;
-    private readonly MasterIndices _ids = new(masters);
     private readonly Lazy<HashSet<FormKey>> _recipes = new(() => WorkshopAreas.Recipes(links));
     private readonly Dictionary<FormKey, WorldIndex> _worlds = [];
+
+    /// <summary>The plugins whose forms a cell's read names: its own, its worldspace's, and those of its references, markers and terrain.</summary>
+    /// <param name="cell">The cell.</param>
+    /// <exception cref="ArgumentException">The load order has no such cell.</exception>
+    public IReadOnlySet<ModKey> Plugins(FormKey cell)
+    {
+        var named = new PluginsNamed();
+        var read = Read(cell, build: false, named);
+        named.Plugins.Add(cell.ModKey);
+        if (read.Exterior is not null)
+        {
+            named.Plugins.Add(ModKey.FromFileName(read.Exterior.WorldspacePlugin));
+        }
+        return named.Plugins;
+    }
 
     /// <summary>A cell's winning record and references.</summary>
     /// <param name="cell">The cell.</param>
     /// <param name="build">Whether its combined meshes and tome are built again, else it is only read.</param>
+    /// <param name="masters">What its form ids are numbered by.</param>
     /// <exception cref="ArgumentException">The load order has no such cell, or it names a form of a plugin outside the masters.</exception>
-    public PrevisCell Read(FormKey cell, bool build)
+    public PrevisCell Read(FormKey cell, bool build, PrevisMasters masters) => Read(cell, build, (IFormNumbers)masters);
+
+    private PrevisCell Read(FormKey cell, bool build, IFormNumbers ids)
     {
         var contexts = _links.ResolveAllContexts<ICell, ICellGetter>(cell).ToList();
         if (contexts.Count == 0)
@@ -52,10 +68,10 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         }
         var workshops = world?.Workshops ?? new WorkshopAreas(_links, _recipes.Value, [.. refs.Values.OfType<IPlacedObjectGetter>()]);
         return new PrevisCell(
-            cell.ID, cell.ModKey.FileName, world is null ? null : Exterior(contexts.Select(c => c.Record), world),
-            [.. refs.Values.Select(Marker).OfType<PrevisMarker>()],
-            [.. refs.Values.Select(r => Ref(r, workshops)).OfType<PrevisRef>()],
-            [.. (winner.PhysicsReferences ?? []).Select(r => _ids.Of(r.FormKey))],
+            cell.ID, cell.ModKey.FileName, world is null ? null : Exterior(contexts.Select(c => c.Record), world, ids),
+            [.. refs.Values.Select(r => Marker(r, ids)).OfType<PrevisMarker>()],
+            [.. refs.Values.Select(r => Ref(r, workshops, ids)).OfType<PrevisRef>()],
+            [.. (winner.PhysicsReferences ?? []).Select(r => ids.Of(r.FormKey))],
             [.. winner.CombinedMeshes ?? []], build, build);
     }
 
@@ -74,7 +90,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         return index;
     }
 
-    private PrevisExterior Exterior(IEnumerable<ICellGetter> versions, WorldIndex world)
+    private static PrevisExterior Exterior(IEnumerable<ICellGetter> versions, WorldIndex world, IFormNumbers ids)
     {
         var all = versions.ToList();
         var grid = all[0].Grid!.Point;
@@ -92,13 +108,13 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
                     deltas[(y * map.Width) + x] = map[x, y];
                 }
             }
-            terrain = new PrevisLand(_ids.Of(own?.FormKey ?? all[0].FormKey), vhgt.Offset, deltas);
+            terrain = new PrevisLand(ids.Of(own?.FormKey ?? all[0].FormKey), vhgt.Offset, deltas);
         }
         var key = world.World.FormKey;
         return new PrevisExterior(key.ID, key.ModKey.FileName, grid.X, grid.Y, terrain, world.World.LandDefaults?.DefaultLandHeight ?? 0);
     }
 
-    private PrevisMarker? Marker(IPlacedGetter placed)
+    private PrevisMarker? Marker(IPlacedGetter placed, IFormNumbers ids)
     {
         if (placed is not IPlacedObjectGetter { Primitive: { } primitive } marker
             || !_links.TryResolve<IStaticGetter>(marker.Base.FormKey, out var kind) || kind.EditorID is not ("RoomMarker" or "PortalMarker"))
@@ -107,11 +123,11 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         }
         var box = primitive.Bounds / 2;
         return new PrevisMarker(
-            _ids.Of(marker.FormKey), kind.EditorID == "PortalMarker", (marker.Unknown & 1) != 0, V(marker.Position), V(marker.Rotation),
-            marker.Scale ?? 1f, V(box), [.. marker.LinkedRooms.Select(l => _ids.Of(l.FormKey))]);
+            ids.Of(marker.FormKey), kind.EditorID == "PortalMarker", (marker.Unknown & 1) != 0, V(marker.Position), V(marker.Rotation),
+            marker.Scale ?? 1f, V(box), [.. marker.LinkedRooms.Select(l => ids.Of(l.FormKey))]);
     }
 
-    private PrevisRef? Ref(IPlacedGetter placed, WorkshopAreas workshops)
+    private PrevisRef? Ref(IPlacedGetter placed, WorkshopAreas workshops, IFormNumbers ids)
     {
         var baseLink = BaseOf(placed);
         IMajorRecordGetter? baseRecord = null;
@@ -156,7 +172,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             facts |= PrevisFacts.Workshop;
         }
         return new PrevisRef(
-            _ids.Of(placed.FormKey), kind, path, swap, model.ColorRemappingIndex, leaf,
+            ids.Of(placed.FormKey), kind, path, swap, model.ColorRemappingIndex, leaf,
             at is null ? Vector3.Zero : V(at.Position), at is null ? Vector3.Zero : V(at.Rotation), ScaleOf(placed) ?? 1f,
             bounds is null ? null : new PrevisBounds(new Vector3(bounds.First.X, bounds.First.Y, bounds.First.Z), new Vector3(bounds.Second.X, bounds.Second.Y, bounds.Second.Z)),
             (uint)placed.MajorRecordFlagsRaw, (uint)(baseRecord?.MajorRecordFlagsRaw ?? 0), facts,

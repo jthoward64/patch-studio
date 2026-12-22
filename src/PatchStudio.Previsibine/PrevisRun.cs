@@ -12,6 +12,7 @@ public static unsafe class PrevisRun
     /// <param name="plugin">The file name of the plugin that ships them.</param>
     /// <param name="cells">Every cell to build, and for an exterior cluster all cells in and around it, its centre included.</param>
     /// <param name="read">A game file by data-relative path, resolved as the game does; null for none. Called on many threads at once.</param>
+    /// <exception cref="ArgumentException">Two cells share a form id without its plugin.</exception>
     /// <exception cref="InvalidOperationException">previsibine failed.</exception>
     /// <remarks>Its exceptions are rethrown after the run, whose output is then dropped.</remarks>
     public static PrevisOutput Run(string plugin, IReadOnlyList<PrevisCell> cells, Func<string, byte[]?> read)
@@ -19,6 +20,10 @@ public static unsafe class PrevisRun
         ArgumentNullException.ThrowIfNull(plugin);
         ArgumentNullException.ThrowIfNull(cells);
         ArgumentNullException.ThrowIfNull(read);
+        if (cells.GroupBy(c => c.FormId).FirstOrDefault(g => g.Count() > 1) is { } twice)
+        {
+            throw new ArgumentException($"cells of {string.Join(" and ", twice.Select(c => c.Plugin))} share the id {twice.Key:X6}, which previsibine cannot tell apart", nameof(cells));
+        }
         using var arena = new NativeArena();
         var native = arena.Array([.. cells.Select(c => NativeInput.Cell(arena, c))]);
         var host = new FileHost(read);

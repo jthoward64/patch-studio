@@ -47,7 +47,7 @@ internal static class ScourgeFilters
     }
 
     // the folder's own files ending in .yaml in any case, in the order a directory listing gives them
-    private static IEnumerable<string> Files(IModlistContext modlist) =>
+    public static IEnumerable<string> Files(IModlistContext modlist) =>
         FolderWalk.BreadthFirst(modlist, ScourgeFramework.Folder)
             .Where(p => p.Count(c => c == '/') == 1 && Path.GetExtension(p).Equals(".yaml", StringComparison.OrdinalIgnoreCase));
 

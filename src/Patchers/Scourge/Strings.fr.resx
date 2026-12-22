@@ -42,4 +42,10 @@
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>aucun Global nommé SCOURGE_{0}_ dans l'ordre de chargement ; le filtre ne tire aucune statistique</value>
   </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un fichier YAML SCOURGE avec un plugin de ses Globals et un menu MCM, donnant les plages des statistiques des PNJ</value>
+  </data>
+  <data name="WriterOrder" xml:space="preserve">
+    <value>{0} est lu après le fichier écrit, ses filtres l'emportent donc pour les PNJ qu'il cible aussi</value>
+  </data>
 </root>

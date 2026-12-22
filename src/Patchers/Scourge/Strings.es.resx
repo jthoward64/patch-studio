@@ -42,4 +42,10 @@
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>no hay Globals llamados SCOURGE_{0}_ en el orden de carga; el filtro no tira ningún atributo</value>
   </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Un archivo YAML de SCOURGE con un plugin de sus Globals y un menú MCM, que da los rangos de las estadísticas de los NPC</value>
+  </data>
+  <data name="WriterOrder" xml:space="preserve">
+    <value>{0} se lee después del archivo escrito, así que sus filtros ganan para los NPC que también abarca</value>
+  </data>
 </root>

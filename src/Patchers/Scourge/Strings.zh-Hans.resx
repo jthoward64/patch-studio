@@ -42,4 +42,10 @@
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>加载顺序中没有名为 SCOURGE_{0}_ 的 Global；该筛选器不随机任何属性</value>
   </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>SCOURGE YAML 文件，附其 Global 插件和 MCM 菜单，设定 NPC 属性的范围</value>
+  </data>
+  <data name="WriterOrder" xml:space="preserve">
+    <value>{0} 在写出的文件之后读取，因此对它同样匹配的 NPC，其筛选器优先</value>
+  </data>
 </root>

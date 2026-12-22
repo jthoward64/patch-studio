@@ -42,4 +42,10 @@
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>keine Globals namens SCOURGE_{0}_ in der Ladereihenfolge; der Filter würfelt keinen Wert</value>
   </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>Eine SCOURGE-YAML-Datei mit einem Plugin ihrer Globals und einem MCM-Menü, die die Wertebereiche der NPC-Werte festlegt</value>
+  </data>
+  <data name="WriterOrder" xml:space="preserve">
+    <value>{0} wird nach der geschriebenen Datei gelesen, daher gelten seine Filter für die NPCs, die er ebenfalls trifft</value>
+  </data>
 </root>

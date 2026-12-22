@@ -42,4 +42,10 @@
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>ロード順に SCOURGE_{0}_ という名前の Global がない。フィルターはステータスを決めない</value>
   </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>SCOURGE の YAML ファイルと、その Global のプラグインおよび MCM メニュー。NPC の能力値の範囲を定める</value>
+  </data>
+  <data name="WriterOrder" xml:space="preserve">
+    <value>{0} は書き出したファイルの後に読まれるため、同じ NPC に当てはまるとそのフィルターが優先される</value>
+  </data>
 </root>

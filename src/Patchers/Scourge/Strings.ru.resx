@@ -42,4 +42,10 @@
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>в порядке загрузки нет Global с именем SCOURGE_{0}_; фильтр не выбирает ни одной характеристики</value>
   </data>
+  <data name="WriterDescription" xml:space="preserve">
+    <value>YAML-файл SCOURGE с плагином его Globals и меню MCM, задающий диапазоны характеристик NPC</value>
+  </data>
+  <data name="WriterOrder" xml:space="preserve">
+    <value>{0} читается после записанного файла, поэтому его фильтры побеждают для NPC, которых он тоже охватывает</value>
+  </data>
 </root>

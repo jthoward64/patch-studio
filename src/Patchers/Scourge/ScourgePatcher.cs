@@ -13,8 +13,13 @@ public sealed class ScourgePatcher() : GamePatcher(ScourgeFramework.Identity, Ga
 {
     public override RuleFilePlaces? RuleFilePlaces { get; } = new([ScourgeFramework.Folder], [ScourgeFramework.Folder]);
 
-    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log) =>
-        modlist.FileExists($"F4SE/Plugins/{ScourgeFramework.Dll}")
-            ? PatcherOpening.Opened(new PatcherSession([], runtimeLayers: () => [new ScourgeRuntimeLayer(modlist)]))
-            : Openings.Needs(Manifest.Name);
+    protected override PatcherOpening OpenFor(IModlistContext modlist, ILogger log)
+    {
+        if (!modlist.FileExists($"F4SE/Plugins/{ScourgeFramework.Dll}"))
+        {
+            return Openings.Needs(Manifest.Name);
+        }
+        var installed = new Lazy<ScourgeRuntimeLayer>(() => new ScourgeRuntimeLayer(modlist));
+        return PatcherOpening.Opened(new PatcherSession([], writers: [new ScourgeWriter(modlist, installed)], runtimeLayers: () => [new ScourgeRuntimeLayer(modlist)]));
+    }
 }

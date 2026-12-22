@@ -24,41 +24,44 @@ internal enum BosKind
     ConditionalTransforms,
 }
 
-/// <summary>A condition of a conditional section: a form or a name, true when the reference is there; negated, false then.</summary>
-internal sealed record BosCondition(string Text, bool Negated);
-
 /// <summary>A config line with its section's kind and conditions.</summary>
-/// <param name="Source">The line.</param>
-/// <param name="Kind">Its section's kind.</param>
-/// <param name="Group">For a conditional section, the id groups are ordered by: the file's name, <c>|</c> and the condition text.</param>
-/// <param name="Conditions">For a conditional section, its conditions.</param>
-/// <param name="Section">Its section's name as written.</param>
-/// <param name="Text">The line as written.</param>
-internal sealed record BosLine(RuleSource Source, BosKind Kind, string? Group, IReadOnlyList<BosCondition> Conditions, string Section, string Text)
+internal sealed class BosLine
 {
+    // not the version, which holds the modlist while cached lines outlive it
+    private readonly BosPropertyRules _rules;
+
+    /// <param name="version">The version that reads it.</param>
+    /// <param name="source">The line.</param>
+    /// <param name="kind">Its section's kind.</param>
+    /// <param name="section">Its section's name as written.</param>
+    /// <param name="conditions">For a conditional section, its conditions as written.</param>
+    /// <param name="text">The line as written.</param>
+    public BosLine(BosVersion version, RuleSource source, BosKind kind, string section, string? conditions, string text)
+    {
+        (_rules, Source, Kind, Section, Conditions, Text) = (version.PropertyRules, source, kind, section, conditions, text);
+        Fields = text.Split('|');
+        Chance = version.Chance(Fields.ElementAtOrDefault(Swaps ? 3 : 2));
+    }
+
+    public RuleSource Source { get; }
+
+    public BosKind Kind { get; }
+
+    public string Section { get; }
+
+    public string? Conditions { get; }
+
+    public string Text { get; }
+
     /// <summary>The line's fields, split on <c>|</c> without trimming.</summary>
-    public string[] Fields => field ??= Text.Split('|');
+    public string[] Fields { get; }
 
     /// <summary>Whether it swaps a base, rather than only giving properties.</summary>
     public bool Swaps => Kind is BosKind.References or BosKind.Forms or BosKind.ConditionalForms;
 
-    /// <summary>Its properties field; null when it has none.</summary>
-    public string? Properties => Fields.ElementAtOrDefault(Swaps ? 2 : 1);
+    /// <summary>Its properties field as BOS applies it.</summary>
+    public BosProperties Properties => field ??= BosProperties.Parse(Fields.ElementAtOrDefault(Swaps ? 2 : 1), _rules);
 
-    /// <summary>Its chance field; null when it has none.</summary>
-    public string? Chance => Fields.ElementAtOrDefault(Swaps ? 3 : 2);
-
-    /// <summary>Its properties field as BOS applies it, read once.</summary>
-    public BosProperties Parsed => field ??= BosProperties.Parse(Properties);
-
-    /// <summary>Its chance in percent as <see cref="BosChance.Of"/> reads it, read once.</summary>
-    public double? ChancePercent => ChanceRead.Value;
-
-    // boxed, as no chance read is an answer too
-    private System.Runtime.CompilerServices.StrongBox<double?> ChanceRead => field ??= new(BosChance.Of(Chance));
-
-    // a line is itself: its source sets it apart from every other, and what it has read is no part of what it is
-    public bool Equals(BosLine? other) => ReferenceEquals(this, other);
-
-    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+    /// <summary>Its chance; null for one BOS cannot read, which throws.</summary>
+    public BosChance? Chance { get; }
 }

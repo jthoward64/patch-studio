@@ -12,6 +12,6 @@ internal static class BosFiles
     /// <summary>What a config's name holds.</summary>
     public const string Tag = "_SWAP";
 
-    /// <summary>Loose <c>.ini</c> files directly in the data folder whose name holds <c>_SWAP</c>, the extension compared exactly, in byte order.</summary>
-    public static IEnumerable<string> List(IModlistContext modlist) => RootConfigs.List(modlist, Tag);
+    /// <summary>Loose <c>.ini</c> files directly in the version's folder whose name holds <c>_SWAP</c>, the extension compared exactly, in byte order.</summary>
+    public static IEnumerable<string> List(IModlistContext modlist, BosVersion version) => RootConfigs.List(modlist, Tag, version.Folder);
 }

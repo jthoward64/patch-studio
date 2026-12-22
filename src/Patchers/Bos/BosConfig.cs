@@ -20,12 +20,12 @@ internal sealed class BosConfig
     // the installed files as read, held so a framework opened again while this config lives shares them
     private readonly List<FileLines> _read = [];
 
-    public static BosConfig Read(IModlistContext modlist)
+    public static BosConfig Read(IModlistContext modlist, BosVersion version)
     {
         var config = new BosConfig();
-        foreach (var path in BosFiles.List(modlist))
+        foreach (var path in BosFiles.List(modlist, version))
         {
-            var file = InstalledReads.Of(modlist, path, "bos file", "", () => FileLines.Of(modlist, path));
+            var file = InstalledReads.Of(modlist, path, "bos file", version.Name, () => FileLines.Of(modlist, path, version));
             config._read.Add(file);
             config._lines.AddRange(file.Lines);
             foreach (var (problem, source) in file.Problems)
@@ -39,37 +39,27 @@ internal sealed class BosConfig
     // a file's lines BOS keeps, with why some are not reproduced
     private sealed record FileLines(IReadOnlyList<BosLine> Lines, IReadOnlyList<(UnreadReason Problem, string Source)> Problems)
     {
-        public static FileLines Of(IModlistContext modlist, string path)
+        public static FileLines Of(IModlistContext modlist, string path, BosVersion version)
         {
             List<BosLine> lines = [];
             List<(UnreadReason, string)> problems = [];
             foreach (var section in BosIni.Read(modlist, path))
             {
-                Add(path, section, lines, problems);
+                Add(version, section, lines, problems);
             }
             return new FileLines(lines, problems);
         }
     }
 
-    private static void Add(string path, BosIniSection section, List<BosLine> lines, List<(UnreadReason Problem, string Source)> problems)
+    private static void Add(BosVersion version, BosIniSection section, List<BosLine> lines, List<(UnreadReason Problem, string Source)> problems)
     {
-        var bar = section.Name.IndexOf('|', StringComparison.Ordinal);
-        var kind = bar >= 0
-            ? (section.Name[..bar] == "Forms" ? BosKind.ConditionalForms : BosKind.ConditionalTransforms)
-            : section.Name switch
-            {
-                "Forms" => BosKind.Forms,
-                "Transforms" or "Properties" => BosKind.Transforms,
-                _ => BosKind.References,
-            };
-        // only the text after the first | is read; no condition is trimmed
-        var conditionText = bar >= 0 ? section.Name[(bar + 1)..].Split('|')[0] : null;
-        List<BosCondition> conditions = conditionText is null ? [] : [.. conditionText.Split(',').Select(c => c is ['-', .. var rest] ? new BosCondition(rest, true) : new BosCondition(c, false))];
-        var group = conditionText is null ? null : $"{path}|{conditionText}";
+        // only the text between the first two | is read
+        var parts = section.Name.Split('|');
+        var kind = parts.Length == 1 ? version.KindOf(section.Name) : parts[0] == "Forms" ? BosKind.ConditionalForms : BosKind.ConditionalTransforms;
         foreach (var (source, text) in section.Lines)
         {
-            var line = new BosLine(source, kind, group, conditions, section.Name, text);
-            if (Problem(line) is { } problem)
+            var line = new BosLine(version, source, kind, section.Name, parts.ElementAtOrDefault(1), text);
+            if (Problem(line, version) is { } problem)
             {
                 problems.Add((problem.Reason, source.ToString()));
                 if (problem.LeftOut)
@@ -82,18 +72,21 @@ internal sealed class BosConfig
     }
 
     // why the line is not reproduced as BOS applies it, and whether it is left out rather than kept unsimulated
-    private static (UnreadReason Reason, bool LeftOut)? Problem(BosLine line)
+    private static (UnreadReason Reason, bool LeftOut)? Problem(BosLine line, BosVersion version)
     {
         if (line.Fields.Length < 2)
         {
             return (UnreadReason.Skipped(Strings.NoSecondField), true);
         }
-        var properties = line.Parsed;
-        if (properties.Throws || line.ChancePercent is null)
+        if (line.Properties.Throws || line.Chance is not { } chance)
         {
             return (UnreadReason.Failing(Strings.UnreadableValue), true);
         }
-        if (line.ChancePercent < 100)
+        if (version.Repeats(chance))
+        {
+            return null;
+        }
+        if (!chance.Certain)
         {
             return (UnreadReason.Random(Strings.ChanceRoll), false);
         }
@@ -101,6 +94,6 @@ internal sealed class BosConfig
         {
             return (UnreadReason.Random(Strings.SeveralForms), false);
         }
-        return properties.Undecided ? (UnreadReason.Random(Strings.RangeValue), false) : null;
+        return line.Properties.Ranged ? (UnreadReason.Random(Strings.RangeValue), false) : null;
     }
 }

@@ -92,6 +92,18 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public uint? Checksum(string path) => FileExists(path) ? Checksums.GetValueOrDefault(Normalize(path)) : null;
 
+    /// <summary>File versions of DLLs, by path.</summary>
+    public Dictionary<string, Version> Versions { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    public Version? FileVersion(string path) => Versions.GetValueOrDefault(Normalize(path));
+
+    /// <summary>The plugins by their headers, as a modlist lists them; none where the host does not say.</summary>
+    public IReadOnlyList<ListedPlugin> Plugins { get; set; } = [];
+
+    /// <summary>Its plugins all enabled and loading, for <see cref="Plugins"/>.</summary>
+    public IReadOnlyList<ListedPlugin> AllLoaded =>
+        [.. plugins.Select(p => new ListedPlugin(p.ModKey, true, new PluginHeader([.. p.MasterReferences.Select(m => m.Master)], p.ModKey.Type == ModType.Light || p.IsSmallMaster, 1.7f, null), null, null))];
+
     /// <summary>Paths, of the data folder or Edit Scripts, whose reading fails as a damaged archive entry does.</summary>
     public HashSet<string> Broken { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -187,8 +199,14 @@ public sealed class TestModlist(GameRelease release, params IModGetter[] plugins
 
     public IRecordContext? Record(FormKey form, string recordType) => Winner(form) is { } record && record.GetType().Name == recordType ? Context(record) : null;
 
-    public IRecordContext Context(IMajorRecordGetter record) =>
-        new RecordContext(record, record.GetType().Name, record.FormKey.ModKey, FindKeyword, new EffectKeywords(Winner));
+    /// <summary>A record's editor ID.</summary>
+    public string? EditorId(FormKey form) => Winner(form)?.EditorID;
+
+    public IRecordContext Context(IMajorRecordGetter record) => Context(record, record.FormKey.ModKey);
+
+    /// <summary>A record as the last plugin to change it leaves it.</summary>
+    public IRecordContext Context(IMajorRecordGetter record, ModKey winner) =>
+        new RecordContext(record, record.GetType().Name, winner, FindKeyword, new EffectKeywords(Winner));
 
     // the last plugin's version of a record, as the load order leaves it
     private IMajorRecordGetter? Winner(FormKey key) => plugins.Reverse().SelectMany(p => p.EnumerateMajorRecords()).FirstOrDefault(r => r.FormKey == key);

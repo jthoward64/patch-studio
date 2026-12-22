@@ -115,6 +115,11 @@ public interface IModlistContext
     /// <returns>The winning file's CRC-32; null when there is none.</returns>
     uint? Checksum(string path) => null;
 
+    /// <summary>The file version a loose DLL or program carries.</summary>
+    /// <param name="path">Relative to the data folder, either separator, any case.</param>
+    /// <returns>Null when there is no such loose file, and where its version cannot be read.</returns>
+    Version? FileVersion(string path) => null;
+
     /// <summary>The faults in the materials and textures mods give, by file; reads each of them, so it is slow the first time on a modlist.</summary>
     IReadOnlyList<AssetFault> AssetFaults() => [];
 

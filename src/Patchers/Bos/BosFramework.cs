@@ -10,5 +10,9 @@ internal static class BosFramework
 {
     public const string Id = "bos";
 
+    public const string SkyrimDll = "po3_BaseObjectSwapper.dll";
+
+    public const string Fallout4Dll = "po3_BaseObjectSwapperF4.dll";
+
     public static FrameworkIdentity Identity { get; } = new(Id, "Base Object Swapper (BOS)");
 }

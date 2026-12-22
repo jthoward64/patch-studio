@@ -101,6 +101,20 @@ public sealed class AssetScanTests : IDisposable
         recorder.Read.Listings.ShouldBe(["materials", "textures"], ignoreOrder: true);
     }
 
+    [Fact]
+    public void ADllsVersionIsItsWinnersAndRecordedAsAReadOfIt()
+    {
+        Give("game/Data", "SKSE/Plugins/a.dll", TestDll.Executable(new Version(1, 1, 0, 0)));
+        Give("mod", "SKSE/Plugins/a.dll", TestDll.Executable(new Version(3, 4, 1, 0)));
+        Give("mod", "SKSE/Plugins/bare.dll", TestDll.Executable(null));
+        var recorder = new InputRecorder(Modlist());
+
+        recorder.FileVersion("skse/plugins/A.dll").ShouldBe(new Version(3, 4, 1, 0));
+        recorder.FileVersion("SKSE/Plugins/bare.dll").ShouldBeNull();
+        recorder.FileVersion("SKSE/Plugins/none.dll").ShouldBeNull();
+        recorder.Read.Files.ShouldBe(["skse/plugins/A.dll", "SKSE/Plugins/bare.dll", "SKSE/Plugins/none.dll"], ignoreOrder: true);
+    }
+
     private ModlistContext Modlist()
     {
         _tree.Dir("game/Data");

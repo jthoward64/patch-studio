@@ -7,26 +7,25 @@ using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Bos;
 
-/// <summary>A condition looked up: a form of a type, or a name that resolves to none.</summary>
-/// <param name="Condition">The condition as written.</param>
-/// <param name="Form">The form it names; null for a name.</param>
-/// <param name="Type">The form's record type; null for a name.</param>
-internal sealed record BosResolvedCondition(BosCondition Condition, FormKey? Form, string? Type);
-
 /// <summary>Where a reference is placed in the editor, as BOS's conditions see it (ConditionalData.cpp:30-124): the cell, its location and the
 /// locations above it, its regions and worldspace.</summary>
 internal sealed class BosPlace
 {
     private readonly IModlistContext _modlist;
+    private readonly IReadOnlyList<string> _types;
     private readonly IRecordContext? _base;
     private readonly IRecordContext? _cell;
     private readonly List<IRecordContext> _locations = [];
     private readonly IReadOnlySet<FormKey> _regions;
     private readonly List<IRecordContext> _worldspaces = [];
 
-    public BosPlace(IRecordContext reference, IModlistContext modlist)
+    /// <param name="reference">The reference.</param>
+    /// <param name="modlist">Gives its placement and the records around it.</param>
+    /// <param name="types">The record types the version has conditions for.</param>
+    public BosPlace(IRecordContext reference, IModlistContext modlist, IReadOnlyList<string> types)
     {
         _modlist = modlist;
+        _types = types;
         _base = reference.Link(RecordLink.BaseObject) is { } baseObject ? Any(baseObject) : null;
         var placement = modlist.Placement(reference.FormKey);
         _cell = placement is null ? null : modlist.Record(placement.Cell, "Cell");
@@ -52,47 +51,47 @@ internal sealed class BosPlace
     /// <summary>Whether the reference's cell has an encounter zone, which cancels a swap to a leveled list.</summary>
     public bool InEncounterZone => _cell?.Link(RecordLink.EncounterZone) is not null;
 
-    /// <summary>Whether the conditions hold: none of the negated, and one of the others when there are any; null when that cannot be told.</summary>
-    public bool? Holds(IReadOnlyList<BosResolvedCondition> conditions)
+    /// <summary>Whether a conditional section's conditions hold; null when that cannot be told.</summary>
+    public bool? Holds(BosFilter filter) =>
+        All([
+            filter.Groups.Count == 0 ? true : Any(filter.Groups.Select(g => All(g.Select(c => c.Negated ? !Holds(c) : Holds(c))))),
+            .. filter.Any.Where(c => c.Negated).Select(c => !Holds(c)),
+            .. filter.Any.Where(c => !c.Negated).GroupBy(c => c.Partial).Select(g => Any(g.Select(Holds))),
+        ]);
+
+    private static bool? All(IEnumerable<bool?> parts)
     {
-        var undecided = false;
-        foreach (var condition in conditions.Where(c => c.Condition.Negated))
+        bool? all = true;
+        foreach (var part in parts)
         {
-            var holds = Holds(condition);
-            if (holds == true)
+            if (part == false)
             {
                 return false;
             }
-            undecided |= holds is null;
+            all &= part;
         }
-        var positives = conditions.Where(c => !c.Condition.Negated).ToList();
-        if (positives.Count == 0)
-        {
-            return undecided ? null : true;
-        }
-        var unknown = false;
-        foreach (var condition in positives)
-        {
-            var holds = Holds(condition);
-            if (holds == true)
-            {
-                return undecided ? null : true;
-            }
-            unknown |= holds is null;
-        }
-        return unknown || undecided ? null : false;
+        return all;
     }
 
-    private bool? Holds(BosResolvedCondition condition) => condition.Type switch
+    private static bool? Any(IEnumerable<bool?> parts) => !All(parts.Select(p => !p));
+
+    private bool? Holds(BosCondition condition) =>
+        condition.Partial ? HasKeyword(k => k.Contains(condition.Text, StringComparison.OrdinalIgnoreCase))
+        : condition.Form is { } form ? Holds(form, condition.Type, [])
+        : Named(condition.Text);
+
+    // the lists already gone into end one that holds itself
+    private bool? Holds(FormKey form, string? type, IReadOnlyList<FormKey> lists) => type switch
     {
-        "Location" => _locations.Exists(l => l.FormKey == condition.Form),
-        "Region" => _regions.Contains(condition.Form!.Value),
+        "Location" => _locations.Exists(l => l.FormKey == form),
+        "Region" => _regions.Contains(form),
         // whether the reference's own keywords count its base's is not known from BOS's source
-        "Keyword" => _locations.Count > 0 && _locations[0].Keywords.Contains(condition.Form!.Value) ? true
-            : _base?.Keywords.Contains(condition.Form!.Value) == true ? null : false,
-        "Cell" => _cell?.FormKey == condition.Form,
-        "Worldspace" => _worldspaces.Exists(w => w.FormKey == condition.Form),
-        null => Named(condition.Condition.Text),
+        "Keyword" => _locations.Count > 0 && _locations[0].Keywords.Contains(form) ? true
+            : _base?.Keywords.Contains(form) == true ? null : false,
+        "Cell" => _cell?.FormKey == form,
+        "Worldspace" => _worldspaces.Exists(w => w.FormKey == form),
+        "FormList" => !lists.Contains(form)
+            && _modlist.Record(form, "FormList")?.FormListItems is { } items ? Any(items.Select(i => Holds(i, BosCondition.TypeOf(i, _modlist, _types), [.. lists, form]))) : false,
         _ => false,
     };
 
@@ -100,11 +99,13 @@ internal sealed class BosPlace
     // too, which the game finds as the worldspace where the editor ID index here does not
     private bool Named(string name) =>
         _cell?.EditorId?.Equals(name, StringComparison.OrdinalIgnoreCase) == true
-        || _worldspaces.Exists(w => w.EditorId?.Equals(name, StringComparison.OrdinalIgnoreCase) == true)
-        || (_locations.Count > 0 && _locations[0].Keywords.Any(k => _modlist.KeywordEditorId(k) == name))
-        || _base?.Keywords.Any(k => _modlist.KeywordEditorId(k) == name) == true;
+        || (_types.Contains("Worldspace") && _worldspaces.Exists(w => w.EditorId?.Equals(name, StringComparison.OrdinalIgnoreCase) == true))
+        || HasKeyword(k => k == name);
+
+    private bool HasKeyword(Func<string, bool> named) =>
+        new[] { _locations.FirstOrDefault(), _base }.SelectMany(r => r?.Keywords ?? Enumerable.Empty<FormKey>()).Any(k => _modlist.KeywordEditorId(k) is { } name && named(name));
 
     // the base object, of whatever type it is
     private IRecordContext? Any(FormKey form) =>
-        BosPlan.Bound.Select(t => _modlist.IsRecordType(form, t) == true ? _modlist.Record(form, t) : null).FirstOrDefault(r => r is not null);
+        BosPlan.BoundType(form, _modlist) is { } type ? _modlist.Record(form, type) : null;
 }

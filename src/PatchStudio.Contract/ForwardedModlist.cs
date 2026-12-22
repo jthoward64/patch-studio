@@ -159,6 +159,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual uint? Checksum(string path) => modlist.Checksum(path);
 
     /// <inheritdoc/>
+    public virtual Version? FileVersion(string path) => modlist.FileVersion(path);
+
+    /// <inheritdoc/>
     public virtual IReadOnlyList<AssetFault> AssetFaults() => modlist.AssetFaults();
 
     /// <inheritdoc/>

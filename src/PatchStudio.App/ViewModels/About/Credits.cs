@@ -104,6 +104,7 @@ internal static class Credits
         new("Wrye Bash by Wrye and the Wrye Bash Team", "GPL-3.0-or-later", []),
         new("Miniball by Bernd Gärtner", "GPL-3.0-or-later", []),
         new("half by Christian Rau", "MIT", []),
+        new("Xoshiro-cpp by Ryo Suzuki", "MIT", []),
         new("TinyXML-2 by Lee Thomason", "Zlib", []),
         new("all-MiniLM-L6-v2 by sentence-transformers", "Apache-2.0", []),
         new("Miniball", "Apache-2.0", ["miniball-devel0"]),

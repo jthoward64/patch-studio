@@ -12,6 +12,10 @@ namespace PatchStudio.Patchers.Bos;
 /// <c>[Transforms]</c> lines keyed by the reference; lines carried as written go back under their sections.</summary>
 public sealed class BosWriter : IWriter
 {
+    private readonly BosVersion _version;
+
+    internal BosWriter(BosVersion version) => _version = version;
+
     private static readonly RecordField[] Position = [RecordField.PositionX, RecordField.PositionY, RecordField.PositionZ];
     private static readonly RecordField[] Rotation = [RecordField.RotationX, RecordField.RotationY, RecordField.RotationZ];
 
@@ -21,7 +25,7 @@ public sealed class BosWriter : IWriter
     {
         SetLink { Link: RecordLink.BaseObject, Value: not null } => true,
         SetField or AddToField or MultiplyField => Field(edit.Change) is { } field && (Position.Contains(field) || Rotation.Contains(field) || field == RecordField.Scale),
-        SetRecordFlag { Flag: RecordFlagKind.InitiallyDisabled } => true,
+        SetRecordFlag { Flag: RecordFlagKind.InitiallyDisabled } => _version.PropertyRules.ClearFlags is not null,
         FrameworkAction { Framework: BosFramework.Id } => true,
         _ => false,
     };
@@ -58,16 +62,16 @@ public sealed class BosWriter : IWriter
             {
                 Add("References", $"{key}|{FormRefs.Tilde(swapped)}");
             }
-            if (Properties(target, effective) is { Length: > 0 } properties)
+            if (Properties(target, effective, _version.PropertyRules) is { Length: > 0 } properties)
             {
                 Add("Transforms", $"{key}|{properties}");
             }
         }
-        return WrittenConfigs.WriteRoot(request, BosFiles.Tag, sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value]), problems);
+        return WrittenConfigs.WriteRoot(request, BosFiles.Tag, sections.SelectMany(s => (IEnumerable<string>)[$"[{s.Key}]", .. s.Value]), problems, _version.Folder);
     }
 
     // pos and rot set all three axes, so axes not changed keep the reference's own; rotation in degrees, scale in percent
-    private static string Properties(IRecordContext target, EffectiveContext effective)
+    private static string Properties(IRecordContext target, EffectiveContext effective, BosPropertyRules rules)
     {
         double Final(RecordField field) => effective.ChangedFields.TryGetValue(field, out var value) ? value : target.Field(field) ?? 0;
         static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
@@ -82,13 +86,20 @@ public sealed class BosWriter : IWriter
         }
         if (effective.ChangedFields.TryGetValue(RecordField.Scale, out var scale))
         {
-            parts.Add($"scaleA({Number(Math.Round(scale * 100))})");
+            parts.Add(rules.Absolute ? $"scaleA({Number(Math.Round(scale * 100))})" : $"scale({Number(Factor(target.Field(RecordField.Scale) ?? 1, scale))})");
         }
-        if (effective.ChangedFlags.TryGetValue(RecordFlagKind.InitiallyDisabled, out var disabled))
+        if (rules.ClearFlags is not null && effective.ChangedFlags.TryGetValue(RecordFlagKind.InitiallyDisabled, out var disabled))
         {
             parts.Add(disabled ? "flags(0x00000800)" : "flagsC(0x00000800)");
         }
         return string.Join(',', parts);
+    }
+
+    // the reference's scale is a whole percent, which the game multiplies and cuts short, so a factor that falls just under aims past the middle
+    private static double Factor(double from, double to)
+    {
+        var (percent, wanted) = (Math.Round(from * 100), Math.Round(to * 100));
+        return (int)((float)percent * (float)(wanted / percent)) == (int)wanted ? wanted / percent : (wanted + 0.5) / percent;
     }
 
     private static RecordField? Field(Change change) => change switch

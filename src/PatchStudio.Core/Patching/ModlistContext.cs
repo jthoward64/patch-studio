@@ -252,6 +252,8 @@ public sealed class ModlistContext : IModlistContext
         return file is null ? null : Modlists.Bash.Crc32.Of(file);
     }
 
+    public Version? FileVersion(string path) => Data.LoosePath(path) is { } loose ? Modlists.Games.PeVersion.Of(loose) : null;
+
     public Stream? OpenFile(string path) => Data.TryGet(path, out var file) ? Data.OpenRead(file) : null;
 
     public InstalledFile? Installed(string path) =>

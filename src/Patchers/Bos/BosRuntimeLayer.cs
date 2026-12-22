@@ -11,26 +11,25 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Bos;
 
 /// <summary>The base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed.</summary>
-/// <remarks>Conditions are decided on where the reference is placed in the editor; chance rolls, picks among several forms, ranges and leveled
-/// targets are decided per reference in game and not simulated.</remarks>
+/// <remarks>Conditions are decided on where the reference is placed in the editor. Rolls BOS seeds the same way every time are worked out; those it makes
+/// anew, and leveled targets, are decided in game and not simulated.</remarks>
 public sealed class BosRuntimeLayer : RuleRunLayer
 {
     private readonly BosConfig _config;
     private readonly IModlistContext _modlist;
+    private readonly BosVersion _version;
     private readonly Lazy<BosPlan> _plan;
 
-    // the Fallout 4 build, which differs where docs/rule-syntax/bos.md's "Fallout 4 differences" says
-    private readonly bool _fallout4;
-
-    internal BosRuntimeLayer(BosConfig config, IModlistContext modlist)
+    internal BosRuntimeLayer(BosConfig config, IModlistContext modlist, BosVersion version)
     {
         _config = config;
         _modlist = modlist;
-        _fallout4 = modlist.Release.ToCategory() == GameCategory.Fallout4;
-        _plan = new(() => BosPlan.Make(config, modlist, _fallout4));
+        _version = version;
+        _plan = new(() => BosPlan.Make(config, modlist, version));
         Info = BosFramework.Identity.Layer(
             new HashSet<Type> { typeof(SetLink), typeof(SetField), typeof(SetRecordFlag) },
-            _fallout4 ? new RuntimeStage(ExtenderMessage.F4seReferenceInit, "po3_BaseObjectSwapperF4.dll") : new RuntimeStage(ExtenderMessage.SkseReferenceInit, "po3_BaseObjectSwapper.dll"),
+            modlist.Release.ToCategory() == GameCategory.Fallout4
+                ? new RuntimeStage(ExtenderMessage.F4seReferenceInit, BosFramework.Fallout4Dll) : new RuntimeStage(ExtenderMessage.SkseReferenceInit, BosFramework.SkyrimDll),
             Strings.LayerDescription, types: new HashSet<string>(StringComparer.Ordinal) { "PlacedObject", "PlacedNpc" });
     }
 
@@ -54,8 +53,8 @@ public sealed class BosRuntimeLayer : RuleRunLayer
             return null;
         }
         var plan = _plan.Value;
-        var place = new Lazy<BosPlace>(() => new BosPlace(record, _modlist));
-        var (decided, winner, target, passed) = Swap(plan, record.FormKey, original, place);
+        var place = new Lazy<BosPlace>(() => new BosPlace(record, _modlist, _version.ConditionTypes));
+        var (decided, winner, target, passed) = Swap(plan, record, original, place);
         var run = new RuleRun(record, _modlist);
         if (!decided)
         {
@@ -63,42 +62,60 @@ public sealed class BosRuntimeLayer : RuleRunLayer
             {
                 return null;
             }
-            run.Undecided(target is { } maybe ? [new SetLink(RecordLink.BaseObject, maybe)] : [], winner.Source);
+            run.Undecided(target is { } maybe ? [new SetLink(RecordLink.BaseObject, maybe)] : [], winner.Line.Source);
             return run;
         }
         // a cancelled swap has no properties of its own
-        var (won, outweighed) = Properties(plan, record.FormKey, original, target is null ? null : winner, place);
+        var (won, outweighed) = Properties(plan, record, original, target is null ? null : winner, place);
         // BOS applies one line of each kind, so the lines it passes over give way whole to it; they come first, as the winners are applied last
-        foreach (var (line, other) in Enumerable.Reverse(passed))
+        foreach (var (entry, other) in Enumerable.Reverse(passed))
         {
-            run.Overridden([new SetLink(RecordLink.BaseObject, other), .. line.Parsed is { Valid: true, Undecided: false } own ? own.Changes : []], line.Source, winner!.Source);
+            run.Overridden([new SetLink(RecordLink.BaseObject, other), .. Values(entry, record) ?? []], entry.Line.Source, winner!.Line.Source);
         }
-        foreach (var (line, shadowed) in Enumerable.Reverse(outweighed))
+        foreach (var (entry, shadowed) in Enumerable.Reverse(outweighed))
         {
-            run.Overridden(shadowed.Changes, line.Source, won!.Value.Line.Source);
+            run.Overridden(shadowed, entry.Line.Source, won!.Value.Entry.Line.Source);
         }
         if (winner is not null)
         {
-            run.Apply(target is { } swapped ? [new SetLink(RecordLink.BaseObject, swapped)] : [], winner.Source);
+            run.Apply(target is { } swapped ? [new SetLink(RecordLink.BaseObject, swapped)] : [], winner.Line.Source);
         }
         if (won is { } properties)
         {
-            run.Apply(properties.Properties.Changes, properties.Line.Source);
+            run.Apply(properties.Changes, properties.Entry.Line.Source);
         }
         return run;
     }
 
-    // [References] by the reference, then conditional [Forms|...] by base, then [Forms] by base, each latest line first; a line that fails gives
-    // way to the one before it (Manager.cpp:208-247). Undecided: the line that could not be told, if one could. Decided: the line that swaps,
-    // with no target when an encounter zone cancels it, and the lines below it that would swap
-    private (bool Decided, BosLine? Line, FormKey? Target, List<(BosLine Line, FormKey Target)> Shadowed) Swap(
-        BosPlan plan, FormKey reference, FormKey original, Lazy<BosPlace> place)
+    // whether the entry's chance passes and what it swaps to; a pass of null, or Known false, where that cannot be told
+    private (bool? Passes, bool Known, FormKey? Target) Roll(BosEntry entry, IRecordContext record)
     {
-        (BosLine Line, FormKey? Target)? won = null;
-        List<(BosLine, FormKey)> shadowed = [];
-        foreach (var lines in Stages(plan.References.GetValueOrDefault(reference), plan.SwapGroups, plan.Forms.GetValueOrDefault(original), original, place, _fallout4))
+        var several = entry.Swap.Targets.Count > 1;
+        var dice = several || !entry.Chance.Certain ? _version.Roll(entry, record) : null;
+        bool? passes = entry.Chance.Certain ? true : dice is null ? null : _version.Passes(entry.Chance, dice);
+        if (passes == false)
         {
-            if (lines is null)
+            return (false, true, null);
+        }
+        return !several ? (passes, !entry.Swap.Undecided, entry.Swap.Targets.Count == 0 ? null : entry.Swap.Targets[0])
+            : dice is null ? (passes, false, null)
+            : (passes, true, entry.Swap.Targets[(int)dice.Whole((ulong)entry.Swap.Targets.Count - 1)]);
+    }
+
+    private IReadOnlyList<Change>? Values(BosEntry entry, IRecordContext record) =>
+        entry.Line.Properties is var properties && properties.Ranged ? properties.Changes(_version.Values(entry, record)) : properties.Changes(null);
+
+    // [References] by the reference, then conditional [Forms|...] by base, then [Forms] by base; a line that fails gives way to the next
+    // (Manager.cpp:208-247). Undecided: the line that could not be told, if one could. Decided: the line that swaps, with no target when an
+    // encounter zone cancels it, and the lines below it that would swap
+    private (bool Decided, BosEntry? Entry, FormKey? Target, List<(BosEntry Entry, FormKey Target)> Shadowed) Swap(
+        BosPlan plan, IRecordContext record, FormKey original, Lazy<BosPlace> place)
+    {
+        (BosEntry Entry, FormKey? Target)? won = null;
+        List<(BosEntry, FormKey)> shadowed = [];
+        foreach (var entries in Stages(plan.References.GetValueOrDefault(record.FormKey), plan.ConditionalForms.GetValueOrDefault(original), plan.Forms.GetValueOrDefault(original), place))
+        {
+            if (entries is null)
             {
                 if (won is null)
                 {
@@ -106,55 +123,60 @@ public sealed class BosRuntimeLayer : RuleRunLayer
                 }
                 break;
             }
-            foreach (var line in Enumerable.Reverse(lines))
+            foreach (var entry in entries)
             {
-                var swap = plan.SwapOf(line);
+                var (passes, known, target) = Roll(entry, record);
                 if (won is not null)
                 {
-                    if (swap.Target is { } passed)
+                    if (target is { } passed)
                     {
-                        shadowed.Add((line, passed));
+                        shadowed.Add((entry, passed));
                     }
                     continue;
                 }
-                if (line.ChancePercent < 100 || swap.Undecided)
+                if (passes is null || !known)
                 {
-                    return (false, line, swap.Target, []);
+                    return (false, entry, target, []);
                 }
-                if (swap.Target is not { } target || BosPlan.Bound.FirstOrDefault(t => _modlist.IsRecordType(target, t) == true) is not { } type)
+                if (target is not { } swapped || BosPlan.BoundType(swapped, _modlist) is not { } type)
                 {
                     continue;
                 }
-                // a leveled list is worked out at the reference's level, and an encounter zone cancels the swap (Manager.cpp:236-247), where
-                // in Fallout 4 it leaves the leveled list the base (F:src/Manager.cpp:246-254)
-                if (type == "LeveledItem" && !place.Value.InEncounterZone)
+                if (type != "LeveledItem" || _version.Leveled == BosLeveled.Placed)
                 {
-                    return (false, line, target, []);
+                    won = (entry, swapped);
                 }
-                won = (line, type == "LeveledItem" && !_fallout4 ? null : target);
+                else if (place.Value.InEncounterZone)
+                {
+                    won = (entry, _version.Leveled == BosLeveled.CancelledWhenZoned ? null : swapped);
+                }
+                else
+                {
+                    return (false, entry, swapped, []);
+                }
             }
         }
-        return (true, won?.Line, won?.Target, shadowed);
+        return (true, won?.Entry, won?.Target, shadowed);
     }
 
     // the swap line's own, then [Transforms] by the reference, then conditional ones by base, then [Transforms] by the original base; the first
     // that counts wins (Manager.cpp:261-274), and none when which does cannot be told; with the lines below it that would count
-    private ((BosLine Line, BosProperties Properties)? Won, List<(BosLine Line, BosProperties Properties)> Shadowed) Properties(
-        BosPlan plan, FormKey reference, FormKey original, BosLine? swapLine, Lazy<BosPlace> place)
+    private ((BosEntry Entry, IReadOnlyList<Change> Changes)? Won, List<(BosEntry Entry, IReadOnlyList<Change> Changes)> Shadowed) Properties(
+        BosPlan plan, IRecordContext record, FormKey original, BosEntry? swap, Lazy<BosPlace> place)
     {
-        (BosLine, BosProperties)? won = null;
-        List<(BosLine, BosProperties)> shadowed = [];
-        if (swapLine is not null && swapLine.Parsed is { Valid: true } own)
+        (BosEntry, IReadOnlyList<Change>)? won = null;
+        List<(BosEntry, IReadOnlyList<Change>)> shadowed = [];
+        if (swap is not null && swap.Line.Properties.Valid)
         {
-            if (own.Undecided)
+            if (Values(swap, record) is not { } own)
             {
                 return (null, []);
             }
-            won = (swapLine, own);
+            won = (swap, own);
         }
-        foreach (var lines in Stages(plan.Transforms.GetValueOrDefault(reference), plan.TransformGroups, plan.Transforms.GetValueOrDefault(original), original, place, _fallout4))
+        foreach (var entries in Stages(plan.Transforms.GetValueOrDefault(record.FormKey), plan.ConditionalTransforms.GetValueOrDefault(original), plan.Transforms.GetValueOrDefault(original), place))
         {
-            if (lines is null)
+            if (entries is null)
             {
                 if (won is null)
                 {
@@ -162,46 +184,43 @@ public sealed class BosRuntimeLayer : RuleRunLayer
                 }
                 break;
             }
-            foreach (var line in Enumerable.Reverse(lines))
+            foreach (var entry in entries.Where(e => e.Line.Properties.Valid))
             {
-                var properties = line.Parsed;
+                var passes = Roll(entry, record).Passes;
+                if (passes == false)
+                {
+                    continue;
+                }
+                var changes = Values(entry, record);
                 if (won is not null)
                 {
-                    if (properties is { Valid: true, Undecided: false })
+                    if (changes is not null)
                     {
-                        shadowed.Add((line, properties));
+                        shadowed.Add((entry, changes));
                     }
                     continue;
                 }
-                if (line.ChancePercent < 100 || properties is { Valid: true, Undecided: true })
+                if (passes is null || changes is null)
                 {
                     return (null, []);
                 }
-                if (properties.Valid)
-                {
-                    won = (line, properties);
-                }
+                won = (entry, changes);
             }
         }
         return (won, shadowed);
     }
 
-    // the lines keyed by the reference, then each passing group's by base, then those keyed by base; null where a group's conditions cannot be told.
-    // Fallout 4 tries only the first passing group, each one line (F:src/Manager.cpp:166-174,190-198)
-    private static IEnumerable<List<BosLine>?> Stages(
-        List<BosLine>? first, List<BosGroup> groups, List<BosLine>? last, FormKey original, Lazy<BosPlace> place, bool firstGroupOnly)
+    // the lines keyed by the reference, then each group's by base whose conditions hold, then those keyed by base; null where a group's conditions
+    // cannot be told
+    private IEnumerable<IReadOnlyList<BosEntry>?> Stages(IReadOnlyList<BosEntry>? first, IReadOnlyList<BosGroup>? groups, IReadOnlyList<BosEntry>? last, Lazy<BosPlace> place)
     {
         if (first is not null)
         {
             yield return first;
         }
-        foreach (var group in groups)
+        foreach (var group in groups ?? [])
         {
-            if (!group.Lines.TryGetValue(original, out var lines))
-            {
-                continue;
-            }
-            var holds = place.Value.Holds(group.Conditions);
+            var holds = place.Value.Holds(group.Filter);
             if (holds is null)
             {
                 yield return null;
@@ -209,8 +228,8 @@ public sealed class BosRuntimeLayer : RuleRunLayer
             }
             if (holds == true)
             {
-                yield return lines;
-                if (firstGroupOnly)
+                yield return group.Entries;
+                if (_version.FirstGroupOnly)
                 {
                     break;
                 }

@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Games.Fallout4;
@@ -102,28 +103,17 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
 
     public IEnumerable<string> Files(IMajorRecordGetter record) => (record switch
     {
-        IHeadPartGetter part => [Under("Meshes", part.Model?.File), .. part.Parts.Select(p => Under("Meshes", p.FileName))],
-        IArmorAddonGetter addon => [.. new[] { addon.WorldModel?.Male, addon.WorldModel?.Female, addon.FirstPersonModel?.Male, addon.FirstPersonModel?.Female }.Select(m => Under("Meshes", m?.File))],
-        IArtObjectGetter art => [Under("Meshes", art.Model?.File)],
+        IHeadPartGetter part => [DataPath.Below("Meshes", part.Model?.File), .. part.Parts.Select(p => DataPath.Below("Meshes", p.FileName))],
+        IArmorAddonGetter addon => [.. new[] { addon.WorldModel?.Male, addon.WorldModel?.Female, addon.FirstPersonModel?.Male, addon.FirstPersonModel?.Female }.Select(m => DataPath.Below("Meshes", m?.File))],
+        IArtObjectGetter art => [DataPath.Below("Meshes", art.Model?.File)],
         ITextureSetGetter set =>
         [
-            .. new[] { set.Diffuse, set.NormalOrGloss, set.Glow, set.Height, set.Environment, set.Wrinkles, set.Multilayer, set.SmoothSpec }.Select(t => Under("Textures", t)),
-            Under("Materials", set.Material),
+            .. new[] { set.Diffuse, set.NormalOrGloss, set.Glow, set.Height, set.Environment, set.Wrinkles, set.Multilayer, set.SmoothSpec }.Select(t => DataPath.Below("Textures", t)),
+            DataPath.Below("Materials", set.Material),
         ],
-        IMaterialSwapGetter swap => swap.Substitutions.Select(s => Under("Materials", s.ReplacementMaterial)),
+        IMaterialSwapGetter swap => swap.Substitutions.Select(s => DataPath.Below("Materials", s.ReplacementMaterial)),
         _ => [],
     }).OfType<string>();
-
-    // the game reads these paths below their folder, whether or not they name it
-    private static string? Under(string folder, string? file)
-    {
-        if (string.IsNullOrWhiteSpace(file))
-        {
-            return null;
-        }
-        var path = file.Replace('\\', '/').TrimStart('/');
-        return $"{folder}/{(path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase) ? path[(folder.Length + 1)..] : path)}";
-    }
 
     private static FormKey Swap(IModelGetter? model) => model?.MaterialSwap.FormKey ?? FormKey.Null;
 

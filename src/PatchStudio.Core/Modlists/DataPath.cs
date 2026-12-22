@@ -16,6 +16,24 @@ internal static class DataPath
     /// <summary>The first folder of a path, or null for a file at the root.</summary>
     public static string? TopFolder(string path) => path.IndexOf('/', StringComparison.Ordinal) is var slash and > 0 ? path[..slash] : null;
 
+    /// <summary>The data path of a file a record names relative to a folder of the data folder; null for none.</summary>
+    /// <param name="folder">Such as <c>Meshes</c>.</param>
+    /// <param name="file">Either separator; may name the folder too, or be a full path on its author's machine.</param>
+    public static string? Below(string folder, string? file)
+    {
+        if (string.IsNullOrWhiteSpace(file))
+        {
+            return null;
+        }
+        var path = file.Replace('\\', '/').TrimStart('/');
+        var inData = $"/Data/{folder}/";
+        if ($"/{path}".IndexOf(inData, StringComparison.OrdinalIgnoreCase) is var at and >= 0)
+        {
+            return $"{folder}/{path[(at + inData.Length - 1)..]}";
+        }
+        return $"{folder}/{(path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase) ? path[(folder.Length + 1)..] : path)}";
+    }
+
     /// <summary>Whether a normalized path is in the folder, or with nested at any depth under it.</summary>
     /// <param name="path">Normalized.</param>
     /// <param name="folder">Either separator, any case; empty for the data folder.</param>

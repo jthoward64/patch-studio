@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.NpcAppearance;
@@ -57,6 +58,7 @@ public sealed class Fallout4FaceBuildTests : IDisposable
         _hair.ValidRaces.SetTo(_races);
         _elfBody = faceA.ArmorAddons.AddNew("FaceA_BodyAA");
         _elfBody.Race.SetTo(_elf);
+        _elfBody.WorldModel = new GenderedItem<Model?>(null, new Model { File = @"C:\Projects\Fallout4\Build\PC\Data\MESHES\FaceA\Body.nif" });
         var skin = faceA.Armors.AddNew("FaceA_Skin");
         skin.Armatures.Add(new ArmorAddonModel { ArmorAddon = _elfBody.ToNullableLink<IArmorAddonGetter>() });
         var piper = faceA.Npcs.GetOrAddAsOverride(_piper);
@@ -65,7 +67,7 @@ public sealed class Fallout4FaceBuildTests : IDisposable
         piper.HeadParts.Add(_hair);
         piper.Skin.SetTo(skin);
         faceA.Npcs.GetOrAddAsOverride(_templated).HeightMin = 1.2f;
-        Write("FaceA", faceA, FaceGen(_piper), "meshes/FaceA/Hair.nif");
+        Write("FaceA", faceA, FaceGen(_piper), "meshes/FaceA/Hair.nif", "meshes/FaceA/Body.nif");
 
         var kept = new Fallout4Mod(Kept, Fallout4Release.Fallout4);
         _keptElf = kept.Races.AddNew("KeptElfRace");
@@ -174,8 +176,8 @@ public sealed class Fallout4FaceBuildTests : IDisposable
         File.ReadAllText(Path.Combine(Mod, FaceGen(_piper))).ShouldBe("FaceA");
         File.ReadAllText(Path.Combine(Mod, FaceGen(_nick))).ShouldBe("Kept");
         File.ReadAllText(Path.Combine(Mod, "meshes/FaceA/Hair.nif")).ShouldBe("FaceA");
-        new BuiltMod(Mod).Parts[BuiltPart.KeyOf("f")].Files.Keys.ShouldBe([FaceGen(_piper), FaceGen(_nick), "meshes/FaceA/Hair.nif"], ignoreOrder: true);
-        _withoutFaceA.FilesOf(_withoutFaceA.Project.Layers.Single()).Count.ShouldBe(3);
+        new BuiltMod(Mod).Parts[BuiltPart.KeyOf("f")].Files.Keys.ShouldBe([FaceGen(_piper), FaceGen(_nick), "meshes/FaceA/Hair.nif", "meshes/FaceA/Body.nif"], ignoreOrder: true);
+        _withoutFaceA.FilesOf(_withoutFaceA.Project.Layers.Single()).Count.ShouldBe(4);
         _built.Problems.OfType<FaceGenMissing>().Select(p => p.Npc).ShouldBe([_templated.FormKey]);
     }
 

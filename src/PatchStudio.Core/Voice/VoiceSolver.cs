@@ -45,11 +45,15 @@ internal sealed class VoiceSolver
             return [];
         }
         var plugin = responses.Topic.ModKey;
-        if (!_questVoices.TryGetValue((responses.Quest, plugin), out var questVoices))
+        var said = Said(responses, quest, plugin);
+        if (responses.SceneAlias is null || quest.InScenes)
         {
-            _questVoices[(responses.Quest, plugin)] = questVoices = Conditions(quest.Conditions, quest, plugin, 0);
+            if (!_questVoices.TryGetValue((responses.Quest, plugin), out var questVoices))
+            {
+                _questVoices[(responses.Quest, plugin)] = questVoices = Conditions(quest.Conditions, quest, plugin, 0);
+            }
+            said = said.And(questVoices);
         }
-        var said = Said(responses, quest, plugin).And(questVoices);
         if (responses.Shared)
         {
             said = said.And(Users(responses.Key, plugin));
@@ -141,10 +145,15 @@ internal sealed class VoiceSolver
         {
             return Alias(other, external.Alias, plugin, depth + 1);
         }
+        if (alias.Voice is { } only && _universe.Voice(only) is { } forcing)
+        {
+            return _universe.Whole([forcing]);
+        }
         var also = alias.Voices is not { } more ? null
             : _universe.Voice(more) is { } voice ? _universe.Whole([voice])
             : _speech.List(more) is { } items ? _universe.Whole(items.Select(_universe.Voice).OfType<int>()).Or(_universe.Speakers(items))
             : _universe.IsSpeaker(more) ? _universe.Speakers([more])
+            : _speech.Groups.TryGetValue((SpokenTest.Faction, more, 0), out var members) ? _universe.Speakers(members)
             : null;
         VoiceSet With(VoiceSet set) => also is null ? set : set.Or(also);
         return alias.Forced is { } forced && _placed(forced) is { } placed ? With(_universe.Speakers([placed]))

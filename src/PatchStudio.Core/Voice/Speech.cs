@@ -29,21 +29,23 @@ internal sealed record SpokenCondition(SpokenTest Test, FormKey Target, int Inde
 
 /// <param name="Id">Its number in its quest.</param>
 /// <param name="External">The alias of another quest it stands for.</param>
-/// <param name="Voices">An actor, or a list of voice types and actors, it also takes voices from.</param>
+/// <param name="Voices">An actor, a faction, a voice type, or a list of voice types and actors, it also takes voices from.</param>
 /// <param name="Forced">The reference it is always filled with.</param>
 /// <param name="Created">The object it makes a reference to.</param>
 /// <param name="Conditions">What whoever fills it must meet.</param>
 /// <param name="Located">A reference of its location alias's own location, of its reference type.</param>
 /// <param name="Unique">The unique actor it is filled with.</param>
-/// <param name="Matched">Whether it is filled from an event or from near another alias.</param>
+/// <param name="Matched">Whether it is filled by a search at run time, which is not worked out.</param>
+/// <param name="Voice">The voice type whoever fills it speaks with.</param>
 internal sealed record SpokenAlias(
     int Id, (FormKey Quest, int Alias)? External, FormKey? Voices, FormKey? Forced, FormKey? Created, IReadOnlyList<SpokenCondition> Conditions,
-    FormKey? Located, FormKey? Unique, bool Matched);
+    FormKey? Located, FormKey? Unique, bool Matched, FormKey? Voice);
 
 /// <param name="Exported">False when its dialogue is kept out of voice export.</param>
 /// <param name="Conditions">Its dialogue conditions.</param>
+/// <param name="InScenes">Whether its dialogue conditions also hold for what its scenes have said.</param>
 /// <param name="Aliases">Its reference aliases.</param>
-internal sealed record SpokenQuest(bool Exported, IReadOnlyList<SpokenCondition> Conditions, IReadOnlyList<SpokenAlias> Aliases);
+internal sealed record SpokenQuest(bool Exported, IReadOnlyList<SpokenCondition> Conditions, bool InScenes, IReadOnlyList<SpokenAlias> Aliases);
 
 /// <param name="Number">The response number.</param>
 /// <param name="FileName">The sound file's name without extension, the same under every voice type.</param>

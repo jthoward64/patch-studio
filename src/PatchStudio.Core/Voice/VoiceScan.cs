@@ -27,10 +27,6 @@ internal static class VoiceScan
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(references);
-        if (KnownGames.For(data.Source.Release).VoiceLines is not { } voices)
-        {
-            return VoiceReading.None;
-        }
         var reader = new PluginReader(data);
         var unreadable = new HashSet<ModKey>();
         var opened = new List<IModDisposeGetter>();
@@ -48,7 +44,7 @@ internal static class VoiceScan
                 }
             }
             var given = new VoiceFiles(data.FilesUnder(Folder).Where(f => Extensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase)));
-            using var speech = voices.Read(opened);
+            using var speech = KnownGames.For(data.Source.Release).VoiceLines.Read(opened);
             var placed = references();
             var solver = new VoiceSolver(
                 speech, opened.ToDictionary(m => m.ModKey, m => (IReadOnlyList<ModKey>)[.. m.MasterReferences.Select(r => r.Master)]), r => placed.Find(r)?.Base);
@@ -83,7 +79,7 @@ internal static class VoiceScan
                     }
                     else
                     {
-                        unvoiced.Add(new(responses.Key, line.Number, plugin, line.FileName, speaking, given.OtherName(plugin, line.FileName)));
+                        unvoiced.Add(new(responses.Key, line.Number, plugin, line.FileName, speaking, given.OtherName(responses.Key, line.Number)));
                     }
                 }
             }

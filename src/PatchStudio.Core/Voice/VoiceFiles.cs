@@ -41,10 +41,10 @@ internal sealed class VoiceFiles
     /// <summary>Whether any voice type of the plugin has a file of the name.</summary>
     public bool Named(ModKey plugin, string name) => _named.Contains($"{plugin.FileName}/{name}");
 
-    /// <summary>A file of the plugin for the name's record and line number, whatever the rest of its name.</summary>
-    public string? OtherName(ModKey plugin, string name) => _numbered.GetValueOrDefault($"{plugin.FileName}/{Numbered(name)}");
+    /// <summary>A file of the plugin for the record and line number, whatever the rest of its name.</summary>
+    public string? OtherName(FormKey record, int line) => _numbered.GetValueOrDefault($"{record.ModKey.FileName}/{record.ID:X8}_{line}");
 
-    // a name ends in its record's ID and its line's number
+    // most names end in the record's ID and the line's number
     private static string Numbered(string name)
     {
         var number = name.AsSpan().LastIndexOf('_');

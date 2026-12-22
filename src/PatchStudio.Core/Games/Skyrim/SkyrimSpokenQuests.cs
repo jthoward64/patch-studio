@@ -17,11 +17,9 @@ namespace PatchStudio.Core.Games.Skyrim;
 /// <summary>Skyrim's quests, aliases and conditions as far as they tell who speaks.</summary>
 internal sealed class SkyrimSpokenQuests(ILinkCache<ISkyrimMod, ISkyrimModGetter> links)
 {
-    private const double Tolerance = 0.001;
-
     public SpokenQuest? Quest(FormKey key) => !links.TryResolve<IQuestGetter>(key, out var quest) ? null : new(
         (quest.Flags & Mutagen.Bethesda.Skyrim.Quest.Flag.ExcludeFromDialogExport) == 0,
-        [.. quest.DialogConditions.Select(Condition)],
+        [.. quest.DialogConditions.Select(Condition)], InScenes: true,
         [.. quest.Aliases.Select(a => Alias(quest, a))]);
 
     public SpokenCondition Condition(IConditionGetter condition)
@@ -51,7 +49,7 @@ internal sealed class SkyrimSpokenQuests(ILinkCache<ISkyrimMod, ISkyrimModGetter
         Key(alias.VoiceTypes.FormKey), Key(alias.ForcedReference.FormKey), Key(alias.CreateReferenceToObject?.Object.FormKey ?? FormKey.Null),
         [.. alias.Conditions.Select(Condition)],
         Located(quest, alias), Key(alias.UniqueActor.FormKey),
-        alias.FindMatchingRefFromEvent is not null || alias.FindMatchingRefNearAlias is not null);
+        alias.FindMatchingRefFromEvent is not null || alias.FindMatchingRefNearAlias is not null, null);
 
     // a reference of the alias's reference type in the location its location alias names
     private FormKey? Located(IQuestGetter quest, IQuestAliasGetter alias) =>
@@ -66,26 +64,23 @@ internal sealed class SkyrimSpokenQuests(ILinkCache<ISkyrimMod, ISkyrimModGetter
         where T : class, IMajorRecordGetter =>
         link.UsesLink() ? link.Link.FormKey : FormKey.Null;
 
-    // whether the comparison asks for the test to be true: equal to 1, or not equal to 0
-    private bool Holds(IConditionGetter condition)
-    {
-        var wanted = condition.CompareOperator switch
+    private bool Holds(IConditionGetter condition) => Asked.True(
+        condition.CompareOperator switch
         {
-            CompareOperator.EqualTo => 1,
-            CompareOperator.NotEqualTo => 0,
-            _ => (int?)null,
-        };
-        return wanted is { } value && condition switch
+            CompareOperator.EqualTo => true,
+            CompareOperator.NotEqualTo => false,
+            _ => null,
+        },
+        condition switch
         {
-            IConditionFloatGetter number => Math.Abs(number.ComparisonValue - value) < Tolerance,
-            IConditionGlobalGetter global => global.ComparisonValue.TryResolve(links, out var record) && record switch
+            IConditionFloatGetter number => number.ComparisonValue,
+            IConditionGlobalGetter global when global.ComparisonValue.TryResolve(links, out var record) => record switch
             {
-                IGlobalFloatGetter { Data: { } data } => Math.Abs(data - value) < Tolerance,
-                IGlobalIntGetter { Data: { } data } => data == value,
-                IGlobalShortGetter { Data: { } data } => data == value,
-                _ => false,
+                IGlobalFloatGetter { Data: { } data } => data,
+                IGlobalIntGetter { Data: { } data } => data,
+                IGlobalShortGetter { Data: { } data } => data,
+                _ => null,
             },
-            _ => false,
-        };
-    }
+            _ => null,
+        });
 }

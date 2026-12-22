@@ -68,9 +68,9 @@ internal sealed class SkyrimVoiceLines : IVoiceLines
         return new Speech(links)
         {
             Voices = voices,
-            Speakers = speakers.Speakers,
-            Groups = speakers.Groups,
-            Looping = speakers.Looping,
+            Speakers = speakers.Book.Speakers,
+            Groups = speakers.Book.Groups,
+            Looping = speakers.Book.Looping,
             List = key => links.TryResolve<IFormListGetter>(key, out var list) ? [.. list.Items.Select(i => i.FormKey)] : null,
             Quest = quests.Quest,
             SharedUsers = links.PriorityOrder.WinningOverrides<IDialogResponsesGetter>().Where(r => !r.ResponseData.IsNull)

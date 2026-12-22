@@ -21,7 +21,7 @@ internal sealed class SkyrimGame : IGame
 
     public INpcAppearance NpcAppearance { get; } = new SkyrimNpcAppearance();
 
-    public IVoiceLines? VoiceLines { get; } = new SkyrimVoiceLines();
+    public IVoiceLines VoiceLines { get; } = new SkyrimVoiceLines();
 
     public Type Armor => typeof(IArmorGetter);
 

@@ -17,108 +17,65 @@ namespace PatchStudio.Core.Games.Skyrim;
 internal sealed class SkyrimSpeakers
 {
     private readonly ILinkCache<ISkyrimMod, ISkyrimModGetter> _links;
-    private readonly HashSet<FormKey> _voices;
-    private readonly Dictionary<FormKey, IReadOnlyList<FormKey>> _speakers = [];
-    private readonly Dictionary<(SpokenTest Test, FormKey Target, int Index), List<FormKey>> _groups = [];
-    private readonly HashSet<FormKey> _looping = [];
 
     public SkyrimSpeakers(ILinkCache<ISkyrimMod, ISkyrimModGetter> links, IEnumerable<FormKey> voices)
     {
-        (_links, _voices) = (links, [.. voices]);
+        _links = links;
+        HashSet<FormKey> known = [.. voices];
         var children = links.PriorityOrder.WinningOverrides<IRaceGetter>().Where(r => (r.Flags & Race.Flag.Child) != 0).Select(r => r.FormKey).ToHashSet();
         var (factions, classes) = (new Dictionary<FormKey, IReadOnlyList<FormKey>>(), new Dictionary<FormKey, IReadOnlyList<FormKey>>());
+        var voice = Reading(n => known.Contains(n.Voice.FormKey) ? [n.Voice.FormKey] : (n.Configuration.TemplateFlags & NpcConfiguration.TemplateFlag.Traits) != 0 ? null : []);
+        var faction = Reading(n => (n.Configuration.TemplateFlags & NpcConfiguration.TemplateFlag.Factions) == 0
+            ? [.. n.Factions.Where(f => !f.Faction.IsNull).Select(f => f.Faction.FormKey)] : null);
+        var @class = Reading(n => (n.Configuration.TemplateFlags & NpcConfiguration.TemplateFlag.Stats) == 0 && !n.Class.IsNull ? [n.Class.FormKey] : null);
         foreach (var list in links.PriorityOrder.WinningOverrides<ILeveledNpcGetter>())
         {
-            _ = Voices(list.FormKey, list.FormKey);
+            _ = Book.Voices(list.FormKey, voice);
         }
         foreach (var npc in links.PriorityOrder.WinningOverrides<INpcGetter>())
         {
-            _ = Voices(npc.FormKey, npc.FormKey);
-            var flags = npc.Configuration.TemplateFlags;
-            foreach (var faction in Follow(npc.FormKey, npc.FormKey, n => (n.Configuration.TemplateFlags & NpcConfiguration.TemplateFlag.Factions) == 0
-                ? [.. n.Factions.Where(f => !f.Faction.IsNull).Select(f => f.Faction.FormKey)] : null, [], factions))
+            _ = Book.Voices(npc.FormKey, voice);
+            foreach (var of in Book.Follow(npc.FormKey, faction, factions))
             {
-                Add(SpokenTest.Faction, faction, 0, npc.FormKey);
+                Book.Add(SpokenTest.Faction, of, 0, npc.FormKey);
             }
-            foreach (var @class in Follow(npc.FormKey, npc.FormKey, n => (n.Configuration.TemplateFlags & NpcConfiguration.TemplateFlag.Stats) == 0 && !n.Class.IsNull
-                ? [n.Class.FormKey] : null, [], classes))
+            foreach (var of in Book.Follow(npc.FormKey, @class, classes))
             {
-                Add(SpokenTest.Class, @class, 0, npc.FormKey);
+                Book.Add(SpokenTest.Class, of, 0, npc.FormKey);
             }
-            if ((flags & NpcConfiguration.TemplateFlag.Traits) != 0)
+            if ((npc.Configuration.TemplateFlags & NpcConfiguration.TemplateFlag.Traits) != 0)
             {
                 continue;
             }
-            Add(SpokenTest.Sex, FormKey.Null, (npc.Configuration.Flags & NpcConfiguration.Flag.Female) != 0 ? 1 : 0, npc.FormKey);
+            Book.Add(SpokenTest.Sex, FormKey.Null, (npc.Configuration.Flags & NpcConfiguration.Flag.Female) != 0 ? 1 : 0, npc.FormKey);
             if (!npc.Race.IsNull)
             {
-                Add(SpokenTest.Race, npc.Race.FormKey, 0, npc.FormKey);
+                Book.Add(SpokenTest.Race, npc.Race.FormKey, 0, npc.FormKey);
                 if (children.Contains(npc.Race.FormKey))
                 {
-                    Add(SpokenTest.Child, FormKey.Null, 0, npc.FormKey);
+                    Book.Add(SpokenTest.Child, FormKey.Null, 0, npc.FormKey);
                 }
             }
         }
         foreach (var activator in links.PriorityOrder.WinningOverrides<ITalkingActivatorGetter>())
         {
-            _speakers[activator.FormKey] = _voices.Contains(activator.Voice.FormKey) ? [activator.Voice.FormKey] : [];
+            Book.Voiced(activator.FormKey, known.Contains(activator.Voice.FormKey) ? [activator.Voice.FormKey] : []);
         }
         // a quest can put the unique actor of an alias into factions
         foreach (var alias in links.PriorityOrder.WinningOverrides<IQuestGetter>().SelectMany(q => q.Aliases).Where(a => !a.UniqueActor.IsNull))
         {
-            foreach (var faction in alias.Factions.Where(f => !f.IsNull))
+            foreach (var of in alias.Factions.Where(f => !f.IsNull))
             {
-                Add(SpokenTest.Faction, faction.FormKey, 0, alias.UniqueActor.FormKey);
+                Book.Add(SpokenTest.Faction, of.FormKey, 0, alias.UniqueActor.FormKey);
             }
         }
     }
 
-    public IReadOnlyDictionary<FormKey, IReadOnlyList<FormKey>> Speakers => _speakers;
+    public SpeakerBook Book { get; } = new();
 
-    public IReadOnlyDictionary<(SpokenTest Test, FormKey Target, int Index), IReadOnlyList<FormKey>> Groups =>
-        _groups.ToDictionary(g => g.Key, g => (IReadOnlyList<FormKey>)g.Value);
-
-    public IReadOnlyList<FormKey> Looping => [.. _looping];
-
-    private void Add(SpokenTest test, FormKey target, int index, FormKey speaker)
-    {
-        if (!_groups.TryGetValue((test, target, index), out var group))
-        {
-            _groups[(test, target, index)] = group = [];
-        }
-        group.Add(speaker);
-    }
-
-    private IReadOnlyList<FormKey> Voices(FormKey spawn, FormKey from) => Follow(
-        spawn, from,
-        n => _voices.Contains(n.Voice.FormKey) ? [n.Voice.FormKey] : (n.Configuration.TemplateFlags & NpcConfiguration.TemplateFlag.Traits) != 0 ? null : [],
-        [], _speakers);
-
-    /// <summary>What an actor has, or its template when it takes that from one, or everything a leveled list's entries have.</summary>
-    /// <param name="spawn">The actor or leveled list.</param>
-    /// <param name="from">The record that led to it.</param>
-    /// <param name="own">What an actor has itself; null to ask its template.</param>
-    /// <param name="walked">The records on the way to it.</param>
-    /// <param name="found">Where to keep and look up what each record was found to have.</param>
-    private IReadOnlyList<FormKey> Follow(
-        FormKey spawn, FormKey from, Func<INpcGetter, IReadOnlyList<FormKey>?> own, HashSet<FormKey> walked, Dictionary<FormKey, IReadOnlyList<FormKey>> found)
-    {
-        if (found.TryGetValue(spawn, out var known))
-        {
-            return known;
-        }
-        if (!walked.Add(spawn))
-        {
-            _ = _looping.Add(from);
-            return [];
-        }
-        var has =
-            _links.TryResolve<INpcGetter>(spawn, out var npc) ? own(npc) ?? (npc.Template.IsNull ? [] : Follow(npc.Template.FormKey, spawn, own, walked, found))
-            : _links.TryResolve<ILeveledNpcGetter>(spawn, out var list)
-                ? [.. (list.Entries ?? []).Select(e => e.Data?.Reference.FormKey ?? FormKey.Null).Where(k => !k.IsNull).Distinct().SelectMany(k => Follow(k, spawn, own, walked, found)).Distinct()]
-            : [];
-        _ = walked.Remove(spawn);
-        found[spawn] = has;
-        return has;
-    }
+    // an actor's own, or its template's when own gives none; a leveled list's entries
+    private SpawnRead Reading(Func<INpcGetter, IReadOnlyList<FormKey>?> own) => key =>
+        _links.TryResolve<INpcGetter>(key, out var npc) ? (own(npc), [npc.Template.FormKey])
+        : _links.TryResolve<ILeveledNpcGetter>(key, out var list) ? (null, [.. (list.Entries ?? []).Select(e => e.Data?.Reference.FormKey ?? FormKey.Null)])
+        : null;
 }

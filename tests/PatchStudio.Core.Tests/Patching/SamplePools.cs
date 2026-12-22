@@ -40,7 +40,7 @@ internal sealed class SamplePools(IReadOnlyList<FormKey> keywords, IReadOnlyList
     public RecordCondition Condition(Lcg random) =>
         new("GetGlobalValue", random.Next(2) == 0 ? Form(random) : null, "EqualTo", random.Next(3), random.Next(3) == 0 ? Form(random) : null);
 
-    public Change Change(Lcg random) => random.Next(42) switch
+    public Change Change(Lcg random) => random.Next(43) switch
     {
         0 => new AddKeyword(Keyword(random)),
         1 => new RemoveKeyword(Keyword(random)),
@@ -83,6 +83,7 @@ internal sealed class SamplePools(IReadOnlyList<FormKey> keywords, IReadOnlyList
         38 => new NotTrait("patcher:Trait"),
         39 => new RenameObjectTemplates("From", "To"),
         40 => new SetText(One<RecordText>(random), $"text {random.Next(3)}", random.Next(2) == 0 ? null : random.Next(2)),
+        41 => new SetStatRange(One<NpcStat>(random), new StatRange(random.Next(3), 3 + random.Next(3), Enabled: random.Next(2) == 0)),
         _ => new CarryField("Field"),
     };
 

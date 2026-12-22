@@ -22,7 +22,7 @@
     <value>un filtro que SCOURGE no puede leer; omitido</value>
   </data>
   <data name="ProblemDropped" xml:space="preserve">
-    <value>un filtro sin Forms, Races, Factions ni Keywords en el orden de carga; SCOURGE lo descarta</value>
+    <value>un filtro sin Forms, Races, Factions ni palabras clave en el orden de carga; SCOURGE lo descarta</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>un FormID que SCOURGE no puede leer; entrada omitida</value>

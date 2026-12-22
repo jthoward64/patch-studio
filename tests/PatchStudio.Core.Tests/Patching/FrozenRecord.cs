@@ -63,6 +63,8 @@ internal sealed class FrozenRecord(IRecordContext record, IEnumerable<string> ed
 
     public IReadOnlySet<FormKey>? EffectKeywords { get; } = Copy(record.EffectKeywords);
 
+    public IReadOnlyDictionary<NpcStat, StatRange> StatRanges { get; } = record.StatRanges.ToDictionary();
+
     public IMajorRecordGetter Record { get; } = record.Record;
 
     public double? Field(RecordField field) => _fields[field];

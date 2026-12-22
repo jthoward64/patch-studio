@@ -22,7 +22,7 @@
     <value>SCOURGE が読めないフィルター。除外</value>
   </data>
   <data name="ProblemDropped" xml:space="preserve">
-    <value>ロード順に Forms、Races、Factions、Keywords のどれもないフィルター。SCOURGE は破棄する</value>
+    <value>ロード順に Forms、Races、Factions、キーワード のどれもないフィルター。SCOURGE は破棄する</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>SCOURGE が読めない FormID。項目は除外</value>

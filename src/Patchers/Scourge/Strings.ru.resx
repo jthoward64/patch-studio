@@ -22,7 +22,7 @@
     <value>фильтр, который SCOURGE не может прочитать; пропущен</value>
   </data>
   <data name="ProblemDropped" xml:space="preserve">
-    <value>фильтр без Forms, Races, Factions и Keywords в порядке загрузки; SCOURGE его отбрасывает</value>
+    <value>фильтр без Forms, Races, Factions и ключевых слов в порядке загрузки; SCOURGE его отбрасывает</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>FormID, который SCOURGE не может прочитать; запись пропущена</value>

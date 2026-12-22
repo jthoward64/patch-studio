@@ -22,7 +22,7 @@
     <value>SCOURGE 無法讀取的篩選器；已略過</value>
   </data>
   <data name="ProblemDropped" xml:space="preserve">
-    <value>載入順序中沒有任何 Forms、Races、Factions 或 Keywords 的篩選器；SCOURGE 會捨棄它</value>
+    <value>載入順序中沒有任何 Forms、Races、Factions 或 關鍵字 的篩選器；SCOURGE 會捨棄它</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>SCOURGE 無法讀取的 FormID；條目已略過</value>

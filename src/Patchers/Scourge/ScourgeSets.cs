@@ -7,6 +7,7 @@ using System.Text;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Scourge;
 
@@ -45,7 +46,7 @@ internal static class ScourgeSets
     private static string Title(List<IRecordContext> races, List<IRecordContext> npcs)
     {
         var named = (races.Count > 0 ? races : npcs).Select(r => r.Name ?? r.EditorId ?? r.FormKey.ToString()).Distinct(StringComparer.Ordinal).ToList();
-        var listed = string.Join(", ", named.Take(Listed));
+        var listed = Punctuation.List(named.Take(Listed));
         return named.Count > Listed ? $"{listed} +{(named.Count - Listed).ToString(CultureInfo.InvariantCulture)}" : listed;
     }
 

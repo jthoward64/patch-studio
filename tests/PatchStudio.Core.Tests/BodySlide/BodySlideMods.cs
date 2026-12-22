@@ -44,19 +44,23 @@ internal sealed class BodySlideMods : IDisposable
         </SliderSet>
         """;
 
+    /// <summary>The shape of <see cref="Boots"/>.</summary>
+    public static string ShapeName { get; } = ShapeOf(new MemoryStream(Boots)).Name.String;
+
     /// <summary>As <see cref="Set"/>, over the shape of <see cref="Boots"/>.</summary>
     public static string RealSet(string name, string output, string sliders) =>
-        Set(name, output, sliders).Replace("<Shape target=\"S\">S</Shape>", $"<Shape target=\"S\">{ShapeOf(new MemoryStream(Boots)).Name.String}</Shape>", StringComparison.Ordinal);
+        Set(name, output, sliders).Replace("<Shape target=\"S\">S</Shape>", $"<Shape target=\"S\">{ShapeName}</Shape>", StringComparison.Ordinal);
 
     public static string Slider(string name, string file, string attributes = "") =>
         $"""<Slider name="{name}" small="0" big="0" {attributes}><Data name="S{name}" target="S" local="true">{file}</Data></Slider>""";
 
     /// <param name="path">Under <c>ShapeData</c>.</param>
     /// <param name="content">What it holds.</param>
-    public void Mesh(string path, byte[] content) => Tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/Mod/{Tool}/ShapeData/{path}", content);
+    /// <param name="mod">The mod's name.</param>
+    public void Mesh(string path, byte[] content, string mod = "Mod") => Tree.File($"{TestAmethyst.Skyrim}/profiles/P/mods/{mod}/{Tool}/ShapeData/{path}", content);
 
     /// <summary>What a slider does, under <c>ShapeData</c>.</summary>
-    public void Sliders(string path, IEnumerable<(int Vertex, Vector3 By)> moved)
+    public void Sliders(string path, IEnumerable<(int Vertex, Vector3 By)> moved, string mod = "Mod")
     {
         var all = moved.ToList();
         using var content = new MemoryStream();
@@ -69,7 +73,7 @@ internal sealed class BodySlideMods : IDisposable
             writer.Write(by.Y);
             writer.Write(by.Z);
         }
-        Mesh(path, content.ToArray());
+        Mesh(path, content.ToArray(), mod);
     }
 
     public static List<Vector3> Vertices(Stream mesh) => [.. ShapeOf(mesh).VertexPositions];

@@ -77,19 +77,20 @@ public sealed class BodySlideData
     {
         ArgumentNullException.ThrowIfNull(data);
         var folder = FolderOf(data.Source.Release);
-        var reader = new OutfitReader(f => data.LoosePath(f) is not null, $"{folder}/ShapeData");
+        var reader = new OutfitReader(f => data.LoosePath(f) is not null, folder);
         var sets = Files(data, $"{folder}/SliderSets", "SliderSetInfo", ".osp", ".xml");
         var groups = Files(data, $"{folder}/SliderGroups", "SliderGroups", ".xml");
         var presets = Files(data, $"{folder}/SliderPresets", "SliderPresets", ".xml");
         var outfits = sets.AsParallel().AsOrdered().Where(f => f.Root is not null).SelectMany(f => reader.Read(f.Name, f.Root!)).ToList();
+        var links = new ProjectLinks([.. outfits.Select(o => o.Project)], f => data.LoosePath(f) is not null, folder);
         return new(
             folder,
-            [.. outfits.Select(o => o.Outfit).OfType<Outfit>()],
+            [.. outfits.Where(o => o.Outfit is not null).Select(o => links.Linked(o.Outfit!, o.Project))],
             Members(groups),
             [.. presets.Where(f => f.Root is not null).SelectMany(f => PresetReader.Read(f.Name, f.Root!)).OrderBy(p => p.Id.Name, StringComparer.OrdinalIgnoreCase)])
         {
             Unreadable = [.. sets.Concat(groups).Concat(presets).Where(f => f.Root is null).Select(f => f.Path)],
-            Unusable = [.. outfits.Where(o => o.Outfit is null).Select(o => o.Id)],
+            Unusable = [.. outfits.Where(o => o.Outfit is null && !o.Project.AddOn).Select(o => o.Project.Id)],
         };
     }
 

@@ -7,14 +7,25 @@
 
 #include "utils/PlatformUtil.h"
 
+#include <algorithm>
+#include <cerrno>
+#include <cstdio>
 #include <filesystem>
 #include <mutex>
 #include <shared_mutex>
+#include <unordered_map>
 #include <vector>
 
 namespace {
-// no path of the system starts with it
+// no path of the system has it
 constexpr char Mark = '\x1f';
+
+// absolute, as BodySlide puts the project path before any other
+#ifdef _WINDOWS
+constexpr const char* Start = "C:\\";
+#else
+constexpr const char* Start = "/";
+#endif
 
 using Paths = std::unordered_map<std::string, std::string>;
 
@@ -47,13 +58,26 @@ std::string Plain(const std::string& path) {
 	return plain;
 }
 
+// what is between the marks, and where what follows them starts; 0 for a path of the system
+size_t Split(const std::string& path, std::string& id) {
+	const size_t start = path.find(Mark);
+	if (start == std::string::npos)
+		return 0;
+	const size_t end = path.find(Mark, start + 1);
+	if (end == std::string::npos)
+		return 0;
+	id = path.substr(start + 1, end - start - 1);
+	return end + 1;
+}
+
 // empty when there is no such file
 std::string Real(const std::string& path) {
-	if (path.empty() || path[0] != Mark)
+	std::string id;
+	const size_t end = Split(path, id);
+	if (end == 0)
 		return path;
-	const size_t end = path.find(Mark, 1) + 1;
 	std::shared_lock<std::shared_mutex> reading(lock);
-	const auto files = known.find(path.substr(0, end));
+	const auto files = known.find(id);
 	if (files == known.end())
 		return {};
 	const auto file = files->second.find(Plain(path.substr(end)));
@@ -66,14 +90,60 @@ Files::Files(int count, const char* const* paths, const char* const* real) {
 	for (int i = 0; i < count; i++)
 		files[Plain(paths[i])] = real[i];
 	std::unique_lock<std::shared_mutex> writing(lock);
-	root = Mark + std::to_string(++last) + Mark;
-	known[root] = std::move(files);
+	id = std::to_string(++last);
+	root = Start + (Mark + id) + Mark + "/";
+	known[id] = std::move(files);
 }
 
 Files::~Files() {
 	std::unique_lock<std::shared_mutex> writing(lock);
-	known.erase(root);
+	known.erase(id);
 }
+
+std::vector<std::string> Files::Under(const std::string& folder) {
+	std::string id;
+	const size_t end = Split(folder, id);
+	std::vector<std::string> found;
+	if (end == 0)
+		return found;
+	const std::string start = Plain(folder.substr(end)) + "/";
+	std::shared_lock<std::shared_mutex> reading(lock);
+	const auto files = known.find(id);
+	if (files == known.end())
+		return found;
+	for (auto& file : files->second)
+		if (file.first.compare(0, start.size(), start) == 0)
+			found.push_back(folder.substr(0, end) + "/" + file.first);
+	std::sort(found.begin(), found.end());
+	return found;
+}
+
+bool Files::Same(const std::string& path, const std::string& other) {
+	const std::string real = Real(path);
+	return !real.empty() && real == Real(other);
+}
+
+#ifndef _WINDOWS
+// BodySlide opens slider set files with fopen, which the linker takes here
+extern "C" {
+FILE* __real_fopen(const char* path, const char* mode);
+FILE* __wrap_fopen(const char* path, const char* mode);
+FILE* __wrap_fopen64(const char* path, const char* mode);
+
+FILE* __wrap_fopen(const char* path, const char* mode) {
+	const std::string real = Real(path);
+	if (real.empty()) {
+		errno = ENOENT;
+		return nullptr;
+	}
+	return __real_fopen(real.c_str(), mode);
+}
+
+FILE* __wrap_fopen64(const char* path, const char* mode) {
+	return __wrap_fopen(path, mode);
+}
+}
+#endif
 
 namespace PlatformUtil {
 #ifdef _WINDOWS
@@ -84,7 +154,9 @@ std::string WideToMultiByteACP(const std::wstring& text) {
 	return result;
 }
 
-std::wstring MultiByteToWideUTF8(const std::string& text) {
+// of paths alone, before BodySlide opens a slider set file
+std::wstring MultiByteToWideUTF8(const std::string& path) {
+	const std::string text = Real(path);
 	const int size = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
 	std::wstring result(size, 0);
 	MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), result.data(), size);

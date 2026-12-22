@@ -17,7 +17,7 @@ internal static partial class Native
         Directory.CreateDirectory(Path.GetDirectoryName(output)!);
         var problem = new byte[4096];
         var failed = BuildOutfit(
-            outfit.Project, outfit.Name, request.Fallout ? 1 : 0, request.ShapeData,
+            request.Folder, outfit.Project, outfit.Name, request.Fallout ? 1 : 0,
             outfit.Files.Count, [.. outfit.Files.Keys], [.. outfit.Files.Values],
             outfit.Sliders.Count, [.. outfit.Sliders.Keys], [.. outfit.Sliders.Values.Select(s => s.Small ?? float.NaN)], [.. outfit.Sliders.Values.Select(s => s.Big ?? float.NaN)],
             outfit.Zaps.Count, [.. outfit.Zaps.Keys], [.. outfit.Zaps.Values.Select(on => on ? (byte)1 : (byte)0)],
@@ -37,7 +37,7 @@ internal static partial class Native
     [LibraryImport("patchstudio-bodyslide", EntryPoint = "patchstudio_build_outfit", StringMarshalling = StringMarshalling.Utf8)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
     private static partial int BuildOutfit(
-        string project, string outfit, int fallout, string shapeData,
+        string folder, string project, string outfit, int fallout,
         int fileCount, string[] paths, string[] real,
         int sliderCount, string[] sliders, float[] small, float[] big,
         int zapCount, string[] zaps, byte[] on,

@@ -30,7 +30,7 @@ public sealed class OutfitRecipes(GameData data)
             _shapes.GetOrAdd(build.Preset.Sliders, Shape),
             build.Morphs && outfit.Morphs ? "morphs" : "",
             .. build.Zaps.OrderBy(z => z.Key, StringComparer.Ordinal).Select(z => $"zap|{z.Key}|{z.Value}"),
-            .. outfit.Data.Prepend(outfit.Mesh ?? "").Select(Stamp),
+            .. outfit.Data.Concat(outfit.LinkedFiles).Prepend(outfit.Mesh ?? "").Select(Stamp),
         ]));
     }
 

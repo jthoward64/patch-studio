@@ -4,7 +4,7 @@
 #pragma once
 
 #include <string>
-#include <unordered_map>
+#include <vector>
 
 // Files BodySlide finds under paths of their own for as long as this lives, from any thread.
 class Files {
@@ -17,6 +17,12 @@ public:
 	// What BodySlide has to put before a path to get one of these.
 	const std::string& Root() const { return root; }
 
+	// Those anywhere under a folder that starts with a root, with its root, by path.
+	static std::vector<std::string> Under(const std::string& folder);
+	// Whether both are the same file, and there.
+	static bool Same(const std::string& path, const std::string& other);
+
 private:
+	std::string id;
 	std::string root;
 };

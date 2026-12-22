@@ -24,18 +24,19 @@ internal static class BuildRequests
     /// <param name="output">The folder to write into, as if it were the data folder.</param>
     /// <param name="outfits">The outfits.</param>
     public static BuildRequest Of(GameData data, string output, IReadOnlyList<RequestedOutfit> outfits) =>
-        new(data.Source.Release.ToCategory() == GameCategory.Fallout4, $"{BodySlideData.FolderOf(data.Source.Release)}/ShapeData", output, outfits);
+        new(data.Source.Release.ToCategory() == GameCategory.Fallout4, BodySlideData.FolderOf(data.Source.Release), output, outfits);
 
     /// <returns>Null when its slider set file is gone.</returns>
     public static RequestedOutfit? Of(GameData data, OutfitBuild build)
     {
         var outfit = build.Outfit;
-        if (data.LoosePath($"{BodySlideData.FolderOf(data.Source.Release)}/SliderSets/{outfit.Id.File}") is not { } project)
+        var project = $"{BodySlideData.FolderOf(data.Source.Release)}/SliderSets/{outfit.Id.File}";
+        if (data.LoosePath(project) is null)
         {
             return null;
         }
-        var files = outfit.Data.Prepend(outfit.Mesh!).Select(f => (Path: f, Real: data.LoosePath(f))).Where(f => f.Real is not null)
+        var files = outfit.Data.Concat(outfit.LinkedProjects).Concat(outfit.LinkedFiles).Prepend(outfit.Mesh!).Prepend(project).Select(f => (Path: f, Real: data.LoosePath(f))).Where(f => f.Real is not null)
             .DistinctBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(f => f.Path, f => f.Real!);
-        return new(project, outfit.Id.Name, outfit.Output, files, build.Preset.Sliders.ToDictionary(s => s.Key, s => new RequestedSlider(s.Value.Small, s.Value.Big)), build.Zaps, build.Morphs);
+        return new(outfit.Id.File, outfit.Id.Name, outfit.Output, files, build.Preset.Sliders.ToDictionary(s => s.Key, s => new RequestedSlider(s.Value.Small, s.Value.Big)), build.Zaps, build.Morphs);
     }
 }

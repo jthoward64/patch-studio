@@ -18,8 +18,14 @@ namespace PatchStudio.BodySlide;
 public sealed record Outfit(
     OutfitId Id, string Output, bool Weights, bool Morphs, IReadOnlyList<Zap> Zaps, string? Mesh, IReadOnlyList<string> Data, IReadOnlyList<string> Missing)
 {
-    /// <summary>Another once anything of it in its file changes.</summary>
+    /// <summary>Another once anything of it in its file changes, or of the projects it is linked to in theirs.</summary>
     public string Definition { get; init; } = "";
+
+    /// <summary>The slider set files of its base projects, and of the add-ons BodySlide adds to it, relative to the data folder.</summary>
+    public IReadOnlyList<string> LinkedProjects { get; init; } = [];
+
+    /// <summary>The meshes and slider data of those projects, relative to the data folder.</summary>
+    public IReadOnlyList<string> LinkedFiles { get; init; } = [];
 
     /// <summary>The files a build writes, relative to the data folder.</summary>
     /// <param name="morphs">Whether morphs are built.</param>

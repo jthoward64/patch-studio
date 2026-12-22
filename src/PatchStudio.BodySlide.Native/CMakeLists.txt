@@ -37,15 +37,20 @@ file(GLOB NIFLY_SOURCES CONFIGURE_DEPENDS ${NIFLY}/src/*.cpp)
 add_library(patchstudio-bodyslide SHARED
 	BuildOutfit.cpp
 	PlatformUtil.cpp
+	SliderSetIndex.cpp
 	${BODYSLIDE}/lib/TinyXML-2/tinyxml2.cpp
+	${BODYSLIDE}/src/components/AddOnSliders.cpp
+	${BODYSLIDE}/src/components/Anim.cpp
+	${BODYSLIDE}/src/components/Automorph.cpp
 	${BODYSLIDE}/src/components/DiffData.cpp
+	${BODYSLIDE}/src/components/Mesh.cpp
 	${BODYSLIDE}/src/components/SliderData.cpp
 	${BODYSLIDE}/src/components/SliderManager.cpp
 	${BODYSLIDE}/src/components/SliderPresets.cpp
 	${BODYSLIDE}/src/components/SliderSet.cpp
-	${BODYSLIDE}/src/components/SliderSetIndex.cpp
 	${BODYSLIDE}/src/components/SliderSetInheritance.cpp
 	${BODYSLIDE}/src/files/TriFile.cpp
+	${BODYSLIDE}/src/utils/AABBTree.cpp
 	${BODYSLIDE}/src/utils/ConfigurationManager.cpp
 	${BODYSLIDE}/src/utils/ProjectUtil.cpp
 	${BODYSLIDE}/src/utils/StringStuff.cpp
@@ -54,12 +59,13 @@ target_include_directories(patchstudio-bodyslide PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}
 	${BODYSLIDE}/src
 	${BODYSLIDE}/lib/TinyXML-2
+	${BODYSLIDE}/lib/gli
 	${NIFLY}/include
 	${NIFLY}/external)
 set_target_properties(patchstudio-bodyslide PROPERTIES CXX_EXTENSIONS OFF)
 target_link_libraries(patchstudio-bodyslide PRIVATE Threads::Threads wx::base)
 if(NOT WIN32)
-	target_link_options(patchstudio-bodyslide PRIVATE -Wl,--no-undefined)
+	target_link_options(patchstudio-bodyslide PRIVATE -Wl,--no-undefined -Wl,--wrap=fopen -Wl,--wrap=fopen64)
 endif()
 if(WIN32)
 	target_compile_definitions(patchstudio-bodyslide PRIVATE _WINDOWS _CRT_SECURE_NO_WARNINGS WIN32_LEAN_AND_MEAN NOMINMAX)

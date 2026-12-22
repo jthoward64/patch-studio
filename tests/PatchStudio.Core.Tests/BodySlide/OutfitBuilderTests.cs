@@ -207,6 +207,68 @@ public sealed class OutfitBuilderTests : IDisposable
     }
 
     [Fact]
+    public void AnOutfitTakesTheSlidersOfItsBaseProjectInAnotherModEvenRenamedAndIsBuiltAgainWhenThatChanges()
+    {
+        const string Mods = "+Base\n+Mod\n";
+        _mods.Mesh("Variant/shape.nif", BodySlideMods.Boots);
+        _mods.Sets("Mod", "a.osp", Moved(BodySlideMods.RealSet("Dress", "dress", """<BaseProject ProjectFile="SliderSets\old.osp" ProjectName="Old Body" ProjectID="body-1"/>"""), "Variant"));
+        void Body(float by, string other)
+        {
+            _mods.Sliders("Shape/Hips.bsd", [(0, new Vector3(0, 0, by))], "Base");
+            _mods.Sets("Base", "body.osp", BodySlideMods.RealSet("New Body", "body", BodySlideMods.Slider("Hips", "Hips.bsd")).Replace("<SliderSet ", "<SliderSet id=\"body-1\" ", StringComparison.Ordinal) + other);
+        }
+        Body(10, "");
+
+        Build(Open(With("Hips", 50), Mods)).ShouldBe((1, 0));
+        ShouldBeMoved("dress_1.nif", 5);
+
+        Body(20, "");
+        Build(Open(With("Hips", 50), Mods)).ShouldBe((1, 0));
+        ShouldBeMoved("dress_1.nif", 10);
+
+        Body(20, BodySlideMods.RealSet("Unrelated", "unrelated", ""));
+        File.SetLastWriteTimeUtc(_mods.Load(Mods).LoosePath($"{BodySlideMods.Tool}/ShapeData/Shape/Hips.bsd")!, DateTime.UnixEpoch);
+        Build(Open(With("Hips", 50), Mods)).ShouldBe((1, 0));
+        _mods.Sets("Base", "beside.osp", BodySlideMods.RealSet("Unrelated", "unrelated", ""));
+        Build(Open(With("Hips", 50), Mods)).ShouldBe((0, 0));
+    }
+
+    [Fact]
+    public void AnAddOnInAnotherModAddsItsSlidersToTheOutfitAndItsVariantsForAsLongAsItIsInstalled()
+    {
+        _mods.Sets("Mod", "a.osp", BodySlideMods.RealSet("Dress", "dress", BodySlideMods.Slider("Waist", "Waist.bsd")));
+        _mods.Sets("Mod", "b.osp", BodySlideMods.RealSet("Dress Two", "two", """<BaseProject ProjectName="Dress"/>"""));
+        _mods.Sliders("Shape/Hips.bsd", [(0, new Vector3(0, 0, 10))], "Extra");
+        _mods.Sets("Extra", "extra.osp", AddOn("Extra", "dress", "Dress", BodySlideMods.Slider("Hips", "Hips.bsd")));
+        var two = With("Hips", 50) is { } one ? one with { Custom = one.Custom!.Append(new(new("b.osp", "Dress Two"), one.Custom![Dress])).ToDictionary() } : null!;
+
+        Build(Open(two, "+Extra\n+Mod\n")).ShouldBe((2, 0));
+        ShouldBeMoved("dress_1.nif", 5);
+        ShouldBeMoved("two_1.nif", 5);
+
+        Build(Open(two)).ShouldBe((2, 0));
+        ShouldBeMoved("dress_1.nif", 0);
+        ShouldBeMoved("two_1.nif", 0);
+    }
+
+    [Fact]
+    public void AnAddOnsSliderForTheBodyAloneMovesTheBodyInAnOutfitMadeOverIt()
+    {
+        _mods.Sets("Mod", "a.osp", BodySlideMods.RealSet("Dress", "dress", """<ReferenceInfo ProjectFile="SliderSets\body.osp" ProjectName="Body" ShapeName="SHAPE"/>""" + BodySlideMods.Slider("Waist", "Waist.bsd"))
+            .Replace("SHAPE", BodySlideMods.ShapeName, StringComparison.Ordinal));
+        _mods.Mesh("Body/shape.nif", BodySlideMods.Boots, "Base");
+        _mods.Sets("Base", "body.osp", Moved(BodySlideMods.RealSet("Body", "body", ""), "Body"));
+        _mods.Sliders("Body/Bust.bsd", [(0, new Vector3(0, 0, 10))], "Extra");
+        _mods.Sliders("Body/Hips.bsd", [(0, new Vector3(0, 0, 100))], "Extra");
+        _mods.Sets("Extra", "extra.osp", Moved(AddOn("Extra", "body", "Body", BodySlideMods.Slider("Bust", "Bust.bsd", "noautoconform=\"true\"") + BodySlideMods.Slider("Hips", "Hips.bsd")), "Body"));
+
+        Build(Open(With("Bust", 50), "+Extra\n+Base\n+Mod\n")).ShouldBe((1, 0));
+        ShouldBeMoved("dress_1.nif", 5);
+        Build(Open(With("Hips", 50), "+Extra\n+Base\n+Mod\n")).ShouldBe((1, 0));
+        ShouldBeMoved("dress_1.nif", 0);
+    }
+
+    [Fact]
     public void AHelperThatDoesNotStartStopsTheBuildAndChangesNothing()
     {
         var builder = new OutfitBuilder(Open(Choices("Slim", Dress, Boots)), _mods.Tree.Path("cache"), _mods.Tree.Path("gone"));
@@ -295,12 +357,20 @@ public sealed class OutfitBuilderTests : IDisposable
 
     private static OutfitChoices Choices(string preset, params OutfitId[] outfits) => new() { Preset = new($"{preset}.xml", preset), Outfits = outfits.ToHashSet() };
 
+    private static OutfitChoices With(string slider, float value) =>
+        new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = new() { Sliders = new Dictionary<string, SliderValue> { [slider] = new(0, value) } } } };
+
+    private static string AddOn(string name, string output, string to, string sliders) =>
+        BodySlideMods.RealSet(name, output, $"""<BaseProject ProjectName="{to}"/>{sliders}""").Replace("SliderSet", "SliderSetAddOn", StringComparison.Ordinal);
+
+    private static string Moved(string set, string folder) => set.Replace("<DataFolder>Shape<", $"<DataFolder>{folder}<", StringComparison.Ordinal);
+
     private static OutfitChoices Custom(OutfitSettings dress, OutfitSettings boots) => new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = dress, [Boots] = boots } };
 
     private static void Choose(ProjectSession session, OutfitChoices choices) => session.Edit(p => LayerOperations.Choose(p, "b", choices));
 
-    private ProjectSession Open(OutfitChoices choices) =>
-        new(_mods.Load(), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")]), _mods.Tree.Path("project"), []);
+    private ProjectSession Open(OutfitChoices choices, string mods = "+Mod\n") =>
+        new(_mods.Load(mods), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")]), _mods.Tree.Path("project"), []);
 
     private OutfitBuilder Builder(ProjectSession session) => new(session, _mods.Tree.Path("cache"));
 

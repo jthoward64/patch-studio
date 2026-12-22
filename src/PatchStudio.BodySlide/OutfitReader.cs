@@ -8,36 +8,27 @@ namespace PatchStudio.BodySlide;
 
 /// <summary>Reads the outfits of a slider set file.</summary>
 /// <param name="exists">Whether the modlist has a file BodySlide can read, relative to the data folder.</param>
-/// <param name="shapeData">The path of <c>ShapeData</c>, relative to the data folder.</param>
-internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
+/// <param name="home">The folder BodySlide keeps its projects in, relative to the data folder.</param>
+internal sealed class OutfitReader(Func<string, bool> exists, string home)
 {
     /// <param name="file">The file's path under <c>SliderSets</c>.</param>
     /// <param name="root">What it holds.</param>
-    /// <returns>Each outfit; null in place of one whose output would be written nowhere or outside the data folder.</returns>
-    public IEnumerable<(OutfitId Id, Outfit? Outfit)> Read(string file, XElement root)
+    /// <returns>Each project, with its outfit: null for an add-on, and for one whose output would be written nowhere or outside the data folder.</returns>
+    public IEnumerable<(LinkedProject Project, Outfit? Outfit)> Read(string file, XElement root)
     {
         var old = Old(root);
-        return root.Elements("SliderSet")
-            .Where(s => s.Attribute("name") is not null)
+        return root.Elements()
+            .Where(s => s.Name.LocalName is "SliderSet" or LinkedProject.AddOnElement && s.Attribute("name") is not null)
             // the last of a name is the one BodySlide keeps
             .GroupBy(s => new OutfitId(file, (string)s.Attribute("name")!))
-            .Select(g => (g.Key, Outfit(g.Key, g.Last(), old)));
+            .Select(g => Read(g.Key, g.Last(), old));
     }
 
-    private Outfit? Outfit(OutfitId id, XElement set, bool old)
+    private (LinkedProject Project, Outfit? Outfit) Read(OutfitId id, XElement set, bool old)
     {
-        var outputFile = set.Element("OutputFile");
-        if (string.IsNullOrWhiteSpace(outputFile?.Value) || SliderXml.Within($"{set.Element("OutputPath")?.Value}/{outputFile.Value}") is not { } given)
-        {
-            return null;
-        }
-        // one spelling for the folders all outfits share, which are another each where case counts
-        var file = Path.GetFileName(given);
-        var output = string.Concat(given[..^file.Length].Select(char.ToLowerInvariant)) + file;
         var folder = set.Element(old ? "SetFolder" : "DataFolder")?.Value ?? "";
         var folders = Folders(set.Elements(old ? "BaseShapeName" : "Shape"), folder);
         var sliders = Sliders(set, old).ToList();
-        var weights = outputFile.Flag("GenWeights", true);
         var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         var missing = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var data in sliders.SelectMany(s => s.Elements(Data(old))))
@@ -50,18 +41,33 @@ internal sealed class OutfitReader(Func<string, bool> exists, string shapeData)
                 (there is null ? missing : found).Add(there ?? candidates[0]);
             }
         }
-        var mesh = set.Element("SourceFile")?.Value is { Length: > 0 } source ? In(folder, source) : null;
-        return new Outfit(
-            id, output, weights, !outputFile.Flag("PreventMorphFile"), [.. Zaps(sliders, weights)], mesh is not null && exists(mesh) ? mesh : null, [.. found], [.. missing])
+        var mesh = set.Element("SourceFile")?.Value is { Length: > 0 } source && In(folder, source) is var path && exists(path) ? path : null;
+        var project = LinkedProject.Of(id, set, folder, folders.Values.SelectMany(f => f)) with
         {
+            Files = mesh is null ? [.. found] : [mesh, .. found],
             Definition = OutfitRecipes.Hash(old.ToString(System.Globalization.CultureInfo.InvariantCulture), set),
         };
+        return (project, project.AddOn ? null : Outfit(project, set, sliders, mesh, [.. found], [.. missing]));
+    }
+
+    private static Outfit? Outfit(LinkedProject project, XElement set, IReadOnlyList<XElement> sliders, string? mesh, IReadOnlyList<string> found, IReadOnlyList<string> missing)
+    {
+        var outputFile = set.Element("OutputFile");
+        if (string.IsNullOrWhiteSpace(outputFile?.Value) || SliderXml.Within($"{set.Element("OutputPath")?.Value}/{outputFile.Value}") is not { } given)
+        {
+            return null;
+        }
+        // one spelling for the folders all outfits share, which are another each where case counts
+        var file = Path.GetFileName(given);
+        var output = string.Concat(given[..^file.Length].Select(char.ToLowerInvariant)) + file;
+        var weights = outputFile.Flag("GenWeights", true);
+        return new Outfit(project.Id, output, weights, !outputFile.Flag("PreventMorphFile"), [.. Zaps(sliders, weights)], mesh, found, missing) { Definition = project.Definition };
     }
 
     // as given when it leaves the data folder, where nothing is found
     private string In(string folder, string file)
     {
-        var path = $"{shapeData}/{folder}/{file}";
+        var path = $"{home}/ShapeData/{folder}/{file}";
         return SliderXml.Within(path) ?? path;
     }
 

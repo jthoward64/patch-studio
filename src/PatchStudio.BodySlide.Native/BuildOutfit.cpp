@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Ported from https://github.com/ousnius/BodySlide-and-Outfit-Studio 7efd4599e8d6aada81bb83fe0cc7aa19b9d3b796: src/bodyslide/BodySlideAppBuild.cpp
 // Ported from https://github.com/ousnius/BodySlide-and-Outfit-Studio 7efd4599e8d6aada81bb83fe0cc7aa19b9d3b796: src/bodyslide/BodySlideAppMorphFiles.cpp
+// Ported from https://github.com/ousnius/BodySlide-and-Outfit-Studio 7efd4599e8d6aada81bb83fe0cc7aa19b9d3b796: src/bodyslide/BodySlideAppOutfits.cpp
 
 #include "BuildOutfit.h"
 #include "Files.h"
 
 #include "NifFile.hpp"
+#include "components/AddOnSliders.h"
 #include "components/DiffData.h"
 #include "components/SliderManager.h"
 #include "components/SliderSet.h"
@@ -217,30 +219,74 @@ struct Weight {
 	}
 };
 
-std::string Build(const std::string& project,
+bool LoadNif(const std::string& fileName, NifFile& nif) {
+	std::fstream file;
+	PlatformUtil::OpenFileStream(file, fileName, std::ios::in | std::ios::binary);
+	return nif.Load(file) == 0;
+}
+
+// the first set of a name counts
+ProjectCatalog Listed(const std::string& folder, const std::string& project, SliderSetFile& opened) {
+	ProjectCatalog catalog;
+	catalog.SetProjectPath(folder);
+	const auto add = [&catalog](SliderSetFile& file) {
+		std::vector<std::string> names;
+		file.GetSetNamesUnsorted(names, false);
+		for (auto& name : names)
+			catalog.Add(file, name);
+	};
+	for (auto& fileName : Files::Under(folder + "/SliderSets")) {
+		if (Files::Same(fileName, project)) {
+			add(opened);
+			continue;
+		}
+		SliderSetFile file(fileName);
+		if (!file.fail())
+			add(file);
+	}
+	catalog.Finish();
+	return catalog;
+}
+
+// Without conforming, as BodySlide is set at first.
+void AddAddOns(SliderSet& set, NifFile& nif, const ProjectCatalog& catalog, const std::string& project) {
+	const std::string shapeData = catalog.ProjectPath() + "/ShapeData";
+	std::vector<std::string> warnings;
+	const auto stack = StackSetAddOns(set, catalog, warnings, false, project);
+	if (!stack.baseAddOns.empty())
+		FitBaseAddOnsToVariant(set, nif, nullptr, stack.baseAddOns, catalog, shapeData, LoadNif, false, warnings);
+
+	const auto ref = FindConformBody(set, catalog, catalog.ProjectPath());
+	if (!ref.Found())
+		return;
+	AnimSkeleton skeleton;
+	ConformBody body(skeleton);
+	if (body.Load(ref, catalog, shapeData, LoadNif, warnings, false))
+		ConformAddOnSliders(set, nif, AnimInfo(skeleton), body);
+}
+
+std::string Build(const std::string& folder,
+				  const std::string& project,
 				  const std::string& outfit,
 				  bool fallout,
-				  const std::string& shapeData,
 				  const Preset& preset,
 				  const std::unordered_map<std::string, bool>& zapChoices,
 				  const std::string& output,
 				  const char* morphs) {
 	SliderSet set;
-	SliderSetFile sliderDoc;
-	sliderDoc.Open(project);
+	const std::string fileName = folder + "/SliderSets/" + project;
+	SliderSetFile sliderDoc(fileName);
 	if (sliderDoc.fail())
 		return "Unable to open slider set file: " + project;
-	// as it was saved: base projects would only be looked for beside this one
-	if (sliderDoc.GetSet(outfit, set, true, "", false))
+	if (sliderDoc.GetSet(outfit, set))
 		return "Unable to get slider set from file: " + project;
-	set.SetBaseDataPath(shapeData);
+	set.SetBaseDataPath(folder + "/ShapeData");
 
 	Weight high{{}, preset.big, &SliderData::defBigValue, {}, {}, {}, {}};
 	Weight low{{}, preset.small, &SliderData::defSmallValue, {}, {}, {}, {}};
-	std::fstream file;
-	PlatformUtil::OpenFileStream(file, set.GetInputFileName(), std::ios::in | std::ios::binary);
-	if (high.nif.Load(file))
+	if (!LoadNif(set.GetInputFileName(), high.nif))
 		return "Unable to load input nif: " + set.GetInputFile();
+	AddAddOns(set, high.nif, Listed(folder, fileName, sliderDoc), fileName);
 
 	std::vector<Weight*> weights{&high};
 	if (set.GenWeights()) {
@@ -378,10 +424,10 @@ std::string Build(const std::string& project,
 }
 } // namespace
 
-int patchstudio_build_outfit(const char* project,
+int patchstudio_build_outfit(const char* folder,
+							 const char* project,
 							 const char* outfit,
 							 int32_t fallout,
-							 const char* shapeData,
 							 int32_t fileCount,
 							 const char* const* paths,
 							 const char* const* real,
@@ -410,7 +456,7 @@ int patchstudio_build_outfit(const char* project,
 			choices[zaps[i]] = on[i] != 0;
 
 		const Files files(fileCount, paths, real);
-		failed = Build(project, outfit, fallout != 0, files.Root() + shapeData, preset, choices, output, morphs);
+		failed = Build(files.Root() + folder, project, outfit, fallout != 0, preset, choices, output, morphs);
 	}
 	catch (const std::exception& e) {
 		failed = *e.what() ? e.what() : "Unknown error";

@@ -184,7 +184,7 @@ public sealed class DsdRuntimeLayerTests
         Texts(modlist, gate).ShouldBe(["Kept"]);
         layer.Matches(modlist.Context(lever)).Select(m => m.Decided).ShouldBe([false, false]);
         Texts(modlist, bell).ShouldBe(["Same"]);
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("no set order");
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("no set order");
     }
 
     [Fact]
@@ -201,12 +201,12 @@ public sealed class DsdRuntimeLayerTests
 
         Changes(modlist, lever).ShouldBeEmpty();
         Changes(modlist, quest).ShouldBeEmpty();
-        layer.Problems.Count.ShouldBe(5, string.Join("\n", layer.Problems));
-        layer.Problems.ShouldContain(p => p.StartsWith("quest log entry", StringComparison.Ordinal) && p.Contains("a.json:2", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.StartsWith("invalid form_id", StringComparison.Ordinal) && p.Contains("a.json:8", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.StartsWith("file starts with a byte order mark", StringComparison.Ordinal));
-        layer.Problems.Count(p => p.StartsWith("invalid DSD JSON", StringComparison.Ordinal)).ShouldBe(2);
-        layer.ProblemFiles.ShouldBe([$"{Folder}/Skyrim.esm/a.json", $"{Folder}/Skyrim.esm/b.json", $"{Folder}/Skyrim.esm/c.json", $"{Folder}/Skyrim.esm/d.json"], ignoreOrder: true);
+        layer.Problems.Count.ShouldBe(5, string.Join("\n", layer.Problems.Select(p => p.Text)));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.StartsWith("quest log entry", StringComparison.Ordinal) && p.Contains("a.json:2", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.StartsWith("invalid form_id", StringComparison.Ordinal) && p.Contains("a.json:8", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.StartsWith("file starts with a byte order mark", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).Count(p => p.StartsWith("invalid DSD JSON", StringComparison.Ordinal)).ShouldBe(2);
+        layer.Problems.SelectMany(p => p.Files).Distinct().ShouldBe([$"{Folder}/Skyrim.esm/a.json", $"{Folder}/Skyrim.esm/b.json", $"{Folder}/Skyrim.esm/c.json", $"{Folder}/Skyrim.esm/d.json"], ignoreOrder: true);
     }
 
     [Theory]
@@ -235,7 +235,7 @@ public sealed class DsdRuntimeLayerTests
 
         Layer(modlist).Problems.ShouldBeEmpty();
         modlist.Binary["SKSE/Plugins/MergeMapper.dll"] = [];
-        Layer(modlist).Problems.ShouldHaveSingleItem().ShouldStartWith("form from an unloaded plugin");
+        Layer(modlist).Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldStartWith("form from an unloaded plugin");
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public sealed class DsdRuntimeLayerTests
 
         Changes(modlist, setting).ShouldBeEmpty();
         layer.Matches(modlist.Context(setting)).Select(m => m.Decided).ShouldBe([false, false]);
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("no set order");
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("no set order");
     }
 
     [Fact]

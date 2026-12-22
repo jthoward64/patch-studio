@@ -21,9 +21,7 @@ internal sealed class HhsRuntimeLayer(IModlistContext modlist, HhsHeights height
     public override RuntimeLayerInfo Info { get; } = HhsFramework.Identity.Layer(
         new HashSet<Type> { typeof(SetField) }, new RuntimeStage(ExtenderMessage.F4seActorLoad, HhsFramework.Dll), Strings.LayerDescription, types: Armor);
 
-    public override IReadOnlyList<string> Problems => heights.Problems;
-
-    public override IReadOnlySet<string> ProblemFiles => heights.ProblemFiles;
+    public override IReadOnlyList<UnreadLines> Problems => heights.Problems;
 
     /// <summary>A rule per file in the folder, or JSON entry, for the armors whose addons' meshes it decides.</summary>
     public override IReadOnlyList<Rule> Rules => field ??= [.. FolderRules()];

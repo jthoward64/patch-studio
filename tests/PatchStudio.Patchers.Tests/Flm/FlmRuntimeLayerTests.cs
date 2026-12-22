@@ -138,7 +138,7 @@ public sealed class FlmRuntimeLayerTests
             """;
         var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
-        layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
+        layer.Problems.Select(p => p.Text).Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
             "runtime form ID outside the game's masters; depends on load order, not simulated",
             "ID cannot be read by FLM; line excluded",

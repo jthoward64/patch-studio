@@ -33,9 +33,7 @@ internal sealed class SkyPatcherRules
     /// <summary>Each switched-on folder with its rules.</summary>
     public IReadOnlyList<(SkyPatcherFolder Folder, IReadOnlyList<Rule> Rules)> ByFolder { get; }
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     public static SkyPatcherRules Read(IModlistContext modlist)
     {
@@ -76,7 +74,7 @@ internal sealed class SkyPatcherRules
         }
     }
 
-    private sealed record Parsed(IReadOnlyList<Rule> Rules, IReadOnlyList<(string Problem, string Source)> Problems);
+    private sealed record Parsed(IReadOnlyList<Rule> Rules, IReadOnlyList<(UnreadReason Problem, string Source)> Problems);
 
     private static Parsed Parse(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds)
     {
@@ -84,7 +82,7 @@ internal sealed class SkyPatcherRules
         using var reader = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false);
         var lines = reader.ReadToEnd().Split('\n');
         List<Rule> rules = [];
-        List<(string, string)> problems = [];
+        List<(UnreadReason, string)> problems = [];
         for (var i = 0; i < lines.Length; i++)
         {
             if (SkyPatcherText.Parse(lines[i]) is not { } text)

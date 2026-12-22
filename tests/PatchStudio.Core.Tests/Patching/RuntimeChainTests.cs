@@ -498,7 +498,7 @@ public sealed class RuntimeChainTests
 
         public RuntimeLayerInfo Info => new("layer", changes.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "layer.dll"), Reads: Reads, ReadsChange: ReadsChange, Types: Types);
 
-        public IReadOnlyList<string> Problems => [];
+        public IReadOnlyList<UnreadLines> Problems => [];
 
         public void Connect(IRuntimeRecords records) => Connected?.Invoke(records);
 

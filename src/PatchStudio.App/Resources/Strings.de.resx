@@ -7296,4 +7296,20 @@
   <data name="ChangeStatRangeOff" xml:space="preserve">
     <value>nicht gewürfelt</value>
   </data>
+  <data name="ProblemLinesUnsupported" xml:space="preserve">
+    <value>PatchStudio versteht einige Zeilen von {0} nicht:
+{1}</value>
+  </data>
+  <data name="ProblemLinesFailing" xml:space="preserve">
+    <value>{0} scheitert an einigen Zeilen:
+{1}</value>
+  </data>
+  <data name="ProblemLinesRandom" xml:space="preserve">
+    <value>{0} entscheidet im Spiel über einige Zeilen nach Zufall:
+{1}</value>
+  </data>
+  <data name="ProblemLinesSkipped" xml:space="preserve">
+    <value>{0} überspringt einige Zeilen selbst:
+{1}</value>
+  </data>
 </root>

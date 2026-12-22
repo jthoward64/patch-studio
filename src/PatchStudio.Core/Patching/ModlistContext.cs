@@ -92,6 +92,8 @@ public sealed class ModlistContext : IModlistContext
         _regressed = new(() =>
         [
             .. Records.Regressions.RegressionScan.Of(data)
+                .Select(r => r with { Fields = [.. r.Fields.Where(f => f.Reported)] })
+                .Where(r => r.Fields.Count > 0)
                 .Select(r => new RegressedRecord(r.Record, r.Kind.RecordType, r.Winner, [.. r.Fields.Select(f => new RegressedField(f.Field.Name, fieldNames?.Invoke(f.Field.Name) ?? f.Field.Name, f.Setter, f.Tagged))])),
         ]);
         _assetFaults = new(() => Assets.AssetScan.Of(data));

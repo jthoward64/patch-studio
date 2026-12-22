@@ -40,9 +40,7 @@ internal sealed partial class HhsHeights
         }
     }
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     /// <summary>The height HHS gives a mesh; null when it gives none.</summary>
     /// <param name="mesh">The mesh as a record's model names it, relative to <c>Meshes</c> or the data folder.</param>
@@ -115,7 +113,7 @@ internal sealed partial class HhsHeights
             }
             catch (JsonException)
             {
-                _problems.Add(Strings.ProblemJson, file);
+                _problems.Add(UnreadReason.Skipped(Strings.ProblemJson), file);
             }
         }
     }
@@ -125,7 +123,7 @@ internal sealed partial class HhsHeights
         var source = new RuleSource($"{file}#{group}", index + 1);
         if (Value(entry) is not { } value)
         {
-            _problems.Add(Strings.ProblemJsonValue, source.ToString());
+            _problems.Add(UnreadReason.Skipped(Strings.ProblemJsonValue), source.ToString());
             return;
         }
         if (entry.TryGetProperty("key", out var key) && key.ValueKind == JsonValueKind.String && key.GetString() is { Length: > 0 } mesh)
@@ -136,7 +134,7 @@ internal sealed partial class HhsHeights
         var gender = entry.TryGetProperty("gender", out var g) && g.ValueKind == JsonValueKind.Number && g.TryGetInt32(out var number) ? number : 0;
         if (gender == 3)
         {
-            _problems.Add(Strings.ProblemObjectMod, source.ToString());
+            _problems.Add(UnreadReason.Unsupported(Strings.ProblemObjectMod), source.ToString());
             return;
         }
         if (Addon(group, entry) is not { } addon)

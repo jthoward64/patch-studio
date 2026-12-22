@@ -211,7 +211,7 @@ public sealed class SkyPatcherRulesTests
         layer.ExpandDeclared(_modlist.Context(outfit)).Select(e => e.Change).ShouldBe([new DistributeItem(ring.FormKey)]);
         layer.ExpandDeclared(_modlist.Context(list)).Select(e => e.Change).ShouldBe([new RemoveFromFormList(chest.FormKey), new AddToFormList(ring.FormKey)]);
         layer.ExpandDeclared(_modlist.Context(loot)).Select(e => e.Change).ShouldBe([new DistributeItem(ring.FormKey, 5, 1)]);
-        layer.Problems.ShouldContain(p => p.Contains("leveledList/a.ini:2", StringComparison.Ordinal) && p.Contains("entries", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("leveledList/a.ini:2", StringComparison.Ordinal) && p.Contains("entries", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class SkyPatcherRulesTests
         var layer = Layer();
 
         layer.ExpandDeclared(_modlist.Context(recipe)).ShouldBeEmpty();
-        layer.Problems.ShouldContain(p => p.Contains("keywordsToAdd", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("keywordsToAdd", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class SkyPatcherRulesTests
         var lamp = _master.Lights.AddNew("Lamp");
         _modlist.Files[$"{Root}/light/a.ini"] = $"filterByLights={Pipe(lamp)}:radius=512";
 
-        Layer().Problems.ShouldContain(p => p.Contains("radius", StringComparison.Ordinal));
+        Layer().Problems.Select(p => p.Text).ShouldContain(p => p.Contains("radius", StringComparison.Ordinal));
 
         _modlist.Files["SKSE/Plugins/SkyPatcher.ini"] += "\niEnableLightPatching=0\n";
         Layer().Problems.ShouldBeEmpty();

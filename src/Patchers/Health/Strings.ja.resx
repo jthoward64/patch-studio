@@ -31,13 +31,13 @@
     <value>インストール済みルール</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>フレームワークが再現できず除外するインストール済みルール行</value>
+    <value>PatchStudio が結果を表示しないインストール済みルール行。PatchStudio が理解できない行、フレームワークが失敗またはスキップする行、ゲーム内で確率によって決まる行です。</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>インストール済みのルール行はすべて読み込めます。</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>一部のインストール済みルール行を再現できません。</value>
+    <value>PatchStudio は一部のインストール済みルール行を理解できません。</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>出力のロード順</value>
@@ -223,7 +223,7 @@
     <value>テクスチャアーカイブが{0}個読み込まれ、このバージョンのゲームが扱える{1}個を超えているため、起動時にクラッシュすることがあります。アーカイブを減らすか、Addictolのように上限を引き上げるDLLで解決します。</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>ツールが読むファイルを Microsoft Defender が二重にスキャンしているかどうか。DynDOLOD などのツールが数分間止まることがあります。</value>
+    <value>ウイルス対策ソフトが Microsoft Defender の場合に、ツールが読むファイルを二重にスキャンしているかどうか。DynDOLOD などのツールが数分間止まることがあります。</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender はファイルを開くときにスキャンしていません。</value>
@@ -611,5 +611,14 @@
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>{0} の会話、クエスト、アクターを読み込めないため、チェックは代わりに下位の plugin にあるそれらのレコードを使います。</value>
+  </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>ウイルス対策</value>
+  </data>
+  <data name="CheckFrameworksFailing" xml:space="preserve">
+    <value>一部のインストール済みルール行でフレームワークが失敗します。</value>
+  </data>
+  <data name="CheckFrameworksNoted" xml:space="preserve">
+    <value>一部のインストール済みルール行は、ゲーム内で確率によって決まるか、フレームワークがスキップします。</value>
   </data>
 </root>

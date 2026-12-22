@@ -5,6 +5,9 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records.Regressions;
 using Shouldly;
 
@@ -38,6 +41,51 @@ public sealed class RegressionScanTests
         var keeps = Override("Keeps.esp", hall, c => c.Music.SetTo(song));
 
         RegressionScan.Of(SetArmors.Data(tree, _base, lower, third, keeps)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AWinnerGoingBackToTheUnofficialPatchsValueIsReportedThoughItIsNotTheMasters()
+    {
+        using var tree = new TempTree();
+        var (hall, tune, fix) = (Interior("Hall"), _base.MusicTypes.AddNew("Tune"), _base.MusicTypes.AddNew("Fix"));
+        var patch = Override("Unofficial Skyrim Special Edition Patch.esp", hall, c => c.Music.SetTo(fix));
+        var lower = Override("Lower.esp", hall, c => c.Music.SetTo(tune));
+        var winner = Override("Winner.esp", hall, c => c.Music.SetTo(fix));
+
+        Reported(SetArmors.Data(tree, _base, patch, lower, winner)).ShouldBe([("Cell", "Music", lower.ModKey)]);
+    }
+
+    [Fact]
+    public void AFieldWhoseSetterTheWinnerMastersIsFoundButNotReported()
+    {
+        using var tree = new TempTree();
+        var (hall, tune) = (Interior("Hall"), _base.MusicTypes.AddNew("Tune"));
+        var lower = Override("Lower.esp", hall, c => c.Music.SetTo(tune));
+        var place = lower.Locations.AddNew("Place");
+        var other = Override("Other.esp", hall, c =>
+        {
+            c.Music.SetTo(tune);
+            c.Flags |= Cell.Flag.PublicArea;
+        });
+        // a link into the plugin makes it a master
+        var winner = Override("Winner.esp", hall, c => c.Location.SetTo(place));
+        var data = SetArmors.Data(tree, _base, lower, winner);
+
+        RegressionScan.Of(data).ShouldHaveSingleItem().Fields.Select(f => (f.Field.Name, f.Reported)).ShouldBe([("Music", false)]);
+        Reported(data).ShouldBeEmpty();
+        using var both = new TempTree();
+        Reported(SetArmors.Data(both, _base, lower, other, winner)).ShouldBe([("Cell", "Music", other.ModKey), ("Cell", "PublicArea", other.ModKey)], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ACellsEditorIdPutBackIsFoundButNotReported()
+    {
+        using var tree = new TempTree();
+        var hall = Interior("Hall");
+        var data = SetArmors.Data(tree, _base, Override("Lower.esp", hall, c => c.EditorID = "HallRenamed"), Override("Winner.esp", hall, c => c.Name = "Great Hall"));
+
+        RegressionScan.Of(data).ShouldHaveSingleItem().Fields.Select(f => (f.Field.Name, f.Reported)).ShouldBe([("EditorID", false)]);
+        Reported(data).ShouldBeEmpty();
     }
 
     [Fact]
@@ -174,6 +222,10 @@ public sealed class RegressionScanTests
         using var exported = new TempTree();
         RegressionScan.Of(SetArmors.Data(exported, _base, renamed, winner)).ShouldBeEmpty();
     }
+
+    // as health checks are given them
+    private static List<(string, string, ModKey)> Reported(GameData data) =>
+        [.. new ProjectSession(data, Project.Of([]), "", []).Modlist.Regressions().SelectMany(r => r.Fields.Select(f => (r.RecordType, f.Field, f.Setter)))];
 
     private Cell Interior(string editorId)
     {

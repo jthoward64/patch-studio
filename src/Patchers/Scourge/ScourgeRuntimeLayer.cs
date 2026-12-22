@@ -28,7 +28,7 @@ internal sealed class ScourgeRuntimeLayer : RuleRunLayer
         var filters = ScourgeFilters.Read(modlist, _problems);
         foreach (var filter in filters.Where(f => !_globals.Has(f.GlobalString)))
         {
-            _problems.Add(Strings.FormatProblemNoGlobals(filter.GlobalString), filter.Source.ToString());
+            _problems.Add(UnreadReason.Skipped(Strings.FormatProblemNoGlobals(filter.GlobalString)), filter.Source.ToString());
         }
         _filters = [.. filters.Select(f => (f, CompiledRule.Of(new Rule(f.Filter, Own(f), f.Source), modlist)))];
     }
@@ -36,9 +36,7 @@ internal sealed class ScourgeRuntimeLayer : RuleRunLayer
     public override RuntimeLayerInfo Info { get; } = ScourgeFramework.Identity.Layer(
         new HashSet<Type> { typeof(SetStatRange) }, new RuntimeStage(ExtenderMessage.F4seActorLoad, ScourgeFramework.Dll), Strings.LayerDescription, types: Npc);
 
-    public override IReadOnlyList<string> Problems => _problems.Lines;
-
-    public override IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public override IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     /// <summary>Each filter, with the ranges its own Globals give.</summary>
     public override IReadOnlyList<Rule> Rules => [.. _filters.Select(f => f.Rule.Rule)];

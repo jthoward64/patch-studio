@@ -60,7 +60,7 @@ public sealed class SpidRuntimeLayerTests
         Keywords(layer, modlist, bandit).ShouldBe(["SPID_C", "SPID_D", "SPID_G", "SPID_H"], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(guard)).Select(e => e.Change).OfType<DistributeItem>().ShouldBe([new DistributeItem(gold.FormKey, Count: 5)]);
         layer.Expand(modlist.Context(player)).ShouldBeEmpty();
-        layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
+        layer.Problems.Select(p => p.Text).Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
             "per-actor chance roll, not simulated",
             "per-actor count range, not simulated",

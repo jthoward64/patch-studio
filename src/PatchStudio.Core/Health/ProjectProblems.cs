@@ -13,7 +13,7 @@ namespace PatchStudio.Core.Health;
 /// <summary>What is wrong with an open project as it stands, described as findings for health checks.</summary>
 public static class ProjectProblems
 {
-    /// <summary>Patchers that did not open, rule lines frameworks cannot reproduce, plugins loading after the output, what the layers get wrong
+    /// <summary>Patchers that did not open, rule lines not reproduced, plugins loading after the output, what the layers get wrong
     /// and what the replay could not do.</summary>
     public static IReadOnlyList<ProjectProblem> Of(ProjectSession session)
     {
@@ -39,7 +39,9 @@ public static class ProjectProblems
         return problem switch
         {
             PatcherNotOpened => new(ProblemArea.Patchers, new(HealthLevel.Problem, code, problem, [])),
-            FrameworkLinesUnread lines => new(ProblemArea.Frameworks, new(HealthLevel.Warning, code, problem, [.. lines.Files.Select(f => new FileSubject(f))])),
+            FrameworkLinesUnread lines => new(ProblemArea.Frameworks, new(
+                lines.Kind is UnreadKind.Unsupported or UnreadKind.Failing ? HealthLevel.Warning : HealthLevel.Info, $"{code}.{lines.Kind}", problem,
+                [.. lines.Files.Select(f => new FileSubject(f))])),
             PluginsAfterProject after => new(ProblemArea.Output, new(HealthLevel.Problem, code, problem, [.. after.After.Select(p => new PluginSubject(p))])),
             LayerSupersedes supersedes => new(ProblemArea.Layers, new(
                 HealthLevel.Problem, $"{code}.{supersedes.Items[0].Reason}", problem, [.. onLayer, .. supersedes.Items.SelectMany(SubjectsOf).Distinct()])),

@@ -55,8 +55,8 @@ public sealed class BosFallout4Tests
 
         layer.ExpandDeclared(modlist.Context(innChair)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey)]);
         layer.ExpandDeclared(modlist.Context(innTable)).ShouldBeEmpty();
-        layer.Problems.ShouldContain(p => p.StartsWith("material swap key", StringComparison.Ordinal));
-        layer.ProblemFiles.ShouldBe(["A_SWAP.ini"]);
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.StartsWith("material swap key", StringComparison.Ordinal));
+        layer.Problems.SelectMany(p => p.Files).Distinct().ShouldBe(["A_SWAP.ini"]);
         layer.Info.Stage.ShouldBe(new RuntimeStage(ExtenderMessage.F4seReferenceInit, "po3_BaseObjectSwapperF4.dll"));
     }
 

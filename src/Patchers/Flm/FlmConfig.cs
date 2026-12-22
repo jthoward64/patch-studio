@@ -20,9 +20,7 @@ internal sealed class FlmConfig
     /// <summary>Aliases, groups and additions, in the order FLM parses them: file by file, each file's aliases and groups first.</summary>
     public IReadOnlyList<FlmEntry> Entries { get; }
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     public static FlmConfig Read(IModlistContext modlist)
     {

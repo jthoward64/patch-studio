@@ -236,7 +236,7 @@ public sealed class ProjectSession
     /// <summary>The patchers offering runtime layers, found without reading their files, to take rule files in from.</summary>
     public IReadOnlyList<PatcherManifest> RuleSources => _history.State.Frameworks.RuleSources;
 
-    /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
+    /// <summary>The installed rule lines runtime frameworks do not reproduce, per layer and kind of reason.</summary>
     public IReadOnlyList<FrameworkLinesUnread> BaselineProblems => _history.State.Frameworks.BaselineProblems;
 
     /// <summary>The runtime frameworks the editor runs, by name, in the order they patch.</summary>

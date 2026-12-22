@@ -25,16 +25,14 @@ public sealed class FolderRuleLayer : RuleRunLayer
     /// <param name="changes">What it changes beyond keywords, names, fields and, where a rule changes them, biped slots.</param>
     /// <param name="byFolder">Each folder's record types and rules, in the order the framework applies the folders.</param>
     /// <param name="problems">What reading the rules found wrong.</param>
-    /// <param name="problemFiles">The files of the lines in <paramref name="problems"/>.</param>
     /// <param name="modlist">The modlist the rules match in.</param>
     public FolderRuleLayer(
         FrameworkIdentity framework, RuntimeStage stage, string description, IEnumerable<Type> changes,
-        IReadOnlyList<(IReadOnlyList<string> RecordTypes, IReadOnlyList<Rule> Rules)> byFolder, IReadOnlyList<string> problems, IReadOnlySet<string> problemFiles,
-        IModlistContext modlist)
+        IReadOnlyList<(IReadOnlyList<string> RecordTypes, IReadOnlyList<Rule> Rules)> byFolder, IReadOnlyList<UnreadLines> problems, IModlistContext modlist)
     {
         ArgumentNullException.ThrowIfNull(framework);
         _modlist = modlist;
-        (Problems, ProblemFiles) = (problems, problemFiles);
+        Problems = problems;
         Rules = [.. byFolder.SelectMany(f => f.Rules)];
         // each type's rules in folder order, as the folders apply one after another; one that can never match changes nothing
         _rulesByType = byFolder.SelectMany(f => f.RecordTypes.Distinct().Select(t => (Type: t, f.Rules)))
@@ -51,9 +49,7 @@ public sealed class FolderRuleLayer : RuleRunLayer
 
     public override RuntimeLayerInfo Info { get; }
 
-    public override IReadOnlyList<string> Problems { get; }
-
-    public override IReadOnlySet<string> ProblemFiles { get; }
+    public override IReadOnlyList<UnreadLines> Problems { get; }
 
     public override void Connect(IRuntimeRecords records) => _linked.Connect(records);
 

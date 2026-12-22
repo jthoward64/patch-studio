@@ -33,7 +33,7 @@ public sealed class SkyPatcherRaceFieldTests
             new SetField(RecordField.UnarmedReach, 150), new SetField(RecordField.StartingHealth, 160), new SetField(RecordField.StaminaRegen, 10),
             new SetField(RecordField.FemaleHeight, 0.97), new SetField(RecordField.AngularAccelerationRate, 0.5),
         ], ignoreOrder: true);
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("(skin)");
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(skin)");
     }
 
     private static string Pipe(Race record) => $"{record.FormKey.ModKey.FileName}|{record.FormKey.ID:X}";

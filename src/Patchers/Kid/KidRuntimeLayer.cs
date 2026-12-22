@@ -40,9 +40,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
 
     public override RuntimeLayerInfo Info { get; }
 
-    public override IReadOnlyList<string> Problems => _rules.Problems;
-
-    public override IReadOnlySet<string> ProblemFiles => _rules.ProblemFiles;
+    public override IReadOnlyList<UnreadLines> Problems => _rules.Problems;
 
     public override IReadOnlyList<Rule> Rules => [.. _rules.Lines.Select(l => l.Rule)];
 

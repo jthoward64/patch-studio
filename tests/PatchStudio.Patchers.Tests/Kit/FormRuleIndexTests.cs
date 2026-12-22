@@ -55,7 +55,7 @@ public sealed class FormRuleIndexTests
         ];
         List<Rule> rules = [.. filters.Select((f, i) => new Rule(f, changes[i], new RuleSource("armor/a.ini", i + 1)))];
         var layer = new FolderRuleLayer(
-            new FrameworkIdentity("t", "T"), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "t.dll"), "", [], [(["Armor"], rules)], [], new HashSet<string>(), modlist);
+            new FrameworkIdentity("t", "T"), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "t.dll"), "", [], [(["Armor"], rules)], [], modlist);
         var compiled = rules.Where(r => r.Filter.CanMatch).Select(r => CompiledRule.Of(r, modlist)).ToList();
 
         new FormRuleIndex(compiled).For(d.FormKey).Select(r => r.Rule.Source!.Line).ShouldBe([2, 4, 6, 7, 9]);

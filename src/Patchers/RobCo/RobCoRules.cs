@@ -36,9 +36,7 @@ internal sealed class RobCoRules
     /// <summary>Each switched-on folder with its rules.</summary>
     public IReadOnlyList<(RobCoFolder Folder, IReadOnlyList<Rule> Rules)> ByFolder { get; }
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     public static RobCoRules Read(IModlistContext modlist)
     {
@@ -78,7 +76,7 @@ internal sealed class RobCoRules
             var text = new RobCoText(line);
             if (folder.Aborts(text))
             {
-                _problems.Add(Strings.UnreadableNumber, source.ToString());
+                _problems.Add(UnreadReason.Failing(Strings.UnreadableNumber), source.ToString());
                 return false;
             }
             foreach (var rule in folder.Read(new RobCoLineReader(text, modlist)))

@@ -27,7 +27,7 @@ internal sealed class SlowLayersPatcher(string id, bool throws) : IPatcher, IPat
     public IReadOnlyList<IRuntimeLayer> RuntimeLayers =>
         throws ? throw new InvalidOperationException(Failure) : _gate.Wait(Limit) ? [this] : throw new TimeoutException("the layer was never let be read");
 
-    public IReadOnlyList<string> Problems => [];
+    public IReadOnlyList<UnreadLines> Problems => [];
 
     public PatcherOpening Open(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(this);
 

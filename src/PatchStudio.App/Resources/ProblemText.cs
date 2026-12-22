@@ -103,7 +103,16 @@ internal static class ProblemText
             GeneratedKeepsType p => Formats.Format(Formats.ProblemGeneratedRetype, p.Layer, WriterText.Name(p.Target)),
             WrittenFilesDiffer p => Formats.Format(Formats.ProblemWrittenFilesDiffer, p.Layer, Punctuation.List(p.Files)),
             LayerSupersedes p => Supersedes(p),
-            FrameworkLinesUnread p => Punctuation.Labeled(p.Framework, string.Join('\n', p.Lines)),
+            FrameworkLinesUnread p => Formats.Format(
+                p.Kind switch
+                {
+                    UnreadKind.Unsupported => Formats.ProblemLinesUnsupported,
+                    UnreadKind.Failing => Formats.ProblemLinesFailing,
+                    UnreadKind.Random => Formats.ProblemLinesRandom,
+                    UnreadKind.Skipped => Formats.ProblemLinesSkipped,
+                    _ => throw new ArgumentOutOfRangeException(nameof(problem), p.Kind, null),
+                },
+                p.Framework, string.Join('\n', p.Lines)),
             PatcherNotOpened p => Formats.Format(Formats.PatchersFailed, p.Patcher, Of(p.Error)),
             LayerCannotExpress p => Formats.Format(Formats.ProblemLayerCannotExpress, p.Layer, p.Edits.Count, WriterText.Name(p.Writer)),
             PluginsAfterProject p => Formats.Format(Formats.ProblemPluginsAfterProject, p.Plugin.FileName, Punctuation.List(p.After.Select(a => a.FileName.String))),

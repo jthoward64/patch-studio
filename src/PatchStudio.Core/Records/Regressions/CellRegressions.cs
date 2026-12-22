@@ -64,7 +64,7 @@ internal static class CellRegressions
 
     private static IEnumerable<RegressionField> Shared(Func<IMajorRecordGetter, bool> interior) =>
     [
-        new(new CopiedField("EditorID"), KeepsBlank: false),
+        new(new CopiedField("EditorID"), KeepsBlank: false) { Reported = false },
         new(new CopiedField("Location"), KeepsBlank: true),
         new(new CopiedField("Music"), KeepsBlank: true),
         new(new CopiedField("AcousticSpace"), KeepsBlank: true),

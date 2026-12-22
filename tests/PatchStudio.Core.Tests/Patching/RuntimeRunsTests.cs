@@ -167,7 +167,7 @@ public sealed class RuntimeRunsTests
         {
             public RuntimeLayerInfo Info { get; } = new("counting", new HashSet<Type> { typeof(SetName) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "counting.dll"));
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public IEnumerable<RuntimeEdit> Expand(IRecordContext record)
             {
@@ -216,7 +216,7 @@ public sealed class RuntimeRunsTests
                 "swords", new HashSet<Type> { typeof(SetName) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "swords.dll"), Reads: new HashSet<string> { "Weapon" },
                 ReadsChange: new HashSet<string> { "Armor" }, Types: new HashSet<string> { "Armor", "MiscItem" });
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public void Connect(IRuntimeRecords records) => _records = records;
 
@@ -285,7 +285,7 @@ public sealed class RuntimeRunsTests
                 Id, new HashSet<Type> { typeof(SetName) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "lines.dll"), Reads: lined ? new HashSet<string> { "Weapon" } : null,
                 ReadsChange: new HashSet<string> { "Armor" }, Types: new HashSet<string> { "Armor" });
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public void Connect(IRuntimeRecords records) => _records = records;
 

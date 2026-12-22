@@ -752,7 +752,7 @@ public sealed class FrameworkLayerTests
 
         public IReadOnlyList<IRuntimeLayer> RuntimeLayers => [this];
 
-        public IReadOnlyList<string> Problems => [];
+        public IReadOnlyList<UnreadLines> Problems => [];
 
         public PatcherOpening Open(IModlistContext modlist, Microsoft.Extensions.Logging.ILogger log) => PatcherOpening.Opened(this);
 
@@ -813,7 +813,7 @@ public sealed class FrameworkLayerTests
         {
             public RuntimeLayerInfo Info { get; } = new(id, new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, id, null));
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public IEnumerable<RuntimeEdit> Expand(IRecordContext record) =>
                 lines.Where(l => l.Record == record.FormKey && !(skipsHeld && record.Keywords.Contains(l.Keyword))).Select(l => new RuntimeEdit(new Edit(record.FormKey, new AddKeyword(new KeywordForm(l.Keyword))), l.Source));

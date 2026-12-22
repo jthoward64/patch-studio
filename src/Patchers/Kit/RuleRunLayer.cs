@@ -14,10 +14,7 @@ public abstract class RuleRunLayer : IRuntimeLayer
     public abstract RuntimeLayerInfo Info { get; }
 
     /// <inheritdoc/>
-    public abstract IReadOnlyList<string> Problems { get; }
-
-    /// <inheritdoc/>
-    public abstract IReadOnlySet<string> ProblemFiles { get; }
+    public abstract IReadOnlyList<UnreadLines> Problems { get; }
 
     /// <inheritdoc/>
     public abstract IReadOnlyList<Rule> Rules { get; }

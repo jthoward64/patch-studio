@@ -31,13 +31,13 @@
     <value>已安装的规则</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>框架无法重现并会略过的已安装规则行</value>
+    <value>PatchStudio 不显示其结果的已安装规则行：它无法理解的、其框架会出错或跳过的，以及在游戏中随机决定的。</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>所有已安装的规则行均可读取。</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>部分已安装的规则行无法重现。</value>
+    <value>PatchStudio 无法理解部分已安装的规则行。</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>输出的加载顺序</value>
@@ -223,7 +223,7 @@
     <value>加载了 {0} 个纹理存档，超过此游戏版本可容纳的 {1} 个，因此可能在启动时崩溃。减少存档，或使用 Addictol 等提高上限的 DLL 即可解决。</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Microsoft Defender 是否对工具读取的文件扫描两次，这可能使 DynDOLOD 和其他工具停滞数分钟。</value>
+    <value>当您的杀毒软件是 Microsoft Defender 时，它是否对工具读取的文件扫描两次，这可能使 DynDOLOD 和其他工具停滞数分钟。</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender 不在打开文件时扫描。</value>
@@ -611,5 +611,14 @@
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>无法读取 {0} 中的对话、任务或角色，因此检查改用较低 plugin 中这些记录的版本。</value>
+  </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>杀毒软件</value>
+  </data>
+  <data name="CheckFrameworksFailing" xml:space="preserve">
+    <value>部分已安装的规则行会使其框架出错。</value>
+  </data>
+  <data name="CheckFrameworksNoted" xml:space="preserve">
+    <value>部分已安装的规则行在游戏中随机决定，或被其框架跳过。</value>
   </data>
 </root>

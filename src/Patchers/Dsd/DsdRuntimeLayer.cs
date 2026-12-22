@@ -20,9 +20,7 @@ internal sealed class DsdRuntimeLayer(IModlistContext modlist, DsdRules rules) :
         new HashSet<Type> { typeof(SetName), typeof(SetDescription), typeof(SetText) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, DsdFramework.Dll),
         Strings.LayerDescription, types: rules.Types);
 
-    public override IReadOnlyList<string> Problems => rules.Problems;
-
-    public override IReadOnlySet<string> ProblemFiles => rules.ProblemFiles;
+    public override IReadOnlyList<UnreadLines> Problems => rules.Problems;
 
     public override IReadOnlyList<Rule> Rules => field ??= [.. rules.Entries.Select(e => e.Rule)];
 

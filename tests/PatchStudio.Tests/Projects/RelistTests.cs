@@ -177,7 +177,7 @@ public sealed class RelistTests
 
         public IReadOnlyList<IRuntimeLayer> RuntimeLayers => [this];
 
-        public IReadOnlyList<string> Problems => [];
+        public IReadOnlyList<UnreadLines> Problems => [];
 
         public PatcherOpening Open(IModlistContext modlist, ILogger log) => PatcherOpening.Opened(this);
 

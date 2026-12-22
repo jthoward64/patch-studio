@@ -48,7 +48,7 @@ public sealed class RobCoNpcLevelTests
             new SetField(RecordField.XpValueOffset, -5), new SetField(RecordField.CalcLevelMin, 3),
         ], ignoreOrder: true);
         Of(modlist, layer, _player).ShouldContain(new SetRecordFlag(RecordFlagKind.AutoCalcStats, true));
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("(calcLevelMax)");
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(calcLevelMax)");
     }
 
     [Fact]

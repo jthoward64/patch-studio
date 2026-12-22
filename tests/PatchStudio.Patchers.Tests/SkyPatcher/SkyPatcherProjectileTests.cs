@@ -40,7 +40,7 @@ public sealed class SkyPatcherProjectileTests
             ignoreOrder: true);
         Of(quiver).ShouldBe([new SetLink(RecordLink.Projectile, bolt.FormKey)]);
         Of(bundle).ShouldBeEmpty();
-        layer.Problems.ShouldBe(
+        layer.Problems.Select(p => p.Text).ShouldBe(
         [
             $"unsupported actions (sound); not applied: 1 lines, such as {Root}/projectile/a.ini:1",
             $"unsupported actions (speed); not applied: 1 lines, such as {Root}/ammo/a.ini:1",

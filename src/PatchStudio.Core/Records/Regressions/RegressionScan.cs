@@ -27,7 +27,8 @@ internal static class RegressionScan
         var based = BasePlugins.Of(data);
         var tags = new Lazy<BashTags>(() => BashTags.Of(data));
         var chains = OverrideChains.Of(
-            data, RegressionKind.For(release), k => k.Getter, 3, mod => (mod.ModKey, Tags: tags.Value.For(mod), Exported: ProjectStamp.Read(PluginHeaders.Description(mod) ?? "") is not null),
+            data, RegressionKind.For(release), k => k.Getter, 3, mod => (mod.ModKey, Tags: tags.Value.For(mod), Exported: ProjectStamp.Read(PluginHeaders.Description(mod) ?? "") is not null,
+                Masters: mod.MasterReferences.Select(m => m.Master).ToHashSet()),
             (kind, record) => kind.Partial(record) ? null : Slim(release, kind, record),
             holders => holders.SkipLast(1).Any(h => !based.Contains(h)));
         List<Regression> found = [];
@@ -45,7 +46,11 @@ internal static class RegressionScan
             {
                 if (field.Find(versions, based, () => RecordBlank.Of(release, chain.Kind.Class, chain.Record)) is { } setter)
                 {
-                    fields.Add(setter with { Tagged = field.Tags.Count == 0 || field.Tags.Any(tagged[setter.Setter].Contains) });
+                    fields.Add(setter with
+                    {
+                        Tagged = field.Tags.Count == 0 || field.Tags.Any(tagged[setter.Setter].Contains),
+                        Reported = field.Reported && !chain.Versions[^1].Plugin.Masters.Contains(setter.Setter),
+                    });
                 }
             }
             if (fields.Count > 0)

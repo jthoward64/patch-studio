@@ -30,9 +30,7 @@ internal sealed class KidRules
     /// <summary>Keyword sets of which a record holds one at most, merged by name.</summary>
     public IEnumerable<IReadOnlySet<KidKeyword>> ExclusiveGroups => _groups.Values;
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     /// <summary>Keywords KID creates, by lowercase editor ID, with the spelling it creates them with.</summary>
     public IReadOnlyDictionary<string, string> Created { get; private set; } = new Dictionary<string, string>();
@@ -89,7 +87,7 @@ internal sealed class KidRules
         }
     }
 
-    private sealed record Parsed(KidLine? Line, IReadOnlyList<string> Problems);
+    private sealed record Parsed(KidLine? Line, IReadOnlyList<UnreadReason> Problems);
 
     // an installed file's entries, held while these rules live
     private List<(RuleSource Source, string Key, string Value)> Held(List<(RuleSource Source, string Key, string Value)> file)
@@ -108,7 +106,7 @@ internal sealed class KidRules
         }
         if (Keyword(fields[0], modlist, created) is not { } keyword)
         {
-            return new Parsed(null, [KidReference.Parse(fields[0], modlist) is KidReference.RuntimeId ? Strings.RuntimeKeyword : Strings.UnknownKeyword]);
+            return new Parsed(null, [KidReference.Parse(fields[0], modlist) is KidReference.RuntimeId ? UnreadReason.Unsupported(Strings.RuntimeKeyword) : UnreadReason.Skipped(Strings.UnknownKeyword)]);
         }
         var filters = new KidFilterField(modlist, created, recordType, tweaks || recordType == "Race");
         try
@@ -126,7 +124,7 @@ internal sealed class KidRules
         }
         catch (FormatException)
         {
-            return new Parsed(null, [Strings.UnparsableValue]);
+            return new Parsed(null, [UnreadReason.Skipped(Strings.UnparsableValue)]);
         }
     }
 
@@ -141,7 +139,7 @@ internal sealed class KidRules
         var tokens = parts[1].Split(',');
         if (tokens.Any(t => t.Length == 0))
         {
-            _problems.Add(Strings.EmptyExclusiveGroup, source.ToString());
+            _problems.Add(UnreadReason.Skipped(Strings.EmptyExclusiveGroup), source.ToString());
             return;
         }
         if (!_groups.TryGetValue(parts[0], out var group))

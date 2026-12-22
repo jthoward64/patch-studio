@@ -31,13 +31,13 @@
     <value>Installierte Regeln</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Installierte Regelzeilen, die ein Framework nicht nachbilden kann und auslässt</value>
+    <value>Installierte Regelzeilen, deren Ergebnis PatchStudio nicht zeigt: solche, die es nicht versteht, solche, an denen ihr Framework scheitert oder die es überspringt, und solche, über die im Spiel der Zufall entscheidet.</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>Alle installierten Regelzeilen werden gelesen.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>Einige installierte Regelzeilen lassen sich nicht nachbilden.</value>
+    <value>PatchStudio versteht einige installierte Regelzeilen nicht.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Ladereihenfolge der Ausgabe</value>
@@ -223,7 +223,7 @@
     <value>{0} Textur-Archive werden geladen, mehr als die {1}, die diese Spielversion aufnimmt; das Spiel kann daher beim Start abstürzen. Weniger Archive oder eine DLL, die die Grenze anhebt, etwa Addictol, beheben das.</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Ob Microsoft Defender die Dateien, die Werkzeuge lesen, zweimal prüft, was DynDOLOD und andere Werkzeuge minutenlang aufhalten kann.</value>
+    <value>Ob Ihr Antivirenprogramm, wenn es Microsoft Defender ist, die Dateien, die Werkzeuge lesen, zweimal prüft, was DynDOLOD und andere Werkzeuge minutenlang aufhalten kann.</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender prüft Dateien nicht beim Öffnen.</value>
@@ -611,5 +611,14 @@
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>Dialoge, Quests oder Akteure in {0} lassen sich nicht lesen, daher nimmt die Prüfung stattdessen die Version dieser Datensätze aus einem tieferen Plugin.</value>
+  </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>Antivirus</value>
+  </data>
+  <data name="CheckFrameworksFailing" xml:space="preserve">
+    <value>An einigen installierten Regelzeilen scheitert ihr Framework.</value>
+  </data>
+  <data name="CheckFrameworksNoted" xml:space="preserve">
+    <value>Über einige installierte Regelzeilen entscheidet im Spiel der Zufall, oder ihr Framework überspringt sie.</value>
   </data>
 </root>

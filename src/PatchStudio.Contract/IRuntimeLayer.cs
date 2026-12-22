@@ -48,11 +48,8 @@ public interface IRuntimeLayer
     /// <summary>Identity and description.</summary>
     RuntimeLayerInfo Info { get; }
 
-    /// <summary>Rule lines the layer cannot reproduce, and why; they are left out of <see cref="Expand"/>.</summary>
-    IReadOnlyList<string> Problems { get; }
-
-    /// <summary>The files of the lines in <see cref="Problems"/>, as data folder paths.</summary>
-    IReadOnlySet<string> ProblemFiles => new HashSet<string>();
+    /// <summary>Rule lines the layer does not reproduce, by why; they are left out of <see cref="Expand"/>.</summary>
+    IReadOnlyList<UnreadLines> Problems { get; }
 
     /// <summary>Every rule installed, each with the line it was read from.</summary>
     IReadOnlyList<Rule> Rules => [];

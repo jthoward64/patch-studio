@@ -50,9 +50,7 @@ internal sealed class DsdRules
     /// <summary>The lines kept for each form, in the order they apply.</summary>
     public IReadOnlyDictionary<FormKey, IReadOnlyList<DsdStanding>> Standing { get; private set; } = new Dictionary<FormKey, IReadOnlyList<DsdStanding>>();
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     /// <summary>The files read, as data folder paths, in the order DSD reads them.</summary>
     public IReadOnlyList<string> Files { get; private set; } = [];
@@ -68,7 +66,7 @@ internal sealed class DsdRules
         var rules = new DsdRules();
         if (DebugInfo(modlist))
         {
-            rules._problems.Add(Strings.ProblemDebugInfo, DsdFramework.Ini);
+            rules._problems.Add(UnreadReason.Unsupported(Strings.ProblemDebugInfo), DsdFramework.Ini);
             return rules;
         }
         var merged = modlist.FileExists("SKSE/Plugins/MergeMapper.dll");
@@ -111,7 +109,7 @@ internal sealed class DsdRules
         var bytes = copy.ToArray();
         if (DsdLine.Marked(bytes))
         {
-            _problems.Add(Strings.ProblemByteOrderMark, path);
+            _problems.Add(UnreadReason.Unsupported(Strings.ProblemByteOrderMark), path);
             return [];
         }
         try
@@ -120,7 +118,7 @@ internal sealed class DsdRules
         }
         catch (JsonException e)
         {
-            _problems.Add(Strings.FormatProblemUnreadable(e.Message), path);
+            _problems.Add(UnreadReason.Skipped(Strings.FormatProblemUnreadable(e.Message)), path);
             return [];
         }
     }
@@ -135,7 +133,7 @@ internal sealed class DsdRules
         }
         if (FormId(id) is not { } raw)
         {
-            _problems.Add(Strings.ProblemFormId, source.ToString());
+            _problems.Add(UnreadReason.Failing(Strings.ProblemFormId), source.ToString());
             return;
         }
         if (raw == 0)
@@ -146,13 +144,13 @@ internal sealed class DsdRules
         {
             if (merged)
             {
-                _problems.Add(Strings.ProblemMerged, source.ToString());
+                _problems.Add(UnreadReason.Unsupported(Strings.ProblemMerged), source.ToString());
             }
             return;
         }
         if (line.Index > int.MaxValue && (type.Indexed || type.Name == "INFO NAM1"))
         {
-            _problems.Add(Strings.ProblemIndex, source.ToString());
+            _problems.Add(UnreadReason.Unsupported(Strings.ProblemIndex), source.ToString());
             return;
         }
         var form = new FormKey(key, raw & (key.Type == ModType.Light ? 0xFFFu : 0xFFFFFFu));
@@ -160,7 +158,7 @@ internal sealed class DsdRules
         _read.Add(read);
         if (type.Store == DsdStore.Legacy)
         {
-            _problems.Add(Strings.ProblemQuestLog, source.ToString());
+            _problems.Add(UnreadReason.Unsupported(Strings.ProblemQuestLog), source.ToString());
             if (line.Original is not null)
             {
                 return;
@@ -209,7 +207,7 @@ internal sealed class DsdRules
             .Where(g => g.Select(r => r.Line.Text).Distinct(StringComparer.Ordinal).Count() > 1).SelectMany(g => g).ToHashSet();
         foreach (var read in Applied(unordered))
         {
-            _problems.Add(Strings.ProblemUnordered, read.Source.ToString());
+            _problems.Add(UnreadReason.Unsupported(Strings.ProblemUnordered), read.Source.ToString());
         }
         var dropped = _read.Where(r => r.KeptBy is not null).ToLookup(r => r.KeptBy!);
         Entries = [.. Applied(_read).Select(Entry).OfType<DsdEntry>()];

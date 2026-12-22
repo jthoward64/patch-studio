@@ -50,7 +50,7 @@ public sealed class SkyPatcherNpcLevelTests
             new SetField(RecordField.LevelMult, 1.5f), new SetField(RecordField.CalcLevelMin, 2),
         ], ignoreOrder: true);
         Of(modlist, layer, _player).ShouldBe([new SetField(RecordField.Level, 1500), new SetField(RecordField.CalcLevelMin, 2)], ignoreOrder: true);
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("(calcLevelMax)");
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(calcLevelMax)");
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class SkyPatcherNpcLevelTests
         }
         else
         {
-            layer.Problems.ShouldHaveSingleItem().ShouldContain("(setPcLevelMult)");
+            layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(setPcLevelMult)");
         }
     }
 
@@ -100,7 +100,7 @@ public sealed class SkyPatcherNpcLevelTests
     {
         var (_, layer) = Layer($"filterByNpcs={Pipe(_guard)}:changeStats=health=600,calcStamina=10:levelRange=1~40:staminaBonus=50:level=abc");
 
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("(changeStats, levelRange, staminaBonus)");
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(changeStats, levelRange, staminaBonus)");
     }
 
     private string All => $"{Pipe(_guard)},{Pipe(_follower)},{Pipe(_player)}";

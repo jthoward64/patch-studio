@@ -22,7 +22,7 @@ public sealed class FolderRuleLayerInfoTests
         var modlist = new TestModlist(GameRelease.SkyrimSE, mod);
         RuntimeLayerInfo Info(params Change[] changes) => new FolderRuleLayer(
             new FrameworkIdentity("t", "T"), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "t.dll"), "", [],
-            [(["Armor", "Weapon"], [new Rule(new RecordTypeIs("Armor"), changes, new RuleSource("armor/a.ini", 1))])], [], new HashSet<string>(), modlist).Info;
+            [(["Armor", "Weapon"], [new Rule(new RecordTypeIs("Armor"), changes, new RuleSource("armor/a.ini", 1))])], [], modlist).Info;
 
         var keywords = Info(new AddKeyword(keyword));
         keywords.Types.ShouldNotBeNull().ShouldBe(["Armor", "Weapon"], ignoreOrder: true);

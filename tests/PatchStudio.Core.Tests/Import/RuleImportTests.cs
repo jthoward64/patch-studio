@@ -47,7 +47,7 @@ public sealed class RuleImportTests
     {
         public RuntimeLayerInfo Info => new("layer", new HashSet<Type> { typeof(HasTrait) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "layer.dll"));
 
-        public IReadOnlyList<string> Problems => [];
+        public IReadOnlyList<UnreadLines> Problems => [];
 
         public IReadOnlyList<Rule> Rules => rules;
 

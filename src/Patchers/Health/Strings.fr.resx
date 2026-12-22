@@ -31,13 +31,13 @@
     <value>Règles installées</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Lignes de règles installées qu'un framework ne peut pas reproduire et qu'il ignore</value>
+    <value>Lignes de règles installées dont PatchStudio ne montre pas le résultat : celles qu'il ne comprend pas, celles sur lesquelles leur framework échoue ou qu'il ignore, et celles décidées au hasard en jeu.</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>Toutes les lignes de règles installées sont lues.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>Certaines lignes de règles installées ne peuvent pas être reproduites.</value>
+    <value>PatchStudio ne comprend pas certaines lignes de règles installées.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Ordre de chargement de la sortie</value>
@@ -223,7 +223,7 @@
     <value>{0} archives de textures se chargent, plus que les {1} que prend cette version du jeu, qui peut donc planter au démarrage. Moins d'archives, ou une DLL qui relève la limite comme Addictol, règle le problème.</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Indique si Microsoft Defender analyse deux fois les fichiers que lisent les outils, ce qui peut bloquer DynDOLOD et d'autres outils pendant plusieurs minutes.</value>
+    <value>Indique si votre antivirus, lorsqu'il s'agit de Microsoft Defender, analyse deux fois les fichiers que lisent les outils, ce qui peut bloquer DynDOLOD et d'autres outils pendant plusieurs minutes.</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender n'analyse pas les fichiers à leur ouverture.</value>
@@ -611,5 +611,14 @@
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>Les dialogues, quêtes ou acteurs de {0} ne peuvent pas être lus, donc la vérification prend à la place la version de ces enregistrements d'un plugin inférieur.</value>
+  </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>Antivirus</value>
+  </data>
+  <data name="CheckFrameworksFailing" xml:space="preserve">
+    <value>Certaines lignes de règles installées font échouer leur framework.</value>
+  </data>
+  <data name="CheckFrameworksNoted" xml:space="preserve">
+    <value>Certaines lignes de règles installées sont décidées au hasard en jeu ou ignorées par leur framework.</value>
   </data>
 </root>

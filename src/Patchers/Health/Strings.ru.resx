@@ -31,13 +31,13 @@
     <value>Установленные правила</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Строки установленных правил, которые фреймворк не может воспроизвести и пропускает</value>
+    <value>Строки установленных правил, результат которых PatchStudio не показывает: непонятные ему, те, на которых фреймворк даёт сбой или которые он пропускает, и те, что решаются в игре случайно.</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>Все строки установленных правил читаются.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>Некоторые строки установленных правил нельзя воспроизвести.</value>
+    <value>PatchStudio не понимает некоторые строки установленных правил.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Порядок загрузки вывода</value>
@@ -223,7 +223,7 @@
     <value>Загружается архивов текстур: {0}, больше {1}, которые принимает эта версия игры, поэтому она может вылетать при запуске. Помогут меньшее число архивов или DLL, поднимающая предел, например Addictol.</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Проверяет ли Microsoft Defender дважды файлы, которые читают инструменты; это может задерживать DynDOLOD и другие инструменты на минуты.</value>
+    <value>Проверяет ли ваш антивирус, если это Microsoft Defender, дважды файлы, которые читают инструменты; это может задерживать DynDOLOD и другие инструменты на минуты.</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender не проверяет файлы при открытии.</value>
@@ -611,5 +611,14 @@
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>Диалоги, квесты или персонажи в {0} не читаются, поэтому проверка берёт вместо них версию этих записей из нижнего plugin.</value>
+  </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>Антивирус</value>
+  </data>
+  <data name="CheckFrameworksFailing" xml:space="preserve">
+    <value>Некоторые строки установленных правил вызывают сбой своего фреймворка.</value>
+  </data>
+  <data name="CheckFrameworksNoted" xml:space="preserve">
+    <value>Некоторые строки установленных правил решаются в игре случайно или пропускаются своим фреймворком.</value>
   </data>
 </root>

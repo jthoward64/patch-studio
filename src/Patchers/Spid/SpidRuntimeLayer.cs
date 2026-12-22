@@ -35,9 +35,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
 
     public override RuntimeLayerInfo Info { get; }
 
-    public override IReadOnlyList<string> Problems => _config.Problems;
-
-    public override IReadOnlySet<string> ProblemFiles => _config.ProblemFiles;
+    public override IReadOnlyList<UnreadLines> Problems => _config.Problems;
 
     /// <summary>The installed entries as rules, in the order SPID distributes them.</summary>
     public override IReadOnlyList<Rule> Rules => _plan.Value.Rules;

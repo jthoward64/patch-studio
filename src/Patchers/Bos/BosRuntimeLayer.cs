@@ -36,9 +36,7 @@ public sealed class BosRuntimeLayer : RuleRunLayer
 
     public override RuntimeLayerInfo Info { get; }
 
-    public override IReadOnlyList<string> Problems => [.. _config.Problems, .. _plan.Value.Problems.Lines];
-
-    public override IReadOnlySet<string> ProblemFiles => _config.ProblemFiles.Union(_plan.Value.Problems.Files, StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    public override IReadOnlyList<UnreadLines> Problems => [.. _config.Problems, .. _plan.Value.Problems.Lines];
 
     /// <summary>The installed lines as rules on placed references, each carried as written under its section.</summary>
     public override IReadOnlyList<Rule> Rules =>

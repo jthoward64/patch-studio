@@ -85,13 +85,13 @@ public sealed class SpidFallout4Tests
         Keywords(kidGiven).ShouldBe(["SPID_Teammate", "SPID_Child"], ignoreOrder: true);
         kidGiven.Where(c => c is not AddKeyword).ShouldBe([new AddEntry(RecordList.Perks, armsman.FormKey, 1)]);
         layer.Expand(modlist.Context(player)).ShouldBeEmpty();
-        layer.Problems.Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
+        layer.Problems.Select(p => p.Text).Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
             "per-actor chance roll, not simulated",
             "actor value filters, not simulated",
             "linked or death distribution, not simulated",
         ], ignoreOrder: true);
-        layer.ProblemFiles.ShouldBe(["A_DISTR.ini"]);
+        layer.Problems.SelectMany(p => p.Files).Distinct().ShouldBe(["A_DISTR.ini"]);
     }
 
     [Fact]

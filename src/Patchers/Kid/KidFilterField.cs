@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Kid;
 
@@ -34,7 +35,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
 
     /// <summary>Reads the field.</summary>
     /// <returns>Why KID skips the line; null when it does not.</returns>
-    public string? Read(string field)
+    public UnreadReason? Read(string field)
     {
         if (field.Length == 0 || field.Equals("NONE", StringComparison.OrdinalIgnoreCase))
         {
@@ -125,11 +126,11 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         }
         if ((hadExact && exact.Count == 0) || (hadExcluded && excluded.Count == 0) || (hadGroups && groups.Count == 0))
         {
-            return Strings.InvalidFilters;
+            return UnreadReason.Skipped(Strings.InvalidFilters);
         }
         if (groups.Count == 0 && excluded.Count == 0 && exact.Count == 0 && partial.Count == 0)
         {
-            return hadGroups || hadExact || hadExcluded ? Strings.InvalidFilters : null;
+            return hadGroups || hadExact || hadExcluded ? UnreadReason.Skipped(Strings.InvalidFilters) : null;
         }
         var or = excluded.Count + exact.Count + partial.Count == 0
             ? null

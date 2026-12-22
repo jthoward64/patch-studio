@@ -7296,4 +7296,20 @@
   <data name="ChangeStatRangeOff" xml:space="preserve">
     <value>non tiré</value>
   </data>
+  <data name="ProblemLinesUnsupported" xml:space="preserve">
+    <value>PatchStudio ne comprend pas certaines lignes de {0} :
+{1}</value>
+  </data>
+  <data name="ProblemLinesFailing" xml:space="preserve">
+    <value>{0} échoue sur certaines lignes :
+{1}</value>
+  </data>
+  <data name="ProblemLinesRandom" xml:space="preserve">
+    <value>{0} décide de certaines lignes au hasard en jeu :
+{1}</value>
+  </data>
+  <data name="ProblemLinesSkipped" xml:space="preserve">
+    <value>{0} ignore de lui-même certaines lignes :
+{1}</value>
+  </data>
 </root>

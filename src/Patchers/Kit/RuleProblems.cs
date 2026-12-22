@@ -10,21 +10,21 @@ namespace PatchStudio.Patchers.Kit;
 public static class RuleProblems
 {
     /// <summary>One line per kind: chance rolls and filters left undecided, actions not applied; empty when the rule is fully simulated.</summary>
-    public static IEnumerable<string> Of(Rule rule)
+    public static IEnumerable<UnreadReason> Of(Rule rule)
     {
         if (Leaves(rule.Filter).OfType<Chance>().Any(c => c.Percent < 100))
         {
-            yield return Strings.RuleChance;
+            yield return UnreadReason.Random(Strings.RuleChance);
         }
         var filters = Leaves(rule.Filter).OfType<FrameworkFilter>().Select(f => f.Key).Distinct(StringComparer.Ordinal).ToList();
         if (filters.Count > 0)
         {
-            yield return Strings.FormatRuleFilters(Punctuation.List(filters));
+            yield return UnreadReason.Unsupported(Strings.FormatRuleFilters(Punctuation.List(filters)));
         }
         var actions = rule.Changes.OfType<FrameworkAction>().Select(a => a.Key).Distinct(StringComparer.Ordinal).ToList();
         if (actions.Count > 0)
         {
-            yield return Strings.FormatRuleActions(Punctuation.List(actions));
+            yield return UnreadReason.Unsupported(Strings.FormatRuleActions(Punctuation.List(actions)));
         }
     }
 

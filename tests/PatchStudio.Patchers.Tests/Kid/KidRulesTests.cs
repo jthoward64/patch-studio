@@ -117,7 +117,7 @@ public sealed class KidRulesTests
         var layer = Layer();
 
         layer.ExpandDeclared(_modlist.Context(_helmet)).Select(e => ((RuntimeKeyword)((AddKeyword)e.Change).Keyword).EditorId).ShouldBe(["PS_Group"]);
-        layer.Problems.ShouldContain(p => p.Contains("A_KID.ini:1", StringComparison.Ordinal) && p.Contains("A_KID.ini:3", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("A_KID.ini:1", StringComparison.Ordinal) && p.Contains("A_KID.ini:3", StringComparison.Ordinal));
     }
 
     [Fact]

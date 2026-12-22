@@ -31,13 +31,13 @@
     <value>Installed Rules</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Installed rule lines a framework cannot reproduce, which it leaves out</value>
+    <value>Installed rule lines PatchStudio doesn't show the result of: ones it doesn't understand, ones their framework fails on or skips, and ones decided by chance in game.</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>Every installed rule line reads.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>Some installed rule lines cannot be reproduced.</value>
+    <value>PatchStudio doesn't understand some installed rule lines.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Output Load Order</value>
@@ -223,10 +223,10 @@
     <value>{0} texture archives load, more than the {1} this version of the game takes, so it can crash at startup. Fewer archives, or a DLL that raises the limit such as Addictol, fixes it.</value>
   </data>
   <data name="DefenderName" xml:space="preserve">
-    <value>Microsoft Defender</value>
+    <value>Antivirus</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Whether Microsoft Defender scans the files tools read twice, which can hold DynDOLOD and other tools for minutes.</value>
+    <value>Whether your antivirus, when it is Microsoft Defender, scans the files tools read twice, which can hold DynDOLOD and other tools for minutes.</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender does not scan files as they are opened.</value>
@@ -614,5 +614,11 @@
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>Dialogue, quests or actors in {0} cannot be read, so the check takes a lower plugin's version of those records instead.</value>
+  </data>
+  <data name="CheckFrameworksFailing" xml:space="preserve">
+    <value>Some installed rule lines make their framework fail.</value>
+  </data>
+  <data name="CheckFrameworksNoted" xml:space="preserve">
+    <value>Some installed rule lines are decided by chance in game or skipped by their framework.</value>
   </data>
 </root>

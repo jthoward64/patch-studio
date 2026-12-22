@@ -13,7 +13,7 @@ internal sealed record SpidGroupLine(RuleSource Source, string Name, IReadOnlyLi
 internal sealed class SpidConfig(SpidGame game)
 {
     private readonly ProblemLog _problems = new();
-    private readonly List<(string Reason, string Where)> _noted = [];
+    private readonly List<(UnreadReason Reason, string Where)> _noted = [];
     private readonly List<SpidEntry> _entries = [];
     private readonly List<SpidCarried> _carried = [];
     private readonly List<SpidGroupLine> _groups = [];
@@ -33,9 +33,7 @@ internal sealed class SpidConfig(SpidGame game)
     /// <summary>Exclusive group lines in the order read.</summary>
     public IReadOnlyList<SpidGroupLine> Groups => _groups;
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     /// <summary>The build it was read for.</summary>
     public SpidGame Game => game;
@@ -75,7 +73,7 @@ internal sealed class SpidConfig(SpidGame game)
         return config;
     }
 
-    private void Note(string reason, string where)
+    private void Note(UnreadReason reason, string where)
     {
         _problems.Add(reason, where);
         _noted.Add((reason, where));
@@ -95,7 +93,7 @@ internal sealed class SpidConfig(SpidGame game)
         if (unprefixed.StartsWith("Linked", StringComparison.Ordinal) || game.Unmodified(key).StartsWith("Death", StringComparison.Ordinal))
         {
             _carried.Add(new SpidCarried(source, key, value));
-            Note(Strings.LinkedOrDeath, where);
+            Note(UnreadReason.Unsupported(Strings.LinkedOrDeath), where);
             return;
         }
         if (SpidLineParser.Parse(key, value, source, game) is not { } entry)
@@ -130,23 +128,23 @@ internal sealed class SpidConfig(SpidGame game)
         _groups.Add(new SpidGroupLine(source, sections[0], forms));
     }
 
-    private IEnumerable<string> Undecided(SpidEntry entry)
+    private IEnumerable<UnreadReason> Undecided(SpidEntry entry)
     {
         if (entry.Chance < 1)
         {
-            yield return Strings.ChanceRoll;
+            yield return UnreadReason.Random(Strings.ChanceRoll);
         }
         if (entry.Type == SpidType.Item && entry.Count.Min != entry.Count.Max)
         {
-            yield return Strings.CountRange;
+            yield return UnreadReason.Random(Strings.CountRange);
         }
         if (entry.Levels.Values)
         {
-            yield return game.ValueFiltersProblem;
+            yield return UnreadReason.Unsupported(game.ValueFiltersProblem);
         }
         if (entry.Traits.Leveled is not null || entry.Traits.Dead is not null)
         {
-            yield return Strings.LeveledOrDead;
+            yield return UnreadReason.Unsupported(Strings.LeveledOrDead);
         }
     }
 }

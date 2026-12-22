@@ -116,11 +116,12 @@ internal sealed class SessionFrameworks
     public IReadOnlyList<PatcherManifest> RuleSources =>
         [.. Patchers.Sessions.Where(s => Untrusted.Run(() => s.Session.HasRuntimeLayers).TryGet(out var has, out _) && has).Select(s => s.Patcher)];
 
-    /// <summary>What runtime frameworks' installed rules cannot be reproduced, per layer.</summary>
+    /// <summary>The installed rule lines runtime frameworks do not reproduce, per layer and kind of reason.</summary>
     public IReadOnlyList<FrameworkLinesUnread> BaselineProblems =>
     [
-        .. Patchers.RuntimeLayers.Select(l => (Layer: l, Lines: ProblemsOf(l))).Where(p => p.Lines.Count > 0)
-            .Select(p => new FrameworkLinesUnread(p.Layer.Info.Name, p.Lines, [.. (Untrusted.Try(() => p.Layer.ProblemFiles) ?? new HashSet<string>()).Order(StringComparer.Ordinal)])),
+        .. Patchers.RuntimeLayers.SelectMany(l => ProblemsOf(l).GroupBy(p => p.Kind).OrderBy(g => g.Key)
+            .Select(g => new FrameworkLinesUnread(
+                l.Info.Name, g.Key, [.. g.Select(p => p.Text)], [.. g.SelectMany(p => p.Files).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal)]))),
     ];
 
     /// <summary>The runtime frameworks run, by name, in the order they patch.</summary>
@@ -234,12 +235,12 @@ internal sealed class SessionFrameworks
             log.LayerRead(layer.Info.Name, (Untrusted.Try(() => layer.Rules) ?? []).Count, problems.Count);
             foreach (var problem in problems)
             {
-                log.LayerProblem(layer.Info.Name, problem);
+                log.LayerProblem(layer.Info.Name, problem.Text);
             }
         }
     }
 
-    private static IReadOnlyList<string> ProblemsOf(IRuntimeLayer layer) => Untrusted.Try(() => layer.Problems) ?? [];
+    private static IReadOnlyList<UnreadLines> ProblemsOf(IRuntimeLayer layer) => Untrusted.Try(() => layer.Problems) ?? [];
 
     private static IReadOnlyList<IRuntimeLayer> LayersOf(IPatcherSession session) => Untrusted.Try(() => session.RuntimeLayers) ?? [];
 

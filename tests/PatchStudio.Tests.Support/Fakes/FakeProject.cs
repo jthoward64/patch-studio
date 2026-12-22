@@ -14,7 +14,7 @@ public sealed class FakeProject(
 {
     public IReadOnlyList<ProjectLayer> Layers => layers ?? [];
 
-    public IReadOnlyList<ProjectProblem> Problems => [];
+    public IReadOnlyList<ProjectProblem> Problems { get; init; } = [];
 
     public Staleness StalenessOf(string layer) => staleness?.GetValueOrDefault(layer, Staleness.Fresh) ?? Staleness.Fresh;
 

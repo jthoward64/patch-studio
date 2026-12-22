@@ -445,7 +445,7 @@ public sealed class ReplayEngineTests
 
         WriterInfo IWriter.Info => new(Id, Id);
 
-        public IReadOnlyList<string> Problems => [];
+        public IReadOnlyList<UnreadLines> Problems => [];
 
         public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => [];
 

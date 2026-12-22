@@ -15,9 +15,7 @@ internal sealed class BosConfig
     /// <summary>Every line BOS keeps, in file and section order.</summary>
     public IReadOnlyList<BosLine> Lines => _lines;
 
-    public IReadOnlyList<string> Problems => _problems.Lines;
-
-    public IReadOnlySet<string> ProblemFiles => _problems.Files;
+    public IReadOnlyList<UnreadLines> Problems => _problems.Lines;
 
     // the installed files as read, held so a framework opened again while this config lives shares them
     private readonly List<FileLines> _read = [];
@@ -39,12 +37,12 @@ internal sealed class BosConfig
     }
 
     // a file's lines BOS keeps, with why some are not reproduced
-    private sealed record FileLines(IReadOnlyList<BosLine> Lines, IReadOnlyList<(string Problem, string Source)> Problems)
+    private sealed record FileLines(IReadOnlyList<BosLine> Lines, IReadOnlyList<(UnreadReason Problem, string Source)> Problems)
     {
         public static FileLines Of(IModlistContext modlist, string path)
         {
             List<BosLine> lines = [];
-            List<(string, string)> problems = [];
+            List<(UnreadReason, string)> problems = [];
             foreach (var section in BosIni.Read(modlist, path))
             {
                 Add(path, section, lines, problems);
@@ -53,7 +51,7 @@ internal sealed class BosConfig
         }
     }
 
-    private static void Add(string path, BosIniSection section, List<BosLine> lines, List<(string Problem, string Source)> problems)
+    private static void Add(string path, BosIniSection section, List<BosLine> lines, List<(UnreadReason Problem, string Source)> problems)
     {
         var bar = section.Name.IndexOf('|', StringComparison.Ordinal);
         var kind = bar >= 0
@@ -73,7 +71,7 @@ internal sealed class BosConfig
             var line = new BosLine(source, kind, group, conditions, section.Name, text);
             if (Problem(line) is { } problem)
             {
-                problems.Add((problem.Text, source.ToString()));
+                problems.Add((problem.Reason, source.ToString()));
                 if (problem.LeftOut)
                 {
                     continue;
@@ -84,25 +82,25 @@ internal sealed class BosConfig
     }
 
     // why the line is not reproduced as BOS applies it, and whether it is left out rather than kept unsimulated
-    private static (string Text, bool LeftOut)? Problem(BosLine line)
+    private static (UnreadReason Reason, bool LeftOut)? Problem(BosLine line)
     {
         if (line.Fields.Length < 2)
         {
-            return (Strings.NoSecondField, true);
+            return (UnreadReason.Skipped(Strings.NoSecondField), true);
         }
         var properties = line.Parsed;
         if (properties.Throws || line.ChancePercent is null)
         {
-            return (Strings.UnreadableValue, true);
+            return (UnreadReason.Failing(Strings.UnreadableValue), true);
         }
         if (line.ChancePercent < 100)
         {
-            return (Strings.ChanceRoll, false);
+            return (UnreadReason.Random(Strings.ChanceRoll), false);
         }
         if (line.Swaps && line.Fields[1].Contains(',', StringComparison.Ordinal))
         {
-            return (Strings.SeveralForms, false);
+            return (UnreadReason.Random(Strings.SeveralForms), false);
         }
-        return properties.Undecided ? (Strings.RangeValue, false) : null;
+        return properties.Undecided ? (UnreadReason.Random(Strings.RangeValue), false) : null;
     }
 }

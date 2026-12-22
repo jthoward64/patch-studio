@@ -1648,7 +1648,7 @@ public sealed class ProjectSessionTests
 
         public Func<IReadOnlyList<string>> Reported { get; init; } = () => [];
 
-        public IReadOnlyList<string> Problems => Reported();
+        public IReadOnlyList<UnreadLines> Problems => [.. Reported().Select(t => new UnreadLines(UnreadKind.Unsupported, t, []))];
 
         public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => expand(record).Select(e => new RuntimeEdit(e, new RuleSource(Dll, 1)));
     }

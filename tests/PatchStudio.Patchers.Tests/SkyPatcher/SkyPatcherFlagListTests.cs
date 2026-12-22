@@ -39,7 +39,7 @@ public sealed class SkyPatcherFlagListTests
         var (modlist, layer) = Layer(("npc", $"filterByNpcs={Pipe(guard)}:setFlags=female,essential:removeFlags=respawn"));
 
         Of(modlist, layer, guard).ShouldBeEmpty();
-        layer.Problems.ShouldHaveSingleItem().ShouldContain("(setFlags)");
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(setFlags)");
     }
 
     private (TestModlist Modlist, IRuntimeLayer Layer) Layer(params (string Folder, string Line)[] files)

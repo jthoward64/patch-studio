@@ -44,9 +44,7 @@ internal sealed class TngRuntimeLayer(IModlistContext modlist, ModKey plugin, Tn
         new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "TheNewGentleman.dll"), Strings.LayerDescription, new HashSet<string> { ArmorAddon }, new HashSet<string> { "Armor" },
         new HashSet<string> { "Armor" });
 
-    public override IReadOnlyList<string> Problems => [];
-
-    public override IReadOnlySet<string> ProblemFiles => new HashSet<string>();
+    public override IReadOnlyList<UnreadLines> Problems => [];
 
     public override IReadOnlyList<Rule> Rules => [.. inis.Entries.Select(AsRule).OfType<Rule>()];
 

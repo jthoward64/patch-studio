@@ -11,7 +11,7 @@ public enum ProblemArea
     /// <summary>A patcher that did not open.</summary>
     Patchers,
 
-    /// <summary>Installed rule lines a runtime framework cannot reproduce.</summary>
+    /// <summary>Installed rule lines that are not reproduced.</summary>
     Frameworks,
 
     /// <summary>Where the project's output is installed.</summary>

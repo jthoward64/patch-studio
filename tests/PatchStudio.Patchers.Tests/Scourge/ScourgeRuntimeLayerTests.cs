@@ -102,7 +102,7 @@ public sealed class ScourgeRuntimeLayerTests
         Ranges(modlist, boss)[NpcStat.Health].Range.ShouldBe(new StatRange(500, 600));
         Ranges(modlist, named)[NpcStat.Health].Range.ShouldBe(new StatRange(500, 600));
         Ranges(modlist, Npc("Other", _ghoul)).ShouldBeEmpty();
-        Layer(modlist).Problems.ShouldHaveSingleItem().ShouldContain("SCOURGE/Bosses.yaml:8");
+        Layer(modlist).Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("SCOURGE/Bosses.yaml:8");
     }
 
     [Fact]
@@ -172,8 +172,8 @@ public sealed class ScourgeRuntimeLayerTests
         Ranges(modlist, man).ShouldBeEmpty();
         layer.Matches(modlist.Context(man)).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(2);
-        layer.Problems.ShouldContain(p => p.Contains("SCOURGE/Women.yaml:1", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.Contains("SCOURGE/Women.yaml:14", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("SCOURGE/Women.yaml:1", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("SCOURGE/Women.yaml:14", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public sealed class ScourgeRuntimeLayerTests
                   Mult: 2
             """;
 
-        var problems = Layer(modlist).Problems;
+        var problems = Layer(modlist).Problems.Select(p => p.Text).ToList();
 
         problems.Count.ShouldBe(4);
         problems.ShouldContain(p => p.Contains("SCOURGE/Broken.yaml", StringComparison.Ordinal) && p.Contains("SCOURGE/Empty.yaml", StringComparison.Ordinal));

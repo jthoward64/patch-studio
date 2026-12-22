@@ -7296,4 +7296,20 @@
   <data name="ChangeStatRangeOff" xml:space="preserve">
     <value>不隨機</value>
   </data>
+  <data name="ProblemLinesUnsupported" xml:space="preserve">
+    <value>PatchStudio 無法理解部分 {0} 規則行：
+{1}</value>
+  </data>
+  <data name="ProblemLinesFailing" xml:space="preserve">
+    <value>{0} 在部分行上出錯：
+{1}</value>
+  </data>
+  <data name="ProblemLinesRandom" xml:space="preserve">
+    <value>{0} 在遊戲中隨機決定部分行：
+{1}</value>
+  </data>
+  <data name="ProblemLinesSkipped" xml:space="preserve">
+    <value>{0} 自身會略過部分行：
+{1}</value>
+  </data>
 </root>

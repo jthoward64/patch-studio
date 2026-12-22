@@ -7296,4 +7296,20 @@
   <data name="ChangeStatRangeOff" xml:space="preserve">
     <value>не выбирается</value>
   </data>
+  <data name="ProblemLinesUnsupported" xml:space="preserve">
+    <value>PatchStudio не понимает некоторые строки {0}:
+{1}</value>
+  </data>
+  <data name="ProblemLinesFailing" xml:space="preserve">
+    <value>{0} даёт сбой на некоторых строках:
+{1}</value>
+  </data>
+  <data name="ProblemLinesRandom" xml:space="preserve">
+    <value>{0} решает некоторые строки в игре случайно:
+{1}</value>
+  </data>
+  <data name="ProblemLinesSkipped" xml:space="preserve">
+    <value>{0} сам пропускает некоторые строки:
+{1}</value>
+  </data>
 </root>

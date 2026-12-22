@@ -24,7 +24,7 @@ internal static class ScourgeFilters
         {
             if (Root(modlist, file) is not { } root)
             {
-                problems.Add(Strings.ProblemFile, file);
+                problems.Add(UnreadReason.Skipped(Strings.ProblemFile), file);
                 continue;
             }
             foreach (var (key, node) in root.Children)
@@ -32,12 +32,12 @@ internal static class ScourgeFilters
                 var source = new RuleSource(file, Line(key));
                 if (node is not YamlMappingNode filter || Filter(filter, source, modlist, problems) is not { } read)
                 {
-                    problems.Add(Strings.ProblemFilter, source.ToString());
+                    problems.Add(UnreadReason.Skipped(Strings.ProblemFilter), source.ToString());
                     continue;
                 }
                 if (!read.Kept)
                 {
-                    problems.Add(Strings.ProblemDropped, source.ToString());
+                    problems.Add(UnreadReason.Skipped(Strings.ProblemDropped), source.ToString());
                     continue;
                 }
                 filters.Add(read);
@@ -103,7 +103,7 @@ internal static class ScourgeFilters
         }
         if (male is null || female is null)
         {
-            problems.Add(Strings.ProblemGenderUndefined, source.ToString());
+            problems.Add(UnreadReason.Unsupported(Strings.ProblemGenderUndefined), source.ToString());
         }
         return new ScourgeFilter(globals, source, forms, races, factions, keywords, male, female, mults);
     }
@@ -140,12 +140,12 @@ internal static class ScourgeFilters
             }
             if (Id(formId) is not { } id)
             {
-                problems.Add(Strings.ProblemFormId, at);
+                problems.Add(UnreadReason.Skipped(Strings.ProblemFormId), at);
                 continue;
             }
             if (plugin is null || FormRefs.Local(plugin, id, modlist) is not { } form || (byEditorId is not null ? modlist.IsRecordType(form, byEditorId) : modlist.IsRecordType(form, "Npc")) != true)
             {
-                problems.Add(Strings.ProblemNotFound, at);
+                problems.Add(UnreadReason.Skipped(Strings.ProblemNotFound), at);
                 continue;
             }
             found.Add(form);
@@ -179,7 +179,7 @@ internal static class ScourgeFilters
         {
             if (ScourgeStats.Named(Scalar(key) ?? "") is not { } stat)
             {
-                problems.Add(Strings.ProblemStat, new RuleSource(source.Path, Line(key)).ToString());
+                problems.Add(UnreadReason.Skipped(Strings.ProblemStat), new RuleSource(source.Path, Line(key)).ToString());
                 continue;
             }
             if (Child(value, "Mult") is not { } mult)
@@ -209,7 +209,7 @@ internal static class ScourgeFilters
         }
         if (!Is(written, "false", "f", "0"))
         {
-            problems.Add(Strings.ProblemGender, new RuleSource(source.Path, Line(node)).ToString());
+            problems.Add(UnreadReason.Skipped(Strings.ProblemGender), new RuleSource(source.Path, Line(node)).ToString());
         }
         return false;
     }

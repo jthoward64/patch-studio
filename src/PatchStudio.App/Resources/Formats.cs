@@ -285,6 +285,10 @@ internal static class Formats
     public static readonly CompositeFormat ProblemTraitMissing = CompositeFormat.Parse(Strings.ProblemTraitMissing);
     public static readonly CompositeFormat ProblemPluginsAfterProject = CompositeFormat.Parse(Strings.ProblemPluginsAfterProject);
     public static readonly CompositeFormat ProblemLayerCannotExpress = CompositeFormat.Parse(Strings.ProblemLayerCannotExpress);
+    public static readonly CompositeFormat ProblemLinesFailing = CompositeFormat.Parse(Strings.ProblemLinesFailing);
+    public static readonly CompositeFormat ProblemLinesRandom = CompositeFormat.Parse(Strings.ProblemLinesRandom);
+    public static readonly CompositeFormat ProblemLinesSkipped = CompositeFormat.Parse(Strings.ProblemLinesSkipped);
+    public static readonly CompositeFormat ProblemLinesUnsupported = CompositeFormat.Parse(Strings.ProblemLinesUnsupported);
     public static readonly CompositeFormat LayerOfferIntro = CompositeFormat.Parse(Strings.LayerOfferIntro);
 
     public static readonly CompositeFormat BodySlideConflictsCount = CompositeFormat.Parse(Strings.BodySlideConflictsCount);

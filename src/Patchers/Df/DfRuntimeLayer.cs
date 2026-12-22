@@ -15,9 +15,7 @@ internal sealed class DfRuntimeLayer(IModlistContext modlist, DfRules rules) : R
     public override RuntimeLayerInfo Info { get; } = DfFramework.Identity.Layer(
         new HashSet<Type> { typeof(SetDescription) }, new RuntimeStage(ExtenderMessage.SkseItemShown, DfFramework.Dll), Strings.LayerDescription);
 
-    public override IReadOnlyList<string> Problems => [];
-
-    public override IReadOnlySet<string> ProblemFiles => new HashSet<string>();
+    public override IReadOnlyList<UnreadLines> Problems => [];
 
     public override IReadOnlyList<Rule> Rules => [.. rules.Lines.Select(DfRules.AsRule)];
 

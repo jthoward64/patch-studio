@@ -228,7 +228,7 @@ public sealed class RuntimeRunsFromScratchTests
             public RuntimeLayerInfo Info { get; } = new(
                 "Lines", new HashSet<Type> { typeof(AddKeyword), typeof(RemoveKeyword), typeof(SetName) }, Stage("a.dll"), Types: new HashSet<string> { "Armor", "Weapon" });
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => record.RecordType == "MiscItem" ? [] :
             [
@@ -253,7 +253,7 @@ public sealed class RuntimeRunsFromScratchTests
                 "Swords", new HashSet<Type> { typeof(SetName) }, Stage("b.dll"), Reads: new HashSet<string> { "Weapon" }, ReadsChange: new HashSet<string> { "Armor" },
                 Types: new HashSet<string> { "Armor" });
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public void Connect(IRuntimeRecords records) => _records = records;
 
@@ -269,7 +269,7 @@ public sealed class RuntimeRunsFromScratchTests
                 "Tallies", new HashSet<Type> { typeof(SetName) }, Stage("c.dll"), Reads: new HashSet<string> { "Armor" }, ReadsChange: new HashSet<string> { "MiscItem" },
                 Types: new HashSet<string> { "MiscItem" });
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public void Connect(IRuntimeRecords records) => _records = records;
 
@@ -281,7 +281,7 @@ public sealed class RuntimeRunsFromScratchTests
         {
             public RuntimeLayerInfo Info { get; } = new("Marks", new HashSet<Type> { typeof(SetName) }, Stage("d.dll"), Types: new HashSet<string> { "Armor", "Weapon" });
 
-            public IReadOnlyList<string> Problems => [];
+            public IReadOnlyList<UnreadLines> Problems => [];
 
             public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => record.RecordType != "MiscItem" && record.Keywords.Count > 0 ? [Named(record, record.Name + "*")] : [];
         }

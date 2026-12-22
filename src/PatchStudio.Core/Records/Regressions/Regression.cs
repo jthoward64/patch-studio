@@ -14,6 +14,9 @@ internal sealed record RegressionSetter(CopiedField Field, ModKey Setter, IMajor
 {
     /// <summary>Whether the setter carries the Bash tag for the field's group, or no tag covers the field.</summary>
     public bool Tagged { get; init; }
+
+    /// <summary>Whether Health reports it: not a field that only names the record, nor one whose setter the winner masters, as its author could see the change.</summary>
+    public bool Reported { get; init; }
 }
 
 /// <summary>A record whose winning override puts back fields lower plugins changed on purpose.</summary>

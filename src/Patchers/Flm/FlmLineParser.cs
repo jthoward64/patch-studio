@@ -54,7 +54,7 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         {
             return false;
         }
-        problems.Add(Strings.UnreadableId, source.ToString());
+        problems.Add(UnreadReason.Failing(Strings.UnreadableId), source.ToString());
         return true;
     }
 
@@ -120,15 +120,15 @@ internal sealed class FlmLineParser(IModlistContext modlist, IReadOnlyDictionary
         var where = entry.Source.ToString();
         if (lists.Any(Unresolvable))
         {
-            problems.Add(Strings.RuntimeMember, where);
+            problems.Add(UnreadReason.Unsupported(Strings.RuntimeMember), where);
         }
         if (entry is FlmEntry.ModEvent)
         {
-            problems.Add(Strings.ModEvent, where);
+            problems.Add(UnreadReason.Unsupported(Strings.ModEvent), where);
         }
         if (items.OfType<FlmItem.Form>().Any(i => Unresolvable(i.Reference)))
         {
-            problems.Add(Strings.RuntimeForm, where);
+            problems.Add(UnreadReason.Unsupported(Strings.RuntimeForm), where);
         }
         return entry;
     }

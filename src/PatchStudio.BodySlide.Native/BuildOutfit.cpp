@@ -10,6 +10,7 @@
 #include "components/DiffData.h"
 #include "components/SliderSet.h"
 #include "files/TriFile.h"
+#include "utils/ConfigurationManager.h"
 #include "utils/PlatformUtil.h"
 
 #include <cmath>
@@ -22,6 +23,9 @@
 #include <vector>
 
 using namespace nifly;
+
+// BodySlide's settings, which its app defines; none are set
+ConfigurationManager Config;
 
 // settings of BodySlide's preview window, which no build reads
 void NormalGenLayer::LoadFromXML(tinyxml2::XMLElement*, std::vector<NormalGenLayer>&) {}
@@ -214,7 +218,8 @@ std::string Build(const std::string& project,
 	sliderDoc.Open(project);
 	if (sliderDoc.fail())
 		return "Unable to open slider set file: " + project;
-	if (sliderDoc.GetSet(outfit, set))
+	// as it was saved: base projects would only be looked for beside this one
+	if (sliderDoc.GetSet(outfit, set, true, "", false))
 		return "Unable to get slider set from file: " + project;
 	set.SetBaseDataPath(shapeData);
 

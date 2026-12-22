@@ -25,12 +25,12 @@ dotnet test
 The learned mesh shape model (`src/Patchers/Kit/Data/MeshShapeModel.bin.gz`) is in Git LFS: run `git lfs install` once in a
 clone, or the build embeds a pointer and the model will not load.
 
-BodySlide's source is a submodule, compiled with CMake and a C++ compiler into the library that builds outfits: run
-`git submodule update --init --recursive` once in a clone. PGPatcher's source is one too, built into `pgtools` with CMake,
-Ninja and vcpkg: set `VCPKG_ROOT` to a vcpkg checkout (on Windows the Visual Studio C++ build tools are found with vswhere).
-LOOT's Skyrim SE and Fallout 4 masterlists and its prelude are submodules too (`external/loot-*`), from which the build
-derives a table of Bash tags: it fails on a tag or condition it cannot read, so bump them only on purpose and review what
-the bump brings.
+BodySlide's source is a submodule, compiled with CMake and a C++ compiler, with the base library of the wxWidgets one,
+into the library that builds outfits: run `git submodule update --init --recursive` once in a clone. PGPatcher's source
+is one too, built into `pgtools` with CMake, Ninja and vcpkg: set `VCPKG_ROOT` to a vcpkg checkout (on Windows the
+Visual Studio C++ build tools are found with vswhere). LOOT's Skyrim SE and Fallout 4 masterlists and its prelude are
+submodules too (`external/loot-*`), from which the build derives a table of Bash tags: it fails on a tag or condition it
+cannot read, so bump them only on purpose and review what the bump brings.
 
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.

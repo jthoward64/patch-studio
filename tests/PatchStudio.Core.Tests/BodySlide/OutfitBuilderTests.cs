@@ -157,6 +157,23 @@ public sealed class OutfitBuilderTests : IDisposable
     }
 
     [Fact]
+    public void AZapTurnsOnTheSlidersItTogglesWhateverTheirNamesAreWrittenIn()
+    {
+        _mods.Sliders("Shape/Hem.bsd", Enumerable.Range(100, 30).Select(v => (v, Vector3.One)));
+        _mods.Sets("Mod", "a.osp", BodySlideMods.RealSet("Dress", "dress", BodySlideMods.Slider("Größe", "Waist.bsd") + BodySlideMods.Slider("胸", "Waist.bsd")
+            + BodySlideMods.Slider("Hem", "Hem.bsd", "zap=\"true\" zaptoggles=\"Größe;胸\"")));
+        static OutfitChoices With(bool hem) => new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = new() { Zaps = new Dictionary<string, bool> { ["Hem"] = hem } } } };
+
+        var session = Open(With(false));
+        Build(session).ShouldBe((1, 0));
+        ShouldBeMoved("dress_1.nif", 0);
+
+        Choose(session, With(true));
+        Build(session).ShouldBe((1, 0));
+        ShouldBeMoved("dress_1.nif", 20);
+    }
+
+    [Fact]
     public void AHelperThatDoesNotStartStopsTheBuildAndChangesNothing()
     {
         var builder = new OutfitBuilder(Open(Choices("Slim", Dress, Boots)), _mods.Tree.Path("cache"), _mods.Tree.Path("gone"));

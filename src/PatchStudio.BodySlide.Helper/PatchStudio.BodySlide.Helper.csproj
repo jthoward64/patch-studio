@@ -11,6 +11,7 @@
   <ItemGroup>
     <NativeInput Include="$(NativeSource)\**\*" />
     <NativeInput Include="..\..\external\BodySlide\src\**\*;..\..\external\BodySlide\lib\nifly\src\**\*;..\..\external\BodySlide\lib\nifly\include\**\*" />
+    <NativeInput Include="..\..\external\wxWidgets\include\wx\version.h" />
   </ItemGroup>
   <Target Name="BuildNative" BeforeTargets="AssignTargetPaths" Inputs="@(NativeInput)" Outputs="$(NativeLibrary)">
     <!-- the compiler's warnings are about BodySlide's code, not ours -->

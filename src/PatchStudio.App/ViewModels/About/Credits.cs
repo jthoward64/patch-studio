@@ -80,6 +80,7 @@ internal static class Credits
         new("NiflySharp", "GPL-3.0", ["Nifly"]),
         new("BodySlide and Outfit Studio by Caliente and ousnius", "GPL-3.0", []),
         new("nifly by ousnius and contributors", "GPL-3.0", []),
+        new("wxWidgets by Julian Smart, Vadim Zeitlin and contributors", "LGPL-2.0-or-later WITH WxWindows-exception-3.1", []),
         new("PGPatcher by hakasapl and contributors", "GPL-3.0", []) { Native = ["PGPatcher"] },
         new("DNNE by Aaron R Robinson", "MIT", []) { Native = ["DNNE"] },
         new("Boost", "BSL-1.0", []) { Native = ["boost"] },

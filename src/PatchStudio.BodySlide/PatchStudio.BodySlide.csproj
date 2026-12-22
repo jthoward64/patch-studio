@@ -6,6 +6,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\PatchStudio.BodySlide.Helper\BuildRequest.cs" Link="Helper\BuildRequest.cs" />
+    <Compile Include="..\PatchStudio.BodySlide.Helper\SlidersReply.cs" Link="Helper\SlidersReply.cs" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />

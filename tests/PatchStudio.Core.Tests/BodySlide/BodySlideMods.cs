@@ -51,6 +51,10 @@ internal sealed class BodySlideMods : IDisposable
     public static string RealSet(string name, string output, string sliders) =>
         Set(name, output, sliders).Replace("<Shape target=\"S\">S</Shape>", $"<Shape target=\"S\">{ShapeName}</Shape>", StringComparison.Ordinal);
 
+    /// <summary>As <see cref="RealSet"/>, an add-on to a project.</summary>
+    public static string AddOn(string name, string output, string to, string sliders) =>
+        RealSet(name, output, $"""<BaseProject ProjectName="{to}"/>{sliders}""").Replace("SliderSet", "SliderSetAddOn", StringComparison.Ordinal);
+
     public static string Slider(string name, string file, string attributes = "") =>
         $"""<Slider name="{name}" small="0" big="0" {attributes}><Data name="S{name}" target="S" local="true">{file}</Data></Slider>""";
 

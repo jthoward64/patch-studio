@@ -16,6 +16,7 @@ internal static class BodySlideText
         OutfitGone p => Formats.Format(Formats.BodySlideOutfitGone, p.Outfit.Name),
         MeshGone p => Formats.Format(Formats.BodySlideMeshGone, p.Outfit.Id.Name),
         OutfitsTied p => Formats.Format(Formats.BodySlideTied, p.Output, p.Outfits.Count),
+        BaseGone p => Formats.Format(Formats.BodySlideBaseGone, p.Outfit.Id.Name, p.Outfit.MissingBase),
         SlidersGone p => Formats.Format(Formats.BodySlideSlidersGone, p.Outfit.Id.Name, p.Outfit.Missing.Count),
         _ => throw new ArgumentException($"No words for {problem}", nameof(problem)),
     };

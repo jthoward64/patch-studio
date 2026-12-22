@@ -6,6 +6,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using PatchStudio.BodySlide;
+using PatchStudio.Core;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
@@ -27,6 +28,7 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
     private LayerOutfits? _layer;
     private Outfit? _outfit;
     private IReadOnlyCollection<OutfitId> _selected = [];
+    private OutfitSliders _known = OutfitSliders.None;
     private IReadOnlyList<SliderRow> _sliders = [];
     private int _reads;
 
@@ -42,8 +44,8 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
             Send();
             Update(s => s with { Sliders = new Dictionary<string, SliderValue>(), Zaps = new Dictionary<string, bool>() });
         }, this.WhenAnyValue(s => s.CanChange));
-        CopyToHigh = ReactiveCommand.Create(() => Copy(s => new(null, (float?)s.Small)), this.WhenAnyValue(s => s.CanChange));
-        CopyToLow = ReactiveCommand.Create(() => Copy(s => new((float?)s.Big, null)), this.WhenAnyValue(s => s.CanChange));
+        CopyToHigh = ReactiveCommand.Create(() => Copy(s => new(null, s.Small)), this.WhenAnyValue(s => s.CanChange));
+        CopyToLow = ReactiveCommand.Create(() => Copy(s => new(s.Big, null)), this.WhenAnyValue(s => s.CanChange));
         // a drag comes to rest before it is an undo step
         _subscriptions.Add(_moves.Throttle(TimeSpan.FromMilliseconds(400)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Send()));
     }
@@ -128,6 +130,14 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
 
     public bool HasZaps => Zaps.Count > 0;
 
+    public bool HasNoZaps => !HasZaps && !IsReading;
+
+    /// <summary>Whether the sliders of the outfit in focus are still being read from the projects it is linked to.</summary>
+    public bool IsReading { get; private set; }
+
+    /// <summary>Why only the outfit's own sliders are listed; null when all are.</summary>
+    public string? ReadProblem { get; private set; }
+
     /// <summary>Puts the selected outfits into the layer.</summary>
     public ReactiveCommand<Unit, Unit> Add { get; }
 
@@ -180,9 +190,6 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
         {
             _outfit = outfit;
             _draft.Settle();
-            Zaps = [.. outfit?.Zaps.Select(z => new ZapRow(z, IsOn, n => Settings.Zaps.ContainsKey(n), (n, on) => SetZap(n, on), ResetZap)) ?? []];
-            this.RaisePropertyChanged(nameof(Zaps));
-            this.RaisePropertyChanged(nameof(HasZaps));
             _ = ReadSlidersAsync();
         }
         Show();
@@ -234,20 +241,54 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
     private async Task ReadSlidersAsync()
     {
         var read = ++_reads;
-        var sliders = _outfit is { } outfit && _outfits is { } outfits ? await Task.Run(() => BodySlideData.SlidersOf(outfits.Data, outfit.Id)).ConfigureAwait(true) : [];
-        if (read != _reads)
+        if (_outfit is not { } outfit || _outfits is not { } outfits)
         {
+            Offer(OutfitSliders.None);
             return;
         }
-        _sliders = [.. sliders.Select(s => new SliderRow(s, Now, n => Settings.Sliders.ContainsKey(n), Move, Reset))];
-        this.RaisePropertyChanged(nameof(Sliders));
+        // its own zaps are known, and all it has unless it is linked, which alone takes a while
+        var linked = outfit.LinkedProjects.Count > 0;
+        Offer(linked ? OutfitSliders.None : new([], outfit.Zaps), linked);
+        OutfitSliders sliders;
+        string? problem = null;
+        try
+        {
+            sliders = await outfits.SlidersOfAsync(outfit).ConfigureAwait(true);
+        }
+        catch (ProblemException e)
+        {
+            problem = Formats.Format(Formats.OutfitLinkedUnread, ProblemText.Of(e));
+            sliders = await Task.Run(() => OutfitSliders.Own(outfits.Data, outfit)).ConfigureAwait(true);
+        }
+        if (read == _reads)
+        {
+            Offer(sliders, problem: problem);
+        }
+    }
+
+    private void Offer(OutfitSliders sliders, bool reading = false, string? problem = null)
+    {
+        (_known, IsReading, ReadProblem) = (sliders, reading, problem);
+        bool IsSet(string name) => Settings.Sliders.ContainsKey(name);
+        _sliders = [.. sliders.Sliders.Select(s => s is Toggle toggle ? new ToggleRow(toggle, Now, IsSet, SetToggle, Reset) : new SliderRow(s, Now, Held, IsSet, Move, Reset))];
+        Zaps = [.. sliders.Zaps.Select(z => new ZapRow(z, IsOn, n => HeldZap(n)?.By, n => Settings.Zaps.ContainsKey(n), SetZap, ResetZap))];
+        foreach (var property in new[] { nameof(Sliders), nameof(Zaps), nameof(HasZaps), nameof(HasNoZaps), nameof(IsReading), nameof(ReadProblem) })
+        {
+            this.RaisePropertyChanged(property);
+        }
     }
 
     private Preset Shape => _outfits?.Outfits.Find(Settings.Preset) ?? PatchStudio.BodySlide.Preset.None;
 
     private SliderValue Now(Slider slider) => Settings.Sliders.GetValueOrDefault(slider.Name).Over(Shape.Sliders.GetValueOrDefault(slider.Name)).Over(slider.Value);
 
-    private bool IsOn(Zap zap) => Settings.Zaps.TryGetValue(zap.Name, out var set) ? set : zap.IsOn(Shape);
+    // with one mesh, only the highest weight counts
+    private HeldSlider? Held(string name) => _known.Held(name, t => Now(t) is var now && HasWeights ? now : new(now.Big, now.Big));
+
+    // at the highest weight, which decides for both
+    private HeldSlider? HeldZap(string name) => Held(name) is { Value.Big: not null } held ? held : null;
+
+    private bool IsOn(Zap zap) => HeldZap(zap.Name) is { Value.Big: { } at } ? zap.IsOnAt(at) : Settings.Zaps.TryGetValue(zap.Name, out var set) ? set : zap.IsOn(Shape);
 
     private void Move(string slider, SliderValue value)
     {
@@ -268,15 +309,17 @@ internal sealed class OutfitSettingsViewModel : ReactiveObject, IDisposable
     }
 
     // every slider whose ends differ, also those the search leaves out
-    private void Copy(Func<SliderRow, SliderValue> to)
+    private void Copy(Func<SliderValue, SliderValue> to)
     {
-        var copied = _sliders.Where(s => s.Small != s.Big).ToDictionary(s => s.Name, to);
+        var copied = _known.Sliders.Where(s => s is not Toggle).Select(s => (s.Name, Value: Now(s))).Where(s => s.Value.Small != s.Value.Big).ToDictionary(s => s.Name, s => to(s.Value));
         Send();
         if (copied.Count > 0)
         {
             Update(s => s with { Sliders = SliderDraft.With(s.Sliders, copied) });
         }
     }
+
+    private void SetToggle(string toggle, SliderValue value) => Update(s => s with { Sliders = SliderDraft.With(s.Sliders, new Dictionary<string, SliderValue> { [toggle] = value }) });
 
     private void SetZap(string zap, bool on) => Update(s => s with { Zaps = new Dictionary<string, bool>(s.Zaps) { [zap] = on } });
 

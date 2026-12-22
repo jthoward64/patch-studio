@@ -43,3 +43,32 @@ extern "C" PATCHSTUDIO_API int patchstudio_build_outfit(const char* folder,
 														const char* morphs,
 														char* problem,
 														int32_t problemSize);
+
+constexpr int32_t PATCHSTUDIO_SLIDER = 0;
+constexpr int32_t PATCHSTUDIO_ZAP = 1;
+constexpr int32_t PATCHSTUDIO_TOGGLE = 2;
+
+// Told of a slider; the pointers are good only until it returns.
+//
+// kind:        one of the above
+// inverted:    whether it applies the other way round
+// small, big:  where it is unless told otherwise, in percent
+// held, at:    the sliders and zaps a toggle holds while it is on, and where, in percent
+extern "C" typedef void (*patchstudio_slider_told)(
+	void* to, const char* name, int32_t kind, int32_t inverted, float small, float big, int32_t heldCount, const char* const* held, const float* at);
+
+// Tells of the sliders an outfit is built with that a user can set, in order; the rest is as above.
+//
+// told, to:     called with each, before this returns
+//
+// Returns 0 when it could be read.
+extern "C" PATCHSTUDIO_API int patchstudio_read_sliders(const char* folder,
+														const char* project,
+														const char* outfit,
+														int32_t fileCount,
+														const char* const* paths,
+														const char* const* real,
+														patchstudio_slider_told told,
+														void* to,
+														char* problem,
+														int32_t problemSize);

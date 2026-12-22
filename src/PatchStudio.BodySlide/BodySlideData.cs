@@ -57,11 +57,11 @@ public sealed class BodySlideData
     /// <returns>The folder BodySlide keeps its projects in for a game, relative to the data folder.</returns>
     public static string FolderOf(GameRelease release) => release.ToCategory() == GameCategory.Skyrim ? "CalienteTools/BodySlide" : "Tools/BodySlide";
 
-    /// <summary>Reads the sliders of an outfit, which are too many to keep for each.</summary>
+    /// <summary>Reads the sliders of an outfit's own project, which are too many to keep for each.</summary>
     /// <param name="data">The modlist's data.</param>
     /// <param name="outfit">The outfit.</param>
     /// <returns>Those the user can move, as the outfit orders them.</returns>
-    public static IReadOnlyList<Slider> SlidersOf(GameData data, OutfitId outfit)
+    internal static IReadOnlyList<Slider> SlidersOf(GameData data, OutfitId outfit)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(outfit);
@@ -83,6 +83,7 @@ public sealed class BodySlideData
         var presets = Files(data, $"{folder}/SliderPresets", "SliderPresets", ".xml");
         var outfits = sets.AsParallel().AsOrdered().Where(f => f.Root is not null).SelectMany(f => reader.Read(f.Name, f.Root!)).ToList();
         var links = new ProjectLinks([.. outfits.Select(o => o.Project)], f => data.LoosePath(f) is not null, folder);
+        outfits.RemoveAll(o => links.IsPartOfBase(o.Project));
         return new(
             folder,
             [.. outfits.Where(o => o.Outfit is not null).Select(o => links.Linked(o.Outfit!, o.Project))],
@@ -90,7 +91,7 @@ public sealed class BodySlideData
             [.. presets.Where(f => f.Root is not null).SelectMany(f => PresetReader.Read(f.Name, f.Root!)).OrderBy(p => p.Id.Name, StringComparer.OrdinalIgnoreCase)])
         {
             Unreadable = [.. sets.Concat(groups).Concat(presets).Where(f => f.Root is null).Select(f => f.Path)],
-            Unusable = [.. outfits.Where(o => o.Outfit is null && !o.Project.AddOn).Select(o => o.Project.Id)],
+            Unusable = [.. outfits.Where(o => o.Outfit is null).Select(o => o.Project.Id)],
         };
     }
 

@@ -13,12 +13,12 @@ internal sealed class OutfitReader(Func<string, bool> exists, string home)
 {
     /// <param name="file">The file's path under <c>SliderSets</c>.</param>
     /// <param name="root">What it holds.</param>
-    /// <returns>Each project, with its outfit: null for an add-on, and for one whose output would be written nowhere or outside the data folder.</returns>
+    /// <returns>Each project, with its outfit: null for one whose output would be written nowhere or outside the data folder.</returns>
     public IEnumerable<(LinkedProject Project, Outfit? Outfit)> Read(string file, XElement root)
     {
         var old = Old(root);
         return root.Elements()
-            .Where(s => s.Name.LocalName is "SliderSet" or LinkedProject.AddOnElement && s.Attribute("name") is not null)
+            .Where(s => IsProject(s) && s.Attribute("name") is not null)
             // the last of a name is the one BodySlide keeps
             .GroupBy(s => new OutfitId(file, (string)s.Attribute("name")!))
             .Select(g => Read(g.Key, g.Last(), old));
@@ -47,13 +47,12 @@ internal sealed class OutfitReader(Func<string, bool> exists, string home)
             Files = mesh is null ? [.. found] : [mesh, .. found],
             Definition = OutfitRecipes.Hash(old.ToString(System.Globalization.CultureInfo.InvariantCulture), set),
         };
-        return (project, project.AddOn ? null : Outfit(project, set, sliders, mesh, [.. found], [.. missing]));
+        return (project, Outfit(project, set, sliders, mesh, [.. found], [.. missing]));
     }
 
     private static Outfit? Outfit(LinkedProject project, XElement set, IReadOnlyList<XElement> sliders, string? mesh, IReadOnlyList<string> found, IReadOnlyList<string> missing)
     {
-        var outputFile = set.Element("OutputFile");
-        if (string.IsNullOrWhiteSpace(outputFile?.Value) || SliderXml.Within($"{set.Element("OutputPath")?.Value}/{outputFile.Value}") is not { } given)
+        if (project.Output is not { } given || set.Element("OutputFile") is not { } outputFile)
         {
             return null;
         }
@@ -101,13 +100,13 @@ internal sealed class OutfitReader(Func<string, bool> exists, string home)
     private static IEnumerable<Zap> Zaps(IEnumerable<XElement> sliders, bool weights) =>
         sliders.Where(s => s.Flag("zap") && !s.Flag("uv") && !s.Flag("hidden") && !s.Flag("clamp"))
             .DistinctBy(s => (string)s.Attribute("name")!, StringComparer.Ordinal)
-            .Select(s => new Zap((string)s.Attribute("name")!, s.Flag("invert") ? s.Number(weights ? "big" : "default") < 100 : s.Number(weights ? "big" : "default") > 0) { Inverted = s.Flag("invert") });
+            .Select(s => Zap.Of((string)s.Attribute("name")!, s.Number(weights ? "big" : "default"), s.Flag("invert")));
 
     /// <returns>The sliders of an outfit of the file, as it orders them; none when it does not have the outfit.</returns>
     public static IReadOnlyList<Slider> Sliders(XElement root, string outfit)
     {
         var old = Old(root);
-        if (root.Elements("SliderSet").LastOrDefault(s => string.Equals((string?)s.Attribute("name"), outfit, StringComparison.OrdinalIgnoreCase)) is not { } set)
+        if (root.Elements().Where(IsProject).LastOrDefault(s => string.Equals((string?)s.Attribute("name"), outfit, StringComparison.OrdinalIgnoreCase)) is not { } set)
         {
             return [];
         }
@@ -115,13 +114,37 @@ internal sealed class OutfitReader(Func<string, bool> exists, string home)
         return
         [
             .. Sliders(set, old).Where(s => !s.Flag("hidden") && !s.Flag("clamp") && (!s.Flag("zap") || s.Flag("uv"))).DistinctBy(s => (string)s.Attribute("name")!, StringComparer.Ordinal)
-                .Select(s => new Slider((string)s.Attribute("name")!, new(s.Number(weights ? "small" : "default"), s.Number(weights ? "big" : "default")))),
+                .Select(s => Slider(s, new(s.Number(weights ? "small" : "default"), s.Number(weights ? "big" : "default")))),
         ];
     }
 
+    private static Slider Slider(XElement slider, SliderValue value)
+    {
+        var name = (string)slider.Attribute("name")!;
+        if (!Toggles(slider))
+        {
+            return new(name, value);
+        }
+        var holds = new Dictionary<string, float>(StringComparer.Ordinal);
+        foreach (var held in slider.Elements("Sets"))
+        {
+            if ((string?)held.Attribute("slider") is { Length: > 0 } other && other != name)
+            {
+                holds[other] = held.Number("value", 100);
+            }
+        }
+        return new Toggle(name, value, holds);
+    }
+
+    private static bool Toggles(XElement slider) => slider.Flag("toggle") && !slider.Flag("zap");
+
+    private static bool IsProject(XElement element) => element.Name.LocalName is "SliderSet" or LinkedProject.AddOnElement;
+
     private static bool Old(XElement root) => (int)root.Number("version") < 1;
 
-    private static IEnumerable<XElement> Sliders(XElement set, bool old) => set.Elements("Slider").Where(s => s.Attribute("name") is not null && s.Element(Data(old)) is not null);
+    // a toggle needs no data, as it may only hold others
+    private static IEnumerable<XElement> Sliders(XElement set, bool old) =>
+        set.Elements("Slider").Where(s => s.Attribute("name") is not null && (s.Element(Data(old)) is not null || Toggles(s)));
 
     private static string Data(bool old) => old ? "datafile" : "Data";
 }

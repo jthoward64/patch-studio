@@ -17,4 +17,7 @@
     <Compile Include="..\PatchStudio.Tests\TestTemp.cs" Link="Shared\TestTemp.cs" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
+  <ItemGroup>
+    <None Include="..\assets\skyrimse\outfits\guard\cuirassf_1.nif" LinkBase="assets\skyrimse\outfits\guard" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

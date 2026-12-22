@@ -34,6 +34,13 @@ public sealed record MeshGone(string Layer, Outfit Outfit) : BuildProblem(Layer)
 /// <param name="Outfits">The outfits.</param>
 public sealed record OutfitsTied(string Layer, string Output, IReadOnlyList<Outfit> Outfits) : BuildProblem(Layer);
 
+/// <summary>The modlist lacks a base project of the outfit, which is built as it was saved then.</summary>
+public sealed record BaseGone(string Layer, Outfit Outfit) : BuildProblem(Layer)
+{
+    /// <inheritdoc/>
+    public override bool Stops => false;
+}
+
 /// <summary>The modlist lacks data of some of the outfit's sliders, which do nothing then.</summary>
 public sealed record SlidersGone(string Layer, Outfit Outfit) : BuildProblem(Layer)
 {

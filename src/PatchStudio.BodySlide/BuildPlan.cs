@@ -126,12 +126,16 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
             {
                 problems.Add(new SlidersGone(layer, outfit));
             }
+            if (outfit is { Mesh: not null, MissingBase: not null })
+            {
+                problems.Add(new BaseGone(layer, outfit));
+            }
             chosen.Add((output.Key, outfit));
         }
         return chosen;
     }
 
-    // a zap the outfit has no longer is passed over
+    // a zap the outfit has no longer is passed over; those of linked projects only BodySlide's code knows, and it passes over any other
     private static Dictionary<string, bool> Zaps(Outfit outfit, OutfitSettings settings) =>
-        outfit.Zaps.Where(z => settings.Zaps.ContainsKey(z.Name)).ToDictionary(z => z.Name, z => settings.Zaps[z.Name], StringComparer.Ordinal);
+        outfit.LinkedProjects.Count > 0 ? new(settings.Zaps, StringComparer.Ordinal) : outfit.Zaps.Where(z => settings.Zaps.ContainsKey(z.Name)).ToDictionary(z => z.Name, z => settings.Zaps[z.Name], StringComparer.Ordinal);
 }

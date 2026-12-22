@@ -265,6 +265,44 @@ void AddAddOns(SliderSet& set, NifFile& nif, const ProjectCatalog& catalog, cons
 		ConformAddOnSliders(set, nif, AnimInfo(skeleton), body);
 }
 
+// An outfit with everything it takes from other projects; gives why it cannot be opened.
+std::string Open(const std::string& folder, const std::string& project, const std::string& outfit, SliderSet& set, NifFile& nif) {
+	const std::string fileName = folder + "/SliderSets/" + project;
+	SliderSetFile sliderDoc(fileName);
+	if (sliderDoc.fail())
+		return "Unable to open slider set file: " + project;
+	if (sliderDoc.GetSet(outfit, set))
+		return "Unable to get slider set from file: " + project;
+	set.SetBaseDataPath(folder + "/ShapeData");
+	if (!LoadNif(set.GetInputFileName(), nif))
+		return "Unable to load input nif: " + set.GetInputFile();
+	AddAddOns(set, nif, Listed(folder, fileName, sliderDoc), fileName);
+	return {};
+}
+
+std::string Tell(const std::string& folder, const std::string& project, const std::string& outfit, patchstudio_slider_told told, void* to) {
+	SliderSet set;
+	NifFile nif;
+	const std::string failed = Open(folder, project, outfit, set, nif);
+	if (!failed.empty())
+		return failed;
+
+	for (size_t s = 0; s < set.size(); s++) {
+		const SliderData& slider = set[s];
+		if (slider.bHidden || slider.bClamp)
+			continue;
+		std::vector<const char*> held;
+		std::vector<float> at;
+		for (auto& target : slider.toggleSliders) {
+			held.push_back(target.slider.c_str());
+			at.push_back(target.value);
+		}
+		const int32_t kind = slider.bZap && !slider.bUV ? PATCHSTUDIO_ZAP : slider.KeptWithoutData() ? PATCHSTUDIO_TOGGLE : PATCHSTUDIO_SLIDER;
+		told(to, slider.name.c_str(), kind, slider.bInvert, slider.defSmallValue, slider.defBigValue, static_cast<int32_t>(held.size()), held.data(), at.data());
+	}
+	return {};
+}
+
 std::string Build(const std::string& folder,
 				  const std::string& project,
 				  const std::string& outfit,
@@ -274,19 +312,11 @@ std::string Build(const std::string& folder,
 				  const std::string& output,
 				  const char* morphs) {
 	SliderSet set;
-	const std::string fileName = folder + "/SliderSets/" + project;
-	SliderSetFile sliderDoc(fileName);
-	if (sliderDoc.fail())
-		return "Unable to open slider set file: " + project;
-	if (sliderDoc.GetSet(outfit, set))
-		return "Unable to get slider set from file: " + project;
-	set.SetBaseDataPath(folder + "/ShapeData");
-
 	Weight high{{}, preset.big, &SliderData::defBigValue, {}, {}, {}, {}};
 	Weight low{{}, preset.small, &SliderData::defSmallValue, {}, {}, {}, {}};
-	if (!LoadNif(set.GetInputFileName(), high.nif))
-		return "Unable to load input nif: " + set.GetInputFile();
-	AddAddOns(set, high.nif, Listed(folder, fileName, sliderDoc), fileName);
+	const std::string failed = Open(folder, project, outfit, set, high.nif);
+	if (!failed.empty())
+		return failed;
 
 	std::vector<Weight*> weights{&high};
 	if (set.GenWeights()) {
@@ -422,6 +452,28 @@ std::string Build(const std::string& folder,
 	}
 	return {};
 }
+
+// Returns 0, or 1 with the reason the work gave.
+template<typename Work>
+int Run(char* problem, int32_t problemSize, Work work) {
+	std::string failed;
+	try {
+		failed = work();
+	}
+	catch (const std::exception& e) {
+		failed = *e.what() ? e.what() : "Unknown error";
+	}
+	catch (...) {
+		failed = "Unknown error";
+	}
+	if (failed.empty())
+		return 0;
+	if (problemSize > 0) {
+		std::strncpy(problem, failed.c_str(), problemSize - 1);
+		problem[problemSize - 1] = 0;
+	}
+	return 1;
+}
 } // namespace
 
 int patchstudio_build_outfit(const char* folder,
@@ -442,8 +494,7 @@ int patchstudio_build_outfit(const char* folder,
 							 const char* morphs,
 							 char* problem,
 							 int32_t problemSize) {
-	std::string failed;
-	try {
+	return Run(problem, problemSize, [&] {
 		Preset preset;
 		for (int32_t i = 0; i < sliderCount; i++) {
 			if (!std::isnan(small[i]))
@@ -456,19 +507,22 @@ int patchstudio_build_outfit(const char* folder,
 			choices[zaps[i]] = on[i] != 0;
 
 		const Files files(fileCount, paths, real);
-		failed = Build(files.Root() + folder, project, outfit, fallout != 0, preset, choices, output, morphs);
-	}
-	catch (const std::exception& e) {
-		failed = *e.what() ? e.what() : "Unknown error";
-	}
-	catch (...) {
-		failed = "Unknown error";
-	}
-	if (failed.empty())
-		return 0;
-	if (problemSize > 0) {
-		std::strncpy(problem, failed.c_str(), problemSize - 1);
-		problem[problemSize - 1] = 0;
-	}
-	return 1;
+		return Build(files.Root() + folder, project, outfit, fallout != 0, preset, choices, output, morphs);
+	});
+}
+
+int patchstudio_read_sliders(const char* folder,
+							 const char* project,
+							 const char* outfit,
+							 int32_t fileCount,
+							 const char* const* paths,
+							 const char* const* real,
+							 patchstudio_slider_told told,
+							 void* to,
+							 char* problem,
+							 int32_t problemSize) {
+	return Run(problem, problemSize, [&] {
+		const Files files(fileCount, paths, real);
+		return Tell(files.Root() + folder, project, outfit, told, to);
+	});
 }

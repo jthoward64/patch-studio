@@ -6,13 +6,20 @@ using System.Text.Json;
 using PatchStudio.BodySlide.Helper;
 
 // <file with a BuildRequest> <file for how it goes>, or neither for requests a line each on the standard input until it ends, told about on the
-// standard output; each outfit is told about with a line "start <index>" and then "built <index>" or "failed <index> <why>"
+// standard output; or "sliders" for one such request, answered with a line that is a SlidersReply; each outfit is told about with a line "start <index>" and then "built <index>" or "failed <index> <why>"
 switch (args)
 {
     case [var asked, var told]:
         using (var log = new StreamWriter(told) { AutoFlush = true })
         {
             Build(File.ReadAllText(asked), log);
+        }
+        return 0;
+    case ["sliders"]:
+        using (var requests = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8))
+        using (var reply = new StreamWriter(Console.OpenStandardOutput()))
+        {
+            reply.WriteLine(JsonSerializer.Serialize(Native.Sliders(JsonSerializer.Deserialize(requests.ReadLine()!, BuildRequestJson.Default.BuildRequest)!), SlidersReplyJson.Default.SlidersReply));
         }
         return 0;
     case []:

@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 
 namespace PatchStudio.BodySlide.Helper;
@@ -22,8 +24,41 @@ internal static partial class Native
             outfit.Sliders.Count, [.. outfit.Sliders.Keys], [.. outfit.Sliders.Values.Select(s => s.Small ?? float.NaN)], [.. outfit.Sliders.Values.Select(s => s.Big ?? float.NaN)],
             outfit.Zaps.Count, [.. outfit.Zaps.Keys], [.. outfit.Zaps.Values.Select(on => on ? (byte)1 : (byte)0)],
             output, outfit.Morphs ? InGame(outfit.Path) : null, problem, problem.Length);
-        return failed == 0 ? null : Encoding.UTF8.GetString(problem.AsSpan(0, Array.IndexOf(problem, (byte)0)));
+        return Reason(failed, problem);
     }
+
+    /// <returns>The sliders of the only outfit asked for, with those it has from other projects.</returns>
+    public static unsafe SlidersReply Sliders(BuildRequest request)
+    {
+        var outfit = request.Outfits[0];
+        var told = new List<ToldSlider>();
+        var problem = new byte[4096];
+        var to = GCHandle.Alloc(told);
+        try
+        {
+            var failed = ReadSliders(
+                request.Folder, outfit.Project, outfit.Name, outfit.Files.Count, [.. outfit.Files.Keys], [.. outfit.Files.Values],
+                &Told, GCHandle.ToIntPtr(to), problem, problem.Length);
+            return new(Reason(failed, problem), told);
+        }
+        finally
+        {
+            to.Free();
+        }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static unsafe void Told(nint to, byte* name, int kind, int inverted, float small, float big, int heldCount, byte** held, float* at)
+    {
+        var holds = new Dictionary<string, float>(StringComparer.Ordinal);
+        for (var i = 0; i < heldCount; i++)
+        {
+            holds[Utf8StringMarshaller.ConvertToManaged(held[i])!] = at[i];
+        }
+        ((List<ToldSlider>)GCHandle.FromIntPtr(to).Target!).Add(new(Utf8StringMarshaller.ConvertToManaged(name)!, (SliderKind)kind, inverted != 0, small, big, holds));
+    }
+
+    private static string? Reason(int failed, byte[] problem) => failed == 0 ? null : Encoding.UTF8.GetString(problem.AsSpan(0, Array.IndexOf(problem, (byte)0)));
 
     // below the last meshes folder, as the game's plugins look for it
     private static string InGame(string path)
@@ -42,4 +77,11 @@ internal static partial class Native
         int sliderCount, string[] sliders, float[] small, float[] big,
         int zapCount, string[] zaps, byte[] on,
         string output, string? morphs, [Out] byte[] problem, int problemSize);
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("patchstudio-bodyslide", EntryPoint = "patchstudio_read_sliders", StringMarshalling = StringMarshalling.Utf8)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    private static unsafe partial int ReadSliders(
+        string folder, string project, string outfit, int fileCount, string[] paths, string[] real,
+        delegate* unmanaged[Cdecl]<nint, byte*, int, int, float, float, int, byte**, float*, void> told, nint to, [Out] byte[] problem, int problemSize);
 }

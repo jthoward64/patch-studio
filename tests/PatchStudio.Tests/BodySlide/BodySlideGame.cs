@@ -41,6 +41,24 @@ internal static class BodySlideGame
         return game;
     }
 
+    /// <summary>As <see cref="WithSliders"/>, the boots with a base project, which has a slider Calf, a zap Cuff, and a toggle Corset that holds Waist at 80 and Laces.</summary>
+    /// <param name="installed">Whether the modlist has the base project.</param>
+    public static SkyrimMo2 WithBase(bool installed = true)
+    {
+        var game = WithSliders();
+        var boots = game.Tree.Path($"MO2/mods/Earlier/{Root}/SliderSets/boots.osp");
+        File.WriteAllText(boots, File.ReadAllText(boots).Replace("<DataFolder>", """<BaseProject ProjectName="Legs"/><DataFolder>""", StringComparison.Ordinal));
+        if (installed)
+        {
+            game.Files("Later", $"{Root}/SliderSets/legs.osp", """
+                <SliderSetInfo version="1"><SliderSet name="Legs"><DataFolder>S</DataFolder><SourceFile>s.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile>legs</OutputFile><Shape target="S">StormcloakFSLEEVES:0</Shape>
+                <Slider name="Calf"><Data name="SCalf" target="S" local="true">Hips.bsd</Data></Slider><Slider name="Cuff" zap="true"><Data name="SCuff" target="S" local="true">Laces.bsd</Data></Slider>
+                <Slider name="Corset" toggle="true"><Sets slider="Waist" value="80"/><Sets slider="Laces"/></Slider></SliderSet></SliderSetInfo>
+                """);
+        }
+        return game;
+    }
+
     // each of the first vertices up by 10
     private static void Moves(string path, int count)
     {

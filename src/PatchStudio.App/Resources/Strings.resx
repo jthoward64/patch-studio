@@ -5211,6 +5211,9 @@
   <data name="BodySlideTied" xml:space="preserve">
     <value>{0}: several chosen outfits build this file ({1})</value>
   </data>
+  <data name="BodySlideBaseGone" xml:space="preserve">
+    <value>{0}: built as it was saved, as its base project {1} is missing</value>
+  </data>
   <data name="BodySlideSlidersGone" xml:space="preserve">
     <value>{0}: some sliders do nothing, as their files are missing ({1})</value>
   </data>
@@ -6488,6 +6491,12 @@
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>This outfit has no zaps.</value>
+  </data>
+  <data name="OutfitLinkedUnread" xml:space="preserve">
+    <value>Only this outfit’s own sliders are listed, as those of other projects could not be read: {0}</value>
+  </data>
+  <data name="OutfitSliderHeld" xml:space="preserve">
+    <value>Held by {0}</value>
   </data>
   <data name="OutfitZapTip" xml:space="preserve">
     <value>Checked: this part is taken away</value>

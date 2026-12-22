@@ -5154,6 +5154,9 @@
   <data name="BodySlideTied" xml:space="preserve">
     <value>{0}: 選択した複数の衣装がこのファイルをビルドします ({1})</value>
   </data>
+  <data name="BodySlideBaseGone" xml:space="preserve">
+    <value>{0}: ベースプロジェクト {1} がないため、保存時の状態でビルドされます</value>
+  </data>
   <data name="BodySlideSlidersGone" xml:space="preserve">
     <value>{0}: ファイルがないため一部のスライダーは機能しません ({1})</value>
   </data>
@@ -6419,6 +6422,12 @@
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>この衣装にザップはありません。</value>
+  </data>
+  <data name="OutfitLinkedUnread" xml:space="preserve">
+    <value>ほかのプロジェクトのスライダーを読み取れなかったため、この衣装自身のスライダーのみ表示しています: {0}</value>
+  </data>
+  <data name="OutfitSliderHeld" xml:space="preserve">
+    <value>{0} により固定</value>
   </data>
   <data name="OutfitZapTip" xml:space="preserve">
     <value>オン: この部分を取り除きます</value>

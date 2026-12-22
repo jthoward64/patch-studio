@@ -5154,6 +5154,9 @@
   <data name="BodySlideTied" xml:space="preserve">
     <value>{0}：多件已選服裝建置此檔案（{1}）</value>
   </data>
+  <data name="BodySlideBaseGone" xml:space="preserve">
+    <value>{0}：缺少其基礎專案 {1}，因此依儲存時的狀態建置</value>
+  </data>
   <data name="BodySlideSlidersGone" xml:space="preserve">
     <value>{0}：部分滑桿因缺少檔案而無效（{1}）</value>
   </data>
@@ -6419,6 +6422,12 @@
   </data>
   <data name="OutfitNoZaps" xml:space="preserve">
     <value>這件服裝沒有 Zap 選項。</value>
+  </data>
+  <data name="OutfitLinkedUnread" xml:space="preserve">
+    <value>無法讀取其他專案的滑桿，因此僅列出這件服裝自身的滑桿：{0}</value>
+  </data>
+  <data name="OutfitSliderHeld" xml:space="preserve">
+    <value>由 {0} 固定</value>
   </data>
   <data name="OutfitZapTip" xml:space="preserve">
     <value>勾選：移除此部分</value>

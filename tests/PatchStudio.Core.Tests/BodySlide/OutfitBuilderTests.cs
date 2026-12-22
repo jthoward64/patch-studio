@@ -239,7 +239,7 @@ public sealed class OutfitBuilderTests : IDisposable
         _mods.Sets("Mod", "a.osp", BodySlideMods.RealSet("Dress", "dress", BodySlideMods.Slider("Waist", "Waist.bsd")));
         _mods.Sets("Mod", "b.osp", BodySlideMods.RealSet("Dress Two", "two", """<BaseProject ProjectName="Dress"/>"""));
         _mods.Sliders("Shape/Hips.bsd", [(0, new Vector3(0, 0, 10))], "Extra");
-        _mods.Sets("Extra", "extra.osp", AddOn("Extra", "dress", "Dress", BodySlideMods.Slider("Hips", "Hips.bsd")));
+        _mods.Sets("Extra", "extra.osp", BodySlideMods.AddOn("Extra", "dress", "Dress", BodySlideMods.Slider("Hips", "Hips.bsd")));
         var two = With("Hips", 50) is { } one ? one with { Custom = one.Custom!.Append(new(new("b.osp", "Dress Two"), one.Custom![Dress])).ToDictionary() } : null!;
 
         Build(Open(two, "+Extra\n+Mod\n")).ShouldBe((2, 0));
@@ -260,7 +260,7 @@ public sealed class OutfitBuilderTests : IDisposable
         _mods.Sets("Base", "body.osp", Moved(BodySlideMods.RealSet("Body", "body", ""), "Body"));
         _mods.Sliders("Body/Bust.bsd", [(0, new Vector3(0, 0, 10))], "Extra");
         _mods.Sliders("Body/Hips.bsd", [(0, new Vector3(0, 0, 100))], "Extra");
-        _mods.Sets("Extra", "extra.osp", Moved(AddOn("Extra", "body", "Body", BodySlideMods.Slider("Bust", "Bust.bsd", "noautoconform=\"true\"") + BodySlideMods.Slider("Hips", "Hips.bsd")), "Body"));
+        _mods.Sets("Extra", "extra.osp", Moved(BodySlideMods.AddOn("Extra", "body", "Body", BodySlideMods.Slider("Bust", "Bust.bsd", "noautoconform=\"true\"") + BodySlideMods.Slider("Hips", "Hips.bsd")), "Body"));
 
         Build(Open(With("Bust", 50), "+Extra\n+Base\n+Mod\n")).ShouldBe((1, 0));
         ShouldBeMoved("dress_1.nif", 5);
@@ -359,9 +359,6 @@ public sealed class OutfitBuilderTests : IDisposable
 
     private static OutfitChoices With(string slider, float value) =>
         new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = new() { Sliders = new Dictionary<string, SliderValue> { [slider] = new(0, value) } } } };
-
-    private static string AddOn(string name, string output, string to, string sliders) =>
-        BodySlideMods.RealSet(name, output, $"""<BaseProject ProjectName="{to}"/>{sliders}""").Replace("SliderSet", "SliderSetAddOn", StringComparison.Ordinal);
 
     private static string Moved(string set, string folder) => set.Replace("<DataFolder>Shape<", $"<DataFolder>{folder}<", StringComparison.Ordinal);
 

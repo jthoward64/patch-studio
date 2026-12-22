@@ -27,6 +27,9 @@ public sealed record Outfit(
     /// <summary>The meshes and slider data of those projects, relative to the data folder.</summary>
     public IReadOnlyList<string> LinkedFiles { get; init; } = [];
 
+    /// <summary>The base project BodySlide does not find, whose part it builds as it was saved; null when it finds all.</summary>
+    public string? MissingBase { get; init; }
+
     /// <summary>The files a build writes, relative to the data folder.</summary>
     /// <param name="morphs">Whether morphs are built.</param>
     public IEnumerable<string> Files(bool morphs)

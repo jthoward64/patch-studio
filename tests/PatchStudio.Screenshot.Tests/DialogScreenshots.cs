@@ -209,6 +209,47 @@ public sealed class DialogScreenshots
     });
 
     [Theory]
+    [InlineData("light", true)]
+    [InlineData("dark", true)]
+    [InlineData("light", false)]
+    [InlineData("dark", false)]
+    public Task OutfitWithATogglesSliders(string theme, bool installed) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var game = BodySlideGame.WithBase(installed);
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        await project.Layers.AddCustomOutfits.Execute().ToTask().ConfigureAwait(true);
+        var editor = (LayerOutfitsViewModel)project.Workspaces!.Current.Editor;
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+        var list = (OutfitListViewModel)project.Workspaces.Current.List;
+        var boots = list.Rows.Single(r => r.Name == "Boots");
+        await list.Add.Execute(boots).ToTask().ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, RequestedThemeVariant = Shots.Theme(theme), Content = new ProjectView { DataContext = project } };
+        window.Show();
+        (list.Selected, list.SelectedRows) = (boots, [boots]);
+        await Ui.Until(() => editor.Settings.CanChange && editor.Settings.Sliders.Count == (installed ? 4 : 2), "the sliders").ConfigureAwait(true);
+        if (installed)
+        {
+            editor.Settings.Sliders.OfType<ToggleRow>().Single().IsOn = true;
+            await Ui.Until(() => editor.Settings.Zaps.Any(z => !z.IsFree), "the toggle on").ConfigureAwait(true);
+        }
+        TabControl? Tabs() => window.GetVisualDescendants().OfType<OutfitSettingsView>().SingleOrDefault()?.FindControl<TabControl>("SettingTabs");
+        await Ui.Until(() => Tabs() is not null, "the settings").ConfigureAwait(true);
+        foreach (var (index, page) in new[] { (0, "sliders"), (1, "zaps") })
+        {
+            Tabs()!.SelectedIndex = index;
+            for (var i = 0; i < 20; i++)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                await Task.Delay(20, TestContext.Current.CancellationToken).ConfigureAwait(true);
+            }
+            Shots.Save(window, $"outfit-{page}-{(installed ? "base" : "no-base")}-{theme}");
+        }
+        window.Close();
+    });
+
+    [Theory]
     [MemberData(nameof(Themes))]
     public Task PgPatcherSettings(string theme) => Headless.Run(async () =>
     {

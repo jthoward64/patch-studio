@@ -29,7 +29,7 @@ internal sealed class ProjectLinks(IReadOnlyList<LinkedProject> projects, Func<s
         var body = Body(project, found);
         if (found.Count == 1)
         {
-            return outfit;
+            return outfit with { MissingBase = MissingBase(project) };
         }
         // the first of a name is the one BodySlide lists
         found.UnionWith([.. found.SelectMany(p => _named[p.Id.Name])]);
@@ -37,10 +37,43 @@ internal sealed class ProjectLinks(IReadOnlyList<LinkedProject> projects, Func<s
         List<LinkedProject> others = [.. found.OrderBy(p => p.Id.File, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Id.Name, StringComparer.Ordinal)];
         return outfit with
         {
+            MissingBase = MissingBase(project),
             Definition = OutfitRecipes.Hash(string.Join('\n', others.Select(p => $"{p.Id.File}|{p.Definition}").Prepend(outfit.Definition))),
             LinkedProjects = [.. others.Select(p => $"{home}/SliderSets/{p.Id.File}").Distinct(StringComparer.OrdinalIgnoreCase)],
             LinkedFiles = [.. others.SelectMany(p => p.Files).Concat(body is null ? [] : [body]).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)],
         };
+    }
+
+    /// <returns>Whether BodySlide builds an add-on only as part of its base project, as both make the same file of the same mesh.</returns>
+    public bool IsPartOfBase(LinkedProject project) =>
+        project.AddOn && Base(project) is { } other && other != project && Same(project.Folder, other.Folder) && Same(project.Source, other.Source) && Same(project.Output, other.Output);
+
+    private static bool Same(string? one, string? other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
+
+    // the one of the name unless it is known to be another; copies of a project can share its key
+    private LinkedProject? Base(LinkedProject project)
+    {
+        if (project.Bases is not [var name, ..])
+        {
+            return null;
+        }
+        var (named, keyed) = (_named[name.Name].FirstOrDefault(), name.Key.Length > 0 ? _keyed[name.Key].FirstOrDefault() : null);
+        return named is null || (keyed is not null && named.Key.Length > 0 && named.Key != name.Key) ? keyed : named;
+    }
+
+    // the first that is not there, going up
+    private string? MissingBase(LinkedProject project)
+    {
+        var passed = new HashSet<LinkedProject>(ReferenceEqualityComparer.Instance);
+        for (var at = project; at is { Bases: [var name, ..] } && passed.Add(at);)
+        {
+            if (Base(at) is not { } next)
+            {
+                return name.Name.Length > 0 ? name.Name : name.Key;
+            }
+            at = next;
+        }
+        return null;
     }
 
     // base projects upwards, and the add-ons of each

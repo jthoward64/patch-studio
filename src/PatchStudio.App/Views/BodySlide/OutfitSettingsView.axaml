@@ -36,6 +36,8 @@ SPDX-License-Identifier: GPL-3.0-only
           <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
         <TextBlock Name="Several" Classes="secondary" Text="{Binding Several}" TextWrapping="Wrap" IsVisible="{Binding Several, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Name="ReadProblem" Classes="warning" Text="{Binding ReadProblem}" TextWrapping="Wrap" IsVisible="{Binding ReadProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <c:WorkingBar Text="{x:Static res:Strings.OutfitReading}" IsVisible="{Binding IsReading}" />
         <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" IsEnabled="{Binding CanChange}">
           <TextBlock Text="{x:Static res:Strings.BodySlidePreset}" VerticalAlignment="Center" />
           <CheckBox Name="Morphs" DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding Morphs}" Content="{x:Static res:Strings.BodySlideMorphs}" ToolTip.Tip="{x:Static res:Strings.BodySlideMorphsTip}" />
@@ -65,36 +67,48 @@ SPDX-License-Identifier: GPL-3.0-only
                       ToolTip.Tip="{x:Static res:Strings.OutfitCopyToLow}" AutomationProperties.Name="{x:Static res:Strings.OutfitCopyToLow}" />
             </Grid>
             <ListBox Name="Sliders" ItemsSource="{Binding Sliders}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{x:Static res:Strings.OutfitSliders}">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:SliderRow">
+              <ListBox.DataTemplates>
+                <DataTemplate x:DataType="vm:ToggleRow">
                   <Grid ColumnDefinitions="2*,2*,56,2*,56,32" ColumnSpacing="8">
                     <TextBlock Text="{Binding Name}" Classes.set="{Binding IsSet}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" />
-                    <Slider Grid.Column="1" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding SmallTrack}" VerticalAlignment="Center" IsVisible="{Binding $parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}"
+                    <CheckBox Grid.Column="1" IsChecked="{Binding IsOn}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                    <Button Grid.Column="5" Content="↺" Theme="{DynamicResource BorderlessButton}" Padding="4,0" IsVisible="{Binding IsSet}" Click="ResetSlider"
+                            ToolTip.Tip="{x:Static res:Strings.OutfitSettingsResetOne}" AutomationProperties.Name="{x:Static res:Strings.OutfitSettingsResetOne}" />
+                  </Grid>
+                </DataTemplate>
+                <DataTemplate x:DataType="vm:SliderRow">
+                  <Grid ColumnDefinitions="2*,2*,56,2*,56,32" ColumnSpacing="8">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" Classes.set="{Binding IsSet}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Classes="secondary" Text="{Binding HeldBy}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HeldBy}" IsVisible="{Binding !IsFree}" />
+                    </StackPanel>
+                    <Slider Grid.Column="1" IsEnabled="{Binding IsFree}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding SmallTrack}" VerticalAlignment="Center" IsVisible="{Binding $parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}"
                             AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitLowWeight}" />
-                    <NumericUpDown Grid.Column="2" Value="{Binding Small}" Minimum="-1000" Maximum="1000" FormatString="0.##" ShowButtonSpinner="False" VerticalAlignment="Center" IsVisible="{Binding $parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}"
+                    <NumericUpDown Grid.Column="2" IsEnabled="{Binding IsFree}" Value="{Binding Small}" Minimum="-1000" Maximum="1000" FormatString="0.##" ShowButtonSpinner="False" VerticalAlignment="Center" IsVisible="{Binding $parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}"
                                    AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitLowWeight}" />
-                    <Slider Classes="high" Classes.only="{Binding !$parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding BigTrack}" VerticalAlignment="Center"
+                    <Slider Classes="high" IsEnabled="{Binding IsFree}" Classes.only="{Binding !$parent[ListBox].((vm:OutfitSettingsViewModel)DataContext).HasWeights}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding BigTrack}" VerticalAlignment="Center"
                             AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitHighWeight}" />
-                    <NumericUpDown Grid.Column="4" Value="{Binding Big}" Minimum="-1000" Maximum="1000" FormatString="0.##" ShowButtonSpinner="False" VerticalAlignment="Center"
+                    <NumericUpDown Grid.Column="4" IsEnabled="{Binding IsFree}" Value="{Binding Big}" Minimum="-1000" Maximum="1000" FormatString="0.##" ShowButtonSpinner="False" VerticalAlignment="Center"
                                    AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{x:Static res:Strings.OutfitHighWeight}" />
                     <Button Grid.Column="5" Content="↺" Theme="{DynamicResource BorderlessButton}" Padding="4,0" IsVisible="{Binding IsSet}" Click="ResetSlider"
                             ToolTip.Tip="{x:Static res:Strings.OutfitSettingsResetOne}" AutomationProperties.Name="{x:Static res:Strings.OutfitSettingsResetOne}" />
                   </Grid>
                 </DataTemplate>
-              </ListBox.ItemTemplate>
+              </ListBox.DataTemplates>
             </ListBox>
           </DockPanel>
         </TabItem>
         <TabItem Header="{x:Static res:Strings.BodySlideZaps}">
           <Panel>
-            <TextBlock Text="{x:Static res:Strings.OutfitNoZaps}" Classes="secondary" IsVisible="{Binding !HasZaps}" />
+            <TextBlock Text="{x:Static res:Strings.OutfitNoZaps}" Classes="secondary" IsVisible="{Binding HasNoZaps}" />
             <ListBox Name="Zaps" ItemsSource="{Binding Zaps}" IsVisible="{Binding HasZaps}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{x:Static res:Strings.BodySlideZaps}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ZapRow">
                   <DockPanel>
                     <Button DockPanel.Dock="Right" Content="↺" Theme="{DynamicResource BorderlessButton}" Padding="4,0" IsVisible="{Binding IsSet}" Click="ResetZap"
                             ToolTip.Tip="{x:Static res:Strings.OutfitSettingsResetOne}" AutomationProperties.Name="{x:Static res:Strings.OutfitSettingsResetOne}" />
-                    <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Name}" ToolTip.Tip="{x:Static res:Strings.OutfitZapTip}" />
+                    <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding HeldBy}" VerticalAlignment="Center" IsVisible="{Binding !IsFree}" />
+                    <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Name}" IsEnabled="{Binding IsFree}" ToolTip.Tip="{x:Static res:Strings.OutfitZapTip}" />
                   </DockPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>

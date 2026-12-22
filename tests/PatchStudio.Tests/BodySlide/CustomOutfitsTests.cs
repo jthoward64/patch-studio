@@ -248,6 +248,78 @@ public sealed class CustomOutfitsTests
         window.Close();
     });
 
+    [Fact]
+    public Task ATogglesCheckBoxHoldsTheSlidersAndZapsItSetsUntilItIsClearedAgain() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        using var game = BodySlideGame.WithBase();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        var boots = list.Rows.Single(r => r.Outfit.Id == Boots);
+        await list.Add.Execute(boots).ToTask().ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        (list.Selected, list.SelectedRows) = (boots, [boots]);
+        IEnumerable<T> Shown<T>(string name, string box = "Sliders")
+            where T : Control =>
+            window.GetVisualDescendants().OfType<OutfitSettingsView>().SingleOrDefault()?.FindControl<ListBox>(box)?.GetVisualDescendants().OfType<T>()
+                .Where(c => c.IsEffectivelyVisible && c.DataContext is SliderRow { Name: var slider } && slider == name) ?? [];
+        await Ui.Until(() => settings.CanChange && Shown<CheckBox>("Corset").Any(), "the toggle", () => $"{settings.ReadProblem} {settings.Sliders.Count}").ConfigureAwait(true);
+        settings.Sliders.Select(s => s.Name).ShouldBe(["Waist", "Hips", "Calf", "Corset"], ignoreOrder: true);
+        settings.Zaps.Select(z => z.Name).ShouldBe(["Laces", "Cuff"], ignoreOrder: true);
+        (settings.IsReading, settings.ReadProblem).ShouldBe((false, null));
+        Shown<Slider>("Corset").ShouldBeEmpty();
+        var (waist, laces) = (settings.Sliders.Single(s => s.Name == "Waist"), settings.Zaps.Single(z => z.Name == "Laces"));
+        (waist.Small, waist.Big, waist.IsFree, laces.IsOn).ShouldBe((10, 20, true, false));
+
+        Shown<CheckBox>("Corset").Single().IsChecked = true;
+
+        await Ui.Until(() => !waist.IsFree, "the slider held").ConfigureAwait(true);
+        Of(project, Boots).Sliders.ShouldBe(new Dictionary<string, SliderValue> { ["Corset"] = new(100, 100) });
+        (waist.Small, waist.Big, waist.IsSet, laces.IsOn, laces.IsFree).ShouldBe((80, 80, false, true, false));
+        var held = Formats.Format(Formats.OutfitSliderHeld, "Corset");
+        laces.HeldBy.ShouldBe(held);
+        await Ui.Until(() => Shown<TextBlock>("Waist").Any(t => t.Text == held), "what holds it").ConfigureAwait(true);
+        Shown<Slider>("Waist").ShouldAllBe(s => !s.IsEffectivelyEnabled && s.Value == 80);
+        Shown<Slider>("Hips").ShouldAllBe(s => s.IsEffectivelyEnabled);
+
+        // the values under the toggle stay the user's
+        await settings.CopyToHigh.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Of(project, Boots).Sliders.ContainsKey("Waist"), "low copied to high").ConfigureAwait(true);
+        Of(project, Boots).Sliders["Waist"].ShouldBe(new SliderValue(null, 10));
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+
+        settings.Sliders.OfType<ToggleRow>().Single().Reset();
+        await Ui.Until(() => waist.IsFree, "the slider free").ConfigureAwait(true);
+        (waist.Small, waist.Big, laces.IsOn).ShouldBe((10, 20, false));
+        Of(project, Boots).ShouldBe(new OutfitSettings());
+
+        settings.Zaps.Single(z => z.Name == "Cuff").IsOn = true;
+        await Ui.Until(() => Of(project, Boots).Zaps.ContainsKey("Cuff"), "the base project's zap").ConfigureAwait(true);
+        var rows = (await project.Workspaces!.Current.Focused!.PreviewAsync().ConfigureAwait(true)).Shown.Single().Rows;
+        rows.Single(r => r.Label == Strings.BodySlideZaps).Value.ShouldContain("Cuff");
+        errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
+    });
+
+    [Fact]
+    public Task AMissingBaseProjectIsToldWithTheLayersProblems() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.WithBase(installed: false);
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        var editor = (LayerOutfitsViewModel)project.Workspaces!.Current.Editor;
+        var boots = list.Rows.Single(r => r.Outfit.Id == Boots);
+        editor.Problems.ShouldBeEmpty();
+
+        await list.Add.Execute(boots).ToTask().ConfigureAwait(true);
+        (list.Selected, list.SelectedRows) = (boots, [boots]);
+
+        await Ui.Until(() => settings.Sliders.Count == 2 && editor.Problems.Count > 0, "the outfit in the layer").ConfigureAwait(true);
+        editor.Problems.ShouldBe([Formats.Format(Formats.BodySlideBaseGone, "Boots", "Legs")]);
+        editor.Summary.ShouldBe(Formats.Format(Formats.BodySlideSummary, 1));
+    });
+
     private static IReadOnlyDictionary<OutfitId, OutfitSettings> Custom(ProjectViewModel project) => project.Session!.Project.Layers.Single(l => l.Outfits?.Custom is not null).Outfits!.Custom!;
 
     private static OutfitSettings Of(ProjectViewModel project, OutfitId outfit) => Custom(project)[outfit];

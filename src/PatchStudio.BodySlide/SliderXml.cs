@@ -50,8 +50,8 @@ internal static partial class SliderXml
         _ => otherwise,
     };
 
-    public static float Number(this XElement element, string name) =>
-        float.TryParse((string?)element.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0;
+    public static float Number(this XElement element, string name, float otherwise = 0) =>
+        float.TryParse((string?)element.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : otherwise;
 
     /// <param name="path">Relative to a folder; either separator.</param>
     /// <returns>The path with forward slashes and no empty or relative parts; null when it is empty or leaves the folder.</returns>

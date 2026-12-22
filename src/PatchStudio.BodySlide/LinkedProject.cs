@@ -26,6 +26,12 @@ internal sealed record LinkedProject(OutfitId Id, string Key, bool AddOn, IReadO
     /// <summary>Whether it has sliders that go on the body in outfits, but on nothing else of them.</summary>
     public bool BodyOnly { get; private init; }
 
+    /// <summary>What it writes, relative to the data folder, without weight or extension; null when that is nowhere or outside it.</summary>
+    public string? Output { get; private init; }
+
+    /// <summary>The mesh it is made from, in its folder.</summary>
+    public string Source { get; private init; } = "";
+
     /// <summary>Its mesh and slider data that are there, relative to the data folder.</summary>
     public IReadOnlyList<string> Files { get; init; } = [];
 
@@ -43,6 +49,8 @@ internal sealed record LinkedProject(OutfitId Id, string Key, bool AddOn, IReadO
         {
             Body = set.Element("ReferenceInfo") is { } body && Text(body, "ProjectName") is { Length: > 0 } name ? (name, Text(body, "ProjectFile")) : null,
             Folders = [.. folders.Select(Plain).Distinct(StringComparer.OrdinalIgnoreCase)],
+            Output = set.Element("OutputFile")?.Value is { } output && !string.IsNullOrWhiteSpace(output) ? SliderXml.Within($"{set.Element("OutputPath")?.Value}/{output}") : null,
+            Source = Plain(set.Element("SourceFile")?.Value ?? ""),
             BodyOnly = sliders.Any(s => s.Flag("noautoconform")),
         };
     }

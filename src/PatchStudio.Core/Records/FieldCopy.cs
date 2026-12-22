@@ -17,6 +17,9 @@ public static class FieldCopy
 
     private static readonly ConcurrentDictionary<Type, (Type Class, Type MixIn)> Types = new();
 
+    // a crystal is read only once made, so one serves every copy of those fields
+    private static readonly ConcurrentDictionary<(Type Class, string Fields), (object Crystal, MethodInfo Copy)> Copies = new();
+
     /// <summary>The fields where the records differ, by name.</summary>
     public static IReadOnlyList<string> Differing(IMajorRecordGetter first, IMajorRecordGetter second)
     {
@@ -41,20 +44,24 @@ public static class FieldCopy
     /// <summary>Copies the named fields from the source into the record, leaving its others as they are; a name the type lacks is skipped.</summary>
     public static void CopyIn(IMajorRecord record, IMajorRecordGetter source, IEnumerable<string> fields)
     {
+        ArgumentNullException.ThrowIfNull(source);
         var (type, mixin) = Of(source);
-        var maskType = type.GetNestedType("TranslationMask")!;
-        var mask = Activator.CreateInstance(maskType, false, true)!;
-        foreach (var name in fields)
+        var (crystal, copy) = Copies.GetOrAdd((type, string.Join('\n', fields)), key =>
         {
-            if (maskType.GetField(name) is not { } field)
+            var maskType = key.Class.GetNestedType("TranslationMask")!;
+            var mask = Activator.CreateInstance(maskType, false, true)!;
+            foreach (var name in key.Fields.Split('\n'))
             {
-                continue;
+                if (maskType.GetField(name) is not { } field)
+                {
+                    continue;
+                }
+                field.SetValue(mask, Whole(field.FieldType));
             }
-            field.SetValue(mask, Whole(field.FieldType));
-        }
-        var crystal = maskType.GetMethod("GetCrystal")!.Invoke(mask, [])!;
-        mixin.GetMethods().First(m => m.Name == "DeepCopyIn" && m.GetParameters() is [_, _, _, { ParameterType.Name: "TranslationCrystal" }])
-            .Invoke(null, [record, source, null, crystal]);
+            return (maskType.GetMethod("GetCrystal")!.Invoke(mask, [])!,
+                mixin.GetMethods().First(m => m.Name == "DeepCopyIn" && m.GetParameters() is [_, _, _, { ParameterType.Name: "TranslationCrystal" }]));
+        });
+        copy.Invoke(null, [record, source, null, crystal]);
     }
 
     // a mask's value for all of a field: one for men and one for women where a record has both

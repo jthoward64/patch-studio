@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Диапазоны, из которых SCOURGE выбирает характеристики NPC, по его YAML-фильтрам и наборам Global</value>
+  </data>
+  <data name="ProblemFile" xml:space="preserve">
+    <value>YAML-файл, который SCOURGE не может прочитать или который пуст; SCOURGE его пропускает</value>
+  </data>
+  <data name="ProblemFilter" xml:space="preserve">
+    <value>фильтр, который SCOURGE не может прочитать; пропущен</value>
+  </data>
+  <data name="ProblemDropped" xml:space="preserve">
+    <value>фильтр без Forms, Races, Factions и Keywords в порядке загрузки; SCOURGE его отбрасывает</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>FormID, который SCOURGE не может прочитать; запись пропущена</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>форма, которой нет в порядке загрузки или которая другого типа; запись пропущена</value>
+  </data>
+  <data name="ProblemStat" xml:space="preserve">
+    <value>не характеристика, которую выбирает SCOURGE; пропущено</value>
+  </data>
+  <data name="ProblemGender" xml:space="preserve">
+    <value>значение пола, отличное от true и false; SCOURGE читает его как false</value>
+  </data>
+  <data name="ProblemGenderUndefined" xml:space="preserve">
+    <value>Gender задаёт только одно из Male и Female; SCOURGE оставляет другое неопределённым, поэтому для него фильтр не решён</value>
+  </data>
+  <data name="ProblemNoGlobals" xml:space="preserve">
+    <value>в порядке загрузки нет Global с именем SCOURGE_{0}_; фильтр не выбирает ни одной характеристики</value>
+  </data>
+</root>

@@ -45,7 +45,7 @@ internal sealed class HeelShapeRecipe(IMeshShape meshShape, IModlistContext modl
         {
             return [];
         }
-        var height = shaped < Flat ? 0 : HhsHeight.Of((float)Math.Round(shaped, 1));
+        var height = shaped < Flat ? 0 : Floats.Shortest((float)Math.Round(shaped, 1));
         var reason = height == 0 ? Strings.FormatReasonFlat(Units(lifted)) : Strings.FormatReasonHeels(Units(height), Units(lifted));
         return writer.CanExpress(new Edit(record.FormKey, new SetField(RecordField.HeelHeight, height)), record)
             ? [new Suggestion(Trait, reason, MaleFemaleGender.Female, Value: TraitValue.Of(height))]

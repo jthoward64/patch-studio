@@ -31,6 +31,7 @@ internal sealed record Thanks(string Name, string Authors)
         new("Native Animation Framework", "Deweh"),
         new("Previsbine Checker", "PJMail"),
         new("RobCo Patcher", "Zzyxz"),
+        new("SCOURGE", "GELUXRUM"),
         new("SkyPatcher", "Zzyxz"),
         new("Spell Perk Item Distributor", "powerof3"),
         new("The New Gentleman", "ModiLogist"),

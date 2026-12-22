@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Hhs;
 
@@ -22,7 +23,7 @@ internal sealed class HhsWriter(IModlistContext modlist, Lazy<HhsHeights> instal
 
     // a height HHS reads as written, on an armor with meshes no JSON entry or extra data decides first
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is SetField { Field: RecordField.HeelHeight, Value: var height } && double.IsFinite(height) && HhsHeight.Of((float)height) == height
+        edit.Change is SetField { Field: RecordField.HeelHeight, Value: var height } && double.IsFinite(height) && Floats.Shortest((float)height) == height
         && Text(height).All(c => char.IsAsciiDigit(c) || c is '.' or '-')
         && target.RecordType == "Armor" && Meshes(target) is { Count: > 0 } meshes && HhsArmors.Addons(target, modlist).SelectMany(a => a.Meshes).All(m => installed.Value.TextDecides(m, height));
 

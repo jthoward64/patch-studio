@@ -23,7 +23,7 @@ internal sealed class HeelHeightTrait(IModlistContext modlist) : IValueTrait
     // an armor nothing gives a height reads 0
     public TraitValue? Held(IRecordContext record) => record.Field(RecordField.HeelHeight) is { } height and not 0 ? TraitValue.Of(height) : null;
 
-    public ITrait? SetTo(TraitValue value) => value is NumberValue { Value: var height } && double.IsFinite(height) ? new Set(this, HhsHeight.Of((float)height)) : null;
+    public ITrait? SetTo(TraitValue value) => value is NumberValue { Value: var height } && double.IsFinite(height) ? new Set(this, Floats.Shortest((float)height)) : null;
 
     private sealed class Set(HeelHeightTrait trait, double height) : ITrait
     {

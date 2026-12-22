@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>SCOURGE 按其 YAML 筛选器和 Global 组随机 NPC 属性的范围</value>
+  </data>
+  <data name="ProblemFile" xml:space="preserve">
+    <value>SCOURGE 无法读取或为空的 YAML 文件；SCOURGE 会跳过它</value>
+  </data>
+  <data name="ProblemFilter" xml:space="preserve">
+    <value>SCOURGE 无法读取的筛选器；已略过</value>
+  </data>
+  <data name="ProblemDropped" xml:space="preserve">
+    <value>加载顺序中没有任何 Forms、Races、Factions 或 Keywords 的筛选器；SCOURGE 会丢弃它</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>SCOURGE 无法读取的 FormID；条目已略过</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>加载顺序中缺少或类型不符的表单；条目已略过</value>
+  </data>
+  <data name="ProblemStat" xml:space="preserve">
+    <value>不是 SCOURGE 随机的属性；已忽略</value>
+  </data>
+  <data name="ProblemGender" xml:space="preserve">
+    <value>既非 true 也非 false 的性别值；SCOURGE 将其读作 false</value>
+  </data>
+  <data name="ProblemGenderUndefined" xml:space="preserve">
+    <value>Gender 只给出 Male 和 Female 之一；SCOURGE 不定义另一个，因此筛选器对其未定</value>
+  </data>
+  <data name="ProblemNoGlobals" xml:space="preserve">
+    <value>加载顺序中没有名为 SCOURGE_{0}_ 的 Global；该筛选器不随机任何属性</value>
+  </data>
+</root>

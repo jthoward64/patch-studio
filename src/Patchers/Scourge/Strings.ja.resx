@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>SCOURGE が YAML フィルターと Global セットに従って NPC のステータスを決める範囲</value>
+  </data>
+  <data name="ProblemFile" xml:space="preserve">
+    <value>SCOURGE が読めない、または空の YAML ファイル。SCOURGE は読み飛ばす</value>
+  </data>
+  <data name="ProblemFilter" xml:space="preserve">
+    <value>SCOURGE が読めないフィルター。除外</value>
+  </data>
+  <data name="ProblemDropped" xml:space="preserve">
+    <value>ロード順に Forms、Races、Factions、Keywords のどれもないフィルター。SCOURGE は破棄する</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>SCOURGE が読めない FormID。項目は除外</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>ロード順にない、または別の型のフォーム。項目は除外</value>
+  </data>
+  <data name="ProblemStat" xml:space="preserve">
+    <value>SCOURGE が決めるステータスではない。無視</value>
+  </data>
+  <data name="ProblemGender" xml:space="preserve">
+    <value>true でも false でもない性別の値。SCOURGE は false として読む</value>
+  </data>
+  <data name="ProblemGenderUndefined" xml:space="preserve">
+    <value>Gender に Male と Female の片方しかない。SCOURGE はもう片方を未定義のままにするため、フィルターはそちらでは未確定</value>
+  </data>
+  <data name="ProblemNoGlobals" xml:space="preserve">
+    <value>ロード順に SCOURGE_{0}_ という名前の Global がない。フィルターはステータスを決めない</value>
+  </data>
+</root>

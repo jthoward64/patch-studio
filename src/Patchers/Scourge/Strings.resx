@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Ranges SCOURGE rolls NPCs' stats from, by its YAML filters and Global sets</value>
+  </data>
+  <data name="ProblemFile" xml:space="preserve">
+    <value>a YAML file SCOURGE cannot read, or an empty one; SCOURGE skips it</value>
+  </data>
+  <data name="ProblemFilter" xml:space="preserve">
+    <value>a filter SCOURGE cannot read; left out</value>
+  </data>
+  <data name="ProblemDropped" xml:space="preserve">
+    <value>a filter with no Forms, Races, Factions or Keywords in the load order; SCOURGE drops it</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>a FormID SCOURGE cannot read; entry left out</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>a form the load order lacks, or of another type; entry left out</value>
+  </data>
+  <data name="ProblemStat" xml:space="preserve">
+    <value>not a stat SCOURGE rolls; ignored</value>
+  </data>
+  <data name="ProblemGender" xml:space="preserve">
+    <value>a gender value other than true or false; SCOURGE reads it as false</value>
+  </data>
+  <data name="ProblemGenderUndefined" xml:space="preserve">
+    <value>Gender gives only one of Male and Female; SCOURGE leaves the other undefined, so the filter is undecided for it</value>
+  </data>
+  <data name="ProblemNoGlobals" xml:space="preserve">
+    <value>no Globals named SCOURGE_{0}_ in the load order; the filter rolls no stat</value>
+  </data>
+</root>

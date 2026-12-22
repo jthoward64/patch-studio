@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Bereiche, aus denen SCOURGE die Werte von NPCs würfelt, nach seinen YAML-Filtern und Global-Sätzen</value>
+  </data>
+  <data name="ProblemFile" xml:space="preserve">
+    <value>eine YAML-Datei, die SCOURGE nicht lesen kann oder die leer ist; SCOURGE überspringt sie</value>
+  </data>
+  <data name="ProblemFilter" xml:space="preserve">
+    <value>ein Filter, den SCOURGE nicht lesen kann; ausgelassen</value>
+  </data>
+  <data name="ProblemDropped" xml:space="preserve">
+    <value>ein Filter ohne Forms, Races, Factions oder Keywords in der Ladereihenfolge; SCOURGE verwirft ihn</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>eine FormID, die SCOURGE nicht lesen kann; Eintrag ausgelassen</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>eine Form, die in der Ladereihenfolge fehlt oder einen anderen Typ hat; Eintrag ausgelassen</value>
+  </data>
+  <data name="ProblemStat" xml:space="preserve">
+    <value>kein Wert, den SCOURGE würfelt; ignoriert</value>
+  </data>
+  <data name="ProblemGender" xml:space="preserve">
+    <value>ein Geschlechtswert außer true oder false; SCOURGE liest ihn als false</value>
+  </data>
+  <data name="ProblemGenderUndefined" xml:space="preserve">
+    <value>Gender nennt nur eines von Male und Female; SCOURGE lässt das andere undefiniert, daher bleibt der Filter dafür unentschieden</value>
+  </data>
+  <data name="ProblemNoGlobals" xml:space="preserve">
+    <value>keine Globals namens SCOURGE_{0}_ in der Ladereihenfolge; der Filter würfelt keinen Wert</value>
+  </data>
+</root>

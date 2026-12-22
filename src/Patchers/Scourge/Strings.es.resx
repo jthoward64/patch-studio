@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LayerDescription" xml:space="preserve">
+    <value>Rangos de los que SCOURGE tira los atributos de los PNJ, según sus filtros YAML y conjuntos de Globals</value>
+  </data>
+  <data name="ProblemFile" xml:space="preserve">
+    <value>un archivo YAML que SCOURGE no puede leer, o vacío; SCOURGE lo omite</value>
+  </data>
+  <data name="ProblemFilter" xml:space="preserve">
+    <value>un filtro que SCOURGE no puede leer; omitido</value>
+  </data>
+  <data name="ProblemDropped" xml:space="preserve">
+    <value>un filtro sin Forms, Races, Factions ni Keywords en el orden de carga; SCOURGE lo descarta</value>
+  </data>
+  <data name="ProblemFormId" xml:space="preserve">
+    <value>un FormID que SCOURGE no puede leer; entrada omitida</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>una forma que falta en el orden de carga, o de otro tipo; entrada omitida</value>
+  </data>
+  <data name="ProblemStat" xml:space="preserve">
+    <value>no es un atributo que SCOURGE tire; ignorado</value>
+  </data>
+  <data name="ProblemGender" xml:space="preserve">
+    <value>un valor de género distinto de true o false; SCOURGE lo lee como false</value>
+  </data>
+  <data name="ProblemGenderUndefined" xml:space="preserve">
+    <value>Gender da solo uno de Male y Female; SCOURGE deja el otro sin definir, así que el filtro queda sin decidir para él</value>
+  </data>
+  <data name="ProblemNoGlobals" xml:space="preserve">
+    <value>no hay Globals llamados SCOURGE_{0}_ en el orden de carga; el filtro no tira ningún atributo</value>
+  </data>
+</root>

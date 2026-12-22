@@ -24,6 +24,9 @@ internal interface IGame
     /// <summary>What its NPCs take their look from.</summary>
     INpcAppearance NpcAppearance { get; }
 
+    /// <summary>Which sound files it looks for when an actor speaks; null where that is not read.</summary>
+    IVoiceLines? VoiceLines { get; }
+
     /// <summary>Whether the record is one of the game's.</summary>
     bool Owns(IMajorRecordGetter record);
 

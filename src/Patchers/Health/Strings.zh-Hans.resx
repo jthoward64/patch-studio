@@ -582,4 +582,34 @@
   <data name="AssetsDamagedCubemap" xml:space="preserve">
     <value>来自 {1} 的 {0} 个立方体贴图的文件头已损坏，因此游戏不会使用全部六个面：{2}。</value>
   </data>
+  <data name="CheckVoiceLinesName" xml:space="preserve">
+    <value>语音台词</value>
+  </data>
+  <data name="CheckVoiceLinesDescription" xml:space="preserve">
+    <value>没有任何模组提供语音文件、游戏会静音播放的台词</value>
+  </data>
+  <data name="CheckVoiceLinesOk" xml:space="preserve">
+    <value>没有缺少语音文件的台词。</value>
+  </data>
+  <data name="CheckVoiceLinesFound" xml:space="preserve">
+    <value>部分台词没有语音文件，游戏会静音播放。</value>
+  </data>
+  <data name="VoiceLinesNoFile" xml:space="preserve">
+    <value>{1} 有 {0} 句台词没有语音文件。语音类型：{2}。</value>
+  </data>
+  <data name="VoiceLinesOtherName" xml:space="preserve">
+    <value>{1} 有 {0} 句台词的语音文件使用了游戏不会查找的名称，例如游戏查找 {3} 时存在的是 {2}。</value>
+  </data>
+  <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>{1} 有 {0} 句台词只对部分可说该台词的语音类型提供了语音文件，其余没有。</value>
+  </data>
+  <data name="VoiceLinesLooping" xml:space="preserve">
+    <value>{0} 通过模板或等级列表条目指回自身，因此检查在读取时忽略闭合循环的链接。</value>
+  </data>
+  <data name="VoiceLinesUnsolved" xml:space="preserve">
+    <value>检查无法判断 {0} 条对话记录由谁说出，因此不计入其台词。</value>
+  </data>
+  <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
+    <value>无法读取 {0} 中的对话、任务或角色，因此检查改用较低 plugin 中这些记录的版本。</value>
+  </data>
 </root>

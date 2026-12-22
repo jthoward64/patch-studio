@@ -173,6 +173,12 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
         return Inner.Checksum(path);
     }
 
+    public override VoiceReading VoiceLines()
+    {
+        Read.Listing(Voice.VoiceScan.Folder, nested: true);
+        return Given(Inner.VoiceLines());
+    }
+
     public override IReadOnlyList<AssetFault> AssetFaults()
     {
         Read.Listing(AssetScan.Materials, nested: true);

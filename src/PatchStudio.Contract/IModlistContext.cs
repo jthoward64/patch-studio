@@ -68,6 +68,10 @@ public interface IModlistContext
     /// the first time on a modlist.</summary>
     FaceGenReading FaceGen() => new([], []);
 
+    /// <summary>The lines actors speak that no mod or loaded archive gives a sound file for; works out who speaks every line of the load order, so it
+    /// is slow the first time on a modlist.</summary>
+    VoiceReading VoiceLines() => VoiceReading.None;
+
     /// <summary>BodySlide's outfits as built into the modlist outside any project; null when the host does not read BodySlide. Reads every slider set,
     /// so it is slow the first time on a modlist.</summary>
     BodySlideBuilds? BodySlideBuilds() => null;

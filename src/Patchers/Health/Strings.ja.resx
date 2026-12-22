@@ -582,4 +582,34 @@
   <data name="AssetsDamagedCubemap" xml:space="preserve">
     <value>{1}の{0}個のキューブマップはヘッダーが破損しているため、ゲームは6面すべてを使いません: {2}。</value>
   </data>
+  <data name="CheckVoiceLinesName" xml:space="preserve">
+    <value>音声セリフ</value>
+  </data>
+  <data name="CheckVoiceLinesDescription" xml:space="preserve">
+    <value>どの MOD も音声ファイルを提供しておらず、ゲームが無音で再生するセリフ</value>
+  </data>
+  <data name="CheckVoiceLinesOk" xml:space="preserve">
+    <value>音声ファイルのないセリフはありません。</value>
+  </data>
+  <data name="CheckVoiceLinesFound" xml:space="preserve">
+    <value>一部のセリフに音声ファイルがないため、ゲームでは無音で再生されます。</value>
+  </data>
+  <data name="VoiceLinesNoFile" xml:space="preserve">
+    <value>{1} のセリフ {0} 件に音声ファイルがありません。声のタイプ: {2}。</value>
+  </data>
+  <data name="VoiceLinesOtherName" xml:space="preserve">
+    <value>{1} のセリフ {0} 件は、ゲームが探さない名前の音声ファイルを持っています。たとえばゲームが {3} を探すところに {2} があります。</value>
+  </data>
+  <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>{1} のセリフ {0} 件は、話せる声のタイプの一部にだけ音声ファイルがあり、残りにはありません。</value>
+  </data>
+  <data name="VoiceLinesLooping" xml:space="preserve">
+    <value>{0} はテンプレートまたはレベルリストの項目を通じて自分自身に戻るため、チェックはループを閉じるリンクを除いて読み込みます。</value>
+  </data>
+  <data name="VoiceLinesUnsolved" xml:space="preserve">
+    <value>{0} 件の会話レコードは誰が話すかを判定できなかったため、そのセリフは対象外です。</value>
+  </data>
+  <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
+    <value>{0} の会話、クエスト、アクターを読み込めないため、チェックは代わりに下位の plugin にあるそれらのレコードを使います。</value>
+  </data>
 </root>

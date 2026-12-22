@@ -21,6 +21,8 @@ internal sealed class Fallout4Game : IGame
 
     public INpcAppearance NpcAppearance { get; } = new Fallout4NpcAppearance();
 
+    public IVoiceLines? VoiceLines => null;
+
     public Type Armor => typeof(IArmorGetter);
 
     public IReadOnlySet<Type> Slotted { get; } = new HashSet<Type> { typeof(IArmorGetter), typeof(IArmorAddonGetter) };

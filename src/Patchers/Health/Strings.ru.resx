@@ -582,4 +582,34 @@
   <data name="AssetsDamagedCubemap" xml:space="preserve">
     <value>Cubemap из {1} с повреждённым заголовком: {0}. Игра использует не все шесть граней: {2}.</value>
   </data>
+  <data name="CheckVoiceLinesName" xml:space="preserve">
+    <value>Озвучка реплик</value>
+  </data>
+  <data name="CheckVoiceLinesDescription" xml:space="preserve">
+    <value>Реплики, для которых ни один мод не даёт файла озвучки и которые игра проигрывает без звука</value>
+  </data>
+  <data name="CheckVoiceLinesOk" xml:space="preserve">
+    <value>Нет реплик без файла озвучки.</value>
+  </data>
+  <data name="CheckVoiceLinesFound" xml:space="preserve">
+    <value>У некоторых реплик нет файла озвучки, поэтому игра проигрывает их без звука.</value>
+  </data>
+  <data name="VoiceLinesNoFile" xml:space="preserve">
+    <value>Реплики из {1} без файла озвучки: {0}. Типы голосов: {2}.</value>
+  </data>
+  <data name="VoiceLinesOtherName" xml:space="preserve">
+    <value>Реплики из {1}, файл озвучки которых назван не так, как ищет игра: {0}; например, {2} там, где она ищет {3}.</value>
+  </data>
+  <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>Реплики из {1}, у которых файл озвучки есть для части типов голосов, способных их произнести, и нет для остальных: {0}.</value>
+  </data>
+  <data name="VoiceLinesLooping" xml:space="preserve">
+    <value>{0} приходят к самим себе через шаблоны или записи уровневых списков, поэтому проверка читает их без ссылки, замыкающей цикл.</value>
+  </data>
+  <data name="VoiceLinesUnsolved" xml:space="preserve">
+    <value>Проверка не смогла определить, кто произносит диалоговые записи ({0}), поэтому их реплики не учитываются.</value>
+  </data>
+  <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
+    <value>Диалоги, квесты или персонажи в {0} не читаются, поэтому проверка берёт вместо них версию этих записей из нижнего plugin.</value>
+  </data>
 </root>

@@ -582,4 +582,34 @@
   <data name="AssetsDamagedCubemap" xml:space="preserve">
     <value>來自 {1} 的 {0} 個立方體貼圖的檔頭已損壞，因此遊戲不會使用全部六個面：{2}。</value>
   </data>
+  <data name="CheckVoiceLinesName" xml:space="preserve">
+    <value>語音台詞</value>
+  </data>
+  <data name="CheckVoiceLinesDescription" xml:space="preserve">
+    <value>沒有任何模組提供語音檔、遊戲會靜音播放的台詞</value>
+  </data>
+  <data name="CheckVoiceLinesOk" xml:space="preserve">
+    <value>沒有缺少語音檔的台詞。</value>
+  </data>
+  <data name="CheckVoiceLinesFound" xml:space="preserve">
+    <value>部分台詞沒有語音檔，遊戲會靜音播放。</value>
+  </data>
+  <data name="VoiceLinesNoFile" xml:space="preserve">
+    <value>{1} 有 {0} 句台詞沒有語音檔。語音類型：{2}。</value>
+  </data>
+  <data name="VoiceLinesOtherName" xml:space="preserve">
+    <value>{1} 有 {0} 句台詞的語音檔使用了遊戲不會尋找的名稱，例如遊戲尋找 {3} 時存在的是 {2}。</value>
+  </data>
+  <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>{1} 有 {0} 句台詞只對部分可說該台詞的語音類型提供了語音檔，其餘沒有。</value>
+  </data>
+  <data name="VoiceLinesLooping" xml:space="preserve">
+    <value>{0} 透過範本或等級列表項目指回自身，因此檢查在讀取時忽略閉合迴圈的連結。</value>
+  </data>
+  <data name="VoiceLinesUnsolved" xml:space="preserve">
+    <value>檢查無法判斷 {0} 筆對話記錄由誰說出，因此不計入其台詞。</value>
+  </data>
+  <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
+    <value>無法讀取 {0} 中的對話、任務或角色，因此檢查改用較低 plugin 中這些記錄的版本。</value>
+  </data>
 </root>

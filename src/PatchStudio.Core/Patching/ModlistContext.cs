@@ -43,6 +43,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Lazy<IReadOnlyList<MergedList>> _merged;
     private readonly Lazy<IReadOnlyList<RegressedRecord>> _regressed;
     private readonly Lazy<FaceGenReading> _faceGen;
+    private readonly Lazy<VoiceReading> _voiceLines;
     private readonly Lazy<BodySlideBuilds?> _bodySlideBuilds;
     private readonly Lazy<IReadOnlyList<AssetFault>> _assetFaults;
 
@@ -68,6 +69,7 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="unresolvedLinks">The winning records' links to forms no active plugin gives, found once when first asked; null to find none.</param>
     /// <param name="fieldNames">The words for a record field, by Mutagen's name for it; null leaves the name.</param>
     /// <param name="bodySlideBuilds">BodySlide's outfits as built into the modlist outside any project, read once when first asked; null reads none.</param>
+    /// <param name="references">The load order's placed references, asked for when first needed; null reads them from the plugins.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<IMeshShape?>? meshShape = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, IReadOnlyList<FormKey>>? formsNamed = null,
@@ -75,7 +77,8 @@ public sealed class ModlistContext : IModlistContext
         Func<FormKey, ReferencePlacement?>? placement = null, Func<string, IReadOnlyList<FormKey>?>? formsOf = null, bool offersMissing = false,
         Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null, Func<IReadOnlyList<UnresolvedLink>>? unresolvedLinks = null,
         IReadOnlyList<RecordKind>? recordKinds = null, Func<IEnumerable<IRuntimeLayer>>? runtimeLayers = null,
-        Func<IReadOnlyList<OutsideRun>>? outsideRuns = null, Func<string, string>? fieldNames = null, Func<BodySlideBuilds>? bodySlideBuilds = null)
+        Func<IReadOnlyList<OutsideRun>>? outsideRuns = null, Func<string, string>? fieldNames = null, Func<BodySlideBuilds>? bodySlideBuilds = null,
+        Func<ReferenceIndex>? references = null)
     {
         _unresolvedLinks = unresolvedLinks is null ? null : new(unresolvedLinks);
         _runtimeLayers = runtimeLayers;
@@ -93,6 +96,7 @@ public sealed class ModlistContext : IModlistContext
         ]);
         _assetFaults = new(() => Assets.AssetScan.Of(data));
         _faceGen = new(() => NpcAppearance.FaceGenScan.Of(data));
+        _voiceLines = new(() => Voice.VoiceScan.Of(data, references ?? (() => ReferenceIndex.Build(data))));
         _bodySlideBuilds = new(() => bodySlideBuilds?.Invoke());
         (_timesPlaced, _questsPointingAt) = (timesPlaced, questsPointingAt);
         OffersMissing = offersMissing;
@@ -182,6 +186,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<RegressedRecord> Regressions() => _regressed.Value;
 
     public FaceGenReading FaceGen() => _faceGen.Value;
+
+    public VoiceReading VoiceLines() => _voiceLines.Value;
 
     public IReadOnlyList<AssetFault> AssetFaults() => _assetFaults.Value;
 

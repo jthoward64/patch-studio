@@ -69,6 +69,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual FaceGenReading FaceGen() => modlist.FaceGen();
 
     /// <inheritdoc/>
+    public virtual VoiceReading VoiceLines() => modlist.VoiceLines();
+
+    /// <inheritdoc/>
     public virtual BodySlideBuilds? BodySlideBuilds() => modlist.BodySlideBuilds();
 
     /// <inheritdoc/>

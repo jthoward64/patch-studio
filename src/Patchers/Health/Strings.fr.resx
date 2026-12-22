@@ -582,4 +582,34 @@
   <data name="AssetsDamagedCubemap" xml:space="preserve">
     <value>{0} cubemaps venant de {1} ont un en-tête endommagé, donc le jeu n'utilise pas leurs six faces : {2}.</value>
   </data>
+  <data name="CheckVoiceLinesName" xml:space="preserve">
+    <value>Répliques vocales</value>
+  </data>
+  <data name="CheckVoiceLinesDescription" xml:space="preserve">
+    <value>Répliques parlées pour lesquelles aucun mod ne donne de fichier vocal, que le jeu joue en silence</value>
+  </data>
+  <data name="CheckVoiceLinesOk" xml:space="preserve">
+    <value>Aucune réplique parlée n'est sans fichier vocal.</value>
+  </data>
+  <data name="CheckVoiceLinesFound" xml:space="preserve">
+    <value>Certaines répliques parlées n'ont pas de fichier vocal, donc le jeu les joue en silence.</value>
+  </data>
+  <data name="VoiceLinesNoFile" xml:space="preserve">
+    <value>{0} répliques de {1} n'ont pas de fichier vocal. Types de voix : {2}.</value>
+  </data>
+  <data name="VoiceLinesOtherName" xml:space="preserve">
+    <value>{0} répliques de {1} ont un fichier vocal sous un nom que le jeu ne cherche pas, comme {2} là où il cherche {3}.</value>
+  </data>
+  <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>{0} répliques de {1} ont un fichier vocal pour certains des types de voix qui peuvent les dire et aucun pour les autres.</value>
+  </data>
+  <data name="VoiceLinesLooping" xml:space="preserve">
+    <value>{0} se rejoignent eux-mêmes par des modèles ou des entrées de listes à niveaux, donc la vérification les lit sans le lien qui ferme la boucle.</value>
+  </data>
+  <data name="VoiceLinesUnsolved" xml:space="preserve">
+    <value>La vérification n'a pas pu déterminer qui dit {0} enregistrements de dialogue, donc elle laisse leurs répliques de côté.</value>
+  </data>
+  <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
+    <value>Les dialogues, quêtes ou acteurs de {0} ne peuvent pas être lus, donc la vérification prend à la place la version de ces enregistrements d'un plugin inférieur.</value>
+  </data>
 </root>

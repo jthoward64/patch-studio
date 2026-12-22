@@ -582,4 +582,34 @@
   <data name="AssetsDamagedCubemap" xml:space="preserve">
     <value>{0} cubemaps de {1} tienen la cabecera dañada, así que el juego no usa las seis caras: {2}.</value>
   </data>
+  <data name="CheckVoiceLinesName" xml:space="preserve">
+    <value>Líneas de voz</value>
+  </data>
+  <data name="CheckVoiceLinesDescription" xml:space="preserve">
+    <value>Líneas habladas para las que ningún mod da un archivo de voz, que el juego reproduce en silencio</value>
+  </data>
+  <data name="CheckVoiceLinesOk" xml:space="preserve">
+    <value>Ninguna línea hablada carece de archivo de voz.</value>
+  </data>
+  <data name="CheckVoiceLinesFound" xml:space="preserve">
+    <value>Algunas líneas habladas no tienen archivo de voz, así que el juego las reproduce en silencio.</value>
+  </data>
+  <data name="VoiceLinesNoFile" xml:space="preserve">
+    <value>{0} líneas de {1} no tienen archivo de voz. Tipos de voz: {2}.</value>
+  </data>
+  <data name="VoiceLinesOtherName" xml:space="preserve">
+    <value>{0} líneas de {1} tienen un archivo de voz con un nombre que el juego no busca, como {2} donde busca {3}.</value>
+  </data>
+  <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>{0} líneas de {1} tienen archivo de voz para algunos de los tipos de voz que pueden decirlas y ninguno para los demás.</value>
+  </data>
+  <data name="VoiceLinesLooping" xml:space="preserve">
+    <value>{0} llegan a sí mismos a través de plantillas o entradas de listas por nivel, así que la comprobación los lee sin el enlace que cierra el bucle.</value>
+  </data>
+  <data name="VoiceLinesUnsolved" xml:space="preserve">
+    <value>La comprobación no pudo determinar quién dice {0} registros de diálogo, así que deja fuera sus líneas.</value>
+  </data>
+  <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
+    <value>No se pueden leer los diálogos, misiones o actores de {0}, así que la comprobación toma en su lugar la versión de esos registros de un plugin inferior.</value>
+  </data>
 </root>

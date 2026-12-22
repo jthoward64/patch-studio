@@ -174,6 +174,39 @@ public sealed class OutfitBuilderTests : IDisposable
     }
 
     [Fact]
+    public void ATickedToggleTakesItsValueAndHoldsSlidersAndZapsOverThePresetAndTheUsersChoice()
+    {
+        _mods.Sliders("Shape/Hem.bsd", Enumerable.Range(100, 30).Select(v => (v, Vector3.One)));
+        _mods.Sets("Mod", "a.osp", BodySlideMods.RealSet("Dress", "dress", BodySlideMods.Slider("Waist", "Waist.bsd") + BodySlideMods.Slider("Hem", "Hem.bsd", "zap=\"true\"")
+            + BodySlideMods.Slider("Fit", "Waist.bsd", "toggle=\"true\" togglevalue=\"50\"")
+                .Replace("</Slider>", """<Sets slider="Waist" value="30"/><Sets slider="Hem" value="100"/></Slider>""", StringComparison.Ordinal)));
+        static OutfitChoices With(float fit) => new()
+        {
+            Custom = new Dictionary<OutfitId, OutfitSettings>
+            {
+                [Dress] = new()
+                {
+                    Preset = new("Slim.xml", "Slim"),
+                    Sliders = new Dictionary<string, SliderValue> { ["Fit"] = new(0, fit) },
+                    Zaps = new Dictionary<string, bool> { ["Hem"] = false },
+                },
+            },
+        };
+
+        var session = Open(With(0));
+        Build(session).ShouldBe((1, 0));
+        ShouldBeMoved("dress_1.nif", 4);
+        var whole = Vertices("dress_1.nif").Count;
+
+        Choose(session, With(100));
+        Build(session).ShouldBe((1, 0));
+        ShouldBeMoved("dress_0.nif", 0);
+        ShouldBeMoved("dress_1.nif", 8);
+        Vertices("dress_1.nif").Count.ShouldBe(whole - 30);
+        Vertices("dress_0.nif").Count.ShouldBe(whole - 30);
+    }
+
+    [Fact]
     public void AHelperThatDoesNotStartStopsTheBuildAndChangesNothing()
     {
         var builder = new OutfitBuilder(Open(Choices("Slim", Dress, Boots)), _mods.Tree.Path("cache"), _mods.Tree.Path("gone"));

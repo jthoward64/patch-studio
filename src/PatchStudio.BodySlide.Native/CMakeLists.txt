@@ -40,6 +40,8 @@ add_library(patchstudio-bodyslide SHARED
 	${BODYSLIDE}/lib/TinyXML-2/tinyxml2.cpp
 	${BODYSLIDE}/src/components/DiffData.cpp
 	${BODYSLIDE}/src/components/SliderData.cpp
+	${BODYSLIDE}/src/components/SliderManager.cpp
+	${BODYSLIDE}/src/components/SliderPresets.cpp
 	${BODYSLIDE}/src/components/SliderSet.cpp
 	${BODYSLIDE}/src/components/SliderSetIndex.cpp
 	${BODYSLIDE}/src/components/SliderSetInheritance.cpp

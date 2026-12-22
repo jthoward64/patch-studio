@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2014-2026 Caliente and ousnius
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
-// Ported from https://github.com/ousnius/BodySlide-and-Outfit-Studio 4a991233c42c03d2558260481e4dee4fd40a39ec: src/program/BodySlideApp.cpp
+// Ported from https://github.com/ousnius/BodySlide-and-Outfit-Studio 7efd4599e8d6aada81bb83fe0cc7aa19b9d3b796: src/bodyslide/BodySlideAppBuild.cpp
+// Ported from https://github.com/ousnius/BodySlide-and-Outfit-Studio 7efd4599e8d6aada81bb83fe0cc7aa19b9d3b796: src/bodyslide/BodySlideAppMorphFiles.cpp
 
 #include "BuildOutfit.h"
 #include "Files.h"
 
 #include "NifFile.hpp"
 #include "components/DiffData.h"
+#include "components/SliderManager.h"
 #include "components/SliderSet.h"
 #include "files/TriFile.h"
 #include "utils/ConfigurationManager.h"
@@ -198,10 +200,20 @@ struct Weight {
 	float SliderData::*otherwise;
 	std::vector<Vector3> verts;
 	std::vector<Vector2> uvs;
+	// by slider; the toggle that holds it, or -1
+	std::vector<float> values;
+	std::vector<int> heldBy;
 
-	float Value(SliderData& slider) const {
-		const float value = ValueOr(preset, slider.name, slider.*otherwise / 100.0f);
-		return slider.bInvert ? 1.0f - value : value;
+	void ReadValues(SliderSet& set) {
+		std::vector<Slider> sliders;
+		for (size_t s = 0; s < set.size(); s++) {
+			sliders.push_back(Slider::FromData(set[s]));
+			sliders.back().value = ValueOr(preset, set[s].name, set[s].*otherwise / 100.0f);
+		}
+		values = ToggledSliderValues(sliders, &heldBy);
+		for (size_t s = 0; s < set.size(); s++)
+			if (set[s].bInvert)
+				values[s] = 1.0f - values[s];
 	}
 };
 
@@ -223,8 +235,8 @@ std::string Build(const std::string& project,
 		return "Unable to get slider set from file: " + project;
 	set.SetBaseDataPath(shapeData);
 
-	Weight high{{}, preset.big, &SliderData::defBigValue, {}, {}};
-	Weight low{{}, preset.small, &SliderData::defSmallValue, {}, {}};
+	Weight high{{}, preset.big, &SliderData::defBigValue, {}, {}, {}, {}};
+	Weight low{{}, preset.small, &SliderData::defSmallValue, {}, {}, {}, {}};
 	std::fstream file;
 	PlatformUtil::OpenFileStream(file, set.GetInputFileName(), std::ios::in | std::ios::binary);
 	if (high.nif.Load(file))
@@ -265,6 +277,9 @@ std::string Build(const std::string& project,
 		}
 	}
 
+	for (auto weight : weights)
+		weight->ReadValues(set);
+
 	ZapIndices zapIndices;
 	for (auto it = set.ShapesBegin(); it != set.ShapesEnd(); ++it) {
 		// a shape without UVs keeps those of the one before, as in BodySlide
@@ -289,8 +304,9 @@ std::string Build(const std::string& project,
 				continue;
 
 			if (set[s].bZap && !set[s].bUV) {
-				float value = high.Value(set[s]);
-				applyChoice(set[s], value);
+				float value = high.values[s];
+				if (high.heldBy[s] < 0)
+					applyChoice(set[s], value);
 				if (value > 0.0f)
 					diffs.GetDiffIndices(dataName, target, zapped);
 				continue;
@@ -298,9 +314,9 @@ std::string Build(const std::string& project,
 
 			for (auto weight : weights) {
 				if (set[s].bUV)
-					diffs.ApplyUVDiff(dataName, target, weight->Value(set[s]), &weight->uvs);
+					diffs.ApplyUVDiff(dataName, target, weight->values[s], &weight->uvs);
 				else
-					diffs.ApplyDiff(dataName, target, weight->Value(set[s]), &weight->verts);
+					diffs.ApplyDiff(dataName, target, weight->values[s], &weight->verts);
 			}
 		}
 

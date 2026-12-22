@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
 using Shouldly;
 using Skyrim = Mutagen.Bethesda.Skyrim;
 
@@ -71,6 +72,15 @@ public sealed class VoiceLinesTests
     }
 
     [Fact]
+    public void FilesWithoutLipDataOfferALayerThatMakesItUntilThereIsOne()
+    {
+        VoiceReading reading = new([], new Dictionary<ModKey, int>(), new Dictionary<ModKey, int> { [Follower] = 2 }, 9, [], [], []);
+
+        Run(reading).Findings.ShouldHaveSingleItem().Action.ShouldBe(new AddToolLayer(ToolKind.LipGenerator));
+        Run(reading, new ProjectLayer("l", "LipGenerator", "esp", true, GeneratorKind.Tool, ToolKind.LipGenerator)).Findings.ShouldHaveSingleItem().Action.ShouldBeNull();
+    }
+
+    [Fact]
     public void WithEveryLineVoicedItIsOk()
     {
         var clean = Run(new([], new Dictionary<ModKey, int>(), new Dictionary<ModKey, int>(), 9, [], [], []));
@@ -78,12 +88,12 @@ public sealed class VoiceLinesTests
         (clean.Level, clean.Findings.Count, clean.Text).ShouldBe((HealthLevel.Ok, 0, "No spoken line is without a voice file."));
     }
 
-    private static HealthResult Run(VoiceReading reading)
+    private static HealthResult Run(VoiceReading reading, params ProjectLayer[] layers)
     {
         var modlist = new Speaking(reading);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "voices");
         (check.Live, check.Info.Thorough).ShouldBe((false, true));
-        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject()));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Speaking(VoiceReading reading)

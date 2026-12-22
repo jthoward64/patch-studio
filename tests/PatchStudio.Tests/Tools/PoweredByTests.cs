@@ -7,6 +7,7 @@ using PatchStudio.ViewModels.Tools;
 using PatchStudio.Views.BodySlide;
 using PatchStudio.Views.Controls;
 using PatchStudio.Views.DynDolod;
+using PatchStudio.Views.LipSync;
 using PatchStudio.Views.Pandora;
 using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Synthesis;
@@ -25,6 +26,7 @@ public sealed class PoweredByTests
             (() => new LodWindow(), ToolCredit.DynDolod),
             (() => new TerrainWindow(), ToolCredit.XLodGen),
             (() => new GrassWindow(), ToolCredit.FasterNgio),
+            (() => new LipWindow(), ToolCredit.LipGenerator),
             (() => new PandoraWindow(), ToolCredit.Pandora),
             (() => new PgPatcherWindow(), ToolCredit.PgPatcher),
             (() => new SynthesisSettingsWindow(), ToolCredit.Synthesis),

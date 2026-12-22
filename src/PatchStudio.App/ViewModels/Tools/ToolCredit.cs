@@ -15,6 +15,8 @@ internal sealed record ToolCredit(string Name, string Authors, Uri Page)
 
     public static ToolCredit FasterNgio { get; } = new("FasterNGIO", "panthuncia", new("https://github.com/panthuncia/FasterNGIO"));
 
+    public static ToolCredit LipGenerator { get; } = new("LipGenerator", "Bethesda Game Studios", new("https://store.steampowered.com/app/1946160/"));
+
     public static ToolCredit Pandora { get; } = new("Pandora Behaviour Engine", "Monitor221hz", new("https://github.com/Monitor221hz/Pandora-Behaviour-Engine-Plus"));
 
     public static ToolCredit PgPatcher { get; } = new("PGPatcher", "hakasapl", new("https://github.com/hakasapl/PGPatcher"));

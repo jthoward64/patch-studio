@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+namespace PatchStudio.Core.Projects;
+
+/// <summary>Which mods' voice files a LipGenerator layer makes lip data for.</summary>
+public sealed record LipChoices
+{
+    /// <summary>None.</summary>
+    public static LipChoices None { get; } = new();
+
+    /// <summary>The names of the mods, and of the game's own folder, in any case.</summary>
+    public IReadOnlySet<string> Mods
+    {
+        get;
+        init => field = value.ToHashSet(StringComparer.OrdinalIgnoreCase);
+    } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    /// <inheritdoc/>
+    public bool Equals(LipChoices? other) => other is not null && Mods.SetEquals(other.Mods);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Mods.Count;
+}

@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="dynDolod" type="p:DynDolod" minOccurs="0"/>
         <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
         <xs:element name="fasterNgio" type="p:FasterNgio" minOccurs="0"/>
+        <xs:element name="lipGenerator" type="p:LipGenerator" minOccurs="0"/>
         <xs:element name="npcAppearance" type="p:NpcAppearance" minOccurs="0"/>
         <!-- marks a layer worked out from the load order's records; a Restored Fields layer lists the fields given back or left out against its default -->
         <xs:element name="derived" minOccurs="0">
@@ -253,6 +254,17 @@ SPDX-License-Identifier: GPL-3.0-only
       <!-- the worlds it makes it for; every one without it -->
       <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
       <xs:element name="option" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- the mods, or the game's own folder, whose voice files a LipGenerator layer makes lip data for -->
+  <xs:complexType name="LipGenerator">
+    <xs:sequence>
+      <xs:element name="mod" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
     </xs:sequence>
   </xs:complexType>
 

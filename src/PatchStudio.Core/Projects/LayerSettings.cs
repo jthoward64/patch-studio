@@ -17,6 +17,7 @@ internal static class LayerSettings
         layer.Lod is { } lod ? LodSettingsXml.ToXml(lod) : null,
         layer.Terrain is { } terrain ? TerrainSettingsXml.ToXml(terrain) : null,
         layer.Grass is { } grass ? GrassSettingsXml.ToXml(grass) : null,
+        layer.Lips is { } lips ? LipChoicesXml.ToXml(lips) : null,
         layer.Faces is { } faces ? NpcFaceChoicesXml.ToXml(faces) : null,
         layer.Derived is { } derived ? DerivedLayerXml.ToXml(derived, layer.Picks) : null,
     }.OfType<XElement>();

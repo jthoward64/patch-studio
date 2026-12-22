@@ -7468,4 +7468,82 @@
     <value>{0} skips some lines itself:
 {1}</value>
   </data>
+  <data name="LipsAdd" xml:space="preserve">
+    <value>_LipGenerator…</value>
+  </data>
+  <data name="LipsAddTip" xml:space="preserve">
+    <value>Make lip data for voice files that have none, in a new layer</value>
+  </data>
+  <data name="LipsSettings" xml:space="preserve">
+    <value>Lip Data…</value>
+  </data>
+  <data name="LipsTitle" xml:space="preserve">
+    <value>Lip Data</value>
+  </data>
+  <data name="LipsIntro" xml:space="preserve">
+    <value>Make lip data for the voice files that have none in these mods, so that the speakers' mouths move:</value>
+  </data>
+  <data name="LipsShare" xml:space="preserve">
+    <value>A .fuz file holds its sound and lip data together, so the project's mod gets a copy of the sound too. Share such files only if their author allows it.</value>
+  </data>
+  <data name="LipsFiles" xml:space="preserve">
+    <value>Voice files: {0}</value>
+  </data>
+  <data name="LipsFilesLeftOut" xml:space="preserve">
+    <value>Voice files: {0}. Cannot be made for: {1}</value>
+  </data>
+  <data name="LipsLeftOutTip" xml:space="preserve">
+    <value>Lines without words, and speakers without a mouth LipGenerator can move</value>
+  </data>
+  <data name="LipsTotal" xml:space="preserve">
+    <value>Voice files chosen: {0}</value>
+  </data>
+  <data name="LipsNone" xml:space="preserve">
+    <value>No voice file in the modlist lacks lip data</value>
+  </data>
+  <data name="LipsReading" xml:space="preserve">
+    <value>Reading voice files…</value>
+  </data>
+  <data name="LipsBuilding" xml:space="preserve">
+    <value>Making lip data: {0} of {1}</value>
+  </data>
+  <data name="LipsDetail" xml:space="preserve">
+    <value>Lip data made: {0} of {1}</value>
+  </data>
+  <data name="LipsDetailNothing" xml:space="preserve">
+    <value>Lip data made: {0} of {1}. LipGenerator gave nothing for: {2}</value>
+  </data>
+  <data name="LipsTodo" xml:space="preserve">
+    <value>Not made, or changed since: {0} of {1}</value>
+  </data>
+  <data name="LipsGone" xml:space="preserve">
+    <value>Made, but no longer chosen: {0}</value>
+  </data>
+  <data name="LipsFailedTitle" xml:space="preserve">
+    <value>Lip Data Not Made</value>
+  </data>
+  <data name="LipsFailedIntro" xml:space="preserve">
+    <value>Not made: {0}. Made: {1}.</value>
+  </data>
+  <data name="LipsPickProgram" xml:space="preserve">
+    <value>Choose LipGenerator.exe</value>
+  </data>
+  <data name="LipsNotWhole" xml:space="preserve">
+    <value>FonixData.cdf and ffmpeg.exe must be beside {0}. Choose the LipGenerator.exe in the Creation Kit's own folder</value>
+  </data>
+  <data name="LipsNoWine" xml:space="preserve">
+    <value>Making lip data needs Wine. Install the Flatpak {0}</value>
+  </data>
+  <data name="LipsRunning" xml:space="preserve">
+    <value>Another PatchStudio is already making lip data</value>
+  </data>
+  <data name="LipsNoRoom" xml:space="preserve">
+    <value>The drive is too full to make lip data</value>
+  </data>
+  <data name="LipsNothingMade" xml:space="preserve">
+    <value>LipGenerator ran but gave no lip data for any file. Verify the Creation Kit's files in Steam</value>
+  </data>
+  <data name="LipsDidNotStart" xml:space="preserve">
+    <value>LipGenerator could not be started</value>
+  </data>
 </root>

@@ -65,6 +65,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     private readonly Synthesis.SynthesisRunner _synthesis;
     private readonly PgPatcher.PgPatcherRunner _pgPatcher;
     private readonly Pandora.PandoraRunner _pandora;
+    private readonly LipSync.LipRunner _lips;
     private readonly NpcAppearance.NpcAppearanceRunner _npcAppearance;
     private readonly Tools.DerivedLayerRunner _derived;
     private readonly DynDolod.LodRunners _lod;
@@ -139,6 +140,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, _notices, _watch, BuiltMod, () => Layers!.Refresh());
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
+        _lips = new LipSync.LipRunner(() => Session, ChangeAsync, builds, _working, ShowProblems, AskLips, AskProgram, () => Lips, () => Downloads);
         _npcAppearance = new NpcAppearance.NpcAppearanceRunner(ChangeAsync, builds);
         _derived = new Tools.DerivedLayerRunner(() => Session, ChangeAsync, builds, AskRestoredFields);
         _lod = new DynDolod.LodRunners(
@@ -148,7 +150,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RunRecipesOn = ReactiveCommand.CreateFromTask<(string Type, IReadOnlyList<FormKey> Records)>(run => _recipes.AskAndRunOnAsync(run.Type, run.Records), canStart);
-        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _npcAppearance, _derived, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running, _notices);
+        _builders = new Tools.LayerBuilders(() => Session, [_bodySlide, _pgPatcher, _pandora, _lips, _npcAppearance, _derived, _lod, _programs, new GeneratedBuilder(() => Session, _synthesis, _recipes)], AskBuildBelow, _running, _notices);
         BuildAll = ReactiveCommand.CreateFromTask(async () => { await _builders.BuildAllAsync().ConfigureAwait(true); }, canStart);
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), _notices);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
@@ -161,7 +163,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
             _synthesis.AddAsync, (id, name) => Records?.FilterToLayer(id, name), ShowEditsAsync,
-            canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync, _npcAppearance, _derived);
+            canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync, _npcAppearance, _derived, _lips);
         CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems, machine, npcs => Workspaces?.Of<PatchStudio.ViewModels.Workspaces.NpcWorkspace>()?.ShowFaceGen(npcs)).CarryOutAsync, canStart);
         Health = new Health.HealthViewModel(
             this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), canStart, machine);
@@ -522,6 +524,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Asks which fields a Restored Fields layer gives back: true to use them.</summary>
     public Interaction<RestoredFields.RestoredFieldsViewModel, bool> AskRestoredFields { get; } = new();
+
+    /// <summary>Asks which mods' voice files a LipGenerator layer makes lip data for: true to use them.</summary>
+    public Interaction<LipSync.LipViewModel, bool> AskLips { get; } = new();
+
+    /// <summary>What LipGenerator runs with.</summary>
+    internal LipSync.LipSetup Lips { get; set; } = new();
 
     /// <summary>Where Pandora's runs' folders are made.</summary>
     internal string PandoraCache { get; set; } = System.IO.Path.Combine(Core.Caching.CacheFolder.Root, "tools");

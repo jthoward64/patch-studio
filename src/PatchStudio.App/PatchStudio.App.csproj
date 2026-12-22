@@ -40,6 +40,7 @@
     <ProjectReference Include="..\PatchStudio.BodySlide\PatchStudio.BodySlide.csproj" />
     <ProjectReference Include="..\PatchStudio.Pandora.Helper\PatchStudio.Pandora.Helper.csproj" />
     <ProjectReference Include="..\PatchStudio.DynDolod\PatchStudio.DynDolod.csproj" />
+    <ProjectReference Include="..\PatchStudio.LipSync\PatchStudio.LipSync.csproj" />
     <ProjectReference Include="..\PatchStudio.Pandora\PatchStudio.Pandora.csproj" />
     <ProjectReference Include="..\PatchStudio.PgPatcher\PatchStudio.PgPatcher.csproj" />
     <ProjectReference Include="..\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />

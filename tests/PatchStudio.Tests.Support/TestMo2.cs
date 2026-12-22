@@ -7,13 +7,13 @@ namespace PatchStudio.Tests.Support;
 public static class TestMo2
 {
     /// <returns>The instance's <c>ModOrganizer.ini</c>.</returns>
-    public static string Instance(TempTree tree, string modList, string extraIni = "", string directory = "MO2")
+    public static string Instance(TempTree tree, string modList, string extraIni = "", string directory = "MO2", string game = "Skyrim Special Edition")
     {
         tree.Dir("game/Data");
         tree.File($"{directory}/profiles/P/modlist.txt", modList);
-        var game = OperatingSystem.IsWindows() ? tree.Path("game") : "Z:" + tree.Path("game").Replace('/', '\\');
+        var folder = OperatingSystem.IsWindows() ? tree.Path("game") : "Z:" + tree.Path("game").Replace('/', '\\');
         return tree.File(
             $"{directory}/ModOrganizer.ini",
-            $"[General]\ngameName=Skyrim Special Edition\ngamePath=@ByteArray({game.Replace("\\", "\\\\", StringComparison.Ordinal)})\n{extraIni}");
+            $"[General]\ngameName={game}\ngamePath=@ByteArray({folder.Replace("\\", "\\\\", StringComparison.Ordinal)})\n{extraIni}");
     }
 }

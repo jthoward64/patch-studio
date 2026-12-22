@@ -44,7 +44,7 @@ public sealed class LipFormatTests
     public void LipDataSpeaksOnlyWhenASoundOtherThanSilenceShapesTheMouth()
     {
         LipFile.Speaks(Lip).ShouldBeTrue();
-        LipFile.Speaks(LipBytes.Of(43)).ShouldBeFalse();
+        LipFile.Speaks(LipBytes.Of(43, new Dictionary<int, float>())).ShouldBeFalse();
         LipFile.Speaks(LipBytes.Of(43, new Dictionary<int, float> { [Silence] = 1, [Silence + 1] = 1, [Blink] = 1 })).ShouldBeFalse();
     }
 

@@ -12,6 +12,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.DynDolod;
+using PatchStudio.LipSync;
 using PatchStudio.Pandora;
 using PatchStudio.Settings;
 using PatchStudio.Synthesis;
@@ -27,6 +28,7 @@ using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Import;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.DynDolod;
+using PatchStudio.ViewModels.LipSync;
 using PatchStudio.ViewModels.Pandora;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.PgPatcher;
@@ -38,6 +40,7 @@ using PatchStudio.Views.BodySlide;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
 using PatchStudio.Views.DynDolod;
+using PatchStudio.Views.LipSync;
 using PatchStudio.Views.Pandora;
 using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Projects;
@@ -358,6 +361,19 @@ public sealed class DialogScreenshots
         window.Show();
         await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
         Shots.Save(window, $"pandora-patches-{theme}");
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task LipData(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        LipMod[] mods = [new("Atomic Radio and Tales from the Commonwealth", false, 212, 0), new("Creature Sounds", false, 0, 14), new("DC Guard Overhaul", false, 2631, 9), new("Data", true, 206, 31)];
+        var window = new LipWindow(new LipViewModel(mods, "Fallout 4", null) { Saving = new(adding: true) }) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
+        Shots.Save(window, $"lip-data-{theme}");
         window.Close();
     });
 

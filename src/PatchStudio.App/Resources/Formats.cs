@@ -327,6 +327,17 @@ internal static class Formats
     public static readonly CompositeFormat ProgramExit = CompositeFormat.Parse(Strings.ProgramExit);
     public static readonly CompositeFormat ToolNothing = CompositeFormat.Parse(Strings.ToolNothing);
     public static readonly CompositeFormat PluginUsesIntro = CompositeFormat.Parse(Strings.PluginUsesIntro);
+    public static readonly CompositeFormat LipsFiles = CompositeFormat.Parse(Strings.LipsFiles);
+    public static readonly CompositeFormat LipsFilesLeftOut = CompositeFormat.Parse(Strings.LipsFilesLeftOut);
+    public static readonly CompositeFormat LipsTotal = CompositeFormat.Parse(Strings.LipsTotal);
+    public static readonly CompositeFormat LipsBuilding = CompositeFormat.Parse(Strings.LipsBuilding);
+    public static readonly CompositeFormat LipsDetail = CompositeFormat.Parse(Strings.LipsDetail);
+    public static readonly CompositeFormat LipsDetailNothing = CompositeFormat.Parse(Strings.LipsDetailNothing);
+    public static readonly CompositeFormat LipsTodo = CompositeFormat.Parse(Strings.LipsTodo);
+    public static readonly CompositeFormat LipsGone = CompositeFormat.Parse(Strings.LipsGone);
+    public static readonly CompositeFormat LipsFailedIntro = CompositeFormat.Parse(Strings.LipsFailedIntro);
+    public static readonly CompositeFormat LipsNotWhole = CompositeFormat.Parse(Strings.LipsNotWhole);
+    public static readonly CompositeFormat LipsNoWine = CompositeFormat.Parse(Strings.LipsNoWine);
     public static readonly CompositeFormat PandoraOnThere = CompositeFormat.Parse(Strings.PandoraOnThere);
     public static readonly CompositeFormat PandoraOffThere = CompositeFormat.Parse(Strings.PandoraOffThere);
     public static readonly CompositeFormat PandoraOrderDiffers = CompositeFormat.Parse(Strings.PandoraOrderDiffers);

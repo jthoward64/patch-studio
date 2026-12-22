@@ -21,16 +21,18 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
     // which of Wine's drivers draws windows; programs have them with none too
     private const string Driver = @"'HKCU\Software\Wine\Drivers' /v Graphics";
 
-    // two sandboxes would each start a Wine server on the one prefix; each file has a queue's programs, every one as its count of words and then the words
+    // two sandboxes would each start a Wine server on the one prefix; each file has a queue's programs, every one as its folder, its count of words and then the words; told of each are its queue, its place in it and its exit code
     internal const string Queues = """
         wineserver -p
         queues=()
         for queue in "$@"; do
-          while IFS= read -r -d '' count; do
+          number=0
+          while IFS= read -r -d '' place && IFS= read -r -d '' count; do
             words=()
             for ((i = 0; i < count; i++)); do IFS= read -r -d '' word; words+=("$word"); done
-            wine "${words[@]}" < /dev/null > /dev/null 2>&1
-            echo ended
+            (cd "$place" && exec wine "${words[@]}") < /dev/null > /dev/null 2>&1
+            echo "${#queues[@]} $number $?"
+            number=$((number + 1))
           done < "$queue" &
           queues+=($!)
         done
@@ -120,7 +122,7 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
         Flatpak([.. folders.Select(f => $"--filesystem={f}")], [program, .. arguments]);
 
     /// <inheritdoc/>
-    public void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action ended, CancellationToken cancel = default)
+    public void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action<WindowsRun, int> ended, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(queues);
         var lists = Directory.CreateDirectory(Path.Combine(folder, "queues", Guid.NewGuid().ToString("N"))).FullName;
@@ -134,9 +136,12 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
             }
             ToolProcess.Run(
                 Flatpak(["--command=bash"], ["-c", Queues, "bash", .. files]),
-                answer: _ =>
+                answer: line =>
                 {
-                    ended();
+                    if (line.Split(' ') is [var queue, var run, var exit])
+                    {
+                        ended(queues[int.Parse(queue, CultureInfo.InvariantCulture)][int.Parse(run, CultureInfo.InvariantCulture)], int.Parse(exit, CultureInfo.InvariantCulture));
+                    }
                     return null;
                 },
                 cancel: cancel);
@@ -149,8 +154,8 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
 
     /// <summary>A queue as <see cref="Queues"/> reads it.</summary>
     internal static string QueueOf(IEnumerable<WindowsRun> queue) => string.Concat(
-        queue.Select(r => (string[])[r.Program, .. r.Arguments])
-            .SelectMany(w => w.Select(a => a.Replace("\0", "", StringComparison.Ordinal)).Prepend(w.Length.ToString(CultureInfo.InvariantCulture))).Select(w => w + "\0"));
+        queue.SelectMany(r => (string[])[r.Folder, (r.Arguments.Count + 1).ToString(CultureInfo.InvariantCulture), r.Program, .. r.Arguments])
+            .Select(w => w.Replace("\0", "", StringComparison.Ordinal) + "\0"));
 
     private ToolCommand Flatpak(IReadOnlyList<string> options, IReadOnlyList<string> arguments) => new(
         ProgramPath.Find("flatpak") ?? "flatpak",

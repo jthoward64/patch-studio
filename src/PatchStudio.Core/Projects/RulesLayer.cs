@@ -62,14 +62,17 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>How a grass cache layer makes the cache; null for any other layer.</summary>
     public GrassSettings? Grass { get; init; }
 
+    /// <summary>Which mods' voice files a LipGenerator layer makes lip data for; null for any other layer.</summary>
+    public LipChoices? Lips { get; init; }
+
     /// <summary>The program that made it; null for a layer no tool made.</summary>
-    public Contract.Projects.ToolKind? Tool => Outfits is not null ? Contract.Projects.ToolKind.BodySlide : Run is { } run ? ToolGenerator.ToolOf(run.Generator) : null;
+    public Contract.Projects.ToolKind? Tool => Outfits is not null ? Contract.Projects.ToolKind.BodySlide : Lips is not null ? Contract.Projects.ToolKind.LipGenerator : Run is { } run ? ToolGenerator.ToolOf(run.Generator) : null;
 
     /// <summary>Whether a run builds all its files at once, so they count only together.</summary>
     public bool BuildsWhole => Patching is not null || Behaviors is not null || Lod is not null || Terrain is not null || Grass is not null || Faces is not null;
 
     /// <summary>Whether its files are built into the exported mod, which holds the only copy of them.</summary>
-    public bool Builds => Outfits is not null || BuildsWhole;
+    public bool Builds => Outfits is not null || Lips is not null || BuildsWhole;
 
     /// <summary>Whether it is made by hand, and Edits go into it.</summary>
     public bool TakesEdits => Run is null && !Builds;
@@ -90,7 +93,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Faces, other.Faces) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Derived == other.Derived && Picks.Equals(other.Picks) && Equals(Terrain, other.Terrain) && Equals(Grass, other.Grass)
+        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Faces, other.Faces) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Derived == other.Derived && Picks.Equals(other.Picks) && Equals(Terrain, other.Terrain) && Equals(Grass, other.Grass) && Equals(Lips, other.Lips)
         && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
         && Files.Equals(other.Files) && State.Equals(other.State);

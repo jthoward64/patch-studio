@@ -3,6 +3,7 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Patchers.Kit;
 
 namespace PatchStudio.Patchers.Health;
@@ -46,7 +47,8 @@ internal sealed class VoiceLinesCheck : IHealthCheck
         findings.AddRange(reading.PartlyVoiced.OrderBy(p => p.Key.FileName.String, StringComparer.OrdinalIgnoreCase).Select(p => new Finding(
             HealthLevel.Info, "PartlyVoiced", new PatcherText(Strings.FormatVoiceLinesPartlyVoiced(p.Value, p.Key.FileName)), [new PluginSubject(p.Key)])));
         findings.AddRange(reading.WithoutLip.OrderBy(p => p.Key.FileName.String, StringComparer.OrdinalIgnoreCase).Select(p => new Finding(
-            HealthLevel.Info, "WithoutLip", new PatcherText(Strings.FormatVoiceLinesWithoutLip(p.Value, p.Key.FileName)), [new PluginSubject(p.Key)])));
+            HealthLevel.Info, "WithoutLip", new PatcherText(Strings.FormatVoiceLinesWithoutLip(p.Value, p.Key.FileName)), [new PluginSubject(p.Key)],
+            ask.Project.Layers.Any(l => l.Tool == ToolKind.LipGenerator) ? null : new AddToolLayer(ToolKind.LipGenerator))));
         if (reading.Looping.Count > 0)
         {
             findings.Add(new(

@@ -53,7 +53,7 @@ public sealed class BuiltMod(string folder)
         }
         BuiltRecord.Write(RecordPath, parts
             .Select(p => (p.Key, Part: p.Value with { Files = p.Value.Files.Where(f => !going.Contains(f.Key)).ToDictionary(StringComparer.OrdinalIgnoreCase) }))
-            .Where(p => p.Part.Files.Count > 0)
+            .Where(p => p.Part.Files.Count > 0 || parts[p.Key].Files.Count == 0)
             .ToDictionary(p => p.Key, p => p.Part, StringComparer.OrdinalIgnoreCase));
     }
 

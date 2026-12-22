@@ -3,10 +3,10 @@
 
 using System.Buffers.Binary;
 
-namespace PatchStudio.Core.Tests.Voice;
+namespace PatchStudio.Tests.Support;
 
 /// <summary>Lip data in Fallout 4's packed form.</summary>
-internal static class LipBytes
+public static class LipBytes
 {
     public const int Columns = 60;
 
@@ -14,6 +14,7 @@ internal static class LipBytes
     /// <param name="frames">The columns that are not zero in each frame.</param>
     public static byte[] Of(int targets, params IReadOnlyDictionary<int, float>[] frames)
     {
+        ArgumentNullException.ThrowIfNull(frames);
         var data = new byte[12 + (frames.Length * Columns * sizeof(float))];
         BinaryPrimitives.WriteInt32LittleEndian(data, frames.Length);
         BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(4), -8);

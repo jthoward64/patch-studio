@@ -24,6 +24,9 @@ public enum ToolKind
     /// <summary>BodySlide, building outfits for the installed body.</summary>
     BodySlide,
 
+    /// <summary>LipGenerator, making lip data for voice files.</summary>
+    LipGenerator,
+
     /// <summary>A program the user set up.</summary>
     Custom,
 }

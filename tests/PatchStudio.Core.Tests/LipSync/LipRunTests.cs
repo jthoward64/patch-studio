@@ -5,7 +5,6 @@ using System.Buffers.Binary;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Modlists;
-using PatchStudio.Core.Tests.Voice;
 using PatchStudio.Core.Voice;
 using PatchStudio.LipSync;
 using PatchStudio.Tools;
@@ -42,7 +41,7 @@ public sealed class LipRunTests : IDisposable
         Output("b.lip").ShouldBe(second);
         Output("c.lip").ShouldBe(first);
         File.ReadAllBytes(_tree.Path("seen/map")).ShouldBe(SpeechSounds.Map());
-        Directory.EnumerateFiles(_tree.Path("seen"), "texts-*").SelectMany(File.ReadAllLines).Order().ShouldBe(["One", "Three", "Two"]);
+        _tree.Lines("seen/texts").Order().ShouldBe(["One", "Three", "Two"]);
     }
 
     [Theory]
@@ -90,6 +89,35 @@ public sealed class LipRunTests : IDisposable
         Directory.EnumerateFiles(_tree.Path("out"), "*", SearchOption.AllDirectories).Count().ShouldBe(1);
     }
 
+    [Fact]
+    public void ALineWhoseProgramFailsIsMadeAgain()
+    {
+        Voice("a.xwm", Sound(Wma, 44100, Lip(3)));
+        Voice("b.xwm", Sound(Wma, 44100, Lip(5)));
+        _tree.File("seen/crash");
+
+        var (made, failed) = Make(("a.xwm", "One"), ("b.xwm", "Two"));
+
+        (made.Count, failed.Count).ShouldBe((2, 0));
+        Output("a.lip").ShouldBe(Lip(3));
+        Output("b.lip").ShouldBe(Lip(5));
+        _tree.Lines("seen/texts").Length.ShouldBe(3);
+    }
+
+    [Fact]
+    public void ARobotGetsTheShapesAloneMadeWithoutAMap()
+    {
+        Voice("a.xwm", Sound(Wma, 44100, LipBytes.Of(43, new Dictionary<int, float> { [4] = 0.5f, [50] = 1 }, new Dictionary<int, float> { [15] = 0.25f })));
+
+        _ = Make(null, [("a.xwm", "One")], LipLayout.Shapes);
+
+        var (start, frames) = LipFile.Read(Output("a.lip"));
+        LipFile.LayoutOf(Output("a.lip")).ShouldBe(LipLayout.Shapes);
+        start.ShouldBe(-8);
+        frames.Select(f => string.Join(' ', f)).ShouldBe(["0 0 0 0 0.5 0 0 0 0 0 0 0 0 0 0 0", "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25"]);
+        File.Exists(_tree.Path("seen/map")).ShouldBeFalse();
+    }
+
     private static byte[] Lip(int sound, float strength = 0.5f) => LipBytes.Of(43, new Dictionary<int, float> { [sound] = strength });
 
     /// <summary>A sound file with a header of 44 bytes.</summary>
@@ -115,14 +143,16 @@ public sealed class LipRunTests : IDisposable
 
     private (IReadOnlyList<string> Made, IReadOnlyList<string> Failed) Make(params (string Name, string Text)[] lines) => Make(null, lines);
 
-    private (IReadOnlyList<string> Made, IReadOnlyList<string> Failed) Make(IProgress<int>? told, (string Name, string Text)[] lines)
+    private (IReadOnlyList<string> Made, IReadOnlyList<string> Failed) Make(IProgress<int>? told, (string Name, string Text)[] lines, LipLayout layout = LipLayout.Sounds)
     {
         _tree.File("plugins.txt");
         _ = _tree.Dir("seen");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, _tree.Path("game"), _tree.Path("plugins.txt")));
         using var kept = ToolCache.Hold(_tree.Path("cache"), f => new ShellHost(f)).ShouldNotBeNull();
         List<LipGap> gaps = [.. lines.Select(l => new LipGap(Game, "nick", data.TryGet($"{Folder}/{l.Name}", out var file) ? file : throw new FileNotFoundException(l.Name), l.Text))];
-        return new LipRun(data, new LipProgram(FakeLipGenerator.Write(_tree)), kept).Make(gaps, _tree.Dir("out"), told, TestContext.Current.CancellationToken);
+        var made = new LipRun(data, new LipProgram(FakeLipGenerator.Write(_tree)), kept).Make([.. gaps.Select(g => new LipLine(g, layout))], _tree.Dir("out"), told, TestContext.Current.CancellationToken);
+        made.Count.ShouldBe(gaps.Count);
+        return ([.. made.OfType<string>()], [.. gaps.Zip(made).Where(m => m.Second is null).Select(m => m.First.File.Path)]);
     }
 
     private sealed class Told : IProgress<int>

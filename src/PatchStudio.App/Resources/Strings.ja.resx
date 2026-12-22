@@ -7414,4 +7414,82 @@
     <value>{0} は一部の行を自らスキップします:
 {1}</value>
   </data>
+  <data name="LipsAdd" xml:space="preserve">
+    <value>LipGenerator(_L)…</value>
+  </data>
+  <data name="LipsAddTip" xml:space="preserve">
+    <value>リップデータのない音声ファイル用に、新しいレイヤーでリップデータを作成します</value>
+  </data>
+  <data name="LipsSettings" xml:space="preserve">
+    <value>リップデータ…</value>
+  </data>
+  <data name="LipsTitle" xml:space="preserve">
+    <value>リップデータ</value>
+  </data>
+  <data name="LipsIntro" xml:space="preserve">
+    <value>次の MOD にあるリップデータのない音声ファイル用にリップデータを作成し、話し手の口が動くようにします:</value>
+  </data>
+  <data name="LipsShare" xml:space="preserve">
+    <value>.fuz ファイルは音声とリップデータを一緒に収めるため、プロジェクトの MOD には音声のコピーも入ります。このようなファイルは、作者が許可している場合にのみ共有してください。</value>
+  </data>
+  <data name="LipsFiles" xml:space="preserve">
+    <value>音声ファイル: {0}</value>
+  </data>
+  <data name="LipsFilesLeftOut" xml:space="preserve">
+    <value>音声ファイル: {0}。作成不可: {1}</value>
+  </data>
+  <data name="LipsLeftOutTip" xml:space="preserve">
+    <value>言葉のないセリフと、LipGenerator で動かせる口のない話し手</value>
+  </data>
+  <data name="LipsTotal" xml:space="preserve">
+    <value>選択した音声ファイル: {0}</value>
+  </data>
+  <data name="LipsNone" xml:space="preserve">
+    <value>MOD リストにリップデータのない音声ファイルはありません</value>
+  </data>
+  <data name="LipsReading" xml:space="preserve">
+    <value>音声ファイルを読み込み中…</value>
+  </data>
+  <data name="LipsBuilding" xml:space="preserve">
+    <value>リップデータを作成中: {0} / {1}</value>
+  </data>
+  <data name="LipsDetail" xml:space="preserve">
+    <value>作成済みのリップデータ: {0} / {1}</value>
+  </data>
+  <data name="LipsDetailNothing" xml:space="preserve">
+    <value>作成済みのリップデータ: {0} / {1}。LipGenerator が何も出力しなかったもの: {2}</value>
+  </data>
+  <data name="LipsTodo" xml:space="preserve">
+    <value>未作成または作成後に変更: {0} / {1}</value>
+  </data>
+  <data name="LipsGone" xml:space="preserve">
+    <value>作成済みだが選択解除: {0}</value>
+  </data>
+  <data name="LipsFailedTitle" xml:space="preserve">
+    <value>作成されなかったリップデータ</value>
+  </data>
+  <data name="LipsFailedIntro" xml:space="preserve">
+    <value>未作成: {0}。作成済み: {1}。</value>
+  </data>
+  <data name="LipsPickProgram" xml:space="preserve">
+    <value>LipGenerator.exe を選択</value>
+  </data>
+  <data name="LipsNotWhole" xml:space="preserve">
+    <value>FonixData.cdf と ffmpeg.exe が {0} と同じ場所に必要です。Creation Kit のフォルダーにある LipGenerator.exe を選択してください</value>
+  </data>
+  <data name="LipsNoWine" xml:space="preserve">
+    <value>リップデータの作成には Wine が必要です。Flatpak の {0} をインストールしてください</value>
+  </data>
+  <data name="LipsRunning" xml:space="preserve">
+    <value>別の PatchStudio がすでにリップデータを作成中です</value>
+  </data>
+  <data name="LipsNoRoom" xml:space="preserve">
+    <value>ドライブの空きが足りずリップデータを作成できません</value>
+  </data>
+  <data name="LipsNothingMade" xml:space="preserve">
+    <value>LipGenerator は実行されましたが、どのファイルのリップデータも出力しませんでした。Steam で Creation Kit のファイルを検証してください</value>
+  </data>
+  <data name="LipsDidNotStart" xml:space="preserve">
+    <value>LipGenerator を起動できませんでした</value>
+  </data>
 </root>

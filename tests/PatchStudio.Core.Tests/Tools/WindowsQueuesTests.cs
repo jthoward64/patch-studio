@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using PatchStudio.Tools;
 using Shouldly;
 
@@ -10,7 +11,7 @@ namespace PatchStudio.Core.Tests.Tools;
 public sealed class WindowsQueuesTests : IDisposable
 {
     // adds its other arguments, each in brackets, to the file named first
-    private const string Note = """out="$1"; shift; for a in "$@"; do printf '[%s]' "$a" >> "$out"; done; printf '\n' >> "$out"; """;
+    private const string Note = """out="$1"; shift; for a in "$@"; do printf '[%s]' "$a" >> "$out"; done; printf '\n' >> "$out"; : > "here-$(basename "$out")"; """;
 
     private static readonly string[] Awkward = ["", "two words", "\"quoted\" 'too'", "$(echo no) `echo no` $HOME", "a & b | c > d; e", "-dash", "new\nline", "that’s… ok", "*", "end\\"];
 
@@ -23,11 +24,12 @@ public sealed class WindowsQueuesTests : IDisposable
     {
         var program = _tree.File("note.exe", Note);
         IWindowsHost host = new ShellHost(_tree.Dir("host"));
-        var ended = 0;
+        var ended = new ConcurrentBag<(WindowsRun, int)>();
+        var (one, two, failing) = (Queue(program, "one"), Queue(program, "two"), new WindowsRun(_tree.File("fail.exe", "exit 3"), _tree.Root, []));
 
-        host.RunAll([Queue(program, "one"), Queue(program, "two")], () => Interlocked.Increment(ref ended), TestContext.Current.CancellationToken);
+        host.RunAll([[failing, .. one], two], (run, exit) => ended.Add((run, exit)), TestContext.Current.CancellationToken);
 
-        ended.ShouldBe(6);
+        ended.ShouldBe([(failing, 3), .. one.Concat(two).Select(r => (r, 0))], ignoreOrder: true);
         Check("one", "two");
     }
 
@@ -40,7 +42,7 @@ public sealed class WindowsQueuesTests : IDisposable
         }
         _tree.File("bin/wineserver", "#!/bin/sh\n");
         // reads its input, as a program that would eat the rest of its queue does
-        _tree.File("bin/wine", "#!/bin/sh\ncat > /dev/null; shift; " + Note);
+        _tree.File("bin/wine", "#!/bin/sh\ncat > /dev/null; shift; " + Note + "[ \"$1\" != last ] || exit 5\n");
         foreach (var name in (string[])["wine", "wineserver"])
         {
             _ = Sh.Runnable(_tree.Path($"bin/{name}"));
@@ -53,7 +55,7 @@ public sealed class WindowsQueuesTests : IDisposable
         }, cancel: TestContext.Current.CancellationToken);
 
         exit.ShouldBe(0);
-        printed.Split('\n').ShouldBe(Enumerable.Repeat("ended", 6));
+        printed.Split('\n').ShouldBe(["0 0 0", "0 1 0", "0 2 5", "1 0 0", "1 1 0", "1 2 5"], ignoreOrder: true);
         Check("one", "two");
     }
 
@@ -64,8 +66,8 @@ public sealed class WindowsQueuesTests : IDisposable
         IWindowsHost host = new ShellHost(_tree.Dir("host"));
         using var cancel = new CancellationTokenSource();
         var marks = _tree.Path("marks");
-        List<WindowsRun> queue = [new(program, [marks]), new(program, [marks])];
-        var running = Task.Run(() => host.RunAll([queue, queue], () => { }, cancel.Token), TestContext.Current.CancellationToken);
+        List<WindowsRun> queue = [new(program, _tree.Root, [marks]), new(program, _tree.Root, [marks])];
+        var running = Task.Run(() => host.RunAll([queue, queue], (_, _) => { }, cancel.Token), TestContext.Current.CancellationToken);
         SpinWait.SpinUntil(() => File.Exists(marks) && File.ReadAllLines(marks).Length == 2, TimeSpan.FromSeconds(20)).ShouldBeTrue();
 
         cancel.Cancel();
@@ -75,13 +77,16 @@ public sealed class WindowsQueuesTests : IDisposable
     }
 
     private List<WindowsRun> Queue(string program, string name) =>
-        [new(program, [_tree.Path(name), "first"]), new(program, [_tree.Path(name), .. Awkward]), new(program, [_tree.Path(name), "last"])];
+        [new(program, In(name), [_tree.Path(name), "first"]), new(program, In(name), [_tree.Path(name), .. Awkward]), new(program, In(name), [_tree.Path(name), "last"])];
+
+    private string In(string name) => _tree.Dir($"in {name}");
 
     private void Check(params string[] names)
     {
         foreach (var name in names)
         {
             File.ReadAllText(_tree.Path(name)).ShouldBe($"[first]\n{string.Concat(Awkward.Select(a => $"[{a}]"))}\n[last]\n");
+            Directory.GetFiles(In(name)).ShouldBe([Path.Combine(In(name), $"here-{name}")]);
         }
     }
 }

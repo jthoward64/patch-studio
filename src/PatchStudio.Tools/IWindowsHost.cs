@@ -37,13 +37,13 @@ public interface IWindowsHost
     /// <param name="folders">Folders of this computer it reads and writes, beside the one all its programs see.</param>
     ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders);
 
-    /// <summary>Runs programs one after another in each of several queues, the queues at once. How they ended is not told: what they made says it.</summary>
+    /// <summary>Runs programs one after another in each of several queues, the queues at once, whatever becomes of any of them.</summary>
     /// <param name="queues">The programs, all in the folder every program sees.</param>
-    /// <param name="ended">Called as each ends, from any thread.</param>
+    /// <param name="ended">Given each as it ends and its exit code, from any thread.</param>
     /// <param name="cancel">Stops them all.</param>
     /// <exception cref="ToolFailedException">They cannot be started.</exception>
     /// <exception cref="OperationCanceledException">They were cancelled.</exception>
-    void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action ended, CancellationToken cancel = default)
+    void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action<WindowsRun, int> ended, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(queues);
         Task[] running =
@@ -53,8 +53,7 @@ public interface IWindowsHost
                 {
                     foreach (var run in q)
                     {
-                        ToolProcess.Run(Command(run.Program, run.Arguments), cancel: cancel);
-                        ended();
+                        ended(run, ToolProcess.Run(Command(run.Program, run.Arguments) with { Folder = run.Folder }, cancel: cancel).Exit);
                     }
                 },
                 cancel, TaskCreationOptions.LongRunning, TaskScheduler.Default)),

@@ -7414,4 +7414,82 @@
     <value>{0} überspringt einige Zeilen selbst:
 {1}</value>
   </data>
+  <data name="LipsAdd" xml:space="preserve">
+    <value>_LipGenerator…</value>
+  </data>
+  <data name="LipsAddTip" xml:space="preserve">
+    <value>Lippendaten für Sprachdateien ohne solche in einer neuen Ebene erstellen</value>
+  </data>
+  <data name="LipsSettings" xml:space="preserve">
+    <value>Lippendaten…</value>
+  </data>
+  <data name="LipsTitle" xml:space="preserve">
+    <value>Lippendaten</value>
+  </data>
+  <data name="LipsIntro" xml:space="preserve">
+    <value>Lippendaten für die Sprachdateien ohne solche in diesen Mods erstellen, damit sich die Münder der Sprechenden bewegen:</value>
+  </data>
+  <data name="LipsShare" xml:space="preserve">
+    <value>Eine .fuz-Datei enthält Ton und Lippendaten zusammen, daher bekommt der Mod des Projekts auch eine Kopie des Tons. Gib solche Dateien nur weiter, wenn ihr Autor es erlaubt.</value>
+  </data>
+  <data name="LipsFiles" xml:space="preserve">
+    <value>Sprachdateien: {0}</value>
+  </data>
+  <data name="LipsFilesLeftOut" xml:space="preserve">
+    <value>Sprachdateien: {0}. Nicht möglich für: {1}</value>
+  </data>
+  <data name="LipsLeftOutTip" xml:space="preserve">
+    <value>Zeilen ohne Worte und Sprechende ohne einen Mund, den LipGenerator bewegen kann</value>
+  </data>
+  <data name="LipsTotal" xml:space="preserve">
+    <value>Gewählte Sprachdateien: {0}</value>
+  </data>
+  <data name="LipsNone" xml:space="preserve">
+    <value>Keiner Sprachdatei der Modliste fehlen Lippendaten</value>
+  </data>
+  <data name="LipsReading" xml:space="preserve">
+    <value>Sprachdateien werden gelesen…</value>
+  </data>
+  <data name="LipsBuilding" xml:space="preserve">
+    <value>Lippendaten werden erstellt: {0} von {1}</value>
+  </data>
+  <data name="LipsDetail" xml:space="preserve">
+    <value>Erstellte Lippendaten: {0} von {1}</value>
+  </data>
+  <data name="LipsDetailNothing" xml:space="preserve">
+    <value>Erstellte Lippendaten: {0} von {1}. LipGenerator ergab nichts für: {2}</value>
+  </data>
+  <data name="LipsTodo" xml:space="preserve">
+    <value>Nicht erstellt oder seitdem geändert: {0} von {1}</value>
+  </data>
+  <data name="LipsGone" xml:space="preserve">
+    <value>Erstellt, aber nicht mehr gewählt: {0}</value>
+  </data>
+  <data name="LipsFailedTitle" xml:space="preserve">
+    <value>Lippendaten nicht erstellt</value>
+  </data>
+  <data name="LipsFailedIntro" xml:space="preserve">
+    <value>Nicht erstellt: {0}. Erstellt: {1}.</value>
+  </data>
+  <data name="LipsPickProgram" xml:space="preserve">
+    <value>LipGenerator.exe auswählen</value>
+  </data>
+  <data name="LipsNotWhole" xml:space="preserve">
+    <value>FonixData.cdf und ffmpeg.exe müssen neben {0} liegen. Wähle die LipGenerator.exe im eigenen Ordner des Creation Kit</value>
+  </data>
+  <data name="LipsNoWine" xml:space="preserve">
+    <value>Das Erstellen von Lippendaten benötigt Wine. Installiere das Flatpak {0}</value>
+  </data>
+  <data name="LipsRunning" xml:space="preserve">
+    <value>Ein anderes PatchStudio erstellt bereits Lippendaten</value>
+  </data>
+  <data name="LipsNoRoom" xml:space="preserve">
+    <value>Das Laufwerk ist zu voll, um Lippendaten zu erstellen</value>
+  </data>
+  <data name="LipsNothingMade" xml:space="preserve">
+    <value>LipGenerator lief, ergab aber für keine Datei Lippendaten. Überprüfe die Dateien des Creation Kit in Steam</value>
+  </data>
+  <data name="LipsDidNotStart" xml:space="preserve">
+    <value>LipGenerator konnte nicht gestartet werden</value>
+  </data>
 </root>

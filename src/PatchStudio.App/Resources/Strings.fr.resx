@@ -7414,4 +7414,82 @@
     <value>{0} ignore de lui-même certaines lignes :
 {1}</value>
   </data>
+  <data name="LipsAdd" xml:space="preserve">
+    <value>_LipGenerator…</value>
+  </data>
+  <data name="LipsAddTip" xml:space="preserve">
+    <value>Créer des données labiales pour les fichiers vocaux qui n'en ont pas, dans une nouvelle couche</value>
+  </data>
+  <data name="LipsSettings" xml:space="preserve">
+    <value>Données labiales…</value>
+  </data>
+  <data name="LipsTitle" xml:space="preserve">
+    <value>Données labiales</value>
+  </data>
+  <data name="LipsIntro" xml:space="preserve">
+    <value>Créer des données labiales pour les fichiers vocaux qui n'en ont pas dans ces mods, pour que la bouche des personnages qui parlent bouge :</value>
+  </data>
+  <data name="LipsShare" xml:space="preserve">
+    <value>Un fichier .fuz contient à la fois le son et les données labiales, donc le mod du projet reçoit aussi une copie du son. Ne partagez ces fichiers que si leur auteur le permet.</value>
+  </data>
+  <data name="LipsFiles" xml:space="preserve">
+    <value>Fichiers vocaux : {0}</value>
+  </data>
+  <data name="LipsFilesLeftOut" xml:space="preserve">
+    <value>Fichiers vocaux : {0}. Impossible pour : {1}</value>
+  </data>
+  <data name="LipsLeftOutTip" xml:space="preserve">
+    <value>Répliques sans paroles et personnages sans bouche que LipGenerator puisse faire bouger</value>
+  </data>
+  <data name="LipsTotal" xml:space="preserve">
+    <value>Fichiers vocaux choisis : {0}</value>
+  </data>
+  <data name="LipsNone" xml:space="preserve">
+    <value>Aucun fichier vocal de la liste de mods ne manque de données labiales</value>
+  </data>
+  <data name="LipsReading" xml:space="preserve">
+    <value>Lecture des fichiers vocaux…</value>
+  </data>
+  <data name="LipsBuilding" xml:space="preserve">
+    <value>Création des données labiales : {0} sur {1}</value>
+  </data>
+  <data name="LipsDetail" xml:space="preserve">
+    <value>Données labiales créées : {0} sur {1}</value>
+  </data>
+  <data name="LipsDetailNothing" xml:space="preserve">
+    <value>Données labiales créées : {0} sur {1}. LipGenerator n'a rien donné pour : {2}</value>
+  </data>
+  <data name="LipsTodo" xml:space="preserve">
+    <value>Non créées ou modifiées depuis : {0} sur {1}</value>
+  </data>
+  <data name="LipsGone" xml:space="preserve">
+    <value>Créées mais plus choisies : {0}</value>
+  </data>
+  <data name="LipsFailedTitle" xml:space="preserve">
+    <value>Données labiales non créées</value>
+  </data>
+  <data name="LipsFailedIntro" xml:space="preserve">
+    <value>Non créées : {0}. Créées : {1}.</value>
+  </data>
+  <data name="LipsPickProgram" xml:space="preserve">
+    <value>Choisir LipGenerator.exe</value>
+  </data>
+  <data name="LipsNotWhole" xml:space="preserve">
+    <value>FonixData.cdf et ffmpeg.exe doivent se trouver à côté de {0}. Choisissez le LipGenerator.exe du dossier du Creation Kit</value>
+  </data>
+  <data name="LipsNoWine" xml:space="preserve">
+    <value>La création de données labiales a besoin de Wine. Installez le Flatpak {0}</value>
+  </data>
+  <data name="LipsRunning" xml:space="preserve">
+    <value>Un autre PatchStudio crée déjà des données labiales</value>
+  </data>
+  <data name="LipsNoRoom" xml:space="preserve">
+    <value>Le disque est trop plein pour créer des données labiales</value>
+  </data>
+  <data name="LipsNothingMade" xml:space="preserve">
+    <value>LipGenerator s'est exécuté mais n'a donné de données labiales pour aucun fichier. Vérifiez les fichiers du Creation Kit dans Steam</value>
+  </data>
+  <data name="LipsDidNotStart" xml:space="preserve">
+    <value>Impossible de démarrer LipGenerator</value>
+  </data>
 </root>

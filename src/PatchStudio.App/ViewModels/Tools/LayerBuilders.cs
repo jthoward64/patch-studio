@@ -22,7 +22,7 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
     /// <remarks>Reads files; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
         BodySlide.BodySlideRunner.States(open).Concat(PgPatcher.PgPatcherRunner.States(open)).Concat(Pandora.PandoraRunner.States(open)).Concat(NpcAppearance.NpcAppearanceRunner.States(open)).Concat(DerivedLayerRunner.States(open))
-            .Concat(DynDolod.LodRunner.States(open)).ToDictionary(StringComparer.Ordinal);
+            .Concat(DynDolod.LodRunner.States(open)).Concat(LipSync.LipRunner.States(open)).ToDictionary(StringComparer.Ordinal);
 
     /// <summary>Whether a layer is built by any of them.</summary>
     public bool Builds(RulesLayer layer) => Of(layer) is not null;

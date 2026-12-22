@@ -187,6 +187,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskBehaviors.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Pandora.PandoraWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskLips.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new LipSync.LipWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskRestoredFields.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new RestoredFields.RestoredFieldsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskDynDolod.Settings.RegisterHandler(async context =>

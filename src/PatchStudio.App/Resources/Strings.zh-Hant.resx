@@ -7414,4 +7414,82 @@
     <value>{0} 自身會略過部分行：
 {1}</value>
   </data>
+  <data name="LipsAdd" xml:space="preserve">
+    <value>LipGenerator(_L)…</value>
+  </data>
+  <data name="LipsAddTip" xml:space="preserve">
+    <value>在新圖層中為沒有嘴形資料的語音檔製作嘴形資料</value>
+  </data>
+  <data name="LipsSettings" xml:space="preserve">
+    <value>嘴形資料…</value>
+  </data>
+  <data name="LipsTitle" xml:space="preserve">
+    <value>嘴形資料</value>
+  </data>
+  <data name="LipsIntro" xml:space="preserve">
+    <value>為這些模組中沒有嘴形資料的語音檔製作嘴形資料，讓說話者的嘴巴動起來：</value>
+  </data>
+  <data name="LipsShare" xml:space="preserve">
+    <value>.fuz 檔案同時包含聲音和嘴形資料，因此專案的模組也會得到聲音的副本。只有在作者允許時才可分享此類檔案。</value>
+  </data>
+  <data name="LipsFiles" xml:space="preserve">
+    <value>語音檔：{0}</value>
+  </data>
+  <data name="LipsFilesLeftOut" xml:space="preserve">
+    <value>語音檔：{0}。無法製作：{1}</value>
+  </data>
+  <data name="LipsLeftOutTip" xml:space="preserve">
+    <value>沒有文字的台詞，以及沒有 LipGenerator 可以驅動的嘴巴的說話者</value>
+  </data>
+  <data name="LipsTotal" xml:space="preserve">
+    <value>已選語音檔：{0}</value>
+  </data>
+  <data name="LipsNone" xml:space="preserve">
+    <value>模組清單中沒有缺少嘴形資料的語音檔</value>
+  </data>
+  <data name="LipsReading" xml:space="preserve">
+    <value>正在讀取語音檔…</value>
+  </data>
+  <data name="LipsBuilding" xml:space="preserve">
+    <value>正在製作嘴形資料：{0}/{1}</value>
+  </data>
+  <data name="LipsDetail" xml:space="preserve">
+    <value>已製作嘴形資料：{0}/{1}</value>
+  </data>
+  <data name="LipsDetailNothing" xml:space="preserve">
+    <value>已製作嘴形資料：{0}/{1}。LipGenerator 沒有結果的：{2}</value>
+  </data>
+  <data name="LipsTodo" xml:space="preserve">
+    <value>未製作或之後有變更：{0}/{1}</value>
+  </data>
+  <data name="LipsGone" xml:space="preserve">
+    <value>已製作但不再選擇：{0}</value>
+  </data>
+  <data name="LipsFailedTitle" xml:space="preserve">
+    <value>未製作的嘴形資料</value>
+  </data>
+  <data name="LipsFailedIntro" xml:space="preserve">
+    <value>未製作：{0}。已製作：{1}。</value>
+  </data>
+  <data name="LipsPickProgram" xml:space="preserve">
+    <value>選擇 LipGenerator.exe</value>
+  </data>
+  <data name="LipsNotWhole" xml:space="preserve">
+    <value>FonixData.cdf 和 ffmpeg.exe 必須與 {0} 在同一位置。請選擇 Creation Kit 自己資料夾中的 LipGenerator.exe</value>
+  </data>
+  <data name="LipsNoWine" xml:space="preserve">
+    <value>製作嘴形資料需要 Wine。請安裝 Flatpak {0}</value>
+  </data>
+  <data name="LipsRunning" xml:space="preserve">
+    <value>另一個 PatchStudio 正在製作嘴形資料</value>
+  </data>
+  <data name="LipsNoRoom" xml:space="preserve">
+    <value>磁碟空間不足，無法製作嘴形資料</value>
+  </data>
+  <data name="LipsNothingMade" xml:space="preserve">
+    <value>LipGenerator 已執行，但沒有為任何檔案產生嘴形資料。請在 Steam 中驗證 Creation Kit 的檔案</value>
+  </data>
+  <data name="LipsDidNotStart" xml:space="preserve">
+    <value>無法啟動 LipGenerator</value>
+  </data>
 </root>

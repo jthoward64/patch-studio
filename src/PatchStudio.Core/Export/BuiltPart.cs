@@ -7,7 +7,7 @@ namespace PatchStudio.Core.Export;
 
 /// <summary>Files built together, which count whole or not at all.</summary>
 /// <param name="Recipe">Tells what they were made from and how; another once they would come out otherwise.</param>
-/// <param name="Files">The files, by path in the data folder with forward slashes.</param>
+/// <param name="Files">The files, by path in the data folder with forward slashes; none when making them was tried and gave nothing.</param>
 public sealed record BuiltPart(string Recipe, IReadOnlyDictionary<string, LayerFile> Files)
 {
     /// <summary>The ID of the layer that has them built.</summary>

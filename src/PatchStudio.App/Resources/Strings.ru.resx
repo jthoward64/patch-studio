@@ -7414,4 +7414,82 @@
     <value>{0} сам пропускает некоторые строки:
 {1}</value>
   </data>
+  <data name="LipsAdd" xml:space="preserve">
+    <value>_LipGenerator…</value>
+  </data>
+  <data name="LipsAddTip" xml:space="preserve">
+    <value>Создать данные о движении губ для файлов озвучки без них в новом слое</value>
+  </data>
+  <data name="LipsSettings" xml:space="preserve">
+    <value>Данные о движении губ…</value>
+  </data>
+  <data name="LipsTitle" xml:space="preserve">
+    <value>Данные о движении губ</value>
+  </data>
+  <data name="LipsIntro" xml:space="preserve">
+    <value>Создать данные о движении губ для файлов озвучки без них в этих модах, чтобы рты говорящих двигались:</value>
+  </data>
+  <data name="LipsShare" xml:space="preserve">
+    <value>Файл .fuz содержит и звук, и данные о движении губ, поэтому в мод проекта попадает и копия звука. Делитесь такими файлами, только если это разрешает их автор.</value>
+  </data>
+  <data name="LipsFiles" xml:space="preserve">
+    <value>Файлы озвучки: {0}</value>
+  </data>
+  <data name="LipsFilesLeftOut" xml:space="preserve">
+    <value>Файлы озвучки: {0}. Невозможно создать для: {1}</value>
+  </data>
+  <data name="LipsLeftOutTip" xml:space="preserve">
+    <value>Реплики без слов и говорящие без рта, которым может двигать LipGenerator</value>
+  </data>
+  <data name="LipsTotal" xml:space="preserve">
+    <value>Выбрано файлов озвучки: {0}</value>
+  </data>
+  <data name="LipsNone" xml:space="preserve">
+    <value>В списке модов нет файлов озвучки без данных о движении губ</value>
+  </data>
+  <data name="LipsReading" xml:space="preserve">
+    <value>Чтение файлов озвучки…</value>
+  </data>
+  <data name="LipsBuilding" xml:space="preserve">
+    <value>Создание данных о движении губ: {0} из {1}</value>
+  </data>
+  <data name="LipsDetail" xml:space="preserve">
+    <value>Создано данных о движении губ: {0} из {1}</value>
+  </data>
+  <data name="LipsDetailNothing" xml:space="preserve">
+    <value>Создано данных о движении губ: {0} из {1}. LipGenerator ничего не дал для: {2}</value>
+  </data>
+  <data name="LipsTodo" xml:space="preserve">
+    <value>Не создано или изменено с тех пор: {0} из {1}</value>
+  </data>
+  <data name="LipsGone" xml:space="preserve">
+    <value>Создано, но больше не выбрано: {0}</value>
+  </data>
+  <data name="LipsFailedTitle" xml:space="preserve">
+    <value>Данные о движении губ не созданы</value>
+  </data>
+  <data name="LipsFailedIntro" xml:space="preserve">
+    <value>Не создано: {0}. Создано: {1}.</value>
+  </data>
+  <data name="LipsPickProgram" xml:space="preserve">
+    <value>Выберите LipGenerator.exe</value>
+  </data>
+  <data name="LipsNotWhole" xml:space="preserve">
+    <value>Рядом с {0} должны быть FonixData.cdf и ffmpeg.exe. Выберите LipGenerator.exe в папке самого Creation Kit</value>
+  </data>
+  <data name="LipsNoWine" xml:space="preserve">
+    <value>Для создания данных о движении губ нужен Wine. Установите Flatpak {0}</value>
+  </data>
+  <data name="LipsRunning" xml:space="preserve">
+    <value>Данные о движении губ уже создаются в другом PatchStudio</value>
+  </data>
+  <data name="LipsNoRoom" xml:space="preserve">
+    <value>На диске слишком мало места для создания данных о движении губ</value>
+  </data>
+  <data name="LipsNothingMade" xml:space="preserve">
+    <value>LipGenerator запустился, но не дал данных о движении губ ни для одного файла. Проверьте файлы Creation Kit в Steam</value>
+  </data>
+  <data name="LipsDidNotStart" xml:space="preserve">
+    <value>Не удалось запустить LipGenerator</value>
+  </data>
 </root>

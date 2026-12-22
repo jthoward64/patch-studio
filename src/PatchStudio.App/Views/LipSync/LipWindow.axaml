@@ -1,0 +1,54 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:toolsvm="using:PatchStudio.ViewModels.Tools"
+        xmlns:vm="using:PatchStudio.ViewModels.LipSync"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.LipSync.LipWindow"
+        x:DataType="vm:LipViewModel"
+        c:SettingAnchor.Highlight="{Binding Saving.Highlight}"
+        Title="{x:Static res:Strings.LipsTitle}"
+        Width="620" Height="560" MinWidth="480" MinHeight="380"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Name="AddAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolAddAndBuild}" Click="Build" IsEnabled="{Binding HasAny}"
+                IsVisible="{Binding Saving.Adding}" IsDefault="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Name="AddOnly" Content="{x:Static res:Strings.ToolAddOnly}" Click="Save" IsEnabled="{Binding HasAny}" IsVisible="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save"
+                IsVisible="{Binding !Saving.Adding}" IsDefault="{Binding !Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+      <TextBlock Name="Total" Classes="secondary" Text="{Binding Total}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+    </DockPanel>
+    <c:PoweredBy DockPanel.Dock="Bottom" Tool="{x:Static toolsvm:ToolCredit.LipGenerator}" Margin="0,8,0,0" />
+    <TextBlock Name="Share" DockPanel.Dock="Bottom" Text="{x:Static res:Strings.LipsShare}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.LipsIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="4" LineSpacing="4" Margin="0,0,0,8">
+      <Button Name="All" Content="{x:Static res:Strings.LodAll}" Command="{Binding All}" />
+      <Button Name="None" Content="{x:Static res:Strings.LodNone}" Command="{Binding None}" />
+    </WrapPanel>
+    <Panel>
+      <ScrollViewer>
+        <ItemsControl Name="Mods" ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LipModRow">
+              <CheckBox IsChecked="{Binding IsOn}" IsEnabled="{Binding CanBeOn}" ToolTip.Tip="{Binding Tip}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Name}" Margin="0,0,0,4">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="secondary" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </CheckBox>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <TextBlock Text="{x:Static res:Strings.LipsNone}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Panel>
+  </DockPanel>
+</Window>

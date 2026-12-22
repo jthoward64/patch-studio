@@ -4,8 +4,9 @@
 namespace PatchStudio.Tests.Support;
 
 /// <summary>Scripts in the place of LipGenerator and the decoder beside it, for a <see cref="ShellHost"/>. As the real one does, it works on a copy of the sound
-/// in its own folder and ends as if all went well whatever happens. It takes the lip data from the sound, which is what a test wrote there after the header.
-/// What each was given is in <c>seen</c>.</summary>
+/// in the folder it runs in and ends as if all went well whatever happens. It takes the lip data from the sound, which is what a test wrote there after the header.
+/// What each was given is in <c>seen</c>; a file
+/// <c>crash</c> there has the first run fail with half its work done.</summary>
 public static class FakeLipGenerator
 {
     /// <summary>Writes it into a folder.</summary>
@@ -21,11 +22,12 @@ public static class FakeLipGenerator
             tail -c +45 "$in" > "$1"
             """);
         return tree.File($"{folder}/LipGenerator.exe", $"seen='{seen}'\n" + """
-            own=$(dirname "$0"); [ -e "$own/FonixData.cdf" ] || exit 0
-            cp "$1" "$own/tmp16khz.wav"; printf '%s\n' "$2" >> "$seen/texts-$(basename "$own")"
+            [ -e "$(dirname "$0")/FonixData.cdf" ] || exit 0
+            cp "$1" tmp16khz.wav; printf '%s\n' "$2" >> "$seen/texts"
             for a; do case $a in -OutputFileName:*) out=${a#*:};; -PhonememSourceFile:*) cp "${a#*:}" "$seen/map";; esac; done
             sleep 0.05
-            [ ! -s "$own/tmp16khz.wav" ] || cp "$own/tmp16khz.wav" "$out"
+            [ ! -s tmp16khz.wav ] || cp tmp16khz.wav "$out"
+            ! mv "$seen/crash" "$seen/crashed" 2>/dev/null || { head -c 40 tmp16khz.wav > "$out"; exit 1; }
             """);
     }
 }

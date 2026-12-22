@@ -110,6 +110,7 @@ internal static class LayerXml
         var lod = element.Element(Name(LodSettingsXml.Element)) is { } distant ? LodSettingsXml.FromXml(distant) : null;
         var terrain = element.Element(Name(TerrainSettingsXml.Element)) is { } land ? TerrainSettingsXml.FromXml(land) : null;
         var grass = element.Element(Name(GrassSettingsXml.Element)) is { } grown ? GrassSettingsXml.FromXml(grown) : null;
+        var lips = element.Element(Name(LipChoicesXml.Element)) is { } spoken ? LipChoicesXml.FromXml(spoken) : null;
         var faces = element.Element(Name(NpcFaceChoicesXml.Element)) is { } chosen ? NpcFaceChoicesXml.FromXml(chosen) : null;
         LayerRun? run = null;
         if (element.Element(Name("run")) is { } ran)
@@ -126,7 +127,7 @@ internal static class LayerXml
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
         return !lenient && (rules.Contains(null) || created.Contains(null) || mask.Contains(null))
             ? null
-            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Outfits = outfits, Faces = faces, Patching = patching, Behaviors = behaviors, Derived = derived, Picks = picks, Lod = lod, Terrain = terrain, Grass = grass, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
+            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Outfits = outfits, Faces = faces, Patching = patching, Behaviors = behaviors, Derived = derived, Picks = picks, Lod = lod, Terrain = terrain, Grass = grass, Lips = lips, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
     }
 
     private static MaskEntry? Masked(XElement e)

@@ -88,6 +88,10 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, GrassSettings settings) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Grass is not null ? l with { Grass = settings } : l)] };
 
+    /// <summary>The project with which mods' voice files a LipGenerator layer makes lip data for replaced.</summary>
+    public static Project Choose(Project project, string layer, LipChoices choices) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Lips is not null ? l with { Lips = choices } : l)] };
+
     /// <summary>The project with which fields a Restored Fields layer gives back replaced.</summary>
     public static Project Choose(Project project, string layer, FieldPicks picks) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Derived is DerivedLayer.RestoredFields ? l with { Picks = picks } : l)] };

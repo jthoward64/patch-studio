@@ -15,7 +15,7 @@ namespace PatchStudio.Core.Records;
 /// <param name="Versions">What each plugin holding it gives, with what was read of that plugin.</param>
 internal sealed record OverrideChain<TKind, TPlugin, TValue>(TKind Kind, FormKey Record, IReadOnlyList<(TPlugin Plugin, TValue Value)> Versions);
 
-/// <summary>Reads the override chains of records many active plugins hold, opening each plugin twice: once to count, once to read what is wanted.</summary>
+/// <summary>Reads the override chains of records many active plugins hold, reading each plugin's record headers to count, then opening those holding a wanted record to read it.</summary>
 internal static class OverrideChains
 {
     /// <summary>The chains of the kinds' records that at least <paramref name="least"/> active plugins hold; a plugin that cannot be read is left out.</summary>
@@ -62,8 +62,8 @@ internal static class OverrideChains
 
     private static List<(TKind, FormKey)> Keys<TKind>(PluginReader reader, Plugin plugin, IReadOnlyList<TKind> kinds, Func<TKind, Type> getter)
     {
-        using var mod = reader.Open(plugin.ModKey);
-        return [.. kinds.SelectMany(k => mod.EnumerateMajorRecords(getter(k)).Select(r => (k, r.FormKey)))];
+        var bySignature = kinds.ToLookup(k => RecordSignatures.Of(getter(k)));
+        return [.. reader.Headers(plugin.ModKey).SelectMany(r => bySignature[r.Type].Select(k => (k, r.FormKey))).Distinct()];
     }
 
     private static (int Order, List<(TKind Kind, FormKey Record, TPlugin Plugin, TValue Value)> Records)? Versions<TKind, TPlugin, TValue>(

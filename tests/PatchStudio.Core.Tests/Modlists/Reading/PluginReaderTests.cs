@@ -44,6 +44,35 @@ public sealed class PluginReaderTests
     }
 
     [Fact]
+    public void HeadersListEveryRecordNestedOrNotAndARepeatedFormKeyAsOftenAsThePluginHasIt()
+    {
+        using var tree = new TempTree();
+        var key = ModKey.FromFileName("Meadow.esp");
+        var mod = new SkyrimMod(key, SkyrimRelease.SkyrimSE);
+        var first = mod.Grasses.AddNew("FirstGrass");
+        var second = mod.Grasses.AddNew("SecondGrass");
+        var list = mod.LeveledItems.AddNew("Loot");
+        var topic = mod.DialogTopics.AddNew("Greeting");
+        var response = new DialogResponses(mod);
+        topic.Responses.Add(response);
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        tree.Dir($"{mods}/Meadow");
+        var path = tree.Path($"{mods}/Meadow/Meadow.esp");
+        mod.WriteToBinary(path);
+        // the second grass's header written with the first's FormID, as some broken plugins carry
+        var bytes = File.ReadAllBytes(path);
+        var header = Enumerable.Range(0, bytes.Length - 16).Single(i =>
+            bytes.AsSpan(i, 4).SequenceEqual("GRAS"u8) && BitConverter.ToUInt32(bytes, i + 12) == second.FormKey.ID);
+        BitConverter.GetBytes(first.FormKey.ID).CopyTo(bytes, header + 12);
+        File.WriteAllBytes(path, bytes);
+
+        var headers = new PluginReader(GameData.Load(TestAmethyst.Profile(tree, "+Meadow\n"))).Headers(key);
+
+        headers.Select(h => (h.FormKey, h.Type.ToString())).ShouldBe(
+            [(first.FormKey, "GRAS"), (first.FormKey, "GRAS"), (list.FormKey, "LVLI"), (topic.FormKey, "DIAL"), (response.FormKey, "INFO")], ignoreOrder: true);
+    }
+
+    [Fact]
     public void ReadersOverTheSameGameDataShareOneDataFolder()
     {
         using var tree = new TempTree();

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
+
 namespace PatchStudio.Tools;
 
 /// <summary>Wine's Flatpak with a Windows of its own, whose programs see one folder of this computer and no network.</summary>
@@ -18,6 +20,23 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
 
     // which of Wine's drivers draws windows; programs have them with none too
     private const string Driver = @"'HKCU\Software\Wine\Drivers' /v Graphics";
+
+    // two sandboxes would each start a Wine server on the one prefix; each file has a queue's programs, every one as its count of words and then the words
+    internal const string Queues = """
+        wineserver -p
+        queues=()
+        for queue in "$@"; do
+          while IFS= read -r -d '' count; do
+            words=()
+            for ((i = 0; i < count; i++)); do IFS= read -r -d '' word; words+=("$word"); done
+            wine "${words[@]}" < /dev/null > /dev/null 2>&1
+            echo ended
+          done < "$queue" &
+          queues+=($!)
+        done
+        wait "${queues[@]}"
+        wineserver -k
+        """;
 
     private bool _drawn = true;
 
@@ -99,6 +118,39 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
     /// <remarks>One of Wine's own goes by its name.</remarks>
     public ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders) =>
         Flatpak([.. folders.Select(f => $"--filesystem={f}")], [program, .. arguments]);
+
+    /// <inheritdoc/>
+    public void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action ended, CancellationToken cancel = default)
+    {
+        ArgumentNullException.ThrowIfNull(queues);
+        var lists = Directory.CreateDirectory(Path.Combine(folder, "queues", Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            List<string> files = [];
+            foreach (var queue in queues)
+            {
+                files.Add(Path.Combine(lists, $"{files.Count}"));
+                File.WriteAllText(files[^1], QueueOf(queue));
+            }
+            ToolProcess.Run(
+                Flatpak(["--command=bash"], ["-c", Queues, "bash", .. files]),
+                answer: _ =>
+                {
+                    ended();
+                    return null;
+                },
+                cancel: cancel);
+        }
+        finally
+        {
+            Directory.Delete(lists, recursive: true);
+        }
+    }
+
+    /// <summary>A queue as <see cref="Queues"/> reads it.</summary>
+    internal static string QueueOf(IEnumerable<WindowsRun> queue) => string.Concat(
+        queue.Select(r => (string[])[r.Program, .. r.Arguments])
+            .SelectMany(w => w.Select(a => a.Replace("\0", "", StringComparison.Ordinal)).Prepend(w.Length.ToString(CultureInfo.InvariantCulture))).Select(w => w + "\0"));
 
     private ToolCommand Flatpak(IReadOnlyList<string> options, IReadOnlyList<string> arguments) => new(
         ProgramPath.Find("flatpak") ?? "flatpak",

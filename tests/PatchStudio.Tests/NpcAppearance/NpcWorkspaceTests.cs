@@ -149,7 +149,7 @@ public sealed class NpcWorkspaceTests
         list.Filters.Remove(facesChip);
         list.Selected = list.Rows.Single(r => r.EditorId == "Preset");
         await editor.Options.ChooseFromAnother.Execute().ToTask().ConfigureAwait(true);
-        await Ui.Until(() => Faces().Chosen.ContainsKey(preset.FormKey), "the Preset's face").ConfigureAwait(true);
+        await Ui.Until(() => list.Selected!.Choice is not null, "the Preset's face").ConfigureAwait(true);
 
         offered.ShouldNotContain(r => r.Face.Npc == preset.FormKey);
         offered.Where(r => r.EditorId == "Faendal").Select(r => r.Plugin).ShouldBe(["Skyrim.esm", "FaceA.esp"], ignoreOrder: true);

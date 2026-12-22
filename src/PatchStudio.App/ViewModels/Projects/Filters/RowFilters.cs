@@ -45,12 +45,13 @@ internal abstract class RowFilters<TRow> : ChipFilters
     public void Refresh()
     {
         var counts = new Dictionary<(FilterKind, object), int>();
+        // alike rows pass or fail every chip together
+        var alike = _rows.Where(Searched).GroupBy(Alike).Select(g => (Row: g.First(), Count: g.Count())).ToList();
         foreach (var kind in Kinds)
         {
-            foreach (var same in _rows.Where(r => Passes(r, kind)).GroupBy(Alike))
+            foreach (var (row, count) in alike.Where(a => Chipped(a.Row, kind)))
             {
-                var count = same.Count();
-                foreach (var key in KeysOf(kind, same.First()))
+                foreach (var key in KeysOf(kind, row))
                 {
                     counts[(kind, key)] = counts.GetValueOrDefault((kind, key)) + count;
                 }
@@ -83,6 +84,9 @@ internal abstract class RowFilters<TRow> : ChipFilters
         base.Dispose(disposing);
     }
 
-    private bool Passes(TRow row, FilterKind? less) =>
-        (Search.Length == 0 || Holds(row, Search)) && Chips.All(c => c.Kind == less || c.Values.Any(v => Has(row, v)) != c.IsNegated);
+    private bool Passes(TRow row, FilterKind? less) => Searched(row) && Chipped(row, less);
+
+    private bool Searched(TRow row) => Search.Length == 0 || Holds(row, Search);
+
+    private bool Chipped(TRow row, FilterKind? less) => Chips.All(c => c.Kind == less || c.Values.Any(v => Has(row, v)) != c.IsNegated);
 }

@@ -7,6 +7,9 @@
     <PvbLibrary Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(PvbBuild)\release\libpvb.so</PvbLibrary>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Fallout4" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
   </ItemGroup>
   <ItemGroup>

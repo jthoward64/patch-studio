@@ -1,0 +1,216 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using System.Numerics;
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using Noggog;
+using PatchStudio.Previsibine;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Previsibine;
+
+/// <summary>Cells read from plugins for previsibine.</summary>
+public sealed class PrevisCellReaderTests
+{
+    private static readonly ModKey Patch = ModKey.FromFileName("Patch.esp");
+    private readonly Fallout4Mod _master = new(ModKey.FromFileName("Master.esm"), Fallout4Release.Fallout4);
+    private readonly Fallout4Mod _mod = new(ModKey.FromFileName("Mod.esp"), Fallout4Release.Fallout4);
+
+    [Fact]
+    public void EachReferenceIsItsLastPluginsNumberedByThatPluginsPlaceInTheMasters()
+    {
+        var wall = Static(_master, "Wall.nif");
+        var cell = Interior(_master);
+        var moved = Place(_master, cell, wall, new P3Float(1, 2, 3));
+        var kept = Place(_master, cell, wall, new P3Float(4, 5, 6));
+        var over = Override(_mod, cell);
+        over.Temporary.Add(new PlacedObject(moved.FormKey, Fallout4Release.Fallout4) { Base = wall.ToNullableLink(), Position = new P3Float(7, 8, 9) });
+        var added = Place(_mod, over, wall, new P3Float(0, 0, 0));
+
+        var read = Reader().Read(cell.FormKey, build: true);
+
+        read.FormId.ShouldBe(cell.FormKey.ID);
+        read.Plugin.ShouldBe("Master.esm");
+        read.Exterior.ShouldBeNull();
+        read.Refs.Select(r => (r.FormId, r.Position.X)).ShouldBe([(moved.FormKey.ID, 7f), (kept.FormKey.ID, 4f), ((1u << 24) | added.FormKey.ID, 0f)]);
+        (read.Precombine, read.Previs).ShouldBe((true, true));
+    }
+
+    [Fact]
+    public void AFormOfAPluginOutsideTheMastersIsRefused()
+    {
+        var cell = Interior(_master);
+        Place(_mod, Override(_mod, cell), Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
+
+        Should.Throw<ArgumentException>(() => new PrevisCellReader(Mods, Mods.ToImmutableLinkCache(), [_master.ModKey, Patch]).Read(cell.FormKey, build: false))
+            .Message.ShouldContain("Mod.esp");
+    }
+
+    [Fact]
+    public void AReferencesOwnSwapWinsOverItsBasesAndLeafDefaultsFollowTheBaseKind()
+    {
+        var own = Swap(_master, ("a.bgsm", "b.bgsm", 0.5f), ("", "dropped.bgsm", null));
+        var inherited = Swap(_master, ("c.bgsm", "d.bgsm", null));
+        var stat = Static(_master, "Rock.nif");
+        stat.Model!.MaterialSwap.SetTo(inherited.FormKey);
+        stat.Model.ColorRemappingIndex = 0.25f;
+        var swaying = Static(_master, "Tree.nif");
+        (swaying.LeafAmplitude, swaying.LeafFrequency) = (2, 3);
+        var group = new StaticCollection(_master) { Model = new Model { File = "Group.nif" } };
+        _master.StaticCollections.Add(group);
+        var chair = new Furniture(_master) { Model = new Model { File = "Chair.nif" } };
+        _master.Furniture.Add(chair);
+        var marker = new MiscItem(_master);
+        _master.MiscItems.Add(marker);
+        var cell = Interior(_master);
+        var swapped = Place(_master, cell, stat, new P3Float(0, 0, 0));
+        swapped.MaterialSwap.SetTo(own.FormKey);
+        Place(_master, cell, stat, new P3Float(1, 0, 0));
+        Place(_master, cell, swaying, new P3Float(2, 0, 0));
+        Place(_master, cell, group, new P3Float(3, 0, 0));
+        Place(_master, cell, chair, new P3Float(4, 0, 0));
+        Place(_master, cell, marker, new P3Float(5, 0, 0));
+
+        var refs = Reader().Read(cell.FormKey, build: true).Refs;
+
+        refs.Count.ShouldBe(5);
+        refs[0].Swap.ShouldBe([new PrevisSubstitution("a.bgsm", "b.bgsm", 0.5f)]);
+        refs[1].Swap.ShouldBe([new PrevisSubstitution("c.bgsm", "d.bgsm", null)]);
+        (refs[1].Kind, refs[1].Model, refs[1].Remap, refs[1].Leaf).ShouldBe((PrevisBaseKind.Static, "Rock.nif", 0.25f, Vector2.One));
+        refs[2].Leaf.ShouldBe(new Vector2(2, 3));
+        (refs[3].Kind, refs[3].Leaf).ShouldBe((PrevisBaseKind.StaticCollection, null));
+        (refs[4].Kind, refs[4].Leaf).ShouldBe((PrevisBaseKind.Furniture, Vector2.One));
+    }
+
+    [Fact]
+    public void WhatKeepsAReferenceApartIsReadFromItsRecord()
+    {
+        var wall = Static(_master, "Wall.nif");
+        var keyword = new Keyword(_master);
+        _master.Keywords.Add(keyword);
+        var cell = Interior(_master);
+        var parent = Place(_master, cell, wall, new P3Float(0, 0, 0));
+        var placed = Place(_master, cell, wall, new P3Float(0, 0, 0));
+        placed.EnableParent = new EnableParent { Reference = parent.ToLink<IPlacedGetter>() };
+        placed.VirtualMachineAdapter = new VirtualMachineAdapter();
+        placed.LinkedReferences.Add(new LinkedReferences { KeywordOrReference = keyword.ToLink<IKeywordLinkedReferenceGetter>(), Reference = parent.ToLink<IPlacedGetter>() });
+        placed.LinkedReferences.Add(new LinkedReferences { Reference = parent.ToLink<IPlacedGetter>() });
+        placed.MajorRecordFlagsRaw = 0x800;
+
+        var read = Reader().Read(cell.FormKey, build: false).Refs[1];
+
+        read.Facts.ShouldBe(PrevisFacts.EnableParent | PrevisFacts.Scripted);
+        read.Linked.ShouldBe([keyword.FormKey.ID, 0u]);
+        read.RefFlags.ShouldBe(0x800u);
+    }
+
+    [Fact]
+    public void AnExteriorTakesItsTerrainElseItsParentsAndTheWorldspacesPersistentReferencesInItsGrid()
+    {
+        var parent = Worldspace(_master);
+        var parentCell = Exterior(_master, parent, 1, 2);
+        parentCell.Landscape = Land(_master, 7, 5);
+        var world = Worldspace(_master);
+        world.Parent = new WorldspaceParent { Worldspace = parent.ToLink(), Flags = WorldspaceParent.Flag.UseLandData };
+        world.LandDefaults = new WorldspaceLandDefaults { DefaultLandHeight = -100 };
+        var own = Exterior(_master, world, 0, 0);
+        own.Landscape = Land(_master, 3, -2);
+        var borrowing = Exterior(_master, world, 1, 2);
+        var wall = Static(_master, "Wall.nif");
+        world.TopCell = new Cell(_master);
+        var inside = Place(_master, world.TopCell, wall, new P3Float((1 * 4096) + 10, (2 * 4096) + 10, 0), persistent: true);
+        Place(_master, world.TopCell, wall, new P3Float(10, 10, 0), persistent: true);
+        var reader = Reader();
+
+        var a = reader.Read(own.FormKey, build: true).Exterior!;
+        var b = reader.Read(borrowing.FormKey, build: true);
+
+        (a.WorldspaceId, a.WorldspacePlugin, a.X, a.Y, a.DefaultLand).ShouldBe((world.FormKey.ID, "Master.esm", 0, 0, -100f));
+        (a.Land!.FormId, a.Land.Offset, a.Land.Deltas[(1 * 33) + 2]).ShouldBe((own.Landscape.FormKey.ID, 3f, (sbyte)-2));
+        (b.Exterior!.Land!.Offset, b.Exterior.Land.Deltas[(1 * 33) + 2]).ShouldBe((7f, (sbyte)5));
+        b.Refs.Select(r => r.FormId).ShouldBe([inside.FormKey.ID]);
+    }
+
+    [Fact]
+    public void ARecipesReferenceNearAWorkbenchIsMarkedAndOneFarAwayIsNot()
+    {
+        var workshop = new Keyword(_master) { EditorID = "WorkshopKeyword" };
+        _master.Keywords.Add(workshop);
+        _master.DefaultObjects.Add(new DefaultObject(_master) { EditorID = "Workshop", Object = workshop.ToNullableLink<IFallout4MajorRecordGetter>() });
+        var bench = new Furniture(_master) { Model = new Model { File = "Bench.nif" }, Keywords = [workshop.ToLink()] };
+        _master.Furniture.Add(bench);
+        var crate = Static(_master, "Crate.nif");
+        _master.ConstructibleObjects.Add(new ConstructibleObject(_master) { CreatedObject = crate.ToNullableLink<IConstructibleObjectTargetGetter>() });
+        var cell = Interior(_master);
+        Place(_master, cell, bench, new P3Float(0, 0, 0));
+        Place(_master, cell, crate, new P3Float(4000, 0, 0));
+        Place(_master, cell, crate, new P3Float(6000, 0, 0));
+
+        var refs = Reader().Read(cell.FormKey, build: true).Refs;
+
+        refs.Select(r => r.Facts.HasFlag(PrevisFacts.Workshop)).ShouldBe([false, true, false]);
+    }
+
+    private IReadOnlyList<IFallout4ModGetter> Mods => [_master, _mod];
+
+    private PrevisCellReader Reader() => new(Mods, Mods.ToImmutableLinkCache(), [_master.ModKey, _mod.ModKey, Patch]);
+
+    private static Static Static(Fallout4Mod mod, string model)
+    {
+        var s = new Static(mod) { Model = new Model { File = model }, ObjectBounds = new ObjectBounds { First = new P3Int16(-1, -1, -1), Second = new P3Int16(1, 1, 1) } };
+        mod.Statics.Add(s);
+        return s;
+    }
+
+    private static MaterialSwap Swap(Fallout4Mod mod, params (string From, string To, float? Remap)[] subs)
+    {
+        var s = new MaterialSwap(mod);
+        s.Substitutions.AddRange(subs.Select(x => new MaterialSubstitution { OriginalMaterial = x.From, ReplacementMaterial = x.To, ColorRemappingIndex = x.Remap }));
+        mod.MaterialSwaps.Add(s);
+        return s;
+    }
+
+    private static Cell Interior(Fallout4Mod mod)
+    {
+        var cell = new Cell(mod) { Flags = Cell.Flag.IsInteriorCell };
+        mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [cell] }] });
+        return cell;
+    }
+
+    private static Cell Override(Fallout4Mod mod, Cell cell)
+    {
+        var over = new Cell(cell.FormKey, Fallout4Release.Fallout4) { Flags = cell.Flags };
+        mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [over] }] });
+        return over;
+    }
+
+    private static Worldspace Worldspace(Fallout4Mod mod)
+    {
+        var world = new Worldspace(mod);
+        mod.Worldspaces.Add(world);
+        return world;
+    }
+
+    private static Cell Exterior(Fallout4Mod mod, Worldspace world, int x, int y)
+    {
+        var cell = new Cell(mod) { Grid = new CellGrid { Point = new P2Int(x, y) } };
+        world.SubCells.Add(new WorldspaceBlock { BlockNumberX = 0, BlockNumberY = 0, Items = [new WorldspaceSubBlock { BlockNumberX = 0, BlockNumberY = 0, Items = [cell] }] });
+        return cell;
+    }
+
+    private static Landscape Land(Fallout4Mod mod, float offset, sbyte at2x1)
+    {
+        var map = new Array2d<sbyte>(new P2Int(33, 33), 0);
+        map[2, 1] = at2x1;
+        return new Landscape(mod) { VertexHeightMap = new LandscapeVertexHeightMap { Offset = offset, HeightMap = map } };
+    }
+
+    private static PlacedObject Place(Fallout4Mod mod, Cell cell, IFallout4MajorRecordGetter baseRecord, P3Float at, bool persistent = false)
+    {
+        var placed = new PlacedObject(mod) { Base = new FormLinkNullable<IPlaceableObjectGetter>(baseRecord.FormKey), Position = at };
+        (persistent ? cell.Persistent : cell.Temporary).Add(placed);
+        return placed;
+    }
+}

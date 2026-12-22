@@ -5,7 +5,9 @@ using System.Reflection;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists.Reading;
+using PatchStudio.Core.Patching;
 using PatchStudio.Tools;
 
 namespace PatchStudio.Previsibine;
@@ -16,7 +18,11 @@ namespace PatchStudio.Previsibine;
 public sealed class PrevisTool(string name, PrevisCells cells) : ITool
 {
     /// <summary>What its layers name their generator by.</summary>
-    public const string Id = "previsibine";
+    public static string Made { get; } = ToolGenerator.Of(ToolKind.Previsibine);
+
+    /// <summary>The version it runs at: previsibine's commit.</summary>
+    public static string Current { get; } =
+        typeof(PrevisTool).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "Previsibine")?.Value ?? "";
 
     /// <summary>The setting holding <see cref="PrevisCells"/>.</summary>
     public const string CellsSetting = "cells";
@@ -26,10 +32,9 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
 
     public string Name => name;
 
-    public string Generator => Id;
+    public string Generator => Made;
 
-    public string Version { get; } =
-        typeof(PrevisTool).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "Previsibine")?.Value ?? "";
+    public string Version => Current;
 
     public IReadOnlyDictionary<string, object> Settings => new Dictionary<string, object>(StringComparer.Ordinal) { [CellsSetting] = cells.ToString() };
 

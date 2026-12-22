@@ -44,6 +44,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <MenuItem Name="AddTerrain" Header="{x:Static res:Strings.TerrainAdd}" ToolTip.Tip="{x:Static res:Strings.TerrainAddTip}" Command="{Binding AddTerrain}" IsVisible="{Binding OffersLod}" />
             <MenuItem Name="AddDynDolod" Header="{x:Static res:Strings.LodAdd}" ToolTip.Tip="{x:Static res:Strings.LodAddTip}" Command="{Binding AddDynDolod}" IsVisible="{Binding OffersLod}" />
             <Separator />
+            <MenuItem Name="AddPrevis" Header="{x:Static res:Strings.PrevisAdd}" ToolTip.Tip="{x:Static res:Strings.PrevisAddTip}" Command="{Binding AddPrevis}" IsVisible="{Binding OffersPrevis}" />
             <MenuItem Name="AddProgram" Header="{x:Static res:Strings.ProgramAdd}" ToolTip.Tip="{x:Static res:Strings.ProgramAddTip}" Command="{Binding AddProgram}" />
           </MenuFlyout>
         </DropDownButton.Flyout>
@@ -156,6 +157,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Header="{x:Static res:Strings.TerrainSetUp}" IsVisible="{Binding IsTerrain}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetUpLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.GrassSettings}" IsVisible="{Binding IsGrass}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
                 <MenuItem Name="ClearBuiltItem" Header="{x:Static res:Strings.LayersClearBuilt}" IsVisible="{Binding IsBuilt}" IsEnabled="{Binding HasBuiltFiles}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ClearBuilt}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.PrevisSettings}" IsVisible="{Binding IsPrevis}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetCells}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersShowEdits}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ShowEdits}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersFilterRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).FilterRecords}" CommandParameter="{Binding}" />

@@ -7944,4 +7944,37 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="EditsToggleRecords" xml:space="preserve">
     <value>Afficher ou masquer les enregistrements</value>
   </data>
+  <data name="PrevisAdd" xml:space="preserve">
+    <value>Pre_combines et previs…</value>
+  </data>
+  <data name="PrevisAddTip" xml:space="preserve">
+    <value>Générer les meshes précombinés et le previs de cellules dans une nouvelle couche</value>
+  </data>
+  <data name="PrevisTitle" xml:space="preserve">
+    <value>Precombines et previs</value>
+  </data>
+  <data name="PrevisName" xml:space="preserve">
+    <value>Precombines et previs</value>
+  </data>
+  <data name="PrevisIntro" xml:space="preserve">
+    <value>Choisis les cellules à générer. La couche fournit ses fichiers avec son propre plugin, Previsibine.esp, qui doit se charger après tout plugin modifiant ces cellules, y compris celui du projet.</value>
+  </data>
+  <data name="PrevisCellsProject" xml:space="preserve">
+    <value>Cellules que le _projet modifie</value>
+  </data>
+  <data name="PrevisCellsProjectTip" xml:space="preserve">
+    <value>Cellules dont l'enregistrement ou les références sont modifiés par une couche sous celle-ci</value>
+  </data>
+  <data name="PrevisCellsAll" xml:space="preserve">
+    <value>_Toutes les cellules</value>
+  </data>
+  <data name="PrevisCellsAllTip" xml:space="preserve">
+    <value>Toutes les cellules de l'ordre de chargement, ce qui prend bien plus de temps</value>
+  </data>
+  <data name="PrevisSettings" xml:space="preserve">
+    <value>Cellules…</value>
+  </data>
+  <data name="PrevisSaveAndBuild" xml:space="preserve">
+    <value>_Enregistrer et générer</value>
+  </data>
 </root>

@@ -49,6 +49,7 @@
     <ProjectReference Include="..\PatchStudio.Pandora\PatchStudio.Pandora.csproj" />
     <ProjectReference Include="..\PatchStudio.PgPatcher\PatchStudio.PgPatcher.csproj" />
     <ProjectReference Include="..\PatchStudio.Svg\PatchStudio.Svg.csproj" />
+    <ProjectReference Include="..\PatchStudio.Previsibine\PatchStudio.Previsibine.csproj" />
     <ProjectReference Include="..\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
     <ProjectReference Include="..\PatchStudio.Synthesis.Json\PatchStudio.Synthesis.Json.csproj" />
     <!-- a program of its own, run from beside the app -->

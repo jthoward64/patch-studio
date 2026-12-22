@@ -7944,4 +7944,37 @@
   <data name="EditsToggleRecords" xml:space="preserve">
     <value>Показать или скрыть записи</value>
   </data>
+  <data name="PrevisAdd" xml:space="preserve">
+    <value>Pre_combines и previs…</value>
+  </data>
+  <data name="PrevisAddTip" xml:space="preserve">
+    <value>Собрать предкомбинированные меши и previs для ячеек в новый слой</value>
+  </data>
+  <data name="PrevisTitle" xml:space="preserve">
+    <value>Precombines и previs</value>
+  </data>
+  <data name="PrevisName" xml:space="preserve">
+    <value>Precombines и previs</value>
+  </data>
+  <data name="PrevisIntro" xml:space="preserve">
+    <value>Выберите, какие ячейки собрать. Слой поставляет свои файлы с собственным плагином Previsibine.esp, который должен загружаться после каждого плагина, меняющего эти ячейки, включая плагин проекта.</value>
+  </data>
+  <data name="PrevisCellsProject" xml:space="preserve">
+    <value>Ячейки, которые меняет _проект</value>
+  </data>
+  <data name="PrevisCellsProjectTip" xml:space="preserve">
+    <value>Ячейки, запись или ссылки которых меняет слой ниже этого</value>
+  </data>
+  <data name="PrevisCellsAll" xml:space="preserve">
+    <value>_Все ячейки</value>
+  </data>
+  <data name="PrevisCellsAllTip" xml:space="preserve">
+    <value>Все ячейки порядка загрузки, что занимает гораздо больше времени</value>
+  </data>
+  <data name="PrevisSettings" xml:space="preserve">
+    <value>Ячейки…</value>
+  </data>
+  <data name="PrevisSaveAndBuild" xml:space="preserve">
+    <value>_Сохранить и собрать</value>
+  </data>
 </root>

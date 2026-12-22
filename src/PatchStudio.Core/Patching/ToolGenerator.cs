@@ -28,6 +28,7 @@ public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, ILayerTool?
         [ToolKind.LipGenerator] = "lipgenerator",
         [ToolKind.XVaSynth] = "xvasynth",
         [ToolKind.Custom] = "custom",
+        [ToolKind.Previsibine] = "previsibine",
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, ToolKind> Kinds = Ids.ToFrozenDictionary(i => Prefix + i.Value, i => i.Key, StringComparer.Ordinal);

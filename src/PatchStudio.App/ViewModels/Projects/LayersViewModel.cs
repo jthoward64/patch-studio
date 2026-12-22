@@ -181,6 +181,8 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>Whether one of the user's programs makes the layer.</summary>
     public bool IsProgram => Run?.Generator == PatchStudio.Tools.CustomTool.Made;
 
+    public bool IsPrevis => Run?.Generator == global::PatchStudio.Previsibine.PrevisTool.Made;
+
     /// <summary>Whether it is made for far away.</summary>
     public bool IsLod => IsDynDolod || IsTerrain;
 
@@ -334,6 +336,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private readonly Pandora.PandoraRunner? _pandora;
     private readonly LipSync.LipRunner? _lips;
     private readonly VoiceSynth.SynthRunner? _synth;
+    private readonly Previsibine.PrevisRunner? _previs;
     private readonly Tools.DerivedLayerRunner? _derived;
     private readonly DynDolod.LodRunners? _lod;
     private readonly Tools.LayerBuilders? _builders;
@@ -358,16 +361,18 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <param name="derived">Adds and builds derived layers.</param>
     /// <param name="lips">Adds and builds LipGenerator layers.</param>
     /// <param name="synth">Adds and builds xVASynth layers.</param>
+    /// <param name="previs">Adds and builds previs layers.</param>
     /// <param name="canRerun">Whether a layer can be run again now, such as while no other work runs; always when null.</param>
     public LayersViewModel(
         Func<ProjectSession?> session, Func<Project> project, Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change, Func<string, Task> activate, IObservable<Unit> changed,
         Tools.LayerBuilders? builders = null, Action<IReadOnlySet<Mutagen.Bethesda.Plugins.FormKey>>? select = null, Func<Task>? addSynthesis = null,
         Action<string, string>? filter = null, Func<string, string, Task>? showEdits = null, IObservable<bool>? canRerun = null, BodySlide.BodySlideRunner? bodySlide = null,
         PgPatcher.PgPatcherRunner? pgPatcher = null, Pandora.PandoraRunner? pandora = null, DynDolod.LodRunners? lod = null, CustomPrograms.ProgramRunner? programs = null,
-        Func<string, Task>? showHealth = null, NpcAppearance.NpcAppearanceRunner? npcAppearance = null, Tools.DerivedLayerRunner? derived = null, LipSync.LipRunner? lips = null, VoiceSynth.SynthRunner? synth = null)
+        Func<string, Task>? showHealth = null, NpcAppearance.NpcAppearanceRunner? npcAppearance = null, Tools.DerivedLayerRunner? derived = null, LipSync.LipRunner? lips = null, VoiceSynth.SynthRunner? synth = null,
+        Previsibine.PrevisRunner? previs = null)
     {
         ShowHealthOf = ReactiveCommand.CreateFromTask<LayerRow>(r => showHealth?.Invoke(r.Id) ?? Task.CompletedTask);
-        (_bodySlide, _pgPatcher, _pandora, _lod, _builders, _derived, _lips, _synth) = (bodySlide, pgPatcher, pandora, lod, builders, derived, lips, synth);
+        (_bodySlide, _pgPatcher, _pandora, _lod, _builders, _derived, _lips, _synth, _previs) = (bodySlide, pgPatcher, pandora, lod, builders, derived, lips, synth, previs);
         AddBodySlide = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync() ?? Task.CompletedTask, canRerun);
         ChooseOutfits = ReactiveCommand.CreateFromTask<IReadOnlyCollection<Core.Projects.OutfitId>>(o => bodySlide?.ChooseAsync(o) ?? Task.CompletedTask, canRerun);
         AddCustomOutfits = ReactiveCommand.CreateFromTask(() => bodySlide?.AddAsync(custom: true) ?? Task.CompletedTask, canRerun);
@@ -393,6 +398,8 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         SetUpLod = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => LodOf(r)?.SetUpAsync(r.Id)), canRerun);
         BuildFreshLod = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => LodOf(r)?.BuildAsync(r.Id, fresh: true, CancellationToken.None)), canRerun);
         AddProgram = ReactiveCommand.CreateFromTask(() => programs?.AddAsync() ?? Task.CompletedTask, canRerun);
+        AddPrevis = ReactiveCommand.CreateFromTask(() => previs?.AddAsync() ?? Task.CompletedTask, canRerun);
+        SetCells = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => previs?.ChooseAsync(r.Id)), canRerun);
         RunFromScratch = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => programs?.RerunAsync(r.Id, last: false)), canRerun);
         RunFromLast = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => programs?.RerunAsync(r.Id, last: true)), canRerun);
         AddSynthesis = ReactiveCommand.CreateFromTask(() => addSynthesis?.Invoke() ?? Task.CompletedTask);
@@ -451,7 +458,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddLips.ThrownExceptions, SetLips.ThrownExceptions, AddSynth.ThrownExceptions, SetSynth.ThrownExceptions, PickFields.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, ClearBuilt.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddLips.ThrownExceptions, SetLips.ThrownExceptions, AddSynth.ThrownExceptions, SetSynth.ThrownExceptions, PickFields.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, AddPrevis.ThrownExceptions, SetCells.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, ClearBuilt.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -581,6 +588,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Runs one of the user's programs into a new layer.</summary>
     public ReactiveCommand<Unit, Unit> AddProgram { get; }
 
+    /// <summary>Asks which cells to build, then builds their precombines and previs into a new layer.</summary>
+    public ReactiveCommand<Unit, Unit> AddPrevis { get; }
+
+    /// <summary>Asks again which cells a previs layer builds.</summary>
+    public ReactiveCommand<LayerRow, Unit> SetCells { get; }
+
     /// <summary>Runs the program that made the layer again, showing it only the layers below.</summary>
     public ReactiveCommand<LayerRow, Unit> RunFromScratch { get; }
 
@@ -610,6 +623,13 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Whether Pandora takes the project's game.</summary>
     public bool OffersPandora
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Whether previsibine builds the project's game.</summary>
+    public bool OffersPrevis
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -801,6 +821,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             { Settings: LipChoices } => _lips?.ChooseAsync(layer, highlight),
             { Settings: VoiceChoices } => _synth?.ChooseAsync(layer, highlight),
             { Settings: DerivedSettings { Kind: DerivedLayer.RestoredFields } } => _derived?.ChooseAsync(layer, highlight),
+            _ when Previsibine.PrevisRunner.Made(found) => _previs?.ChooseAsync(layer, highlight),
             _ => _lod?.Of(found)?.ChooseAsync(layer, highlight),
         };
         if (opening is null)
@@ -831,6 +852,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         ToolKind.XVaSynth => AddSynth,
         ToolKind.BodySlide => AddBodySlide,
         ToolKind.Custom => AddProgram,
+        ToolKind.Previsibine => AddPrevis,
         _ => throw new ArgumentOutOfRangeException(nameof(tool), tool, null),
     };
 
@@ -935,6 +957,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         OffersSynth = session is not null && VoiceSynth.SynthRunner.Makes(session);
         OffersPandora = session is not null && Pandora.PandoraRunner.Patches(session);
         OffersPgPatcher = session is not null && PgPatcher.PgPatcherRunner.Patches(session);
+        OffersPrevis = session is not null && Previsibine.PrevisRunner.Builds(session);
         Targets = session is null ? [] : WriterText.Targets(session.Patchers.Writers);
         LayerTreeRow Row(StackItem item) => item switch
         {

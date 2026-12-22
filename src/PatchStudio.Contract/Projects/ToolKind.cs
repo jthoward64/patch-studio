@@ -32,4 +32,7 @@ public enum ToolKind
 
     /// <summary>A program the user set up.</summary>
     Custom,
+
+    /// <summary>previsibine, building precombines and previs.</summary>
+    Previsibine,
 }

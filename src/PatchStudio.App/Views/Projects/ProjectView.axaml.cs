@@ -200,6 +200,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new LipSync.LipWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskSynth.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new VoiceSynth.SynthWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskPrevis.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Previsibine.PrevisWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskRestoredFields.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new RestoredFields.RestoredFieldsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskDynDolod.Settings.RegisterHandler(async context =>

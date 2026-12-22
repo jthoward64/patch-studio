@@ -7944,4 +7944,37 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="EditsToggleRecords" xml:space="preserve">
     <value>Mostrar u ocultar registros</value>
   </data>
+  <data name="PrevisAdd" xml:space="preserve">
+    <value>Pre_combines y previs…</value>
+  </data>
+  <data name="PrevisAddTip" xml:space="preserve">
+    <value>Generar mallas precombinadas y previs de celdas en una capa nueva</value>
+  </data>
+  <data name="PrevisTitle" xml:space="preserve">
+    <value>Precombines y previs</value>
+  </data>
+  <data name="PrevisName" xml:space="preserve">
+    <value>Precombines y previs</value>
+  </data>
+  <data name="PrevisIntro" xml:space="preserve">
+    <value>Elige qué celdas generar. La capa incluye sus archivos con un plugin propio, Previsibine.esp, que debe cargarse después de todo plugin que cambie esas celdas, incluido el del proyecto.</value>
+  </data>
+  <data name="PrevisCellsProject" xml:space="preserve">
+    <value>Celdas que cambia el _proyecto</value>
+  </data>
+  <data name="PrevisCellsProjectTip" xml:space="preserve">
+    <value>Celdas cuyo registro o referencias cambia una capa por debajo de esta</value>
+  </data>
+  <data name="PrevisCellsAll" xml:space="preserve">
+    <value>_Todas las celdas</value>
+  </data>
+  <data name="PrevisCellsAllTip" xml:space="preserve">
+    <value>Todas las celdas del orden de carga, lo que tarda mucho más</value>
+  </data>
+  <data name="PrevisSettings" xml:space="preserve">
+    <value>Celdas…</value>
+  </data>
+  <data name="PrevisSaveAndBuild" xml:space="preserve">
+    <value>_Guardar y generar</value>
+  </data>
 </root>

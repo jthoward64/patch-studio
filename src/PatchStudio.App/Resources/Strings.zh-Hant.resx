@@ -7944,4 +7944,37 @@
   <data name="EditsToggleRecords" xml:space="preserve">
     <value>顯示或隱藏記錄</value>
   </data>
+  <data name="PrevisAdd" xml:space="preserve">
+    <value>Precombines 與 Previs(_C)…</value>
+  </data>
+  <data name="PrevisAddTip" xml:space="preserve">
+    <value>將儲存格的預合併網格與 previs 建置到新圖層</value>
+  </data>
+  <data name="PrevisTitle" xml:space="preserve">
+    <value>Precombines 與 Previs</value>
+  </data>
+  <data name="PrevisName" xml:space="preserve">
+    <value>Precombines 與 Previs</value>
+  </data>
+  <data name="PrevisIntro" xml:space="preserve">
+    <value>選擇要建置的儲存格。此圖層透過自己的外掛 Previsibine.esp 提供檔案，此外掛必須在每個變更這些儲存格的外掛之後載入，包括專案自己的外掛。</value>
+  </data>
+  <data name="PrevisCellsProject" xml:space="preserve">
+    <value>專案變更的儲存格(_P)</value>
+  </data>
+  <data name="PrevisCellsProjectTip" xml:space="preserve">
+    <value>其紀錄或參照被此圖層下方的圖層變更的儲存格</value>
+  </data>
+  <data name="PrevisCellsAll" xml:space="preserve">
+    <value>所有儲存格(_E)</value>
+  </data>
+  <data name="PrevisCellsAllTip" xml:space="preserve">
+    <value>載入順序中的所有儲存格，耗時會長得多</value>
+  </data>
+  <data name="PrevisSettings" xml:space="preserve">
+    <value>儲存格…</value>
+  </data>
+  <data name="PrevisSaveAndBuild" xml:space="preserve">
+    <value>儲存並建置(_S)</value>
+  </data>
 </root>

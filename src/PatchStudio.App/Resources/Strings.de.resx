@@ -7944,4 +7944,37 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="EditsToggleRecords" xml:space="preserve">
     <value>Records ein- oder ausblenden</value>
   </data>
+  <data name="PrevisAdd" xml:space="preserve">
+    <value>Pre_combines und Previs…</value>
+  </data>
+  <data name="PrevisAddTip" xml:space="preserve">
+    <value>Vorkombinierte Meshes und Previs für Zellen in eine neue Ebene bauen</value>
+  </data>
+  <data name="PrevisTitle" xml:space="preserve">
+    <value>Precombines und Previs</value>
+  </data>
+  <data name="PrevisName" xml:space="preserve">
+    <value>Precombines und Previs</value>
+  </data>
+  <data name="PrevisIntro" xml:space="preserve">
+    <value>Wähle, welche Zellen gebaut werden. Die Ebene liefert ihre Dateien mit einem eigenen Plugin, Previsibine.esp, das nach jedem Plugin laden muss, das diese Zellen ändert, auch nach dem des Projekts.</value>
+  </data>
+  <data name="PrevisCellsProject" xml:space="preserve">
+    <value>Zellen, die das _Projekt ändert</value>
+  </data>
+  <data name="PrevisCellsProjectTip" xml:space="preserve">
+    <value>Zellen, deren Datensatz oder Referenzen eine Ebene unter dieser ändert</value>
+  </data>
+  <data name="PrevisCellsAll" xml:space="preserve">
+    <value>_Alle Zellen</value>
+  </data>
+  <data name="PrevisCellsAllTip" xml:space="preserve">
+    <value>Alle Zellen der Ladereihenfolge, was viel länger dauert</value>
+  </data>
+  <data name="PrevisSettings" xml:space="preserve">
+    <value>Zellen…</value>
+  </data>
+  <data name="PrevisSaveAndBuild" xml:space="preserve">
+    <value>_Speichern und bauen</value>
+  </data>
 </root>

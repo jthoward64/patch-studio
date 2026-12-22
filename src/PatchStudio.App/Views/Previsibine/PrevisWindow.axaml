@@ -1,0 +1,28 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Previsibine"
+        x:Class="PatchStudio.Views.Previsibine.PrevisWindow"
+        x:DataType="vm:PrevisViewModel"
+        Title="{x:Static res:Strings.PrevisTitle}"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="{StaticResource DialogPadding}" Spacing="{StaticResource FormRowSpacing}">
+    <TextBlock Text="{x:Static res:Strings.PrevisIntro}" TextWrapping="Wrap" />
+    <RadioButton Name="ProjectCells" GroupName="Cells" Content="{x:Static res:Strings.PrevisCellsProject}" ToolTip.Tip="{x:Static res:Strings.PrevisCellsProjectTip}"
+                 IsChecked="{Binding ProjectCells}" />
+    <RadioButton Name="AllCells" GroupName="Cells" Content="{x:Static res:Strings.PrevisCellsAll}" ToolTip.Tip="{x:Static res:Strings.PrevisCellsAllTip}"
+                 IsChecked="{Binding AllCells}" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Name="AddAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolAddAndBuild}" Click="Save"
+              IsVisible="{Binding Saving.Adding}" IsDefault="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="SaveAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PrevisSaveAndBuild}" Click="Save"
+              IsVisible="{Binding !Saving.Adding}" IsDefault="{Binding !Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+  </StackPanel>
+</Window>

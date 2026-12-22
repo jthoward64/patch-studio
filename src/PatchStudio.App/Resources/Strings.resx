@@ -7998,4 +7998,37 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="EditsToggleRecords" xml:space="preserve">
     <value>Show or hide records</value>
   </data>
+  <data name="PrevisAdd" xml:space="preserve">
+    <value>Pre_combines and Previs…</value>
+  </data>
+  <data name="PrevisAddTip" xml:space="preserve">
+    <value>Build precombined meshes and previs for cells into a new layer</value>
+  </data>
+  <data name="PrevisTitle" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="PrevisName" xml:space="preserve">
+    <value>Precombines and Previs</value>
+  </data>
+  <data name="PrevisIntro" xml:space="preserve">
+    <value>Choose which cells to build. The layer ships its files with a plugin of its own, Previsibine.esp, which has to load after every plugin changing those cells, the project's own included.</value>
+  </data>
+  <data name="PrevisCellsProject" xml:space="preserve">
+    <value>Cells the _project changes</value>
+  </data>
+  <data name="PrevisCellsProjectTip" xml:space="preserve">
+    <value>Cells whose record or references a layer below this one changes</value>
+  </data>
+  <data name="PrevisCellsAll" xml:space="preserve">
+    <value>_Every cell</value>
+  </data>
+  <data name="PrevisCellsAllTip" xml:space="preserve">
+    <value>Every cell of the load order, which takes far longer</value>
+  </data>
+  <data name="PrevisSettings" xml:space="preserve">
+    <value>Cells…</value>
+  </data>
+  <data name="PrevisSaveAndBuild" xml:space="preserve">
+    <value>_Save and Build</value>
+  </data>
 </root>

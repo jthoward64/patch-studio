@@ -16,7 +16,7 @@ internal static class SkyrimTexts
             or (IRegionGetter { Map: not null }, RecordText.MapName) or (IBookGetter, RecordText.BookText) or (IDialogResponsesGetter, RecordText.Prompt)
             or (IPlacedObjectGetter { MapMarker: not null }, RecordText.MarkerName) or (IGameSettingStringGetter, RecordText.SettingText) => index is null,
         (IMessageGetter message, RecordText.ButtonText) => index is { } i && i >= 0 && i < message.MenuButtons.Count,
-        (IPerkGetter perk, RecordText.ChoiceLabel) => index is { } i && Choices(perk).Any(c => c.Flags.FragmentIndex == i),
+        (IPerkGetter perk, RecordText.ChoiceLabel) => index is { } i && Choices(perk).Any(c => c.Flags?.FragmentIndex == i),
         (IPerkGetter perk, RecordText.PerkText) => index is { } i && i >= 0 && i < TextEntries(perk).Count(),
         (IQuestGetter quest, RecordText.ObjectiveText) => index is { } i && quest.Objectives.Any(o => o.Index == i),
         (IDialogResponsesGetter info, RecordText.ResponseText) => index is { } i && info.Responses.Any(r => r.ResponseNumber == i),
@@ -35,7 +35,7 @@ internal static class SkyrimTexts
         (IPlacedObjectGetter r, RecordText.MarkerName, null) => r.MapMarker?.Name?.String,
         (IGameSettingStringGetter r, RecordText.SettingText, null) => r.Data?.String,
         (IMessageGetter r, RecordText.ButtonText, { } i) when i >= 0 && i < r.MenuButtons.Count => r.MenuButtons[i].Text?.String,
-        (IPerkGetter r, RecordText.ChoiceLabel, { } i) => Choices(r).FirstOrDefault(c => c.Flags.FragmentIndex == i)?.ButtonLabel?.String,
+        (IPerkGetter r, RecordText.ChoiceLabel, { } i) => Choices(r).FirstOrDefault(c => c.Flags?.FragmentIndex == i)?.ButtonLabel?.String,
         (IPerkGetter r, RecordText.PerkText, { } i) => TextEntries(r).ElementAtOrDefault(i)?.Text.String,
         (IQuestGetter r, RecordText.ObjectiveText, { } i) => r.Objectives.FirstOrDefault(o => o.Index == i)?.DisplayText?.String,
         (IDialogResponsesGetter r, RecordText.ResponseText, { } i) => r.Responses.FirstOrDefault(x => x.ResponseNumber == i)?.Text.String,
@@ -77,7 +77,7 @@ internal static class SkyrimTexts
                 r.MenuButtons[index!.Value].Text = value;
                 break;
             case (IPerk r, RecordText.ChoiceLabel):
-                foreach (var choice in r.Effects.OfType<PerkEntryPointAddActivateChoice>().Where(c => c.Flags.FragmentIndex == index))
+                foreach (var choice in r.Effects.OfType<PerkEntryPointAddActivateChoice>().Where(c => c.Flags?.FragmentIndex == index))
                 {
                     choice.ButtonLabel = value;
                 }

@@ -56,7 +56,7 @@ internal sealed class SkyrimVoiceLines : IVoiceLines
             var name = Name(quest.EditorID ?? "", topic.EditorID ?? "");
             return new(
                 record.FormKey, topic.FormKey, quest.FormKey,
-                topic.Category == DialogTopic.CategoryEnum.Scene && scenes.TryGetValue(topic.FormKey, out var alias) ? alias : null,
+                topic.Subtype == DialogTopic.SubtypeEnum.Scene && scenes.TryGetValue(topic.FormKey, out var alias) ? alias : null,
                 topic.Subtype == DialogTopic.SubtypeEnum.SharedInfo, !record.ResponseData.IsNull,
                 record.Speaker.IsNull ? null : record.Speaker.FormKey,
                 [.. record.Conditions.Select(quests.Condition)],

@@ -230,9 +230,9 @@ internal sealed class ProjectDockFactory(ProjectViewModel project) : Factory
     }
 
     // Dock closes a pinned panel by unpinning it into a new dock, which stays in the layout empty
-    public override void CloseDockable(IDockable dockable)
+    public override void CloseDockable(IDockable? dockable)
     {
-        if (dockable.Owner is not IRootDock root || !PinnedOf(root).Contains(dockable))
+        if (dockable?.Owner is not IRootDock root || !PinnedOf(root).Contains(dockable))
         {
             base.CloseDockable(dockable);
             return;

@@ -39,12 +39,8 @@ internal static partial class Program
         .With(X11Options())
         .UseReactiveUI(_ => { });
 
-    internal static WaylandPlatformOptions WaylandOptions()
-    {
-        var options = WindowSession.WaylandOptions();
-        options.AppId = DesktopEntry.Id;
-        return options;
-    }
+    // Needs the xdg-session-management fork of Avalonia.Wayland: start from WindowSession.WaylandOptions()
+    internal static WaylandPlatformOptions WaylandOptions() => new() { AppId = DesktopEntry.Id };
 
     internal static X11PlatformOptions X11Options() => new() { WmClass = DesktopEntry.Id };
 

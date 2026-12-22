@@ -147,7 +147,7 @@ internal sealed partial class HhsHeights
         {
             return;
         }
-        foreach (var model in new[] { gender is 0 or 2 ? addon.WorldModel?.Male?.File : null, gender is 1 or 2 ? addon.WorldModel?.Female?.File : null }.OfType<string>())
+        foreach (var model in new[] { gender is 0 or 2 ? addon.WorldModel?.Male?.File?.GivenPath : null, gender is 1 or 2 ? addon.WorldModel?.Female?.File?.GivenPath : null }.OfType<string>())
         {
             _json.TryAdd(HhsPaths.Key(model), new HhsHeight(value, source));
         }

@@ -121,7 +121,7 @@ public sealed class Fallout4FaceBuildTests : IDisposable
         piper.HeadParts.Select(h => h.FormKey).ShouldBe([hair.FormKey]);
         hair.FormKey.ModKey.ShouldBe(written.ModKey);
         hair.TextureSet.FormKey.ShouldBe(written.TextureSets.Single(t => t.EditorID == "FaceA_HairSet").FormKey);
-        hair.Model!.File.ShouldBe("FaceA/Hair.nif");
+        hair.Model!.File!.GivenPath.ShouldBe("FaceA/Hair.nif");
         written.ModHeader.MasterReferences.Select(m => m.Master).ShouldNotContain(FaceA);
     }
 

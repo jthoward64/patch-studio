@@ -35,13 +35,10 @@ the bump brings.
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.
 
-`Avalonia.Wayland` comes from a fork (xdg-session-management) packed into `build/flatpak/vendor`, which
-`nuget.config` lists as a feed, from the `patchstudio` branch of a local Avalonia checkout. Bump its package version on
+`Pandora.Library` is packed into `build/flatpak/vendor`, which `nuget.config` lists as a feed, from the `patchstudio`
+branch of a local Pandora Behaviour Engine checkout (`dotnet pack Pandora.Library.csproj`). Bump its package version on
 every repack and in `Directory.Packages.props`; NuGet's cache keys by version, so a reused one silently keeps the old
 build.
-
-`Pandora.Library` is packed into the same feed from the `patchstudio` branch of a local Pandora Behaviour Engine checkout
-(`dotnet pack Pandora.Library.csproj`), under the same rule for its version.
 
 Real modlists take gigabytes per session. Run one at a time, named explicitly and capped with `DOTNET_GCHeapHardLimit`.
 Mesh shape compares pin the profile with `MODLIST_FILE` / `PLUGINS_FILE`; never edit the mod manager's profile files.

@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Styling;
 using Dock.Avalonia.Themes.Fluent;
 using Semi.Avalonia;
@@ -33,5 +34,6 @@ public sealed class WindowDecorationsTests
     });
 
     private static List<(AvaloniaProperty?, object?)> Setters(ControlTheme theme) =>
-        [.. theme.Setters.OfType<Setter>().Where(s => s.Property?.Name != "Template").Select(s => (s.Property, s.Value))];
+        [.. theme.Setters.OfType<Setter>().Where(s => s.Property?.Name != "Template")
+            .Select(s => (s.Property, s.Value is DynamicResourceExtension resource ? resource.ResourceKey : s.Value))];
 }

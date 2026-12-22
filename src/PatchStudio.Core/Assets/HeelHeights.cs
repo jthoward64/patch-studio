@@ -161,7 +161,7 @@ public sealed class HeelHeights(ProjectSession session)
         var key = new FormKey(mod, local & 0xFFFFFF);
         IReadOnlyList<RecordKind> kinds = session.Records.FindKind("ArmorAddon") is { } kind ? [kind] : [];
         return session.Records.ResolveAmong([key], kinds).GetValueOrDefault(key)?.Record is Fallout4.IArmorAddonGetter addon
-            ? new[] { gender is 0 or 2 ? addon.WorldModel?.Male?.File : null, gender is 1 or 2 ? addon.WorldModel?.Female?.File : null }.OfType<string>()
+            ? new[] { gender is 0 or 2 ? addon.WorldModel?.Male?.File?.GivenPath : null, gender is 1 or 2 ? addon.WorldModel?.Female?.File?.GivenPath : null }.OfType<string>()
             : null;
     }
 

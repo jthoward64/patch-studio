@@ -137,7 +137,7 @@ public sealed class VoiceSolverTests : IDisposable
         var nobodys = Line(If(Fills(3)));
 
         var staged = Topic(_quest, "Staged");
-        staged.Category = DialogTopic.CategoryEnum.Scene;
+        staged.Subtype = DialogTopic.SubtypeEnum.Scene;
         var scene = _game.Scenes.AddNew("Play");
         var action = new SceneAction { Type = SceneAction.TypeEnum.Dialog, ActorID = 1 };
         action.Topic.SetTo(staged);

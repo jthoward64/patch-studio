@@ -21,10 +21,10 @@ internal static class HhsArmors
     /// <summary>The armor's world models on women.</summary>
     public static IEnumerable<string> Womens(IRecordContext armor, IModlistContext modlist) =>
         armor.Record is not IArmorGetter record ? []
-        : record.Armatures.Select(a => (modlist.Record(a.ArmorAddon.FormKey, "ArmorAddon")?.Record as IArmorAddonGetter)?.WorldModel?.Female?.File)
+        : record.Armatures.Select(a => (modlist.Record(a.ArmorAddon.FormKey, "ArmorAddon")?.Record as IArmorAddonGetter)?.WorldModel?.Female?.File?.GivenPath)
             .OfType<string>().Where(m => m.Length > 0);
 
     public static IEnumerable<string> Meshes(IArmorAddonGetter addon) =>
-        new[] { addon.WorldModel?.Male?.File, addon.WorldModel?.Female?.File }.OfType<string>().Where(m => m.Length > 0)
+        new[] { addon.WorldModel?.Male?.File?.GivenPath, addon.WorldModel?.Female?.File?.GivenPath }.OfType<string>().Where(m => m.Length > 0)
             .DistinctBy(HhsPaths.Key, StringComparer.Ordinal);
 }

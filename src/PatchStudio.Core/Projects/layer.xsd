@@ -557,6 +557,33 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="name" type="xs:string" use="required"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="setStatRange">
+        <xs:complexType>
+          <xs:attribute name="stat" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="Scale"/>
+                <xs:enumeration value="Health"/>
+                <xs:enumeration value="RangedDamage"/>
+                <xs:enumeration value="SpeedMult"/>
+                <xs:enumeration value="UnarmedDamage"/>
+                <xs:enumeration value="DamageResist"/>
+                <xs:enumeration value="ElectricResist"/>
+                <xs:enumeration value="EnergyResist"/>
+                <xs:enumeration value="FireResist"/>
+                <xs:enumeration value="FrostResist"/>
+                <xs:enumeration value="PoisonResist"/>
+                <xs:enumeration value="RadResist"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="min" type="xs:double" use="required"/>
+          <xs:attribute name="max" type="xs:double" use="required"/>
+          <xs:attribute name="bias" type="xs:double" use="required"/>
+          <xs:attribute name="mult" type="xs:double" use="required"/>
+          <xs:attribute name="enabled" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="setDescription">
         <xs:complexType>
           <xs:attribute name="text" type="xs:string" use="required"/>

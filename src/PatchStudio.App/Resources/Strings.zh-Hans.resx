@@ -7227,4 +7227,64 @@
   <data name="HealthActionChooseOutfits" xml:space="preserve">
     <value>用 BodySlide 生成</value>
   </data>
+  <data name="StatHealth" xml:space="preserve">
+    <value>生命值</value>
+  </data>
+  <data name="StatRangedDamage" xml:space="preserve">
+    <value>远程伤害</value>
+  </data>
+  <data name="StatSpeedMult" xml:space="preserve">
+    <value>速度倍率</value>
+  </data>
+  <data name="StatDamageResist" xml:space="preserve">
+    <value>伤害抗性</value>
+  </data>
+  <data name="StatElectricResist" xml:space="preserve">
+    <value>电击抗性</value>
+  </data>
+  <data name="StatEnergyResist" xml:space="preserve">
+    <value>能量抗性</value>
+  </data>
+  <data name="StatFireResist" xml:space="preserve">
+    <value>火焰抗性</value>
+  </data>
+  <data name="StatFrostResist" xml:space="preserve">
+    <value>冰冻抗性</value>
+  </data>
+  <data name="StatPoisonResist" xml:space="preserve">
+    <value>毒素抗性</value>
+  </data>
+  <data name="StatRadResist" xml:space="preserve">
+    <value>辐射抗性</value>
+  </data>
+  <data name="StatRangesTitle" xml:space="preserve">
+    <value>属性范围</value>
+  </data>
+  <data name="StatRangeMin" xml:space="preserve">
+    <value>最小</value>
+  </data>
+  <data name="StatRangeMax" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="StatRangeBias" xml:space="preserve">
+    <value>偏向</value>
+  </data>
+  <data name="StatRangeMult" xml:space="preserve">
+    <value>倍率</value>
+  </data>
+  <data name="StatRangeRolled" xml:space="preserve">
+    <value>随机</value>
+  </data>
+  <data name="StatRangeBiasTip" xml:space="preserve">
+    <value>随机值集中的位置，最小值处为 0，最大值处为 1</value>
+  </data>
+  <data name="StatRangeRolledTip" xml:space="preserve">
+    <value>为每个角色重新随机此属性；关闭时角色保留游戏给出的值</value>
+  </data>
+  <data name="ChangeStatRange" xml:space="preserve">
+    <value>{0} 至 {1}，偏向 {2}，乘以 {3}</value>
+  </data>
+  <data name="ChangeStatRangeOff" xml:space="preserve">
+    <value>不随机</value>
+  </data>
 </root>

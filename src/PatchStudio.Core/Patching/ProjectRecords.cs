@@ -61,7 +61,7 @@ public static class ProjectRecords
         RemoveCondition remove => ConditionForms(remove.Condition),
         AddNamingRuleEntry entry => entry.Keywords.OfType<KeywordForm>().Select(k => k.FormKey),
         AddKeyword or RemoveKeyword or SetLink or SetRecordFlag or AddObjectModProperty or RemoveObjectModProperty or DropObjectModProperties or SetName or AddNameTag or SetDescription or SetText or SetField or AddToField or MultiplyField or AddBipedSlot or RemoveBipedSlot
-            or ClearItems or FrameworkAction or HasTrait or NotTrait or ClearEffects or SetEffectValues or RenameObjectTemplates or CarryField => [],
+            or ClearItems or FrameworkAction or HasTrait or NotTrait or ClearEffects or SetEffectValues or RenameObjectTemplates or CarryField or SetStatRange => [],
     };
 
     private static IEnumerable<FormKey> ConditionForms(RecordCondition condition) => new[] { condition.Parameter, condition.Global, condition.Reference }.OfType<FormKey>();

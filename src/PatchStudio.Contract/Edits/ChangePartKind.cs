@@ -53,4 +53,7 @@ public enum ChangePartKind
 
     /// <summary>A field a generated layer carries as it stores the record.</summary>
     CarriedField,
+
+    /// <summary>The range one of an NPC's stats is rolled from.</summary>
+    StatRange,
 }

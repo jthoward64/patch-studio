@@ -89,6 +89,7 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
             case RecordPart.NamingRuleEntries:
             case RecordPart.FormListItems:
             case RecordPart.Items:
+            case RecordPart.StatRanges:
                 break;
             default:
                 throw new System.Diagnostics.UnreachableException();
@@ -167,6 +168,9 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
 
     /// <inheritdoc/>
     public IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => _edits.NamingRuleEntries;
+
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<NpcStat, StatRange> StatRanges => _edits.StatRanges;
 
     /// <inheritdoc/>
     public IReadOnlyList<IReadOnlyList<NamingRuleName>>? NamingRuleSets =>

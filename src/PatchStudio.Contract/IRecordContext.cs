@@ -61,6 +61,9 @@ public interface IRecordContext
     /// <summary>The entries Edits add to a Fallout 4 instance naming rule, in the order they apply; empty before any Edit and for other records.</summary>
     IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => [];
 
+    /// <summary>The ranges Edits roll an NPC's stats from, by stat; empty before any Edit and for other records.</summary>
+    IReadOnlyDictionary<NpcStat, StatRange> StatRanges => new Dictionary<NpcStat, StatRange>();
+
     /// <summary>A Fallout 4 instance naming rule's rule sets in order, the sets Edits add before its own, each set's names in order; null for other
     /// records.</summary>
     IReadOnlyList<IReadOnlyList<NamingRuleName>>? NamingRuleSets => null;

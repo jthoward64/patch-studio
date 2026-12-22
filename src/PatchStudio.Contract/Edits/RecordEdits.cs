@@ -26,6 +26,7 @@ internal enum RecordPart
     NamingRuleEntries,
     FormListItems,
     Items,
+    StatRanges,
 }
 
 /// <summary>
@@ -83,6 +84,11 @@ internal sealed partial class RecordEdits(IRecordContext record)
     public IReadOnlyList<ObjectModProperty>? ObjectModProperties => _objectModProperties ?? record.ObjectModProperties;
 
     public IReadOnlyList<AddNamingRuleEntry> NamingRuleEntries => _namingRuleEntries ?? record.NamingRuleEntries;
+
+    /// <summary>The stat ranges as changes leave them, copied from the record when first touched.</summary>
+    public IReadOnlyDictionary<NpcStat, StatRange> StatRanges => _statRanges ?? record.StatRanges;
+
+    private Dictionary<NpcStat, StatRange>? _statRanges;
 
     /// <summary>The effects as changes leave them, copied from the record when first touched; null for a record without them.</summary>
     public IReadOnlyList<RecordEffect>? Effects => _effects ?? record.Effects;
@@ -144,6 +150,8 @@ internal sealed partial class RecordEdits(IRecordContext record)
     private Dictionary<RecordLink, FormKey?> WrittenLinks => _links ??= [];
 
     private Dictionary<RecordFlagKind, bool> WrittenFlags => _flags ??= [];
+
+    private Dictionary<NpcStat, StatRange> WrittenStatRanges => _statRanges ??= record.StatRanges.ToDictionary();
 
     private HashSet<int>? WrittenBipedSlots => _bipedSlots ??= record.BipedSlots?.ToHashSet();
 
@@ -234,6 +242,7 @@ internal sealed partial class RecordEdits(IRecordContext record)
         AddEntry add => Touched(add.List)?.Add(add.Form) == true ? RecordPart.Entries : RecordPart.None,
         RemoveEntry remove => Touched(remove.List)?.Remove(remove.Form) == true ? RecordPart.Entries : RecordPart.None,
         AddNamingRuleEntry add => AddNamingEntry(add),
+        SetStatRange set => Put(WrittenStatRanges, set.Stat, set.Range, RecordPart.StatRanges),
         (AddEffect or RemoveEffect or ClearEffects or SetEffectValues or AddToEffectValues or ReplaceLinks or SetIngredient or RemoveIngredient or AddCondition or RemoveCondition
             or AddToFormList or RemoveFromFormList or DistributeItem or RemoveItem or ClearItems or FrameworkAction or HasTrait or NotTrait or RenameObjectTemplates or CarryField) and var listed
             => ChangeList(listed),

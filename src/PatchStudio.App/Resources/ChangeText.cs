@@ -106,6 +106,10 @@ internal static class ChangeText
                 set.Effect is { } effect ? Formats.Format(Formats.ChangeEffectOf, formName(effect)) : Strings.ChangeFirstEffect,
                 EffectValues(set.Magnitude, set.Area, set.Duration, set.MagnitudeFactor)),
             AddToEffectValues add => Set(Formats.Format(Formats.ChangeAddToEffect, formName(add.Effect)), EffectValues(add.Magnitude, add.Area, add.Duration)),
+            SetStatRange { Range.Enabled: false } set => Set(RecordLabels.Stat(set.Stat), Strings.ChangeStatRangeOff),
+            SetStatRange set => Set(
+                RecordLabels.Stat(set.Stat),
+                Formats.Format(Formats.ChangeStatRange, RecordLabels.Number(set.Range.Min), RecordLabels.Number(set.Range.Max), RecordLabels.Number(set.Range.Bias), RecordLabels.Number(set.Range.Mult))),
             _ => throw new System.Diagnostics.UnreachableException(),
         };
     }

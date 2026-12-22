@@ -24,6 +24,8 @@ namespace PatchStudio.Core.Patching;
 /// <param name="ObjectModProperties">Each Fallout 4 object mod property some of the records carry, with how many carry it.</param>
 /// <param name="ObjectModRecords">How many of the records are object mods.</param>
 /// <param name="ObjectModPropertyNames">The property names any of those mods takes.</param>
+/// <param name="StatRanged">Whether an installed writer can give any of them a stat range.</param>
+/// <param name="StatRanges">Each stat's ranges among the records, null for a record without one.</param>
 public sealed record ManualState(
     bool HasManualEdits,
     bool Nameable,
@@ -41,11 +43,14 @@ public sealed record ManualState(
     int AttachSlotRecords,
     IReadOnlyDictionary<ObjectModProperty, int> ObjectModProperties,
     int ObjectModRecords,
-    IReadOnlyList<string> ObjectModPropertyNames)
+    IReadOnlyList<string> ObjectModPropertyNames,
+    bool StatRanged,
+    IReadOnlyDictionary<NpcStat, IReadOnlySet<StatRange?>> StatRanges)
 {
     public static ManualState None { get; } =
         new(false, false, new HashSet<string?>(), new HashSet<string?>(), new HashSet<string?>(), false, new HashSet<string?>(), new Dictionary<RecordField, IReadOnlySet<double>>(), new Dictionary<RecordLink, IReadOnlySet<FormKey?>>(),
-            new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0, new Dictionary<FormKey, int>(), 0, new Dictionary<ObjectModProperty, int>(), 0, []);
+            new Dictionary<RecordFlagKind, IReadOnlySet<bool>>(), [], 0, new Dictionary<FormKey, int>(), 0, new Dictionary<ObjectModProperty, int>(), 0, [], false,
+            new Dictionary<NpcStat, IReadOnlySet<StatRange?>>());
 }
 
 /// <param name="Slot">The slot's number, 30 to 61.</param>

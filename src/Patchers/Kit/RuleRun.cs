@@ -156,6 +156,10 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
         {
             yield return Make(new SetRecordFlag(flag, on));
         }
+        foreach (var (stat, range) in Current.StatRanges.Where(r => record.StatRanges.GetValueOrDefault(r.Key) != r.Value))
+        {
+            yield return Make(new SetStatRange(stat, range));
+        }
         foreach (var list in _lists ?? [])
         {
             if (Current.Entries(list) is not { } entries || record.Entries(list) is not { } entriesBefore)

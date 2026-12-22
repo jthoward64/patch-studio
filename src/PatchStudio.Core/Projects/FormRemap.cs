@@ -72,7 +72,7 @@ internal static class FormRemap
         SwapObjectModPropertyForm c => new SwapObjectModPropertyForm(map(c.From), map(c.To)),
         DropObjectModProperties c => c with { Form = c.Form is { } form ? map(form) : null },
         AddBipedSlot or RemoveBipedSlot or SetName or AddNameTag or SetDescription or SetText or SetField or AddToField or MultiplyField or SetRecordFlag
-            or RenameObjectTemplates or ClearItems or ClearEffects or FrameworkAction or HasTrait or NotTrait or CarryField => change,
+            or RenameObjectTemplates or ClearItems or ClearEffects or FrameworkAction or HasTrait or NotTrait or CarryField or SetStatRange => change,
     };
 
     private static KeywordRef Keyword(KeywordRef keyword, Func<FormKey, FormKey> map) => keyword switch

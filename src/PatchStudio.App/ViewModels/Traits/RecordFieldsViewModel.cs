@@ -34,6 +34,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Prefix = Text(Strings.EditPrefix, text => (r, p, _, w) => ManualEdits.SetTag(r, p, NameTagPosition.Prefix, text, w));
         Suffix = Text(Strings.EditSuffix, text => (r, p, _, w) => ManualEdits.SetTag(r, p, NameTagPosition.Suffix, text, w));
         Description = Text(Strings.EditDescription, text => (r, p, _, w) => ManualEdits.SetDescription(r, p, text, w));
+        StatRanges = [.. Enum.GetValues<NpcStat>().Select(StatRange)];
         Numbers =
         [
             Number(RecordField.Weight),
@@ -91,7 +92,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         Properties = new ObjectModPropertiesViewModel(ChangePropertyAsync, propertyUse, records);
         Clear = ReactiveCommand.CreateFromTask(clear, this.WhenAnyValue(f => f.HasManualEdits));
         Observable.Merge([Clear.ThrownExceptions, Slots.Change.ThrownExceptions, AttachSlots.Change.ThrownExceptions, Properties.Errors,
-            Properties.Change.ThrownExceptions, Properties.Add.ThrownExceptions, Properties.Replace.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix, Description }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions)])
+            Properties.Change.ThrownExceptions, Properties.Add.ThrownExceptions, Properties.Replace.ThrownExceptions, .. Links.Select(l => l.Set.ThrownExceptions), .. Flags.Select(f => f.Set.ThrownExceptions), .. new[] { Name, Prefix, Suffix, Description }.Concat(Numbers).Select(f => f.Commit.ThrownExceptions), .. StatRanges.Select(s => s.Commit.ThrownExceptions)])
             .Subscribe(e => Message = ProblemText.Of(e));
     }
 
@@ -140,6 +141,16 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     /// <summary>Weight, value, armor rating, a weapon's damage and other stats, and a cell's water height.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
 
+    /// <summary>The ranges the selected NPCs' stats are rolled from, one per stat.</summary>
+    public IReadOnlyList<StatRangeViewModel> StatRanges { get; }
+
+    /// <summary>Whether an installed writer can give any selected record a stat range.</summary>
+    public bool HasStatRanges
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Why the last change was not, or not wholly, made.</summary>
     public string? Message
     {
@@ -183,13 +194,19 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
             var values = state.Fields.GetValueOrDefault(kind);
             field.Show(values is not null, values is { Count: 1 } ? RecordLabels.Number(values.Single()) : null, values is { Count: > 1 });
         }
+        foreach (var range in StatRanges)
+        {
+            var ranges = state.StatRanges.GetValueOrDefault(range.Stat) ?? new HashSet<StatRange?>();
+            range.Show(state.StatRanged, ranges.Count == 1 ? ranges.Single() : null, ranges.Count > 1);
+        }
+        HasStatRanges = state.StatRanged;
     }
 
     /// <summary>Forgets why the last change was not made, once the selection moves on.</summary>
     public void ClearMessage()
     {
         Message = null;
-        foreach (var item in (ISkippable[])[Name, Prefix, Suffix, Description, .. Numbers, .. Links, .. Flags, Slots, AttachSlots, Properties])
+        foreach (var item in (ISkippable[])[Name, Prefix, Suffix, Description, .. Numbers, .. Links, .. Flags, Slots, AttachSlots, Properties, .. StatRanges])
         {
             item.Skipped = null;
         }
@@ -217,6 +234,12 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     {
         RecordFieldViewModel field = null!;
         return field = new(label, text => ChangeAsync(field, change(text)));
+    }
+
+    private StatRangeViewModel StatRange(NpcStat stat)
+    {
+        StatRangeViewModel row = null!;
+        return row = new(stat, range => ChangeAsync(row, (r, p, _, w) => ManualEdits.SetStatRange(r, p, stat, range, w)));
     }
 
     private RecordFlagViewModel Flag(RecordFlagKind flag)

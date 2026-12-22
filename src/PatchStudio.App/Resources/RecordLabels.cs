@@ -91,6 +91,23 @@ internal static class RecordLabels
         _ => text.ToString(),
     };
 
+    public static string Stat(NpcStat stat) => stat switch
+    {
+        NpcStat.Scale => Strings.EditScale,
+        NpcStat.Health => Strings.StatHealth,
+        NpcStat.RangedDamage => Strings.StatRangedDamage,
+        NpcStat.SpeedMult => Strings.StatSpeedMult,
+        NpcStat.UnarmedDamage => Strings.EditUnarmedDamage,
+        NpcStat.DamageResist => Strings.StatDamageResist,
+        NpcStat.ElectricResist => Strings.StatElectricResist,
+        NpcStat.EnergyResist => Strings.StatEnergyResist,
+        NpcStat.FireResist => Strings.StatFireResist,
+        NpcStat.FrostResist => Strings.StatFrostResist,
+        NpcStat.PoisonResist => Strings.StatPoisonResist,
+        NpcStat.RadResist => Strings.StatRadResist,
+        _ => stat.ToString(),
+    };
+
     public static string Link(RecordLink value) => value switch
     {
         RecordLink.Location => Strings.EditLocation,

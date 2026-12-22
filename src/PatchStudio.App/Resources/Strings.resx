@@ -7281,4 +7281,64 @@
   <data name="HealthActionChooseOutfits" xml:space="preserve">
     <value>Build with BodySlide</value>
   </data>
+  <data name="StatHealth" xml:space="preserve">
+    <value>Health</value>
+  </data>
+  <data name="StatRangedDamage" xml:space="preserve">
+    <value>Ranged damage</value>
+  </data>
+  <data name="StatSpeedMult" xml:space="preserve">
+    <value>Speed multiplier</value>
+  </data>
+  <data name="StatDamageResist" xml:space="preserve">
+    <value>Damage resistance</value>
+  </data>
+  <data name="StatElectricResist" xml:space="preserve">
+    <value>Electrical resistance</value>
+  </data>
+  <data name="StatEnergyResist" xml:space="preserve">
+    <value>Energy resistance</value>
+  </data>
+  <data name="StatFireResist" xml:space="preserve">
+    <value>Fire resistance</value>
+  </data>
+  <data name="StatFrostResist" xml:space="preserve">
+    <value>Frost resistance</value>
+  </data>
+  <data name="StatPoisonResist" xml:space="preserve">
+    <value>Poison resistance</value>
+  </data>
+  <data name="StatRadResist" xml:space="preserve">
+    <value>Radiation resistance</value>
+  </data>
+  <data name="StatRangesTitle" xml:space="preserve">
+    <value>Stat ranges</value>
+  </data>
+  <data name="StatRangeMin" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="StatRangeMax" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="StatRangeBias" xml:space="preserve">
+    <value>Bias</value>
+  </data>
+  <data name="StatRangeMult" xml:space="preserve">
+    <value>Multiplier</value>
+  </data>
+  <data name="StatRangeRolled" xml:space="preserve">
+    <value>Rolled</value>
+  </data>
+  <data name="StatRangeBiasTip" xml:space="preserve">
+    <value>Where rolled values gather, from 0 at the minimum to 1 at the maximum</value>
+  </data>
+  <data name="StatRangeRolledTip" xml:space="preserve">
+    <value>Roll this stat anew for each actor; when off, actors keep the value the game gives them</value>
+  </data>
+  <data name="ChangeStatRange" xml:space="preserve">
+    <value>{0} to {1}, bias {2}, multiplied by {3}</value>
+  </data>
+  <data name="ChangeStatRangeOff" xml:space="preserve">
+    <value>not rolled</value>
+  </data>
 </root>

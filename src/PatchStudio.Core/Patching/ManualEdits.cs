@@ -54,7 +54,9 @@ public static class ManualEdits
             attachSlotted.Count,
             properties.SelectMany(p => p.Distinct()).GroupBy(p => p).ToDictionary(g => g.Key, g => g.Count()),
             properties.Count,
-            [.. records.Where(r => r.ObjectModProperties is not null).SelectMany(r => ObjectModPropertyIds.Names(r.RecordType)).Distinct().Order(StringComparer.OrdinalIgnoreCase)]);
+            [.. records.Where(r => r.ObjectModProperties is not null).SelectMany(r => ObjectModPropertyIds.Names(r.RecordType)).Distinct().Order(StringComparer.OrdinalIgnoreCase)],
+            records.Any(r => Expressible(new Edit(r.FormKey, new SetStatRange(NpcStat.Health, new StatRange(1, 1))), r, writers)),
+            Enum.GetValues<NpcStat>().ToDictionary(s => s, IReadOnlySet<StatRange?> (s) => effective.Select(r => r.StatRanges.GetValueOrDefault(s)).ToHashSet()));
     }
 
     /// <summary>Gives the records a name in place of their manual one; null takes the manual one back.</summary>
@@ -64,6 +66,10 @@ public static class ManualEdits
     /// <summary>Gives the records a description in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetDescription(IReadOnlyList<IRecordContext> records, HandEdits hand, string? text, IReadOnlyList<IWriter> writers) =>
         Replace(records, hand, e => e.Change is SetDescription, r => text is null ? null : new Edit(r.FormKey, new SetDescription(text)), writers);
+
+    /// <summary>Gives the records a range for a stat in place of their manual one; null takes the manual one back.</summary>
+    public static ManualEditStep SetStatRange(IReadOnlyList<IRecordContext> records, HandEdits hand, NpcStat stat, StatRange? range, IReadOnlyList<IWriter> writers) =>
+        Replace(records, hand, e => e.Change is SetStatRange set && set.Stat == stat, r => range is null ? null : new Edit(r.FormKey, new SetStatRange(stat, range)), writers);
 
     /// <summary>Gives the records a tag on one side of the name in place of their manual one; null takes the manual one back.</summary>
     public static ManualEditStep SetTag(

@@ -142,6 +142,7 @@ internal static class Formats
     public static readonly CompositeFormat TextObjective = CompositeFormat.Parse(Strings.TextObjective);
     public static readonly CompositeFormat TextResponse = CompositeFormat.Parse(Strings.TextResponse);
     public static readonly CompositeFormat ChangeNotSimulated = CompositeFormat.Parse(Strings.ChangeNotSimulated);
+    public static readonly CompositeFormat ChangeStatRange = CompositeFormat.Parse(Strings.ChangeStatRange);
     public static readonly CompositeFormat ChangeItemCount = CompositeFormat.Parse(Strings.ChangeItemCount);
     public static readonly CompositeFormat ChangeConditionOr = CompositeFormat.Parse(Strings.ChangeConditionOr);
     public static readonly CompositeFormat ChangeItemCountLevel = CompositeFormat.Parse(Strings.ChangeItemCountLevel);

@@ -531,6 +531,31 @@ SPDX-License-Identifier: GPL-3.0-only
                     <ItemsPanelTemplate><StackPanel Spacing="{StaticResource FormRowSpacing}" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
+                <c:FieldRow Classes="top" Label="{x:Static res:Strings.StatRangesTitle}" IsVisible="{Binding Record.HasStatRanges}">
+                  <ItemsControl ItemsSource="{Binding Record.StatRanges}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:StatRangeViewModel">
+                        <WrapPanel>
+                          <WrapPanel.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding Commit}" />
+                          </WrapPanel.KeyBindings>
+                          <TextBlock Classes="label" Text="{Binding Label}" MinWidth="160" />
+                          <TextBox Text="{Binding Min}" Width="70" Margin="0,0,4,4" PlaceholderText="{Binding Placeholder, TargetNullValue={x:Static res:Strings.StatRangeMin}}"
+                                   AutomationProperties.Name="{x:Static res:Strings.StatRangeMin}" />
+                          <TextBox Text="{Binding Max}" Width="70" Margin="0,0,4,4" PlaceholderText="{Binding Placeholder, TargetNullValue={x:Static res:Strings.StatRangeMax}}" AutomationProperties.Name="{x:Static res:Strings.StatRangeMax}" />
+                          <TextBox Text="{Binding Bias}" Width="70" Margin="0,0,4,4" PlaceholderText="{Binding Placeholder, TargetNullValue={x:Static res:Strings.StatRangeBias}}" ToolTip.Tip="{x:Static res:Strings.StatRangeBiasTip}"
+                                   AutomationProperties.Name="{x:Static res:Strings.StatRangeBias}" />
+                          <TextBox Text="{Binding Mult}" Width="70" Margin="0,0,8,4" PlaceholderText="{Binding Placeholder, TargetNullValue={x:Static res:Strings.StatRangeMult}}" AutomationProperties.Name="{x:Static res:Strings.StatRangeMult}" />
+                          <CheckBox Content="{x:Static res:Strings.StatRangeRolled}" IsChecked="{Binding Rolled}" Command="{Binding Commit}" ToolTip.Tip="{x:Static res:Strings.StatRangeRolledTip}" />
+                          <TextBlock Classes="caution" ToolTip.Tip="{Binding Skipped}" IsVisible="{Binding Skipped, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </WrapPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </c:FieldRow>
                 <TextBlock Classes="warning" Text="{Binding Record.Message}" IsVisible="{Binding Record.Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </StackPanel>

@@ -72,6 +72,11 @@ internal static class ChangeXml
         SetEffectValues c => Element("setEffectValues", [.. Optional(("effect", c.Effect?.ToString())), .. EffectValues(c.Magnitude, c.Area, c.Duration), .. Optional(("magnitudeFactor", c.MagnitudeFactor is { } f ? Real(f) : null))]),
         AddToEffectValues c => Element("addToEffectValues", [("effect", c.Effect.ToString()), .. EffectValues(c.Magnitude, c.Area, c.Duration)]),
         FrameworkAction c => Element("frameworkAction", ("framework", c.Framework), ("key", c.Key), ("value", c.Value)),
+        SetStatRange c => Element(
+            "setStatRange",
+            [
+            ("stat", c.Stat.ToString()), ("min", Exact(c.Range.Min)), ("max", Exact(c.Range.Max)), ("bias", Exact(c.Range.Bias)), ("mult", Exact(c.Range.Mult)),
+            .. c.Range.Enabled ? Array.Empty<(string, string)>() : [("enabled", "false")]]),
         HasTrait c => Element(
             "hasTrait",
             [
@@ -143,6 +148,9 @@ internal static class ChangeXml
         "addToEffectValues" when Form(e, "effect") is { } effect => new AddToEffectValues(effect, RealOf(e, "magnitude"), WholeOf(e, "area"), WholeOf(e, "duration")),
         "frameworkAction" when Text(e, "framework") is { } framework && Text(e, "key") is { } key && Text(e, "value") is { } value =>
             new FrameworkAction(framework, key, value),
+        "setStatRange" when Enum.TryParse<NpcStat>(Text(e, "stat"), out var stat) && ExactOf(e, "min") is { } min && ExactOf(e, "max") is { } max
+            && ExactOf(e, "bias") is { } bias && ExactOf(e, "mult") is { } mult =>
+            new SetStatRange(stat, new StatRange(min, max, bias, mult, Text(e, "enabled") != "false")),
         "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(
             trait, Text(e, "recipe"), Because(e), ValueOf(e)),
         "notTrait" when Text(e, "trait") is { } trait => new NotTrait(trait),
@@ -189,6 +197,10 @@ internal static class ChangeXml
         int.TryParse(Text(e, "slot"), CultureInfo.InvariantCulture, out var slot) && slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? slot : null;
 
     private static string Number(short value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Exact(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    private static double? ExactOf(XElement e, string attribute) => double.TryParse(Text(e, attribute), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
 
     private static SetText? TextOf(XElement e, RecordText text, string value) => Text(e, "index") switch
     {

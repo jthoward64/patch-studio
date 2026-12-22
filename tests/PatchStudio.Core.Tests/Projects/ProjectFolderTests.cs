@@ -431,6 +431,9 @@ public sealed class ProjectFolderTests
                 new HasTrait("sakr:Heavy"),
                 new HasTrait("sakr:Heavy", "sakr:Armor"),
                 new NotTrait("sakr:Heavy"),
+                new SetStatRange(NpcStat.Health, new StatRange(0.1, 1.0 / 3, 0.65, 1.2)),
+                new SetStatRange(NpcStat.RadResist, new StatRange(-5, 40)),
+                new SetStatRange(NpcStat.Scale, new StatRange(0.9, 1.1, Enabled: false)),
             ]);
         ProjectFolder.Create(path, Project.Of([new AddRule(rule)]));
 

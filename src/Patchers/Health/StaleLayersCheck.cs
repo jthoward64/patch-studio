@@ -11,7 +11,11 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>Enabled layers a generator or tool made whose inputs or settings changed since they were built.</summary>
 internal sealed class StaleLayersCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("stale", Strings.CheckStaleName, Strings.CheckStaleDescription);
+    public HealthCheckInfo Info { get; } = new("stale", Strings.CheckStaleName, Strings.CheckStaleDescription, Kinds: new Dictionary<string, string>
+    {
+        ["LayerStale"] = Strings.KindLayerStale,
+        ["LayerUnbuilt"] = Strings.KindLayerUnbuilt,
+    });
 
     public bool Live => true;
 

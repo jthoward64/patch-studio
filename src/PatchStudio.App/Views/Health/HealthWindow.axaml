@@ -1,0 +1,157 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        xmlns:h="using:PatchStudio.Views.Health"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:vm="using:PatchStudio.ViewModels.Health"
+        x:Class="PatchStudio.Views.Health.HealthWindow"
+        x:DataType="vm:HealthViewModel"
+        Title="{x:Static res:Strings.HealthTitle}"
+        Width="1000" Height="660" MinWidth="640" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:CheckItem"><h:CheckDetailsView /></DataTemplate>
+    <DataTemplate DataType="vm:KindItem"><h:KindDetailsView /></DataTemplate>
+    <DataTemplate DataType="vm:FindingItem"><h:FindingDetailsView /></DataTemplate>
+    <DataTemplate DataType="vm:UnusedItem">
+      <StackPanel Spacing="8" Margin="8,4">
+        <SelectableTextBlock Text="{Binding Row.Text}" TextWrapping="Wrap" />
+        <Button HorizontalAlignment="Left" Content="{x:Static res:Strings.HealthForget}" CommandParameter="{Binding Row}"
+                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).Forget}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:UnusedHeadingItem"><TextBlock Text="{x:Static res:Strings.HealthUnusedHeading}" TextWrapping="Wrap" Margin="8,4" /></DataTemplate>
+  </Window.DataTemplates>
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <Button Name="CloseButton" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="{StaticResource DialogFooterMargin}" Content="{x:Static res:Strings.ExportClose}"
+            Click="CloseClicked" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding Message}" TextWrapping="Wrap" Margin="{StaticResource SectionMargin}"
+               IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <Grid ColumnDefinitions="10*,8,11*">
+      <DockPanel>
+        <TextBox Name="Search" DockPanel.Dock="Top" Text="{Binding List.Search}" PlaceholderText="{x:Static res:Strings.HealthSearch}"
+                 AutomationProperties.Name="{x:Static res:Strings.HealthSearch}" Margin="{StaticResource SectionMargin}" />
+        <ItemsControl Name="Toggles" DockPanel.Dock="Top" ItemsSource="{Binding List.Toggles}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:HealthToggle">
+              <ToggleButton IsChecked="{Binding IsOn}" Padding="6,0" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Text}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="{Binding Glyph}" LineHeight="16" VerticalAlignment="Center" IsVisible="{Binding Glyph, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Text="{Binding Text}" LineHeight="16" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Count}" LineHeight="16" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0" IsVisible="{Binding List.LayerText, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Button Name="ShowAll" DockPanel.Dock="Right" Content="{x:Static res:Strings.HealthShowAll}" Command="{Binding List.ShowAll}" />
+          <TextBlock Classes="secondary" Text="{Binding List.LayerText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+        <Panel Margin="0,4,0,0">
+          <!-- every line as high as the others, so the ones off screen need no guessing -->
+          <ListBox Name="Lines" ItemsSource="{Binding List.Items}" SelectedItem="{Binding List.Selected}" AutoScrollToSelectedItem="False"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{x:Static res:Strings.HealthTitle}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><h:SteadyRowsPanel /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Height" Value="28" />
+                <Setter Property="Padding" Value="4,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+              </Style>
+              <Style Selector="DockPanel.line">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="DockPanel.line > TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+              </Style>
+              <Style Selector="DockPanel.line > TextBlock.glyph">
+                <Setter Property="Width" Value="18" />
+                <Setter Property="LineHeight" Value="16" />
+              </Style>
+              <Style Selector="DockPanel.line > Button">
+                <Setter Property="Height" Value="22" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="6,0" />
+                <Setter Property="Margin" Value="4,0,0,0" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.DataTemplates>
+              <DataTemplate DataType="vm:CheckItem">
+                <DockPanel Classes="line">
+                  <DockPanel.ContextFlyout>
+                    <MenuFlyout>
+                      <MenuItem Header="{x:Static res:Strings.HealthIgnoreCheck}" ToolTip.Tip="{x:Static res:Strings.HealthIgnoreTip}" CommandParameter="{Binding Row}"
+                                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).IgnoreCheck}" />
+                    </MenuFlyout>
+                  </DockPanel.ContextFlyout>
+                  <Panel Width="18">
+                    <h:RunningRing HorizontalAlignment="Left" IsVisible="{Binding IsRunning}" />
+                    <TextBlock Text="{Binding Row.Glyph}" LineHeight="16" VerticalAlignment="Center" IsVisible="{Binding !IsRunning}" Classes.hint="{Binding !Row.HasRun}"
+                               Classes.success="{Binding Row.IsOk}" Classes.warning="{Binding Row.IsWarning}" Classes.danger="{Binding Row.IsProblem}" />
+                  </Panel>
+                  <Button DockPanel.Dock="Right" Content="{Binding AcknowledgeAllText}" IsVisible="{Binding HasOpen}" ToolTip.Tip="{x:Static res:Strings.HealthAcknowledgeTip}"
+                          CommandParameter="{Binding}" Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).AcknowledgeAll}" />
+                  <TextBlock DockPanel.Dock="Right" Classes="hint" Text="{Binding Status}" Margin="8,0,0,0" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Text="{Binding Row.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+              <DataTemplate DataType="vm:KindItem">
+                <DockPanel Classes="line" Margin="18,0,0,0">
+                  <DockPanel.ContextFlyout>
+                    <MenuFlyout>
+                      <MenuItem Header="{x:Static res:Strings.HealthIgnoreKind}" ToolTip.Tip="{x:Static res:Strings.HealthIgnoreTip}" CommandParameter="{Binding Ignoring}"
+                                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).IgnoreKind}" />
+                    </MenuFlyout>
+                  </DockPanel.ContextFlyout>
+                  <Button DockPanel.Dock="Right" Content="{Binding AcknowledgeAllText}" IsVisible="{Binding HasOpen}" ToolTip.Tip="{x:Static res:Strings.HealthAcknowledgeTip}"
+                          CommandParameter="{Binding}" Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).AcknowledgeAll}" />
+                  <TextBlock Classes="secondary" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                </DockPanel>
+              </DataTemplate>
+              <DataTemplate DataType="vm:FindingItem">
+                <DockPanel Classes="line" Margin="{Binding IsUnderKind, Converter={x:Static h:HealthWindow.Indent}}">
+                  <DockPanel.ContextFlyout>
+                    <MenuFlyout>
+                      <MenuItem Header="{x:Static res:Strings.HealthIgnoreKind}" ToolTip.Tip="{x:Static res:Strings.HealthIgnoreTip}" CommandParameter="{Binding Row.Ignoring}"
+                                IsVisible="{Binding !Row.IsIgnored}" Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).IgnoreKind}" />
+                      <MenuItem Header="{x:Static res:Strings.HealthStopIgnoring}" CommandParameter="{Binding Row}" IsVisible="{Binding Row.IsIgnored}"
+                                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).Restore}" />
+                    </MenuFlyout>
+                  </DockPanel.ContextFlyout>
+                  <TextBlock Classes="glyph" Text="{Binding Row.Glyph}" Classes.warning="{Binding Row.IsWarning}" Classes.danger="{Binding Row.IsProblem}"
+                             Classes.hint="{Binding Row.IsAcknowledged}" />
+                  <TextBlock DockPanel.Dock="Right" Classes="hint" Text="{Binding Row.Covered}" Margin="8,0,4,0" />
+                  <TextBlock Text="{Binding Row.Label}" TextTrimming="CharacterEllipsis" MaxLines="1" Classes.hint="{Binding Row.IsAcknowledged}" />
+                </DockPanel>
+              </DataTemplate>
+              <DataTemplate DataType="vm:UnusedHeadingItem">
+                <DockPanel Classes="line"><TextBlock Text="{x:Static res:Strings.HealthUnusedHeading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /></DockPanel>
+              </DataTemplate>
+              <DataTemplate DataType="vm:UnusedItem">
+                <DockPanel Classes="line" Margin="18,0,0,0"><TextBlock Classes="hint" Text="{Binding Row.Text}" TextTrimming="CharacterEllipsis" /></DockPanel>
+              </DataTemplate>
+            </ListBox.DataTemplates>
+          </ListBox>
+          <c:WorkingBar Text="{x:Static res:Strings.HealthReadingChecks}" IsVisible="{Binding IsReading}" Margin="8" VerticalAlignment="Center" />
+          <TextBlock Classes="hint" Text="{Binding Empty}" TextWrapping="Wrap" Margin="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Name="NoneListed" Classes="hint" Text="{x:Static res:Strings.HealthNoneListed}" TextWrapping="Wrap" Margin="8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     IsVisible="{Binding List.NoneListed}" />
+        </Panel>
+      </DockPanel>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+      <ContentControl Name="Details" Grid.Column="2" Content="{Binding List.Selected}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    </Grid>
+  </DockPanel>
+</Window>

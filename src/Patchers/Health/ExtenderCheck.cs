@@ -10,7 +10,17 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>DLL plugins installed without the script extender that loads them, or without one or an Address Library for the game's version.</summary>
 internal sealed class ExtenderCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("extender", Strings.CheckExtenderName, Strings.CheckExtenderDescription);
+    public HealthCheckInfo Info { get; } = new("extender", Strings.CheckExtenderName, Strings.CheckExtenderDescription, Kinds: new Dictionary<string, string>
+    {
+        ["ExtenderMissing"] = Strings.KindExtenderMissing,
+        ["ExtenderVersion"] = Strings.KindExtenderVersion,
+        ["DllThirtyTwoBit"] = Strings.KindDllThirtyTwoBit,
+        ["DllGameVersion"] = Strings.KindDllGameVersion,
+        ["DllOlderStructures"] = Strings.KindDllOlderStructures,
+        ["DllNewerStructures"] = Strings.KindDllNewerStructures,
+        ["DllExtenderTooOld"] = Strings.KindDllExtenderTooOld,
+        ["AddressLibraryMissing"] = Strings.KindAddressLibraryMissing,
+    });
 
     public bool Live => true;
 

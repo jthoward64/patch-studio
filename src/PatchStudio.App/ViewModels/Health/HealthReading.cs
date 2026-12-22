@@ -12,7 +12,7 @@ namespace PatchStudio.ViewModels.Health;
 /// <summary>A project's health as read off the UI thread, ready to list.</summary>
 /// <param name="State">Its checks and what they last found.</param>
 /// <param name="Acknowledged">The user's acknowledgements against the modlist as it is.</param>
-/// <param name="Checks">A line per check, the worst first.</param>
+/// <param name="Checks">Each check, the worst first.</param>
 /// <param name="Unused">The acknowledgements nothing matches now.</param>
 internal sealed record HealthReading(HealthState State, Acknowledged Acknowledged, IReadOnlyList<CheckRowViewModel> Checks, IReadOnlyList<UnusedRowViewModel> Unused)
 {
@@ -27,40 +27,58 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
             .. state.Checks.SelectMany(c => c.Findings).SelectMany(f => f.Subjects),
             .. session.Project.Acknowledged.OfType<FindingAcknowledged>().SelectMany(a => a.Stamps.Keys)]);
         var lines = new RuleLines(session.Modlist);
-        string? Details(IEnumerable<Subject> subjects) => subjects.Select(s => names[s]).ToArray() is { Length: > 0 } named ? Punctuation.List(named) : null;
-        FindingRowViewModel Row(string check, Finding finding)
+        FindingRowViewModel Row(CheckState check, Finding finding, string key)
         {
-            List<string> named = [.. finding.Subjects.Select(s => names[s])];
+            var row = new FindingRowViewModel(
+                check.Check.Name, finding, key, MarkOf(acknowledged.Covering(check.Check.Name, finding)), [.. finding.Subjects.Select(s => names[s])], KindOf(check.Check.Info, finding.Code));
             return finding.Problem.Rule?.Source is { } source
-                ? new(check, finding, Details(finding.Subjects.Where(s => s != new FileSubject(source.Path))), acknowledged.Covers(check, finding), named,
-                    source.ToString(), lines.Of(source), session.Modlist.Data.LoosePath(source.Path))
-                : new(check, finding, Details(finding.Subjects), acknowledged.Covers(check, finding), named);
+                ? row with { Place = source.ToString(), Line = lines.Of(source), File = session.Modlist.Data.LoosePath(source.Path) }
+                : row;
         }
-        string Title(string check) => state.Checks.FirstOrDefault(c => c.Check.Name == check)?.Check.Info.DisplayName ?? check;
         List<CheckRowViewModel> checks =
         [
             .. state.Checks.Select(c => new CheckRowViewModel(
-                    c.Check.Name, c.Check.Info.DisplayName, c.Check.Info.Description, c.Level(acknowledged), TextOf(c), !c.Check.Live, !c.Check.Live && c.Check.Info.Thorough,
-                    [
-                        .. c.Findings.Select(f => Row(c.Check.Name, f))
-                            .OrderBy(f => f.IsAcknowledged).ThenByDescending(f => f.Finding.Level),
-                    ]))
+                    c.Check.Name, c.Check.Info.DisplayName, c.Check.Info.Description, c.Level(acknowledged), TextOf(c), c.Result is not null, c.Result is { Problem: not null },
+                    !c.Check.Live, !c.Check.Live && c.Check.Info.Thorough,
+                    [.. Keyed(c.Findings).Select(f => Row(c, f.Finding, f.Key)).OrderByDescending(f => f.Finding.Level)]))
                 .OrderByDescending(c => c.Level).ThenBy(c => c.Title, StringComparer.CurrentCulture),
         ];
-        List<UnusedRowViewModel> unused =
-        [
-            .. acknowledged.Unused(state).Select(a => new UnusedRowViewModel(a, a switch
-            {
-                CheckAcknowledged => Formats.Format(Formats.HealthUnusedCheck, Title(a.Check)),
-                CodeAcknowledged code => Formats.Format(Formats.HealthUnusedCode, Title(a.Check), code.Code),
-                FindingAcknowledged one => Punctuation.Labeled(Title(a.Check), Details(one.Stamps.Keys) ?? one.Code),
-            })),
-        ];
+        List<UnusedRowViewModel> unused = [.. acknowledged.Unused(state).Select(a => new UnusedRowViewModel(a, TextOf(a, state, names)))];
         return new(state, acknowledged, checks, unused);
     }
+
+    // what it is about in any order, as its identity has it, counting those of a code about the same
+    private static IEnumerable<(Finding Finding, string Key)> Keyed(IReadOnlyList<Finding> findings)
+    {
+        var seen = new Dictionary<(string Code, string About), int>();
+        foreach (var finding in findings)
+        {
+            var about = string.Join('\n', finding.Subjects.Distinct().Select(s => s.ToString()).Order(StringComparer.Ordinal));
+            var nth = seen[(finding.Code, about)] = seen.GetValueOrDefault((finding.Code, about)) + 1;
+            yield return (finding, $"{nth}\n{about}");
+        }
+    }
+
+    private static FindingMark MarkOf(IReadOnlyList<Acknowledgement> covering) =>
+        covering.Count == 0 ? FindingMark.None : covering.All(a => a is FindingAcknowledged) ? FindingMark.Acknowledged : FindingMark.Ignored;
+
+    private static string? KindOf(HealthCheckInfo? check, string code) => check?.Kinds?.GetValueOrDefault(code) ?? ProblemKindText.Of(code);
 
     private static string TextOf(CheckState check) =>
         check.Result is null ? Strings.HealthNotRun
         : check.Result.TryGet(out var result, out var problem) ? result.Text
         : ProblemText.Of(problem);
+
+    private static string TextOf(Acknowledgement acknowledgement, HealthState state, IReadOnlyDictionary<Subject, string> names)
+    {
+        var check = state.Checks.FirstOrDefault(c => c.Check.Name == acknowledgement.Check)?.Check.Info;
+        var title = check?.DisplayName ?? acknowledgement.Check;
+        return acknowledgement switch
+        {
+            CodeAcknowledged code when KindOf(check, code.Code) is { } kind => Formats.Format(Formats.HealthUnusedCode, title, kind),
+            CheckAcknowledged or CodeAcknowledged => Formats.Format(Formats.HealthUnusedCheck, title),
+            FindingAcknowledged { Stamps.Count: > 0 } one => Punctuation.Labeled(title, Punctuation.List(one.Stamps.Keys.Select(s => names[s]))),
+            FindingAcknowledged one => KindOf(check, one.Code) is { } kind ? Punctuation.Labeled(title, kind) : title,
+        };
+    }
 }

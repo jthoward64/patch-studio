@@ -14,7 +14,12 @@ internal sealed class FaceGenCheck : IHealthCheck
 {
     private const int Shown = 5;
 
-    public HealthCheckInfo Info { get; } = new("facegen", Strings.CheckFaceGenName, Strings.CheckFaceGenDescription, Thorough: true);
+    public HealthCheckInfo Info { get; } = new("facegen", Strings.CheckFaceGenName, Strings.CheckFaceGenDescription, Thorough: true, Kinds: new Dictionary<string, string>
+    {
+        ["Mismatched"] = Strings.KindFaceGenMismatched,
+        ["Unreadable"] = Strings.KindFaceGenUnreadable,
+        ["PluginsUnreadable"] = Strings.KindPluginsUnreadable,
+    });
 
     public bool Live => false;
 

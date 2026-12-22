@@ -14,7 +14,15 @@ internal sealed class VoiceLinesCheck : IHealthCheck
     private const int Shown = 5;
     private const string Responses = "DialogResponses";
 
-    public HealthCheckInfo Info { get; } = new("voices", Strings.CheckVoiceLinesName, Strings.CheckVoiceLinesDescription, Thorough: true);
+    public HealthCheckInfo Info { get; } = new("voices", Strings.CheckVoiceLinesName, Strings.CheckVoiceLinesDescription, Thorough: true, Kinds: new Dictionary<string, string>
+    {
+        ["NoFile"] = Strings.KindVoiceLinesNoFile,
+        ["OtherName"] = Strings.KindVoiceLinesOtherName,
+        ["PartlyVoiced"] = Strings.KindVoiceLinesPartlyVoiced,
+        ["Looping"] = Strings.KindVoiceLinesLooping,
+        ["Unsolved"] = Strings.KindVoiceLinesUnsolved,
+        ["PluginsUnreadable"] = Strings.KindPluginsUnreadable,
+    });
 
     public bool Live => false;
 

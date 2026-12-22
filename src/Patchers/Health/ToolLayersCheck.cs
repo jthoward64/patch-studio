@@ -13,7 +13,13 @@ internal sealed class ToolLayersCheck : IHealthCheck
     /// <summary>DynDOLOD's option for grass LOD, as its presets name it.</summary>
     internal const string Grass = "DoGrass";
 
-    public HealthCheckInfo Info { get; } = new("tools", Strings.CheckToolsName, Strings.CheckToolsDescription);
+    public HealthCheckInfo Info { get; } = new("tools", Strings.CheckToolsName, Strings.CheckToolsDescription, Kinds: new Dictionary<string, string>
+    {
+        ["PgPatcherBelowBodySlide"] = Strings.KindPgPatcherBelowBodySlide,
+        ["GrassCacheAbove"] = Strings.KindGrassCacheAbove,
+        ["LodGrassOff"] = Strings.KindLodGrassOff,
+        ["LodGrassNoCache"] = Strings.KindLodGrassNoCache,
+    });
 
     public bool Live => true;
 

@@ -621,4 +621,190 @@
   <data name="CheckFrameworksNoted" xml:space="preserve">
     <value>Algunas líneas de reglas instaladas se deciden al azar en el juego o su framework las omite.</value>
   </data>
+  <data name="KindPluginNotInstalled" xml:space="preserve">
+    <value>No instalados</value>
+  </data>
+  <data name="KindPluginUnreadable" xml:space="preserve">
+    <value>Ilegibles</value>
+  </data>
+  <data name="KindMasterNotListed" xml:space="preserve">
+    <value>Masters ausentes</value>
+  </data>
+  <data name="KindMasterDisabled" xml:space="preserve">
+    <value>Masters desactivados</value>
+  </data>
+  <data name="KindMasterCannotLoad" xml:space="preserve">
+    <value>Masters que no se cargan</value>
+  </data>
+  <data name="KindMasterLater" xml:space="preserve">
+    <value>Cargados antes que sus masters</value>
+  </data>
+  <data name="KindTooManyFull" xml:space="preserve">
+    <value>Demasiados plugins completos</value>
+  </data>
+  <data name="KindTooManyLight" xml:space="preserve">
+    <value>Demasiados plugins ligeros</value>
+  </data>
+  <data name="KindOldFormVersion" xml:space="preserve">
+    <value>Versión de Form antigua</value>
+  </data>
+  <data name="KindLightOutOfRange" xml:space="preserve">
+    <value>FormIDs fuera de rango</value>
+  </data>
+  <data name="KindLightCouldBe" xml:space="preserve">
+    <value>Podrían ser ligeros</value>
+  </data>
+  <data name="KindDeletedRecords" xml:space="preserve">
+    <value>Records eliminados</value>
+  </data>
+  <data name="KindSameAsOrigin" xml:space="preserve">
+    <value>Sin cambios respecto al origen</value>
+  </data>
+  <data name="KindSameAsMaster" xml:space="preserve">
+    <value>Sin cambios respecto a un master</value>
+  </data>
+  <data name="KindArchiveNotLoaded" xml:space="preserve">
+    <value>No cargados</value>
+  </data>
+  <data name="KindTooManyGeneral" xml:space="preserve">
+    <value>Demasiados archivos comprimidos generales</value>
+  </data>
+  <data name="KindTooManyTextures" xml:space="preserve">
+    <value>Demasiados archivos comprimidos de texturas</value>
+  </data>
+  <data name="KindBackportMissing" xml:space="preserve">
+    <value>Formato de archivo comprimido más nuevo</value>
+  </data>
+  <data name="KindBackportUnneeded" xml:space="preserve">
+    <value>Corrección de archivos comprimidos obsoleta</value>
+  </data>
+  <data name="KindExtenderMissing" xml:space="preserve">
+    <value>Falta el script extender</value>
+  </data>
+  <data name="KindExtenderVersion" xml:space="preserve">
+    <value>Versión del script extender</value>
+  </data>
+  <data name="KindDllThirtyTwoBit" xml:space="preserve">
+    <value>DLL de 32 bits</value>
+  </data>
+  <data name="KindDllGameVersion" xml:space="preserve">
+    <value>Compiladas para otra versión del juego</value>
+  </data>
+  <data name="KindDllOlderStructures" xml:space="preserve">
+    <value>Compiladas para antes de la versión 1.6.629</value>
+  </data>
+  <data name="KindDllNewerStructures" xml:space="preserve">
+    <value>Compiladas para la versión 1.6.629 y posteriores</value>
+  </data>
+  <data name="KindDllExtenderTooOld" xml:space="preserve">
+    <value>Necesitan un script extender más nuevo</value>
+  </data>
+  <data name="KindAddressLibraryMissing" xml:space="preserve">
+    <value>Falta Address Library</value>
+  </data>
+  <data name="KindRulesWithoutFramework" xml:space="preserve">
+    <value>Reglas sin su framework</value>
+  </data>
+  <data name="KindFrameworkUnused" xml:space="preserve">
+    <value>Frameworks sin usar</value>
+  </data>
+  <data name="KindLayerStale" xml:space="preserve">
+    <value>Desactualizadas</value>
+  </data>
+  <data name="KindLayerUnbuilt" xml:space="preserve">
+    <value>Necesitan construirse</value>
+  </data>
+  <data name="KindOutsideAdded" xml:space="preserve">
+    <value>Parches no incluidos</value>
+  </data>
+  <data name="KindOutsideGone" xml:space="preserve">
+    <value>Parches que ya no están instalados</value>
+  </data>
+  <data name="KindPgPatcherBelowBodySlide" xml:space="preserve">
+    <value>PGPatcher debajo de BodySlide</value>
+  </data>
+  <data name="KindGrassCacheAbove" xml:space="preserve">
+    <value>Caché de hierba encima de DynDOLOD</value>
+  </data>
+  <data name="KindLodGrassOff" xml:space="preserve">
+    <value>LOD de hierba desactivado</value>
+  </data>
+  <data name="KindLodGrassNoCache" xml:space="preserve">
+    <value>Sin caché de hierba</value>
+  </data>
+  <data name="KindFaceGenMismatched" xml:space="preserve">
+    <value>Partes de la cabeza sin forma</value>
+  </data>
+  <data name="KindFaceGenUnreadable" xml:space="preserve">
+    <value>Mallas FaceGen ilegibles</value>
+  </data>
+  <data name="KindPluginsUnreadable" xml:space="preserve">
+    <value>Plugins ilegibles</value>
+  </data>
+  <data name="KindBodySlideMissing" xml:space="preserve">
+    <value>Mallas ausentes</value>
+  </data>
+  <data name="KindBodySlideShipped" xml:space="preserve">
+    <value>No construidos para tu cuerpo</value>
+  </data>
+  <data name="KindBodySlideNoSource" xml:space="preserve">
+    <value>No se pueden construir</value>
+  </data>
+  <data name="KindBodySlideLeftovers" xml:space="preserve">
+    <value>Mallas sobrantes</value>
+  </data>
+  <data name="KindPoorFitWomen" xml:space="preserve">
+    <value>Mallas femeninas</value>
+  </data>
+  <data name="KindPoorFitMen" xml:space="preserve">
+    <value>Mallas masculinas</value>
+  </data>
+  <data name="KindScriptsOtherVersion" xml:space="preserve">
+    <value>Hechos para otra versión del juego</value>
+  </data>
+  <data name="KindScriptsNotExtenders" xml:space="preserve">
+    <value>No son de F4SE</value>
+  </data>
+  <data name="KindScriptBreaksSaving" xml:space="preserve">
+    <value>Estropean el guardado</value>
+  </data>
+  <data name="KindLoosePrevis" xml:space="preserve">
+    <value>Archivos previs</value>
+  </data>
+  <data name="KindLooseAnimTextData" xml:space="preserve">
+    <value>Archivos AnimTextData</value>
+  </data>
+  <data name="KindAssetsJsonMaterial" xml:space="preserve">
+    <value>Materiales JSON</value>
+  </data>
+  <data name="KindAssetsLaterMaterial" xml:space="preserve">
+    <value>Materiales de juegos posteriores</value>
+  </data>
+  <data name="KindAssetsBlendWithoutDecal" xml:space="preserve">
+    <value>Mezcla alfa sin calcomanías</value>
+  </data>
+  <data name="KindAssetsMissingTexture" xml:space="preserve">
+    <value>Texturas ausentes</value>
+  </data>
+  <data name="KindAssetsTextureSize" xml:space="preserve">
+    <value>Tamaños de textura que cierran el juego</value>
+  </data>
+  <data name="KindAssetsDamagedCubemap" xml:space="preserve">
+    <value>Cubemaps dañados</value>
+  </data>
+  <data name="KindVoiceLinesNoFile" xml:space="preserve">
+    <value>Sin archivo de voz</value>
+  </data>
+  <data name="KindVoiceLinesOtherName" xml:space="preserve">
+    <value>Nombre de archivo incorrecto</value>
+  </data>
+  <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>Con voz parcial</value>
+  </data>
+  <data name="KindVoiceLinesLooping" xml:space="preserve">
+    <value>Registros en bucle</value>
+  </data>
+  <data name="KindVoiceLinesUnsolved" xml:space="preserve">
+    <value>Hablantes desconocidos</value>
+  </data>
 </root>

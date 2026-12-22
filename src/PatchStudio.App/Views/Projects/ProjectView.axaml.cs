@@ -14,6 +14,7 @@ using Avalonia.VisualTree;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using PatchStudio.Resources;
+using PatchStudio.Views.Health;
 using PatchStudio.Views.Projects.Panels;
 using PatchStudio.ViewModels.Projects;
 
@@ -26,12 +27,14 @@ internal sealed partial class ProjectView : UserControl
     // the layouts of the project last laid out, which its layout is saved to
     private LayoutLibrary? _layouts;
     private Window? _window;
+    private readonly HealthWindowHost _health;
 
     static ProjectView() => PanelExpand.Install();
 
     public ProjectView()
     {
         InitializeComponent();
+        _health = new(() => _window);
         // the hold takes keys too, before any panel sees them
         AddHandler(KeyDownEvent, HeldKey, RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, Held, RoutingStrategies.Tunnel);
@@ -39,15 +42,18 @@ internal sealed partial class ProjectView : UserControl
         {
             Save();
             Lay(DataContext as ProjectViewModel, null);
+            _health.Follow(DataContext as ProjectViewModel);
         };
         // before the window tears its controls down, which empties the layout
         AttachedToVisualTree += (_, _) =>
         {
             _window = TopLevel.GetTopLevel(this) as Window;
             _window?.Closing += SaveOnClosing;
+            _health.Follow(DataContext as ProjectViewModel);
         };
         DetachedFromVisualTree += (_, _) =>
         {
+            _health.Follow(null);
             _window?.Closing -= SaveOnClosing;
             _window = null;
         };

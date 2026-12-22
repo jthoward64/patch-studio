@@ -23,7 +23,7 @@ namespace PatchStudio.Views.Projects.Panels;
 /// </remarks>
 internal sealed class PanelViews : IDataTemplate
 {
-    public bool Match(object? data) => data is RecordsPanel or LayersPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel or ReferencesPanel or HealthPanel;
+    public bool Match(object? data) => data is RecordsPanel or LayersPanel or TraitsPanel or KeptTraitsPanel or InspectorPanel or PreviewsPanel or ModelPanel or Mesh3DPanel or TexturePanel or ReferencesPanel;
 
     public Control? Build(object? param)
     {
@@ -41,7 +41,6 @@ internal sealed class PanelViews : IDataTemplate
             Mesh3DPanel => new Mesh3DView(),
             TexturePanel => new TextureView(),
             ReferencesPanel => new ReferencesView(),
-            HealthPanel => new Health.HealthView(),
             _ => null,
         };
         if (view is null)

@@ -11,7 +11,11 @@ namespace PatchStudio.Patchers.Health;
 /// plugin's records, so it runs when asked.</summary>
 internal sealed class LightPluginsCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("light", Strings.CheckLightName, Strings.CheckLightDescription);
+    public HealthCheckInfo Info { get; } = new("light", Strings.CheckLightName, Strings.CheckLightDescription, Kinds: new Dictionary<string, string>
+    {
+        ["OutOfRange"] = Strings.KindLightOutOfRange,
+        ["CouldBeLight"] = Strings.KindLightCouldBe,
+    });
 
     public bool Live => false;
 

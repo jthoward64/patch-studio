@@ -1,0 +1,31 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="using:PatchStudio.Views.Health"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:sys="using:System"
+             xmlns:vm="using:PatchStudio.ViewModels.Health"
+             x:Class="PatchStudio.Views.Health.CheckDetailsView"
+             x:DataType="vm:CheckItem">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="8,4">
+      <TextBlock Classes="title" Text="{Binding Row.Title}" TextWrapping="Wrap" />
+      <TextBlock Classes="hint" Text="{Binding Row.Description}" TextWrapping="Wrap" IsVisible="{Binding Row.Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <h:RunningRing VerticalAlignment="Center" IsVisible="{Binding IsRunning}" />
+        <SelectableTextBlock Name="Text" Text="{Binding Text}" TextWrapping="Wrap" />
+      </StackPanel>
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button Name="Run" Content="{x:Static res:Strings.HealthRun}" IsVisible="{Binding Row.CanRun}" IsEnabled="{Binding CanStart}" CommandParameter="{Binding Row}"
+                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).Run}" />
+        <Button Name="RunFull" Content="{x:Static res:Strings.HealthRunFull}" IsVisible="{Binding Row.CanRunFull}" IsEnabled="{Binding CanStart}" CommandParameter="{Binding Row}"
+                ToolTip.Tip="{x:Static res:Strings.HealthRunFullTip}" Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).RunFull}" />
+        <Button Content="{Binding AcknowledgeAllText}" IsVisible="{Binding HasOpen}" ToolTip.Tip="{x:Static res:Strings.HealthAcknowledgeTip}" CommandParameter="{Binding}"
+                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).AcknowledgeAll}" />
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -13,7 +13,18 @@ namespace PatchStudio.Patchers.Health;
 /// with an older form version.</summary>
 internal sealed class PluginsCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("plugins", Strings.CheckPluginsName, Strings.CheckPluginsDescription);
+    public HealthCheckInfo Info { get; } = new("plugins", Strings.CheckPluginsName, Strings.CheckPluginsDescription, Kinds: new Dictionary<string, string>
+    {
+        ["Missing"] = Strings.KindPluginNotInstalled,
+        ["Unreadable"] = Strings.KindPluginUnreadable,
+        ["MasterNotListed"] = Strings.KindMasterNotListed,
+        ["MasterDisabled"] = Strings.KindMasterDisabled,
+        ["MasterCannotLoad"] = Strings.KindMasterCannotLoad,
+        ["MasterLater"] = Strings.KindMasterLater,
+        ["TooManyFull"] = Strings.KindTooManyFull,
+        ["TooManyLight"] = Strings.KindTooManyLight,
+        ["OldFormVersion"] = Strings.KindOldFormVersion,
+    });
 
     public bool Live => true;
 

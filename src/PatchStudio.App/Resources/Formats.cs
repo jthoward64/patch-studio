@@ -443,6 +443,7 @@ internal static class Formats
     public static readonly CompositeFormat ProblemRecordGone = CompositeFormat.Parse(Strings.ProblemRecordGone);
     public static readonly CompositeFormat ProblemCannotCreate = CompositeFormat.Parse(Strings.ProblemCannotCreate);
     public static readonly CompositeFormat HealthOnlyLayer = CompositeFormat.Parse(Strings.HealthOnlyLayer);
+    public static readonly CompositeFormat HealthAcknowledgeAll = CompositeFormat.Parse(Strings.HealthAcknowledgeAll);
 
     public static readonly CompositeFormat HealthUnusedCheck = CompositeFormat.Parse(Strings.HealthUnusedCheck);
 

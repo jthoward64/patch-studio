@@ -12,7 +12,15 @@ internal sealed class AssetsCheck : IHealthCheck
 {
     private const int Shown = 5;
 
-    public HealthCheckInfo Info { get; } = new("assets", Strings.CheckAssetsName, Strings.CheckAssetsDescription, Thorough: true);
+    public HealthCheckInfo Info { get; } = new("assets", Strings.CheckAssetsName, Strings.CheckAssetsDescription, Thorough: true, Kinds: new Dictionary<string, string>
+    {
+        ["JsonMaterial"] = Strings.KindAssetsJsonMaterial,
+        ["LaterMaterial"] = Strings.KindAssetsLaterMaterial,
+        ["BlendWithoutDecal"] = Strings.KindAssetsBlendWithoutDecal,
+        ["MissingTexture"] = Strings.KindAssetsMissingTexture,
+        ["TextureSize"] = Strings.KindAssetsTextureSize,
+        ["DamagedCubemap"] = Strings.KindAssetsDamagedCubemap,
+    });
 
     public bool Live => false;
 

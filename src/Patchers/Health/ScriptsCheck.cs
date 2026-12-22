@@ -15,7 +15,12 @@ internal sealed class ScriptsCheck : IHealthCheck
     private const int Shown = 5;
     private const uint BadCapsWidget = 0x55FD25DB;
 
-    public HealthCheckInfo Info { get; } = new("scripts", Strings.CheckScriptsName, Strings.CheckScriptsDescription);
+    public HealthCheckInfo Info { get; } = new("scripts", Strings.CheckScriptsName, Strings.CheckScriptsDescription, Kinds: new Dictionary<string, string>
+    {
+        ["BreaksSaving"] = Strings.KindScriptBreaksSaving,
+        ["OtherVersion"] = Strings.KindScriptsOtherVersion,
+        ["NotExtenders"] = Strings.KindScriptsNotExtenders,
+    });
 
     public bool Live => true;
 

@@ -11,7 +11,11 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>Output a program run outside PatchStudio left in an enabled mod, made before what it reads changed, for programs the project has no layer of.</summary>
 internal sealed class OutsideRunsCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("outside", Strings.CheckOutsideName, Strings.CheckOutsideDescription);
+    public HealthCheckInfo Info { get; } = new("outside", Strings.CheckOutsideName, Strings.CheckOutsideDescription, Kinds: new Dictionary<string, string>
+    {
+        ["OutsideAdded"] = Strings.KindOutsideAdded,
+        ["OutsideGone"] = Strings.KindOutsideGone,
+    });
 
     public bool Live => true;
 

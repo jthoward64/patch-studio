@@ -80,7 +80,7 @@ public sealed class RegressionsTests
         var modlist = new Regressing(regressed);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "regressions");
         check.Live.ShouldBeTrue();
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Regressing(IReadOnlyList<RegressedRecord> regressed)

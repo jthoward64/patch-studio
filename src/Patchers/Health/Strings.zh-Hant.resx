@@ -621,4 +621,190 @@
   <data name="CheckFrameworksNoted" xml:space="preserve">
     <value>部分已安裝的規則行在遊戲中隨機決定，或被其框架略過。</value>
   </data>
+  <data name="KindPluginNotInstalled" xml:space="preserve">
+    <value>未安裝</value>
+  </data>
+  <data name="KindPluginUnreadable" xml:space="preserve">
+    <value>無法讀取</value>
+  </data>
+  <data name="KindMasterNotListed" xml:space="preserve">
+    <value>缺少 master</value>
+  </data>
+  <data name="KindMasterDisabled" xml:space="preserve">
+    <value>已停用的 master</value>
+  </data>
+  <data name="KindMasterCannotLoad" xml:space="preserve">
+    <value>無法載入的 master</value>
+  </data>
+  <data name="KindMasterLater" xml:space="preserve">
+    <value>早於其 master 載入</value>
+  </data>
+  <data name="KindTooManyFull" xml:space="preserve">
+    <value>完整 plugin 過多</value>
+  </data>
+  <data name="KindTooManyLight" xml:space="preserve">
+    <value>輕量 plugin 過多</value>
+  </data>
+  <data name="KindOldFormVersion" xml:space="preserve">
+    <value>舊 Form 版本</value>
+  </data>
+  <data name="KindLightOutOfRange" xml:space="preserve">
+    <value>FormID 超出範圍</value>
+  </data>
+  <data name="KindLightCouldBe" xml:space="preserve">
+    <value>可設為輕量</value>
+  </data>
+  <data name="KindDeletedRecords" xml:space="preserve">
+    <value>已刪除的 record</value>
+  </data>
+  <data name="KindSameAsOrigin" xml:space="preserve">
+    <value>與來源相同</value>
+  </data>
+  <data name="KindSameAsMaster" xml:space="preserve">
+    <value>與 master 相同</value>
+  </data>
+  <data name="KindArchiveNotLoaded" xml:space="preserve">
+    <value>未載入</value>
+  </data>
+  <data name="KindTooManyGeneral" xml:space="preserve">
+    <value>一般封存檔過多</value>
+  </data>
+  <data name="KindTooManyTextures" xml:space="preserve">
+    <value>材質封存檔過多</value>
+  </data>
+  <data name="KindBackportMissing" xml:space="preserve">
+    <value>較新的封存檔格式</value>
+  </data>
+  <data name="KindBackportUnneeded" xml:space="preserve">
+    <value>過時的封存檔修正</value>
+  </data>
+  <data name="KindExtenderMissing" xml:space="preserve">
+    <value>缺少 script extender</value>
+  </data>
+  <data name="KindExtenderVersion" xml:space="preserve">
+    <value>script extender 版本</value>
+  </data>
+  <data name="KindDllThirtyTwoBit" xml:space="preserve">
+    <value>32 位元 DLL</value>
+  </data>
+  <data name="KindDllGameVersion" xml:space="preserve">
+    <value>為其他遊戲版本建置</value>
+  </data>
+  <data name="KindDllOlderStructures" xml:space="preserve">
+    <value>為 1.6.629 之前的版本建置</value>
+  </data>
+  <data name="KindDllNewerStructures" xml:space="preserve">
+    <value>為 1.6.629 及之後的版本建置</value>
+  </data>
+  <data name="KindDllExtenderTooOld" xml:space="preserve">
+    <value>需要更新的 script extender</value>
+  </data>
+  <data name="KindAddressLibraryMissing" xml:space="preserve">
+    <value>缺少 Address Library</value>
+  </data>
+  <data name="KindRulesWithoutFramework" xml:space="preserve">
+    <value>缺少框架的規則</value>
+  </data>
+  <data name="KindFrameworkUnused" xml:space="preserve">
+    <value>未使用的框架</value>
+  </data>
+  <data name="KindLayerStale" xml:space="preserve">
+    <value>已過時</value>
+  </data>
+  <data name="KindLayerUnbuilt" xml:space="preserve">
+    <value>需要產生</value>
+  </data>
+  <data name="KindOutsideAdded" xml:space="preserve">
+    <value>未包含的修補</value>
+  </data>
+  <data name="KindOutsideGone" xml:space="preserve">
+    <value>已不再安裝的修補</value>
+  </data>
+  <data name="KindPgPatcherBelowBodySlide" xml:space="preserve">
+    <value>PGPatcher 位於 BodySlide 下方</value>
+  </data>
+  <data name="KindGrassCacheAbove" xml:space="preserve">
+    <value>草地快取位於 DynDOLOD 上方</value>
+  </data>
+  <data name="KindLodGrassOff" xml:space="preserve">
+    <value>草地 LOD 已關閉</value>
+  </data>
+  <data name="KindLodGrassNoCache" xml:space="preserve">
+    <value>沒有草地快取</value>
+  </data>
+  <data name="KindFaceGenMismatched" xml:space="preserve">
+    <value>沒有形狀的頭部部件</value>
+  </data>
+  <data name="KindFaceGenUnreadable" xml:space="preserve">
+    <value>無法讀取的 FaceGen 網格</value>
+  </data>
+  <data name="KindPluginsUnreadable" xml:space="preserve">
+    <value>無法讀取的 plugin</value>
+  </data>
+  <data name="KindBodySlideMissing" xml:space="preserve">
+    <value>缺少網格</value>
+  </data>
+  <data name="KindBodySlideShipped" xml:space="preserve">
+    <value>未按你的體型產生</value>
+  </data>
+  <data name="KindBodySlideNoSource" xml:space="preserve">
+    <value>無法產生</value>
+  </data>
+  <data name="KindBodySlideLeftovers" xml:space="preserve">
+    <value>殘留的網格</value>
+  </data>
+  <data name="KindPoorFitWomen" xml:space="preserve">
+    <value>女性網格</value>
+  </data>
+  <data name="KindPoorFitMen" xml:space="preserve">
+    <value>男性網格</value>
+  </data>
+  <data name="KindScriptsOtherVersion" xml:space="preserve">
+    <value>為其他遊戲版本製作</value>
+  </data>
+  <data name="KindScriptsNotExtenders" xml:space="preserve">
+    <value>非 F4SE 內附</value>
+  </data>
+  <data name="KindScriptBreaksSaving" xml:space="preserve">
+    <value>會破壞存檔功能</value>
+  </data>
+  <data name="KindLoosePrevis" xml:space="preserve">
+    <value>previs 檔案</value>
+  </data>
+  <data name="KindLooseAnimTextData" xml:space="preserve">
+    <value>AnimTextData 檔案</value>
+  </data>
+  <data name="KindAssetsJsonMaterial" xml:space="preserve">
+    <value>JSON 材質</value>
+  </data>
+  <data name="KindAssetsLaterMaterial" xml:space="preserve">
+    <value>後續遊戲的材質</value>
+  </data>
+  <data name="KindAssetsBlendWithoutDecal" xml:space="preserve">
+    <value>非貼花的 Alpha 混合</value>
+  </data>
+  <data name="KindAssetsMissingTexture" xml:space="preserve">
+    <value>缺少紋理</value>
+  </data>
+  <data name="KindAssetsTextureSize" xml:space="preserve">
+    <value>導致當機的紋理尺寸</value>
+  </data>
+  <data name="KindAssetsDamagedCubemap" xml:space="preserve">
+    <value>損壞的立方體貼圖</value>
+  </data>
+  <data name="KindVoiceLinesNoFile" xml:space="preserve">
+    <value>沒有語音檔</value>
+  </data>
+  <data name="KindVoiceLinesOtherName" xml:space="preserve">
+    <value>檔名錯誤</value>
+  </data>
+  <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>部分有語音</value>
+  </data>
+  <data name="KindVoiceLinesLooping" xml:space="preserve">
+    <value>循環的記錄</value>
+  </data>
+  <data name="KindVoiceLinesUnsolved" xml:space="preserve">
+    <value>說話者未知</value>
+  </data>
 </root>

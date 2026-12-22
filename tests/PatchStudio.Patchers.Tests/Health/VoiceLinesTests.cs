@@ -82,7 +82,7 @@ public sealed class VoiceLinesTests
         var modlist = new Speaking(reading);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "voices");
         (check.Live, check.Info.Thorough).ShouldBe((false, true));
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject()));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject()));
     }
 
     private sealed class Speaking(VoiceReading reading)

@@ -621,4 +621,190 @@
   <data name="CheckFrameworksNoted" xml:space="preserve">
     <value>Некоторые строки установленных правил решаются в игре случайно или пропускаются своим фреймворком.</value>
   </data>
+  <data name="KindPluginNotInstalled" xml:space="preserve">
+    <value>Не установлены</value>
+  </data>
+  <data name="KindPluginUnreadable" xml:space="preserve">
+    <value>Не читаются</value>
+  </data>
+  <data name="KindMasterNotListed" xml:space="preserve">
+    <value>Отсутствующие masters</value>
+  </data>
+  <data name="KindMasterDisabled" xml:space="preserve">
+    <value>Отключённые masters</value>
+  </data>
+  <data name="KindMasterCannotLoad" xml:space="preserve">
+    <value>Незагружаемые masters</value>
+  </data>
+  <data name="KindMasterLater" xml:space="preserve">
+    <value>Загружаются раньше своих masters</value>
+  </data>
+  <data name="KindTooManyFull" xml:space="preserve">
+    <value>Слишком много полных plugins</value>
+  </data>
+  <data name="KindTooManyLight" xml:space="preserve">
+    <value>Слишком много лёгких plugins</value>
+  </data>
+  <data name="KindOldFormVersion" xml:space="preserve">
+    <value>Старая версия Form</value>
+  </data>
+  <data name="KindLightOutOfRange" xml:space="preserve">
+    <value>FormID вне диапазона</value>
+  </data>
+  <data name="KindLightCouldBe" xml:space="preserve">
+    <value>Могут быть лёгкими</value>
+  </data>
+  <data name="KindDeletedRecords" xml:space="preserve">
+    <value>Удалённые records</value>
+  </data>
+  <data name="KindSameAsOrigin" xml:space="preserve">
+    <value>Без изменений относительно источника</value>
+  </data>
+  <data name="KindSameAsMaster" xml:space="preserve">
+    <value>Без изменений относительно master</value>
+  </data>
+  <data name="KindArchiveNotLoaded" xml:space="preserve">
+    <value>Не загружаются</value>
+  </data>
+  <data name="KindTooManyGeneral" xml:space="preserve">
+    <value>Слишком много общих архивов</value>
+  </data>
+  <data name="KindTooManyTextures" xml:space="preserve">
+    <value>Слишком много архивов текстур</value>
+  </data>
+  <data name="KindBackportMissing" xml:space="preserve">
+    <value>Более новый формат архивов</value>
+  </data>
+  <data name="KindBackportUnneeded" xml:space="preserve">
+    <value>Устаревшее исправление архивов</value>
+  </data>
+  <data name="KindExtenderMissing" xml:space="preserve">
+    <value>Нет script extender</value>
+  </data>
+  <data name="KindExtenderVersion" xml:space="preserve">
+    <value>Версия script extender</value>
+  </data>
+  <data name="KindDllThirtyTwoBit" xml:space="preserve">
+    <value>32-битные DLL</value>
+  </data>
+  <data name="KindDllGameVersion" xml:space="preserve">
+    <value>Собраны для другой версии игры</value>
+  </data>
+  <data name="KindDllOlderStructures" xml:space="preserve">
+    <value>Собраны для версий до 1.6.629</value>
+  </data>
+  <data name="KindDllNewerStructures" xml:space="preserve">
+    <value>Собраны для версии 1.6.629 и новее</value>
+  </data>
+  <data name="KindDllExtenderTooOld" xml:space="preserve">
+    <value>Нужен более новый script extender</value>
+  </data>
+  <data name="KindAddressLibraryMissing" xml:space="preserve">
+    <value>Нет Address Library</value>
+  </data>
+  <data name="KindRulesWithoutFramework" xml:space="preserve">
+    <value>Правила без своего фреймворка</value>
+  </data>
+  <data name="KindFrameworkUnused" xml:space="preserve">
+    <value>Неиспользуемые фреймворки</value>
+  </data>
+  <data name="KindLayerStale" xml:space="preserve">
+    <value>Устарели</value>
+  </data>
+  <data name="KindLayerUnbuilt" xml:space="preserve">
+    <value>Нужно собрать</value>
+  </data>
+  <data name="KindOutsideAdded" xml:space="preserve">
+    <value>Не вошедшие патчи</value>
+  </data>
+  <data name="KindOutsideGone" xml:space="preserve">
+    <value>Больше не установленные патчи</value>
+  </data>
+  <data name="KindPgPatcherBelowBodySlide" xml:space="preserve">
+    <value>PGPatcher ниже BodySlide</value>
+  </data>
+  <data name="KindGrassCacheAbove" xml:space="preserve">
+    <value>Кэш травы выше DynDOLOD</value>
+  </data>
+  <data name="KindLodGrassOff" xml:space="preserve">
+    <value>LOD травы выключен</value>
+  </data>
+  <data name="KindLodGrassNoCache" xml:space="preserve">
+    <value>Нет кэша травы</value>
+  </data>
+  <data name="KindFaceGenMismatched" xml:space="preserve">
+    <value>Части головы без формы</value>
+  </data>
+  <data name="KindFaceGenUnreadable" xml:space="preserve">
+    <value>Нечитаемые сетки FaceGen</value>
+  </data>
+  <data name="KindPluginsUnreadable" xml:space="preserve">
+    <value>Нечитаемые plugins</value>
+  </data>
+  <data name="KindBodySlideMissing" xml:space="preserve">
+    <value>Отсутствующие сетки</value>
+  </data>
+  <data name="KindBodySlideShipped" xml:space="preserve">
+    <value>Не собраны под ваше тело</value>
+  </data>
+  <data name="KindBodySlideNoSource" xml:space="preserve">
+    <value>Нельзя собрать</value>
+  </data>
+  <data name="KindBodySlideLeftovers" xml:space="preserve">
+    <value>Оставшиеся сетки</value>
+  </data>
+  <data name="KindPoorFitWomen" xml:space="preserve">
+    <value>Женские сетки</value>
+  </data>
+  <data name="KindPoorFitMen" xml:space="preserve">
+    <value>Мужские сетки</value>
+  </data>
+  <data name="KindScriptsOtherVersion" xml:space="preserve">
+    <value>Созданы для другой версии игры</value>
+  </data>
+  <data name="KindScriptsNotExtenders" xml:space="preserve">
+    <value>Не из F4SE</value>
+  </data>
+  <data name="KindScriptBreaksSaving" xml:space="preserve">
+    <value>Ломают сохранение</value>
+  </data>
+  <data name="KindLoosePrevis" xml:space="preserve">
+    <value>Файлы previs</value>
+  </data>
+  <data name="KindLooseAnimTextData" xml:space="preserve">
+    <value>Файлы AnimTextData</value>
+  </data>
+  <data name="KindAssetsJsonMaterial" xml:space="preserve">
+    <value>Материалы в JSON</value>
+  </data>
+  <data name="KindAssetsLaterMaterial" xml:space="preserve">
+    <value>Материалы более поздних игр</value>
+  </data>
+  <data name="KindAssetsBlendWithoutDecal" xml:space="preserve">
+    <value>Смешивание альфа-канала без декалей</value>
+  </data>
+  <data name="KindAssetsMissingTexture" xml:space="preserve">
+    <value>Отсутствующие текстуры</value>
+  </data>
+  <data name="KindAssetsTextureSize" xml:space="preserve">
+    <value>Размеры текстур, вызывающие сбой</value>
+  </data>
+  <data name="KindAssetsDamagedCubemap" xml:space="preserve">
+    <value>Повреждённые cubemap</value>
+  </data>
+  <data name="KindVoiceLinesNoFile" xml:space="preserve">
+    <value>Нет файла озвучки</value>
+  </data>
+  <data name="KindVoiceLinesOtherName" xml:space="preserve">
+    <value>Неверное имя файла</value>
+  </data>
+  <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>Озвучены частично</value>
+  </data>
+  <data name="KindVoiceLinesLooping" xml:space="preserve">
+    <value>Зацикленные записи</value>
+  </data>
+  <data name="KindVoiceLinesUnsolved" xml:space="preserve">
+    <value>Неизвестные говорящие</value>
+  </data>
 </root>

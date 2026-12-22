@@ -12,7 +12,7 @@ using Shouldly;
 
 namespace PatchStudio.Tests.Health;
 
-/// <summary>The Health Checks panel's Microsoft Defender check, from the warning to the helper excluded and remembered.</summary>
+/// <summary>The Microsoft Defender check, from the warning to the helper excluded and remembered.</summary>
 public sealed class HealthDefenderTests
 {
     [Fact]

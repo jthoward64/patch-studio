@@ -64,7 +64,7 @@ public sealed class MergedListsTests
         var modlist = new Merging(merged);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "merges");
         check.Live.ShouldBeTrue();
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Merging(IReadOnlyList<MergedList> merged)

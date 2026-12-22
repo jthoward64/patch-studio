@@ -88,42 +88,21 @@ public sealed class LayoutStoreTests
         ProjectDockFactory.Dockables(gained).OfType<IToolDock>().Single(d => d.VisibleDockables!.Any(p => p.Id == "Texture")).Id.ShouldBe("Details");
     });
 
-    [Theory]
-    [MemberData(nameof(Presets))]
-    public Task EveryPresetPinsHealthChecksOnTheLeft(string preset) => Headless.Run(() =>
-    {
-        using var game = new SkyrimMo2();
-        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
-        var layout = new ProjectDockFactory(project).Preset(preset);
-
-        layout.LeftPinnedDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["Health"]);
-        ProjectDockFactory.Dockables(layout).Count(p => p.Id == "Health").ShouldBe(1);
-        return Task.CompletedTask;
-    });
-
     [Fact]
-    public Task HealthChecksStaysWhereItWasSavedAndALayoutWithoutItPinsItOnTheLeft() => Headless.Run(async () =>
+    public Task APinnedPanelStaysWhereItWasSavedAndOneTheAppLacksIsLeftOut() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
         var factory = new ProjectDockFactory(project);
-        var right = factory.Preset(LayoutLibrary.StandardPreset);
-        var health = right.LeftPinnedDockables![0];
-        right.LeftPinnedDockables.Clear();
-        right.RightPinnedDockables = factory.CreateList<IDockable>(health);
+        var right = Pinned(factory, "References");
         LayoutStore.Save(right, game.Tree.Path("right.xml")).ShouldBeTrue();
-        var docked = factory.Preset(LayoutLibrary.StandardPreset);
-        docked.LeftPinnedDockables!.Clear();
-        factory.Home(docked, ProjectDockFactory.Panel("Health")!).ShouldBeTrue();
-        LayoutStore.Save(docked, game.Tree.Path("docked.xml")).ShouldBeTrue();
         var saved = await File.ReadAllTextAsync(game.Tree.Path("right.xml"), TestContext.Current.CancellationToken).ConfigureAwait(true);
-        game.Tree.File("before.xml", saved.Replace("<pinned side=\"right\" panel=\"Health\" />", "", StringComparison.Ordinal));
+        game.Tree.File("more.xml", saved.Replace("</layout>", "<pinned side=\"left\" panel=\"Health\" /></layout>", StringComparison.Ordinal));
 
         var loaded = LayoutStore.Load(factory, game.Tree.Path("right.xml")).ShouldNotBeNull();
         Shape(loaded).ShouldBe(Shape(right));
         loaded.RightPinnedDockables.ShouldNotBeNull().Single().Owner.ShouldBe(loaded);
-        Shape(LayoutStore.Load(factory, game.Tree.Path("docked.xml")).ShouldNotBeNull()).ShouldBe(Shape(docked));
-        Shape(LayoutStore.Load(factory, game.Tree.Path("before.xml")).ShouldNotBeNull()).ShouldBe(Shape(factory.Preset(LayoutLibrary.StandardPreset)));
+        Shape(LayoutStore.Load(factory, game.Tree.Path("more.xml")).ShouldNotBeNull()).ShouldBe(Shape(right));
     });
 
     [Fact]
@@ -132,15 +111,27 @@ public sealed class LayoutStoreTests
         using var game = new SkyrimMo2();
         using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
         var factory = new ProjectDockFactory(project);
-        var layout = factory.Preset(LayoutLibrary.StandardPreset);
+        var layout = Pinned(factory, "References");
         factory.InitLayout(layout);
 
-        factory.Show(layout, "Health");
+        factory.Show(layout, "References");
 
-        layout.PinnedDock.ShouldNotBeNull().VisibleDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["Health"]);
-        layout.LeftPinnedDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["Health"]);
+        layout.PinnedDock.ShouldNotBeNull().VisibleDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["References"]);
+        layout.RightPinnedDockables.ShouldNotBeNull().Select(p => p.Id).ShouldBe(["References"]);
         return Task.CompletedTask;
     });
+
+    // the standard layout with a panel pinned on the right instead of in its dock
+    private static IRootDock Pinned(ProjectDockFactory factory, string id)
+    {
+        var layout = factory.Preset(LayoutLibrary.StandardPreset);
+        var dock = ProjectDockFactory.Dockables(layout).OfType<IToolDock>().Single(d => d.VisibleDockables!.Any(p => p.Id == id));
+        var panel = dock.VisibleDockables!.Single(p => p.Id == id);
+        dock.VisibleDockables!.Remove(panel);
+        panel.Owner = layout;
+        layout.RightPinnedDockables = factory.CreateList(panel);
+        return layout;
+    }
 
     // the tree of docks and panels: kinds, ids, proportions and the tab each shows, then the root's pinned panels by side
     private static string Shape(IDockable dockable) => dockable switch

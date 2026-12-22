@@ -55,9 +55,6 @@ internal sealed class PreviewsPanel : PanelTool;
 /// <summary>The placed references of the base objects the current Traits tab shows.</summary>
 internal sealed class ReferencesPanel : PanelTool;
 
-/// <summary>The health checks of the modlist and project.</summary>
-internal sealed class HealthPanel : PanelTool;
-
 /// <summary>A panel of a record's models, meshes or textures, of which several can be open.</summary>
 internal abstract class ModelsPanel : PanelTool;
 

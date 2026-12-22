@@ -125,7 +125,7 @@ public sealed class ScriptsAndLooseFilesTests
     private static HealthResult Run(IModlistContext modlist, string check, Version? game)
     {
         var versioned = new Versioned(modlist, game);
-        return BuiltPatchers.Open("health", versioned).HealthChecks.Single(c => c.Info.Name == check).Run(new HealthAsk(versioned, new FakeMachine(), new FakeProject()));
+        return BuiltPatchers.Open("health", versioned).HealthChecks.Single(c => c.Info.Name == check).RunNamed(new HealthAsk(versioned, new FakeMachine(), new FakeProject()));
     }
 
     private sealed class Versioned(IModlistContext modlist, Version? game) : ForwardedModlist(modlist)

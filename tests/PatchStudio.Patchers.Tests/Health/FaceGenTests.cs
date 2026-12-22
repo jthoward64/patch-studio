@@ -72,7 +72,7 @@ public sealed class FaceGenTests
         var modlist = new Mismatching(mismatched, unreadable ?? []);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "facegen");
         (check.Live, check.Info.Thorough).ShouldBe((false, true));
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Mismatching(IReadOnlyList<FaceGenMismatch> mismatched, IReadOnlyList<ModKey> unreadable)

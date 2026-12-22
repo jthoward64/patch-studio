@@ -9,7 +9,12 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>Plugins that delete records of their masters or carry them unchanged; reads every plugin's records, so it runs when asked.</summary>
 internal sealed class DirtyEditsCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("dirty", Strings.CheckDirtyName, Strings.CheckDirtyDescription, Thorough: true);
+    public HealthCheckInfo Info { get; } = new("dirty", Strings.CheckDirtyName, Strings.CheckDirtyDescription, Thorough: true, Kinds: new Dictionary<string, string>
+    {
+        ["DeletedRecords"] = Strings.KindDeletedRecords,
+        ["SameAsOrigin"] = Strings.KindSameAsOrigin,
+        ["SameAsMaster"] = Strings.KindSameAsMaster,
+    });
 
     public bool Live => false;
 

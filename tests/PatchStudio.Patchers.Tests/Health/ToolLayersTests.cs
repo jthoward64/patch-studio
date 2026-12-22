@@ -56,7 +56,7 @@ public sealed class ToolLayersTests
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "tools");
         foreach (var project in new[] { new FakeProject(), new FakeProject([Bodies, Meshes]) })
         {
-            var result = check.Run(new HealthAsk(modlist, new FakeMachine(), project));
+            var result = check.RunNamed(new HealthAsk(modlist, new FakeMachine(), project));
             (result.Findings.Count, result.Text).ShouldBe((0, "Each tool layer sees what the tools below it make."));
         }
     }
@@ -66,7 +66,7 @@ public sealed class ToolLayersTests
     private static IReadOnlyList<(string Code, string Text, FindingAction? Action)> Codes(bool cached, params ProjectLayer[] layers)
     {
         var modlist = new Cached(cached);
-        var result = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "tools").Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
+        var result = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "tools").RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
         return [.. result.Findings.Select(f => (f.Code, ((PatcherText)f.Problem).Text, f.Action))];
     }
 

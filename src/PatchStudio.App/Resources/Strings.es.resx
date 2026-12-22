@@ -3765,9 +3765,6 @@
   <data name="MenuPanelTexture" xml:space="preserve">
     <value>_Textura</value>
   </data>
-  <data name="MenuPanelHealth" xml:space="preserve">
-    <value>Comprobaciones de _estado</value>
-  </data>
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>Re_ferencias</value>
   </data>
@@ -4788,9 +4785,6 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Aplicar</value>
   </data>
-  <data name="PanelHealth" xml:space="preserve">
-    <value>Comprobaciones de estado</value>
-  </data>
   <data name="HealthNoChecks" xml:space="preserve">
     <value>Ningún parcheador instalado tiene comprobaciones de estado.</value>
   </data>
@@ -4798,28 +4792,22 @@
     <value>Aún no se ha ejecutado.</value>
   </data>
   <data name="HealthAcknowledge" xml:space="preserve">
-    <value>Marcar como visto</value>
-  </data>
-  <data name="HealthAcknowledgeKind" xml:space="preserve">
-    <value>Marcar todos los similares como vistos</value>
-  </data>
-  <data name="HealthAcknowledgeCheck" xml:space="preserve">
-    <value>Marcar toda la comprobación como vista</value>
+    <value>_Marcar como visto</value>
   </data>
   <data name="HealthUnacknowledge" xml:space="preserve">
-    <value>Desmarcar como visto</value>
+    <value>_Desmarcar como visto</value>
   </data>
   <data name="HealthUnusedHeading" xml:space="preserve">
-    <value>Marcados como vistos que ya no coinciden con nada</value>
+    <value>Vistos o ignorados que ya no coinciden con nada</value>
   </data>
   <data name="HealthForget" xml:space="preserve">
-    <value>Olvidar</value>
+    <value>_Olvidar</value>
   </data>
   <data name="HealthUnusedCheck" xml:space="preserve">
-    <value>{0}: todos los hallazgos</value>
+    <value>{0}: todos los hallazgos ignorados</value>
   </data>
   <data name="HealthUnusedCode" xml:space="preserve">
-    <value>{0}: todos los hallazgos de tipo {1}</value>
+    <value>{0}: todos los hallazgos del tipo {1} ignorados</value>
   </data>
   <data name="HealthActionOpenRecord" xml:space="preserve">
     <value>Abrir registro</value>
@@ -4840,16 +4828,118 @@
     <value>Hay algo mal</value>
   </data>
   <data name="HealthCopyList" xml:space="preserve">
-    <value>Copiar lista</value>
+    <value>Copiar _lista</value>
   </data>
   <data name="HealthShowAll" xml:space="preserve">
-    <value>Mostrar todo</value>
+    <value>Mostrar _todo</value>
   </data>
   <data name="HealthOnlyLayer" xml:space="preserve">
     <value>Hallazgos sobre la capa {0}</value>
   </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>Esta corrección ya no se puede aplicar: lo que nombra ya no está en el proyecto ni en la lista de mods.</value>
+  </data>
+  <data name="HealthTitle" xml:space="preserve">
+    <value>Comprobaciones de estado</value>
+  </data>
+  <data name="MenuHealth" xml:space="preserve">
+    <value>Comprobaciones de _estado</value>
+  </data>
+  <data name="HealthAcknowledgeAll" xml:space="preserve">
+    <value>Marcar todos como vistos ({0})</value>
+  </data>
+  <data name="HealthAcknowledgeTip" xml:space="preserve">
+    <value>Oculta esto hasta que cambie aquello de lo que trata</value>
+  </data>
+  <data name="HealthIgnoreKind" xml:space="preserve">
+    <value>_Ignorar este tipo</value>
+  </data>
+  <data name="HealthIgnoreCheck" xml:space="preserve">
+    <value>_Ignorar esta comprobación</value>
+  </data>
+  <data name="HealthIgnoreTip" xml:space="preserve">
+    <value>Oculta todos para siempre, también los nuevos</value>
+  </data>
+  <data name="HealthStopIgnoring" xml:space="preserve">
+    <value>_Dejar de ignorar</value>
+  </data>
+  <data name="HealthShowProblems" xml:space="preserve">
+    <value>Problemas</value>
+  </data>
+  <data name="HealthShowWarnings" xml:space="preserve">
+    <value>Advertencias</value>
+  </data>
+  <data name="HealthShowInformation" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="HealthShowAcknowledged" xml:space="preserve">
+    <value>Vistos</value>
+  </data>
+  <data name="HealthShowAcknowledgedTip" xml:space="preserve">
+    <value>Hallazgos que marcaste como vistos o ignoras</value>
+  </data>
+  <data name="HealthSearch" xml:space="preserve">
+    <value>Buscar en comprobaciones y hallazgos</value>
+  </data>
+  <data name="HealthNoneListed" xml:space="preserve">
+    <value>Ningún hallazgo coincide con la búsqueda y los filtros.</value>
+  </data>
+  <data name="HealthRunning" xml:space="preserve">
+    <value>En ejecución…</value>
+  </data>
+  <data name="HealthWaiting" xml:space="preserve">
+    <value>Esperando a otra comprobación</value>
+  </data>
+  <data name="HealthReadingChecks" xml:space="preserve">
+    <value>Ejecutando las comprobaciones…</value>
+  </data>
+  <data name="HealthKindOther" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="HealthKindPatcherNotOpened" xml:space="preserve">
+    <value>Patchers sin abrir</value>
+  </data>
+  <data name="HealthKindLinesUnsupported" xml:space="preserve">
+    <value>Líneas que PatchStudio no entiende</value>
+  </data>
+  <data name="HealthKindLinesFailing" xml:space="preserve">
+    <value>Líneas que fallan</value>
+  </data>
+  <data name="HealthKindLinesRandom" xml:space="preserve">
+    <value>Líneas decididas al azar</value>
+  </data>
+  <data name="HealthKindLinesSkipped" xml:space="preserve">
+    <value>Líneas omitidas</value>
+  </data>
+  <data name="HealthKindPluginsAfter" xml:space="preserve">
+    <value>Plugins que cargan después de la salida</value>
+  </data>
+  <data name="HealthKindSupersedesImported" xml:space="preserve">
+    <value>Archivos importados aún activos</value>
+  </data>
+  <data name="HealthKindSupersedesOutput" xml:space="preserve">
+    <value>Salida anterior aún activa</value>
+  </data>
+  <data name="HealthKindWriterFailed" xml:space="preserve">
+    <value>Error al escribir</value>
+  </data>
+  <data name="HealthKindCannotExpress" xml:space="preserve">
+    <value>Ediciones fuera de la exportación</value>
+  </data>
+  <data name="HealthKindFilesDiffer" xml:space="preserve">
+    <value>Archivos mal informados</value>
+  </data>
+  <data name="HealthKindRecordGone" xml:space="preserve">
+    <value>Registros que ya no están en la modlist</value>
+  </data>
+  <data name="HealthKindTraitMissing" xml:space="preserve">
+    <value>Rasgos ausentes</value>
+  </data>
+  <data name="HealthKindNoTargets" xml:space="preserve">
+    <value>Reglas sin registros</value>
+  </data>
+  <data name="HealthKindCannotCreate" xml:space="preserve">
+    <value>Registros no creados</value>
   </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>Las recetas de tipo {0} no se pueden ejecutar: ningún parcheador instalado ofrece ese tipo.</value>
@@ -6450,8 +6540,11 @@
   <data name="BuildBelowProgram" xml:space="preserve">
     <value>{0}: {1}. Es un programa: ejecútalo tú.</value>
   </data>
+  <data name="HealthRun" xml:space="preserve">
+    <value>_Ejecutar</value>
+  </data>
   <data name="HealthRunFull" xml:space="preserve">
-    <value>Ejecutar completo</value>
+    <value>Ejecutar com_pleto</value>
   </data>
   <data name="HealthRunFullTip" xml:space="preserve">
     <value>Ejecuta la versión completa y más lenta de esta comprobación</value>
@@ -7219,7 +7312,7 @@
     <value>Datos de destrucción</value>
   </data>
   <data name="HealthSelectRecords" xml:space="preserve">
-    <value>Seleccionar registros</value>
+    <value>_Seleccionar registros</value>
   </data>
   <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
     <value>Abrir Apariencia de PNJ</value>

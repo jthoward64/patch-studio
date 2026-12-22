@@ -361,8 +361,8 @@ public sealed class SynthesisRunnerTests
         (Row()!.HealthGlyph, Row()!.HealthFails, Row()!.HealthWarns, Row()!.HealthTip).ShouldBe(("✕", true, false, Formats.Format(Formats.LayersHealthTip, 1)));
         project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Where(r => r.Id != layer.Id).ShouldAllBe(r => !r.HasHealth);
         await project.Layers.ShowHealthOf.Execute(Row()!).ToTask().ConfigureAwait(true);
-        project.Health.Layer.ShouldBe(layer.Id);
-        project.Health.Checks.SelectMany(c => c.Findings).ShouldAllBe(f => f.Finding.Subjects.Contains(new Contract.Health.LayerSubject(layer.Id)));
+        project.Health.List.Layer.ShouldBe(layer.Id);
+        project.Health.List.Items.OfType<ViewModels.Health.FindingItem>().ShouldAllBe(f => f.Row.Finding.Subjects.Contains(new Contract.Health.LayerSubject(layer.Id)));
         using (project.AskLayer.RegisterHandler(context =>
         {
             context.Input.Selected = context.Input.Options[0];
@@ -372,7 +372,6 @@ public sealed class SynthesisRunnerTests
             await project.Health.Acknowledge.Execute(Found()[0]).ToTask().ConfigureAwait(true);
         }
         await Ui.Until(() => Row() is { HasHealth: false }, "the badge gone once acknowledged").ConfigureAwait(true);
-        project.Health.ShowLayer(null);
 
         adding = false;
         await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);

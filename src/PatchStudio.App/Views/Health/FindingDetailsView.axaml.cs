@@ -9,13 +9,13 @@ using PatchStudio.ViewModels.Health;
 
 namespace PatchStudio.Views.Health;
 
-internal sealed partial class HealthView : UserControl
+internal sealed partial class FindingDetailsView : UserControl
 {
-    public HealthView() => InitializeComponent();
+    public FindingDetailsView() => InitializeComponent();
 
     private async void CopyListClicked(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: FindingRowViewModel { SubjectList: { } list } } && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        if (DataContext is FindingItem { Row.SubjectList: { } list } && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
         {
             await clipboard.SetTextAsync(list).ConfigureAwait(true);
         }
@@ -23,7 +23,7 @@ internal sealed partial class HealthView : UserControl
 
     private async void OpenFileClicked(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: FindingRowViewModel { File: { } file } } && TopLevel.GetTopLevel(this) is { Launcher: var launcher })
+        if (DataContext is FindingItem { Row.File: { } file } && TopLevel.GetTopLevel(this) is { Launcher: var launcher })
         {
             await launcher.LaunchFileInfoAsync(new FileInfo(file)).ConfigureAwait(true);
         }

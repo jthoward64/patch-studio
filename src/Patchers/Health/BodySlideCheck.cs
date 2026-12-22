@@ -13,7 +13,13 @@ internal sealed class BodySlideCheck : IHealthCheck
 {
     private const int Shown = 5;
 
-    public HealthCheckInfo Info { get; } = new("bodyslide", Strings.CheckBodySlideName, Strings.CheckBodySlideDescription);
+    public HealthCheckInfo Info { get; } = new("bodyslide", Strings.CheckBodySlideName, Strings.CheckBodySlideDescription, Kinds: new Dictionary<string, string>
+    {
+        ["MeshMissing"] = Strings.KindBodySlideMissing,
+        ["MeshShipped"] = Strings.KindBodySlideShipped,
+        ["NoSource"] = Strings.KindBodySlideNoSource,
+        ["Leftovers"] = Strings.KindBodySlideLeftovers,
+    });
 
     public bool Live => true;
 

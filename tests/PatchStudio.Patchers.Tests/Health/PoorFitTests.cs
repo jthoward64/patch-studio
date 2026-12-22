@@ -66,7 +66,7 @@ public sealed class PoorFitTests
         var modlist = new Building(builds);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "poorfit");
         (check.Live, check.Info.Thorough).ShouldBe((false, true));
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(poorFit: armors), Thorough: true));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(poorFit: armors), Thorough: true));
     }
 
     private sealed class Building(BodySlideBuilds? built)

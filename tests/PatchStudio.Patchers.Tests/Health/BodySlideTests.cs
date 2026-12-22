@@ -55,7 +55,7 @@ public sealed class BodySlideTests
         var modlist = new Building(built);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "bodyslide");
         (check.Live, check.Info.Thorough).ShouldBe((true, false));
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
     private sealed class Building(BodySlideBuilds? built)

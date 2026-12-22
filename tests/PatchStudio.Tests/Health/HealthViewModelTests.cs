@@ -22,7 +22,7 @@ using Shouldly;
 
 namespace PatchStudio.Tests.Health;
 
-/// <summary>The Health Checks panel over an open project: its lines, acknowledging, running and fixing.</summary>
+/// <summary>The health checks of an open project: what they found, acknowledging, running and fixing.</summary>
 public sealed class HealthViewModelTests
 {
     [Fact]
@@ -45,24 +45,24 @@ public sealed class HealthViewModelTests
         Task Level(HealthLevel level) => Ui.Until(() => health.Worst == level, $"the level {level}", () => health.Message ?? "");
         FindingRowViewModel Row(string code) => health.Checks[0].Findings.Single(f => f.Finding.Code == code);
 
-        health.Checks.Select(c => (c.Name, c.Glyph, c.Text, c.CanRun)).ShouldBe([("p:live", "✕", "Two things", false), ("p:asked", "✓", Strings.HealthNotRun, true)]);
-        health.Checks[0].Findings.Select(f => (f.Finding.Code, f.Glyph, f.Text, f.Details, f.ActionText)).ShouldBe(
+        health.Checks.Select(c => (c.Name, c.Glyph, c.Text, c.CanRun)).ShouldBe([("p:live", "✕", "Two things", false), ("p:asked", "○", Strings.HealthNotRun, true)]);
+        health.Checks[0].Findings.Select(f => (f.Finding.Code, f.Glyph, f.Text, f.SubjectList, f.ActionText)).ShouldBe(
             [("worn", "✕", "Worn wrong", "Plain", Strings.HealthActionOpenRecord), ("slots", "⚠", "Slots", "Armory.esp", null)]);
         health.Empty.ShouldBeNull();
         (health.Glyph, health.IsProblem, health.Summary, health.IsFlashing).ShouldBe(
-            ("✕", true, Punctuation.Labeled(Strings.PanelHealth, Strings.HealthLevelProblem), true));
+            ("✕", true, Punctuation.Labeled(Strings.HealthTitle, Strings.HealthLevelProblem), true));
 
         await health.Acknowledge.Execute(Row("worn")).ToTask().ConfigureAwait(true);
         await Level(HealthLevel.Warning).ConfigureAwait(true);
-        health.Checks[0].Findings.Select(f => (f.Finding.Code, f.IsAcknowledged)).ShouldBe([("slots", false), ("worn", true)]);
-        await health.AcknowledgeKind.Execute(Row("slots")).ToTask().ConfigureAwait(true);
+        health.Checks[0].Findings.Select(f => (f.Finding.Code, f.IsAcknowledged)).ShouldBe([("worn", true), ("slots", false)]);
+        await health.IgnoreKind.Execute(Row("slots").Ignoring).ToTask().ConfigureAwait(true);
         await Level(HealthLevel.Ok).ConfigureAwait(true);
         (health.Glyph, health.IsOk).ShouldBe(("✓", true));
         await Ui.Until(() => !health.IsFlashing, "the flash over").ConfigureAwait(true);
         project.Session!.Project.Acknowledged.Count.ShouldBe(2);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Level(HealthLevel.Warning).ConfigureAwait(true);
-        await health.Unacknowledge.Execute(Row("worn")).ToTask().ConfigureAwait(true);
+        await health.Restore.Execute(Row("worn")).ToTask().ConfigureAwait(true);
         await Level(HealthLevel.Problem).ConfigureAwait(true);
         // from ok back to worth a look on undo, then to wrong
         worsened.ShouldBe(2);
@@ -85,7 +85,7 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
-    public Task ALayersFindingsListAloneUntilShowAllAndAFindingsSubjectsCopyAsALine() => Headless.Run(async () =>
+    public Task AFindingsSubjectsCopyOneToALineByName() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         var plain = game.Mod("Armory").Armors.AddNew("Plain");
@@ -97,14 +97,6 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         await Ui.Until(() => health.Checks.Count == 1, "the check listed", () => health.Message ?? "").ConfigureAwait(true);
         health.Checks[0].Findings.Select(f => f.SubjectList).ShouldBe(["Plain", $"{project.Session!.Project.Layers[0].Name}\nTheir Mod"], ignoreOrder: true);
-
-        await project.ShowHealthOfAsync(Project.FirstLayer).ConfigureAwait(true);
-
-        (health.Layer, health.Filter).ShouldBe((Project.FirstLayer, Formats.Format(Formats.HealthOnlyLayer, project.Session.Project.Layers[0].Name)));
-        health.Checks.ShouldHaveSingleItem().Findings.Select(f => f.Finding).ShouldBe([onLayer]);
-        health.Checks[0].Level.ShouldBe(HealthLevel.Warning);
-        await health.ShowAll.Execute().ToTask().ConfigureAwait(true);
-        (health.Layer, health.Filter, health.Checks[0].Findings.Count, health.Checks[0].Level).ShouldBe((null, null, 2, HealthLevel.Problem));
     });
 
     [Fact]
@@ -570,7 +562,7 @@ public sealed class HealthViewModelTests
     {
         using var game = new SkyrimMo2();
         using var project = ProjectSetup.Open(game.Write(), patchers: [new FakePatcher("p", [])]);
-        await Ui.Until(() => project.Health.Empty is not null, "the panel read").ConfigureAwait(true);
+        await Ui.Until(() => project.Health.Empty is not null, "the checks read").ConfigureAwait(true);
         (project.Health.Empty, project.Health.Worst, project.Health.Checks.Count).ShouldBe((Strings.HealthNoChecks, HealthLevel.Ok, 0));
     });
 }

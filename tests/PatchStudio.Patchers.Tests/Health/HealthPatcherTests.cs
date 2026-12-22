@@ -31,7 +31,7 @@ public sealed class HealthPatcherTests
             session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "archives", "installed", "extender", "light", "links", "dirty", "stale", "outside", "tools", "merges", "regressions", "facegen", "bodyslide", "poorfit", "defender", "voices", .. only, "patchers", "frameworks", "output", "layers", "rules", "records"]);
             session.HealthChecks.Select(c => c.Info.Name).ShouldBeUnique();
             session.HealthChecks.Where(c => !c.Live).Select(c => c.Info.Name).ShouldBe(["light", "links", "dirty", "facegen", "poorfit", "voices", .. only.Where(n => n is "assets")]);
-            session.HealthChecks.ShouldAllBe(c => c.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject())).Findings.Count == 0);
+            session.HealthChecks.ShouldAllBe(c => c.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject())).Findings.Count == 0);
         }
     }
 
@@ -40,7 +40,7 @@ public sealed class HealthPatcherTests
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE));
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "defender");
-        HealthResult Run(bool scans, bool excluded) => check.Run(new HealthAsk(modlist, new FakeMachine { DefenderScans = scans, FolderHelperExcluded = excluded }, new FakeProject()));
+        HealthResult Run(bool scans, bool excluded) => check.RunNamed(new HealthAsk(modlist, new FakeMachine { DefenderScans = scans, FolderHelperExcluded = excluded }, new FakeProject()));
 
         Run(scans: false, excluded: false).Findings.ShouldBeEmpty();
         Run(scans: true, excluded: true).Findings.ShouldBeEmpty();

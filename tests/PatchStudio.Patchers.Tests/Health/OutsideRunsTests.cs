@@ -34,7 +34,7 @@ public sealed class OutsideRunsTests
     private static HealthResult Check(OutsideRun run, IProjectView project)
     {
         var modlist = new Runs(run);
-        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "outside").Run(new HealthAsk(modlist, new FakeMachine(), project));
+        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "outside").RunNamed(new HealthAsk(modlist, new FakeMachine(), project));
     }
 
     private sealed class Runs(OutsideRun run)

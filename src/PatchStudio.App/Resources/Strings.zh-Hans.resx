@@ -3765,9 +3765,6 @@
   <data name="MenuPanelTexture" xml:space="preserve">
     <value>纹理(_T)</value>
   </data>
-  <data name="MenuPanelHealth" xml:space="preserve">
-    <value>健康检查(_H)</value>
-  </data>
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>引用(_F)</value>
   </data>
@@ -4788,9 +4785,6 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>应用(_A)</value>
   </data>
-  <data name="PanelHealth" xml:space="preserve">
-    <value>健康检查</value>
-  </data>
   <data name="HealthNoChecks" xml:space="preserve">
     <value>已安装的修补程序都没有健康检查。</value>
   </data>
@@ -4798,28 +4792,22 @@
     <value>尚未运行。</value>
   </data>
   <data name="HealthAcknowledge" xml:space="preserve">
-    <value>标记为已知晓</value>
-  </data>
-  <data name="HealthAcknowledgeKind" xml:space="preserve">
-    <value>将同类全部标记为已知晓</value>
-  </data>
-  <data name="HealthAcknowledgeCheck" xml:space="preserve">
-    <value>将整项检查标记为已知晓</value>
+    <value>标记为已知晓(_K)</value>
   </data>
   <data name="HealthUnacknowledge" xml:space="preserve">
-    <value>取消已知晓</value>
+    <value>取消已知晓(_U)</value>
   </data>
   <data name="HealthUnusedHeading" xml:space="preserve">
-    <value>已标记但现在不匹配任何内容</value>
+    <value>已知晓或已忽略，但现在无匹配</value>
   </data>
   <data name="HealthForget" xml:space="preserve">
-    <value>移除</value>
+    <value>移除(_F)</value>
   </data>
   <data name="HealthUnusedCheck" xml:space="preserve">
-    <value>{0}：所有发现</value>
+    <value>{0}：忽略所有发现</value>
   </data>
   <data name="HealthUnusedCode" xml:space="preserve">
-    <value>{0}：所有 {1} 类发现</value>
+    <value>{0}：忽略所有“{1}”类发现</value>
   </data>
   <data name="HealthActionOpenRecord" xml:space="preserve">
     <value>打开记录</value>
@@ -4840,16 +4828,118 @@
     <value>有内容出错</value>
   </data>
   <data name="HealthCopyList" xml:space="preserve">
-    <value>复制列表</value>
+    <value>复制列表(_L)</value>
   </data>
   <data name="HealthShowAll" xml:space="preserve">
-    <value>全部显示</value>
+    <value>全部显示(_A)</value>
   </data>
   <data name="HealthOnlyLayer" xml:space="preserve">
     <value>关于图层 {0} 的发现</value>
   </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>无法再执行此修复：它所指的内容已不在项目或模组列表中。</value>
+  </data>
+  <data name="HealthTitle" xml:space="preserve">
+    <value>健康检查</value>
+  </data>
+  <data name="MenuHealth" xml:space="preserve">
+    <value>健康检查(_H)</value>
+  </data>
+  <data name="HealthAcknowledgeAll" xml:space="preserve">
+    <value>全部标记为已知晓（{0}）</value>
+  </data>
+  <data name="HealthAcknowledgeTip" xml:space="preserve">
+    <value>在相关内容发生变化之前将其隐藏</value>
+  </data>
+  <data name="HealthIgnoreKind" xml:space="preserve">
+    <value>忽略此类(_I)</value>
+  </data>
+  <data name="HealthIgnoreCheck" xml:space="preserve">
+    <value>忽略此检查(_I)</value>
+  </data>
+  <data name="HealthIgnoreTip" xml:space="preserve">
+    <value>永久隐藏所有此类发现，包括新的</value>
+  </data>
+  <data name="HealthStopIgnoring" xml:space="preserve">
+    <value>停止忽略(_G)</value>
+  </data>
+  <data name="HealthShowProblems" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="HealthShowWarnings" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="HealthShowInformation" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="HealthShowAcknowledged" xml:space="preserve">
+    <value>已知晓</value>
+  </data>
+  <data name="HealthShowAcknowledgedTip" xml:space="preserve">
+    <value>你已知晓或忽略的发现</value>
+  </data>
+  <data name="HealthSearch" xml:space="preserve">
+    <value>搜索检查和发现</value>
+  </data>
+  <data name="HealthNoneListed" xml:space="preserve">
+    <value>没有与搜索和筛选条件匹配的发现。</value>
+  </data>
+  <data name="HealthRunning" xml:space="preserve">
+    <value>正在运行…</value>
+  </data>
+  <data name="HealthWaiting" xml:space="preserve">
+    <value>正在等待另一项检查</value>
+  </data>
+  <data name="HealthReadingChecks" xml:space="preserve">
+    <value>正在运行检查…</value>
+  </data>
+  <data name="HealthKindOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="HealthKindPatcherNotOpened" xml:space="preserve">
+    <value>未能打开的 patcher</value>
+  </data>
+  <data name="HealthKindLinesUnsupported" xml:space="preserve">
+    <value>PatchStudio 无法理解的行</value>
+  </data>
+  <data name="HealthKindLinesFailing" xml:space="preserve">
+    <value>出错的行</value>
+  </data>
+  <data name="HealthKindLinesRandom" xml:space="preserve">
+    <value>随机决定的行</value>
+  </data>
+  <data name="HealthKindLinesSkipped" xml:space="preserve">
+    <value>被跳过的行</value>
+  </data>
+  <data name="HealthKindPluginsAfter" xml:space="preserve">
+    <value>在输出之后加载的 plugin</value>
+  </data>
+  <data name="HealthKindSupersedesImported" xml:space="preserve">
+    <value>仍处于启用状态的导入文件</value>
+  </data>
+  <data name="HealthKindSupersedesOutput" xml:space="preserve">
+    <value>仍处于启用状态的旧输出</value>
+  </data>
+  <data name="HealthKindWriterFailed" xml:space="preserve">
+    <value>写入失败</value>
+  </data>
+  <data name="HealthKindCannotExpress" xml:space="preserve">
+    <value>不会导出的修改</value>
+  </data>
+  <data name="HealthKindFilesDiffer" xml:space="preserve">
+    <value>误报的文件</value>
+  </data>
+  <data name="HealthKindRecordGone" xml:space="preserve">
+    <value>已不在模组列表中的记录</value>
+  </data>
+  <data name="HealthKindTraitMissing" xml:space="preserve">
+    <value>缺少的特性</value>
+  </data>
+  <data name="HealthKindNoTargets" xml:space="preserve">
+    <value>没有记录的规则</value>
+  </data>
+  <data name="HealthKindCannotCreate" xml:space="preserve">
+    <value>未创建的记录</value>
   </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>无法运行类型为 {0} 的配方：没有已安装的修补程序提供该类型。</value>
@@ -6450,8 +6540,11 @@
   <data name="BuildBelowProgram" xml:space="preserve">
     <value>{0}: {1}。这是程序，请自行运行。</value>
   </data>
+  <data name="HealthRun" xml:space="preserve">
+    <value>运行(_R)</value>
+  </data>
   <data name="HealthRunFull" xml:space="preserve">
-    <value>完整运行</value>
+    <value>完整运行(_F)</value>
   </data>
   <data name="HealthRunFullTip" xml:space="preserve">
     <value>运行此检查完整但较慢的版本</value>
@@ -7219,7 +7312,7 @@
     <value>破坏数据</value>
   </data>
   <data name="HealthSelectRecords" xml:space="preserve">
-    <value>选择记录</value>
+    <value>选择记录(_S)</value>
   </data>
   <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
     <value>打开 NPC 外观</value>

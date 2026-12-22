@@ -56,7 +56,7 @@ public sealed class StaleLayersTests
     private static HealthResult Check(IProjectView project)
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE));
-        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "stale").Run(new HealthAsk(modlist, new FakeMachine(), project));
+        return BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "stale").RunNamed(new HealthAsk(modlist, new FakeMachine(), project));
     }
 
 }

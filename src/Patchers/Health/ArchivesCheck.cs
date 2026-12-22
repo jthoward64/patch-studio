@@ -10,7 +10,14 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>Archives in the data folder the game does not load, and in Fallout 4 more of a kind than it loads or some of a version it does not read.</summary>
 internal sealed class ArchivesCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("archives", Strings.CheckArchivesName, Strings.CheckArchivesDescription);
+    public HealthCheckInfo Info { get; } = new("archives", Strings.CheckArchivesName, Strings.CheckArchivesDescription, Kinds: new Dictionary<string, string>
+    {
+        ["NoPlugin"] = Strings.KindArchiveNotLoaded,
+        ["TooManyGeneral"] = Strings.KindTooManyGeneral,
+        ["TooManyTextures"] = Strings.KindTooManyTextures,
+        ["BackportMissing"] = Strings.KindBackportMissing,
+        ["BackportUnneeded"] = Strings.KindBackportUnneeded,
+    });
 
     public bool Live => true;
 

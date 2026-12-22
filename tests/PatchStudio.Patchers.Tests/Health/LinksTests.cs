@@ -47,7 +47,7 @@ public sealed class LinksTests
     {
         var modlist = new Linking(links);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "links");
-        return check.Run(new HealthAsk(modlist, new FakeMachine(), new FakeProject()));
+        return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject()));
     }
 
     private sealed class Linking(IReadOnlyList<UnresolvedLink> links)

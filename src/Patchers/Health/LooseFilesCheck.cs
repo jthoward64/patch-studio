@@ -11,7 +11,11 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>Previs and AnimTextData files mods leave loose rather than in an archive.</summary>
 internal sealed class LooseFilesCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("loose", Strings.CheckLooseName, Strings.CheckLooseDescription);
+    public HealthCheckInfo Info { get; } = new("loose", Strings.CheckLooseName, Strings.CheckLooseDescription, Kinds: new Dictionary<string, string>
+    {
+        ["LoosePrevis"] = Strings.KindLoosePrevis,
+        ["LooseAnimTextData"] = Strings.KindLooseAnimTextData,
+    });
 
     public bool Live => true;
 

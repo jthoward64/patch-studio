@@ -1,0 +1,50 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="using:PatchStudio.Views.Health"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:sys="using:System"
+             xmlns:vm="using:PatchStudio.ViewModels.Health"
+             x:Class="PatchStudio.Views.Health.FindingDetailsView"
+             x:DataType="vm:FindingItem">
+  <ScrollViewer>
+    <StackPanel Spacing="8" Margin="8,4">
+      <TextBlock Classes="title" Text="{Binding Heading}" TextWrapping="Wrap" />
+      <TextBlock Classes="hint" Text="{Binding CheckTitle}" TextWrapping="Wrap" IsVisible="{Binding Row.Kind, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <DockPanel>
+        <TextBlock Text="{Binding Row.Glyph}" Width="18" Classes.warning="{Binding Row.IsWarning}" Classes.danger="{Binding Row.IsProblem}" Classes.hint="{Binding Row.IsAcknowledged}" />
+        <SelectableTextBlock Name="Text" Text="{Binding Row.Text}" TextWrapping="Wrap" />
+      </DockPanel>
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button Name="Fix" Content="{Binding Row.ActionText}" IsVisible="{Binding Row.ActionText, Converter={x:Static ObjectConverters.IsNotNull}}" CommandParameter="{Binding Row}"
+                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).CarryOut}" />
+        <Button Name="Acknowledge" Content="{x:Static res:Strings.HealthAcknowledge}" IsVisible="{Binding !Row.IsAcknowledged}" ToolTip.Tip="{x:Static res:Strings.HealthAcknowledgeTip}"
+                CommandParameter="{Binding Row}" Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).Acknowledge}" />
+        <Button Name="Restore" Content="{Binding Row.RestoreText}" IsVisible="{Binding Row.IsAcknowledged}" CommandParameter="{Binding Row}"
+                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).Restore}" />
+        <Button Content="{x:Static res:Strings.ProblemsOpenFile}" Click="OpenFileClicked" IsVisible="{Binding Row.File, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Name="SelectRecords" Content="{x:Static res:Strings.HealthSelectRecords}" IsVisible="{Binding !!Row.Records.Count}" CommandParameter="{Binding Row}"
+                Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).ChooseRecords}" />
+        <Button Name="CopyList" Content="{x:Static res:Strings.HealthCopyList}" Click="CopyListClicked" IsVisible="{Binding Row.SubjectList, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </WrapPanel>
+      <SelectableTextBlock Classes="secondary" Text="{Binding Row.Place}" TextWrapping="Wrap" IsVisible="{Binding Row.Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <SelectableTextBlock Text="{Binding Row.Line}" FontFamily="monospace" TextWrapping="Wrap" IsVisible="{Binding Row.Line, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <ItemsControl Name="Subjects" ItemsSource="{Binding Row.Named}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="sys:String">
+            <DockPanel>
+              <TextBlock Text="•" Width="14" />
+              <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" />
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

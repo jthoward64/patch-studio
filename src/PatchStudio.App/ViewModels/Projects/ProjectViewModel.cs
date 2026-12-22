@@ -164,7 +164,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync, _npcAppearance, _derived);
         CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems, machine, npcs => Workspaces?.Of<PatchStudio.ViewModels.Workspaces.NpcWorkspace>()?.ShowFaceGen(npcs)).CarryOutAsync, canStart);
         Health = new Health.HealthViewModel(
-            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), machine);
+            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), canStart, machine);
         _subscriptions.Add(Health.WhenAnyValue(h => h.Layers).Subscribe(Layers.ShowHealth));
         if (modlist?.Source.ReadGame() is { } game)
         {
@@ -438,15 +438,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>As <see cref="RunRecipesFor"/>, on every record of each listed type the picked run type suggests for.</summary>
     public ReactiveCommand<Unit, Unit> RunRecipes { get; }
 
-    /// <summary>Opens the Health Checks panel at the findings about a layer.</summary>
+    /// <summary>Opens the Health Checks window at the findings about a layer.</summary>
     /// <param name="layer">The layer's ID.</param>
-    public async Task ShowHealthOfAsync(string layer)
-    {
-        Health.ShowLayer(layer);
-        await ShowPanel.Execute("Health");
-    }
+    public Task ShowHealthOfAsync(string layer) => Health.Open.Execute(layer).ToTask();
 
-    /// <summary>The Health Checks panel.</summary>
+    /// <summary>What the health checks found.</summary>
     public Health.HealthViewModel Health { get; }
 
     /// <summary>Carries out the fix a health finding offers.</summary>

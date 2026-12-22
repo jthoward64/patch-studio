@@ -3813,9 +3813,6 @@
   <data name="MenuPanelTexture" xml:space="preserve">
     <value>_Texture</value>
   </data>
-  <data name="MenuPanelHealth" xml:space="preserve">
-    <value>_Health Checks</value>
-  </data>
   <data name="MenuPanelReferences" xml:space="preserve">
     <value>Re_ferences</value>
   </data>
@@ -4839,9 +4836,6 @@
   <data name="FollowOnsApply" xml:space="preserve">
     <value>_Apply</value>
   </data>
-  <data name="PanelHealth" xml:space="preserve">
-    <value>Health Checks</value>
-  </data>
   <data name="HealthNoChecks" xml:space="preserve">
     <value>No installed patcher has health checks.</value>
   </data>
@@ -4849,28 +4843,22 @@
     <value>Not run yet.</value>
   </data>
   <data name="HealthAcknowledge" xml:space="preserve">
-    <value>Acknowledge</value>
-  </data>
-  <data name="HealthAcknowledgeKind" xml:space="preserve">
-    <value>Acknowledge All Like This</value>
-  </data>
-  <data name="HealthAcknowledgeCheck" xml:space="preserve">
-    <value>Acknowledge Whole Check</value>
+    <value>Ac_knowledge</value>
   </data>
   <data name="HealthUnacknowledge" xml:space="preserve">
-    <value>Unacknowledge</value>
+    <value>_Unacknowledge</value>
   </data>
   <data name="HealthUnusedHeading" xml:space="preserve">
-    <value>Acknowledged but matching nothing now</value>
+    <value>Acknowledged or Ignored, Matching Nothing Now</value>
   </data>
   <data name="HealthForget" xml:space="preserve">
-    <value>Forget</value>
+    <value>_Forget</value>
   </data>
   <data name="HealthUnusedCheck" xml:space="preserve">
-    <value>{0}: every finding</value>
+    <value>{0}: every finding ignored</value>
   </data>
   <data name="HealthUnusedCode" xml:space="preserve">
-    <value>{0}: every finding of kind {1}</value>
+    <value>{0}: every finding of the kind {1} ignored</value>
   </data>
   <data name="HealthActionOpenRecord" xml:space="preserve">
     <value>Open Record</value>
@@ -4891,16 +4879,118 @@
     <value>Something is wrong</value>
   </data>
   <data name="HealthCopyList" xml:space="preserve">
-    <value>Copy List</value>
+    <value>Copy _List</value>
   </data>
   <data name="HealthShowAll" xml:space="preserve">
-    <value>Show All</value>
+    <value>Show _All</value>
   </data>
   <data name="HealthOnlyLayer" xml:space="preserve">
     <value>Findings about the layer {0}</value>
   </data>
   <data name="HealthFixGone" xml:space="preserve">
     <value>This fix can no longer be carried out: what it names is no longer in the project or the modlist.</value>
+  </data>
+  <data name="HealthTitle" xml:space="preserve">
+    <value>Health Checks</value>
+  </data>
+  <data name="MenuHealth" xml:space="preserve">
+    <value>_Health Checks</value>
+  </data>
+  <data name="HealthAcknowledgeAll" xml:space="preserve">
+    <value>Acknowledge All ({0})</value>
+  </data>
+  <data name="HealthAcknowledgeTip" xml:space="preserve">
+    <value>Hides this until what it is about changes</value>
+  </data>
+  <data name="HealthIgnoreKind" xml:space="preserve">
+    <value>_Ignore This Kind</value>
+  </data>
+  <data name="HealthIgnoreCheck" xml:space="preserve">
+    <value>_Ignore This Check</value>
+  </data>
+  <data name="HealthIgnoreTip" xml:space="preserve">
+    <value>Hides all of these for good, new ones too</value>
+  </data>
+  <data name="HealthStopIgnoring" xml:space="preserve">
+    <value>Stop I_gnoring</value>
+  </data>
+  <data name="HealthShowProblems" xml:space="preserve">
+    <value>Problems</value>
+  </data>
+  <data name="HealthShowWarnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="HealthShowInformation" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="HealthShowAcknowledged" xml:space="preserve">
+    <value>Acknowledged</value>
+  </data>
+  <data name="HealthShowAcknowledgedTip" xml:space="preserve">
+    <value>Findings you acknowledged or ignored</value>
+  </data>
+  <data name="HealthSearch" xml:space="preserve">
+    <value>Search checks and findings</value>
+  </data>
+  <data name="HealthNoneListed" xml:space="preserve">
+    <value>No findings match the search and filters.</value>
+  </data>
+  <data name="HealthRunning" xml:space="preserve">
+    <value>Running…</value>
+  </data>
+  <data name="HealthWaiting" xml:space="preserve">
+    <value>Waiting for another check</value>
+  </data>
+  <data name="HealthReadingChecks" xml:space="preserve">
+    <value>Running the checks…</value>
+  </data>
+  <data name="HealthKindOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="HealthKindPatcherNotOpened" xml:space="preserve">
+    <value>Patchers Not Opened</value>
+  </data>
+  <data name="HealthKindLinesUnsupported" xml:space="preserve">
+    <value>Lines PatchStudio Doesn't Understand</value>
+  </data>
+  <data name="HealthKindLinesFailing" xml:space="preserve">
+    <value>Lines That Fail</value>
+  </data>
+  <data name="HealthKindLinesRandom" xml:space="preserve">
+    <value>Lines Left to Chance</value>
+  </data>
+  <data name="HealthKindLinesSkipped" xml:space="preserve">
+    <value>Skipped Lines</value>
+  </data>
+  <data name="HealthKindPluginsAfter" xml:space="preserve">
+    <value>Plugins Loading after the Output</value>
+  </data>
+  <data name="HealthKindSupersedesImported" xml:space="preserve">
+    <value>Imported Files Still Active</value>
+  </data>
+  <data name="HealthKindSupersedesOutput" xml:space="preserve">
+    <value>Earlier Output Still Active</value>
+  </data>
+  <data name="HealthKindWriterFailed" xml:space="preserve">
+    <value>Failed to Write</value>
+  </data>
+  <data name="HealthKindCannotExpress" xml:space="preserve">
+    <value>Edits Left Out of the Export</value>
+  </data>
+  <data name="HealthKindFilesDiffer" xml:space="preserve">
+    <value>Misreported Files</value>
+  </data>
+  <data name="HealthKindRecordGone" xml:space="preserve">
+    <value>Records No Longer in the Modlist</value>
+  </data>
+  <data name="HealthKindTraitMissing" xml:space="preserve">
+    <value>Missing Traits</value>
+  </data>
+  <data name="HealthKindNoTargets" xml:space="preserve">
+    <value>Rules without Records</value>
+  </data>
+  <data name="HealthKindCannotCreate" xml:space="preserve">
+    <value>Records Not Created</value>
   </data>
   <data name="RecipeTypeGone" xml:space="preserve">
     <value>Recipes of type {0} cannot run: no installed patcher offers that type.</value>
@@ -6504,8 +6594,11 @@
   <data name="BuildBelowProgram" xml:space="preserve">
     <value>{0}: {1}. A program: run it yourself.</value>
   </data>
+  <data name="HealthRun" xml:space="preserve">
+    <value>_Run</value>
+  </data>
   <data name="HealthRunFull" xml:space="preserve">
-    <value>Run Full</value>
+    <value>Run _Full</value>
   </data>
   <data name="HealthRunFullTip" xml:space="preserve">
     <value>Runs the complete, slower version of this check</value>
@@ -7273,7 +7366,7 @@
     <value>Destruction data</value>
   </data>
   <data name="HealthSelectRecords" xml:space="preserve">
-    <value>Select Records</value>
+    <value>_Select Records</value>
   </data>
   <data name="HealthActionOpenNpcAppearance" xml:space="preserve">
     <value>Open NPC Appearance</value>

@@ -16,13 +16,15 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Health;
 
-/// <summary>The Health Checks panel: each check's line and findings, kept current as the project and modlist change.</summary>
+/// <summary>The project's health checks: what each found, kept current as the project and modlist change, and what the user does about it.</summary>
 internal sealed class HealthViewModel : ReactiveObject, IDisposable
 {
     private static readonly TimeSpan FlashFor = TimeSpan.FromSeconds(3);
 
     private readonly CompositeDisposable _subscriptions = [];
     private readonly Subject<Request> _requests = new();
+    // what was asked and not yet shown, the one under way first
+    private readonly List<Request> _queue = [];
     private readonly Subject<Unit> _worsened = new();
     private ProjectSession? _session;
     // the state of the session's patchers, touched only by one request at a time
@@ -33,27 +35,33 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <param name="sessions">The open session after each change and each reopening; null once none is open.</param>
     /// <param name="carryOut">Carries out a finding's fix.</param>
     /// <param name="act">Applies project actions as one undo step.</param>
+    /// <param name="canAct">Whether the project can be changed now.</param>
     /// <param name="machine">The computer.</param>
-    public HealthViewModel(IObservable<ProjectSession?> sessions, Func<FindingAction, Task> carryOut, Func<IReadOnlyList<ProjectAction>, Task> act, IMachine machine)
+    public HealthViewModel(
+        IObservable<ProjectSession?> sessions, Func<FindingAction, Task> carryOut, Func<IReadOnlyList<ProjectAction>, Task> act, IObservable<bool> canAct, IMachine machine)
     {
         _machine = machine;
-        CarryOut = ReactiveCommand.CreateFromTask<FindingRowViewModel>(async row =>
-        {
-            await carryOut(row.Finding.Action!).ConfigureAwait(true);
-            _requests.OnNext(new Request(_session, null));
-        });
-        ChooseRecords = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => carryOut(new SelectRecords(row.Records)));
-        Acknowledge = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => Acknowledging(act, () => _reading!.Acknowledged.Of(row.Check, row.Finding)));
-        AcknowledgeKind = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => act([new AcknowledgeFindings([new CodeAcknowledged(row.Check, row.Finding.Code)])]));
-        AcknowledgeCheck = ReactiveCommand.CreateFromTask<CheckRowViewModel>(row => act([new AcknowledgeFindings([new CheckAcknowledged(row.Name)])]));
-        Unacknowledge = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row =>
-            act([new AcknowledgeFindings(_reading!.Acknowledged.Covering(row.Check, row.Finding), Clear: true)]));
-        Forget = ReactiveCommand.CreateFromTask<UnusedRowViewModel>(row => act([new AcknowledgeFindings([row.Acknowledgement], Clear: true)]));
-        ShowAll = ReactiveCommand.Create(() => ShowLayer(null));
-        Run = ReactiveCommand.Create<CheckRowViewModel>(row => _requests.OnNext(new Request(_session, row.Name)));
-        RunFull = ReactiveCommand.Create<CheckRowViewModel>(row => _requests.OnNext(new Request(_session, row.Name, Thorough: true)));
-        _subscriptions.Add(Observable.Merge(CarryOut.ThrownExceptions, ChooseRecords.ThrownExceptions, Acknowledge.ThrownExceptions, AcknowledgeKind.ThrownExceptions, AcknowledgeCheck.ThrownExceptions,
-                Unacknowledge.ThrownExceptions, Forget.ThrownExceptions)
+        List = new(layer => _session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name, ProgressOf);
+        Open = ReactiveCommand.Create<string?>(List.Open);
+        CarryOut = ReactiveCommand.CreateFromTask<FindingRowViewModel>(
+            async row =>
+            {
+                await carryOut(row.Finding.Action!).ConfigureAwait(true);
+                Ask(new Request(_session, null));
+            },
+            canAct);
+        ChooseRecords = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => carryOut(new SelectRecords(row.Records)), canAct);
+        Acknowledge = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => AcknowledgeAsync(act, [row]), canAct);
+        AcknowledgeAll = ReactiveCommand.CreateFromTask<HealthGroupItem>(group => AcknowledgeAsync(act, group.Open), canAct);
+        IgnoreKind = ReactiveCommand.CreateFromTask<(string Check, string Code)>(kind => act([new AcknowledgeFindings([new CodeAcknowledged(kind.Check, kind.Code)])]), canAct);
+        IgnoreCheck = ReactiveCommand.CreateFromTask<CheckRowViewModel>(row => act([new AcknowledgeFindings([new CheckAcknowledged(row.Name)])]), canAct);
+        Restore = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row =>
+            act([new AcknowledgeFindings(_reading!.Acknowledged.Covering(row.Check, row.Finding), Clear: true)]), canAct);
+        Forget = ReactiveCommand.CreateFromTask<UnusedRowViewModel>(row => act([new AcknowledgeFindings([row.Acknowledgement], Clear: true)]), canAct);
+        Run = ReactiveCommand.Create<CheckRowViewModel>(row => Ask(row, thorough: false));
+        RunFull = ReactiveCommand.Create<CheckRowViewModel>(row => Ask(row, thorough: true));
+        _subscriptions.Add(Observable.Merge(CarryOut.ThrownExceptions, ChooseRecords.ThrownExceptions, Acknowledge.ThrownExceptions, AcknowledgeAll.ThrownExceptions, IgnoreKind.ThrownExceptions,
+                IgnoreCheck.ThrownExceptions, Restore.ThrownExceptions, Forget.ThrownExceptions)
             .Subscribe(e => Message = ProblemText.Of(e)));
         _subscriptions.Add(this.WhenAnyValue(h => h.Worst).Subscribe(_ =>
         {
@@ -65,7 +73,6 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         }));
         _subscriptions.Add(Observable.Switch(_worsened.Select(_ => Observable.Return(true).Concat(Observable.Return(false).Delay(FlashFor, RxSchedulers.MainThreadScheduler))))
             .Subscribe(on => IsFlashing = on));
-        _subscriptions.Add(sessions.Subscribe(session => _requests.OnNext(new Request(_session = session, null))));
         _subscriptions.Add(_requests
             .Select(r => Observable.FromAsync(() => Task.Run(() => Read(r)))
                 .Select(reading => (Reading: reading, Error: (string?)null))
@@ -77,33 +84,23 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
             .Concat()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Show(a.Reading, a.Error)));
+        _subscriptions.Add(sessions.Subscribe(session => Ask(new Request(_session = session, null))));
     }
 
-    /// <summary>A line per check, the worst first.</summary>
+    /// <summary>What the window lists.</summary>
+    public HealthListViewModel List { get; }
+
+    /// <summary>Opens the window, at the findings about a layer given its ID.</summary>
+    public ReactiveCommand<string?, Unit> Open { get; }
+
+    /// <summary>Each check as last read, the worst first.</summary>
     public IReadOnlyList<CheckRowViewModel> Checks
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    /// <summary>The layer whose findings alone are listed, by its ID; null to list every finding.</summary>
-    public string? Layer
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Says which layer's findings are listed; null when all are.</summary>
-    public string? Filter
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Lists every finding again.</summary>
-    public ReactiveCommand<Unit, Unit> ShowAll { get; }
-
-    /// <summary>What the checks found about each layer, by its ID, whichever layer is listed.</summary>
+    /// <summary>What the checks found about each layer, by its ID.</summary>
     public IReadOnlyDictionary<string, LayerHealth> Layers
     {
         get;
@@ -140,8 +137,8 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
 
     public bool IsProblem => Worst == HealthLevel.Problem;
 
-    /// <summary>The panel's name and the worst level in words, for the status bar's button.</summary>
-    public string Summary => Punctuation.Labeled(Strings.PanelHealth, Worst switch
+    /// <summary>The window's title and the worst level in words, for the status bar's button.</summary>
+    public string Summary => Punctuation.Labeled(Strings.HealthTitle, Worst switch
     {
         HealthLevel.Ok or HealthLevel.Info => Strings.HealthLevelOk,
         HealthLevel.Warning => Strings.HealthLevelWarning,
@@ -159,6 +156,9 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <summary>Says that no installed patcher has health checks; null when one has.</summary>
     public string? Empty => _reading is { State.Checks.Count: 0 } ? Strings.HealthNoChecks : null;
 
+    /// <summary>Whether the checks run for the first time, with nothing to list yet.</summary>
+    public bool IsReading => _reading is null && _queue.Any(r => r.Session is not null);
+
     /// <summary>Ticks when the worst level rises: from ok to worth a look, or to wrong.</summary>
     public IObservable<Unit> Worsened => _worsened;
 
@@ -167,13 +167,20 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <summary>Selects the records a finding lists in the record list.</summary>
     public ReactiveCommand<FindingRowViewModel, Unit> ChooseRecords { get; }
 
+    /// <summary>Sets a finding aside until what it is about changes.</summary>
     public ReactiveCommand<FindingRowViewModel, Unit> Acknowledge { get; }
 
-    public ReactiveCommand<FindingRowViewModel, Unit> AcknowledgeKind { get; }
+    /// <summary>Acknowledges each finding listed under a heading, as one undo step.</summary>
+    public ReactiveCommand<HealthGroupItem, Unit> AcknowledgeAll { get; }
 
-    public ReactiveCommand<CheckRowViewModel, Unit> AcknowledgeCheck { get; }
+    /// <summary>Sets every finding of a kind aside for good.</summary>
+    public ReactiveCommand<(string Check, string Code), Unit> IgnoreKind { get; }
 
-    public ReactiveCommand<FindingRowViewModel, Unit> Unacknowledge { get; }
+    /// <summary>Sets every finding of a check aside for good.</summary>
+    public ReactiveCommand<CheckRowViewModel, Unit> IgnoreCheck { get; }
+
+    /// <summary>Lists a finding set aside again, with the others ignored along with it.</summary>
+    public ReactiveCommand<FindingRowViewModel, Unit> Restore { get; }
 
     public ReactiveCommand<UnusedRowViewModel, Unit> Forget { get; }
 
@@ -183,14 +190,6 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <summary>Runs a check's fuller, slower run.</summary>
     public ReactiveCommand<CheckRowViewModel, Unit> RunFull { get; }
 
-    /// <summary>Lists only the findings about a layer, or every finding.</summary>
-    /// <param name="layer">The layer's ID; null for every finding.</param>
-    public void ShowLayer(string? layer)
-    {
-        Layer = layer;
-        List();
-    }
-
     public void Dispose()
     {
         _subscriptions.Dispose();
@@ -198,8 +197,40 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         _worsened.Dispose();
     }
 
-    private static async Task Acknowledging(Func<IReadOnlyList<ProjectAction>, Task> act, Func<Acknowledgement> acknowledgement) =>
-        await act([new AcknowledgeFindings([await Task.Run(acknowledgement).ConfigureAwait(true)])]).ConfigureAwait(true);
+    // stamping reads files
+    private async Task AcknowledgeAsync(Func<IReadOnlyList<ProjectAction>, Task> act, IReadOnlyList<FindingRowViewModel> rows)
+    {
+        var acknowledged = _reading!.Acknowledged;
+        await act([new AcknowledgeFindings(await Task.Run(() => rows.Select(r => acknowledged.Of(r.Check, r.Finding)).Distinct().ToArray()).ConfigureAwait(true))]).ConfigureAwait(true);
+    }
+
+    private void Ask(CheckRowViewModel check, bool thorough)
+    {
+        if (ProgressOf(check.Name) == CheckProgress.None)
+        {
+            Ask(new Request(_session, check.Name, thorough));
+        }
+    }
+
+    private void Ask(Request request)
+    {
+        _queue.Add(request);
+        ShowProgress();
+        _requests.OnNext(request);
+    }
+
+    private CheckProgress ProgressOf(string check) => _queue.FindIndex(r => r.Check == check) switch
+    {
+        < 0 => CheckProgress.None,
+        0 => CheckProgress.Running,
+        _ => CheckProgress.Waiting,
+    };
+
+    private void ShowProgress()
+    {
+        List.ShowProgress();
+        this.RaisePropertyChanged(nameof(IsReading));
+    }
 
     private HealthReading? Read(Request request)
     {
@@ -218,40 +249,24 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
 
     private void Show(HealthReading? reading, string? error)
     {
+        _queue.RemoveAt(0);
         if (error is not null)
         {
             Message = error;
+            ShowProgress();
             return;
         }
         var before = Worst;
         _reading = reading;
-        (Unused, Worst, Message) = (reading?.Unused ?? [], reading?.Worst ?? HealthLevel.Ok, null);
-        Layers = LayerHealth.Of(reading?.Checks ?? []);
-        List();
+        (Checks, Unused, Worst, Message) = (reading?.Checks ?? [], reading?.Unused ?? [], reading?.Worst ?? HealthLevel.Ok, null);
+        Layers = LayerHealth.Of(Checks);
+        List.Show(reading);
+        ShowProgress();
         this.RaisePropertyChanged(nameof(Empty));
         if (Worst > before)
         {
             _worsened.OnNext(Unit.Default);
         }
-    }
-
-    private void List()
-    {
-        var all = _reading?.Checks ?? [];
-        if (Layer is not { } layer)
-        {
-            (Checks, Filter) = (all, null);
-            return;
-        }
-        var about = new LayerSubject(layer);
-        Checks =
-        [
-            .. all.Select(c => c.Findings.Where(f => f.Finding.Subjects.Contains(about)).ToList() is var findings
-                    ? c with { Findings = findings, Level = LayerHealth.LevelOf(findings) }
-                    : c)
-                .Where(c => c.Findings.Count > 0),
-        ];
-        Filter = Formats.Format(Formats.HealthOnlyLayer, _session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name ?? layer);
     }
 
     // a check named runs whether live or not; none named refreshes the live ones

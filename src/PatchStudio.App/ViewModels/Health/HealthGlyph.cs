@@ -7,6 +7,9 @@ namespace PatchStudio.ViewModels.Health;
 
 internal static class HealthGlyph
 {
+    /// <summary>A check that has not run.</summary>
+    public const string NotRun = "○";
+
     public static string Of(HealthLevel level) => level switch
     {
         HealthLevel.Ok => "✓",

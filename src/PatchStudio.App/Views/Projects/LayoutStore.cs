@@ -42,7 +42,7 @@ internal static class LayoutStore
         Pin(layout, root.Elements("pinned"), factory);
         var panels = ProjectDockFactory.Dockables(layout).ToList();
         var missing = ProjectDockFactory.PanelIds.Where(id => panels.All(p => p.Id != id)).Select(ProjectDockFactory.Panel).ToList();
-        return missing.All(p => p is ITool tool && factory.Place(layout, tool)) ? layout : null;
+        return missing.All(p => p is ITool tool && factory.Home(layout, tool)) ? layout : null;
     });
 
     private static void Pin(IRootDock layout, IEnumerable<XElement> pinned, ProjectDockFactory factory)

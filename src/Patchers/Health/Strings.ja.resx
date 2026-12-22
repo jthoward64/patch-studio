@@ -621,4 +621,190 @@
   <data name="CheckFrameworksNoted" xml:space="preserve">
     <value>一部のインストール済みルール行は、ゲーム内で確率によって決まるか、フレームワークがスキップします。</value>
   </data>
+  <data name="KindPluginNotInstalled" xml:space="preserve">
+    <value>未インストール</value>
+  </data>
+  <data name="KindPluginUnreadable" xml:space="preserve">
+    <value>読み込み不可</value>
+  </data>
+  <data name="KindMasterNotListed" xml:space="preserve">
+    <value>masterの欠落</value>
+  </data>
+  <data name="KindMasterDisabled" xml:space="preserve">
+    <value>無効なmaster</value>
+  </data>
+  <data name="KindMasterCannotLoad" xml:space="preserve">
+    <value>読み込まれないmaster</value>
+  </data>
+  <data name="KindMasterLater" xml:space="preserve">
+    <value>masterより先に読み込み</value>
+  </data>
+  <data name="KindTooManyFull" xml:space="preserve">
+    <value>通常pluginの上限超過</value>
+  </data>
+  <data name="KindTooManyLight" xml:space="preserve">
+    <value>ライトpluginの上限超過</value>
+  </data>
+  <data name="KindOldFormVersion" xml:space="preserve">
+    <value>古いFormバージョン</value>
+  </data>
+  <data name="KindLightOutOfRange" xml:space="preserve">
+    <value>範囲外のFormID</value>
+  </data>
+  <data name="KindLightCouldBe" xml:space="preserve">
+    <value>ライトにできるもの</value>
+  </data>
+  <data name="KindDeletedRecords" xml:space="preserve">
+    <value>削除されたrecord</value>
+  </data>
+  <data name="KindSameAsOrigin" xml:space="preserve">
+    <value>追加元から変更なし</value>
+  </data>
+  <data name="KindSameAsMaster" xml:space="preserve">
+    <value>masterから変更なし</value>
+  </data>
+  <data name="KindArchiveNotLoaded" xml:space="preserve">
+    <value>読み込まれないもの</value>
+  </data>
+  <data name="KindTooManyGeneral" xml:space="preserve">
+    <value>一般アーカイブの上限超過</value>
+  </data>
+  <data name="KindTooManyTextures" xml:space="preserve">
+    <value>テクスチャアーカイブの上限超過</value>
+  </data>
+  <data name="KindBackportMissing" xml:space="preserve">
+    <value>新しいアーカイブ形式</value>
+  </data>
+  <data name="KindBackportUnneeded" xml:space="preserve">
+    <value>不要になったアーカイブ修正</value>
+  </data>
+  <data name="KindExtenderMissing" xml:space="preserve">
+    <value>script extenderの欠落</value>
+  </data>
+  <data name="KindExtenderVersion" xml:space="preserve">
+    <value>script extenderのバージョン</value>
+  </data>
+  <data name="KindDllThirtyTwoBit" xml:space="preserve">
+    <value>32ビットのDLL</value>
+  </data>
+  <data name="KindDllGameVersion" xml:space="preserve">
+    <value>別のゲームバージョン用</value>
+  </data>
+  <data name="KindDllOlderStructures" xml:space="preserve">
+    <value>バージョン1.6.629より前用</value>
+  </data>
+  <data name="KindDllNewerStructures" xml:space="preserve">
+    <value>バージョン1.6.629以降用</value>
+  </data>
+  <data name="KindDllExtenderTooOld" xml:space="preserve">
+    <value>新しいscript extenderが必要</value>
+  </data>
+  <data name="KindAddressLibraryMissing" xml:space="preserve">
+    <value>Address Libraryの欠落</value>
+  </data>
+  <data name="KindRulesWithoutFramework" xml:space="preserve">
+    <value>フレームワークのないルール</value>
+  </data>
+  <data name="KindFrameworkUnused" xml:space="preserve">
+    <value>使われていないフレームワーク</value>
+  </data>
+  <data name="KindLayerStale" xml:space="preserve">
+    <value>古くなったもの</value>
+  </data>
+  <data name="KindLayerUnbuilt" xml:space="preserve">
+    <value>ビルドが必要</value>
+  </data>
+  <data name="KindOutsideAdded" xml:space="preserve">
+    <value>含まれていないパッチ</value>
+  </data>
+  <data name="KindOutsideGone" xml:space="preserve">
+    <value>もうインストールされていないパッチ</value>
+  </data>
+  <data name="KindPgPatcherBelowBodySlide" xml:space="preserve">
+    <value>BodySlideより下のPGPatcher</value>
+  </data>
+  <data name="KindGrassCacheAbove" xml:space="preserve">
+    <value>DynDOLODより上の草キャッシュ</value>
+  </data>
+  <data name="KindLodGrassOff" xml:space="preserve">
+    <value>草のLODがオフ</value>
+  </data>
+  <data name="KindLodGrassNoCache" xml:space="preserve">
+    <value>草キャッシュなし</value>
+  </data>
+  <data name="KindFaceGenMismatched" xml:space="preserve">
+    <value>形状のない頭部パーツ</value>
+  </data>
+  <data name="KindFaceGenUnreadable" xml:space="preserve">
+    <value>読み込めないFaceGenメッシュ</value>
+  </data>
+  <data name="KindPluginsUnreadable" xml:space="preserve">
+    <value>読み込めないplugin</value>
+  </data>
+  <data name="KindBodySlideMissing" xml:space="preserve">
+    <value>メッシュの欠落</value>
+  </data>
+  <data name="KindBodySlideShipped" xml:space="preserve">
+    <value>体型に合わせていないもの</value>
+  </data>
+  <data name="KindBodySlideNoSource" xml:space="preserve">
+    <value>ビルドできないもの</value>
+  </data>
+  <data name="KindBodySlideLeftovers" xml:space="preserve">
+    <value>残ったメッシュ</value>
+  </data>
+  <data name="KindPoorFitWomen" xml:space="preserve">
+    <value>女性用メッシュ</value>
+  </data>
+  <data name="KindPoorFitMen" xml:space="preserve">
+    <value>男性用メッシュ</value>
+  </data>
+  <data name="KindScriptsOtherVersion" xml:space="preserve">
+    <value>別のゲームバージョン用</value>
+  </data>
+  <data name="KindScriptsNotExtenders" xml:space="preserve">
+    <value>F4SE以外のもの</value>
+  </data>
+  <data name="KindScriptBreaksSaving" xml:space="preserve">
+    <value>セーブを壊すもの</value>
+  </data>
+  <data name="KindLoosePrevis" xml:space="preserve">
+    <value>previsファイル</value>
+  </data>
+  <data name="KindLooseAnimTextData" xml:space="preserve">
+    <value>AnimTextDataファイル</value>
+  </data>
+  <data name="KindAssetsJsonMaterial" xml:space="preserve">
+    <value>JSONのマテリアル</value>
+  </data>
+  <data name="KindAssetsLaterMaterial" xml:space="preserve">
+    <value>後のゲームのマテリアル</value>
+  </data>
+  <data name="KindAssetsBlendWithoutDecal" xml:space="preserve">
+    <value>デカールでないアルファブレンド</value>
+  </data>
+  <data name="KindAssetsMissingTexture" xml:space="preserve">
+    <value>テクスチャの欠落</value>
+  </data>
+  <data name="KindAssetsTextureSize" xml:space="preserve">
+    <value>クラッシュするテクスチャサイズ</value>
+  </data>
+  <data name="KindAssetsDamagedCubemap" xml:space="preserve">
+    <value>破損したキューブマップ</value>
+  </data>
+  <data name="KindVoiceLinesNoFile" xml:space="preserve">
+    <value>音声ファイルなし</value>
+  </data>
+  <data name="KindVoiceLinesOtherName" xml:space="preserve">
+    <value>ファイル名の誤り</value>
+  </data>
+  <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
+    <value>一部のみ音声あり</value>
+  </data>
+  <data name="KindVoiceLinesLooping" xml:space="preserve">
+    <value>循環するレコード</value>
+  </data>
+  <data name="KindVoiceLinesUnsolved" xml:space="preserve">
+    <value>話者不明</value>
+  </data>
 </root>

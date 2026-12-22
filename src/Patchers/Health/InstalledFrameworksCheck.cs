@@ -9,7 +9,11 @@ namespace PatchStudio.Patchers.Health;
 /// <summary>Rules installed for a runtime framework that is not, and a framework installed with nothing for it.</summary>
 internal sealed class InstalledFrameworksCheck : IHealthCheck
 {
-    public HealthCheckInfo Info { get; } = new("installed", Strings.CheckInstalledName, Strings.CheckInstalledDescription);
+    public HealthCheckInfo Info { get; } = new("installed", Strings.CheckInstalledName, Strings.CheckInstalledDescription, Kinds: new Dictionary<string, string>
+    {
+        ["RulesWithoutFramework"] = Strings.KindRulesWithoutFramework,
+        ["FrameworkUnused"] = Strings.KindFrameworkUnused,
+    });
 
     public bool Live => true;
 

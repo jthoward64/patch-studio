@@ -16,33 +16,45 @@ namespace PatchStudio.Previsibine;
 public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILinkCache<IFallout4Mod, IFallout4ModGetter> links)
 {
     private readonly ILinkCache<IFallout4Mod, IFallout4ModGetter> _links = links;
+    private static readonly Cell.TranslationMask OwnCell = new(defaultOn: true) { Persistent = false, Temporary = false, Landscape = false, NavigationMeshes = false };
+    private static readonly Worldspace.TranslationMask OwnWorld = new(defaultOn: true) { SubCells = false, TopCell = false };
     private readonly IReadOnlyList<IFallout4ModGetter> _mods = mods;
     private readonly Lazy<HashSet<FormKey>> _recipes = new(() => WorkshopAreas.Recipes(links));
     private readonly Dictionary<FormKey, WorldIndex> _worlds = [];
 
-    /// <summary>The plugins whose forms a cell's read names: its own, its worldspace's, and those of its references, markers and terrain.</summary>
+    /// <summary>The plugins whose forms a cell's read and its written override name: its own, its worldspace's, those of its references, markers and
+    /// terrain, and those the winning cell and worldspace link to.</summary>
     /// <param name="cell">The cell.</param>
     /// <exception cref="ArgumentException">The load order has no such cell.</exception>
     public IReadOnlySet<ModKey> Plugins(FormKey cell)
     {
         var named = new PluginsNamed();
-        var read = Read(cell, build: false, named);
+        var read = Read(cell, precombine: false, previs: false, named);
         named.Plugins.Add(cell.ModKey);
+        var links = _links.Resolve<ICellGetter>(cell).DeepCopy(OwnCell).EnumerateFormLinks();
         if (read.Exterior is not null)
         {
-            named.Plugins.Add(ModKey.FromFileName(read.Exterior.WorldspacePlugin));
+            var world = new FormKey(ModKey.FromFileName(read.Exterior.WorldspacePlugin), read.Exterior.WorldspaceId);
+            named.Plugins.Add(world.ModKey);
+            links = links.Concat(_links.Resolve<IWorldspaceGetter>(world).DeepCopy(OwnWorld).EnumerateFormLinks());
         }
+        named.Plugins.UnionWith(links.Where(l => !l.IsNull).Select(l => l.FormKey.ModKey));
         return named.Plugins;
     }
 
+    /// <summary>The plugins holding a version of a cell, which a plugin overriding it has to load after.</summary>
+    /// <param name="cell">The cell.</param>
+    public IEnumerable<ModKey> Overriding(FormKey cell) => _links.ResolveAllContexts<ICell, ICellGetter>(cell).Select(c => c.ModKey);
+
     /// <summary>A cell's winning record and references.</summary>
     /// <param name="cell">The cell.</param>
-    /// <param name="build">Whether its combined meshes and tome are built again, else it is only read.</param>
+    /// <param name="precombine">Whether its combined meshes are built again, which builds its tome again too.</param>
+    /// <param name="previs">Whether its tome is built again; neither is only read, for a cluster beside it.</param>
     /// <param name="masters">What its form ids are numbered by.</param>
     /// <exception cref="ArgumentException">The load order has no such cell, or it names a form of a plugin outside the masters.</exception>
-    public PrevisCell Read(FormKey cell, bool build, PrevisMasters masters) => Read(cell, build, (IFormNumbers)masters);
+    public PrevisCell Read(FormKey cell, bool precombine, bool previs, PrevisMasters masters) => Read(cell, precombine, previs, (IFormNumbers)masters);
 
-    private PrevisCell Read(FormKey cell, bool build, IFormNumbers ids)
+    private PrevisCell Read(FormKey cell, bool precombine, bool previs, IFormNumbers ids)
     {
         var contexts = _links.ResolveAllContexts<ICell, ICellGetter>(cell).ToList();
         if (contexts.Count == 0)
@@ -72,17 +84,12 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             [.. refs.Values.Select(r => Marker(r, ids)).OfType<PrevisMarker>()],
             [.. refs.Values.Select(r => Ref(r, workshops, ids)).OfType<PrevisRef>()],
             [.. (winner.PhysicsReferences ?? []).Select(r => ids.Of(r.FormKey))],
-            [.. winner.CombinedMeshes ?? []], build, build);
+            [.. winner.CombinedMeshes ?? []], precombine, previs);
     }
 
     private WorldIndex World(IModContext<IFallout4Mod, IFallout4ModGetter, ICell, ICellGetter> context)
     {
-        var parent = context.Parent;
-        while (parent is not null && parent.Record is not IWorldspaceGetter)
-        {
-            parent = parent.Parent;
-        }
-        var key = (parent?.Record as IWorldspaceGetter)?.FormKey ?? throw new ArgumentException($"{context.Record.FormKey} has a grid and no worldspace");
+        var key = CellPlaces.WorldOf(context) ?? throw new ArgumentException($"{context.Record.FormKey} has a grid and no worldspace");
         if (!_worlds.TryGetValue(key, out var index))
         {
             _worlds[key] = index = new WorldIndex(_links, _mods, _links.Resolve<IWorldspaceGetter>(key), _recipes.Value);

@@ -77,13 +77,16 @@ public sealed class PrevisPluginTests
     }
 
     [Fact]
-    public void AnExteriorSitsInItsWorldspaceAndNamesItsClustersCentreAndEveryMasterStaysAMaster()
+    public void AnExteriorSitsInTheWinningWorldspaceAloneAndNamesItsClustersCentre()
     {
         var world = new Worldspace(_master) { EditorID = "World" };
         _master.Worldspaces.Add(world);
         var centre = new Cell(_master) { Grid = new CellGrid { Point = new P2Int(0, 0) } };
         var side = new Cell(_master) { Grid = new CellGrid { Point = new P2Int(1, 0) } };
         world.SubCells.Add(new WorldspaceBlock { Items = [new WorldspaceSubBlock { Items = [centre, side] }] });
+        side.Landscape = new Landscape(_master);
+        side.NavigationMeshes.Add(new NavigationMesh(_master));
+        _mod.Worldspaces.Add(new Worldspace(world.FormKey, Fallout4Release.Fallout4) { EditorID = "Edited" });
         world.TopCell = new Cell(_master);
         world.TopCell.Persistent.Add(new PlacedObject(_master));
         var masters = new PrevisMasters([_master.ModKey, _mod.ModKey, Patch]);
@@ -94,11 +97,13 @@ public sealed class PrevisPluginTests
 
         read.ModHeader.MasterReferences.Select(m => m.Master).ShouldBe([_master.ModKey, _mod.ModKey]);
         var ws = read.Worldspaces.Single();
-        ws.EditorID.ShouldBe("World");
+        ws.EditorID.ShouldBe("Edited");
         (ws.TopCell?.Persistent ?? []).ShouldBeEmpty();
         var written = ws.SubCells.SelectMany(b => b.Items).SelectMany(s => s.Items).Single();
         (written.FormKey, written.Grid!.Point).ShouldBe((side.FormKey, new P2Int(1, 0)));
         written.InPreVisFileOf.FormKey.ShouldBe(centre.FormKey);
+        written.Landscape.ShouldBeNull();
+        written.NavigationMeshes.ShouldBeEmpty();
         (written.PreCombinedFilesTimestamp, written.PreVisFilesTimestamp).ShouldBe((null, 0x3595));
     }
 

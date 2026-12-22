@@ -1,0 +1,96 @@
+// SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+// SPDX-License-Identifier: GPL-3.0-only
+
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.Previsibine;
+using PatchStudio.Tools;
+using Shouldly;
+
+namespace PatchStudio.Core.Tests.Previsibine;
+
+/// <summary>previsibine run as a tool on a project, into a layer of files with a plugin of their own.</summary>
+public sealed class PrevisToolTests
+{
+    [Fact]
+    public void TheProjectsCellsAreBuiltIntoALayerWithAPluginMasteringWhatTheyName()
+    {
+        using var tree = new TempTree();
+        var (session, hall, _) = Open(tree);
+        session.Do([new AddRule(new Edit(hall, new SetName("Great Hall")))]).Problems.ShouldBeEmpty();
+
+        if (Run(session, PrevisCells.Project) is not { } output)
+        {
+            return;
+        }
+
+        output.Records.Actions.ShouldBeEmpty();
+        output.Files.List.Keys.ShouldBe(["Previsibine.esp", "Previsibine.cdx", $"vis/base.esm/{hall.ID:x8}.uvd", $"meshes/precombined/base.esm/{hall.ID:x8}_physics.nif"], ignoreOrder: true);
+        (output.Run.Inputs!.Files.ContainsKey("base - geometry.csg"), output.Run.Inputs.Listings.ContainsKey("meshes")).ShouldBe((true, true));
+        using var plugin = Written(tree, output);
+        plugin.ModHeader.MasterReferences.Select(m => m.Master.FileName.String).ShouldBe(["Base.esm", "Mod.esp"]);
+        var cell = plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).ShouldHaveSingleItem();
+        (cell.FormKey, cell.EditorID, cell.PreVisFilesTimestamp.HasValue).ShouldBe((hall, "Hall", true));
+    }
+
+    [Fact]
+    public void AllBuildsEveryCellOfTheLoadOrder()
+    {
+        using var tree = new TempTree();
+        var (session, hall, den) = Open(tree);
+
+        if (Run(session, PrevisCells.All) is not { } output)
+        {
+            return;
+        }
+
+        using var plugin = Written(tree, output);
+        plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).Select(c => c.FormKey).ShouldBe([hall, den], ignoreOrder: true);
+    }
+
+    private static ToolOutput? Run(ProjectSession session, PrevisCells cells)
+    {
+        try
+        {
+            return new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache"))
+                .Run(new PrevisTool("Previs", cells), cancel: TestContext.Current.CancellationToken);
+        }
+        catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
+        {
+            Assert.Skip(e.Message);
+            return null;
+        }
+    }
+
+    private static IFallout4ModDisposableGetter Written(TempTree tree, ToolOutput output)
+    {
+        output.Files.CopyTo("Previsibine.esp", tree.Path("Previsibine.esp")).ShouldBeNull();
+        return Fallout4Mod.CreateFromBinaryOverlay(tree.Path("Previsibine.esp"), Fallout4Release.Fallout4);
+    }
+
+    // two interiors of Base.esm, both overridden by Mod.esp, a chair in the hall
+    private static (ProjectSession Session, FormKey Hall, FormKey Den) Open(TempTree tree)
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var chair = new Furniture(master) { EditorID = "Chair", Model = new Model { File = "Furniture\\Chair.nif" } };
+        master.Furniture.Add(chair);
+        var hall = new Cell(master) { EditorID = "Hall", Flags = Cell.Flag.IsInteriorCell };
+        hall.Temporary.Add(new PlacedObject(master) { Base = chair.ToNullableLink<IPlaceableObjectGetter>() });
+        var den = new Cell(master) { EditorID = "Den", Flags = Cell.Flag.IsInteriorCell };
+        master.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [hall, den] }] });
+        var mod = new Fallout4Mod(ModKey.FromFileName("Mod.esp"), Fallout4Release.Fallout4);
+        var copies = new[] { hall, den }.Select(c => new Cell(c.FormKey, Fallout4Release.Fallout4) { EditorID = c.EditorID, Flags = c.Flags }).ToList();
+        mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [.. copies] }] });
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        mod.WriteToBinary(tree.Path("game/Data/Mod.esp"));
+        tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n");
+        var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
+        return (new ProjectSession(data, Project.Of([]), tree.Path("project"), []), hall.FormKey, den.FormKey);
+    }
+}

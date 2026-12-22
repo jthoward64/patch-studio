@@ -29,7 +29,7 @@ public sealed class PrevisCellReaderTests
         over.Temporary.Add(new PlacedObject(moved.FormKey, Fallout4Release.Fallout4) { Base = wall.ToNullableLink(), Position = new P3Float(7, 8, 9) });
         var added = Place(_mod, over, wall, new P3Float(0, 0, 0));
 
-        var read = Reader().Read(cell.FormKey, build: true, Masters);
+        var read = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters);
 
         read.FormId.ShouldBe(cell.FormKey.ID);
         read.Plugin.ShouldBe("Master.esm");
@@ -39,15 +39,17 @@ public sealed class PrevisCellReaderTests
     }
 
     [Fact]
-    public void ACellsPluginsAreItsOwnItsWorldspacesAndThoseOfWhatItNames()
+    public void ACellsPluginsAreItsOwnItsWorldspacesAndThoseOfWhatItAndItsFieldsName()
     {
         var world = Worldspace(_master);
         var cell = Exterior(_master, world, 0, 0);
         var over = new Cell(cell.FormKey, Fallout4Release.Fallout4) { Grid = new CellGrid { Point = new P2Int(0, 0) } };
         _mod.Worldspaces.Add(new Worldspace(world.FormKey, Fallout4Release.Fallout4) { SubCells = [new WorldspaceBlock { Items = [new WorldspaceSubBlock { Items = [over] }] }] });
         Place(_mod, over, Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
+        var water = ModKey.FromFileName("Water.esm");
+        over.Water.SetTo(new FormKey(water, 0x800));
 
-        Reader().Plugins(cell.FormKey).ShouldBe([_master.ModKey, _mod.ModKey], ignoreOrder: true);
+        Reader().Plugins(cell.FormKey).ShouldBe([_master.ModKey, _mod.ModKey, water], ignoreOrder: true);
     }
 
     [Fact]
@@ -56,7 +58,7 @@ public sealed class PrevisCellReaderTests
         var cell = Interior(_master);
         Place(_mod, Override(_mod, cell), Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
 
-        Should.Throw<ArgumentException>(() => Reader().Read(cell.FormKey, build: false, new PrevisMasters([_master.ModKey, Patch])))
+        Should.Throw<ArgumentException>(() => Reader().Read(cell.FormKey, precombine: false, previs: false, new PrevisMasters([_master.ModKey, Patch])))
             .Message.ShouldContain("Mod.esp");
     }
 
@@ -85,7 +87,7 @@ public sealed class PrevisCellReaderTests
         Place(_master, cell, chair, new P3Float(4, 0, 0));
         Place(_master, cell, marker, new P3Float(5, 0, 0));
 
-        var refs = Reader().Read(cell.FormKey, build: true, Masters).Refs;
+        var refs = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs;
 
         refs.Count.ShouldBe(5);
         refs[0].Swap.ShouldBe([new PrevisSubstitution("a.bgsm", "b.bgsm", 0.5f)]);
@@ -111,7 +113,7 @@ public sealed class PrevisCellReaderTests
         placed.LinkedReferences.Add(new LinkedReferences { Reference = parent.ToLink<IPlacedGetter>() });
         placed.MajorRecordFlagsRaw = 0x800;
 
-        var read = Reader().Read(cell.FormKey, build: false, Masters).Refs[1];
+        var read = Reader().Read(cell.FormKey, precombine: false, previs: false, Masters).Refs[1];
 
         read.Facts.ShouldBe(PrevisFacts.EnableParent | PrevisFacts.Scripted);
         read.Linked.ShouldBe([keyword.FormKey.ID, 0u]);
@@ -136,8 +138,8 @@ public sealed class PrevisCellReaderTests
         Place(_master, world.TopCell, wall, new P3Float(10, 10, 0), persistent: true);
         var reader = Reader();
 
-        var a = reader.Read(own.FormKey, build: true, Masters).Exterior!;
-        var b = reader.Read(borrowing.FormKey, build: true, Masters);
+        var a = reader.Read(own.FormKey, precombine: true, previs: true, Masters).Exterior!;
+        var b = reader.Read(borrowing.FormKey, precombine: true, previs: true, Masters);
 
         (a.WorldspaceId, a.WorldspacePlugin, a.X, a.Y, a.DefaultLand).ShouldBe((world.FormKey.ID, "Master.esm", 0, 0, -100f));
         (a.Land!.FormId, a.Land.Offset, a.Land.Deltas[(1 * 33) + 2]).ShouldBe((own.Landscape.FormKey.ID, 3f, (sbyte)-2));
@@ -160,7 +162,7 @@ public sealed class PrevisCellReaderTests
         Place(_master, cell, crate, new P3Float(4000, 0, 0));
         Place(_master, cell, crate, new P3Float(6000, 0, 0));
 
-        var refs = Reader().Read(cell.FormKey, build: true, Masters).Refs;
+        var refs = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs;
 
         refs.Select(r => r.Facts.HasFlag(PrevisFacts.Workshop)).ShouldBe([false, true, false]);
     }

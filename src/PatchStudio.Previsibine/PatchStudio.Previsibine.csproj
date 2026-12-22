@@ -7,6 +7,8 @@
     <PvbLibrary Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(PvbBuild)\release\libpvb.so</PvbLibrary>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\PatchStudio.Tools\PatchStudio.Tools.csproj" />
     <PackageReference Include="Mutagen.Bethesda.Fallout4" />
   </ItemGroup>
   <ItemGroup>
@@ -19,6 +21,15 @@
   <Target Name="BuildPvb" BeforeTargets="AssignTargetPaths" Inputs="@(PvbInput)" Outputs="$(PvbLibrary)">
     <Exec Command="cargo build --release --locked -p previsibine-ffi --target-dir &quot;$(PvbBuild)&quot;" WorkingDirectory="$(PvbSource)" EnvironmentVariables="RUSTUP_TOOLCHAIN=stable" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
     <Touch Files="$(PvbLibrary)" />
+  </Target>
+  <!-- a layer is stale once previsibine's commit changes -->
+  <Target Name="StampPvb" BeforeTargets="GetAssemblyAttributes">
+    <Exec Command="git rev-parse HEAD" WorkingDirectory="$(PvbSource)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="PvbCommit" />
+    </Exec>
+    <ItemGroup>
+      <AssemblyMetadata Include="Previsibine" Value="$(PvbCommit)" />
+    </ItemGroup>
   </Target>
   <Target Name="ShipPvb" AfterTargets="BuildPvb" BeforeTargets="AssignTargetPaths">
     <ItemGroup>

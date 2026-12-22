@@ -33,7 +33,7 @@ public sealed class ItemPlaces(RecordResolver records)
         ArgumentNullException.ThrowIfNull(kind);
         ArgumentNullException.ThrowIfNull(items);
         var copies = _copies.Value;
-        var holders = LazyInitializer.EnsureInitialized(ref _holders, () => PlaceHolders.Of(records, k => copies.TryGetValue(k, out var t) ? t : null));
+        var holders = Holders();
         var (like, index) = _kinds.GetOrAdd(kind.Name, _ => new(() => Items(kind))).Value;
         return items.DistinctBy(i => i.FormKey).ToDictionary(i => i.FormKey, i =>
         {
@@ -48,16 +48,15 @@ public sealed class ItemPlaces(RecordResolver records)
     public short Level(RecordKind kind, IReadOnlyList<RecordSummary> items)
     {
         ArgumentNullException.ThrowIfNull(items);
-        var suggested = Of(kind, items, Suggested);
         var copies = _copies.Value;
-        var held = _holders!.Held;
+        var holders = Holders();
         List<short> levels =
         [
             .. items.SelectMany(i =>
             {
-                var listed = (held.GetValueOrDefault(copies.GetValueOrDefault(i.FormKey, i.FormKey)) ?? new Dictionary<FormKey, IReadOnlyList<short>>())
-                    .Where(h => _holders.Kinds[h.Key] != PlaceKind.Container).SelectMany(h => h.Value).ToList();
-                return listed.Count > 0 ? listed : suggested[i.FormKey].Where(p => p.Kind != PlaceKind.Container).Select(p => p.Level);
+                var listed = (holders.Held.GetValueOrDefault(copies.GetValueOrDefault(i.FormKey, i.FormKey)) ?? new Dictionary<FormKey, IReadOnlyList<short>>())
+                    .Where(h => holders.Kinds[h.Key] != PlaceKind.Container).SelectMany(h => h.Value).ToList();
+                return listed.Count > 0 ? listed : Of(kind, [i], Suggested)[i.FormKey].Where(p => p.Kind != PlaceKind.Container).Select(p => p.Level);
             }),
         ];
         return Median(levels);
@@ -88,6 +87,12 @@ public sealed class ItemPlaces(RecordResolver records)
                 .Take(count)
                 .Select(g => new SuggestedPlace(g.Key, g.First().place.Kind, Median([.. g.Select(p => p.place.Level)]), [.. g.SelectMany(p => p.place.Like).Distinct()])),
         ];
+    }
+
+    private PlaceHolders Holders()
+    {
+        var copies = _copies.Value;
+        return LazyInitializer.EnsureInitialized(ref _holders, () => PlaceHolders.Of(records, k => copies.TryGetValue(k, out var t) ? t : null));
     }
 
     private (LikeItems, IReadOnlyDictionary<FormKey, int>) Items(RecordKind kind)

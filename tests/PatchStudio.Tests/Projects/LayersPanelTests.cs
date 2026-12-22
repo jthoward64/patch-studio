@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -298,24 +299,31 @@ public sealed class LayersPanelTests
         await Ui.Until(() => Plugin(layers).Count == 2, "the second layer").ConfigureAwait(true);
         var lower = Plugin(layers)[1].Id;
         var panel = new Window { Content = new LayersView { DataContext = layers }, Width = 400, Height = 600 };
+        TextBlock NameOf(int layer) => Item(panel, Plugin(layers)[layer])!.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == Plugin(layers)[layer].Name);
         panel.Show();
         await Ui.Until(() => Item(panel, Plugin(layers)[1]) is { Bounds.Height: > 0 }, "the row on screen").ConfigureAwait(true);
 
-        DoubleClick(panel, Item(panel, Plugin(layers)[1])!.GetVisualDescendants().OfType<CheckBox>().First());
-        await project.Session!.Settled().ConfigureAwait(true);
-        project.Session.ActiveLayer.ShouldNotBe(lower);
-
-        await Ui.Until(() => Item(panel, Plugin(layers)[1]) is { Bounds.Height: > 0 }, "the row on screen again").ConfigureAwait(true);
-        DoubleClick(panel, Item(panel, Plugin(layers)[1])!.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == Plugin(layers)[1].Name));
+        // a run's first click can take longer than a double click may
+        Click(panel, NameOf(0));
+        DoubleClick(panel, NameOf(1));
         await Ui.Until(() => Plugin(layers)[1].IsActive, "the lower layer active").ConfigureAwait(true);
+        project.Session!.ActiveLayer.ShouldBe(lower);
+
+        await Ui.Until(() => Item(panel, Plugin(layers)[0]) is { Bounds.Height: > 0 }, "the upper row on screen").ConfigureAwait(true);
+        var before = project.Session.LatestStep;
+        DoubleClick(panel, Item(panel, Plugin(layers)[0])!.GetVisualDescendants().OfType<CheckBox>().First());
+        await Ui.Until(() => project.Session.LatestStep != before, "the upper layer switched").ConfigureAwait(true);
+        await layers.Activate.IsExecuting.FirstAsync(running => !running).ToTask().ConfigureAwait(true);
         project.Session.ActiveLayer.ShouldBe(lower);
         panel.Close();
     });
 
-    private static void DoubleClick(Window panel, Control on)
+    private static void DoubleClick(Window panel, Control on) => Click(panel, on, times: 2);
+
+    private static void Click(Window panel, Control on, int times = 1)
     {
         var at = on.TranslatePoint(new Point(on.Bounds.Width / 2, on.Bounds.Height / 2), panel)!.Value;
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < times; i++)
         {
             panel.MouseDown(at, MouseButton.Left);
             panel.MouseUp(at, MouseButton.Left);

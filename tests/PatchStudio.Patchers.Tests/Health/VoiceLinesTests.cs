@@ -30,7 +30,7 @@ public sealed class VoiceLinesTests
     [Fact]
     public void EachPluginIsAWarningForItsLinesWithoutAFileNamingTheirVoiceTypesAndAnotherForFilesUnderAnotherName()
     {
-        var result = Run(new(Unvoiced, new Dictionary<ModKey, int>(), 9, [], [], []));
+        var result = Run(new(Unvoiced, new Dictionary<ModKey, int>(), new Dictionary<ModKey, int>(), 9, [], [], []));
 
         (result.Level, result.Text).ShouldBe((HealthLevel.Warning, "Some spoken lines have no voice file, so the game plays them silent."));
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe(
@@ -49,22 +49,23 @@ public sealed class VoiceLinesTests
     }
 
     [Fact]
-    public void PartlyVoicedLinesLoopsUnsolvedRecordsAndUnreadablePluginsAreInformationBesideAnAllClear()
+    public void PartlyVoicedLinesFilesWithoutLipDataLoopsUnsolvedRecordsAndUnreadablePluginsAreInformationBesideAnAllClear()
     {
-        var result = Run(new([], new Dictionary<ModKey, int> { [Base] = 3, [Follower] = 1 }, 9, [Bye], [Follower], [Halt, Hello]));
+        var result = Run(new([], new Dictionary<ModKey, int> { [Base] = 3, [Follower] = 1 }, new Dictionary<ModKey, int> { [Follower] = 2 }, 9, [Bye], [Follower], [Halt, Hello]));
 
         (result.Level, result.Text).ShouldBe((HealthLevel.Info, "No spoken line is without a voice file."));
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
             (HealthLevel.Info, "PartlyVoiced", "1 lines of Follower.esp have a voice file for some of the voice types that can say them and none for the others."),
             (HealthLevel.Info, "PartlyVoiced", "3 lines of Skyrim.esm have a voice file for some of the voice types that can say them and none for the others."),
+            (HealthLevel.Info, "WithoutLip", "2 voice files for lines of Follower.esp have no lip data, so the speaker's mouth does not move."),
             (HealthLevel.Info, "Looping", $"{Halt}, {Hello} reach themselves through templates or leveled list entries, so the check reads them without the link that closes the loop."),
             (HealthLevel.Info, "Unsolved", "The check could not work out who speaks 1 dialogue records, so it leaves their lines out."),
             (HealthLevel.Info, "PluginsUnreadable", "Dialogue, quests or actors in Follower.esp cannot be read, so the check takes a lower plugin's version of those records instead."),
         ]);
         result.Findings.Select(f => f.Subjects).ShouldBe(
         [
-            [new PluginSubject(Follower)], [new PluginSubject(Base)], [new PluginSubject(Base), new PluginSubject(Follower)],
+            [new PluginSubject(Follower)], [new PluginSubject(Base)], [new PluginSubject(Follower)], [new PluginSubject(Base), new PluginSubject(Follower)],
             [new RecordSubject(Bye, "DialogResponses")], [new PluginSubject(Follower)],
         ]);
     }
@@ -72,7 +73,7 @@ public sealed class VoiceLinesTests
     [Fact]
     public void WithEveryLineVoicedItIsOk()
     {
-        var clean = Run(new([], new Dictionary<ModKey, int>(), 9, [], [], []));
+        var clean = Run(new([], new Dictionary<ModKey, int>(), new Dictionary<ModKey, int>(), 9, [], [], []));
 
         (clean.Level, clean.Findings.Count, clean.Text).ShouldBe((HealthLevel.Ok, 0, "No spoken line is without a voice file."));
     }

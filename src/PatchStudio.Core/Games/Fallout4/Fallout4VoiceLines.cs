@@ -16,6 +16,8 @@ namespace PatchStudio.Core.Games.Fallout4;
 
 internal sealed class Fallout4VoiceLines : IVoiceLines
 {
+    public bool HasLipFormat => true;
+
     public Speech Read(IReadOnlyList<IModGetter> loadOrder)
     {
         List<IFallout4ModGetter> mods = [.. loadOrder.Cast<IFallout4ModGetter>()];
@@ -71,7 +73,7 @@ internal sealed class Fallout4VoiceLines : IVoiceLines
                 quests.Conditions(record, scene == Fallout4SpokenQuests.PlayerAlias),
                 [
                     .. record.Responses.Where(r => r.Sound.IsNull && !string.IsNullOrWhiteSpace(r.Text.String))
-                        .Select(r => new SpokenLine(r.ResponseNumber, $"{name}_{r.ResponseNumber}")),
+                        .Select(r => new SpokenLine(r.ResponseNumber, $"{name}_{r.ResponseNumber}", r.Text.String!)),
                 ]);
         }
         return new Speech(links)

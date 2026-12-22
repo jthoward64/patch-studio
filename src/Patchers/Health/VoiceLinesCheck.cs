@@ -19,6 +19,7 @@ internal sealed class VoiceLinesCheck : IHealthCheck
         ["NoFile"] = Strings.KindVoiceLinesNoFile,
         ["OtherName"] = Strings.KindVoiceLinesOtherName,
         ["PartlyVoiced"] = Strings.KindVoiceLinesPartlyVoiced,
+        ["WithoutLip"] = Strings.KindVoiceLinesWithoutLip,
         ["Looping"] = Strings.KindVoiceLinesLooping,
         ["Unsolved"] = Strings.KindVoiceLinesUnsolved,
         ["PluginsUnreadable"] = Strings.KindPluginsUnreadable,
@@ -44,6 +45,8 @@ internal sealed class VoiceLinesCheck : IHealthCheck
         var text = findings.Count == 0 ? Strings.CheckVoiceLinesOk : Strings.CheckVoiceLinesFound;
         findings.AddRange(reading.PartlyVoiced.OrderBy(p => p.Key.FileName.String, StringComparer.OrdinalIgnoreCase).Select(p => new Finding(
             HealthLevel.Info, "PartlyVoiced", new PatcherText(Strings.FormatVoiceLinesPartlyVoiced(p.Value, p.Key.FileName)), [new PluginSubject(p.Key)])));
+        findings.AddRange(reading.WithoutLip.OrderBy(p => p.Key.FileName.String, StringComparer.OrdinalIgnoreCase).Select(p => new Finding(
+            HealthLevel.Info, "WithoutLip", new PatcherText(Strings.FormatVoiceLinesWithoutLip(p.Value, p.Key.FileName)), [new PluginSubject(p.Key)])));
         if (reading.Looping.Count > 0)
         {
             findings.Add(new(

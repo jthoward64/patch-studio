@@ -20,6 +20,8 @@ internal sealed class SkyrimVoiceLines : IVoiceLines
     private const int NameLength = 25;
     private const int QuestLength = 10;
 
+    public bool HasLipFormat => false;
+
     public Speech Read(IReadOnlyList<IModGetter> loadOrder)
     {
         List<ISkyrimModGetter> mods = [.. loadOrder.Cast<ISkyrimModGetter>()];
@@ -62,7 +64,7 @@ internal sealed class SkyrimVoiceLines : IVoiceLines
                 [.. record.Conditions.Select(quests.Condition)],
                 [
                     .. record.Responses.Where(r => r.Sound.IsNull && !string.IsNullOrWhiteSpace(r.Text.String))
-                        .Select(r => new SpokenLine(r.ResponseNumber, $"{name}_{record.FormKey.ID:X8}_{r.ResponseNumber}")),
+                        .Select(r => new SpokenLine(r.ResponseNumber, $"{name}_{record.FormKey.ID:X8}_{r.ResponseNumber}", r.Text.String!)),
                 ]);
         }
         return new Speech(links)

@@ -18,7 +18,7 @@ internal static class VoiceScan
     public const string Folder = "sound/voice";
 
     // the game plays any of them
-    private static readonly string[] Extensions = [".fuz", ".xwm", ".wav"];
+    public static readonly string[] Extensions = [".fuz", ".xwm", ".wav"];
 
     /// <param name="data">The modlist.</param>
     /// <param name="references">The load order's placed references, for the actors quests name by reference.</param>
@@ -44,12 +44,14 @@ internal static class VoiceScan
                 }
             }
             var given = new VoiceFiles(data.FilesUnder(Folder).Where(f => Extensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase)));
-            using var speech = KnownGames.For(data.Source.Release).VoiceLines.Read(opened);
+            var game = KnownGames.For(data.Source.Release).VoiceLines;
+            using var speech = game.Read(opened);
+            List<SpokenResponses> spoken = [.. speech.Responses];
             var placed = references();
             var solver = new VoiceSolver(
                 speech, opened.ToDictionary(m => m.ModKey, m => (IReadOnlyList<ModKey>)[.. m.MasterReferences.Select(r => r.Master)]), r => placed.Find(r)?.Base);
             var (unvoiced, partly, unsolved, lines) = (new List<UnvoicedLine>(), new Dictionary<ModKey, int>(), new List<FormKey>(), 0);
-            foreach (var responses in speech.Responses)
+            foreach (var responses in spoken)
             {
                 cancel.ThrowIfCancellationRequested();
                 if (responses.Lines.Count == 0)
@@ -85,7 +87,9 @@ internal static class VoiceScan
             }
             return new(
                 [.. unvoiced.OrderBy(l => l.Plugin.FileName.String, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.Response.ID).ThenBy(l => l.Number)],
-                partly, lines, unsolved, [.. data.LoadOrder.Active.Select(p => p.ModKey).Where(unreadable.Contains)], speech.Looping);
+                partly,
+                game.HasLipFormat ? LipGaps.Of(data, spoken, cancel).CountBy(g => g.Plugin).ToDictionary() : [],
+                lines, unsolved, [.. data.LoadOrder.Active.Select(p => p.ModKey).Where(unreadable.Contains)], speech.Looping);
         }
         finally
         {

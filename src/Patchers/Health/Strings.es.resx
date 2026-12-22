@@ -603,6 +603,9 @@
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
     <value>{0} líneas de {1} tienen archivo de voz para algunos de los tipos de voz que pueden decirlas y ninguno para los demás.</value>
   </data>
+  <data name="VoiceLinesWithoutLip" xml:space="preserve">
+    <value>{0} archivos de voz de líneas de {1} no tienen datos labiales, así que la boca de quien habla no se mueve.</value>
+  </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} llegan a sí mismos a través de plantillas o entradas de listas por nivel, así que la comprobación los lee sin el enlace que cierra el bucle.</value>
   </data>
@@ -800,6 +803,9 @@
   </data>
   <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
     <value>Con voz parcial</value>
+  </data>
+  <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
+    <value>Sin datos labiales</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>Registros en bucle</value>

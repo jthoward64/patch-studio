@@ -192,6 +192,26 @@ public sealed class GameData
         };
     }
 
+    /// <summary>Reads the start of a file, the rest not read where the file allows.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="start">Filled as far as the file goes.</param>
+    /// <returns>How much was filled.</returns>
+    internal int ReadStart(GameFile file, Span<byte> start)
+    {
+        Stamp(file);
+        return file.Source switch
+        {
+            DataFile loose => ReadStart(loose, start),
+            ArchivedFile archived => OpenArchive(archived.Archive).ReadStart(archived.Path, start),
+        };
+    }
+
+    private static int ReadStart(DataFile file, Span<byte> start)
+    {
+        using var loose = File.OpenRead(file.FullPath);
+        return loose.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+    }
+
     /// <summary>A DDS texture from its first mip level no wider or taller than asked, read into memory, the larger levels not read where the file allows.</summary>
     /// <param name="file">The texture.</param>
     /// <param name="maxSize">The largest width or height wanted.</param>

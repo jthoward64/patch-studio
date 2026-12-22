@@ -603,6 +603,9 @@
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
     <value>Реплики из {1}, у которых файл озвучки есть для части типов голосов, способных их произнести, и нет для остальных: {0}.</value>
   </data>
+  <data name="VoiceLinesWithoutLip" xml:space="preserve">
+    <value>Файлы озвучки реплик из {1}, в которых нет данных о движении губ, поэтому рот говорящего не двигается: {0}.</value>
+  </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} приходят к самим себе через шаблоны или записи уровневых списков, поэтому проверка читает их без ссылки, замыкающей цикл.</value>
   </data>
@@ -800,6 +803,9 @@
   </data>
   <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
     <value>Озвучены частично</value>
+  </data>
+  <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
+    <value>Нет данных о движении губ</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>Зацикленные записи</value>

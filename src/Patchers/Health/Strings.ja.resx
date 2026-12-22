@@ -603,6 +603,9 @@
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
     <value>{1} のセリフ {0} 件は、話せる声のタイプの一部にだけ音声ファイルがあり、残りにはありません。</value>
   </data>
+  <data name="VoiceLinesWithoutLip" xml:space="preserve">
+    <value>{1} のセリフの音声ファイル {0} 件にはリップデータがないため、話し手の口が動きません。</value>
+  </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} はテンプレートまたはレベルリストの項目を通じて自分自身に戻るため、チェックはループを閉じるリンクを除いて読み込みます。</value>
   </data>
@@ -800,6 +803,9 @@
   </data>
   <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
     <value>一部のみ音声あり</value>
+  </data>
+  <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
+    <value>リップデータなし</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>循環するレコード</value>

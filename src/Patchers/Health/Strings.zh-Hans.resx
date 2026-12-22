@@ -603,6 +603,9 @@
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
     <value>{1} 有 {0} 句台词只对部分可说该台词的语音类型提供了语音文件，其余没有。</value>
   </data>
+  <data name="VoiceLinesWithoutLip" xml:space="preserve">
+    <value>{1} 的台词有 {0} 个语音文件没有口型数据，因此说话者的嘴不会动。</value>
+  </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} 通过模板或等级列表条目指回自身，因此检查在读取时忽略闭合循环的链接。</value>
   </data>
@@ -800,6 +803,9 @@
   </data>
   <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
     <value>部分有语音</value>
+  </data>
+  <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
+    <value>没有口型数据</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>循环的记录</value>

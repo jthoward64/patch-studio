@@ -13,6 +13,16 @@ internal interface IGameArchive
     /// <returns>The file's contents, decompressed.</returns>
     Stream Open(string path);
 
+    /// <summary>Reads the start of a file, the rest not read where the archive allows.</summary>
+    /// <param name="path">A path from <see cref="Files"/>; either separator, any case.</param>
+    /// <param name="start">Filled as far as the file goes.</param>
+    /// <returns>How much was filled.</returns>
+    int ReadStart(string path, Span<byte> start)
+    {
+        using var file = Open(path);
+        return file.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+    }
+
     /// <summary>A DDS texture from its first mip level no wider or taller than asked, the larger levels not read where the archive allows.</summary>
     /// <param name="path">A path from <see cref="Files"/>; either separator, any case.</param>
     /// <param name="maxSize">The largest width or height wanted.</param>

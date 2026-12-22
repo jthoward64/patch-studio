@@ -94,11 +94,7 @@ internal sealed class Ba2Archive : IGameArchive
             return _textures[_indices[DataPath.Normalize(path)]].ToDds(file);
         }
         using var reader = new BinaryReader(File.OpenRead(_path));
-        reader.BaseStream.Position = HeaderSize + ((long)_indices[DataPath.Normalize(path)] * GeneralEntrySize) + 16;
-        var offset = reader.ReadInt64();
-        var packedSize = reader.ReadUInt32();
-        var size = reader.ReadUInt32();
-        reader.BaseStream.Position = offset;
+        var (packedSize, size) = Seek(reader, path);
         var data = reader.ReadBytes((int)(packedSize == 0 ? size : packedSize));
         if (packedSize == 0)
         {
@@ -109,5 +105,31 @@ internal sealed class Ba2Archive : IGameArchive
         inflater.CopyTo(unpacked);
         unpacked.Position = 0;
         return unpacked;
+    }
+
+    public int ReadStart(string path, Span<byte> start)
+    {
+        if (_general)
+        {
+            using var reader = new BinaryReader(File.OpenRead(_path));
+            var (packedSize, size) = Seek(reader, path);
+            if (packedSize == 0)
+            {
+                var length = (int)Math.Min(size, start.Length);
+                return reader.BaseStream.ReadAtLeast(start[..length], length, throwOnEndOfStream: false);
+            }
+        }
+        using var file = Open(path);
+        return file.ReadAtLeast(start, start.Length, throwOnEndOfStream: false);
+    }
+
+    // leaves the reader at the file's data
+    private (uint PackedSize, uint Size) Seek(BinaryReader reader, string path)
+    {
+        reader.BaseStream.Position = HeaderSize + ((long)_indices[DataPath.Normalize(path)] * GeneralEntrySize) + 16;
+        var offset = reader.ReadInt64();
+        var sizes = (reader.ReadUInt32(), reader.ReadUInt32());
+        reader.BaseStream.Position = offset;
+        return sizes;
     }
 }

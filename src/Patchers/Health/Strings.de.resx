@@ -603,6 +603,9 @@
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
     <value>{0} Zeilen von {1} haben eine Sprachdatei für einige der Stimmtypen, die sie sprechen können, und keine für die übrigen.</value>
   </data>
+  <data name="VoiceLinesWithoutLip" xml:space="preserve">
+    <value>{0} Sprachdateien für Zeilen von {1} haben keine Lippendaten, daher bewegt sich der Mund der sprechenden Figur nicht.</value>
+  </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} erreichen sich selbst über Vorlagen oder Einträge von Levellisten, daher liest die Prüfung sie ohne die Verknüpfung, die die Schleife schließt.</value>
   </data>
@@ -800,6 +803,9 @@
   </data>
   <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
     <value>Teilweise vertont</value>
+  </data>
+  <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
+    <value>Ohne Lippendaten</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>Records in Schleifen</value>

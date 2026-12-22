@@ -49,7 +49,8 @@ internal sealed record SpokenQuest(bool Exported, IReadOnlyList<SpokenCondition>
 
 /// <param name="Number">The response number.</param>
 /// <param name="FileName">The sound file's name without extension, the same under every voice type.</param>
-internal sealed record SpokenLine(int Number, string FileName);
+/// <param name="Text">Its words.</param>
+internal sealed record SpokenLine(int Number, string FileName, string Text);
 
 /// <summary>A dialog responses record as its winning plugin has it.</summary>
 /// <param name="Key">The record.</param>

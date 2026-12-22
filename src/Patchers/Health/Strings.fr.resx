@@ -603,6 +603,9 @@
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
     <value>{0} répliques de {1} ont un fichier vocal pour certains des types de voix qui peuvent les dire et aucun pour les autres.</value>
   </data>
+  <data name="VoiceLinesWithoutLip" xml:space="preserve">
+    <value>{0} fichiers vocaux de répliques de {1} n'ont pas de données labiales, donc la bouche du personnage qui parle ne bouge pas.</value>
+  </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} se rejoignent eux-mêmes par des modèles ou des entrées de listes à niveaux, donc la vérification les lit sans le lien qui ferme la boucle.</value>
   </data>
@@ -800,6 +803,9 @@
   </data>
   <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
     <value>Partiellement doublées</value>
+  </data>
+  <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
+    <value>Sans données labiales</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>Enregistrements en boucle</value>

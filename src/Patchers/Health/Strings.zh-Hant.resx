@@ -603,6 +603,9 @@
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
     <value>{1} 有 {0} 句台詞只對部分可說該台詞的語音類型提供了語音檔，其餘沒有。</value>
   </data>
+  <data name="VoiceLinesWithoutLip" xml:space="preserve">
+    <value>{1} 的台詞有 {0} 個語音檔沒有嘴形資料，因此說話者的嘴巴不會動。</value>
+  </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} 透過範本或等級列表項目指回自身，因此檢查在讀取時忽略閉合迴圈的連結。</value>
   </data>
@@ -800,6 +803,9 @@
   </data>
   <data name="KindVoiceLinesPartlyVoiced" xml:space="preserve">
     <value>部分有語音</value>
+  </data>
+  <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
+    <value>沒有嘴形資料</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>循環的記錄</value>

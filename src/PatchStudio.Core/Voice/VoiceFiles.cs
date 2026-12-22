@@ -9,7 +9,7 @@ namespace PatchStudio.Core.Voice;
 internal sealed class VoiceFiles
 {
     // <folder>/<plugin>/<voice type>/<name>
-    private const int Depth = 5;
+    public const int Depth = 5;
 
     private readonly HashSet<string> _files = [with(StringComparer.OrdinalIgnoreCase)];
     private readonly HashSet<string> _named = [with(StringComparer.OrdinalIgnoreCase)];

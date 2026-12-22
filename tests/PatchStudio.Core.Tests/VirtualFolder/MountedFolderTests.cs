@@ -223,6 +223,67 @@ public sealed class MountedFolderTests : IDisposable
     }
 
     [Fact]
+    public void AFileMadeMovedAndDeletedUnderTheSpellingsItWasLookedForUnderIsFoundAsItIs()
+    {
+        var data = Data;
+        File.Exists(Path.Combine(data, "new.esp")).ShouldBeFalse();
+        File.Exists(Path.Combine(data, "moved.esp")).ShouldBeFalse();
+        Directory.Exists(Path.Combine(data, "made")).ShouldBeFalse();
+
+        File.WriteAllText(Path.Combine(data, "new.esp"), "made");
+        Directory.CreateDirectory(Path.Combine(data, "made"));
+
+        File.ReadAllText(Path.Combine(data, "new.esp")).ShouldBe("made");
+        Directory.Exists(Path.Combine(data, "made")).ShouldBeTrue();
+
+        File.Move(Path.Combine(data, "new.esp"), Path.Combine(data, "moved.esp"));
+
+        File.Exists(Path.Combine(data, "new.esp")).ShouldBeFalse();
+        File.ReadAllText(Path.Combine(data, "moved.esp")).ShouldBe("made");
+
+        File.Delete(Path.Combine(data, "moved.esp"));
+        Directory.Delete(Path.Combine(data, "made"));
+
+        File.Exists(Path.Combine(data, "moved.esp")).ShouldBeFalse();
+        Directory.Exists(Path.Combine(data, "made")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AFileMadeInAFolderLookedInUnderAnotherSpellingIsFoundThere()
+    {
+        var data = Data;
+        File.Exists(Path.Combine(data, "textures/new.dds")).ShouldBeFalse();
+
+        File.WriteAllText(Path.Combine(data, "Textures/new.dds"), "made");
+
+        File.ReadAllText(Path.Combine(data, "textures/new.dds")).ShouldBe("made");
+    }
+
+    [Fact]
+    public void AFileListedAndThenDeletedUnderAnotherSpellingIsGoneUnderTheListedOne()
+    {
+        var data = Data;
+        Directory.GetFiles(data).Select(Path.GetFileName).ShouldContain("Plugin.esp");
+
+        File.Delete(Path.Combine(data, "plugin.esp"));
+
+        File.Exists(Path.Combine(data, "Plugin.esp")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AFileMovedIsFoundUnderEveryNewSpellingAndGoneUnderEveryOldOne()
+    {
+        var data = Data;
+        File.Exists(Path.Combine(data, "PLUGIN.ESP")).ShouldBeTrue();
+        File.Exists(Path.Combine(data, "MOVED.ESP")).ShouldBeFalse();
+
+        File.Move(Path.Combine(data, "Plugin.esp"), Path.Combine(data, "moved.esp"));
+
+        File.Exists(Path.Combine(data, "PLUGIN.ESP")).ShouldBeFalse();
+        File.ReadAllText(Path.Combine(data, "MOVED.ESP")).ShouldBe("ModA/plugin");
+    }
+
+    [Fact]
     public void AFolderIsDeletedWithAllItHolds()
     {
         for (var i = 0; i < 500; i++)

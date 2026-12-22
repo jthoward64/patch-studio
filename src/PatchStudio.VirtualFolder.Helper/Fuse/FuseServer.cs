@@ -45,6 +45,7 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
     private const ulong AnyCaseNode = ulong.MaxValue - 1;
 
     private readonly Nodes _nodes = new(overlay.Root);
+    private readonly Spellings _spellings = new();
     private readonly ConcurrentDictionary<ulong, OpenFile> _files = new();
     private readonly ConcurrentDictionary<ulong, IReadOnlyList<Entry>> _listings = new();
     private readonly DateTime _started = DateTime.UtcNow;
@@ -170,8 +171,8 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
         Operation.Create => Create(header.Node, entry, request, ref answer),
         Operation.MakeNode => Make(header.Node, entry, request[Unsafe.SizeOf<CreateRequest>()..], isFolder: false, ref answer),
         Operation.MakeFolder => Make(header.Node, entry, request[Unsafe.SizeOf<MakeFolderRequest>()..], isFolder: true, ref answer),
-        Operation.Unlink => Changed(overlay.DeleteFile(entry, Name(ref request))),
-        Operation.RemoveFolder => Changed(overlay.DeleteFolder(entry, Name(ref request))),
+        Operation.Unlink => Delete(header.Node, entry, Name(ref request), isFolder: false),
+        Operation.RemoveFolder => Delete(header.Node, entry, Name(ref request), isFolder: true),
         Operation.Rename => Rename(header.Node, entry, MemoryMarshal.Read<RenameRequest>(request).Folder, 0, request[Unsafe.SizeOf<RenameRequest>()..]),
         Operation.RenameWithFlags => Rename(
             header.Node, entry, MemoryMarshal.Read<RenameWithFlagsRequest>(request).Folder, MemoryMarshal.Read<RenameWithFlagsRequest>(request).Flags,
@@ -205,6 +206,7 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
                 AnyCaseNode, 0, Remembered, Remembered, 0, 0, new Attributes(AnyCaseNode, 0, 0, 0, 0, 0, 0, 0, 0, FileMode, 1, Native.User, Native.Group, 0, PageSize, 0)));
             return 0;
         }
+        Told(entry, folder, name);
         if (overlay.LookUp(entry, name) is not { } found)
         {
             // no node: the kernel may go by the name not being there
@@ -349,6 +351,7 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
         var flags = MemoryMarshal.Read<CreateRequest>(request).Flags;
         request = request[Unsafe.SizeOf<CreateRequest>()..];
         var name = Name(ref request);
+        Told(entry, folder, name);
         var outcome = overlay.CreateFile(entry, name, out var file);
         if (outcome == Outcome.Exists && (flags & Exclusive) == 0)
         {
@@ -360,7 +363,7 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
         }
         else
         {
-            TellNamesChanged();
+            ChangedUnder(entry, folder, name);
         }
         if (file is null)
         {
@@ -372,8 +375,15 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
     private int Make(ulong folder, Entry entry, ReadOnlySpan<byte> request, bool isFolder, ref Answering answer)
     {
         var name = Name(ref request);
-        var error = Changed(isFolder ? overlay.CreateFolder(entry, name, out var made) : overlay.CreateFile(entry, name, out made));
+        Told(entry, folder, name);
+        var error = Changed(isFolder ? overlay.CreateFolder(entry, name, out var made) : overlay.CreateFile(entry, name, out made), entry, folder, name);
         return error != 0 ? error : Answer(folder, name, made!, ref answer);
+    }
+
+    private int Delete(ulong folder, Entry entry, string name, bool isFolder)
+    {
+        Told(entry, folder, name);
+        return Changed(isFolder ? overlay.DeleteFolder(entry, name) : overlay.DeleteFile(entry, name), entry, folder, name);
     }
 
     private int Rename(ulong folder, Entry entry, ulong to, uint flags, ReadOnlySpan<byte> names)
@@ -387,21 +397,43 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
             return Errno.NoEntry;
         }
         var (name, newName) = (Name(ref names), Name(ref names));
-        var error = Changed(overlay.Rename(entry, name, target, newName, replace: (flags & NoReplace) == 0));
-        if (error == 0)
+        Told(entry, folder, name);
+        Told(target, to, newName);
+        var outcome = overlay.Rename(entry, name, target, newName, replace: (flags & NoReplace) == 0);
+        if (outcome == Outcome.Done)
         {
+            if (_spellings.Changed(entry, folder, name) | _spellings.Changed(target, to, newName))
+            {
+                TellNamesChanged();
+            }
             _nodes.Moved(folder, name, to, newName);
         }
-        return error;
+        return Errno.Of(outcome);
     }
 
-    private int Changed(Outcome outcome)
+    private int Changed(Outcome outcome, Entry folder, ulong node, string name)
     {
         if (outcome == Outcome.Done)
         {
-            TellNamesChanged();
+            ChangedUnder(folder, node, name);
         }
         return Errno.Of(outcome);
+    }
+
+    private void ChangedUnder(Entry folder, ulong node, string name)
+    {
+        if (_spellings.Changed(folder, node, name))
+        {
+            TellNamesChanged();
+        }
+    }
+
+    private void Told(Entry folder, ulong node, string name)
+    {
+        if (_nameSeconds > 0)
+        {
+            _spellings.Told(folder, node, name);
+        }
     }
 
     // sent before the change is answered, so whoever made it finds the new names under every spelling
@@ -409,6 +441,7 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
     {
         if (_nameSeconds > 0)
         {
+            _spellings.Forget();
             Send(new byte[Unsafe.SizeOf<AnswerHeader>()], NamesChanged, 0, 0);
         }
     }
@@ -419,9 +452,11 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
         {
             return Errno.BadDescriptor;
         }
-        if (request.Offset == 0 && _nodes[folder] is { } entry)
+        var listed = _nodes[folder];
+        var changes = _spellings.Changes;
+        if (request.Offset == 0 && listed is not null)
         {
-            _listings[request.Handle] = entries = overlay.List(entry);
+            _listings[request.Handle] = entries = overlay.List(listed);
         }
         var size = (int)Math.Min(request.Size, Transfer);
         for (var i = (int)request.Offset; i < entries.Count; i++)
@@ -436,6 +471,10 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
             var node = _nodes.Of(folder, name, child);
             if (plus)
             {
+                if (listed is not null)
+                {
+                    Told(listed, folder, name);
+                }
                 // with no node the kernel takes only the name, and asks for the rest when needed
                 answer.Add(AttributesOf(node, child) is { } attributes ? new EntryAnswer(node, 0, _nameSeconds, Remembered, 0, 0, attributes) : default);
             }
@@ -443,6 +482,11 @@ internal sealed class FuseServer(Overlay overlay, string copies, SafeFileHandle 
             Encoding.UTF8.GetBytes(name, answer.Rest[Unsafe.SizeOf<FolderEntry>()..]);
             MemoryMarshal.Write(answer.Rest, new FolderEntry(node, (ulong)i + 1, (uint)bytes, child.IsFolder ? FolderType : FileType));
             answer.Length += padded;
+        }
+        // a change made while the listing was read may have found none of its names noted
+        if (plus && request.Offset == 0 && _spellings.Changes != changes)
+        {
+            TellNamesChanged();
         }
         return 0;
     }

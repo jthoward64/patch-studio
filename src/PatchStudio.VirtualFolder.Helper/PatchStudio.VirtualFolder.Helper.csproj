@@ -6,6 +6,7 @@
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
     <PackageReference Include="winfsp.net" />
   </ItemGroup>
   <ItemGroup>

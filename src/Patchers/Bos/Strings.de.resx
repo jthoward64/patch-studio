@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>ein Zufallswurf, der im Spiel pro Referenz erfolgt und daher nicht simuliert wird</value>
-  </data>
   <data name="LayerDescription" xml:space="preserve">
     <value>Basistausch, Transformationen und Flags platzierter Referenzen aus installierten _SWAP.ini-Dateien</value>
   </data>
@@ -23,12 +20,6 @@
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>eine Zeile ohne zweites Feld, die BOS überliest und die deshalb ausgelassen wird</value>
-  </data>
-  <data name="RangeValue" xml:space="preserve">
-    <value>ein Wert aus einem Bereich, der im Spiel pro Referenz gezogen wird und daher nicht simuliert wird</value>
-  </data>
-  <data name="SeveralForms" xml:space="preserve">
-    <value>eine Auswahl unter mehreren Forms, die im Spiel pro Referenz oder Sitzung erfolgt und daher nicht simuliert wird</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
     <value>ein Wert, den BOS nicht lesen kann; BOS scheitert daran, daher wird die Zeile ausgelassen</value>

@@ -59,8 +59,11 @@ internal sealed class BosLine
     /// <summary>Whether it swaps a base, rather than only giving properties.</summary>
     public bool Swaps => Kind is BosKind.References or BosKind.Forms or BosKind.ConditionalForms;
 
+    /// <summary>Its properties field as written; empty without one.</summary>
+    public string PropertiesText => Fields.ElementAtOrDefault(Swaps ? 2 : 1) ?? "";
+
     /// <summary>Its properties field as BOS applies it.</summary>
-    public BosProperties Properties => field ??= BosProperties.Parse(Fields.ElementAtOrDefault(Swaps ? 2 : 1), _rules);
+    public BosProperties Properties => field ??= BosProperties.Parse(PropertiesText, _rules);
 
     /// <summary>Its chance; null for one BOS cannot read, which throws.</summary>
     public BosChance? Chance { get; }

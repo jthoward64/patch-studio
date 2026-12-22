@@ -1953,6 +1953,21 @@
   <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
     <value>Base en el juego</value>
   </data>
+  <data name="ReferencesPossible" xml:space="preserve">
+    <value>{0} posibles</value>
+  </data>
+  <data name="ReferencesOneOf" xml:space="preserve">
+    <value>una de {0}</value>
+  </data>
+  <data name="ReferencesChance" xml:space="preserve">
+    <value>probabilidad del {0} %</value>
+  </data>
+  <data name="ReferencesFallback" xml:space="preserve">
+    <value>si no se aplica ninguna línea anterior</value>
+  </data>
+  <data name="ReferencesUnchanged" xml:space="preserve">
+    <value>Sin cambios</value>
+  </data>
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>Celda</value>
   </data>
@@ -2351,6 +2366,15 @@
   </data>
   <data name="RulesPartlyOverridden" xml:space="preserve">
     <value>Sobrescrita en parte por {0}</value>
+  </data>
+  <data name="RulesPossible" xml:space="preserve">
+    <value>Posible</value>
+  </data>
+  <data name="RulesPossibleChance" xml:space="preserve">
+    <value>Posible, probabilidad del {0} %</value>
+  </data>
+  <data name="RulesOneOf" xml:space="preserve">
+    <value>uno de {0}</value>
   </data>
   <data name="RulesUndecided" xml:space="preserve">
     <value>No se puede determinar en el editor</value>

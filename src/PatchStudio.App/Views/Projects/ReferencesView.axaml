@@ -26,7 +26,13 @@ SPDX-License-Identifier: GPL-3.0-only
       <DataGrid.Columns>
         <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnReference}" Binding="{Binding FormKey}" x:DataType="vm:ReferenceRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnBase}" Binding="{Binding Base}" x:DataType="vm:ReferenceRowViewModel" />
-        <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnRuntimeBase}" Binding="{Binding RuntimeBase}" x:DataType="vm:ReferenceRowViewModel" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ReferencesColumnRuntimeBase}" SortMemberPath="RuntimeBase" x:DataType="vm:ReferenceRowViewModel">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:ReferenceRowViewModel">
+              <TextBlock Text="{Binding RuntimeBase}" ToolTip.Tip="{Binding PossibleBases}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnCell}" Binding="{Binding Cell}" x:DataType="vm:ReferenceRowViewModel" />
         <DataGridTextColumn Header="{x:Static res:Strings.ReferencesColumnPlugin}" Binding="{Binding Plugin}" x:DataType="vm:ReferenceRowViewModel" />
       </DataGrid.Columns>

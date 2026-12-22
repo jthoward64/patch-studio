@@ -127,7 +127,7 @@ public sealed class RuntimeChain
     public IReadOnlyList<RecordRule> Matches(IRecordContext record, ILookup<FormKey, AppliedEdit> all) =>
     [
         .. Layers.SelectMany((layer, i) => (Untrusted.Try(() => Calling(all, () => layer.Matches(Handed(record, i, all)).ToList())) ?? [])
-            .Select(m => new RecordRule(layer.Info.Name, _modOf(m.Source.Path), m.Source, m.Changes, m.Decided))),
+            .Select(m => new RecordRule(layer.Info.Name, _modOf(m.Source.Path), m.Source, m.Changes, m.Decided, Roll: m.Roll))),
     ];
 
     /// <summary>The record as its Edits and the first <paramref name="count"/> layers leave it: the same object while none of that changes, so what

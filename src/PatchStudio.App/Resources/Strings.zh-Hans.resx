@@ -1944,6 +1944,21 @@
   <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
     <value>游戏中的基础</value>
   </data>
+  <data name="ReferencesPossible" xml:space="preserve">
+    <value>{0} 种可能</value>
+  </data>
+  <data name="ReferencesOneOf" xml:space="preserve">
+    <value>{0} 个中的一个</value>
+  </data>
+  <data name="ReferencesChance" xml:space="preserve">
+    <value>几率 {0}%</value>
+  </data>
+  <data name="ReferencesFallback" xml:space="preserve">
+    <value>如果前面的行都不生效</value>
+  </data>
+  <data name="ReferencesUnchanged" xml:space="preserve">
+    <value>不变</value>
+  </data>
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>单元格</value>
   </data>
@@ -2342,6 +2357,15 @@
   </data>
   <data name="RulesPartlyOverridden" xml:space="preserve">
     <value>部分被 {0} 覆盖</value>
+  </data>
+  <data name="RulesPossible" xml:space="preserve">
+    <value>可能</value>
+  </data>
+  <data name="RulesPossibleChance" xml:space="preserve">
+    <value>可能，几率 {0}%</value>
+  </data>
+  <data name="RulesOneOf" xml:space="preserve">
+    <value>以下之一：{0}</value>
   </data>
   <data name="RulesUndecided" xml:space="preserve">
     <value>无法在编辑器中判断</value>

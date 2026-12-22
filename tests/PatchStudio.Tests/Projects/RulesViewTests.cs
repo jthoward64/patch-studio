@@ -127,6 +127,24 @@ public sealed class RulesViewTests
     }
 
     [Fact]
+    public void ARuleTheGameRollsForIsPossibleAtItsOwnChanceAndNamesWhatItPicksFrom()
+    {
+        var (sword, axe) = (FormKey.Factory("000800:A.esp"), FormKey.Factory("000801:A.esp"));
+        SetLink Outfit(FormKey form) => new(RecordLink.DefaultOutfit, form);
+        RecordRule Rule(RuleRoll roll, params MatchedChange[] changes) => new("F", "Mod", new("a.ini", 1), changes, Decided: false, Roll: roll);
+
+        var rows = RuleRows.Of(
+            [[Rule(new RuleRoll(12.5, []), new MatchedChange(Outfit(sword))), Rule(new RuleRoll(100, [Outfit(sword), Outfit(axe)]))]],
+            form => form == sword ? "Sword" : "Axe", _ => "");
+
+        rows.Select(r => (r.Change, r.Result)).ShouldBe(
+        [
+            ("Outfit: Sword", $"Possible, {12.5.ToString(System.Globalization.CultureInfo.CurrentCulture)}% chance"),
+            ("one of Outfit: Sword, Outfit: Axe", "Possible"),
+        ]);
+    }
+
+    [Fact]
     public void AProjectRuleApplyingATraitNamesItAsTheTraitsPanelDoes()
     {
         var rows = RuleRows.Of(

@@ -49,6 +49,14 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     /// <param name="source">The rule.</param>
     public void Undecided(IReadOnlyList<Change> changes, RuleSource source) => _matches.Add(new RuleMatch(source, [.. changes.Select(c => new MatchedChange(c))], Decided: false));
 
+    /// <summary>Notes a rule the game rolls for, without applying it.</summary>
+    /// <param name="changes">What it does whenever it applies.</param>
+    /// <param name="source">The rule.</param>
+    /// <param name="percent">The chance the rule itself gives.</param>
+    /// <param name="oneOf">Changes it makes one of besides.</param>
+    public void Possible(IReadOnlyList<Change> changes, RuleSource source, double percent, IReadOnlyList<Change>? oneOf = null) =>
+        _matches.Add(new RuleMatch(source, [.. changes.Select(c => new MatchedChange(c))], Decided: false, new RuleRoll(percent, oneOf ?? [])));
+
     /// <summary>Notes a rule that matches but gives way whole to another, as a framework that applies only one of its rules does, without applying it.</summary>
     /// <param name="changes">What it would do.</param>
     /// <param name="source">The rule.</param>

@@ -94,4 +94,27 @@ public sealed class ReferencesViewTests
         openedOffRows.ShouldBeFalse();
         errors.Logged.ShouldBeEmpty();
     });
+
+    [Fact]
+    public Task TheBaseInGameTellsEachBaseItMayHaveOnHover() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        var plugin = ModKey.FromFileName("Camp.esp");
+        var row = new ReferenceRowViewModel(
+            new IndexedReference(new FormKey(plugin, 0x900), new FormKey(plugin, 0x800), new FormKey(plugin, 0x700), "PlacedObject", [plugin]), "Tent", "Camp", "2 possible", "Hut (50% chance)\nUnchanged");
+        using var references = new ReferencesViewModel(
+            _ => Task.FromResult<IReadOnlyList<ReferenceRowViewModel>>([row]), (_, _) => Task.FromResult(0), _ => Task.FromResult<IReadOnlyList<ViewModels.Traits.LinkChoice>>([]), _ => { })
+        {
+            IsShown = true,
+        };
+        references.Show(new TraitsTarget([]));
+        var window = new Window { Width = 800, Height = 400, Content = new ReferencesView { DataContext = references } };
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<DataGridRow>().Any(), "the reference row").ConfigureAwait(true);
+
+        var cell = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "2 possible");
+        ToolTip.GetTip(cell).ShouldBe("Hut (50% chance)\nUnchanged");
+        window.Close();
+        errors.Logged.ShouldBeEmpty();
+    });
 }

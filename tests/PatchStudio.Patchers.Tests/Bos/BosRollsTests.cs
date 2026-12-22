@@ -89,12 +89,13 @@ public sealed class BosRollsTests
     [InlineData(GameRelease.SkyrimSE, "5.0.0.0")]
     [InlineData(GameRelease.Fallout4, null)]
     [InlineData(GameRelease.Fallout4, "3.0.0.0")]
-    public void AReleaseWhoseRollsAreNotKnownLeavesThemUndecided(GameRelease game, string? version)
+    public void AReleaseWhoseRollsAreNotKnownLeavesThemPossible(GameRelease game, string? version)
     {
         var list = new Modlist(game, version, "Chair", $"[Forms]\n{Swap}\n");
 
         list.References.ShouldAllBe(r => list.Changes(r).Count == 0);
-        list.Layer.Problems.ShouldHaveSingleItem().Kind.ShouldBe(UnreadKind.Random);
+        list.References.ShouldAllBe(r => list.Layer.Matches(list.Context(r)).Single().Roll!.OneOf.Count == 5);
+        list.Layer.Problems.ShouldBeEmpty();
     }
 
     [Theory]
@@ -103,13 +104,72 @@ public sealed class BosRollsTests
     [InlineData(GameRelease.SkyrimSE, "3.5.0.0", "chanceL(50)")]
     [InlineData(GameRelease.Fallout4, "1.1.0.0", "chanceR(50)")]
     [InlineData(GameRelease.Fallout4, "2.2.0.0", "chanceR(50)")]
-    public void AChanceRolledAnewOrByLocationIsUndecided(GameRelease game, string version, string chance)
+    public void AChanceRolledAnewOrByLocationIsPossibleAtTheChanceItsLineGives(GameRelease game, string version, string chance)
     {
         var list = new Modlist(game, version, "Chair", $"[Forms]\nChair|TargetA|NONE|{chance}\n");
 
-        list.References.ShouldAllBe(r => list.Layer.Matches(list.Context(r)).All(m => !m.Decided));
-        list.Layer.Problems.ShouldHaveSingleItem().Kind.ShouldBe(UnreadKind.Random);
+        list.References.ShouldAllBe(r => list.Layer.Matches(list.Context(r)).All(m => !m.Decided && m.Roll!.Percent == 50));
+        list.Layer.Problems.ShouldBeEmpty();
     }
+
+    [Fact]
+    public void EveryLineTheGameMayGetToIsPossibleInTheOrderTriedUpToOneThatAlwaysApplies()
+    {
+        var list = new Modlist(GameRelease.SkyrimSE, "3.5.0.0", "Chair", """
+            [Forms]
+            Chair|TargetE
+            Chair|TargetD
+            Chair|TargetC,TargetB|NONE|chanceR(40)
+            Chair|TargetA|scaleA(150/200)|chanceR(50)
+            [Transforms]
+            Chair|scaleA(200)
+            """);
+        var reference = list.Context(list.References[0]);
+        SetLink To(string name) => new(RecordLink.BaseObject, list.Form(name));
+
+        list.Layer.Expand(reference).ShouldBeEmpty();
+        list.Layer.Matches(reference).ShouldBe(
+        [
+            new RuleMatch(Line(2), [new(To("TargetE"), Line(3))]),
+            new RuleMatch(Line(5), [new(To("TargetA")), new(new FrameworkAction("bos", "properties", "scaleA(150/200)"))], Decided: false, new RuleRoll(50, [])),
+            new RuleMatch(Line(4), [], Decided: false, new RuleRoll(40, [To("TargetB"), To("TargetC")])),
+            new RuleMatch(Line(3), [new(To("TargetD"))], Decided: false, new RuleRoll(100, [])),
+            new RuleMatch(Line(7), [new(new SetField(RecordField.Scale, 2))], Decided: false, new RuleRoll(100, [])),
+        ], RuleMatchComparer.Instance);
+        list.Layer.Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ATransformThatAppliesWhateverASwapRollsIsCertain()
+    {
+        var list = new Modlist(GameRelease.SkyrimSE, "3.5.0.0", "Chair", "[Forms]\nChair|TargetA|NONE|chanceR(50)\n[Transforms]\nChair|scaleA(200)\n");
+
+        list.References.ShouldAllBe(r => list.Changes(r).SequenceEqual(new Change[] { new SetField(RecordField.Scale, 2) }));
+    }
+
+    [Fact]
+    public void ATransformGivesWayWhenEverySwapThatMayApplyHasPropertiesOfItsOwn()
+    {
+        var list = new Modlist(GameRelease.SkyrimSE, "3.5.0.0", "Chair", "[Forms]\nChair|TargetB|scaleA(50)\nChair|TargetA|scaleA(150)|chanceR(50)\n[Transforms]\nChair|scaleA(200)\n");
+
+        list.Layer.Matches(list.Context(list.References[0])).Select(m => m.Source.Line).ShouldBe([3, 2]);
+    }
+
+    [Fact]
+    public void ACertainSwapWithAValueDrawnAnewIsAppliedWithTheValueOnlyPossible()
+    {
+        var list = new Modlist(GameRelease.SkyrimSE, "3.5.0.0", "Chair", "[Forms]\nChair|TargetA|rotR(0,0,0/360)|chanceR(100)\n");
+        var swap = new SetLink(RecordLink.BaseObject, list.Form("TargetA"));
+
+        list.Changes(list.References[0]).ShouldBe([swap]);
+        list.Layer.Matches(list.Context(list.References[0])).ShouldBe(
+        [
+            new RuleMatch(Line(2), [new(new FrameworkAction("bos", "properties", "rotR(0,0,0/360)"))], Decided: false, new RuleRoll(100, [])),
+            new RuleMatch(Line(2), [new(swap)]),
+        ], RuleMatchComparer.Instance);
+    }
+
+    private static RuleSource Line(int line) => new("A_SWAP.ini", line);
 
     // the game names a reference of the first plugin by Skyrim.esm whoever changes it, but which plugin any other counts under is not known
     [Theory]
@@ -145,6 +205,8 @@ public sealed class BosRollsTests
         }
 
         public IRuntimeLayer Layer { get; }
+
+        public FormKey Form(string name) => _plugins[0].EnumerateMajorRecords().First(r => r.EditorID == name).FormKey;
 
         public string Name(FormKey form) => _plugins[0].EnumerateMajorRecords().First(r => r.FormKey == form).EditorID!;
 

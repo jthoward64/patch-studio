@@ -281,6 +281,11 @@ internal static class Formats
     public static readonly CompositeFormat FilterLinksTo = CompositeFormat.Parse(Strings.FilterLinksTo);
     public static readonly CompositeFormat FilterTraitIs = CompositeFormat.Parse(Strings.FilterTraitIs);
     public static readonly CompositeFormat FilterFormIs = CompositeFormat.Parse(Strings.FilterFormIs);
+    public static readonly CompositeFormat RulesPossibleChance = CompositeFormat.Parse(Strings.RulesPossibleChance);
+    public static readonly CompositeFormat RulesOneOf = CompositeFormat.Parse(Strings.RulesOneOf);
+    public static readonly CompositeFormat ReferencesPossible = CompositeFormat.Parse(Strings.ReferencesPossible);
+    public static readonly CompositeFormat ReferencesOneOf = CompositeFormat.Parse(Strings.ReferencesOneOf);
+    public static readonly CompositeFormat ReferencesChance = CompositeFormat.Parse(Strings.ReferencesChance);
     public static readonly CompositeFormat FilterChance = CompositeFormat.Parse(Strings.FilterChance);
     public static readonly CompositeFormat ProblemTraitMissing = CompositeFormat.Parse(Strings.ProblemTraitMissing);
     public static readonly CompositeFormat ProblemPluginsAfterProject = CompositeFormat.Parse(Strings.ProblemPluginsAfterProject);

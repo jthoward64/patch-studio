@@ -2,7 +2,8 @@
 
 The **References** panel lists where the records in the current Editor tab are placed in the world, for base objects
 such as statics or containers. Each row shows the reference, its cell and plugin, and its base object. **Base in Game**
-is filled in where a framework swaps it for something else.
+is filled in where a framework swaps it for something else. Some rules leave the swap to chance, and then the column says
+how many objects are possible instead. Hover over it to see each one with the chance its rule gives.
 
 Right-click one or more references for these actions.
 

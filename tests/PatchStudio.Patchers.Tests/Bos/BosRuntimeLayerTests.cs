@@ -63,7 +63,7 @@ public sealed class BosRuntimeLayerTests
         Changes(namedChair).ShouldBe([new SetLink(RecordLink.BaseObject, stool.FormKey), new SetField(RecordField.Scale, 2)], ignoreOrder: true);
         Changes(fieldChair).ShouldBe([new SetLink(RecordLink.BaseObject, bench.FormKey), new SetField(RecordField.Scale, 1.5)], ignoreOrder: true);
         Changes(luckyChair).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldStartWith("chance roll");
+        layer.Problems.ShouldBeEmpty();
         layer.Rules.Select(r => r.Source!.Line).ShouldBe([2, 4, 5, 7, 9, 10]);
         // BOS applies one swap and one set of properties, so the lines it passes over give way whole to the one it applies
         layer.Matches(modlist.Context(innChair)).ShouldBe(
@@ -80,7 +80,12 @@ public sealed class BosRuntimeLayerTests
             new RuleMatch(Line(10), [new(new SetField(RecordField.Scale, 2))]),
         ], RuleMatchComparer.Instance);
         layer.Matches(modlist.Context(luckyChair)).ShouldBe(
-            [new RuleMatch(Line(5), [new(new SetLink(RecordLink.BaseObject, bench.FormKey))], Decided: false)], RuleMatchComparer.Instance);
+        [
+            new RuleMatch(Line(2), [new(new SetLink(RecordLink.BaseObject, bench.FormKey), Line(7))]),
+            new RuleMatch(Line(5), [new(new SetLink(RecordLink.BaseObject, bench.FormKey))], Decided: false, new RuleRoll(50, [])),
+            new RuleMatch(Line(7), [.. Moved(stool).Select(c => new MatchedChange(c))], Decided: false, new RuleRoll(100, [])),
+            new RuleMatch(Line(10), [new(new SetField(RecordField.Scale, 2))], Decided: false, new RuleRoll(100, [])),
+        ], RuleMatchComparer.Instance);
     }
 
     [Fact]

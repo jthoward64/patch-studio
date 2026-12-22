@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-    <data name="ChanceRoll" xml:space="preserve">
-    <value>確率判定のため。ゲーム内でリファレンスごとに行われるので、シミュレートしません</value>
-  </data>
   <data name="LayerDescription" xml:space="preserve">
     <value>インストール済みの_SWAP.iniファイルによる、配置参照のベース置換・変形・フラグ</value>
   </data>
@@ -23,12 +20,6 @@
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>第2フィールドのない行。BOSは読み飛ばすため、除外します</value>
-  </data>
-  <data name="RangeValue" xml:space="preserve">
-    <value>範囲から抽出される値。ゲーム内でリファレンスごとに決まるため、シミュレートしません</value>
-  </data>
-  <data name="SeveralForms" xml:space="preserve">
-    <value>複数のフォームからの選択。ゲーム内でリファレンスまたはセッションごとに行われるため、シミュレートしません</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
     <value>BOSが読み取れない値。BOSが失敗するため、この行は除外されます</value>

@@ -12,7 +12,7 @@ namespace PatchStudio.Patchers.Bos;
 
 /// <summary>The base swaps, transforms and flags Base Object Swapper gives placed references from the _SWAP.ini files installed.</summary>
 /// <remarks>Conditions are decided on where the reference is placed in the editor. Rolls BOS seeds the same way every time are worked out; those it makes
-/// anew, and leveled targets, are decided in game and not simulated.</remarks>
+/// anew are carried as possible, and leveled targets are decided in game.</remarks>
 public sealed class BosRuntimeLayer : RuleRunLayer
 {
     private readonly BosConfig _config;
@@ -54,134 +54,174 @@ public sealed class BosRuntimeLayer : RuleRunLayer
         }
         var plan = _plan.Value;
         var place = new Lazy<BosPlace>(() => new BosPlace(record, _modlist, _version.ConditionTypes));
-        var (decided, winner, target, passed) = Swap(plan, record, original, place);
+        var swap = Swap(plan, record, original, place);
         var run = new RuleRun(record, _modlist);
-        if (!decided)
+        Note(run, swap);
+        if (swap.Untold is { } untold)
         {
-            if (winner is null)
-            {
-                return null;
-            }
-            run.Undecided(target is { } maybe ? [new SetLink(RecordLink.BaseObject, maybe)] : [], winner.Line.Source);
+            run.Undecided([new SetLink(RecordLink.BaseObject, untold.Target)], untold.Entry.Line.Source);
             return run;
         }
-        // a cancelled swap has no properties of its own
-        var (won, outweighed) = Properties(plan, record, original, target is null ? null : winner, place);
-        // BOS applies one line of each kind, so the lines it passes over give way whole to it; they come first, as the winners are applied last
-        foreach (var (entry, other) in Enumerable.Reverse(passed))
+        if (swap.Stopped)
         {
-            run.Overridden([new SetLink(RecordLink.BaseObject, other), .. Values(entry, record) ?? []], entry.Line.Source, winner!.Line.Source);
+            return run;
         }
-        foreach (var (entry, shadowed) in Enumerable.Reverse(outweighed))
+        var properties = Properties(plan, record, original, swap, place);
+        Note(run, properties);
+        if (swap.Won is { } winner)
         {
-            run.Overridden(shadowed, entry.Line.Source, won!.Value.Entry.Line.Source);
+            run.Apply(winner.Changes, winner.Entry.Line.Source);
         }
-        if (winner is not null)
+        if (properties.Won is { } given)
         {
-            run.Apply(target is { } swapped ? [new SetLink(RecordLink.BaseObject, swapped)] : [], winner.Line.Source);
-        }
-        if (won is { } properties)
-        {
-            run.Apply(properties.Changes, properties.Entry.Line.Source);
+            run.Apply(given.Changes, given.Entry.Line.Source);
         }
         return run;
     }
 
-    // whether the entry's chance passes and what it swaps to; a pass of null, or Known false, where that cannot be told
-    private (bool? Passes, bool Known, FormKey? Target) Roll(BosEntry entry, IRecordContext record)
+    // a line and what it does
+    private readonly record struct Doing(BosEntry Entry, IReadOnlyList<Change> Changes);
+
+    // a line only a roll, its own or one before it, keeps from being told
+    private readonly record struct Maybe(BosEntry Entry, double Percent, IReadOnlyList<Change> Changes, IReadOnlyList<Change> OneOf);
+
+    // lines tried in turn, of which BOS applies the first that passes
+    private sealed class Tries
     {
-        var several = entry.Swap.Targets.Count > 1;
-        var dice = several || !entry.Chance.Certain ? _version.Roll(entry, record) : null;
-        bool? passes = entry.Chance.Certain ? true : dice is null ? null : _version.Passes(entry.Chance, dice);
-        if (passes == false)
-        {
-            return (false, true, null);
-        }
-        return !several ? (passes, !entry.Swap.Undecided, entry.Swap.Targets.Count == 0 ? null : entry.Swap.Targets[0])
-            : dice is null ? (passes, false, null)
-            : (passes, true, entry.Swap.Targets[(int)dice.Whole((ulong)entry.Swap.Targets.Count - 1)]);
+        // the line that applies; none while any before it may
+        public Doing? Won { get; set; }
+
+        // those that may apply, in the order tried
+        public List<Maybe> Possible { get; } = [];
+
+        // the one no line below gets past, which is the one that applies or the last that may
+        public BosEntry? Last { get; set; }
+
+        public List<Doing> Shadowed { get; } = [];
+
+        // whether lines whose conditions cannot be told come before any that ends it
+        public bool Stopped { get; set; }
+
+        // the swap that applies to a target only the game can work out
+        public (BosEntry Entry, FormKey Target)? Untold { get; set; }
     }
 
+    // BOS applies one line of each kind, so the lines it passes over give way whole to it; they come first, as the winners are applied last
+    private static void Note(RuleRun run, Tries tries)
+    {
+        foreach (var (entry, changes) in Enumerable.Reverse(tries.Shadowed))
+        {
+            run.Overridden(changes, entry.Line.Source, tries.Last!.Line.Source);
+        }
+        foreach (var maybe in tries.Possible)
+        {
+            run.Possible(maybe.Changes, maybe.Entry.Line.Source, maybe.Percent, maybe.OneOf);
+        }
+    }
+
+    // whether the entry's chance passes, null where that cannot be told, and what it swaps to: several when which cannot be told
+    private (bool? Passes, IReadOnlyList<FormKey> Targets) Roll(BosEntry entry, IRecordContext record)
+    {
+        var targets = entry.Swap.Targets;
+        var dice = targets.Count > 1 || !entry.Chance.Certain ? _version.Roll(entry, record) : null;
+        bool? passes = entry.Chance.Certain ? true : dice is null ? null : _version.Passes(entry.Chance, dice);
+        return (passes, passes == false || targets.Count <= 1 || dice is null || entry.Swap.Undecided ? targets : [targets[(int)dice.Whole((ulong)targets.Count - 1)]]);
+    }
+
+    private static double Percent(BosEntry entry, bool? passes) => passes == true ? 100 : entry.Chance.Percent;
+
+    // what the line's properties do; null when a value is drawn from a range in a way that cannot be told
     private IReadOnlyList<Change>? Values(BosEntry entry, IRecordContext record) =>
         entry.Line.Properties is var properties && properties.Ranged ? properties.Changes(_version.Values(entry, record)) : properties.Changes(null);
 
+    // the properties as written, for values that cannot be told
+    private static IReadOnlyList<Change> Written(BosEntry entry) => [new FrameworkAction(BosFramework.Id, "properties", entry.Line.PropertiesText)];
+
     // [References] by the reference, then conditional [Forms|...] by base, then [Forms] by base; a line that fails gives way to the next
-    // (Manager.cpp:208-247). Undecided: the line that could not be told, if one could. Decided: the line that swaps, with no target when an
-    // encounter zone cancels it, and the lines below it that would swap
-    private (bool Decided, BosEntry? Entry, FormKey? Target, List<(BosEntry Entry, FormKey Target)> Shadowed) Swap(
-        BosPlan plan, IRecordContext record, FormKey original, Lazy<BosPlace> place)
+    // (Manager.cpp:208-247); the line that swaps does nothing when an encounter zone cancels it
+    private Tries Swap(BosPlan plan, IRecordContext record, FormKey original, Lazy<BosPlace> place)
     {
-        (BosEntry Entry, FormKey? Target)? won = null;
-        List<(BosEntry, FormKey)> shadowed = [];
+        var tries = new Tries();
         foreach (var entries in Stages(plan.References.GetValueOrDefault(record.FormKey), plan.ConditionalForms.GetValueOrDefault(original), plan.Forms.GetValueOrDefault(original), place))
         {
             if (entries is null)
             {
-                if (won is null)
-                {
-                    return (false, null, null, []);
-                }
+                tries.Stopped = tries.Last is null;
                 break;
             }
             foreach (var entry in entries)
             {
-                var (passes, known, target) = Roll(entry, record);
-                if (won is not null)
+                var (passes, targets) = Roll(entry, record);
+                if (passes == false)
                 {
-                    if (target is { } passed)
+                    continue;
+                }
+                if (tries.Last is not null)
+                {
+                    if (targets is [var passed])
                     {
-                        shadowed.Add((entry, passed));
+                        tries.Shadowed.Add(new(entry, [Based(passed), .. Values(entry, record) ?? []]));
                     }
                     continue;
                 }
-                if (passes is null || !known)
-                {
-                    return (false, entry, target, []);
-                }
-                if (target is not { } swapped || BosPlan.BoundType(swapped, _modlist) is not { } type)
+                var placeable = targets.Where(t => BosPlan.BoundType(t, _modlist) is not null).ToList();
+                if (placeable.Count == 0)
                 {
                     continue;
                 }
-                if (type != "LeveledItem" || _version.Leveled == BosLeveled.Placed)
+                var leveled = placeable.Where(t => _version.Leveled != BosLeveled.Placed && BosPlan.BoundType(t, _modlist) == "LeveledItem").ToHashSet();
+                var zoned = leveled.Count > 0 && place.Value.InEncounterZone;
+                IReadOnlyList<Change> gives = [.. placeable.Where(t => !(zoned && _version.Leveled == BosLeveled.CancelledWhenZoned && leveled.Contains(t))).Select(Based)];
+                if (passes is null || targets.Count > 1 || tries.Possible.Count > 0)
                 {
-                    won = (entry, swapped);
+                    var own = Values(entry, record) ?? Written(entry);
+                    tries.Possible.Add(gives.Count == 1 ? new(entry, Percent(entry, passes), [.. gives, .. own], []) : new(entry, Percent(entry, passes), own, gives));
+                    // a target that cannot be placed gives way to the next line
+                    tries.Last = passes == true && placeable.Count == targets.Count ? entry : null;
                 }
-                else if (place.Value.InEncounterZone)
+                else if (leveled.Count > 0 && !zoned)
                 {
-                    won = (entry, _version.Leveled == BosLeveled.CancelledWhenZoned ? null : swapped);
+                    tries.Untold = (entry, placeable[0]);
+                    return tries;
                 }
                 else
                 {
-                    return (false, entry, swapped, []);
+                    (tries.Won, tries.Last) = (new(entry, gives), entry);
                 }
             }
         }
-        return (true, won?.Entry, won?.Target, shadowed);
+        return tries;
     }
 
+    private static SetLink Based(FormKey form) => new(RecordLink.BaseObject, form);
+
     // the swap line's own, then [Transforms] by the reference, then conditional ones by base, then [Transforms] by the original base; the first
-    // that counts wins (Manager.cpp:261-274), and none when which does cannot be told; with the lines below it that would count
-    private ((BosEntry Entry, IReadOnlyList<Change> Changes)? Won, List<(BosEntry Entry, IReadOnlyList<Change> Changes)> Shadowed) Properties(
-        BosPlan plan, IRecordContext record, FormKey original, BosEntry? swap, Lazy<BosPlace> place)
+    // that counts wins (Manager.cpp:261-274); with a swap that is only possible, its own come with it and the rest where a base it may leave has none
+    private Tries Properties(BosPlan plan, IRecordContext record, FormKey original, Tries swap, Lazy<BosPlace> place)
     {
-        (BosEntry, IReadOnlyList<Change>)? won = null;
-        List<(BosEntry, IReadOnlyList<Change>)> shadowed = [];
-        if (swap is not null && swap.Line.Properties.Valid)
+        var tries = new Tries();
+        // a cancelled swap has no properties of its own
+        if (swap.Won is { Changes.Count: > 0, Entry: { Line.Properties.Valid: true } swapped })
         {
-            if (Values(swap, record) is not { } own)
+            tries.Last = swapped;
+            if (Values(swapped, record) is { } own)
             {
-                return (null, []);
+                tries.Won = new(swapped, own);
             }
-            won = (swap, own);
+            else
+            {
+                tries.Possible.Add(new(swapped, 100, Written(swapped), []));
+            }
+        }
+        var having = swap.Possible.Count(m => m.Entry.Line.Properties.Valid);
+        if (having > 0 && having == swap.Possible.Count && swap.Last is not null)
+        {
+            return tries;
         }
         foreach (var entries in Stages(plan.Transforms.GetValueOrDefault(record.FormKey), plan.ConditionalTransforms.GetValueOrDefault(original), plan.Transforms.GetValueOrDefault(original), place))
         {
             if (entries is null)
             {
-                if (won is null)
-                {
-                    return (null, []);
-                }
                 break;
             }
             foreach (var entry in entries.Where(e => e.Line.Properties.Valid))
@@ -192,22 +232,27 @@ public sealed class BosRuntimeLayer : RuleRunLayer
                     continue;
                 }
                 var changes = Values(entry, record);
-                if (won is not null)
+                if (tries.Last is not null)
                 {
                     if (changes is not null)
                     {
-                        shadowed.Add((entry, changes));
+                        tries.Shadowed.Add(new(entry, changes));
                     }
                     continue;
                 }
-                if (passes is null || changes is null)
+                if (passes == true)
                 {
-                    return (null, []);
+                    tries.Last = entry;
+                    if (changes is not null && having == 0 && tries.Possible.Count == 0)
+                    {
+                        tries.Won = new(entry, changes);
+                        continue;
+                    }
                 }
-                won = (entry, changes);
+                tries.Possible.Add(new(entry, Percent(entry, passes), changes ?? Written(entry), []));
             }
         }
-        return (won, shadowed);
+        return tries;
     }
 
     // the lines keyed by the reference, then each group's by base whose conditions hold, then those keyed by base; null where a group's conditions

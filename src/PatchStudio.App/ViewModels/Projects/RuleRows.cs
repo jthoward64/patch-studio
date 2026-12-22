@@ -47,14 +47,22 @@ internal static class RuleRows
         text.Length == 0 || new[] { row.Framework, row.Mod, row.Change, row.Line, row.File }.Any(f => f.Contains(text, StringComparison.OrdinalIgnoreCase));
 
     private static string Does(RecordRule rule, Func<FormKey, string> formName, Func<string, string>? traitName) =>
-        rule.Changes.Count == 0
+        rule.Changes.Count == 0 && rule.Roll is not { OneOf.Count: > 0 }
             ? Strings.RulesNoChange
-            : string.Join("; ", rule.Changes.Select(c => c.OverriddenBy is { } by
-                ? Formats.Format(Formats.ChangeOverridden, ChangeText.Of(c.Change, formName, traitName), by)
-                : ChangeText.Of(c.Change, formName, traitName)));
+            : string.Join("; ",
+            [
+                .. rule.Changes.Select(c => c.OverriddenBy is { } by
+                    ? Formats.Format(Formats.ChangeOverridden, ChangeText.Of(c.Change, formName, traitName), by)
+                    : ChangeText.Of(c.Change, formName, traitName)),
+                .. rule.Roll is { OneOf: { Count: > 0 } picks } ? [Formats.Format(Formats.RulesOneOf, Punctuation.List(picks.Select(c => ChangeText.Of(c, formName, traitName))))] : Array.Empty<string>(),
+            ]);
 
     private static string Outcome(RecordRule rule)
     {
+        if (rule.Roll is { } roll)
+        {
+            return roll.Percent < 100 ? Formats.Format(Formats.RulesPossibleChance, RecordLabels.Number(roll.Percent)) : Strings.RulesPossible;
+        }
         if (!rule.Decided)
         {
             return Strings.RulesUndecided;

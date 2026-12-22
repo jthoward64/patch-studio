@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>бросок шанса, делаемый для каждой ссылки в игре, поэтому не имитируется</value>
-  </data>
   <data name="LayerDescription" xml:space="preserve">
     <value>Замены основы, преобразования и флаги размещённых ссылок из установленных файлов _SWAP.ini</value>
   </data>
@@ -23,12 +20,6 @@
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>строка без второго поля, которую BOS пропускает, поэтому она не учитывается</value>
-  </data>
-  <data name="RangeValue" xml:space="preserve">
-    <value>значение, выбираемое из диапазона для каждой ссылки в игре, поэтому не имитируется</value>
-  </data>
-  <data name="SeveralForms" xml:space="preserve">
-    <value>выбор из нескольких форм, делаемый для каждой ссылки или сеанса в игре, поэтому не имитируется</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
     <value>значение, которое BOS не может прочитать; BOS на нём падает, поэтому строка пропускается</value>

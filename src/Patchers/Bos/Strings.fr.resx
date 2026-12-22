@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>un tirage aléatoire, effectué pour chaque référence en jeu, donc non simulé</value>
-  </data>
   <data name="LayerDescription" xml:space="preserve">
     <value>Échanges de base, transformations et indicateurs des références placées, depuis les fichiers _SWAP.ini installés</value>
   </data>
@@ -23,12 +20,6 @@
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>une ligne sans second champ, que BOS ignore, donc elle est écartée</value>
-  </data>
-  <data name="RangeValue" xml:space="preserve">
-    <value>une valeur tirée dans une plage pour chaque référence en jeu, donc non simulée</value>
-  </data>
-  <data name="SeveralForms" xml:space="preserve">
-    <value>un choix parmi plusieurs formes, effectué pour chaque référence ou session en jeu, donc non simulé</value>
   </data>
   <data name="UnreadableValue" xml:space="preserve">
     <value>une valeur que BOS ne peut pas lire ; BOS échoue dessus, la ligne est donc ignorée</value>

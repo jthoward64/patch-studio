@@ -36,7 +36,7 @@ internal sealed class BosConfig
         return config;
     }
 
-    // a file's lines BOS keeps, with why some are not reproduced
+    // a file's lines BOS keeps, with why the others are left out
     private sealed record FileLines(IReadOnlyList<BosLine> Lines, IReadOnlyList<(UnreadReason Problem, string Source)> Problems)
     {
         public static FileLines Of(IModlistContext modlist, string path, BosVersion version)
@@ -59,41 +59,18 @@ internal sealed class BosConfig
         foreach (var (source, text) in section.Lines)
         {
             var line = new BosLine(version, source, kind, section.Name, parts.ElementAtOrDefault(1), text);
-            if (Problem(line, version) is { } problem)
+            if (Problem(line) is { } problem)
             {
-                problems.Add((problem.Reason, source.ToString()));
-                if (problem.LeftOut)
-                {
-                    continue;
-                }
+                problems.Add((problem, source.ToString()));
+                continue;
             }
             lines.Add(line);
         }
     }
 
-    // why the line is not reproduced as BOS applies it, and whether it is left out rather than kept unsimulated
-    private static (UnreadReason Reason, bool LeftOut)? Problem(BosLine line, BosVersion version)
-    {
-        if (line.Fields.Length < 2)
-        {
-            return (UnreadReason.Skipped(Strings.NoSecondField), true);
-        }
-        if (line.Properties.Throws || line.Chance is not { } chance)
-        {
-            return (UnreadReason.Failing(Strings.UnreadableValue), true);
-        }
-        if (version.Repeats(chance))
-        {
-            return null;
-        }
-        if (!chance.Certain)
-        {
-            return (UnreadReason.Random(Strings.ChanceRoll), false);
-        }
-        if (line.Swaps && line.Fields[1].Contains(',', StringComparison.Ordinal))
-        {
-            return (UnreadReason.Random(Strings.SeveralForms), false);
-        }
-        return line.Properties.Ranged ? (UnreadReason.Random(Strings.RangeValue), false) : null;
-    }
+    // why the line is left out; null for one that is kept
+    private static UnreadReason? Problem(BosLine line) =>
+        line.Fields.Length < 2 ? UnreadReason.Skipped(Strings.NoSecondField)
+        : line.Properties.Throws || line.Chance is null ? UnreadReason.Failing(Strings.UnreadableValue)
+        : null;
 }

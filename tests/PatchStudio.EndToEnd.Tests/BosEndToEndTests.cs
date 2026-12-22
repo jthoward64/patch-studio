@@ -43,6 +43,22 @@ public sealed class BosEndToEndTests
         ], new RecordRuleComparer());
     }
 
+    [Fact]
+    public async Task ASwapTheGameRollsForIsListedAsPossibleButLeavesTheReferenceAndItsHealthAsTheyAre()
+    {
+        using var tree = new TempTree();
+        var (session, chair, bench) = Session(tree, "[Forms]\nChair|Bench|NONE|chanceR(50)\n");
+        var reference = (await session.ReferencesOf([chair.FormKey])).ShouldHaveSingleItem();
+        var context = session.Contexts(session.Records.PlacedKind(reference.Kind), [reference.Summary]).ShouldHaveSingleItem();
+
+        session.Baseline(context).ShouldBeEmpty();
+        session.Rules(context).ShouldBe(
+        [
+            new RecordRule("Base Object Swapper (BOS)", "Rules", new RuleSource("A_SWAP.ini", 2), [new MatchedChange(new SetLink(RecordLink.BaseObject, bench.FormKey))], Decided: false, Roll: new RuleRoll(50, [])),
+        ], new RecordRuleComparer());
+        session.BaselineProblems.ShouldBeEmpty();
+    }
+
     private static (ProjectSession Session, Furniture Chair, Furniture Bench) Session(TempTree tree, string swap = "[Forms]\nChair|Bench\n")
     {
         var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
@@ -89,7 +105,7 @@ public sealed class BosEndToEndTests
     private sealed class RecordRuleComparer : IEqualityComparer<RecordRule>
     {
         public bool Equals(RecordRule? x, RecordRule? y) =>
-            x is not null && y is not null && (x.Framework, x.Mod, x.Source, x.Decided) == (y.Framework, y.Mod, y.Source, y.Decided) && x.Changes.SequenceEqual(y.Changes);
+            x is not null && y is not null && (x.Framework, x.Mod, x.Source, x.Decided) == (y.Framework, y.Mod, y.Source, y.Decided) && x.Roll?.Percent == y.Roll?.Percent && x.Changes.SequenceEqual(y.Changes);
 
         public int GetHashCode(RecordRule obj) => obj.Changes.Count;
     }

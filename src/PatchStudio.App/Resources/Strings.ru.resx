@@ -1944,6 +1944,21 @@
   <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
     <value>Основа в игре</value>
   </data>
+  <data name="ReferencesPossible" xml:space="preserve">
+    <value>Возможных: {0}</value>
+  </data>
+  <data name="ReferencesOneOf" xml:space="preserve">
+    <value>одна из {0}</value>
+  </data>
+  <data name="ReferencesChance" xml:space="preserve">
+    <value>шанс {0}%</value>
+  </data>
+  <data name="ReferencesFallback" xml:space="preserve">
+    <value>если не действует ни одна из предыдущих строк</value>
+  </data>
+  <data name="ReferencesUnchanged" xml:space="preserve">
+    <value>Без изменений</value>
+  </data>
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>Ячейка</value>
   </data>
@@ -2339,6 +2354,15 @@
   </data>
   <data name="RulesPartlyOverridden" xml:space="preserve">
     <value>Частично переопределено: {0}</value>
+  </data>
+  <data name="RulesPossible" xml:space="preserve">
+    <value>Возможно</value>
+  </data>
+  <data name="RulesPossibleChance" xml:space="preserve">
+    <value>Возможно, шанс {0}%</value>
+  </data>
+  <data name="RulesOneOf" xml:space="preserve">
+    <value>одно из: {0}</value>
   </data>
   <data name="RulesUndecided" xml:space="preserve">
     <value>Определить в редакторе нельзя</value>

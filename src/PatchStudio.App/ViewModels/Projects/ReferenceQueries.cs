@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Traits;
 
 namespace PatchStudio.ViewModels.Projects;
@@ -26,17 +28,24 @@ internal sealed class ReferenceQueries(Func<Task<ProjectSession>> session)
             var cells = open.Records.Catalog(open.Records.Kind("Cell"));
             var now = open.Now;
             // the base the last runtime framework to swap it gives each reference, such as Base Object Swapper
-            var swapped = references.GroupBy(r => r.Kind)
-                .SelectMany(g => open.Contexts(open.Records.PlacedKind(g.Key), g.Select(r => r.Summary)))
+            var contexts = references.GroupBy(r => r.Kind).SelectMany(g => open.Contexts(open.Records.PlacedKind(g.Key), g.Select(r => r.Summary))).ToList();
+            var swapped = contexts
                 .Select(c => (c.FormKey, Base: now.Baseline(c).Select(e => e.Edit.Change).OfType<Contract.Edits.SetLink>()
                     .LastOrDefault(s => s.Link == Contract.Edits.RecordLink.BaseObject)?.Value))
                 .Where(c => c.Base is not null)
                 .ToDictionary(c => c.FormKey, c => c.Base!.Value);
-            var names = open.Records.Resolve(swapped.Values.Distinct(), [])
+            var possible = contexts.Select(c => (c.FormKey, Bases: PossibleBases.Of(open.Rules(c)))).Where(c => c.Bases is not null).ToDictionary(c => c.FormKey, c => c.Bases!);
+            var names = open.Records.Resolve(swapped.Values.Concat(possible.Values.SelectMany(p => p.Forms)).Distinct(), [])
                 .ToDictionary(r => r.Key, r => (r.Value.Record as Mutagen.Bethesda.Plugins.Aspects.INamedGetter)?.Name ?? r.Value.Record.EditorID ?? r.Key.ToString());
-            return (IReadOnlyList<ReferenceRowViewModel>)[.. references.Select(r => new ReferenceRowViewModel(
-                r, bases.GetValueOrDefault(r.Base) ?? r.Base.ToString(), cells.Find(r.Cell)?.EditorId ?? r.Cell.ToString(),
-                swapped.TryGetValue(r.Reference, out var runtime) ? names.GetValueOrDefault(runtime) ?? runtime.ToString() : ""))];
+            string Named(FormKey form) => names.GetValueOrDefault(form) ?? form.ToString();
+            return (IReadOnlyList<ReferenceRowViewModel>)[.. references.Select(r =>
+            {
+                var may = possible.GetValueOrDefault(r.Reference);
+                return new ReferenceRowViewModel(
+                    r, bases.GetValueOrDefault(r.Base) ?? r.Base.ToString(), cells.Find(r.Cell)?.EditorId ?? r.Cell.ToString(),
+                    may is not null ? Formats.Format(Formats.ReferencesPossible, may.Count(r.Base)) : swapped.TryGetValue(r.Reference, out var runtime) ? Named(runtime) : "",
+                    may?.Text(Named));
+            })];
         }).ConfigureAwait(false);
     }
 

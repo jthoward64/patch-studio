@@ -9,8 +9,10 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Reference">The reference as the load order leaves it.</param>
 /// <param name="Base">The base object's name or editor ID.</param>
 /// <param name="Cell">The cell's editor ID, or its FormKey.</param>
-/// <param name="RuntimeBase">The base a runtime framework swaps it to in game, by name or editor ID; empty when none does.</param>
-internal sealed record ReferenceRowViewModel(IndexedReference Reference, string Base, string Cell, string RuntimeBase = "")
+/// <param name="RuntimeBase">The base a runtime framework swaps it to in game, by name or editor ID, or how many it may have when the game rolls for it; empty
+/// when none does.</param>
+/// <param name="PossibleBases">Each base it may have in game, a line each with its rule's chance; null when the game rolls for none.</param>
+internal sealed record ReferenceRowViewModel(IndexedReference Reference, string Base, string Cell, string RuntimeBase = "", string? PossibleBases = null)
 {
     public string FormKey => Reference.Reference.ToString();
 

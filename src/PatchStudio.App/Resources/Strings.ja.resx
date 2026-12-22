@@ -1956,6 +1956,21 @@
   <data name="ReferencesColumnRuntimeBase" xml:space="preserve">
     <value>ゲーム内のベース</value>
   </data>
+  <data name="ReferencesPossible" xml:space="preserve">
+    <value>{0}通りの可能性</value>
+  </data>
+  <data name="ReferencesOneOf" xml:space="preserve">
+    <value>{0}個のうちの1つ</value>
+  </data>
+  <data name="ReferencesChance" xml:space="preserve">
+    <value>確率{0}%</value>
+  </data>
+  <data name="ReferencesFallback" xml:space="preserve">
+    <value>先の行が適用されない場合</value>
+  </data>
+  <data name="ReferencesUnchanged" xml:space="preserve">
+    <value>変更なし</value>
+  </data>
   <data name="ReferencesColumnCell" xml:space="preserve">
     <value>セル</value>
   </data>
@@ -2354,6 +2369,15 @@
   </data>
   <data name="RulesPartlyOverridden" xml:space="preserve">
     <value>{0}に一部上書きされます</value>
+  </data>
+  <data name="RulesPossible" xml:space="preserve">
+    <value>可能性あり</value>
+  </data>
+  <data name="RulesPossibleChance" xml:space="preserve">
+    <value>可能性あり、確率{0}%</value>
+  </data>
+  <data name="RulesOneOf" xml:space="preserve">
+    <value>次のいずれか: {0}</value>
   </data>
   <data name="RulesUndecided" xml:space="preserve">
     <value>エディターでは判定できません</value>

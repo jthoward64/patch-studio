@@ -96,7 +96,7 @@ internal sealed class BosPlan
             var rejected = targets.Count == 1 && keys.Count == 1 && line.Fields[0] == line.Fields[1] && !line.Properties.Valid;
             var swap = rejected ? BosSwap.None
                 : targets.Count <= 1 ? new BosSwap(targets, false)
-                : version.Drawn(targets, modlist) is { } drawn ? new BosSwap(drawn, false) : new BosSwap([], true);
+                : version.Drawn(targets, modlist) is { } drawn ? new BosSwap(drawn, false) : new BosSwap(targets, true);
             return keys.Select(k => (k, new BosEntry(line, swap)));
         }
         return targets.Count < keys.Count ? [] : Assigned(line, keys, targets, version);
@@ -108,7 +108,7 @@ internal sealed class BosPlan
         {
             foreach (var key in keys)
             {
-                yield return (key, new BosEntry(line, new BosSwap([], true), Assigned: true));
+                yield return (key, new BosEntry(line, new BosSwap(targets, true), Assigned: true));
             }
             yield break;
         }

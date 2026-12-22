@@ -33,7 +33,7 @@ internal sealed record BosFilter(IReadOnlyList<IReadOnlyList<BosCondition>> Grou
 
 /// <summary>What a line swaps a key to: the one target, one drawn from several, or none, which rejects the line.</summary>
 /// <param name="Targets">The targets, in the order BOS draws from.</param>
-/// <param name="Undecided">Whether the targets, or their order, cannot be told.</param>
+/// <param name="Undecided">Whether their order, or which of them is the key's, cannot be told.</param>
 internal sealed record BosSwap(IReadOnlyList<FormKey> Targets, bool Undecided)
 {
     public static BosSwap None { get; } = new([], false);

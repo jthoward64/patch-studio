@@ -31,9 +31,9 @@ public sealed record BuildStatus(BuildPlan Plan, IReadOnlyList<(OutfitBuild Buil
         var todo = plan.Builds.Where(b => StateOf(b) != BuiltState.Edited).AsParallel().AsOrdered().Select(b => (Build: b, Recipe: recipes.Of(b)))
             .Where(b => StateOf(b.Build) != BuiltState.Whole || !Current(parts[b.Build.Outfit.Output], b.Build, b.Recipe)).ToList();
         // what cannot be built now is kept as it was built last
-        var wanted = plan.Builds.Select(b => b.Outfit.Output).Concat(plan.Stopped)
-            .Concat(all.Where(l => l.Patching is not null).Select(l => BuiltPart.KeyOf(l.Id))).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return new(plan, todo, [.. parts.Keys.Where(k => !wanted.Contains(k))], edited);
+        var wanted = plan.Builds.Select(b => b.Outfit.Output).Concat(plan.Stopped).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var others = all.Where(l => l.Outfits is null).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        return new(plan, todo, [.. parts.Where(p => !wanted.Contains(p.Key) && !others.Contains(p.Value.Layer)).Select(p => p.Key)], edited);
     }
 
     private static bool Current(BuiltPart part, OutfitBuild build, string recipe) =>

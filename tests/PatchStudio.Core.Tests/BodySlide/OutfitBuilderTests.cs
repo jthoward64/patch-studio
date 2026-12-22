@@ -61,6 +61,20 @@ public sealed class OutfitBuilderTests : IDisposable
     }
 
     [Fact]
+    public void BuildingEveryOutfitLeavesWhatOtherLayersHaveBuilt()
+    {
+        var session = Open(Choices("Slim", Dress));
+        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("m", "Moves", EspWriter.Id) { Behaviors = BehaviorPatching.Default }], Stack = [.. p.Stack, new LayerItem("m")] });
+        _mods.Tree.File("made/meshes/moves.hkx", "moves");
+        var part = BuiltPart.Of("1", _mods.Tree.Path("made"), ["meshes/moves.hkx"]) with { Layer = "m" };
+        new BuiltMod(Mod).Place(session.Project.Id, _mods.Tree.Path("made"), new Dictionary<string, BuiltPart?> { [BuiltPart.KeyOf("m")] = part }).ShouldBeEmpty();
+
+        Build(session).ShouldBe((1, 0));
+
+        File.ReadAllText(Path.Combine(Mod, "meshes/moves.hkx")).ShouldBe("moves");
+    }
+
+    [Fact]
     public void ASliderTheUserSetIsBuiltAndOnlyThatOutfitAgainAndThePreviewIsTheSame()
     {
         OutfitSettings slim = new() { Preset = new("Slim.xml", "Slim") };

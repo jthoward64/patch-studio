@@ -7281,6 +7281,15 @@
   <data name="StatRangeRolledTip" xml:space="preserve">
     <value>Заново выбирать значение для каждого актёра; если выключено, актёры сохраняют значение из игры</value>
   </data>
+  <data name="StatRollInGame" xml:space="preserve">
+    <value>В игре</value>
+  </data>
+  <data name="StatRollRange" xml:space="preserve">
+    <value>от {0} до {1}, смещение {2}</value>
+  </data>
+  <data name="StatRollTip" xml:space="preserve">
+    <value>С учётом множителя диапазона ({0}) и множителя фреймворка для всех NPC ({1})</value>
+  </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>от {0} до {1}, смещение {2}, умножено на {3}</value>
   </data>

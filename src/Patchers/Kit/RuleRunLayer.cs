@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Kit;
@@ -28,6 +29,9 @@ public abstract class RuleRunLayer : IRuntimeLayer
     public virtual void Connect(IRuntimeRecords records)
     {
     }
+
+    /// <inheritdoc/>
+    public virtual double StatScale(NpcStat stat) => 1;
 
     /// <inheritdoc/>
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];

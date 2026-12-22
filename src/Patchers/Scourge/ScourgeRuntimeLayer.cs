@@ -11,7 +11,7 @@ namespace PatchStudio.Patchers.Scourge;
 /// <summary>The range SCOURGE rolls each stat of an NPC from, once it loads into the world.</summary>
 /// <remarks>
 /// Every matching filter lays its Globals over those before it, one Global at a time, and sets every stat's multiplier, so the last
-/// matching filter decides each stat it leaves a range for (PapyrusManager.cpp BuildValueList).
+/// matching filter that changes a stat's range decides it (PapyrusManager.cpp BuildValueList).
 /// </remarks>
 internal sealed class ScourgeRuntimeLayer : RuleRunLayer
 {
@@ -43,6 +43,8 @@ internal sealed class ScourgeRuntimeLayer : RuleRunLayer
     /// <summary>Each filter, with the ranges its own Globals give.</summary>
     public override IReadOnlyList<Rule> Rules => [.. _filters.Select(f => f.Rule.Rule)];
 
+    public override double StatScale(NpcStat stat) => _globals.Mult(stat);
+
     protected override bool Leaves(string recordType) => recordType != "Npc";
 
     protected override RuleRun? Run(IRecordContext record)
@@ -71,15 +73,15 @@ internal sealed class ScourgeRuntimeLayer : RuleRunLayer
                 {
                     held[stat] = own[stat].Over(held[stat]);
                 }
-                run.Apply(Ranges(held, filter, run.Current), filter.Source);
+                run.Apply([.. Ranges(held, filter, run.Current).Where(s => run.Current.StatRanges.GetValueOrDefault(s.Stat) != s.Range)], filter.Source);
             }
         }
         return run;
     }
 
-    private Change[] Own(ScourgeFilter filter) => Ranges(_globals.Of(filter.GlobalString), filter, null);
+    private SetStatRange[] Own(ScourgeFilter filter) => Ranges(_globals.Of(filter.GlobalString), filter, null);
 
-    private static Change[] Ranges(IReadOnlyDictionary<NpcStat, ScourgeFields> fields, ScourgeFilter filter, EffectiveContext? npc) =>
+    private static SetStatRange[] Ranges(IReadOnlyDictionary<NpcStat, ScourgeFields> fields, ScourgeFilter filter, EffectiveContext? npc) =>
     [
         .. ScourgeStats.All
             .Select(s => (Stat: s, Range: fields[s].Range(s, filter.Mults[s], npc?.Keywords.Contains(ScourgeStats.Exclusion(s)) == true)))

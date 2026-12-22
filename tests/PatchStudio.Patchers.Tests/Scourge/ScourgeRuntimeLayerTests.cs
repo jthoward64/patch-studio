@@ -68,7 +68,7 @@ public sealed class ScourgeRuntimeLayerTests
             new Dictionary<NpcStat, (StatRange, string)>
             {
                 [NpcStat.Health] = (new StatRange(50, 120, 0.7, 1.5), "SCOURGE/Raiders.yaml:1"),
-                [NpcStat.Scale] = (new StatRange(0.9, 1.1), "SCOURGE/Raiders.yaml:1"),
+                [NpcStat.Scale] = (new StatRange(0.9, 1.1), "SCOURGE/01_Base.yaml:1"),
             },
             ignoreOrder: true);
         Ranges(modlist, settler)[NpcStat.Health].ShouldBe((new StatRange(50, 80, 0.4, 2), "SCOURGE/01_Base.yaml:1"));

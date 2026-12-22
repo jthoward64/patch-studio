@@ -71,6 +71,9 @@ public interface IRuntimeLayer
     /// <param name="record">The record as the plugins, the project's Edits and the layers of earlier <see cref="RuntimeLayerInfo.Stage"/>s leave it.</param>
     IEnumerable<RuntimeEdit> Expand(IRecordContext record);
 
+    /// <summary>What the framework multiplies every value it rolls for the stat by, on top of the range's own <see cref="StatRange.Mult"/>.</summary>
+    double StatScale(NpcStat stat) => 1;
+
     /// <summary>Whether the layer expands the record as <paramref name="before"/>, its framework's layer over the rule files as they were, expanded it;
     /// false when it cannot tell, so the host expands it again.</summary>
     /// <param name="before">The layer this one replaces.</param>

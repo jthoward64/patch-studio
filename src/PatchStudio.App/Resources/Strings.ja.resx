@@ -7281,6 +7281,15 @@
   <data name="StatRangeRolledTip" xml:space="preserve">
     <value>アクターごとにこの値をランダムに決めます。オフのときはゲームの値のままです</value>
   </data>
+  <data name="StatRollInGame" xml:space="preserve">
+    <value>ゲーム内</value>
+  </data>
+  <data name="StatRollRange" xml:space="preserve">
+    <value>{0}～{1}、偏り {2}</value>
+  </data>
+  <data name="StatRollTip" xml:space="preserve">
+    <value>範囲の倍率 {0} と、フレームワークが全 NPC に掛ける倍率 {1} を含みます</value>
+  </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0}～{1}、偏り {2}、倍率 {3}</value>
   </data>

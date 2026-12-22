@@ -7335,6 +7335,15 @@
   <data name="StatRangeRolledTip" xml:space="preserve">
     <value>Roll this stat anew for each actor; when off, actors keep the value the game gives them</value>
   </data>
+  <data name="StatRollInGame" xml:space="preserve">
+    <value>In game</value>
+  </data>
+  <data name="StatRollRange" xml:space="preserve">
+    <value>{0} to {1}, bias {2}</value>
+  </data>
+  <data name="StatRollTip" xml:space="preserve">
+    <value>Includes the range's multiplier, {0}, and the framework's for every NPC, {1}</value>
+  </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0} to {1}, bias {2}, multiplied by {3}</value>
   </data>

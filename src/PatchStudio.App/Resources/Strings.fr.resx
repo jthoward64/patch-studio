@@ -7281,6 +7281,15 @@
   <data name="StatRangeRolledTip" xml:space="preserve">
     <value>Tire cette statistique à nouveau pour chaque acteur ; désactivée, les acteurs gardent la valeur que le jeu leur donne</value>
   </data>
+  <data name="StatRollInGame" xml:space="preserve">
+    <value>En jeu</value>
+  </data>
+  <data name="StatRollRange" xml:space="preserve">
+    <value>{0} à {1}, biais {2}</value>
+  </data>
+  <data name="StatRollTip" xml:space="preserve">
+    <value>Comprend le multiplicateur de la plage, {0}, et celui du framework pour tous les PNJ, {1}</value>
+  </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0} à {1}, biais {2}, multiplié par {3}</value>
   </data>

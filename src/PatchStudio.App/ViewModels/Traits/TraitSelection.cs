@@ -15,6 +15,7 @@ namespace PatchStudio.ViewModels.Traits;
 /// <param name="Layouts">How each patcher lays out its Traits.</param>
 /// <param name="Records">The records, as the load order leaves them.</param>
 /// <param name="Manual">What they hold in the fields the user sets by hand.</param>
+/// <param name="StatRolls">What the game rolls their stats from, when some of them can be given stat ranges.</param>
 /// <param name="LinkTargets">The records each link they have can hold.</param>
 /// <param name="AttachPoints">The load order's attach point keywords, when some of them offer attach parent slots.</param>
 /// <param name="PropertyForms">The labels of the forms their object mod properties name.</param>
@@ -27,6 +28,7 @@ internal sealed record TraitSelection(
     IReadOnlyList<(PatcherManifest Patcher, TraitNode Layout)> Layouts,
     IReadOnlyList<IRecordContext> Records,
     ManualState Manual,
+    IReadOnlyDictionary<NpcStat, IReadOnlySet<StatRoll?>> StatRolls,
     IReadOnlyDictionary<RecordLink, IReadOnlyList<LinkChoice>> LinkTargets,
     IReadOnlyList<RecordSummary> AttachPoints,
     Func<Mutagen.Bethesda.Plugins.FormKey, string> PropertyForms,
@@ -36,5 +38,5 @@ internal sealed record TraitSelection(
     Core.Facts.OutfitFactMap Facts)
 {
     public static TraitSelection None { get; } =
-        new([], [], [], ManualState.None, new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), [], EntriesSelection.None, DistributeState.None, new([]));
+        new([], [], [], ManualState.None, new Dictionary<NpcStat, IReadOnlySet<StatRoll?>>(), new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), [], EntriesSelection.None, DistributeState.None, new([]));
 }

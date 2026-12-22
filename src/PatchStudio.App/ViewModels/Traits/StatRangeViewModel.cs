@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
@@ -55,6 +56,20 @@ internal sealed class StatRangeViewModel : HandEditField
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = true;
 
+    /// <summary>What the game rolls the stat from, installed ranges and every multiplier included, and what gives it; null when nothing gives it a range.</summary>
+    public string? InGame
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>The multipliers <see cref="InGame"/> includes; null when it is not one rolled range.</summary>
+    public string? InGameTip
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Sets what the user typed, if it differs from what the records hold.</summary>
     public ReactiveCommand<Unit, Unit> Commit { get; }
 
@@ -69,6 +84,21 @@ internal sealed class StatRangeViewModel : HandEditField
             Fill(shown);
         }
         (_shown, Applies, Mixed) = (shown, applies, mixed);
+    }
+
+    /// <param name="rolls">What the game rolls the stat from across the records, null for a record given no range.</param>
+    public void ShowRolled(IReadOnlySet<StatRoll?> rolls)
+    {
+        var one = rolls.Count == 1 ? rolls.Single() : null;
+        var text = rolls.Count > 1 ? Strings.TraitsMixed
+            : one is null ? null
+            : Punctuation.Qualified(
+                one.Range.Enabled
+                    ? Formats.Format(Formats.StatRollRange, RecordLabels.Number(one.Min), RecordLabels.Number(one.Max), RecordLabels.Number(one.Range.Bias))
+                    : Strings.ChangeStatRangeOff,
+                one.Filter?.ToString() ?? Strings.RulesProject);
+        InGame = text is null ? null : Punctuation.Labeled(Strings.StatRollInGame, text);
+        InGameTip = one is { Range.Enabled: true } ? Formats.Format(Formats.StatRollTip, RecordLabels.Number(one.Range.Mult), RecordLabels.Number(one.Scale)) : null;
     }
 
     private (string, string, string, string, bool) Typed => (Min.Trim(), Max.Trim(), Bias.Trim(), Mult.Trim(), Rolled);

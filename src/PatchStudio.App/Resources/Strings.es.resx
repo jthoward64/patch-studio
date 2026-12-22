@@ -7281,6 +7281,15 @@
   <data name="StatRangeRolledTip" xml:space="preserve">
     <value>Tira este atributo de nuevo para cada actor; si está desactivado, los actores conservan el valor que les da el juego</value>
   </data>
+  <data name="StatRollInGame" xml:space="preserve">
+    <value>En el juego</value>
+  </data>
+  <data name="StatRollRange" xml:space="preserve">
+    <value>{0} a {1}, sesgo {2}</value>
+  </data>
+  <data name="StatRollTip" xml:space="preserve">
+    <value>Incluye el multiplicador del rango, {0}, y el del framework para todos los PNJ, {1}</value>
+  </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0} a {1}, sesgo {2}, multiplicado por {3}</value>
   </data>

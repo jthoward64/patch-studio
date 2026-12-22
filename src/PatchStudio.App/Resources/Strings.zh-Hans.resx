@@ -7281,6 +7281,15 @@
   <data name="StatRangeRolledTip" xml:space="preserve">
     <value>为每个角色重新随机此属性；关闭时角色保留游戏给出的值</value>
   </data>
+  <data name="StatRollInGame" xml:space="preserve">
+    <value>游戏中</value>
+  </data>
+  <data name="StatRollRange" xml:space="preserve">
+    <value>{0} 至 {1}，偏向 {2}</value>
+  </data>
+  <data name="StatRollTip" xml:space="preserve">
+    <value>已计入范围的倍率 {0} 和框架对所有 NPC 的倍率 {1}</value>
+  </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0} 至 {1}，偏向 {2}，乘以 {3}</value>
   </data>

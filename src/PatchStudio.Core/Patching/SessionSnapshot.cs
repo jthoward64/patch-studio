@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
@@ -47,4 +48,21 @@ public sealed class SessionSnapshot
 
     /// <summary>What runtime frameworks do to the record.</summary>
     public IReadOnlyList<AppliedEdit> Baseline(IRecordContext record) => ProjectSession.RuntimeEffects(State, record);
+
+    /// <summary>What the game rolls each stat of the records from, as the distinct rolls across them; null for a record whose stat is not given a range.</summary>
+    public IReadOnlyDictionary<NpcStat, IReadOnlySet<StatRoll?>> StatRolls(IReadOnlyList<IRecordContext> records)
+    {
+        var layers = State.Frameworks.Runtime.Layers.DistinctBy(l => l.Info.Name).ToDictionary(l => l.Info.Name, StringComparer.Ordinal);
+        StatRoll Roll(SetStatRange set, EditOrigin origin) => origin switch
+        {
+            LayerOrigin layer => new(set.Range, Scale(layer.Runtime, set.Stat), null),
+            RuntimeOrigin runtime => new(set.Range, Scale(runtime, set.Stat), runtime.Rule),
+            _ => new(set.Range, 1, null),
+        };
+        double Scale(RuntimeOrigin runtime, NpcStat stat) =>
+            layers.TryGetValue(runtime.Framework, out var layer) && Untrusted.Run(() => layer.StatScale(stat)).TryGet(out var scale, out _) ? scale : 1;
+        var rolls = records.Select(r => Baseline(r).Where(e => e.Edit.Change is SetStatRange)
+            .GroupBy(e => ((SetStatRange)e.Edit.Change).Stat).ToDictionary(g => g.Key, g => Roll((SetStatRange)g.Last().Edit.Change, g.Last().Origin))).ToList();
+        return Enum.GetValues<NpcStat>().ToDictionary(s => s, IReadOnlySet<StatRoll?> (s) => rolls.Select(r => r.GetValueOrDefault(s)).ToHashSet());
+    }
 }

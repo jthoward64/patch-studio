@@ -173,6 +173,7 @@ internal sealed class TraitsTab : IDisposable
             IReadOnlyList<(FormKey, FlagKind)> flags = [.. records.Select(r => (r.FormKey, now.Project.Flags.GetValueOrDefault(r.FormKey)))];
             return (new TraitSelection(
                 session.TraitStates(now, records, cancel), session.Patchers.Layouts, records, manual,
+                manual.StatRanged ? now.StatRolls(records) : TraitSelection.None.StatRolls,
                 manual.Links.Keys.ToDictionary(l => l, l => LinkChoices.Of(LinkTargets.Of(session, l, records))),
                 manual.AttachSlotRecords == 0 ? [] : [.. session.Catalog(session.Records.Kind("Keyword")).Records.Where(k => k.Type == "AttachPoint")],
                 PropertyForms(session, manual),

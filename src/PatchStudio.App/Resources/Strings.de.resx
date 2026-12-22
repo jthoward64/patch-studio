@@ -7281,6 +7281,15 @@
   <data name="StatRangeRolledTip" xml:space="preserve">
     <value>Diesen Wert für jeden Akteur neu würfeln; aus, behalten Akteure den Wert, den das Spiel ihnen gibt</value>
   </data>
+  <data name="StatRollInGame" xml:space="preserve">
+    <value>Im Spiel</value>
+  </data>
+  <data name="StatRollRange" xml:space="preserve">
+    <value>{0} bis {1}, Gewichtung {2}</value>
+  </data>
+  <data name="StatRollTip" xml:space="preserve">
+    <value>Enthält den Faktor des Bereichs, {0}, und den des Frameworks für alle NPCs, {1}</value>
+  </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0} bis {1}, Gewichtung {2}, mal {3}</value>
   </data>

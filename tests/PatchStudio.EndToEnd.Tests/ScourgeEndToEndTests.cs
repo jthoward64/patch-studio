@@ -67,6 +67,24 @@ public sealed class ScourgeEndToEndTests
         read.Count.ShouldBe(2);
     }
 
+    [Fact]
+    public async Task ARangeSetInAScourgeLayerIsReadBackAsTheLayersOwnOverTheInstalledOnes()
+    {
+        using var tree = new TempTree();
+        var raider = Raider(tree);
+        var session = Open(tree);
+        session.AddLayer(_ => new RulesLayer("stats", "Stats", "scourge"));
+
+        session.Do([new AddRule(new Edit(raider, new SetStatRange(NpcStat.Scale, new StatRange(0.75, 1.25))))]).Problems.ShouldBeEmpty();
+        await session.Settled().ConfigureAwait(true);
+
+        var read = session.Baseline(Npc(session)).ToDictionary(b => ((SetStatRange)b.Edit.Change).Stat);
+        read.Keys.ShouldBe([NpcStat.Scale, NpcStat.Health], ignoreOrder: true);
+        read[NpcStat.Scale].Origin.ShouldBeOfType<LayerOrigin>().Layer.ShouldBe("stats");
+        read[NpcStat.Health].Origin.ShouldBeOfType<RuntimeOrigin>().Rule.ShouldBe(new RuleSource("SCOURGE/Raiders.yaml", 1));
+        session.Unused(["stats"], TestContext.Current.CancellationToken).Sum(u => u.ReadOtherwise).ShouldBe(0);
+    }
+
     private static FormKey Raider(TempTree tree)
     {
         var mod = new Fallout4Mod(ModKey.FromFileName("Raiders.esp"), Fallout4Release.Fallout4);

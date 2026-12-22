@@ -161,10 +161,13 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<Unit, Unit> Clear { get; }
 
     /// <param name="state">What the selected records hold.</param>
+    /// <param name="rolls">What the game rolls each of their stats from.</param>
     /// <param name="selected">Whether any are selected.</param>
     /// <param name="targets">The records each link the records have can hold.</param>
     /// <param name="attachPoints">The load order's attach point keywords.</param>
-    public void Show(ManualState state, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<LinkChoice>> targets, IReadOnlyList<RecordSummary> attachPoints)
+    public void Show(
+        ManualState state, IReadOnlyDictionary<NpcStat, IReadOnlySet<StatRoll?>> rolls, bool selected, IReadOnlyDictionary<RecordLink, IReadOnlyList<LinkChoice>> targets,
+        IReadOnlyList<RecordSummary> attachPoints)
     {
         HasSelection = selected;
         HasManualEdits = state.HasManualEdits;
@@ -198,6 +201,7 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         {
             var ranges = state.StatRanges.GetValueOrDefault(range.Stat) ?? new HashSet<StatRange?>();
             range.Show(state.StatRanged, ranges.Count == 1 ? ranges.Single() : null, ranges.Count > 1);
+            range.ShowRolled(rolls.GetValueOrDefault(range.Stat) ?? new HashSet<StatRoll?>());
         }
         HasStatRanges = state.StatRanged;
     }

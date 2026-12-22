@@ -162,7 +162,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     public void Show(TraitSelection selection, int selected)
     {
         Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
-        Record.Show(selection.Manual, selected > 0, selection.LinkTargets, selection.AttachPoints);
+        Record.Show(selection.Manual, selection.StatRolls, selected > 0, selection.LinkTargets, selection.AttachPoints);
         Record.Properties.Show(selection.Manual, selection.PropertyForms, selection.FormKinds);
         Entries.Show(selection.Entries);
         Distribute.Show(selection.Distribute);

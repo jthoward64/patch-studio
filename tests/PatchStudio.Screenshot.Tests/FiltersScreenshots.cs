@@ -28,14 +28,12 @@ public sealed class FiltersScreenshots
         var view = new RecordListView { DataContext = records };
         var window = new Window { Width = 900, Height = 700, RequestedThemeVariant = Shots.Theme(theme), Content = view };
         window.Show();
-        FilterOffer? Offer(FilterKind kind, string name) => records.Filters.OffersOf(kind).FirstOrDefault(o => o.Name == name);
-        await Ui.Until(() => Offer(FilterKinds.Keyword, "ArmorLight") is not null && Offer(FilterKinds.Uses, "33 Hands") is not null, "the values offered").ConfigureAwait(true);
-        records.Filters.Set(Offer(FilterKinds.Keyword, "ArmorLight")!, FacetState.Include);
-        records.Filters.Set(Offer(FilterKinds.Uses, "33 Hands")!, FacetState.Exclude);
-        await Ui.Until(() => records.Rows.Count == 1, "the boots left").ConfigureAwait(true);
         var button = view.FindControl<Button>("FiltersButton")!;
         var flyout = (Flyout)button.Flyout!;
         flyout.ShowAt(button);
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Keyword, "ArmorLight").ConfigureAwait(true), FacetState.Include);
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Uses, "33 Hands").ConfigureAwait(true), FacetState.Exclude);
+        await Ui.Until(() => records.Rows.Count == 1, "the boots left").ConfigureAwait(true);
         var content = (FacetsView)flyout.Content!;
         await Ui.Until(() => content.GetVisualDescendants().OfType<Expander>().Count(e => e.IsExpanded) >= 2, "the active sections open").ConfigureAwait(true);
         for (var i = 0; i < 20; i++)

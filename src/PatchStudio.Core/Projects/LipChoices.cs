@@ -16,9 +16,12 @@ public sealed record LipChoices
         init => field = value.ToHashSet(StringComparer.OrdinalIgnoreCase);
     } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-    /// <inheritdoc/>
-    public bool Equals(LipChoices? other) => other is not null && Mods.SetEquals(other.Mods);
+    /// <summary>Whether it makes it too for the voice files the project's other layers make.</summary>
+    public bool Own { get; init; }
 
     /// <inheritdoc/>
-    public override int GetHashCode() => Mods.Count;
+    public bool Equals(LipChoices? other) => other is not null && Own == other.Own && Mods.SetEquals(other.Mods);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Mods.Count, Own);
 }

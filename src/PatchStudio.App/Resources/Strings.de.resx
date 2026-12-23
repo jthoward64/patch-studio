@@ -7672,4 +7672,10 @@
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>xVASynth konnte nicht gestartet werden</value>
   </data>
+  <data name="LipsOwn" xml:space="preserve">
+    <value>xVASynth-Ebenen dieses Projekts</value>
+  </data>
+  <data name="LipsOwnFiles" xml:space="preserve">
+    <value>Bisher erstellte Sprachdateien: {0}</value>
+  </data>
 </root>

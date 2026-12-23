@@ -9,7 +9,8 @@ namespace PatchStudio.LipSync;
 /// <summary>A voice file lip data can be made for.</summary>
 /// <param name="Gap">The file.</param>
 /// <param name="Layout">What its lip data is to hold.</param>
-internal sealed record LipLine(LipGap Gap, LipLayout Layout)
+/// <param name="IsOwn">Whether a layer of the project makes it.</param>
+internal sealed record LipLine(LipGap Gap, LipLayout Layout, bool IsOwn = false)
 {
     /// <summary>What the keys of the parts built for them start with.</summary>
     public const string Prefix = "lip:";

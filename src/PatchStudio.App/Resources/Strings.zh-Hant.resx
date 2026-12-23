@@ -7672,4 +7672,10 @@
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>無法啟動 xVASynth</value>
   </data>
+  <data name="LipsOwn" xml:space="preserve">
+    <value>此專案的 xVASynth 圖層</value>
+  </data>
+  <data name="LipsOwnFiles" xml:space="preserve">
+    <value>目前已製作的語音檔：{0}</value>
+  </data>
 </root>

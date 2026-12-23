@@ -7672,4 +7672,10 @@
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>xVASynth を起動できませんでした</value>
   </data>
+  <data name="LipsOwn" xml:space="preserve">
+    <value>このプロジェクトの xVASynth レイヤー</value>
+  </data>
+  <data name="LipsOwnFiles" xml:space="preserve">
+    <value>これまでに作成した音声ファイル: {0}</value>
+  </data>
 </root>

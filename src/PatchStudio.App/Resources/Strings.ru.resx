@@ -7672,4 +7672,10 @@
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>Не удалось запустить xVASynth</value>
   </data>
+  <data name="LipsOwn" xml:space="preserve">
+    <value>Слои xVASynth этого проекта</value>
+  </data>
+  <data name="LipsOwnFiles" xml:space="preserve">
+    <value>Создано файлов озвучки на данный момент: {0}</value>
+  </data>
 </root>

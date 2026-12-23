@@ -33,6 +33,18 @@ SPDX-License-Identifier: GPL-3.0-only
       <Button Name="All" Content="{x:Static res:Strings.LodAll}" Command="{Binding All}" />
       <Button Name="None" Content="{x:Static res:Strings.LodNone}" Command="{Binding None}" />
     </WrapPanel>
+    <ContentControl Name="Own" DockPanel.Dock="Top" Content="{Binding Own}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:LipOwnRow">
+          <CheckBox IsChecked="{Binding IsOn}" AutomationProperties.Name="{x:Static res:Strings.LipsOwn}" Margin="0,0,0,4">
+            <StackPanel>
+              <TextBlock Text="{x:Static res:Strings.LipsOwn}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="secondary" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </CheckBox>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
     <Panel>
       <ScrollViewer>
         <ItemsControl Name="Mods" ItemsSource="{Binding Rows}">

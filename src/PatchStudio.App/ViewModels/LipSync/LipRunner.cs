@@ -118,7 +118,7 @@ internal sealed class LipRunner(
         working.OnNext(new BusyWork(Strings.LipsReading, null));
         try
         {
-            asked = await Task.Run(() => new LipViewModel(ModlistLips.Of(data).Mods, SupportedGames.Name(data.Source.Release), before) { Saving = saving }).ConfigureAwait(true);
+            asked = await Task.Run(() => new LipViewModel(ModlistLips.Of(data).Mods, SupportedGames.Name(data.Source.Release), LipStatus.OwnFiles(open), before) { Saving = saving }).ConfigureAwait(true);
         }
         finally
         {

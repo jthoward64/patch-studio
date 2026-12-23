@@ -267,6 +267,8 @@ SPDX-License-Identifier: GPL-3.0-only
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+    <!-- whether for the voice files the project's other layers make too -->
+    <xs:attribute name="own" type="xs:boolean"/>
   </xs:complexType>
 
   <!-- the plugins whose silent lines an xVASynth layer makes voice files for, and the xVASynth voice that speaks for each voice type, empty for none -->

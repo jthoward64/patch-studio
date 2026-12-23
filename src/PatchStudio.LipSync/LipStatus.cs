@@ -37,10 +37,20 @@ public sealed record LipStatus(int Files, int Nothing, IReadOnlyList<string> Gon
         }
         var built = new BuiltMod(open.BuiltFolder ?? "");
         var (parts, states) = (built.Parts, built.States());
-        var asked = ModlistLips.Of(open.Records.Data).Lines.Select(l => (Line: l, Layer: layers.Find(a => a.Lips!.Mods.Contains(l.Mod))?.Id))
+        var modlist = ModlistLips.Of(open.Records.Data);
+        var lines = layers.Exists(l => l.Lips!.Own) ? modlist.Lines.Concat(modlist.Own(open, parts)) : modlist.Lines;
+        var asked = lines.Select(l => (Line: l, Layer: layers.Find(a => l.IsOwn ? a.Lips!.Own : a.Lips!.Mods.Contains(l.Mod))?.Id))
             .Where(l => l.Layer is not null).ToLookup(l => l.Layer!, l => l.Line, StringComparer.Ordinal);
         var stamps = new ConcurrentDictionary<string, FileStamp?>(StringComparer.Ordinal);
         return layers.ToDictionary(l => l.Id, l => Of(l.Id, [.. asked[l.Id]], parts, states, stamps), StringComparer.Ordinal);
+    }
+
+    /// <summary>How many of the voice files the project's own layers made lip data can be made for; null when no enabled layer makes any.</summary>
+    /// <remarks>Reads files; not for the UI thread.</remarks>
+    public static int? OwnFiles(ProjectSession open)
+    {
+        ArgumentNullException.ThrowIfNull(open);
+        return open.Project.Enabled(open.LayerOrder).Any(l => l.Voices is not null) ? ModlistLips.Of(open.Records.Data).Own(open, new BuiltMod(open.BuiltFolder ?? "").Parts).Count : null;
     }
 
     private static LipStatus Of(

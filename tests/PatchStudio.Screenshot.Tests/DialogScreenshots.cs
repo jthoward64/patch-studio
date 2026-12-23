@@ -374,7 +374,7 @@ public sealed class DialogScreenshots
     {
         Shots.Folder();
         LipMod[] mods = [new("Atomic Radio and Tales from the Commonwealth", false, 212, 0), new("Creature Sounds", false, 0, 14), new("DC Guard Overhaul", false, 2631, 9), new("Data", true, 206, 31)];
-        var window = new LipWindow(new LipViewModel(mods, "Fallout 4", null) { Saving = new(adding: true) }) { RequestedThemeVariant = Shots.Theme(theme) };
+        var window = new LipWindow(new LipViewModel(mods, "Fallout 4", 86, null) { Saving = new(adding: true) }) { RequestedThemeVariant = Shots.Theme(theme) };
         window.Show();
         await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
         Shots.Save(window, $"lip-data-{theme}");

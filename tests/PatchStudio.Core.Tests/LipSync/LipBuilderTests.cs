@@ -135,7 +135,7 @@ public sealed class LipBuilderTests : IDisposable
     [Fact]
     public void ALayersChoicesAreSavedAndReadBack()
     {
-        foreach (var choices in new[] { LipChoices.None, Choices("Odd & <name>", "Data") })
+        foreach (var choices in new[] { LipChoices.None, Choices("Odd & <name>", "Data"), Choices("A") with { Own = true } })
         {
             var folder = _modlist.Tree.Path(Guid.NewGuid().ToString("N"));
             var project = new Project("P", null, [new RulesLayer("l", "Lips", EspWriter.Id) { Lips = choices }], [new LayerItem("l")]);

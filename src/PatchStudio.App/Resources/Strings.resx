@@ -7726,4 +7726,10 @@
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>xVASynth could not be started</value>
   </data>
+  <data name="LipsOwn" xml:space="preserve">
+    <value>This project's xVASynth layers</value>
+  </data>
+  <data name="LipsOwnFiles" xml:space="preserve">
+    <value>Voice files made so far: {0}</value>
+  </data>
 </root>

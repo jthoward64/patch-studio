@@ -104,9 +104,9 @@ public sealed class LipRunnerTests
     {
         using var errors = Views.BindingErrors.Capture();
         LipMod[] mods = [new("Cats", false, 0, 4), new("Talk", false, 12, 0), new("Voices", false, 30, 2), new("Data", true, 200, 6)];
-        new LipViewModel(mods, "Fallout 4", null).Choices.ShouldBe(new LipChoices { Mods = new HashSet<string> { "Talk", "Voices" } });
+        new LipViewModel(mods, "Fallout 4", null, null).Choices.ShouldBe(new LipChoices { Mods = new HashSet<string> { "Talk", "Voices" } });
         LipChoices before = new() { Mods = new HashSet<string> { "talk", "Gone", "Cats" } };
-        var settings = new LipViewModel(mods, "Fallout 4", before);
+        var settings = new LipViewModel(mods, "Fallout 4", null, before);
         settings.Choices.ShouldBe(before);
         var window = new LipWindow(settings);
         window.Show();
@@ -119,6 +119,17 @@ public sealed class LipRunnerTests
         settings.Choices.Mods.Order().ShouldBe(["Cats", "Data", "Gone", "Talk", "Voices"]);
         settings.None.Execute().Subscribe();
         (settings.HasAny, settings.Choices.Mods.Order().ToList()).ShouldSatisfyAllConditions(s => s.HasAny.ShouldBeFalse(), s => s.Item2.ShouldBe(["Cats", "Gone"]));
+        errors.Logged.ShouldBeEmpty();
+        window.Close();
+
+        new LipViewModel([], "Fallout 4", null, new() { Own = true }).Choices.Own.ShouldBeTrue();
+        settings = new LipViewModel([], "Fallout 4", 7, null);
+        window = new LipWindow(settings);
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<CheckBox>().SingleOrDefault() is { IsChecked: true }, "the project's own").ConfigureAwait(true);
+        (settings.IsEmpty, settings.HasAny, settings.Total, settings.Choices.Own).ShouldBe((false, true, Formats.Format(Formats.LipsTotal, 7), true));
+        settings.None.Execute().Subscribe();
+        (settings.HasAny, settings.Choices.Own).ShouldBe((false, false));
         errors.Logged.ShouldBeEmpty();
         window.Close();
     });

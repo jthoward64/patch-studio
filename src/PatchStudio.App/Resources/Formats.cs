@@ -342,6 +342,7 @@ internal static class Formats
     public static readonly CompositeFormat LipsGone = CompositeFormat.Parse(Strings.LipsGone);
     public static readonly CompositeFormat LipsFailedIntro = CompositeFormat.Parse(Strings.LipsFailedIntro);
     public static readonly CompositeFormat LipsNotWhole = CompositeFormat.Parse(Strings.LipsNotWhole);
+    public static readonly CompositeFormat LipsOwnFiles = CompositeFormat.Parse(Strings.LipsOwnFiles);
     public static readonly CompositeFormat LipsNoWine = CompositeFormat.Parse(Strings.LipsNoWine);
     public static readonly CompositeFormat SynthLines = CompositeFormat.Parse(Strings.SynthLines);
     public static readonly CompositeFormat SynthLinesPlayer = CompositeFormat.Parse(Strings.SynthLinesPlayer);

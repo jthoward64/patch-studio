@@ -5,6 +5,7 @@ using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.LipSync;
 using PatchStudio.VoiceSynth;
 using Shouldly;
 
@@ -104,6 +105,37 @@ public sealed class SynthBuilderTests : IDisposable
 
         _synth.Said.Count.ShouldBe(1);
         Said("MaleGhoul", line).ShouldBe(Said("MaleBoston", line));
+    }
+
+    [Fact]
+    public void ALipDataLayerMakesItForTheFilesMadeHereAndAgainForThoseThatChange()
+    {
+        var hers = _modlist.Says(Talk, "Stay close", "Piper");
+        var his = _modlist.Says(Talk, "Hands up (angry)", "Bob");
+        var sound = 3;
+        _synth.Makes = (_, _) => SpokenModlist.Sound(sound);
+        var session = Open(Everyone);
+        _ = session.AddLayer(id => new RulesLayer(id, "Lips", EspWriter.Id) { Lips = new() { Own = true } });
+        var lips = session.Project.Layers.Single(l => l.Lips is not null).Id;
+        var generator = new LipProgram(FakeLipGenerator.Write(_modlist.Tree));
+        int Speak() => new LipBuilder(session, generator, _modlist.Tree.Path("lips"), f => new ShellHost(f)).Build(lips, Mod, cancel: TestContext.Current.CancellationToken).Made;
+        byte[] Lip(string voice, string line) => File.ReadAllBytes(Path.ChangeExtension(Path.Combine(Mod, SilentModlist.PathOf(Talk, voice, line)), ".lip"));
+
+        (LipStatus.OwnFiles(session), LipStatus.Of(session)[lips].Files).ShouldBe((0, 0));
+        Build(session).ShouldBe((2, 0));
+        (LipStatus.OwnFiles(session), LipStatus.Of(session)[lips].Missing).ShouldBe((2, 2));
+        Speak().ShouldBe(2);
+        Lip("NPCFPiper", hers).ShouldBe(SpokenModlist.Lip(3));
+        File.ReadAllLines(_modlist.Tree.Path("seen/texts")).Order(StringComparer.Ordinal).ShouldBe(["Hands up", "Stay close"]);
+        (Speak(), Status(session).Missing).ShouldBe((0, 0));
+
+        sound = 5;
+        Choose(session, Everyone with { Voices = new Dictionary<string, string>(Everyone.Voices) { ["MaleBoston"] = "f4_piper", ["npcfpiper"] = "" } });
+        Build(session).ShouldBe((1, 0));
+        (LipStatus.Of(session)[lips].Missing, LipStatus.Of(session)[lips].Gone.Count).ShouldBe((1, 1));
+        Speak().ShouldBe(1);
+        Lip("MaleBoston", his).ShouldBe(SpokenModlist.Lip(5));
+        Directory.EnumerateFiles(Mod, "*.lip", SearchOption.AllDirectories).Count().ShouldBe(1);
     }
 
     [Fact]

@@ -46,6 +46,9 @@ public sealed class FakeVoiceSynth
     /// <summary>Done before each line is said.</summary>
     public Action? Before { get; set; }
 
+    /// <summary>What it makes of the voice and the words.</summary>
+    public Func<string, string, byte[]> Makes { get; set; } = Sound;
+
     /// <summary>The voice's sound for some words.</summary>
     public static byte[] Sound(string id, string text) => [.. "RIFF"u8, .. new byte[Header - 4], .. System.Text.Encoding.UTF8.GetBytes($"{id}: {text}")];
 
@@ -133,7 +136,7 @@ public sealed class FakeVoiceSynth
             {
                 return "ERR: nothing";
             }
-            File.WriteAllBytes(asked.GetProperty("outfile").GetString()![2..], Sound(_loaded!, text));
+            File.WriteAllBytes(asked.GetProperty("outfile").GetString()![2..], synth.Makes(_loaded!, text));
             return "";
         }
 

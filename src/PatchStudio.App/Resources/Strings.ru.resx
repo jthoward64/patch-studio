@@ -7522,4 +7522,154 @@
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>Не удалось запустить LipGenerator</value>
   </data>
+  <data name="SynthAdd" xml:space="preserve">
+    <value>_xVASynth…</value>
+  </data>
+  <data name="SynthAddTip" xml:space="preserve">
+    <value>Создать файлы озвучки для немых реплик в новом слое</value>
+  </data>
+  <data name="SynthSettings" xml:space="preserve">
+    <value>Озвучка реплик…</value>
+  </data>
+  <data name="SynthTitle" xml:space="preserve">
+    <value>Озвучка реплик</value>
+  </data>
+  <data name="SynthTabLines" xml:space="preserve">
+    <value>Реплики</value>
+  </data>
+  <data name="SynthTabVoices" xml:space="preserve">
+    <value>Голоса</value>
+  </data>
+  <data name="SynthIntro" xml:space="preserve">
+    <value>Создать файлы озвучки для реплик без них в этих плагинах:</value>
+  </data>
+  <data name="SynthLines" xml:space="preserve">
+    <value>Реплики: {0}</value>
+  </data>
+  <data name="SynthLinesPlayer" xml:space="preserve">
+    <value>Реплики: {0}. Только игрока: {1}</value>
+  </data>
+  <data name="SynthNone" xml:space="preserve">
+    <value>В списке модов нет реплик без файла озвучки</value>
+  </data>
+  <data name="SynthVoicesIntro" xml:space="preserve">
+    <value>Голос xVASynth, который говорит за каждый тип голоса:</value>
+  </data>
+  <data name="SynthVoiceLines" xml:space="preserve">
+    <value>Реплики: {0}. Актёры: {1}</value>
+  </data>
+  <data name="SynthPickVoice" xml:space="preserve">
+    <value>Выберите голос</value>
+  </data>
+  <data name="SynthSilent" xml:space="preserve">
+    <value>Без озвучки</value>
+  </data>
+  <data name="SynthVoiceGone" xml:space="preserve">
+    <value>{0} (не установлен)</value>
+  </data>
+  <data name="SynthStandIn" xml:space="preserve">
+    <value>Предложенная замена</value>
+  </data>
+  <data name="SynthStandInTip" xml:space="preserve">
+    <value>В xVASynth нет голоса с таким именем. Этот того же пола и, если есть, той же расы</value>
+  </data>
+  <data name="SynthNotMade" xml:space="preserve">
+    <value>Не создавать</value>
+  </data>
+  <data name="SynthPlayer" xml:space="preserve">
+    <value>Реплики игрока</value>
+  </data>
+  <data name="SynthPlayerFemale" xml:space="preserve">
+    <value>Игрок женского пола</value>
+  </data>
+  <data name="SynthPlayerMale" xml:space="preserve">
+    <value>Игрок мужского пола</value>
+  </data>
+  <data name="SynthPlayerBoth" xml:space="preserve">
+    <value>Оба</value>
+  </data>
+  <data name="SynthShared" xml:space="preserve">
+    <value>Реплики, доступные многим типам голоса</value>
+  </data>
+  <data name="SynthSharedCount" xml:space="preserve">
+    <value>В выбранных плагинах: {0}</value>
+  </data>
+  <data name="SynthSharedTwo" xml:space="preserve">
+    <value>Один женский и один мужской голос</value>
+  </data>
+  <data name="SynthSharedEach" xml:space="preserve">
+    <value>Свой голос для каждого типа</value>
+  </data>
+  <data name="SynthMany" xml:space="preserve">
+    <value>Много - это больше чем</value>
+  </data>
+  <data name="SynthSharedFemale" xml:space="preserve">
+    <value>Их голос для женщин</value>
+  </data>
+  <data name="SynthSharedMale" xml:space="preserve">
+    <value>Их голос для мужчин</value>
+  </data>
+  <data name="SynthPace" xml:space="preserve">
+    <value>Длительность речи</value>
+  </data>
+  <data name="SynthPaceTip" xml:space="preserve">
+    <value>1 - как говорит xVASynth. 2 - вдвое дольше</value>
+  </data>
+  <data name="SynthTotal" xml:space="preserve">
+    <value>Файлы озвучки: {0}</value>
+  </data>
+  <data name="SynthTotalSilent" xml:space="preserve">
+    <value>Файлы озвучки: {0}. Типы голоса без голоса: {1}</value>
+  </data>
+  <data name="SynthNoVoices" xml:space="preserve">
+    <value>В xVASynth нет голосов для этой игры. Поместите их в {0}</value>
+  </data>
+  <data name="SynthReading" xml:space="preserve">
+    <value>Чтение диалогов…</value>
+  </data>
+  <data name="SynthBuilding" xml:space="preserve">
+    <value>Создание файлов озвучки: {0} из {1}</value>
+  </data>
+  <data name="SynthDetail" xml:space="preserve">
+    <value>Создано файлов озвучки: {0} из {1}</value>
+  </data>
+  <data name="SynthDetailNothing" xml:space="preserve">
+    <value>Создано файлов озвучки: {0} из {1}. xVASynth ничего не дал для: {2}</value>
+  </data>
+  <data name="SynthVoicesMissing" xml:space="preserve">
+    <value>Не хватает голосов</value>
+  </data>
+  <data name="SynthAbsent" xml:space="preserve">
+    <value>Не установлены в xVASynth: {0}</value>
+  </data>
+  <data name="SynthUnset" xml:space="preserve">
+    <value>Голос не выбран для: {0}</value>
+  </data>
+  <data name="SynthFailedTitle" xml:space="preserve">
+    <value>Файлы озвучки не созданы</value>
+  </data>
+  <data name="SynthPickProgram" xml:space="preserve">
+    <value>Выберите xVASynth.exe</value>
+  </data>
+  <data name="SynthNotWhole" xml:space="preserve">
+    <value>Рядом с {0} должен быть resources/app/cpython_cpu/server.exe. Выберите xVASynth.exe в папке самого xVASynth</value>
+  </data>
+  <data name="SynthNoWine" xml:space="preserve">
+    <value>Для создания файлов озвучки нужен Wine. Установите Flatpak {0}</value>
+  </data>
+  <data name="SynthRunning" xml:space="preserve">
+    <value>Файлы озвучки уже создаются в другом PatchStudio</value>
+  </data>
+  <data name="SynthPortTaken" xml:space="preserve">
+    <value>Порт 8008 занят, скорее всего самим xVASynth. Сначала закройте его</value>
+  </data>
+  <data name="SynthNoRoom" xml:space="preserve">
+    <value>На диске слишком мало места для создания файлов озвучки</value>
+  </data>
+  <data name="SynthNothingMade" xml:space="preserve">
+    <value>xVASynth запустился, но не дал файла озвучки ни для одной реплики. Проверьте, что он говорит в собственном окне</value>
+  </data>
+  <data name="SynthDidNotStart" xml:space="preserve">
+    <value>Не удалось запустить xVASynth</value>
+  </data>
 </root>

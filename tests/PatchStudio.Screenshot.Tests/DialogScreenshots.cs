@@ -8,6 +8,7 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
@@ -16,6 +17,7 @@ using PatchStudio.LipSync;
 using PatchStudio.Pandora;
 using PatchStudio.Settings;
 using PatchStudio.Synthesis;
+using PatchStudio.VoiceSynth;
 using PatchStudio.Tests;
 using PatchStudio.Tests.BodySlide;
 using PatchStudio.Tests.Projects;
@@ -30,6 +32,7 @@ using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.DynDolod;
 using PatchStudio.ViewModels.LipSync;
 using PatchStudio.ViewModels.Pandora;
+using PatchStudio.ViewModels.VoiceSynth;
 using PatchStudio.ViewModels.Patchers;
 using PatchStudio.ViewModels.PgPatcher;
 using PatchStudio.ViewModels.Projects;
@@ -42,6 +45,7 @@ using PatchStudio.Views.Import;
 using PatchStudio.Views.DynDolod;
 using PatchStudio.Views.LipSync;
 using PatchStudio.Views.Pandora;
+using PatchStudio.Views.VoiceSynth;
 using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Settings;
@@ -374,6 +378,36 @@ public sealed class DialogScreenshots
         window.Show();
         await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
         Shots.Save(window, $"lip-data-{theme}");
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
+    public Task VoiceLines(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var modlist = new SilentModlist();
+        var synth = new FakeVoiceSynth(modlist.Tree);
+        synth.Voice("f4_piper", "Piper");
+        synth.Voice("f4_femaleboston", "FemaleBoston");
+        synth.Voice("f4_maleboston", "MaleBoston");
+        _ = modlist.Says("Tales from the Commonwealth.esp", "Stay close.", "Piper");
+        _ = modlist.Says("Tales from the Commonwealth.esp", "Hands up.", "Bob");
+        _ = modlist.Says("Tales from the Commonwealth.esp", "Yes.", "Player");
+        _ = modlist.Says("Settlers Talk.esp", "Another day.", "Hancock");
+        _ = modlist.Says("Settlers Talk.esp", "Halt.", "Ann", "Bob", "Hancock");
+        var session = new ProjectSession(GameData.Load(modlist.Write().Open().Source), new Project("P", null, [], []), modlist.Tree.Path("project"), []);
+        var settings = new SynthViewModel(ModlistVoices.Of(session.Records), new SynthProgram(synth.Program).Voices(session.Records.Data.Source.Release), "voices", null) { Saving = new(adding: true) };
+        var window = new SynthWindow(settings) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
+        var tabs = window.GetVisualDescendants().OfType<TabControl>().Single();
+        foreach (var (tab, name) in new[] { (0, "lines"), (1, "voices"), (2, "options") })
+        {
+            tabs.SelectedIndex = tab;
+            await Ui.Until(() => window.IsVisible, "the page").ConfigureAwait(true);
+            Shots.Save(window, $"voice-lines-{name}-{theme}");
+        }
         window.Close();
     });
 

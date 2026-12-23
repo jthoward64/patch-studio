@@ -18,6 +18,7 @@ internal sealed record Thanks(string Name, string Authors)
         new("xEdit", "ElminsterAU"),
         Of(ToolCredit.FasterNgio),
         Of(ToolCredit.LipGenerator),
+        Of(ToolCredit.XVaSynth),
         new("Base Object Swapper", "powerof3"),
         new("CLibUtil", "powerof3"),
         new("Complex Item Sorter", "M8r98a4f2"),

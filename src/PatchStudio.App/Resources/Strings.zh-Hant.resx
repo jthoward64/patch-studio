@@ -7522,4 +7522,154 @@
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>無法啟動 LipGenerator</value>
   </data>
+  <data name="SynthAdd" xml:space="preserve">
+    <value>xVASynth(_X)…</value>
+  </data>
+  <data name="SynthAddTip" xml:space="preserve">
+    <value>在新圖層中為無聲台詞製作語音檔</value>
+  </data>
+  <data name="SynthSettings" xml:space="preserve">
+    <value>語音台詞…</value>
+  </data>
+  <data name="SynthTitle" xml:space="preserve">
+    <value>語音台詞</value>
+  </data>
+  <data name="SynthTabLines" xml:space="preserve">
+    <value>台詞</value>
+  </data>
+  <data name="SynthTabVoices" xml:space="preserve">
+    <value>聲音</value>
+  </data>
+  <data name="SynthIntro" xml:space="preserve">
+    <value>為這些外掛中沒有語音檔的台詞製作語音檔：</value>
+  </data>
+  <data name="SynthLines" xml:space="preserve">
+    <value>台詞：{0}</value>
+  </data>
+  <data name="SynthLinesPlayer" xml:space="preserve">
+    <value>台詞：{0}。僅玩家的：{1}</value>
+  </data>
+  <data name="SynthNone" xml:space="preserve">
+    <value>模組清單中沒有缺少語音檔的台詞</value>
+  </data>
+  <data name="SynthVoicesIntro" xml:space="preserve">
+    <value>為每種語音類型說話的 xVASynth 聲音：</value>
+  </data>
+  <data name="SynthVoiceLines" xml:space="preserve">
+    <value>台詞：{0}。角色：{1}</value>
+  </data>
+  <data name="SynthPickVoice" xml:space="preserve">
+    <value>選擇聲音</value>
+  </data>
+  <data name="SynthSilent" xml:space="preserve">
+    <value>無聲</value>
+  </data>
+  <data name="SynthVoiceGone" xml:space="preserve">
+    <value>{0}（未安裝）</value>
+  </data>
+  <data name="SynthStandIn" xml:space="preserve">
+    <value>建議的替代聲音</value>
+  </data>
+  <data name="SynthStandInTip" xml:space="preserve">
+    <value>xVASynth 沒有這個名稱的聲音。此聲音性別相同，如有同種族的則種族也相同</value>
+  </data>
+  <data name="SynthNotMade" xml:space="preserve">
+    <value>不製作</value>
+  </data>
+  <data name="SynthPlayer" xml:space="preserve">
+    <value>玩家的台詞</value>
+  </data>
+  <data name="SynthPlayerFemale" xml:space="preserve">
+    <value>女性玩家</value>
+  </data>
+  <data name="SynthPlayerMale" xml:space="preserve">
+    <value>男性玩家</value>
+  </data>
+  <data name="SynthPlayerBoth" xml:space="preserve">
+    <value>兩者</value>
+  </data>
+  <data name="SynthShared" xml:space="preserve">
+    <value>多種語音類型都能說的台詞</value>
+  </data>
+  <data name="SynthSharedCount" xml:space="preserve">
+    <value>所選外掛中：{0}</value>
+  </data>
+  <data name="SynthSharedTwo" xml:space="preserve">
+    <value>一個女聲和一個男聲</value>
+  </data>
+  <data name="SynthSharedEach" xml:space="preserve">
+    <value>每種語音類型自己的聲音</value>
+  </data>
+  <data name="SynthMany" xml:space="preserve">
+    <value>「多種」指多於</value>
+  </data>
+  <data name="SynthSharedFemale" xml:space="preserve">
+    <value>用於女性的聲音</value>
+  </data>
+  <data name="SynthSharedMale" xml:space="preserve">
+    <value>用於男性的聲音</value>
+  </data>
+  <data name="SynthPace" xml:space="preserve">
+    <value>說話時長</value>
+  </data>
+  <data name="SynthPaceTip" xml:space="preserve">
+    <value>1 為 xVASynth 原本的時長。2 為兩倍時長</value>
+  </data>
+  <data name="SynthTotal" xml:space="preserve">
+    <value>語音檔：{0}</value>
+  </data>
+  <data name="SynthTotalSilent" xml:space="preserve">
+    <value>語音檔：{0}。沒有聲音的語音類型：{1}</value>
+  </data>
+  <data name="SynthNoVoices" xml:space="preserve">
+    <value>xVASynth 沒有此遊戲的聲音。請將其放入 {0}</value>
+  </data>
+  <data name="SynthReading" xml:space="preserve">
+    <value>正在讀取對話…</value>
+  </data>
+  <data name="SynthBuilding" xml:space="preserve">
+    <value>正在製作語音檔：{0}/{1}</value>
+  </data>
+  <data name="SynthDetail" xml:space="preserve">
+    <value>已製作語音檔：{0}/{1}</value>
+  </data>
+  <data name="SynthDetailNothing" xml:space="preserve">
+    <value>已製作語音檔：{0}/{1}。xVASynth 沒有結果的：{2}</value>
+  </data>
+  <data name="SynthVoicesMissing" xml:space="preserve">
+    <value>缺少聲音</value>
+  </data>
+  <data name="SynthAbsent" xml:space="preserve">
+    <value>未安裝在 xVASynth 中：{0}</value>
+  </data>
+  <data name="SynthUnset" xml:space="preserve">
+    <value>未選擇聲音：{0}</value>
+  </data>
+  <data name="SynthFailedTitle" xml:space="preserve">
+    <value>未製作的語音檔</value>
+  </data>
+  <data name="SynthPickProgram" xml:space="preserve">
+    <value>選擇 xVASynth.exe</value>
+  </data>
+  <data name="SynthNotWhole" xml:space="preserve">
+    <value>resources/app/cpython_cpu/server.exe 必須與 {0} 在同一位置。請選擇 xVASynth 自己資料夾中的 xVASynth.exe</value>
+  </data>
+  <data name="SynthNoWine" xml:space="preserve">
+    <value>製作語音檔需要 Wine。請安裝 Flatpak {0}</value>
+  </data>
+  <data name="SynthRunning" xml:space="preserve">
+    <value>另一個 PatchStudio 正在製作語音檔</value>
+  </data>
+  <data name="SynthPortTaken" xml:space="preserve">
+    <value>連接埠 8008 已被占用，很可能是 xVASynth 本身。請先將其關閉</value>
+  </data>
+  <data name="SynthNoRoom" xml:space="preserve">
+    <value>磁碟空間不足，無法製作語音檔</value>
+  </data>
+  <data name="SynthNothingMade" xml:space="preserve">
+    <value>xVASynth 已執行，但沒有為任何台詞產生語音檔。請檢查它在自己的視窗中能否說話</value>
+  </data>
+  <data name="SynthDidNotStart" xml:space="preserve">
+    <value>無法啟動 xVASynth</value>
+  </data>
 </root>

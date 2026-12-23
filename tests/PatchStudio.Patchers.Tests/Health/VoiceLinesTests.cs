@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
@@ -81,6 +82,17 @@ public sealed class VoiceLinesTests
     }
 
     [Fact]
+    public void LinesWithoutAFileOfferALayerThatMakesThemForFallout4UntilThereIsOne()
+    {
+        VoiceReading reading = new([Unvoiced[0]], new Dictionary<ModKey, int>(), new Dictionary<ModKey, int>(), 9, [], [], []);
+        var fallout = new TestModlist(GameRelease.Fallout4, new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4));
+
+        Run(reading).Findings.ShouldHaveSingleItem().Action.ShouldBeNull();
+        RunOn(new Speaking(reading, fallout)).Findings.ShouldHaveSingleItem().Action.ShouldBe(new AddToolLayer(ToolKind.XVaSynth));
+        RunOn(new Speaking(reading, fallout), new ProjectLayer("l", "xVASynth", "esp", true, GeneratorKind.Tool, ToolKind.XVaSynth)).Findings.ShouldHaveSingleItem().Action.ShouldBeNull();
+    }
+
+    [Fact]
     public void WithEveryLineVoicedItIsOk()
     {
         var clean = Run(new([], new Dictionary<ModKey, int>(), new Dictionary<ModKey, int>(), 9, [], [], []));
@@ -88,16 +100,18 @@ public sealed class VoiceLinesTests
         (clean.Level, clean.Findings.Count, clean.Text).ShouldBe((HealthLevel.Ok, 0, "No spoken line is without a voice file."));
     }
 
-    private static HealthResult Run(VoiceReading reading, params ProjectLayer[] layers)
+    private static HealthResult Run(VoiceReading reading, params ProjectLayer[] layers) =>
+        RunOn(new Speaking(reading, new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(Base, Skyrim.SkyrimRelease.SkyrimSE))), layers);
+
+    private static HealthResult RunOn(Speaking modlist, params ProjectLayer[] layers)
     {
-        var modlist = new Speaking(reading);
         var check = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "voices");
         (check.Live, check.Info.Thorough).ShouldBe((false, true));
         return check.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
     }
 
-    private sealed class Speaking(VoiceReading reading)
-        : ForwardedModlist(new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(Base, Skyrim.SkyrimRelease.SkyrimSE)))
+    private sealed class Speaking(VoiceReading reading, TestModlist modlist)
+        : ForwardedModlist(modlist)
     {
         public override VoiceReading VoiceLines() => reading;
     }

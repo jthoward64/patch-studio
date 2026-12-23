@@ -12,17 +12,18 @@ namespace PatchStudio.ViewModels.Tools;
 /// <summary>Says which layers need building and builds them, each by the builder of its kind.</summary>
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="builders">One for each kind of layer that is built, the first that builds a layer building it.</param>
+/// <param name="synth">The one of them for xVASynth layers.</param>
 /// <param name="below">Asks about the layers below a run that need building.</param>
 /// <param name="running">Told of a run of builds, with the way to stop it; null once it is over.</param>
 /// <param name="notices">Holds what the builds of a run tell until it is over.</param>
-internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, Interaction<BuildBelow, bool?> below, IObserver<BusyWork?> running,
+internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, VoiceSynth.SynthRunner synth, Interaction<BuildBelow, bool?> below, IObserver<BusyWork?> running,
     Notices notices)
 {
     /// <summary>How the files of each enabled layer a program builds into the project's mod stand, by ID.</summary>
     /// <remarks>Reads files; not for the UI thread.</remarks>
-    public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
+    public IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
         BodySlide.BodySlideRunner.States(open).Concat(PgPatcher.PgPatcherRunner.States(open)).Concat(Pandora.PandoraRunner.States(open)).Concat(NpcAppearance.NpcAppearanceRunner.States(open)).Concat(DerivedLayerRunner.States(open))
-            .Concat(DynDolod.LodRunner.States(open)).Concat(LipSync.LipRunner.States(open)).ToDictionary(StringComparer.Ordinal);
+            .Concat(DynDolod.LodRunner.States(open)).Concat(LipSync.LipRunner.States(open)).Concat(synth.States(open)).ToDictionary(StringComparer.Ordinal);
 
     /// <summary>Whether a layer is built by any of them.</summary>
     public bool Builds(RulesLayer layer) => Of(layer) is not null;

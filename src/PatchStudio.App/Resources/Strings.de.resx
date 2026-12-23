@@ -7522,4 +7522,154 @@
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>LipGenerator konnte nicht gestartet werden</value>
   </data>
+  <data name="SynthAdd" xml:space="preserve">
+    <value>_xVASynth…</value>
+  </data>
+  <data name="SynthAddTip" xml:space="preserve">
+    <value>Sprachdateien für stumme Zeilen in einer neuen Ebene erstellen</value>
+  </data>
+  <data name="SynthSettings" xml:space="preserve">
+    <value>Sprachzeilen…</value>
+  </data>
+  <data name="SynthTitle" xml:space="preserve">
+    <value>Sprachzeilen</value>
+  </data>
+  <data name="SynthTabLines" xml:space="preserve">
+    <value>Zeilen</value>
+  </data>
+  <data name="SynthTabVoices" xml:space="preserve">
+    <value>Stimmen</value>
+  </data>
+  <data name="SynthIntro" xml:space="preserve">
+    <value>Sprachdateien für die Zeilen ohne solche in diesen Plugins erstellen:</value>
+  </data>
+  <data name="SynthLines" xml:space="preserve">
+    <value>Zeilen: {0}</value>
+  </data>
+  <data name="SynthLinesPlayer" xml:space="preserve">
+    <value>Zeilen: {0}. Nur vom Spieler: {1}</value>
+  </data>
+  <data name="SynthNone" xml:space="preserve">
+    <value>Keiner Zeile der Modliste fehlt eine Sprachdatei</value>
+  </data>
+  <data name="SynthVoicesIntro" xml:space="preserve">
+    <value>Die xVASynth-Stimme, die für jeden Stimmtyp spricht:</value>
+  </data>
+  <data name="SynthVoiceLines" xml:space="preserve">
+    <value>Zeilen: {0}. Akteure: {1}</value>
+  </data>
+  <data name="SynthPickVoice" xml:space="preserve">
+    <value>Stimme wählen</value>
+  </data>
+  <data name="SynthSilent" xml:space="preserve">
+    <value>Stumm</value>
+  </data>
+  <data name="SynthVoiceGone" xml:space="preserve">
+    <value>{0} (nicht installiert)</value>
+  </data>
+  <data name="SynthStandIn" xml:space="preserve">
+    <value>Vorgeschlagener Ersatz</value>
+  </data>
+  <data name="SynthStandInTip" xml:space="preserve">
+    <value>xVASynth hat keine Stimme dieses Namens. Diese hat dasselbe Geschlecht und, falls vorhanden, dieselbe Rasse</value>
+  </data>
+  <data name="SynthNotMade" xml:space="preserve">
+    <value>Nicht erstellen</value>
+  </data>
+  <data name="SynthPlayer" xml:space="preserve">
+    <value>Zeilen des Spielers</value>
+  </data>
+  <data name="SynthPlayerFemale" xml:space="preserve">
+    <value>Weiblicher Spieler</value>
+  </data>
+  <data name="SynthPlayerMale" xml:space="preserve">
+    <value>Männlicher Spieler</value>
+  </data>
+  <data name="SynthPlayerBoth" xml:space="preserve">
+    <value>Beide</value>
+  </data>
+  <data name="SynthShared" xml:space="preserve">
+    <value>Zeilen, die viele Stimmtypen sprechen können</value>
+  </data>
+  <data name="SynthSharedCount" xml:space="preserve">
+    <value>In den gewählten Plugins: {0}</value>
+  </data>
+  <data name="SynthSharedTwo" xml:space="preserve">
+    <value>Eine Frauen- und eine Männerstimme</value>
+  </data>
+  <data name="SynthSharedEach" xml:space="preserve">
+    <value>Die eigene Stimme jedes Stimmtyps</value>
+  </data>
+  <data name="SynthMany" xml:space="preserve">
+    <value>Viele sind mehr als</value>
+  </data>
+  <data name="SynthSharedFemale" xml:space="preserve">
+    <value>Ihre Stimme für Frauen</value>
+  </data>
+  <data name="SynthSharedMale" xml:space="preserve">
+    <value>Ihre Stimme für Männer</value>
+  </data>
+  <data name="SynthPace" xml:space="preserve">
+    <value>Sprechdauer</value>
+  </data>
+  <data name="SynthPaceTip" xml:space="preserve">
+    <value>1 ist, wie xVASynth spricht. 2 dauert doppelt so lang</value>
+  </data>
+  <data name="SynthTotal" xml:space="preserve">
+    <value>Sprachdateien: {0}</value>
+  </data>
+  <data name="SynthTotalSilent" xml:space="preserve">
+    <value>Sprachdateien: {0}. Stimmtypen ohne Stimme: {1}</value>
+  </data>
+  <data name="SynthNoVoices" xml:space="preserve">
+    <value>xVASynth hat keine Stimmen für dieses Spiel. Lege sie in {0} ab</value>
+  </data>
+  <data name="SynthReading" xml:space="preserve">
+    <value>Dialoge werden gelesen…</value>
+  </data>
+  <data name="SynthBuilding" xml:space="preserve">
+    <value>Sprachdateien werden erstellt: {0} von {1}</value>
+  </data>
+  <data name="SynthDetail" xml:space="preserve">
+    <value>Erstellte Sprachdateien: {0} von {1}</value>
+  </data>
+  <data name="SynthDetailNothing" xml:space="preserve">
+    <value>Erstellte Sprachdateien: {0} von {1}. xVASynth ergab nichts für: {2}</value>
+  </data>
+  <data name="SynthVoicesMissing" xml:space="preserve">
+    <value>Stimmen fehlen</value>
+  </data>
+  <data name="SynthAbsent" xml:space="preserve">
+    <value>Nicht in xVASynth installiert: {0}</value>
+  </data>
+  <data name="SynthUnset" xml:space="preserve">
+    <value>Keine Stimme gewählt für: {0}</value>
+  </data>
+  <data name="SynthFailedTitle" xml:space="preserve">
+    <value>Sprachdateien nicht erstellt</value>
+  </data>
+  <data name="SynthPickProgram" xml:space="preserve">
+    <value>xVASynth.exe auswählen</value>
+  </data>
+  <data name="SynthNotWhole" xml:space="preserve">
+    <value>resources/app/cpython_cpu/server.exe muss neben {0} liegen. Wähle die xVASynth.exe im eigenen Ordner von xVASynth</value>
+  </data>
+  <data name="SynthNoWine" xml:space="preserve">
+    <value>Das Erstellen von Sprachdateien benötigt Wine. Installiere das Flatpak {0}</value>
+  </data>
+  <data name="SynthRunning" xml:space="preserve">
+    <value>Ein anderes PatchStudio erstellt bereits Sprachdateien</value>
+  </data>
+  <data name="SynthPortTaken" xml:space="preserve">
+    <value>Etwas anderes nutzt Port 8008, wahrscheinlich xVASynth selbst. Schließe es zuerst</value>
+  </data>
+  <data name="SynthNoRoom" xml:space="preserve">
+    <value>Das Laufwerk ist zu voll, um Sprachdateien zu erstellen</value>
+  </data>
+  <data name="SynthNothingMade" xml:space="preserve">
+    <value>xVASynth lief, ergab aber für keine Zeile eine Sprachdatei. Prüfe, ob es in seinem eigenen Fenster spricht</value>
+  </data>
+  <data name="SynthDidNotStart" xml:space="preserve">
+    <value>xVASynth konnte nicht gestartet werden</value>
+  </data>
 </root>

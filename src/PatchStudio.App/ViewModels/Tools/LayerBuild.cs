@@ -11,8 +11,8 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="Reasons">More on that.</param>
 internal sealed record LayerBuild(string? Detail, string? Tag, string? Reasons)
 {
-    /// <summary>Whether building it again is called for: built files edited by hand alone are not a reason.</summary>
-    public bool Needed => Tag is not null && Tag != Strings.ToolEdited;
+    /// <summary>Whether building it again is called for: built files edited by hand, or voices to install or choose, alone are not a reason.</summary>
+    public bool Needed => Tag is not null && Tag != Strings.ToolEdited && Tag != Strings.SynthVoicesMissing;
 
     /// <param name="detail">As <see cref="Detail"/>.</param>
     /// <param name="wrong">What can be wrong, the worst first: whether it is, its tag and why.</param>

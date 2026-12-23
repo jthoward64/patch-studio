@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
 using PatchStudio.Contract.Projects;
@@ -32,12 +33,13 @@ internal sealed class VoiceLinesCheck : IHealthCheck
     {
         ArgumentNullException.ThrowIfNull(ask);
         var reading = ask.Modlist.VoiceLines();
+        var synth = ask.Modlist.Release.ToCategory() == GameCategory.Fallout4 && ask.Project.Layers.All(l => l.Tool != ToolKind.XVaSynth) ? new AddToolLayer(ToolKind.XVaSynth) : null;
         List<Finding> findings =
         [
             .. reading.Unvoiced.Where(l => l.OtherName is null).GroupBy(l => l.Plugin).Select(g => new Finding(
                 HealthLevel.Warning, "NoFile",
                 new PatcherText(Strings.FormatVoiceLinesNoFile(g.Count(), g.Key.FileName, Punctuation.Shortened(VoiceTypes(g), Shown))),
-                [new PluginSubject(g.Key), .. Records(g.Select(l => l.Response))])),
+                [new PluginSubject(g.Key), .. Records(g.Select(l => l.Response))], synth)),
             .. reading.Unvoiced.Where(l => l.OtherName is not null).GroupBy(l => l.Plugin).Select(g => new Finding(
                 HealthLevel.Warning, "OtherName",
                 new PatcherText(Strings.FormatVoiceLinesOtherName(g.Count(), g.Key.FileName, g.First().OtherName, g.First().FileName)),

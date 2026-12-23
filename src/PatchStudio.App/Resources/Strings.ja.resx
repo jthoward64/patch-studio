@@ -7522,4 +7522,154 @@
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>LipGenerator を起動できませんでした</value>
   </data>
+  <data name="SynthAdd" xml:space="preserve">
+    <value>xVASynth(_X)…</value>
+  </data>
+  <data name="SynthAddTip" xml:space="preserve">
+    <value>無音のセリフ用に、新しいレイヤーで音声ファイルを作成します</value>
+  </data>
+  <data name="SynthSettings" xml:space="preserve">
+    <value>音声セリフ…</value>
+  </data>
+  <data name="SynthTitle" xml:space="preserve">
+    <value>音声セリフ</value>
+  </data>
+  <data name="SynthTabLines" xml:space="preserve">
+    <value>セリフ</value>
+  </data>
+  <data name="SynthTabVoices" xml:space="preserve">
+    <value>声</value>
+  </data>
+  <data name="SynthIntro" xml:space="preserve">
+    <value>次のプラグインにある音声ファイルのないセリフ用に音声ファイルを作成します:</value>
+  </data>
+  <data name="SynthLines" xml:space="preserve">
+    <value>セリフ: {0}</value>
+  </data>
+  <data name="SynthLinesPlayer" xml:space="preserve">
+    <value>セリフ: {0}。プレイヤーのみ: {1}</value>
+  </data>
+  <data name="SynthNone" xml:space="preserve">
+    <value>MOD リストに音声ファイルのないセリフはありません</value>
+  </data>
+  <data name="SynthVoicesIntro" xml:space="preserve">
+    <value>各音声タイプを担当する xVASynth の声:</value>
+  </data>
+  <data name="SynthVoiceLines" xml:space="preserve">
+    <value>セリフ: {0}。アクター: {1}</value>
+  </data>
+  <data name="SynthPickVoice" xml:space="preserve">
+    <value>声を選択</value>
+  </data>
+  <data name="SynthSilent" xml:space="preserve">
+    <value>無音</value>
+  </data>
+  <data name="SynthVoiceGone" xml:space="preserve">
+    <value>{0} (未インストール)</value>
+  </data>
+  <data name="SynthStandIn" xml:space="preserve">
+    <value>代役の候補</value>
+  </data>
+  <data name="SynthStandInTip" xml:space="preserve">
+    <value>この名前の声は xVASynth にありません。同じ性別の声で、あれば同じ種族のものです</value>
+  </data>
+  <data name="SynthNotMade" xml:space="preserve">
+    <value>作成しない</value>
+  </data>
+  <data name="SynthPlayer" xml:space="preserve">
+    <value>プレイヤーのセリフ</value>
+  </data>
+  <data name="SynthPlayerFemale" xml:space="preserve">
+    <value>女性プレイヤー</value>
+  </data>
+  <data name="SynthPlayerMale" xml:space="preserve">
+    <value>男性プレイヤー</value>
+  </data>
+  <data name="SynthPlayerBoth" xml:space="preserve">
+    <value>両方</value>
+  </data>
+  <data name="SynthShared" xml:space="preserve">
+    <value>多くの音声タイプが話せるセリフ</value>
+  </data>
+  <data name="SynthSharedCount" xml:space="preserve">
+    <value>選択したプラグイン内: {0}</value>
+  </data>
+  <data name="SynthSharedTwo" xml:space="preserve">
+    <value>女性の声と男性の声を 1 つずつ</value>
+  </data>
+  <data name="SynthSharedEach" xml:space="preserve">
+    <value>各音声タイプ自身の声</value>
+  </data>
+  <data name="SynthMany" xml:space="preserve">
+    <value>「多く」とみなす数 (これを超える)</value>
+  </data>
+  <data name="SynthSharedFemale" xml:space="preserve">
+    <value>女性用の声</value>
+  </data>
+  <data name="SynthSharedMale" xml:space="preserve">
+    <value>男性用の声</value>
+  </data>
+  <data name="SynthPace" xml:space="preserve">
+    <value>話す長さ</value>
+  </data>
+  <data name="SynthPaceTip" xml:space="preserve">
+    <value>1 は xVASynth のままです。2 では 2 倍の長さになります</value>
+  </data>
+  <data name="SynthTotal" xml:space="preserve">
+    <value>音声ファイル: {0}</value>
+  </data>
+  <data name="SynthTotalSilent" xml:space="preserve">
+    <value>音声ファイル: {0}。声のない音声タイプ: {1}</value>
+  </data>
+  <data name="SynthNoVoices" xml:space="preserve">
+    <value>xVASynth にこのゲームの声がありません。{0} に置いてください</value>
+  </data>
+  <data name="SynthReading" xml:space="preserve">
+    <value>会話を読み込み中…</value>
+  </data>
+  <data name="SynthBuilding" xml:space="preserve">
+    <value>音声ファイルを作成中: {0} / {1}</value>
+  </data>
+  <data name="SynthDetail" xml:space="preserve">
+    <value>作成済みの音声ファイル: {0} / {1}</value>
+  </data>
+  <data name="SynthDetailNothing" xml:space="preserve">
+    <value>作成済みの音声ファイル: {0} / {1}。xVASynth が何も出力しなかったもの: {2}</value>
+  </data>
+  <data name="SynthVoicesMissing" xml:space="preserve">
+    <value>声の不足</value>
+  </data>
+  <data name="SynthAbsent" xml:space="preserve">
+    <value>xVASynth に未インストール: {0}</value>
+  </data>
+  <data name="SynthUnset" xml:space="preserve">
+    <value>声が未選択: {0}</value>
+  </data>
+  <data name="SynthFailedTitle" xml:space="preserve">
+    <value>作成されなかった音声ファイル</value>
+  </data>
+  <data name="SynthPickProgram" xml:space="preserve">
+    <value>xVASynth.exe を選択</value>
+  </data>
+  <data name="SynthNotWhole" xml:space="preserve">
+    <value>resources/app/cpython_cpu/server.exe が {0} と同じ場所に必要です。xVASynth のフォルダーにある xVASynth.exe を選択してください</value>
+  </data>
+  <data name="SynthNoWine" xml:space="preserve">
+    <value>音声ファイルの作成には Wine が必要です。Flatpak の {0} をインストールしてください</value>
+  </data>
+  <data name="SynthRunning" xml:space="preserve">
+    <value>別の PatchStudio がすでに音声ファイルを作成中です</value>
+  </data>
+  <data name="SynthPortTaken" xml:space="preserve">
+    <value>ポート 8008 が使用中です。おそらく xVASynth 自体です。先に閉じてください</value>
+  </data>
+  <data name="SynthNoRoom" xml:space="preserve">
+    <value>ドライブの空きが足りず音声ファイルを作成できません</value>
+  </data>
+  <data name="SynthNothingMade" xml:space="preserve">
+    <value>xVASynth は実行されましたが、どのセリフの音声ファイルも出力しませんでした。xVASynth のウィンドウで音声が作成できるか確認してください</value>
+  </data>
+  <data name="SynthDidNotStart" xml:space="preserve">
+    <value>xVASynth を起動できませんでした</value>
+  </data>
 </root>

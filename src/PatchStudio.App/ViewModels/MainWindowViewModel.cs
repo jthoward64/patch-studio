@@ -484,6 +484,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var opened = new ProjectViewModel(path, project, readOnly, modlist, [.. _settings.EnabledPatchers(_loaded).Select(p => p.Patcher)], _settings.SessionOptions() with { UndoLimit = _gui.UndoLimit }, _data.Layouts, _filters, _presets, _runs, _data.LeftOff, () => _gui.PreviewSex, _machine, () => _gui.AutoSync, saved);
         opened.DynDolod = opened.DynDolod with { Programs = new(() => _settings.DynDolod, KeepDynDolod), Terrain = new(() => _settings.XLodGen, KeepXLodGen), Grass = new(() => _settings.FasterNgio, KeepFasterNgio) };
         opened.Lips = opened.Lips with { Chosen = () => _settings.LipGenerator, Keep = KeepLipGenerator };
+        opened.Synth = opened.Synth with { Chosen = () => _settings.XVaSynth, Keep = KeepXVaSynth };
         opened.Programs = new(() => _settings.Programs, KeepPrograms);
         if (modlist is { } list)
         {
@@ -501,6 +502,12 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private void KeepLipGenerator(string program)
     {
         _settings.LipGenerator = program;
+        _settings.Save();
+    }
+
+    private void KeepXVaSynth(string program)
+    {
+        _settings.XVaSynth = program;
         _settings.Save();
     }
 

@@ -9,4 +9,5 @@ namespace PatchStudio.VoiceSynth;
 /// <param name="Plugin">The plugin.</param>
 /// <param name="Lines">How many of them have words to say.</param>
 /// <param name="Player">How many of those only the player says.</param>
-public sealed record SilentPlugin(ModKey Plugin, int Lines, int Player);
+/// <param name="IsGame">Whether it is the game's own.</param>
+public sealed record SilentPlugin(ModKey Plugin, int Lines, int Player, bool IsGame);

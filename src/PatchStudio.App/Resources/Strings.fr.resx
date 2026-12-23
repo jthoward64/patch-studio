@@ -7522,4 +7522,154 @@
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>Impossible de démarrer LipGenerator</value>
   </data>
+  <data name="SynthAdd" xml:space="preserve">
+    <value>_xVASynth…</value>
+  </data>
+  <data name="SynthAddTip" xml:space="preserve">
+    <value>Créer des fichiers vocaux pour les répliques muettes, dans une nouvelle couche</value>
+  </data>
+  <data name="SynthSettings" xml:space="preserve">
+    <value>Répliques vocales…</value>
+  </data>
+  <data name="SynthTitle" xml:space="preserve">
+    <value>Répliques vocales</value>
+  </data>
+  <data name="SynthTabLines" xml:space="preserve">
+    <value>Répliques</value>
+  </data>
+  <data name="SynthTabVoices" xml:space="preserve">
+    <value>Voix</value>
+  </data>
+  <data name="SynthIntro" xml:space="preserve">
+    <value>Créer des fichiers vocaux pour les répliques qui n'en ont pas dans ces plugins :</value>
+  </data>
+  <data name="SynthLines" xml:space="preserve">
+    <value>Répliques : {0}</value>
+  </data>
+  <data name="SynthLinesPlayer" xml:space="preserve">
+    <value>Répliques : {0}. Du joueur seulement : {1}</value>
+  </data>
+  <data name="SynthNone" xml:space="preserve">
+    <value>Aucune réplique de la liste de mods ne manque de fichier vocal</value>
+  </data>
+  <data name="SynthVoicesIntro" xml:space="preserve">
+    <value>La voix xVASynth qui parle pour chaque type de voix :</value>
+  </data>
+  <data name="SynthVoiceLines" xml:space="preserve">
+    <value>Répliques : {0}. Acteurs : {1}</value>
+  </data>
+  <data name="SynthPickVoice" xml:space="preserve">
+    <value>Choisir une voix</value>
+  </data>
+  <data name="SynthSilent" xml:space="preserve">
+    <value>Muette</value>
+  </data>
+  <data name="SynthVoiceGone" xml:space="preserve">
+    <value>{0} (non installée)</value>
+  </data>
+  <data name="SynthStandIn" xml:space="preserve">
+    <value>Remplaçante suggérée</value>
+  </data>
+  <data name="SynthStandInTip" xml:space="preserve">
+    <value>xVASynth n'a pas de voix de ce nom. Celle-ci est du même sexe et, s'il en existe une, de la même race</value>
+  </data>
+  <data name="SynthNotMade" xml:space="preserve">
+    <value>Ne pas créer</value>
+  </data>
+  <data name="SynthPlayer" xml:space="preserve">
+    <value>Répliques du joueur</value>
+  </data>
+  <data name="SynthPlayerFemale" xml:space="preserve">
+    <value>Joueur féminin</value>
+  </data>
+  <data name="SynthPlayerMale" xml:space="preserve">
+    <value>Joueur masculin</value>
+  </data>
+  <data name="SynthPlayerBoth" xml:space="preserve">
+    <value>Les deux</value>
+  </data>
+  <data name="SynthShared" xml:space="preserve">
+    <value>Répliques que beaucoup de types de voix peuvent dire</value>
+  </data>
+  <data name="SynthSharedCount" xml:space="preserve">
+    <value>Dans les plugins choisis : {0}</value>
+  </data>
+  <data name="SynthSharedTwo" xml:space="preserve">
+    <value>Une voix de femme et une voix d'homme</value>
+  </data>
+  <data name="SynthSharedEach" xml:space="preserve">
+    <value>La voix propre à chaque type de voix</value>
+  </data>
+  <data name="SynthMany" xml:space="preserve">
+    <value>Beaucoup, c'est plus de</value>
+  </data>
+  <data name="SynthSharedFemale" xml:space="preserve">
+    <value>Leur voix pour les femmes</value>
+  </data>
+  <data name="SynthSharedMale" xml:space="preserve">
+    <value>Leur voix pour les hommes</value>
+  </data>
+  <data name="SynthPace" xml:space="preserve">
+    <value>Durée de la parole</value>
+  </data>
+  <data name="SynthPaceTip" xml:space="preserve">
+    <value>1 correspond à la parole de xVASynth. 2 dure deux fois plus longtemps</value>
+  </data>
+  <data name="SynthTotal" xml:space="preserve">
+    <value>Fichiers vocaux : {0}</value>
+  </data>
+  <data name="SynthTotalSilent" xml:space="preserve">
+    <value>Fichiers vocaux : {0}. Types de voix sans voix : {1}</value>
+  </data>
+  <data name="SynthNoVoices" xml:space="preserve">
+    <value>xVASynth n'a pas de voix pour ce jeu. Placez-les dans {0}</value>
+  </data>
+  <data name="SynthReading" xml:space="preserve">
+    <value>Lecture des dialogues…</value>
+  </data>
+  <data name="SynthBuilding" xml:space="preserve">
+    <value>Création des fichiers vocaux : {0} sur {1}</value>
+  </data>
+  <data name="SynthDetail" xml:space="preserve">
+    <value>Fichiers vocaux créés : {0} sur {1}</value>
+  </data>
+  <data name="SynthDetailNothing" xml:space="preserve">
+    <value>Fichiers vocaux créés : {0} sur {1}. xVASynth n'a rien donné pour : {2}</value>
+  </data>
+  <data name="SynthVoicesMissing" xml:space="preserve">
+    <value>Voix manquantes</value>
+  </data>
+  <data name="SynthAbsent" xml:space="preserve">
+    <value>Non installées dans xVASynth : {0}</value>
+  </data>
+  <data name="SynthUnset" xml:space="preserve">
+    <value>Aucune voix choisie pour : {0}</value>
+  </data>
+  <data name="SynthFailedTitle" xml:space="preserve">
+    <value>Fichiers vocaux non créés</value>
+  </data>
+  <data name="SynthPickProgram" xml:space="preserve">
+    <value>Choisir xVASynth.exe</value>
+  </data>
+  <data name="SynthNotWhole" xml:space="preserve">
+    <value>resources/app/cpython_cpu/server.exe doit se trouver à côté de {0}. Choisissez le xVASynth.exe du dossier de xVASynth</value>
+  </data>
+  <data name="SynthNoWine" xml:space="preserve">
+    <value>La création de fichiers vocaux a besoin de Wine. Installez le Flatpak {0}</value>
+  </data>
+  <data name="SynthRunning" xml:space="preserve">
+    <value>Un autre PatchStudio crée déjà des fichiers vocaux</value>
+  </data>
+  <data name="SynthPortTaken" xml:space="preserve">
+    <value>Autre chose utilise le port 8008, sans doute xVASynth lui-même. Fermez-le d'abord</value>
+  </data>
+  <data name="SynthNoRoom" xml:space="preserve">
+    <value>Le disque est trop plein pour créer des fichiers vocaux</value>
+  </data>
+  <data name="SynthNothingMade" xml:space="preserve">
+    <value>xVASynth s'est exécuté mais n'a donné de fichier vocal pour aucune réplique. Vérifiez qu'il parle dans sa propre fenêtre</value>
+  </data>
+  <data name="SynthDidNotStart" xml:space="preserve">
+    <value>Impossible de démarrer xVASynth</value>
+  </data>
 </root>

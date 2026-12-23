@@ -15,7 +15,8 @@ namespace PatchStudio.VoiceSynth;
 /// <param name="Gone">The keys of parts built for the layer that it no longer asks for.</param>
 /// <param name="Edited">The files changed by something else since they were built, which are left as they are.</param>
 /// <param name="Absent">The IDs of voices the layer speaks with that are not installed, whose files stay as they are.</param>
-public sealed record SynthStatus(int Files, int Nothing, IReadOnlyList<string> Gone, IReadOnlyList<string> Edited, IReadOnlyList<string> Absent)
+/// <param name="Unset">The voice types of its lines that nothing was chosen for, neither a voice nor silence.</param>
+public sealed record SynthStatus(int Files, int Nothing, IReadOnlyList<string> Gone, IReadOnlyList<string> Edited, IReadOnlyList<string> Absent, IReadOnlyList<string> Unset)
 {
     /// <summary>What the keys of the parts built for them start with.</summary>
     internal const string Prefix = "voice:";
@@ -50,13 +51,15 @@ public sealed record SynthStatus(int Files, int Nothing, IReadOnlyList<string> G
         foreach (var layer in layers)
         {
             var choices = layer.Voices!;
-            var files = SynthPlan.Of(modlist, choices).Files.Where(f => asked.Add(f.Path)).ToLookup(f => stamps.ContainsKey(f.Voice));
+            var plan = SynthPlan.Of(modlist, choices);
+            var files = plan.Files.Where(f => asked.Add(f.Path)).ToLookup(f => stamps.ContainsKey(f.Voice));
             var pace = choices.Pace.ToString(CultureInfo.InvariantCulture);
             var status = PartsAsked<SpokenFile>.Of(
                 layer.Id, Prefix, [.. files[true]], f => f.Path, f => InputFingerprints.Hash(string.Join('\n', Method, f.Voice, stamps[f.Voice], pace, f.Text)), parts, states);
             var absent = files[false].Select(f => Prefix + f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
             found[layer.Id] = new(
-                status.Asked, status.Nothing, [.. status.Gone.Where(g => !absent.Contains(g))], status.Edited, [.. files[false].Select(f => f.Voice).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)])
+                status.Asked, status.Nothing, [.. status.Gone.Where(g => !absent.Contains(g))], status.Edited, [.. files[false].Select(f => f.Voice).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+                [.. plan.Silent.Where(t => !choices.Voices.ContainsKey(t))])
             {
                 Todo = status.Todo,
             };

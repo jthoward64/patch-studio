@@ -35,6 +35,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <MenuItem Name="AddPgPatcher" Header="{x:Static res:Strings.PgPatcherAdd}" ToolTip.Tip="{x:Static res:Strings.PgPatcherAddTip}" Command="{Binding AddPgPatcher}" IsVisible="{Binding OffersPgPatcher}" />
             <MenuItem Name="AddPandora" Header="{x:Static res:Strings.PandoraAdd}" ToolTip.Tip="{x:Static res:Strings.PandoraAddTip}" Command="{Binding AddPandora}" IsVisible="{Binding OffersPandora}" />
             <MenuItem Name="AddLips" Header="{x:Static res:Strings.LipsAdd}" ToolTip.Tip="{x:Static res:Strings.LipsAddTip}" Command="{Binding AddLips}" IsVisible="{Binding OffersLips}" />
+            <MenuItem Name="AddSynth" Header="{x:Static res:Strings.SynthAdd}" ToolTip.Tip="{x:Static res:Strings.SynthAddTip}" Command="{Binding AddSynth}" IsVisible="{Binding OffersSynth}" />
             <MenuItem Name="AddNpcAppearance" Header="{x:Static res:Strings.NpcAppearanceAdd}" ToolTip.Tip="{x:Static res:Strings.NpcAppearanceAddTip}" Command="{Binding AddNpcAppearance}" />
             <MenuItem Name="AddMergedLists" Header="{x:Static res:Strings.MergedListsAdd}" ToolTip.Tip="{x:Static res:Strings.MergedListsAddTip}" Command="{Binding AddMergedLists}" />
             <MenuItem Name="AddRestoredFields" Header="{x:Static res:Strings.RestoredFieldsAdd}" ToolTip.Tip="{x:Static res:Strings.RestoredFieldsAddTip}" Command="{Binding AddRestoredFields}" />
@@ -146,6 +147,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Header="{x:Static res:Strings.PgPatcherBuildFresh}" IsVisible="{Binding IsPgPatcher}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PatchFresh}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.PandoraSettings}" IsVisible="{Binding IsPandora}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetBehaviors}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LipsSettings}" IsVisible="{Binding IsLips}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLips}" CommandParameter="{Binding}" />
+                <MenuItem Header="{x:Static res:Strings.SynthSettings}" IsVisible="{Binding IsSynth}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetSynth}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.RestoredFieldsSettings}" IsVisible="{Binding IsRestoredFields}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).PickFields}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LodSettings}" IsVisible="{Binding IsDynDolod}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LodSetUp}" IsVisible="{Binding IsDynDolod}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetUpLod}" CommandParameter="{Binding}" />

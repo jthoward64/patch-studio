@@ -3,6 +3,7 @@
 
 using System.Runtime.CompilerServices;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Records;
 using PatchStudio.Core.Voice;
@@ -25,7 +26,8 @@ public sealed class ModlistVoices
                 .Select(l => l with { Text = SpokenText.Words(l.Text) }).Where(l => SpokenText.Says(l.Text))
                 .DistinctBy(l => $"{l.Line.Plugin.FileName}/{l.Line.FileName}", StringComparer.OrdinalIgnoreCase),
         ];
-        Plugins = [.. Lines.GroupBy(l => l.Line.Plugin).Select(p => new SilentPlugin(p.Key, p.Count(), p.Count(l => l.Line.VoiceTypes.All(IsPlayer))))];
+        var game = Implicits.Get(data.Source.Release).Listings.ToHashSet();
+        Plugins = [.. Lines.GroupBy(l => l.Line.Plugin).Select(p => new SilentPlugin(p.Key, p.Count(), p.Count(l => l.Line.VoiceTypes.All(IsPlayer)), game.Contains(p.Key)))];
     }
 
     /// <summary>The plugins they are of, by name.</summary>

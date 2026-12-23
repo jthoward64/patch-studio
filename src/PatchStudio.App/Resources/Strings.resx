@@ -7576,4 +7576,154 @@
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>LipGenerator could not be started</value>
   </data>
+  <data name="SynthAdd" xml:space="preserve">
+    <value>_xVASynth…</value>
+  </data>
+  <data name="SynthAddTip" xml:space="preserve">
+    <value>Make voice files for silent lines, in a new layer</value>
+  </data>
+  <data name="SynthSettings" xml:space="preserve">
+    <value>Voice Lines…</value>
+  </data>
+  <data name="SynthTitle" xml:space="preserve">
+    <value>Voice Lines</value>
+  </data>
+  <data name="SynthTabLines" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="SynthTabVoices" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="SynthIntro" xml:space="preserve">
+    <value>Make voice files for the lines that have none in these plugins:</value>
+  </data>
+  <data name="SynthLines" xml:space="preserve">
+    <value>Lines: {0}</value>
+  </data>
+  <data name="SynthLinesPlayer" xml:space="preserve">
+    <value>Lines: {0}. Only the player's: {1}</value>
+  </data>
+  <data name="SynthNone" xml:space="preserve">
+    <value>No line in the modlist lacks a voice file</value>
+  </data>
+  <data name="SynthVoicesIntro" xml:space="preserve">
+    <value>The xVASynth voice that speaks for each voice type:</value>
+  </data>
+  <data name="SynthVoiceLines" xml:space="preserve">
+    <value>Lines: {0}. Actors: {1}</value>
+  </data>
+  <data name="SynthPickVoice" xml:space="preserve">
+    <value>Choose a voice</value>
+  </data>
+  <data name="SynthSilent" xml:space="preserve">
+    <value>Silent</value>
+  </data>
+  <data name="SynthVoiceGone" xml:space="preserve">
+    <value>{0} (not installed)</value>
+  </data>
+  <data name="SynthStandIn" xml:space="preserve">
+    <value>Suggested stand-in</value>
+  </data>
+  <data name="SynthStandInTip" xml:space="preserve">
+    <value>xVASynth has no voice of this name. This one has the same sex, and the same race if there is one</value>
+  </data>
+  <data name="SynthNotMade" xml:space="preserve">
+    <value>Not made</value>
+  </data>
+  <data name="SynthPlayer" xml:space="preserve">
+    <value>The player's lines</value>
+  </data>
+  <data name="SynthPlayerFemale" xml:space="preserve">
+    <value>Female player</value>
+  </data>
+  <data name="SynthPlayerMale" xml:space="preserve">
+    <value>Male player</value>
+  </data>
+  <data name="SynthPlayerBoth" xml:space="preserve">
+    <value>Both</value>
+  </data>
+  <data name="SynthShared" xml:space="preserve">
+    <value>Lines many voice types can say</value>
+  </data>
+  <data name="SynthSharedCount" xml:space="preserve">
+    <value>In the chosen plugins: {0}</value>
+  </data>
+  <data name="SynthSharedTwo" xml:space="preserve">
+    <value>One woman's and one man's voice</value>
+  </data>
+  <data name="SynthSharedEach" xml:space="preserve">
+    <value>Each voice type's own voice</value>
+  </data>
+  <data name="SynthMany" xml:space="preserve">
+    <value>Many is more than</value>
+  </data>
+  <data name="SynthSharedFemale" xml:space="preserve">
+    <value>Their voice for women</value>
+  </data>
+  <data name="SynthSharedMale" xml:space="preserve">
+    <value>Their voice for men</value>
+  </data>
+  <data name="SynthPace" xml:space="preserve">
+    <value>Length of speech</value>
+  </data>
+  <data name="SynthPaceTip" xml:space="preserve">
+    <value>1 is as xVASynth speaks. 2 takes twice as long</value>
+  </data>
+  <data name="SynthTotal" xml:space="preserve">
+    <value>Voice files: {0}</value>
+  </data>
+  <data name="SynthTotalSilent" xml:space="preserve">
+    <value>Voice files: {0}. Voice types without a voice: {1}</value>
+  </data>
+  <data name="SynthNoVoices" xml:space="preserve">
+    <value>xVASynth has no voices for this game. Put them in {0}</value>
+  </data>
+  <data name="SynthReading" xml:space="preserve">
+    <value>Reading dialogue…</value>
+  </data>
+  <data name="SynthBuilding" xml:space="preserve">
+    <value>Making voice files: {0} of {1}</value>
+  </data>
+  <data name="SynthDetail" xml:space="preserve">
+    <value>Voice files made: {0} of {1}</value>
+  </data>
+  <data name="SynthDetailNothing" xml:space="preserve">
+    <value>Voice files made: {0} of {1}. xVASynth gave nothing for: {2}</value>
+  </data>
+  <data name="SynthVoicesMissing" xml:space="preserve">
+    <value>Voices missing</value>
+  </data>
+  <data name="SynthAbsent" xml:space="preserve">
+    <value>Not installed in xVASynth: {0}</value>
+  </data>
+  <data name="SynthUnset" xml:space="preserve">
+    <value>No voice chosen for: {0}</value>
+  </data>
+  <data name="SynthFailedTitle" xml:space="preserve">
+    <value>Voice Files Not Made</value>
+  </data>
+  <data name="SynthPickProgram" xml:space="preserve">
+    <value>Choose xVASynth.exe</value>
+  </data>
+  <data name="SynthNotWhole" xml:space="preserve">
+    <value>resources/app/cpython_cpu/server.exe must be beside {0}. Choose the xVASynth.exe in xVASynth's own folder</value>
+  </data>
+  <data name="SynthNoWine" xml:space="preserve">
+    <value>Making voice files needs Wine. Install the Flatpak {0}</value>
+  </data>
+  <data name="SynthRunning" xml:space="preserve">
+    <value>Another PatchStudio is already making voice files</value>
+  </data>
+  <data name="SynthPortTaken" xml:space="preserve">
+    <value>Something else uses port 8008, most likely xVASynth itself. Close it first</value>
+  </data>
+  <data name="SynthNoRoom" xml:space="preserve">
+    <value>The drive is too full to make voice files</value>
+  </data>
+  <data name="SynthNothingMade" xml:space="preserve">
+    <value>xVASynth ran but gave no voice file for any line. Check that it speaks in its own window</value>
+  </data>
+  <data name="SynthDidNotStart" xml:space="preserve">
+    <value>xVASynth could not be started</value>
+  </data>
 </root>

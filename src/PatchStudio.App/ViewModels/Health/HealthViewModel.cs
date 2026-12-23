@@ -31,16 +31,19 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     private (PatcherSessions Patchers, HealthState State)? _state;
     private HealthReading? _reading;
     private readonly IMachine _machine;
+    private readonly Func<ProjectSession, IReadOnlyDictionary<string, Tools.LayerBuild>> _builds;
 
     /// <param name="sessions">The open session after each change and each reopening; null once none is open.</param>
     /// <param name="carryOut">Carries out a finding's fix.</param>
     /// <param name="act">Applies project actions as one undo step.</param>
     /// <param name="canAct">Whether the project can be changed now.</param>
     /// <param name="machine">The computer.</param>
+    /// <param name="builds">How the project's built layers stand, by ID; not called on the UI thread.</param>
     public HealthViewModel(
-        IObservable<ProjectSession?> sessions, Func<FindingAction, Task> carryOut, Func<IReadOnlyList<ProjectAction>, Task> act, IObservable<bool> canAct, IMachine machine)
+        IObservable<ProjectSession?> sessions, Func<FindingAction, Task> carryOut, Func<IReadOnlyList<ProjectAction>, Task> act, IObservable<bool> canAct, IMachine machine,
+        Func<ProjectSession, IReadOnlyDictionary<string, Tools.LayerBuild>> builds)
     {
-        _machine = machine;
+        (_machine, _builds) = (machine, builds);
         List = new(layer => _session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name, ProgressOf);
         Open = ReactiveCommand.Create<string?>(List.Open);
         CarryOut = ReactiveCommand.CreateFromTask<FindingRowViewModel>(
@@ -240,7 +243,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
             return null;
         }
         var state = _state is { } kept && ReferenceEquals(kept.Patchers, session.Patchers) ? kept.State : HealthState.Of(session.Patchers);
-        var project = new SessionProjectView(session, () => Tools.LayerBuilders.States(session).Where(s => s.Value.Needed)
+        var project = new SessionProjectView(session, () => _builds(session).Where(s => s.Value.Needed)
             .ToDictionary(s => s.Key, s => (IReadOnlyList<string>)(s.Value.Reasons?.Split('\n') ?? [s.Value.Tag!]), StringComparer.Ordinal));
         state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project, _machine) : state.Refresh(session.Modlist, project, _machine);
         _state = (session.Patchers, state);

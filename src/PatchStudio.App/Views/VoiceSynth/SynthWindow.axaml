@@ -1,0 +1,134 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:toolsvm="using:PatchStudio.ViewModels.Tools"
+        xmlns:vm="using:PatchStudio.ViewModels.VoiceSynth"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.VoiceSynth.SynthWindow"
+        x:DataType="vm:SynthViewModel"
+        c:SettingAnchor.Highlight="{Binding Saving.Highlight}"
+        Title="{x:Static res:Strings.SynthTitle}"
+        Width="660" Height="600" MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Name="AddAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolAddAndBuild}" Click="Build" IsEnabled="{Binding HasAny}"
+                IsVisible="{Binding Saving.Adding}" IsDefault="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Name="AddOnly" Content="{x:Static res:Strings.ToolAddOnly}" Click="Save" IsEnabled="{Binding HasAny}" IsVisible="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save"
+                IsVisible="{Binding !Saving.Adding}" IsDefault="{Binding !Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+        <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      </StackPanel>
+      <TextBlock Name="Total" Classes="secondary" Text="{Binding Total}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+    </DockPanel>
+    <c:PoweredBy DockPanel.Dock="Bottom" Tool="{x:Static toolsvm:ToolCredit.XVaSynth}" Margin="0,8,0,0" />
+    <TextBlock Name="NoVoices" DockPanel.Dock="Bottom" Text="{Binding NoVoices}" IsVisible="{Binding NoVoices, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    <TabControl Name="Tabs">
+      <TabItem Header="{x:Static res:Strings.SynthTabLines}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.SynthIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <WrapPanel DockPanel.Dock="Top" ItemSpacing="4" LineSpacing="4" Margin="0,0,0,8">
+            <Button Name="All" Content="{x:Static res:Strings.LodAll}" Command="{Binding All}" />
+            <Button Name="None" Content="{x:Static res:Strings.LodNone}" Command="{Binding None}" />
+          </WrapPanel>
+          <Panel>
+            <ScrollViewer>
+              <ItemsControl Name="Plugins" ItemsSource="{Binding Plugins}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SynthPluginRow">
+                    <CheckBox IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding Name}" Margin="0,0,0,4">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="secondary" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="{x:Static res:Strings.SynthNone}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Panel>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="{x:Static res:Strings.SynthTabVoices}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.SynthVoicesIntro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <ListBox Name="Voices" ItemsSource="{Binding Voices}" AutomationProperties.Name="{x:Static res:Strings.SynthTabVoices}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SynthVoiceRow">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Classes="secondary" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <c:SearchComboBox  ItemsSource="{Binding Options}" SelectedItem="{Binding Voice}" PlaceholderText="{x:Static res:Strings.SynthPickVoice}" HorizontalAlignment="Stretch"
+                              TextSearch.TextBinding="{Binding Name, DataType=vm:SynthVoiceOption}" AutomationProperties.Name="{Binding Name}">
+              <c:SearchComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SynthVoiceOption"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+              </c:SearchComboBox.ItemTemplate>
+            </c:SearchComboBox>
+                    <TextBlock Classes="secondary" Text="{x:Static res:Strings.SynthStandIn}" ToolTip.Tip="{x:Static res:Strings.SynthStandInTip}" IsVisible="{Binding IsStandIn}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="{x:Static res:Strings.LodOptions}">
+        <ScrollViewer>
+          <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <TextBlock Text="{x:Static res:Strings.SynthPlayer}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <ComboBox Name="Player" Grid.Column="1" ItemsSource="{Binding PlayerOptions}" SelectedItem="{Binding Player}" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="{x:Static res:Strings.SynthPlayer}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlayerLinesOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <StackPanel VerticalAlignment="Center"><TextBlock Text="{x:Static res:Strings.SynthShared}" TextWrapping="Wrap" VerticalAlignment="Center" /><TextBlock Name="SharedCount" Classes="secondary" Text="{Binding SharedCount}" /></StackPanel>
+            <ComboBox Name="Shared" Grid.Column="1" ItemsSource="{Binding SharedOptions}" SelectedItem="{Binding Shared}" HorizontalAlignment="Stretch" VerticalAlignment="Center" AutomationProperties.Name="{x:Static res:Strings.SynthShared}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SharedLinesOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <TextBlock Text="{x:Static res:Strings.SynthMany}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <NumericUpDown Name="Many" Grid.Column="1" Value="{Binding Many}" Minimum="1" Maximum="999" Increment="1" FormatString="0" AutomationProperties.Name="{x:Static res:Strings.SynthMany}" />
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding HasTwoVoices}">
+            <TextBlock Text="{x:Static res:Strings.SynthSharedFemale}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <c:SearchComboBox Name="SharedFemale" Grid.Column="1" ItemsSource="{Binding FemaleOptions}" SelectedItem="{Binding SharedFemale}" PlaceholderText="{x:Static res:Strings.SynthPickVoice}" HorizontalAlignment="Stretch"
+                              TextSearch.TextBinding="{Binding Name, DataType=vm:SynthVoiceOption}" AutomationProperties.Name="{x:Static res:Strings.SynthSharedFemale}">
+              <c:SearchComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SynthVoiceOption"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+              </c:SearchComboBox.ItemTemplate>
+            </c:SearchComboBox>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding HasTwoVoices}">
+            <TextBlock Text="{x:Static res:Strings.SynthSharedMale}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <c:SearchComboBox Name="SharedMale" Grid.Column="1" ItemsSource="{Binding MaleOptions}" SelectedItem="{Binding SharedMale}" PlaceholderText="{x:Static res:Strings.SynthPickVoice}" HorizontalAlignment="Stretch"
+                              TextSearch.TextBinding="{Binding Name, DataType=vm:SynthVoiceOption}" AutomationProperties.Name="{x:Static res:Strings.SynthSharedMale}">
+              <c:SearchComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SynthVoiceOption"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+              </c:SearchComboBox.ItemTemplate>
+            </c:SearchComboBox>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <TextBlock Text="{x:Static res:Strings.SynthPace}" ToolTip.Tip="{x:Static res:Strings.SynthPaceTip}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <NumericUpDown Name="Pace" Grid.Column="1" Value="{Binding Pace}" Minimum="0.5" Maximum="2" Increment="0.05" FormatString="0.##" ToolTip.Tip="{x:Static res:Strings.SynthPaceTip}" AutomationProperties.Name="{x:Static res:Strings.SynthPace}" />
+          </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

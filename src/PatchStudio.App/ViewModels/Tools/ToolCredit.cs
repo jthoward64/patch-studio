@@ -25,5 +25,7 @@ internal sealed record ToolCredit(string Name, string Authors, Uri Page)
 
     public static ToolCredit XLodGen { get; } = new("xLODGen", "zilav, sheson", new("https://dyndolod.info/Help/xLODGen"));
 
+    public static ToolCredit XVaSynth { get; } = new("xVASynth", "DanRuta", new("https://www.nexusmods.com/skyrimspecialedition/mods/44184"));
+
     public string Text => Resources.Formats.Format(Resources.Formats.ToolPoweredBy, Name, Authors);
 }

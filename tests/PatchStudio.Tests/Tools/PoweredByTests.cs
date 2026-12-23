@@ -11,6 +11,7 @@ using PatchStudio.Views.LipSync;
 using PatchStudio.Views.Pandora;
 using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Synthesis;
+using PatchStudio.Views.VoiceSynth;
 using Shouldly;
 
 namespace PatchStudio.Tests.Tools;
@@ -27,6 +28,7 @@ public sealed class PoweredByTests
             (() => new TerrainWindow(), ToolCredit.XLodGen),
             (() => new GrassWindow(), ToolCredit.FasterNgio),
             (() => new LipWindow(), ToolCredit.LipGenerator),
+            (() => new SynthWindow(), ToolCredit.XVaSynth),
             (() => new PandoraWindow(), ToolCredit.Pandora),
             (() => new PgPatcherWindow(), ToolCredit.PgPatcher),
             (() => new SynthesisSettingsWindow(), ToolCredit.Synthesis),

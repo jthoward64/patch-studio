@@ -31,7 +31,7 @@ internal sealed class SkyrimVoiceLines : IVoiceLines
         List<SpokenVoice> voices =
         [
             .. links.PriorityOrder.WinningOverrides<IVoiceTypeGetter>().Where(v => v.EditorID is not null)
-                .Select(v => new SpokenVoice(v.FormKey, v.EditorID!, [.. defaults[v.FormKey]])),
+                .Select(v => new SpokenVoice(v.FormKey, v.EditorID!, [.. defaults[v.FormKey]], (v.Flags & VoiceType.Flag.Female) != 0)),
         ];
         var speakers = new SkyrimSpeakers(links, voices.Select(v => v.Key));
         var quests = new SkyrimSpokenQuests(links);

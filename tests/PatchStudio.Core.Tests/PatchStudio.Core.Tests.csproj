@@ -10,6 +10,7 @@
     <ProjectReference Include="..\..\src\PatchStudio.Pandora.Helper\PatchStudio.Pandora.Helper.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.DynDolod\PatchStudio.DynDolod.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.LipSync\PatchStudio.LipSync.csproj" />
+    <ProjectReference Include="..\..\src\PatchStudio.VoiceSynth\PatchStudio.VoiceSynth.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Pandora\PatchStudio.Pandora.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.PgPatcher\PatchStudio.PgPatcher.csproj" />
     <ProjectReference Include="..\..\src\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />

@@ -27,6 +27,9 @@ public enum ToolKind
     /// <summary>LipGenerator, making lip data for voice files.</summary>
     LipGenerator,
 
+    /// <summary>xVASynth, making voice files for silent lines.</summary>
+    XVaSynth,
+
     /// <summary>A program the user set up.</summary>
     Custom,
 }

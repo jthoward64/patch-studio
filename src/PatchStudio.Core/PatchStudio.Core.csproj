@@ -47,5 +47,6 @@
     <InternalsVisibleTo Include="PatchStudio.PgPatcher" />
     <InternalsVisibleTo Include="PatchStudio.Synthesis" />
     <InternalsVisibleTo Include="PatchStudio.Tools" />
+    <InternalsVisibleTo Include="PatchStudio.VoiceSynth" />
   </ItemGroup>
 </Project>

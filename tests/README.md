@@ -24,6 +24,7 @@ project whose name ends in `.Tests`.
   (`export_outfit_pins.py`), which `OutfitProposalsPinTests` compares with the app's.
   `LIP_GENERATOR` names the Creation Kit's `LipGenerator.exe` in a Fallout 4 folder, to compare the lip data it makes for
   lines of the game's with the game's own; Wine's Flatpak cannot see `/tmp`, so point `TMPDIR` elsewhere.
+  `XVASYNTH` names an `xVASynth.exe` with Fallout 4 voices installed, to have one of each kind say lines, `TMPDIR` likewise.
 - `PatchStudio.Patchers.Tests`: each built patcher, against in-memory plugins.
 - `PatchStudio.EndToEnd.Tests`: a modlist written to disk, every built patcher, actions, export, and the exported files
   read back, through the same entry points the app uses.

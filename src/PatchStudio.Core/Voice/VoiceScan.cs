@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Games;
 using PatchStudio.Core.Modlists;
@@ -25,53 +24,13 @@ internal static class VoiceScan
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(references);
-        var given = new VoiceFiles(data.FilesUnder(Folder).Where(f => Extensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase)));
-        var game = KnownGames.For(data.Source.Release).VoiceLines;
         using var read = new LoadOrderSpeech(data);
-        var speech = read.Speech;
-        List<SpokenResponses> spoken = [.. speech.Responses];
-        var placed = references();
-        var solver = new VoiceSolver(
-            speech, read.Plugins.ToDictionary(m => m.ModKey, m => (IReadOnlyList<ModKey>)[.. m.MasterReferences.Select(r => r.Master)]), r => placed.Find(r)?.Base);
-        var (unvoiced, partly, unsolved, lines) = (new List<UnvoicedLine>(), new Dictionary<ModKey, int>(), new List<FormKey>(), 0);
-        foreach (var responses in spoken)
-        {
-            cancel.ThrowIfCancellationRequested();
-            if (responses.Lines.Count == 0)
-            {
-                continue;
-            }
-            if (!Untrusted.Run(() => solver.Voices(responses)).TryGet(out var speaking, out _))
-            {
-                unsolved.Add(responses.Key);
-                continue;
-            }
-            if (speaking.Count == 0)
-            {
-                continue;
-            }
-            var plugin = responses.Key.ModKey;
-            foreach (var line in responses.Lines)
-            {
-                lines++;
-                if (speaking.All(v => given.Has(plugin, v, line.FileName)))
-                {
-                    continue;
-                }
-                if (given.Named(plugin, line.FileName))
-                {
-                    partly[plugin] = partly.GetValueOrDefault(plugin) + 1;
-                }
-                else
-                {
-                    unvoiced.Add(new(responses.Key, line.Number, plugin, line.FileName, speaking, given.OtherName(responses.Key, line.Number)));
-                }
-            }
-        }
+        List<SpokenResponses> spoken = [.. read.Speech.Responses];
+        var silent = SilentLines.Of(data, read, spoken, references(), cancel);
         return new(
-            [.. unvoiced.OrderBy(l => l.Plugin.FileName.String, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.Response.ID).ThenBy(l => l.Number)],
-            partly,
-            game.HasLipFormat ? LipGaps.Of(data, spoken, cancel).CountBy(g => g.Plugin).ToDictionary() : [],
-            lines, unsolved, read.Unreadable, speech.Looping);
+            [.. silent.Lines.Select(l => l.Line)],
+            silent.Partly,
+            KnownGames.For(data.Source.Release).VoiceLines.HasLipFormat ? LipGaps.Of(data, spoken, cancel).CountBy(g => g.Plugin).ToDictionary() : [],
+            silent.Total, silent.Unsolved, read.Unreadable, read.Speech.Looping);
     }
 }

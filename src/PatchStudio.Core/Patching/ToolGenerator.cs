@@ -26,6 +26,7 @@ public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, ILayerTool?
         [ToolKind.PgPatcher] = "pgpatcher",
         [ToolKind.BodySlide] = "bodyslide",
         [ToolKind.LipGenerator] = "lipgenerator",
+        [ToolKind.XVaSynth] = "xvasynth",
         [ToolKind.Custom] = "custom",
     }.ToFrozenDictionary();
 

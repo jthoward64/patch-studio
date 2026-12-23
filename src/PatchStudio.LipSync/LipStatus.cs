@@ -46,19 +46,8 @@ public sealed record LipStatus(int Files, int Nothing, IReadOnlyList<string> Gon
     private static LipStatus Of(
         string layer, IReadOnlyList<LipLine> lines, IReadOnlyDictionary<string, BuiltPart> parts, IReadOnlyDictionary<string, BuiltState> states, ConcurrentDictionary<string, FileStamp?> stamps)
     {
-        var wanted = lines.Select(l => l.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var edited = lines.Where(l => states.TryGetValue(l.Key, out var state) && state == BuiltState.Edited).Select(l => l.Gap.File.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var todo = lines.Where(l => !edited.Contains(l.Gap.File.Path)).AsParallel().AsOrdered().Select(l => (Line: l, Recipe: RecipeOf(l, stamps)))
-            .Where(l => !parts.TryGetValue(l.Line.Key, out var part) || part.Recipe != l.Recipe || part.Layer != layer || states[l.Line.Key] != BuiltState.Whole).ToList();
-        var waiting = todo.Select(t => t.Line.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return new(
-            lines.Count,
-            lines.Count(l => !waiting.Contains(l.Key) && parts.TryGetValue(l.Key, out var part) && part.Files.Count == 0),
-            [.. parts.Where(p => p.Value.Layer == layer && p.Key.StartsWith(LipLine.Prefix, StringComparison.OrdinalIgnoreCase) && !wanted.Contains(p.Key)).Select(p => p.Key)],
-            [.. edited.Order(StringComparer.OrdinalIgnoreCase)])
-        {
-            Todo = todo,
-        };
+        var asked = PartsAsked<LipLine>.Of(layer, LipLine.Prefix, lines, l => l.Gap.File.Path, l => RecipeOf(l, stamps), parts, states);
+        return new(asked.Asked, asked.Nothing, asked.Gone, asked.Edited) { Todo = asked.Todo };
     }
 
     private static string RecipeOf(LipLine line, ConcurrentDictionary<string, FileStamp?> stamps)

@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
         <xs:element name="fasterNgio" type="p:FasterNgio" minOccurs="0"/>
         <xs:element name="lipGenerator" type="p:LipGenerator" minOccurs="0"/>
+        <xs:element name="xVaSynth" type="p:XVaSynth" minOccurs="0"/>
         <xs:element name="npcAppearance" type="p:NpcAppearance" minOccurs="0"/>
         <!-- marks a layer worked out from the load order's records; a Restored Fields layer lists the fields given back or left out against its default -->
         <xs:element name="derived" minOccurs="0">
@@ -266,6 +267,53 @@ SPDX-License-Identifier: GPL-3.0-only
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+  </xs:complexType>
+
+  <!-- the plugins whose silent lines an xVASynth layer makes voice files for, and the xVASynth voice that speaks for each voice type, empty for none -->
+  <xs:complexType name="XVaSynth">
+    <xs:sequence>
+      <xs:element name="plugin" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="voice" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="type" type="xs:string" use="required"/>
+          <xs:attribute name="model" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <!-- what is made of lines more voice types than "over" can say, and the voices that say them for women and men -->
+      <xs:element name="shared">
+        <xs:complexType>
+          <xs:attribute name="made" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="None"/>
+                <xs:enumeration value="TwoVoices"/>
+                <xs:enumeration value="EachVoice"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="over" type="xs:positiveInteger" use="required"/>
+          <xs:attribute name="female" type="xs:string"/>
+          <xs:attribute name="male" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <!-- the player's voices whose lines are made -->
+    <xs:attribute name="player" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="None"/>
+          <xs:enumeration value="Female"/>
+          <xs:enumeration value="Male"/>
+          <xs:enumeration value="Both"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <!-- how long a line takes, 1 for as xVASynth has it -->
+    <xs:attribute name="pace" type="xs:double" use="required"/>
   </xs:complexType>
 
   <!-- how a grass cache layer makes the cache -->

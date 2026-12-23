@@ -124,13 +124,13 @@ public sealed class CoreSettingsTests
         settings.DynDolod.ShouldBeNull();
         settings.Programs.ShouldBeEmpty();
         settings.Programs = [new("xEdit", "/tools/SSEEdit.exe", "-D:\"{data}\""), new("Script", "/tools/run.sh", "")];
-        (settings.DynDolod, settings.XLodGen, settings.FasterNgio, settings.LipGenerator) = ("/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe", "/tools/FasterNGIO", "/tools/LipGenerator.exe");
+        (settings.DynDolod, settings.XLodGen, settings.FasterNgio, settings.LipGenerator, settings.XVaSynth) = ("/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe", "/tools/FasterNGIO", "/tools/LipGenerator.exe", "/tools/xVASynth.exe");
         var (one, two) = (Guid.NewGuid(), Guid.NewGuid());
         (settings.SynthesisConfigs[one], settings.SynthesisConfigs[two]) = ("/one/PipelineSettings.json", "/two/PipelineSettings.json");
         settings.Save();
 
         var kept = CoreSettings.Load(tree.Path("settings.xml"));
-        (kept.DynDolod, kept.XLodGen, kept.FasterNgio, kept.LipGenerator).ShouldBe(("/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe", "/tools/FasterNGIO", "/tools/LipGenerator.exe"));
+        (kept.DynDolod, kept.XLodGen, kept.FasterNgio, kept.LipGenerator, kept.XVaSynth).ShouldBe(("/tools/DynDOLODx64.exe", "/tools/xLODGenx64.exe", "/tools/FasterNGIO", "/tools/LipGenerator.exe", "/tools/xVASynth.exe"));
         kept.Programs.ShouldBe(settings.Programs);
         kept.SynthesisConfigs.ShouldBe(settings.SynthesisConfigs, ignoreOrder: true);
     }

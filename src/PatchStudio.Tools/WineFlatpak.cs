@@ -152,6 +152,17 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
         }
     }
 
+    /// <inheritdoc/>
+    public bool OwnsPorts => true;
+
+    /// <inheritdoc/>
+    public IWindowsServer Serve(ServerProgram server, CancellationToken cancel = default)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        return ServerScript.Start(
+            Flatpak(["--command=bash", $"--filesystem={server.Folder}", .. server.Environment.Select(e => $"--env={e.Key}={e.Value}")], ServerScript.Arguments(server)), folder, cancel);
+    }
+
     /// <summary>A queue as <see cref="Queues"/> reads it.</summary>
     internal static string QueueOf(IEnumerable<WindowsRun> queue) => string.Concat(
         queue.SelectMany(r => (string[])[r.Folder, (r.Arguments.Count + 1).ToString(CultureInfo.InvariantCulture), r.Program, .. r.Arguments])

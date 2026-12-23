@@ -69,7 +69,8 @@ internal sealed record SpokenResponses(
 /// <param name="Key">The voice type.</param>
 /// <param name="EditorId">Its editor ID, the name of its folder.</param>
 /// <param name="DefaultIn">The plugins whose version of it allows default dialogue.</param>
-internal sealed record SpokenVoice(FormKey Key, string EditorId, IReadOnlyList<ModKey> DefaultIn);
+/// <param name="Female">Whether it says it is a woman's.</param>
+internal sealed record SpokenVoice(FormKey Key, string EditorId, IReadOnlyList<ModKey> DefaultIn, bool Female);
 
 /// <summary>Who can speak in a load order and what there is to say, as one game's records give it.</summary>
 internal sealed class Speech(IDisposable records) : IDisposable
@@ -78,6 +79,9 @@ internal sealed class Speech(IDisposable records) : IDisposable
 
     /// <summary>Actors, leveled lists and talking activators with the voice types each can have.</summary>
     public required IReadOnlyDictionary<FormKey, IReadOnlyList<FormKey>> Speakers { get; init; }
+
+    /// <summary>The actors the player can be, where the player speaks.</summary>
+    public IReadOnlyList<FormKey> Players { get; init; } = [];
 
     /// <summary>The speakers a test of a target and index holds for.</summary>
     public required IReadOnlyDictionary<(SpokenTest Test, FormKey Target, int Index), IReadOnlyList<FormKey>> Groups { get; init; }

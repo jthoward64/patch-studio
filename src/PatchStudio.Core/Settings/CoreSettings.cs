@@ -31,6 +31,7 @@ public sealed class CoreSettings
         XLodGen = (string?)file.Root?.Element(Namespace + "xLodGen")?.Attribute("program");
         FasterNgio = (string?)file.Root?.Element(Namespace + "fasterNgio")?.Attribute("program");
         LipGenerator = (string?)file.Root?.Element(Namespace + "lipGenerator")?.Attribute("program");
+        XVaSynth = (string?)file.Root?.Element(Namespace + "xVaSynth")?.Attribute("program");
         Programs =
         [
             .. (file.Root?.Element(Namespace + "programs")?.Elements(Namespace + "program") ?? [])
@@ -76,6 +77,9 @@ public sealed class CoreSettings
     /// <summary>The LipGenerator the user chose; null for one found with the game.</summary>
     public string? LipGenerator { get; set; }
 
+    /// <summary>The xVASynth the user chose; null for none.</summary>
+    public string? XVaSynth { get; set; }
+
     /// <summary>The programs the user added to run into layers, each name once.</summary>
     public IReadOnlyList<CustomProgram> Programs { get; set; }
 
@@ -94,6 +98,7 @@ public sealed class CoreSettings
             XLodGen is { } terrain ? new XElement(Namespace + "xLodGen", new XAttribute("program", terrain)) : null,
             FasterNgio is { } grass ? new XElement(Namespace + "fasterNgio", new XAttribute("program", grass)) : null,
             LipGenerator is { } lips ? new XElement(Namespace + "lipGenerator", new XAttribute("program", lips)) : null,
+            XVaSynth is { } voices ? new XElement(Namespace + "xVaSynth", new XAttribute("program", voices)) : null,
             Programs.Count > 0
                 ? new XElement(Namespace + "programs", Programs.Select(p =>
                     new XElement(Namespace + "program", new XAttribute("name", p.Name), new XAttribute("path", p.Path), new XAttribute("arguments", p.Arguments), new XAttribute("waitForDone", p.WaitForDone))))

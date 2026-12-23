@@ -27,7 +27,7 @@ internal sealed class Fallout4VoiceLines : IVoiceLines
         List<SpokenVoice> voices =
         [
             .. links.PriorityOrder.WinningOverrides<IVoiceTypeGetter>().Where(v => v.EditorID is not null)
-                .Select(v => new SpokenVoice(v.FormKey, v.EditorID!, [.. defaults[v.FormKey]])),
+                .Select(v => new SpokenVoice(v.FormKey, v.EditorID!, [.. defaults[v.FormKey]], (v.Flags & VoiceType.Flag.Female) != 0)),
         ];
         var speakers = new Fallout4Speakers(links, voices.Select(v => v.Key));
         var quests = new Fallout4SpokenQuests(links);
@@ -80,6 +80,7 @@ internal sealed class Fallout4VoiceLines : IVoiceLines
         {
             Voices = voices,
             Speakers = speakers.Book.Speakers,
+            Players = speakers.Players,
             Groups = speakers.Book.Groups,
             Looping = speakers.Book.Looping,
             List = key => key == Fallout4Speakers.Player ? speakers.Players : links.TryResolve<IFormListGetter>(key, out var list) ? [.. list.Items.Select(i => i.FormKey)] : null,

@@ -37,6 +37,29 @@ public interface IWindowsHost
     /// <param name="folders">Folders of this computer it reads and writes, beside the one all its programs see.</param>
     ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders);
 
+    /// <summary>Whether a port its programs listen on is theirs alone, so that hosts of several folders can serve on one at once.</summary>
+    bool OwnsPorts => false;
+
+    /// <summary>Whether something else already listens on a port a server would.</summary>
+    bool Taken(int port) => !OwnsPorts && LocalServer.Taken(port);
+
+    /// <summary>Starts a program that is asked over HTTP, and waits until it answers.</summary>
+    /// <param name="server">The program.</param>
+    /// <param name="cancel">Stops it.</param>
+    /// <exception cref="ToolFailedException">It does not start, or ends before it answers.</exception>
+    /// <exception cref="OperationCanceledException">It was cancelled.</exception>
+    IWindowsServer Serve(ServerProgram server, CancellationToken cancel = default)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        var command = Command(server.Program, [], server.Folder);
+        var environment = new Dictionary<string, string?>(command.Environment);
+        foreach (var (name, value) in server.Environment)
+        {
+            environment[name] = value;
+        }
+        return LocalServer.Start(command with { Folder = server.Folder, Environment = environment }, server.Port, cancel);
+    }
+
     /// <summary>Runs programs one after another in each of several queues, the queues at once, whatever becomes of any of them.</summary>
     /// <param name="queues">The programs, all in the folder every program sees.</param>
     /// <param name="ended">Given each as it ends and its exit code, from any thread.</param>

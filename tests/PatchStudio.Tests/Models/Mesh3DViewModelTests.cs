@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Avalonia.Controls;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Assets;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Fakes;
 using PatchStudio.ViewModels.Models;
+using PatchStudio.Views.Models;
 using Shouldly;
 
 namespace PatchStudio.Tests.Models;
@@ -98,6 +100,42 @@ public sealed class Mesh3DViewModelTests
         cast.ShouldBeEmpty();
         mesh.ShowBody = false;
         mesh.HasWeights.ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task TheMeshShownStaysAsItIsInTheViewUntilTheNextRecordsIsDrawn() => Headless.Run(async () =>
+    {
+        static RenderPart Part(string name, float height) => new(new MeshPart(name, new[] { 0, 0, height }, ReadOnlyMemory<float>.Empty, ReadOnlyMemory<float>.Empty, ReadOnlyMemory<uint>.Empty, null!), null, null);
+        static FakeSubject Worn(string name, float? weight = null) => new(name)
+        {
+            Meshes = [new(ModelPart.Addon, $"{name}_1.nif", Sex: MaleFemaleGender.Female) { Addon = name, LowPath = $"{name}_0.nif", Weight = weight }, Ground],
+            Drawn = (f, _) => [Part(name, f.Path.EndsWith("_0.nif", StringComparison.Ordinal) ? 10 : 30)],
+        };
+        using var mesh = new Mesh3DViewModel(
+            false,
+            () => MaleFemaleGender.Female, new Orbit());
+        mesh.IsShown = true;
+        var window = new Window { Width = 500, Height = 700, Content = new Mesh3DView { DataContext = mesh } };
+        window.Show();
+        mesh.Show(Worn("Dress"));
+        await Ui.Until(() => mesh.Parts.Count == 1 && !mesh.Working, "the first drawn").ConfigureAwait(true);
+        List<(string Name, float Height)?> drawn = [];
+        mesh.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(mesh.Parts))
+            {
+                drawn.Add(mesh.Parts.Count == 0 ? null : (mesh.Parts[0].Part.Name, mesh.Parts[0].Part.Positions.Span[2]));
+            }
+        };
+
+        mesh.Show(Worn("Robe", weight: 50));
+        await Ui.Until(() => drawn.Count > 0 && !mesh.Working, "the next drawn").ConfigureAwait(true);
+        drawn.ShouldBe([("Robe", 20)]);
+        (mesh.KeepsView, mesh.Selected?.Files[0].Addon).ShouldBe((false, "Robe"));
+
+        mesh.Show(new FakeSubject("Nothing"));
+        await Ui.Until(() => mesh.Parts.Count == 0 && !mesh.Working, "one without meshes").ConfigureAwait(true);
+        window.Close();
     });
 
     [Fact]

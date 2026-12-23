@@ -25,6 +25,8 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
     private (object, MeshChoice)? _framed;
     // set while the panel picks a mesh itself, which leaves the user's choice alone
     private bool _picking;
+    // set while the choices are replaced, when a list bound to them drops its selection
+    private bool _replacing;
     private readonly Orbit _linked;
 
     /// <param name="rays">Whether patchers cast mesh shape rays.</param>
@@ -49,10 +51,13 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
             _listError = ProblemText.Optional(a.Error) ?? (a.Request is null ? Strings.InspectorEmpty : null);
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
-            // a list bound to them drops its selection when they are replaced, even by the same ones
             if (MeshGroup.Of(Files) is var choices && !Choices.SequenceEqual(choices))
             {
+                // what is drawn stays as it is until these are, whatever their weight
+                _drawn = [];
+                _replacing = true;
                 Choices = choices;
+                _replacing = false;
             }
             this.RaisePropertyChanged(nameof(HasWeights));
             // an NPC's body starts at its own weight
@@ -76,7 +81,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
                 _picking = false;
             }
         }));
-        _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Subscribe(_draws.OnNext));
+        _subscriptions.Add(this.WhenAnyValue(m => m.Selected).Skip(1).Where(_ => !_replacing).Subscribe(_draws.OnNext));
         _subscriptions.Add(this.WhenAnyValue(m => m.ShowBody, m => m.ShowRays, m => m.ShowSkin).Skip(1).Subscribe(_ => _draws.OnNext(Selected)));
         // no mesh is a drawing too, so it replaces a draw still running for the record before
         var drawings = _draws.Do(_ => Working = true).Latest(async (g, _) =>

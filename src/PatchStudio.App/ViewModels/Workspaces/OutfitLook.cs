@@ -16,6 +16,7 @@ internal sealed class OutfitLook
     private readonly OutfitBuild _build;
     private readonly ProjectQueries _queries;
     private readonly Lazy<Task<IReadOnlyDictionary<string, byte[]>>> _meshes;
+    private readonly TaskCompletionSource _begun = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private Task _drawing = Task.CompletedTask;
 
     private OutfitLook(OutfitBuild build, OutfitSettings settings, ModlistOutfits outfits, ProjectQueries queries, OutfitPreview preview)
@@ -35,6 +36,9 @@ internal sealed class OutfitLook
             ? [new(ModelPart.Model, high) { LowPath = low }]
             : [new(ModelPart.Model, _build.Outfit.Files(morphs: false).Single())];
 
+    /// <summary>Done once it is first asked to be drawn, which it never is while no panel shows it.</summary>
+    public Task Begun => _begun.Task;
+
     /// <summary>Done once nothing of it is being built or drawn, whether that went well or not.</summary>
     public Task Settled => Volatile.Read(ref _drawing);
 
@@ -52,6 +56,7 @@ internal sealed class OutfitLook
     {
         var drawing = DrawnAsync(file, skin);
         Volatile.Write(ref _drawing, Task.WhenAll(Volatile.Read(ref _drawing), Task.WhenAny(drawing)));
+        _begun.TrySetResult();
         return drawing;
     }
 

@@ -49,7 +49,11 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
             _listError = ProblemText.Optional(a.Error) ?? (a.Request is null ? Strings.InspectorEmpty : null);
             _body = a.Result.Body ?? [];
             Files = a.Result.Files ?? [];
-            Choices = MeshGroup.Of(Files);
+            // a list bound to them drops its selection when they are replaced, even by the same ones
+            if (MeshGroup.Of(Files) is var choices && !Choices.SequenceEqual(choices))
+            {
+                Choices = choices;
+            }
             this.RaisePropertyChanged(nameof(HasWeights));
             // an NPC's body starts at its own weight
             if (Files.Select(f => f.Weight).FirstOrDefault(w => w is not null) is { } weight)

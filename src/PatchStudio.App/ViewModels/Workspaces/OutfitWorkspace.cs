@@ -18,7 +18,7 @@ namespace PatchStudio.ViewModels.Workspaces;
 /// <summary>The modlist's outfits and what the active BodySlide layer has built of them, for every BodySlide layer.</summary>
 internal sealed class OutfitWorkspace : IWorkspace, IDisposable
 {
-    // the panels ask for a drawing once they have the meshes' names
+    // how long the panels may take to ask for a drawing, which none does while it is out of view
     private static readonly TimeSpan Begins = TimeSpan.FromMilliseconds(30);
 
     private readonly ProjectQueries _queries;
@@ -183,8 +183,11 @@ internal sealed class OutfitWorkspace : IWorkspace, IDisposable
             if (_list.Selected is { } row && LookOf(row) != _look)
             {
                 _looks.OnNext(Unit.Default);
-                await Task.Delay(Begins).ConfigureAwait(true);
-                await (_look?.Settled ?? Task.CompletedTask).ConfigureAwait(true);
+                if (_look is { } look)
+                {
+                    await look.Begun.WaitAsync(Begins).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+                    await look.Settled.ConfigureAwait(true);
+                }
             }
         }
         while (_looking.Again && !_disposed);

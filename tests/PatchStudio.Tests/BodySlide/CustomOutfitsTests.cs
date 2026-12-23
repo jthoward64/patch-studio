@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Aura3D.Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Projects;
@@ -10,6 +11,7 @@ using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.BodySlide;
+using PatchStudio.Views.Models;
 using PatchStudio.Views.Projects;
 using Shouldly;
 
@@ -128,6 +130,47 @@ public sealed class CustomOutfitsTests
         await project.ActivateAsync(batch).ConfigureAwait(true);
         await list.Customize.Execute(list.Rows.Single(r => r.Outfit.Id == Dress)).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.ActiveLayer == custom && Custom(project).Count == 2, "the second outfit").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task TheOutfitStaysInA3DViewOfOneSizeWhileASliderIsDragged() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.WithSliders();
+        using var project = ProjectSetup.Open(game.Write());
+        project.BodySlideCache = game.Tree.Path("cache");
+        var (list, settings) = await Added(project).ConfigureAwait(true);
+        var boots = list.Rows.Single(r => r.Outfit.Id == Boots);
+        await list.Add.Execute(boots).ToTask().ConfigureAwait(true);
+        list.Selected = boots;
+        var mesh = project.Mesh3D!;
+        mesh.IsShown = true;
+        var window = new Window { Width = 500, Height = 700, Content = new Mesh3DView { DataContext = mesh } };
+        window.Show();
+        await Ui.Until(() => settings.Sliders.Count == 2 && settings.CanChange && mesh.Parts.Count > 0 && !mesh.Working, "the outfit drawn", () => $"{mesh.Message}").ConfigureAwait(true);
+        var scene = window.GetVisualDescendants().OfType<Aura3DView>().Single();
+        await Ui.Until(() => scene.Bounds.Height > 0, "the view laid out").ConfigureAwait(true);
+        List<int> drawn = [];
+        List<double> heights = [];
+        mesh.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(mesh.Parts))
+            {
+                drawn.Add(mesh.Parts.Count);
+            }
+        };
+        scene.SizeChanged += (_, e) => heights.Add(e.NewSize.Height);
+
+        var waist = settings.Sliders.Single(s => s.Name == "Waist");
+        for (var value = 30; value < 60; value++)
+        {
+            waist.BigTrack = value;
+            await Task.Delay(10, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        }
+
+        await Ui.Until(() => drawn.Count > 2 && !mesh.Working, "the drag drawn", () => $"{drawn.Count}").ConfigureAwait(true);
+        drawn.ShouldAllBe(parts => parts == mesh.Parts.Count);
+        heights.ShouldBeEmpty();
+        window.Close();
     });
 
     [Fact]

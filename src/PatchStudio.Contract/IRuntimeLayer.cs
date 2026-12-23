@@ -68,6 +68,10 @@ public interface IRuntimeLayer
     /// <param name="record">The record as the plugins, the project's Edits and the layers of earlier <see cref="RuntimeLayerInfo.Stage"/>s leave it.</param>
     IEnumerable<RuntimeEdit> Expand(IRecordContext record);
 
+    /// <summary><see cref="Expand"/> with what the framework may do besides, for one that rolls.</summary>
+    /// <param name="record">As for <see cref="Expand"/>; what earlier layers may have done to it is its <see cref="IRecordContext.Possible"/>.</param>
+    RuntimeOutcome Outcome(IRecordContext record) => new([.. Expand(record)]);
+
     /// <summary>What the framework multiplies every value it rolls for the stat by, on top of the range's own <see cref="StatRange.Mult"/>.</summary>
     double StatScale(NpcStat stat) => 1;
 
@@ -76,7 +80,7 @@ public interface IRuntimeLayer
     /// <param name="before">The layer this one replaces.</param>
     /// <param name="record">As for <see cref="Expand"/>.</param>
     /// <param name="expanded">What <paramref name="before"/> expanded the record to.</param>
-    bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) => false;
+    bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded) => false;
 
     /// <summary>Every rule the record matches in the order applied, including those a later rule overrides, and those that cannot be told.</summary>
     /// <param name="record">As for <see cref="Expand"/>.</param>

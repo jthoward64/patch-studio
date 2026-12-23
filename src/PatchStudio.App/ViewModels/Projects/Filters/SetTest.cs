@@ -11,11 +11,11 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 internal sealed class SetTest(Func<FilterScope, CancellationToken, Task<IReadOnlySet<FormKey>>> find, Func<FilterScope, object> turnsOn) : IRowTest
 {
     // replaced whole, so read from any thread
-    private (object TurnsOn, Func<RecordRowViewModel, bool> Test)? _found;
+    private (object TurnsOn, Func<RecordRowViewModel, bool?> Test)? _found;
 
     public bool Ready(FilterScope scope) => _found is { } found && Equals(found.TurnsOn, turnsOn(scope));
 
-    public async Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel)
+    public async Task<Func<RecordRowViewModel, bool?>> Prepare(FilterScope scope, CancellationToken cancel)
     {
         var key = turnsOn(scope);
         if (_found is { } found && Equals(found.TurnsOn, key))
@@ -23,7 +23,7 @@ internal sealed class SetTest(Func<FilterScope, CancellationToken, Task<IReadOnl
             return found.Test;
         }
         var records = await find(scope, cancel).ConfigureAwait(false);
-        bool Test(RecordRowViewModel row) => records.Contains(row.Record.FormKey);
+        bool? Test(RecordRowViewModel row) => records.Contains(row.Record.FormKey);
         _found = (key, Test);
         return Test;
     }

@@ -279,10 +279,10 @@ internal sealed class RecordFilters : ChipFilters
     }
 
     /// <returns>
-    /// Whether a row passes every chip, worked out again for each scope and each change to the chips; every row passes with no scope. The values on offer and
+    /// Whether a row passes every chip, null when a roll the game makes decides it, worked out again for each scope and each change to the chips; every row passes with no scope. The values on offer and
     /// their counts are worked out apart, so a slow count never holds the list back.
     /// </returns>
-    public IObservable<Func<RecordRowViewModel, bool>> Tests(IObservable<FilterScope?> scopes)
+    public IObservable<Func<RecordRowViewModel, bool?>> Tests(IObservable<FilterScope?> scopes)
     {
         var asked = scopes.CombineLatest(Changes, this.WhenAnyValue(f => f.Wanted, f => f.CostlyOpen, (wanted, open) => wanted || open).DistinctUntilChanged(),
                 (scope, _, wanted) => new Ask(scope, [.. Chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.Text))], wanted))
@@ -369,14 +369,14 @@ internal sealed class RecordFilters : ChipFilters
             return new Prepared(_ => true, []);
         }
         var prepared = await PrepareAll(scope, ask.Chips, cancel).ConfigureAwait(false);
-        List<Func<RecordRowViewModel, bool>> tests = [.. prepared.Select(p => p.Test).OfType<Func<RecordRowViewModel, bool>>()];
-        return new Prepared(row => tests.All(t => t(row)), [.. prepared.Select(p => p.Error).OfType<string>()]);
+        List<Func<RecordRowViewModel, bool?>> tests = [.. prepared.Select(p => p.Test).OfType<Func<RecordRowViewModel, bool?>>()];
+        return new Prepared(row => All(tests, row), [.. prepared.Select(p => p.Error).OfType<string>()]);
     }
 
     // each chip's, in order; those asked last are handed the rows the others pass
-    private static async Task<IReadOnlyList<(Func<RecordRowViewModel, bool>? Test, string? Error)>> PrepareAll(FilterScope scope, IReadOnlyList<ChipState> chips, CancellationToken cancel)
+    private static async Task<IReadOnlyList<(Func<RecordRowViewModel, bool?>? Test, string? Error)>> PrepareAll(FilterScope scope, IReadOnlyList<ChipState> chips, CancellationToken cancel)
     {
-        var prepared = new (Func<RecordRowViewModel, bool>? Test, string? Error)[chips.Count];
+        var prepared = new (Func<RecordRowViewModel, bool?>? Test, string? Error)[chips.Count];
         foreach (var last in chips.Select(c => c.OfTheRest).Distinct().Order().ToList())
         {
             List<int> asked = [.. Enumerable.Range(0, chips.Count).Where(i => chips[i].OfTheRest == last)];
@@ -389,13 +389,41 @@ internal sealed class RecordFilters : ChipFilters
         return prepared;
     }
 
+    private static bool? All(IReadOnlyList<Func<RecordRowViewModel, bool?>> tests, RecordRowViewModel row)
+    {
+        bool? all = true;
+        foreach (var test in tests)
+        {
+            all &= test(row);
+            if (all == false)
+            {
+                break;
+            }
+        }
+        return all;
+    }
+
+    private static bool? Any(IReadOnlyList<Func<RecordRowViewModel, bool?>> tests, RecordRowViewModel row)
+    {
+        bool? any = false;
+        foreach (var test in tests)
+        {
+            any |= test(row);
+            if (any == true)
+            {
+                break;
+            }
+        }
+        return any;
+    }
+
     // a chip that cannot be worked out narrows nothing and says why
-    private static async Task<(Func<RecordRowViewModel, bool>? Test, string? Error)> Prepare(FilterScope scope, ChipState chip, CancellationToken cancel)
+    private static async Task<(Func<RecordRowViewModel, bool?>? Test, string? Error)> Prepare(FilterScope scope, ChipState chip, CancellationToken cancel)
     {
         try
         {
             var values = await Task.WhenAll(chip.Tests.Select(t => t.Prepare(scope, cancel))).ConfigureAwait(false);
-            return (chip.Negated ? row => !values.Any(v => v(row)) : row => values.Any(v => v(row)), null);
+            return (chip.Negated ? row => !Any(values, row) : row => Any(values, row), null);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -438,7 +466,7 @@ internal sealed class RecordFilters : ChipFilters
         {
             facets[kind] = facet;
         }
-        List<(FilterKind, Func<RecordRowViewModel, bool>)> tests = [.. ask.Chips.Zip(chips).Where(c => c.Second.Test is not null).Select(c => (c.First.Kind, c.Second.Test!))];
+        List<(FilterKind, Func<RecordRowViewModel, bool?>)> tests = [.. ask.Chips.Zip(chips).Where(c => c.Second.Test is not null).Select(c => (c.First.Kind, c.Second.Test!))];
         var counts = await Task.Run(() => FacetCounts.Of(scope.Rows, facets, tests), cancel).ConfigureAwait(false);
         return new Counted(
             scope.Listed, kinds.Zip(read).ToDictionary(r => r.First, r => r.Second.Error), [.. kinds.Where(facets.ContainsKey).SelectMany(k => facets[k].Offers)], counts, [.. read.Select(r => r.Error).OfType<string>()]);
@@ -470,7 +498,7 @@ internal sealed class RecordFilters : ChipFilters
         public bool OfTheRest => Tests.Any(t => t.OfTheRest);
     }
 
-    private sealed record Prepared(Func<RecordRowViewModel, bool> Test, IReadOnlyList<string> Errors);
+    private sealed record Prepared(Func<RecordRowViewModel, bool?> Test, IReadOnlyList<string> Errors);
 
     private sealed record Counted(RecordCatalog Listed, IReadOnlyDictionary<FilterKind, string?> Read, IReadOnlyList<FilterOffer> Offers, IReadOnlyDictionary<(FilterKind Kind, object Key), int> Counts, IReadOnlyList<string> Errors);
 }

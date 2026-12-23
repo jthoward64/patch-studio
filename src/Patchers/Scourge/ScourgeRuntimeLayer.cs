@@ -52,26 +52,39 @@ internal sealed class ScourgeRuntimeLayer : RuleRunLayer
             return null;
         }
         var run = new RuleRun(record, _modlist);
-        if (run.Current.Keywords.Contains(ScourgeFramework.ExcludeAll))
+        var free = run.Try(static r => r.Keywords.Contains(ScourgeFramework.ExcludeAll)).Not();
+        if (free == Verdict.No)
         {
             return null;
         }
         var held = ScourgeStats.All.ToDictionary(s => s, _ => ScourgeFields.None);
         foreach (var (filter, rule) in _filters)
         {
-            var matched = rule.Matches(run.Current);
-            if (matched is null)
+            var verdict = run.Try(rule).And(free);
+            if (verdict == Verdict.No)
+            {
+                continue;
+            }
+            if (verdict == Verdict.Unknown)
             {
                 run.Undecided(rule.Rule.Changes, filter.Source);
+                continue;
             }
-            else if (matched.Value)
+            var own = _globals.Of(filter.GlobalString);
+            foreach (var stat in ScourgeStats.All)
             {
-                var own = _globals.Of(filter.GlobalString);
-                foreach (var stat in ScourgeStats.All)
-                {
-                    held[stat] = own[stat].Over(held[stat]);
-                }
-                run.Apply([.. Ranges(held, filter, run.Current).Where(s => run.Current.StatRanges.GetValueOrDefault(s.Stat) != s.Range)], filter.Source);
+                held[stat] = own[stat].Over(held[stat]);
+            }
+            Change[] changes = [.. Ranges(held, filter, run.Current).Where(s => run.Current.StatRanges.GetValueOrDefault(s.Stat) != s.Range)];
+            if (verdict == Verdict.Possible)
+            {
+                // the ranges of those after build on these
+                free = verdict;
+                run.Possible(changes, filter.Source, 100);
+            }
+            else
+            {
+                run.Apply(changes, filter.Source);
             }
         }
         return run;

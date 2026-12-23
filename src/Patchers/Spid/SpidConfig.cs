@@ -130,10 +130,6 @@ internal sealed class SpidConfig(SpidGame game)
 
     private IEnumerable<UnreadReason> Undecided(SpidEntry entry)
     {
-        if (entry.Chance < 1)
-        {
-            yield return UnreadReason.Random(Strings.ChanceRoll);
-        }
         if (entry.Type == SpidType.Item && entry.Count.Min != entry.Count.Max)
         {
             yield return UnreadReason.Random(Strings.CountRange);

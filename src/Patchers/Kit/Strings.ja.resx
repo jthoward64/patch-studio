@@ -45,9 +45,6 @@
   <data name="ProblemLogLine" xml:space="preserve">
     <value>{0}：{1}行（例：{2}）</value>
   </data>
-  <data name="RuleChance" xml:space="preserve">
-    <value>PatchStudioが行えない確率判定。そのため、この行はそれに左右されるレコードには一致しません</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>PatchStudioが評価しないフィルター（{0}）。そのため、この行はそれに左右されるレコードには一致しません</value>
   </data>

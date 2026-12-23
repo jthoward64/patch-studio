@@ -28,14 +28,14 @@ internal static class FilterFacets
         var facets = new Dictionary<FilterKind, IFacet>
         {
             [FilterKinds.Plugin] = new KindFacet((f, s) => Task.FromResult(Plugins(f, s.Listed)), s => s.Listed),
-            [FilterKinds.Framework] = FromFacts(facts, FilterKinds.Framework, r => r.Frameworks, r => r.Frameworks.Values.SelectMany(v => v).Distinct().Order(StringComparer.OrdinalIgnoreCase)),
+            [FilterKinds.Framework] = FromFacts(facts, FilterKinds.Framework, r => r.Frameworks, r => r?.Frameworks),
             [FilterKinds.Outfit] = new KindFacet(async (f, s) => Outfits(f, await lookups.Outfits().ConfigureAwait(false), s.Listed), s => (s.Listed, s.OutfitChanges)),
             [FilterKinds.Race] = new KindFacet(async (f, s) => Races(f, await RacesOf(lookups, s.Listed).ConfigureAwait(false)), s => s.Listed),
             [FilterKinds.Uses] = FromRows(row => row.BipedSlots is { Count: > 0 } used ? slots.Where(v => used.Overlaps(v.Slots)).Select(v => v.Key) : [],
                 f => [.. slots.Select(v => new RecordOffer(FilterKinds.Uses, v.Name, v.Key, new FacetTest(f, v.Key), terms: v.Terms))]),
             [FilterKinds.UsesOnly] = FromRows(row => row.BipedSlots is { Count: > 0 } used ? slots.Where(v => used.IsSubsetOf(v.Slots)).Select(v => v.Key) : [],
                 _ => [.. slots.Select(v => new RecordOffer(FilterKinds.UsesOnly, v.Name, v.Key, new SlotTest(v.Slots, only: true), terms: v.Terms))]),
-            [FilterKinds.Keyword] = FromFacts(facts, FilterKinds.Keyword, r => r.Keywords, r => r.Keywords.Values.SelectMany(v => v).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)),
+            [FilterKinds.Keyword] = FromFacts(facts, FilterKinds.Keyword, r => r.Keywords, r => r?.Keywords),
             [FilterKinds.Traits] = new KindFacet(async (f, s) => TraitGroups(f, await facts.Read(s).ConfigureAwait(false)), s => (s.Listed, s.Changes), costly: true),
             [FilterKinds.Trait] = new KindFacet(async (f, s) => Traits(f, await facts.Read(s).ConfigureAwait(false)), s => (s.Listed, s.Changes), costly: true),
             [FilterKinds.Named] = FromRows(row => row.Name.Length > 0 ? Yes : [], f => [new RecordOffer(FilterKinds.Named, "", true, new FacetTest(f, true))]),
@@ -98,14 +98,22 @@ internal static class FilterFacets
     }
 
     private static KindFacet FromFacts(
-        SharedRead<RecordFacts> facts, FilterKind kind, Func<RecordFacts, IReadOnlyDictionary<FormKey, IReadOnlySet<string>>> held, Func<RecordFacts, IEnumerable<string>> offered) =>
+        SharedRead<RecordFacts> facts, FilterKind kind, Func<RecordFacts, IReadOnlyDictionary<FormKey, IReadOnlySet<string>>> held,
+        Func<PossibleFacts?, IReadOnlyDictionary<FormKey, IReadOnlySet<string>>?> possible) =>
         new(async (f, s) =>
         {
             var read = await facts.Read(s).ConfigureAwait(false);
             return new Facet(
-                held(read).ToDictionary(r => r.Key, r => (IReadOnlySet<object>)r.Value.ToHashSet<object>()),
-                [.. offered(read).Select(v => new RecordOffer(kind, v, v, new FacetTest(f, v)))]);
+                Keys(held(read)),
+                [
+                    .. held(read).Values.Concat(possible(read.Possible)?.Values ?? []).SelectMany(v => v).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)
+                        .Select(v => new RecordOffer(kind, v, v, new FacetTest(f, v))),
+                ],
+                possible(read.Possible) is { } may ? Keys(may) : null);
         }, s => (s.Listed, s.Changes), costly: true);
+
+    private static Dictionary<FormKey, IReadOnlySet<object>> Keys(IReadOnlyDictionary<FormKey, IReadOnlySet<string>> held) =>
+        held.ToDictionary(r => r.Key, r => (IReadOnlySet<object>)r.Value.ToHashSet<object>());
 
     private static Facet Plugins(IFacet facet, RecordCatalog catalog)
     {
@@ -153,16 +161,21 @@ internal static class FilterFacets
     {
         var groupOf = facts.Applying.ToDictionary(t => t.QualifiedName, t => t.Group);
         return new Facet(
-            facts.Traits.ToDictionary(r => r.Key, r => (IReadOnlySet<object>)r.Value.Select(t => groupOf.GetValueOrDefault(t)).OfType<object>().ToHashSet()),
+            Groups(facts.Traits),
             [
                 .. facts.Applying.DistinctBy(t => t.Group).OrderBy(t => t.Group, StringComparer.OrdinalIgnoreCase)
                     .Select(t => new RecordOffer(FilterKinds.Traits, t.Group, t.Group, new FacetTest(facet, t.Group), tip: t.GroupName == t.Group ? null : t.GroupName)),
-            ]);
+            ],
+            facts.Possible is { } possible ? Groups(possible.Traits) : null);
+
+        Dictionary<FormKey, IReadOnlySet<object>> Groups(IReadOnlyDictionary<FormKey, IReadOnlySet<string>> held) =>
+            held.ToDictionary(r => r.Key, r => (IReadOnlySet<object>)r.Value.Select(t => groupOf.GetValueOrDefault(t)).OfType<object>().ToHashSet());
     }
 
     private static Facet Traits(IFacet facet, RecordFacts facts) => new(
-        facts.Traits.ToDictionary(r => r.Key, r => (IReadOnlySet<object>)r.Value.ToHashSet<object>()),
-        [.. facts.Applying.Select(t => new RecordOffer(FilterKinds.Trait, t.Name, t.QualifiedName, new FacetTest(facet, t.QualifiedName), section: t.Group))]);
+        Keys(facts.Traits),
+        [.. facts.Applying.Select(t => new RecordOffer(FilterKinds.Trait, t.Name, t.QualifiedName, new FacetTest(facet, t.QualifiedName), section: t.Group))],
+        facts.Possible is { } possible ? Keys(possible.Traits) : null);
 
     private static IReadOnlyList<SlotValue> SlotValues(IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> groups) =>
     [

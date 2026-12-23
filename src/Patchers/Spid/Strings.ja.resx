@@ -15,9 +15,6 @@
   <data name="ActorValueFilters" xml:space="preserve">
     <value>ゲーム内でNPCから読み取るアクター値フィルター。そのためシミュレートしません</value>
   </data>
-    <data name="ChanceRoll" xml:space="preserve">
-    <value>確率判定のため。ゲーム内でアクターごとに行われるので、シミュレートしません</value>
-  </data>
   <data name="CountRange" xml:space="preserve">
     <value>個数の範囲。ゲーム内でアクターごとに抽選されるため、シミュレートしません</value>
   </data>

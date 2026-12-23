@@ -57,15 +57,14 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         {
             var position = candidates.Take();
             var node = index.Nodes[position];
-            if (Holds(run.Current, node.Keyword) || HoldsAny(run.Current, _excluding[node.Keyword]))
+            var free = run.Lacks(Holds, node.Keyword).And(run.Try(static (r, keywords) => HoldsAny(r, keywords), _excluding[node.Keyword]).Not());
+            if (free == Verdict.No)
             {
                 continue;
             }
             // a later keyword's filters see this one; an earlier keyword's never do
-            if (FirstMatching(index.Matches[position], run.Current) is var matched and >= 0)
+            if (Add(run, index.Rules[position], free))
             {
-                var line = node.Lines[matched];
-                run.Apply(line.Rule.Changes, line.Rule.Source!);
                 AddAfter(candidates.Added, index.Holding(index.Keys[position]), position);
                 if (index.Texts[position] is { } added)
                 {
@@ -78,7 +77,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
 
     // a record runs as before unless a line added or taken out could be tried on it, at first or for a keyword it gained, or the lines kept run in
     // another order
-    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded)
+    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded)
     {
         if (before is not KidRuntimeLayer earlier || earlier._tweaks != _tweaks || !earlier._exclusions.SetEquals(_exclusions))
         {
@@ -92,7 +91,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         {
             return false;
         }
-        foreach (var keyword in expanded.Select(e => e.Edit.Change).OfType<AddKeyword>().Select(a => a.Keyword))
+        foreach (var keyword in expanded.All.Select(e => e.Change).OfType<AddKeyword>().Select(a => a.Keyword))
         {
             var text = keyword switch
             {
@@ -192,16 +191,25 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         return false;
     }
 
-    private static int FirstMatching(RecordMatch[] lines, EffectiveContext record)
+    // applies the first line that matches, noting those before it that only a roll keeps from being told
+    private static bool Add(RuleRun run, CompiledRule[] lines, Verdict free)
     {
-        for (var i = 0; i < lines.Length; i++)
+        var added = false;
+        foreach (var line in lines)
         {
-            if (lines[i](record) == true)
+            var verdict = run.Try(line).And(free);
+            if (verdict == Verdict.Yes)
             {
-                return i;
+                run.Apply(line.Rule.Changes, line.Rule.Source!);
+                return true;
+            }
+            if (verdict == Verdict.Possible)
+            {
+                run.Possible(line.Rule.Changes, line.Rule.Source!, line.Percent);
+                added = true;
             }
         }
-        return -1;
+        return added;
     }
 
     private static bool Holds(EffectiveContext record, KidKeyword keyword) =>

@@ -15,9 +15,6 @@
   <data name="ActorValueFilters" xml:space="preserve">
     <value>фильтры значений актёра, читаемые у NPC в игре, поэтому не симулируются</value>
   </data>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>бросок шанса, делаемый для каждого персонажа в игре, поэтому не имитируется</value>
-  </data>
   <data name="CountRange" xml:space="preserve">
     <value>диапазон количества, выбираемый для каждого персонажа в игре, поэтому не имитируется</value>
   </data>

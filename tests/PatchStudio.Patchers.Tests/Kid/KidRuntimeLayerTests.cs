@@ -45,7 +45,7 @@ public sealed class KidRuntimeLayerTests
         Added(layer, modlist.Context(bikini)).ShouldBe(["PS_Swim"]);
         layer.Expand(modlist.Context(bikini)).ShouldHaveSingleItem().Source.ShouldBe(new RuleSource("A_KID.ini", 6));
         Added(layer, modlist.Context(leather)).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldStartWith("chance roll");
+        layer.Problems.ShouldBeEmpty();
         marker.FormKey.ShouldNotBe(heavy.FormKey);
         layer.Info.Types.ShouldNotBeNull().ShouldContain("Armor");
         layer.Info.Types.ShouldNotContain("Weapon");
@@ -82,7 +82,7 @@ public sealed class KidRuntimeLayerTests
         bool Alike(IMajorRecordGetter record)
         {
             var context = modlist.Context(record);
-            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            var alike = after.ExpandsAsBefore(before, context, before.Outcome(context));
             if (alike)
             {
                 after.Expand(context).ShouldBe(before.Expand(context));
@@ -105,7 +105,7 @@ public sealed class KidRuntimeLayerTests
         files.Files["A_KID.ini"] = "Keyword = PS_Swim|Armor|*bikini\nKeyword = ArmorHeavy|Armor|*iron";
         var after = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
         var context = files.Context(iron);
-        IReadOnlyList<RuntimeEdit> expanded = [.. before.Expand(context)];
+        var expanded = before.Outcome(context);
 
         modlist.Fails = true;
         Should.Throw<IOException>(() => after.ExpandsAsBefore(before, context, expanded));
@@ -283,5 +283,41 @@ public sealed class KidRuntimeLayerTests
         armor.BodyTemplate = new BodyTemplate { ArmorType = type };
         armor.Keywords = [.. keywords.Select(k => k.ToLink())];
         return armor;
+    }
+
+    [Fact]
+    public void ALineWithAChanceIsPossibleAndSoAreLinesThatTestItsKeyword()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var iron = master.Armors.AddNew("Iron");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Maybe|Armor|NONE|NONE|50
+            Keyword = PS_Chained|Armor|PS_Maybe
+            Keyword = PS_Twice|Armor|NONE|NONE|20
+            Keyword = PS_Twice|Armor|NONE
+            Keyword = PS_Sure|Armor|NONE
+            """;
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.Matches(modlist.Context(iron)).Select(m => (m.Source.Line, m.Decided, m.Roll?.Percent)).ShouldBe(
+            [(1, false, 50), (2, false, 100), (3, false, 20), (4, true, null), (5, true, null)], ignoreOrder: true);
+        layer.Expand(modlist.Context(iron)).Select(e => e.Source.Line).ShouldBe([4, 5], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void ALineOnAKeywordTheRecordMayGainIsRunAgainWhenItChanges()
+    {
+        var iron = Armor("IronHelmet", "Iron Helmet", ArmorType.HeavyArmor);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_KID.ini"] = "Keyword = PS_Maybe|Armor|NONE|NONE|50";
+        var before = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        modlist.Files["A_KID.ini"] = "Keyword = PS_Maybe|Armor|NONE|NONE|50\nKeyword = PS_After|Armor|PS_Maybe";
+        var after = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var context = modlist.Context(iron);
+
+        after.ExpandsAsBefore(before, context, before.Outcome(context)).ShouldBeFalse();
+        after.Outcome(context).Edits.ShouldBeEmpty();
+        after.Outcome(context).All.Count().ShouldBe(2);
     }
 }

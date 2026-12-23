@@ -12,6 +12,6 @@ internal interface IRowTest
     /// <summary>Whether <see cref="Prepare"/> answers at once for the scope.</summary>
     bool Ready(FilterScope scope);
 
-    /// <returns>Whether a row has the value, as the scope leaves the records.</returns>
-    Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel);
+    /// <returns>Whether a row has the value, as the scope leaves the records; null when a roll the game makes decides it.</returns>
+    Task<Func<RecordRowViewModel, bool?>> Prepare(FilterScope scope, CancellationToken cancel);
 }

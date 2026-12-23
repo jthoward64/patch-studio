@@ -87,7 +87,6 @@ public sealed class SpidFallout4Tests
         layer.Expand(modlist.Context(player)).ShouldBeEmpty();
         layer.Problems.Select(p => p.Text).Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
-            "per-actor chance roll, not simulated",
             "actor value filters, not simulated",
             "linked or death distribution, not simulated",
         ], ignoreOrder: true);

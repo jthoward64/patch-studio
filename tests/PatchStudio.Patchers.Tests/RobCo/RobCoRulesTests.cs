@@ -639,7 +639,7 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
-    public void ARollOrAFilterLeftUndecidedAppliesToNothingAndSaysSo()
+    public void ARollIsPossibleAtItsChanceAndAFilterLeftUndecidedSaysSoNeitherApplied()
     {
         var human = _master.Races.AddNew("Human");
         var settler = _master.Npcs.AddNew("Settler");
@@ -650,6 +650,9 @@ public sealed class RobCoRulesTests
 
         layer.ExpandDeclared(_modlist.Context(human)).ShouldBeEmpty();
         layer.ExpandDeclared(_modlist.Context(settler)).ShouldBeEmpty();
+        var possible = layer.Matches(_modlist.Context(human)).ShouldHaveSingleItem();
+        (possible.Decided, possible.Roll!.Percent).ShouldBe((false, 50));
+        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("raceKeyword");
         layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("raceKeyword", StringComparison.Ordinal));
     }
 

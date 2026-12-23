@@ -33,6 +33,10 @@ from the **Filters** menu. A `-` in front of a typed filter excludes instead.
 | `poorfit:women`, `poorfit:men` | which the naked body shows through, with **Mesh shape checks** on |
 | `edited:` | which your project changes |
 
+Some framework rules only have a chance of applying, such as a SPID line which gives a keyword to a quarter of the
+bandits. A record which matches your filters only if such a rule applies is still listed, with "(possible)" after its
+name. This goes for excluding filters as well, since the rule might not apply.
+
 Not every filter applies to every type. **Saved Filters** keeps a set of filters under a name, for use in any project,
 and **Clear All** removes the ones in effect.
 

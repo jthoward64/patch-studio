@@ -42,9 +42,6 @@
   <data name="ProblemLogLine" xml:space="preserve">
     <value>{0} : {1} lignes, par exemple {2}</value>
   </data>
-  <data name="RuleChance" xml:space="preserve">
-    <value>un tirage aléatoire que PatchStudio ne peut pas faire, la ligne ne cible donc aucun enregistrement qui en dépend</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>des filtres que PatchStudio n'évalue pas ({0}), la ligne ne cible donc aucun enregistrement qui en dépend</value>
   </data>

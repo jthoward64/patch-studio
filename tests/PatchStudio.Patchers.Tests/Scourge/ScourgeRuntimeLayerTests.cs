@@ -249,4 +249,30 @@ public sealed class ScourgeRuntimeLayerTests
 
     private static Dictionary<NpcStat, (StatRange Range, string Source)> Ranges(TestModlist modlist, Npc npc) =>
         Layer(modlist).Expand(modlist.Context(npc)).Select(e => ((SetStatRange)e.Edit.Change, e.Source.ToString())).ToDictionary(e => e.Item1.Stat, e => (e.Item1.Range, e.Item2));
+
+    [Fact]
+    public void RangesAreOnlyPossibleOnceAKeywordTheNpcMayCarryDecidesAFilterOrLeavesTheNpcAlone()
+    {
+        Globals("Base", "Health", enable: 1, min: 1, max: 2);
+        Globals("Lucky", "Health", max: 9);
+        var lucky = _mod.Keywords.AddNew("Lucky");
+        var other = _mod.Keywords.AddNew("Other");
+        var npc = Npc("Settler", _human);
+        var modlist = Modlist();
+        const string Races = """
+              Races:
+                - EditorID: HumanRace
+                  FormID: 1
+                  Plugin: Wasteland.esp
+            """;
+        modlist.Files["SCOURGE/1.yaml"] = "First:\n  GlobalVariables:\n    String: Base\n" + Races;
+        modlist.Files["SCOURGE/2.yaml"] = "Second:\n  GlobalVariables:\n    String: Lucky\n  Keywords:\n    - EditorID: Lucky\n      FormID: 0\n      Plugin: Wasteland.esp\n";
+        var layer = Layer(modlist);
+        IEnumerable<(string, double?)> Files(FormKey keyword) => layer.Matches(modlist.MayCarry(npc, keyword)).Select(m => (m.Source.Path, m.Roll?.Percent));
+
+        Files(lucky.FormKey).ShouldBe([("SCOURGE/1.yaml", null), ("SCOURGE/2.yaml", 100)]);
+        Files(other.FormKey).ShouldBe([("SCOURGE/1.yaml", null)]);
+        Files(new FormKey(_scourge.ModKey, 0x100)).ShouldBe([("SCOURGE/1.yaml", 100)]);
+        layer.Expand(modlist.MayCarry(npc, new FormKey(_scourge.ModKey, 0x100))).ShouldBeEmpty();
+    }
 }

@@ -1692,6 +1692,12 @@
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>仅当纹理覆盖也一致时，才视为由相同网格构成的记录</value>
   </data>
+  <data name="RecordsPossible" xml:space="preserve">
+    <value>（可能）</value>
+  </data>
+  <data name="RecordsPossibleTip" xml:space="preserve">
+    <value>是否符合筛选条件由游戏随机决定</value>
+  </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>在 plugin 中：{0}</value>
   </data>

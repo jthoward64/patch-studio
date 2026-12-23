@@ -1731,6 +1731,12 @@
   <data name="RecordsStackCount" xml:space="preserve">
     <value>(+{0})</value>
   </data>
+  <data name="RecordsPossible" xml:space="preserve">
+    <value>(possible)</value>
+  </data>
+  <data name="RecordsPossibleTip" xml:space="preserve">
+    <value>The game rolls for whether it matches the filters</value>
+  </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>In the plugins: {0}</value>
   </data>

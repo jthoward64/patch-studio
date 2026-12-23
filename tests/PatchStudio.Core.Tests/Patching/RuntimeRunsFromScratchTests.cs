@@ -237,7 +237,7 @@ public sealed class RuntimeRunsFromScratchTests
                 .. record.FormKey == echo ? [Named(record, $"{record.Name}{lines.Count}")] : Array.Empty<RuntimeEdit>(),
             ];
 
-            public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
+            public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded) =>
                 before is Lines old && old.Of(record.FormKey).SequenceEqual(Of(record.FormKey)) && (record.FormKey != echo || old.Count == Count);
 
             private int Count => lines.Count;

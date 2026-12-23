@@ -1665,6 +1665,12 @@
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Records nur dann als aus denselben Meshes gebaut werten, wenn auch ihre Textur-Overrides übereinstimmen</value>
   </data>
+  <data name="RecordsPossible" xml:space="preserve">
+    <value>(möglich)</value>
+  </data>
+  <data name="RecordsPossibleTip" xml:space="preserve">
+    <value>Ob er den Filtern entspricht, würfelt das Spiel aus</value>
+  </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>In den Plugins: {0}</value>
   </data>

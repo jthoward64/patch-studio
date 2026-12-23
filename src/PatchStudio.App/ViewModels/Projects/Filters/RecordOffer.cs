@@ -31,6 +31,6 @@ internal sealed class RecordOffer(
 
         public bool Ready(FilterScope scope) => true;
 
-        public Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel) => Task.FromResult<Func<RecordRowViewModel, bool>>(_ => false);
+        public Task<Func<RecordRowViewModel, bool?>> Prepare(FilterScope scope, CancellationToken cancel) => Task.FromResult<Func<RecordRowViewModel, bool?>>(_ => false);
     }
 }

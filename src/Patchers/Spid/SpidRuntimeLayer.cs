@@ -9,8 +9,9 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Spid;
 
 /// <summary>The keywords and items Spell Perk Item Distributor gives NPCs from the _DISTR.ini files installed.</summary>
-/// <remarks>SPID patches an actor's base when the actor loads, so what is decided per actor (chance, actor and location filters, count
-/// ranges, skills and actor values, the leveled and dead traits) is not simulated; the other types it distributes are carried as written.</remarks>
+/// <remarks>SPID patches an actor's base when the actor loads, so what is decided per actor (actor and location filters, count ranges,
+/// skills and actor values, the leveled and dead traits) is not simulated; lines with a chance are possible, and the other types it distributes are carried
+/// as written.</remarks>
 public sealed class SpidRuntimeLayer : RuleRunLayer
 {
     private readonly SpidConfig _config;
@@ -66,7 +67,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
     protected override bool Leaves(string recordType) => recordType != "Npc";
 
     // an NPC runs as before unless a line added or taken out could match it, or the lines kept run in another order or exclusive groups changed
-    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded)
+    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded)
     {
         if (before is not SpidRuntimeLayer earlier || earlier._config.Game != _config.Game)
         {
@@ -145,55 +146,73 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         // each keyword is the NPC's at once, so later keyword lines and the item lines see it
         foreach (var node in plan.Keywords)
         {
-            if (npc.HasKeyword(node.EditorId) || Excluded(plan, npc, node.Keyword))
+            var free = npc.Lacks(node.EditorId).And(Free(plan, npc, node.Keyword));
+            if (free == Verdict.No)
             {
                 continue;
             }
-            if (node.Lines.FirstOrDefault(l => npc.Matches(l) == true) is { } line)
+            foreach (var line in node.Lines)
             {
-                run.Apply([line.Change], line.Entry.Source);
-                npc.Gained(node.EditorId);
+                var verdict = npc.Matches(line).And(free);
+                if (verdict == Verdict.Yes)
+                {
+                    run.Apply([line.Change], line.Entry.Source);
+                    npc.Gained(node.EditorId);
+                    break;
+                }
+                if (verdict == Verdict.Possible)
+                {
+                    run.Possible([line.Change], line.Entry.Source, Percent(line));
+                    npc.MayGain(node.EditorId);
+                }
             }
         }
         // each type's lines see the NPC as the types before leave it, and its results apply after them all
         foreach (var (type, lines) in plan.ByType)
         {
-            foreach (var line in Passing(type, lines, npc, plan, _config.Game))
+            foreach (var (line, certain) in Passing(type, lines, npc, plan, _config.Game))
             {
-                run.Apply([line.Change], line.Entry.Source);
+                if (certain)
+                {
+                    run.Apply([line.Change], line.Entry.Source);
+                }
+                else
+                {
+                    run.Possible([line.Change], line.Entry.Source, Percent(line));
+                }
             }
             npc.Changed();
         }
         return run;
     }
 
+    private static double Percent(SpidResolved line) => Math.Min(line.Entry.Chance, 1) * 100;
+
     // items and packages: every passing line; skin and outfits: the first passing line that changes it, an outfit only on an NPC with one
-    // where the build asks that; the rest: the first passing line for each form the NPC lacks (Distribute.h:50-161)
-    private static List<SpidResolved> Passing(SpidType type, IReadOnlyList<SpidResolved> lines, SpidNpc npc, SpidPlan plan, SpidGame game)
+    // where the build asks that; the rest: the first passing line for each form the NPC lacks (Distribute.h:50-161); a line rolled for leaves the
+    // lines after it their turn
+    private static List<(SpidResolved Line, bool Certain)> Passing(SpidType type, IReadOnlyList<SpidResolved> lines, SpidNpc npc, SpidPlan plan, SpidGame game)
     {
-        List<SpidResolved> passing = [];
+        List<(SpidResolved, bool)> passing = [];
         var decided = new HashSet<Change>();
+        var one = type is SpidType.Skin or SpidType.SleepOutfit or SpidType.Outfit;
+        var dressed = type == SpidType.Outfit && game.OutfitNeedsDefault ? npc.Dressed : Verdict.Yes;
         foreach (var line in lines)
         {
-            if (type is SpidType.Skin or SpidType.SleepOutfit or SpidType.Outfit)
-            {
-                if (type == SpidType.Outfit && game.OutfitNeedsDefault && npc.Holds(new SetLink(RecordLink.DefaultOutfit, null)))
-                {
-                    return [];
-                }
-                if (!npc.Holds(line.Change) && npc.Matches(line) == true)
-                {
-                    return [line];
-                }
-                continue;
-            }
-            if (type is not (SpidType.Item or SpidType.Package) && (decided.Contains(line.Change) || npc.Holds(line.Change) || Excluded(plan, npc, line.Change)))
+            var free = type is SpidType.Item or SpidType.Package ? Verdict.Yes
+                : decided.Contains(line.Change) ? Verdict.No
+                : npc.Lacks(line.Change).And(one ? dressed : Free(plan, npc, line.Change));
+            if (free == Verdict.No || npc.Matches(line).And(free) is not (var verdict and >= Verdict.Possible))
             {
                 continue;
             }
-            if (npc.Matches(line) == true)
+            passing.Add((line, verdict == Verdict.Yes && !(one && passing.Count > 0)));
+            if (verdict == Verdict.Yes)
             {
-                passing.Add(line);
+                if (one)
+                {
+                    break;
+                }
                 decided.Add(line.Change);
             }
         }
@@ -201,11 +220,14 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
     }
 
     // a form is skipped when the NPC has another form of a group holding it
-    private static bool Excluded(SpidPlan plan, SpidNpc npc, Change change) =>
-        change is AddEntry add && plan.Partners.TryGetValue(add.Form, out var partners) && partners.Any(m => npc.Has(m) == true);
+    private static Verdict Free(SpidPlan plan, SpidNpc npc, Change change) =>
+        change is AddEntry add && plan.Partners.TryGetValue(add.Form, out var partners) ? Free(partners.Select(npc.Has)) : Verdict.Yes;
 
     // a keyword is skipped when the NPC has another form of a group holding it
-    private bool Excluded(SpidPlan plan, SpidNpc npc, KeywordRef keyword) =>
+    private Verdict Free(SpidPlan plan, SpidNpc npc, KeywordRef keyword) =>
         keyword is KeywordForm form && plan.Partners.TryGetValue(form.FormKey, out var partners)
-        && partners.Any(m => _modlist.KeywordEditorId(m) is { } id ? npc.HasKeyword(id) : npc.Has(m) == true);
+            ? Free(partners.Select(m => _modlist.KeywordEditorId(m) is { } id ? npc.Keyword(id) : npc.Has(m))) : Verdict.Yes;
+
+    // one only the game can tell counts as not had
+    private static Verdict Free(IEnumerable<Verdict> had) => had.Where(h => h != Verdict.Unknown).Aggregate(Verdict.No, Verdicts.Or).Not();
 }

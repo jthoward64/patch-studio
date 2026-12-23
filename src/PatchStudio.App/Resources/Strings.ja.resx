@@ -1704,6 +1704,12 @@
   <data name="RecordsStackCount" xml:space="preserve">
     <value>（+{0}）</value>
   </data>
+  <data name="RecordsPossible" xml:space="preserve">
+    <value>(可能性あり)</value>
+  </data>
+  <data name="RecordsPossibleTip" xml:space="preserve">
+    <value>フィルターに一致するかどうかはゲーム内の抽選で決まります</value>
+  </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>pluginでの名前：{0}</value>
   </data>

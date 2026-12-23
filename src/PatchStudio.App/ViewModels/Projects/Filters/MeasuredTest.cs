@@ -26,7 +26,7 @@ internal sealed class MeasuredTest(
 
     public bool Ready(FilterScope scope) => Of(scope) is { } known && scope.Rows.All(r => known.Has.ContainsKey(r.Record.FormKey));
 
-    public async Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel)
+    public async Task<Func<RecordRowViewModel, bool?>> Prepare(FilterScope scope, CancellationToken cancel)
     {
         await _finding.WaitAsync(cancel).ConfigureAwait(false);
         try

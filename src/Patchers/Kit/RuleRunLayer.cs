@@ -34,12 +34,15 @@ public abstract class RuleRunLayer : IRuntimeLayer
     public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => Run(record)?.Edits() ?? [];
 
     /// <inheritdoc/>
+    public RuntimeOutcome Outcome(IRecordContext record) => Run(record)?.Outcome() ?? RuntimeOutcome.None;
+
+    /// <inheritdoc/>
     public IEnumerable<RuleMatch> Matches(IRecordContext record) => Run(record)?.Matches ?? [];
 
     /// <inheritdoc/>
     /// <remarks>Alike when neither layer expands records of the type, or both are alike beyond their rules and offer the record the same rules in
     /// the same order.</remarks>
-    public virtual bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
+    public virtual bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded) =>
         before is RuleRunLayer earlier && earlier.GetType() == GetType()
         && ((Leaves(record.RecordType) && earlier.Leaves(record.RecordType))
             || (Alike(earlier) && RulesFor(record, expanded) is { } mine && earlier.RulesFor(record, expanded) is { } theirs && mine.SequenceEqual(theirs)));
@@ -59,5 +62,5 @@ public abstract class RuleRunLayer : IRuntimeLayer
     /// cannot tell.</summary>
     /// <param name="record">As for <see cref="Expand"/>.</param>
     /// <param name="expanded">What a layer of this type expanded the record to.</param>
-    protected virtual IReadOnlyList<Rule>? RulesFor(IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) => null;
+    protected virtual IReadOnlyList<Rule>? RulesFor(IRecordContext record, RuntimeOutcome expanded) => null;
 }

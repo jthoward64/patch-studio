@@ -12,8 +12,8 @@ internal sealed class SlotTest(IReadOnlySet<int> slots, bool only) : IRowTest
 
     public bool Ready(FilterScope scope) => true;
 
-    public Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel) =>
-        Task.FromResult<Func<RecordRowViewModel, bool>>(only
+    public Task<Func<RecordRowViewModel, bool?>> Prepare(FilterScope scope, CancellationToken cancel) =>
+        Task.FromResult<Func<RecordRowViewModel, bool?>>(only
             ? row => row.BipedSlots is { Count: > 0 } used && used.IsSubsetOf(slots)
             : row => row.BipedSlots is { } used && used.Overlaps(slots));
 

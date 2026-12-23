@@ -69,6 +69,16 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
         }
     }
 
+    /// <summary>What <see cref="IsPossible"/> becomes, left by the filter on whichever thread it runs.</summary>
+    public bool Rolled { get; set; }
+
+    /// <summary>Whether it is listed only as a possible match of the filters, one a roll the game makes decides.</summary>
+    public bool IsPossible
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>What the row's shading says.</summary>
     public RowShade Shade => Edited ? RowShade.Edited : RowShade.None;
 

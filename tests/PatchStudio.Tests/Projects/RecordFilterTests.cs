@@ -167,11 +167,11 @@ public sealed class RecordFilterTests
     });
 
     // a value whose test is the one given
-    private sealed class GatedTest(Func<RecordRowViewModel, bool> test) : IRowTest
+    private sealed class GatedTest(Func<RecordRowViewModel, bool?> test) : IRowTest
     {
         public bool Ready(FilterScope scope) => true;
 
-        public Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel) => Task.FromResult(test);
+        public Task<Func<RecordRowViewModel, bool?>> Prepare(FilterScope scope, CancellationToken cancel) => Task.FromResult(test);
     }
 
     private static RecordRowViewModel Row(string editorId, string name, uint id, int[]? slots = null) =>
@@ -183,7 +183,7 @@ public sealed class RecordFilterTests
         private readonly SkyrimMo2 _game = new();
         private readonly BehaviorSubject<FilterScope?> _scopes;
         private readonly IDisposable _tests;
-        private Func<RecordRowViewModel, bool>? _test;
+        private Func<RecordRowViewModel, bool?>? _test;
 
         public Bench()
         {
@@ -230,7 +230,7 @@ public sealed class RecordFilterTests
         {
             _test = null;
             _scopes.OnNext(_scopes.Value! with { Rows = [.. Rows] });
-            await Ui.Until(() => _test is not null && Rows.Where(_test).SequenceEqual(wanted), what, () => string.Join(", ", Rows.Where(_test ?? (_ => false)).Select(r => r.Name)))
+            await Ui.Until(() => _test is not null && Rows.Where(r => _test(r) != false).SequenceEqual(wanted), what, () => string.Join(", ", Rows.Where(r => _test?.Invoke(r) ?? false).Select(r => r.Name)))
                 .ConfigureAwait(true);
         }
 
@@ -242,4 +242,37 @@ public sealed class RecordFilterTests
             _game.Dispose();
         }
     }
+
+    [Fact]
+    public Task ARecordAFrameworkRollsAKeywordForIsListedAsPossibleWhicheverWayTheKeywordIsFilteredBy() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("Lucky", "Sure");
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Iron");
+        armory.Armors.AddNew("Steel");
+        game.Files("Rules", "A_KID.ini", "Keyword = Lucky|Armor|Iron|NONE|50\nKeyword = Sure|Armor|Steel\n");
+        game.Files("Rules", "SKSE/Plugins/po3_Tweaks.dll", "");
+        using var project = ProjectSetup.Open(game.Write(), patchers: [BuiltPatchers.Get("kid")]);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "both armors").ConfigureAwait(true);
+        var records = project.Records!;
+        IEnumerable<string> Listed() => records.Rows.Select(r => $"{r.EditorId}{(r.IsPossible ? " possible" : "")}").Order(StringComparer.Ordinal);
+        async Task Shows(string typed, params string[] wanted)
+        {
+            foreach (var chip in records.Filters.Chips.ToList())
+            {
+                records.Filters.Remove(chip);
+            }
+            records.Filters.Wanted = true;
+            (await records.Filters.AddTypedAsync(typed, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldNotBeNull().Problem.ShouldBeNull();
+            await Ui.Until(() => Listed().SequenceEqual(wanted), typed, () => string.Join(", ", Listed())).ConfigureAwait(true);
+        }
+
+        await Shows("keyword:Lucky", "Iron possible").ConfigureAwait(true);
+        await Shows("-keyword:Lucky", "Iron possible", "Steel").ConfigureAwait(true);
+        await Shows("keyword:Sure", "Steel").ConfigureAwait(true);
+        records.Filters.Chips.Single().Include(records.Filters.OffersOf(FilterKinds.Keyword).Single(o => o.Name == "Lucky"));
+        await Ui.Until(() => Listed().SequenceEqual(["Iron possible", "Steel"]), "either keyword", () => string.Join(", ", Listed())).ConfigureAwait(true);
+        records.Filters.Remove(records.Filters.Chips.Single());
+        await Ui.Until(() => Listed().SequenceEqual(["Iron", "Steel"]), "both again, neither only possible", () => string.Join(", ", Listed())).ConfigureAwait(true);
+    });
 }

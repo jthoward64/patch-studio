@@ -237,4 +237,19 @@ public sealed class TngPatcherTests
         layer.ExpandDeclared(modlist.Context(covering)).ShouldBe([edits[1]]);
         layer.ExpandDeclared(modlist.Context(revealing)).ShouldBe([edits[0]]);
     }
+
+    [Fact]
+    public void AStatusKeywordTheArmorMayCarryMakesTheOneTngGivesOnlyPossible()
+    {
+        var revealing = Armor(_mod, "Revealing", BipedObjectFlag.Body);
+        var other = _mod.Keywords.AddNew("Other");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master, _tng, _mod, _whole);
+        modlist.Files["SKSE/Plugins/TNG/Mod_TNG.ini"] = $"[Armor]\nRevealingRecord = 0x{revealing.FormKey.ID:x}~Mod.esp\n";
+        var layer = BuiltPatchers.Open("tng", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, _addon, _genitalAddon));
+
+        layer.Lines(modlist.MayCarry(revealing, Status(0xFFE))).ShouldBe([(2, 100)]);
+        layer.Expand(modlist.MayCarry(revealing, Status(0xFFE))).ShouldBeEmpty();
+        layer.Lines(modlist.MayCarry(revealing, other.FormKey)).ShouldBe([(2, null)]);
+    }
 }

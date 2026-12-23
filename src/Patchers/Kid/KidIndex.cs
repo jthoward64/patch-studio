@@ -19,11 +19,11 @@ internal sealed class KidIndex
     public KidIndex(IReadOnlyList<KidNode> nodes, IModlistContext modlist)
     {
         Nodes = nodes;
-        Matches = [.. nodes.Select(n => n.Lines.Select(l => l.Rule.Filter.CanMatch ? l.Rule.Filter.Compile(modlist) : Never).ToArray())];
+        Rules = [.. nodes.Select(n => n.Lines.Select(l => CompiledRule.CanApply(l.Rule) ? CompiledRule.Of(l.Rule, modlist) : new CompiledRule(l.Rule, Never)).ToArray())];
         Keys = [.. nodes.Select(n => Key(n.Keyword))];
         Texts = [.. nodes.Select(n => (n.Keyword.EditorId ?? modlist.KeywordEditorId(n.Keyword.Form!.Value)) is { } id ? AsciiText.Lower(id) : null)];
         // a keyword is indexed only when every one of its lines that can match requires one of a known set of keys or texts; one with none is never tried
-        var live = nodes.Select((n, i) => (Node: n, Position: i, Lines: n.Lines.Where(l => l.Rule.Filter.CanMatch).ToList())).Where(n => n.Lines.Count > 0).ToList();
+        var live = nodes.Select((n, i) => (Node: n, Position: i, Lines: n.Lines.Where(l => CompiledRule.CanApply(l.Rule)).ToList())).Where(n => n.Lines.Count > 0).ToList();
         var indexed = live.Where(n => n.Lines.All(l => l.Required is { Count: > 0 } || l.Needles is { Count: > 0 })).ToList();
         _scanned = [.. live.Select(n => n.Position).Except(indexed.Select(n => n.Position))];
         _byKey = indexed.SelectMany(n => n.Lines.SelectMany(l => l.Required ?? []).Distinct().Select(k => (Key: k, n.Position)))
@@ -39,8 +39,8 @@ internal sealed class KidIndex
 
     private static RecordMatch Never { get; } = static _ => false;
 
-    /// <summary>Each node's lines' filters, compiled, in order.</summary>
-    public RecordMatch[][] Matches { get; }
+    /// <summary>Each node's lines, compiled, in order.</summary>
+    public CompiledRule[][] Rules { get; }
 
     /// <summary>Each node's keyword as an index key.</summary>
     public KidKey[] Keys { get; }
@@ -48,7 +48,7 @@ internal sealed class KidIndex
     /// <summary>Each node's keyword's lowercase editor ID; null when it has none.</summary>
     public string?[] Texts { get; }
 
-    /// <summary>The positions to try for a record, in order: those its form, keywords, effect's keywords, plugin, texts and keyword editor IDs make worth trying.</summary>
+    /// <summary>The positions to try for a record, in order: those its form, keywords, effect's keywords, plugin, texts and keyword editor IDs make worth trying, or may.</summary>
     /// <param name="record">The record.</param>
     /// <param name="editorIds">Whether its editor ID exists in game.</param>
     public KidCandidates For(EffectiveContext record, bool editorIds)
@@ -81,6 +81,10 @@ internal sealed class KidIndex
         foreach (var keywordEditorId in record.LoweredKeywordEditorIds)
         {
             _byText.Find(keywordEditorId, positions);
+        }
+        if (record.Possible is { } possible)
+        {
+            positions.UnionWith(For(possible, editorIds).Added);
         }
         return candidates;
     }

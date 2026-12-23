@@ -108,16 +108,21 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         // a filter being typed is no search; only typing waits for a pause
         var searches = this.WhenAnyValue(l => l.Search).Select(s => FilterQuery.Prefixed(s) ? "" : s);
         var filters = searches.Take(1).Concat(searches.Skip(1).Throttle(TimeSpan.FromMilliseconds(250)))
-            .CombineLatest(Filters.Tests(scopes), (search, chips) => (Func<RecordRowViewModel, bool>)new RecordFilter(search, chips).Shows);
+            .CombineLatest(Filters.Tests(scopes), (search, chips) => new RecordFilter(search, chips))
+            .Replay(1)
+            .RefCount();
         _subscriptions.Add(_rows.Connect()
-            .Filter(filters)
+            .Filter(filters.Select(f => (Func<RecordRowViewModel, bool>)f.Shows))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Bind(out _visibleRows)
             .Subscribe(_ =>
             {
                 Summary = Formats.Format(Formats.RecordsSummary, _visibleRows.Count);
+                MarkPossible();
                 ScrollListed();
             }));
+        // after the rows are filtered, as a filter that lists the same rows changes none
+        _subscriptions.Add(filters.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => MarkPossible()));
         var loads = this.WhenAnyValue(l => l.Kind)
             .Merge(_reloads.Select(_ => Kind))
             .Where(k => k is not null)
@@ -139,6 +144,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         _subscriptions.Add(_listRequests.Latest((request, _) => ListedOf(listed, request.Records))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => ShowListed(a.Request, a.Result, ProblemText.Optional(a.Error))));
+    }
+
+    private void MarkPossible()
+    {
+        foreach (var row in _visibleRows)
+        {
+            row.IsPossible = row.Rolled;
+        }
     }
 
     /// <summary>The types to choose from; none until <see cref="Offer"/>.</summary>

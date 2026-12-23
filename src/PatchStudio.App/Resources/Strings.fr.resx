@@ -1680,6 +1680,12 @@
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Considérer que des enregistrements ont les mêmes maillages seulement si leurs remplacements de textures correspondent aussi</value>
   </data>
+  <data name="RecordsPossible" xml:space="preserve">
+    <value>(possible)</value>
+  </data>
+  <data name="RecordsPossibleTip" xml:space="preserve">
+    <value>Le jeu tire au sort sa correspondance avec les filtres</value>
+  </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>Dans les plugins : {0}</value>
   </data>

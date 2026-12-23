@@ -42,9 +42,6 @@
   <data name="ProblemLogLine" xml:space="preserve">
     <value>{0}: строк {1}, например {2}</value>
   </data>
-  <data name="RuleChance" xml:space="preserve">
-    <value>бросок вероятности, который PatchStudio не может сделать, поэтому строка не подходит ни к одной зависящей от него записи</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>фильтры, которые PatchStudio не вычисляет ({0}), поэтому строка не подходит ни к одной зависящей от них записи</value>
   </data>

@@ -268,7 +268,8 @@ public sealed class ProjectSession
                 plain.Add(record);
             }
         }
-        var facts = RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, full), Modlist, r => RuntimeEffects(state, r), r => EffectiveOf(state, r), cancel);
+        var facts = RecordFacts.Of(state.Frameworks.Patchers, state.Replay, Contexts(kind, full), Modlist, r => RuntimeEffects(state, r), r => EffectiveOf(state, r),
+            r => state.Frameworks.Runtime.Rolling(r, state.Replay.EditsOn), cancel);
         if (plain.Count == 0)
         {
             return facts;

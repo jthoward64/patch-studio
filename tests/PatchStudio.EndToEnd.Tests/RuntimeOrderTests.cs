@@ -56,4 +56,29 @@ public sealed class RuntimeOrderTests
         session.Baseline(context).Select(e => e.Edit).ShouldBe([heavy, new Edit(plate.FormKey, new AddBipedSlot(52))]);
         Slots().ShouldBe([32, 52]);
     }
+
+    [Fact]
+    public void WhatKidMayGiveMakesTheSkyPatcherRulesThatTestItPossibleAndNeitherAppliesOne()
+    {
+        using var game = new SkyrimMo2("Lucky", "Sure");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        plate.BodyTemplate = new BodyTemplate { ArmorType = ArmorType.HeavyArmor, FirstPersonFlags = BipedObjectFlag.Body };
+        game.Files("Kid", "Armory_KID.ini", "Keyword = Lucky|Armor|NONE|NONE|25\nKeyword = Sure|Armor|NONE|NONE|100\n");
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher.ini", "[Patcher]\niEnableArmorPatching=1\n");
+        game.Files("SkyPatcher", "SKSE/Plugins/SkyPatcher/armor/a.ini",
+            "filterByKeywords=Lucky:keywordsToAdd=IfLucky\nfilterByKeywordsExcluded=Lucky:keywordsToAdd=IfNot\nfilterByKeywords=Sure:bipedSlotsToAdd=22\nfilterByKeywordsExcluded=Sure:bipedSlotsToAdd=23\n"
+                .Replace("IfLucky", $"Skyrim.esm|{game.Keyword("Lucky").ID:X}", StringComparison.Ordinal).Replace("IfNot", $"Skyrim.esm|{game.Keyword("Sure").ID:X}", StringComparison.Ordinal));
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+        var armor = session.Records.Kind("Armor");
+        var records = session.Records.Catalog(armor).Records;
+        var context = session.Contexts(armor, records).Single();
+
+        var rules = session.Rules(context).Where(r => r.Framework == "SkyPatcher").Select(r => (r.Source!.Line, r.Decided, r.Roll?.Percent)).ToList();
+        rules.ShouldBe([(1, false, 100), (2, false, 100), (3, true, null)]);
+        session.Baseline(context).Where(e => e.Origin is RuntimeOrigin { Framework: "SkyPatcher" }).Select(e => e.Edit.Change).ShouldBe([new AddBipedSlot(52)]);
+        var facts = session.FactsOn(armor, records, TestContext.Current.CancellationToken);
+        facts.Keywords[plate.FormKey].ShouldBe(["Sure"]);
+        facts.Possible!.Keywords[plate.FormKey].ShouldBe(["Lucky"]);
+        facts.Possible.Frameworks.ShouldBeEmpty();
+    }
 }

@@ -4,6 +4,7 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 
 namespace PatchStudio.Patchers.Kit;
 
@@ -27,21 +28,37 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     /// <summary>Every rule applied, in order, and those whose match could not be told; each change a later rule overrides names that rule.</summary>
     public IReadOnlyList<RuleMatch> Matches => RuleOverrides.Mark(_matches, m => m.Source, m => m.Decided, m => m.Changes, (m, changes) => m with { Changes = changes });
 
-    /// <summary>Applies an installed rule when it matches the record as the rules so far leave it.</summary>
-    /// <returns>Whether it matched; null when that cannot be told, and then it is not applied.</returns>
-    public bool? Apply(CompiledRule rule)
+    /// <summary>Whether something holds of the record as the rules so far leave it.</summary>
+    public Verdict Try(RecordMatch match) => Try(static (r, m) => m(r), match);
+
+    /// <inheritdoc cref="Verdicts.Of{T, TAsked}"/>
+    public Verdict Try<TAsked>(Func<EffectiveContext, TAsked, bool?> holds, TAsked asked) => Verdicts.Of(holds, asked, Current, Current.Possible);
+
+    /// <summary>Whether an installed rule applies to the record as the rules so far leave it.</summary>
+    public Verdict Try(CompiledRule rule) => rule.Percent < 100 ? Try(rule.Matches).And(Verdict.Possible) : Try(rule.Matches);
+
+    /// <summary>Whether giving the record what it may hold already does anything.</summary>
+    public Verdict Lacks<TAsked>(Func<EffectiveContext, TAsked, bool> holds, TAsked asked) => Verdicts.Lacks(holds, asked, Current, Current.Possible);
+
+    /// <summary>Applies an installed rule when it matches the record as the rules so far leave it, and notes it when that cannot be told.</summary>
+    public void Apply(CompiledRule rule)
     {
-        var matched = rule.Matches(Current);
         var source = rule.Rule.Source ?? throw new ArgumentException("An installed rule has the line it was read from", nameof(rule));
-        if (matched == true)
+        switch (Try(rule))
         {
-            Apply(rule.Rule.Changes, source);
+            case Verdict.Yes:
+                Apply(rule.Rule.Changes, source);
+                break;
+            case Verdict.Possible:
+                Possible(rule.Rule.Changes, source, rule.Percent);
+                break;
+            case Verdict.Unknown:
+                Undecided(rule.Rule.Changes, source);
+                break;
+            case Verdict.No:
+            default:
+                break;
         }
-        else if (matched is null)
-        {
-            Undecided(rule.Rule.Changes, source);
-        }
-        return matched;
     }
 
     /// <summary>Notes a rule whose match cannot be told, without applying it.</summary>
@@ -54,8 +71,15 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
     /// <param name="source">The rule.</param>
     /// <param name="percent">The chance the rule itself gives.</param>
     /// <param name="oneOf">Changes it makes one of besides.</param>
-    public void Possible(IReadOnlyList<Change> changes, RuleSource source, double percent, IReadOnlyList<Change>? oneOf = null) =>
+    public void Possible(IReadOnlyList<Change> changes, RuleSource source, double percent, IReadOnlyList<Change>? oneOf = null)
+    {
         _matches.Add(new RuleMatch(source, [.. changes.Select(c => new MatchedChange(c))], Decided: false, new RuleRoll(percent, oneOf ?? [])));
+        Current.Possible ??= EffectiveContext.Of(record, _matches.Where(m => m.Decided).SelectMany(Done), modlist);
+        foreach (var change in changes.Concat(oneOf ?? []))
+        {
+            Current.Possible.Apply(change);
+        }
+    }
 
     /// <summary>Notes a rule that matches but gives way whole to another, as a framework that applies only one of its rules does, without applying it.</summary>
     /// <param name="changes">What it would do.</param>
@@ -122,6 +146,13 @@ public sealed class RuleRun(IRecordContext record, IModlistContext modlist)
             }
         }
     }
+
+    /// <summary><see cref="Edits"/>, and what the rules do if every roll comes out right.</summary>
+    public RuntimeOutcome Outcome() => new([.. Edits()], _matches.Exists(m => m.Roll is not null) ? [.. _matches.Where(m => m.Decided || m.Roll is not null).SelectMany(Done)] : null);
+
+    // what a rule does where it applies, but what gives way to another
+    private IEnumerable<Edit> Done(RuleMatch match) =>
+        match.Changes.Where(c => c.OverriddenBy is null).Select(c => c.Change).Concat(match.Roll?.OneOf ?? []).Select(c => new Edit(record.FormKey, c));
 
     /// <summary>
     /// What the rules change, each with the rule that last decided it; field arithmetic as the value it leaves, changes to effects that touched them as made,

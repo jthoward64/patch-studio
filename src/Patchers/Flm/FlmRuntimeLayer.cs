@@ -51,7 +51,7 @@ public sealed class FlmRuntimeLayer : IRuntimeLayer
         record.RecordType == "FormList" && _config.Entries.Count > 0 && _added.Value.TryGetValue(record.FormKey, out var added) ? added : [];
 
     // FLM adds only to form lists
-    public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) => record.RecordType != "FormList";
+    public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded) => record.RecordType != "FormList";
 
     // additions never override one another
     public IEnumerable<RuleMatch> Matches(IRecordContext record) =>

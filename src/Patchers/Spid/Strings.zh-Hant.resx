@@ -15,9 +15,6 @@
   <data name="ActorValueFilters" xml:space="preserve">
     <value>在遊戲中從 NPC 讀取的角色值篩選，因此不模擬</value>
   </data>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>機率判定，於遊戲中依每個角色進行，因此不模擬</value>
-  </data>
   <data name="CountRange" xml:space="preserve">
     <value>數量範圍，於遊戲中依每個角色抽取，因此不模擬</value>
   </data>

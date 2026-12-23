@@ -15,9 +15,6 @@
   <data name="ActorValueFilters" xml:space="preserve">
     <value>actor value filters, not simulated</value>
   </data>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>per-actor chance roll, not simulated</value>
-  </data>
   <data name="CountRange" xml:space="preserve">
     <value>per-actor count range, not simulated</value>
   </data>

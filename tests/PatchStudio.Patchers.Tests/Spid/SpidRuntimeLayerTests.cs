@@ -62,7 +62,6 @@ public sealed class SpidRuntimeLayerTests
         layer.Expand(modlist.Context(player)).ShouldBeEmpty();
         layer.Problems.Select(p => p.Text).Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
-            "per-actor chance roll, not simulated",
             "per-actor count range, not simulated",
             "linked or death distribution, not simulated",
         ], ignoreOrder: true);
@@ -224,7 +223,7 @@ public sealed class SpidRuntimeLayerTests
         bool Alike(IRuntimeLayer after, Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record)
         {
             var context = modlist.Context(record);
-            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            var alike = after.ExpandsAsBefore(before, context, before.Outcome(context));
             if (alike)
             {
                 after.Expand(context).ShouldBe(before.Expand(context));
@@ -234,7 +233,7 @@ public sealed class SpidRuntimeLayerTests
 
         (Alike(forGuard, guard), Alike(forGuard, recruit), Alike(forGuard, bandit), Alike(forGuard, helmet)).ShouldBe((false, false, true, true));
         (Alike(forAny, guard), Alike(forAny, bandit), Alike(forAny, helmet)).ShouldBe((false, false, true));
-        Opened(Lines).ExpandsAsBefore(before, modlist.Context(guard), [.. before.Expand(modlist.Context(guard))]).ShouldBeTrue();
+        Opened(Lines).ExpandsAsBefore(before, modlist.Context(guard), before.Outcome(modlist.Context(guard))).ShouldBeTrue();
     }
 
     private Npc Npc(string editorId, string name, Race race, short level, bool female)
@@ -259,4 +258,112 @@ public sealed class SpidRuntimeLayerTests
         });
 
     // races as the plugins leave them
+
+    [Fact]
+    public void LinesWithAChanceArePossibleAndSoIsWhatLaterLinesMakeOfThem()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        var guild = _master.Factions.AddNew("GuildFaction");
+        var flames = _master.Spells.AddNew("Flames");
+        var frost = _master.Spells.AddNew("Frost");
+        var (rags, silk, mail) = (_master.Outfits.AddNew("Rags"), _master.Outfits.AddNew("Silk"), _master.Outfits.AddNew("Mail"));
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        guard.DefaultOutfit.SetTo(_master.Outfits.AddNew("Plain"));
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Keyword = SPID_Lucky|NONE|NONE|NONE|NONE|NONE|25
+            Keyword = SPID_After|SPID_Lucky
+            Keyword = SPID_Without|-SPID_Lucky
+            Keyword = SPID_Either|Guard,SPID_Lucky
+            Keyword = SPID_Never|Nobody|NONE|NONE|NONE|NONE|50
+            Keyword = SPID_Zero|NONE|NONE|NONE|NONE|NONE|0
+            Keyword = SPID_Twice|NONE|NONE|NONE|NONE|NONE|10
+            Keyword = SPID_Twice|NONE
+            Faction = GuildFaction|NONE|NONE|NONE|NONE|NONE|40
+            Spell = Flames|NONE|GuildFaction
+            Spell = Frost|NONE|NONE|NONE|NONE|NONE|50
+            Spell = Frost|NONE
+            Outfit = Rags|NONE|NONE|NONE|NONE|NONE|30
+            Outfit = Silk|NONE
+            Outfit = Mail|NONE
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, race));
+        var context = modlist.Context(guard);
+
+        layer.Problems.ShouldBeEmpty();
+        layer.Matches(context).Where(m => m.Roll is not null).Select(m => (m.Source.Line, m.Roll!.Percent)).ShouldBe(
+            [(1, 25), (2, 100), (3, 100), (7, 10), (9, 40), (10, 100), (11, 50), (13, 30), (14, 100)], ignoreOrder: true);
+        layer.Matches(context).Where(m => m.Decided).Select(m => m.Source.Line).ShouldBe([4, 8, 12], ignoreOrder: true);
+        Keywords(layer, modlist, guard).ShouldBe(["SPID_Either", "SPID_Twice"], ignoreOrder: true);
+        layer.Expand(context).Select(e => e.Edit.Change).OfType<AddEntry>().ShouldBe([new AddEntry(RecordList.Spells, frost.FormKey)]);
+        layer.Expand(context).Select(e => e.Edit.Change).OfType<SetLink>().ShouldBeEmpty();
+        new[] { guild.FormKey, flames.FormKey, rags.FormKey, silk.FormKey, mail.FormKey }.Distinct().Count().ShouldBe(5);
+    }
+
+    [Fact]
+    public void AKeywordOfAnExclusiveGroupIsOnlyPossibleOnceAnotherOfTheGroupMayBeGiven()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        _master.Keywords.AddNew("GroupA");
+        _master.Keywords.AddNew("GroupB");
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Keyword = GroupA|NONE|NONE|NONE|NONE|NONE|50
+            Keyword = GroupB|NONE
+            ExclusiveGroup = Pair|GroupA,GroupB
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, race));
+
+        layer.Matches(modlist.Context(guard)).Select(m => (m.Source.Line, m.Decided, m.Roll?.Percent)).ShouldBe([(1, false, 50), (2, false, 100)]);
+    }
+
+    [Fact]
+    public void LinesThatTestAKeywordAnEarlierFrameworkMayGiveArePossibleAndOneThatGivesItIsCertain()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        var lucky = _master.Keywords.AddNew("Lucky");
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Keyword = SPID_If|Lucky
+            Keyword = SPID_Not|-Lucky
+            Keyword = SPID_Part|*uck
+            Keyword = SPID_Sure|Guard
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, race));
+
+        layer.Lines(modlist.MayCarry(guard, lucky.FormKey)).ShouldBe([(1, 100), (2, 100), (3, 100), (4, null)], ignoreOrder: true);
+
+        modlist.Files["A_DISTR.ini"] = "Keyword = Lucky|Guard";
+        var giving = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        giving.Connect(new TestRecords(modlist, race));
+        giving.Lines(modlist.MayCarry(guard, lucky.FormKey)).ShouldBe([(1, null)]);
+    }
+
+    [Fact]
+    public void ALineForTheRestOfARollBetweenKeywordsIsPossibleAsAreThoseBeforeIt()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        race.Keywords = [_master.Keywords.AddNew("ActorTypeNPC").ToLink()];
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Keyword = Eager|ActorTypeNPC,-Fixed||||NONE|35!
+            Keyword = Hesitant|ActorTypeNPC,-Fixed,-Eager||||NONE|62!
+            Keyword = Reluctant|ActorTypeNPC,-Fixed,-Eager,-Hesitant
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, race));
+
+        layer.Lines(modlist.Context(guard)).ShouldBe([(1, 35), (2, 62), (3, 100)]);
+        layer.Expand(modlist.Context(guard)).ShouldBeEmpty();
+    }
 }

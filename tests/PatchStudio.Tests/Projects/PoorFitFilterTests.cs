@@ -119,7 +119,7 @@ public sealed class PoorFitFilterTests
         private readonly IDisposable _tests;
         private readonly IReadOnlyList<RecordRowViewModel> _rows;
         private readonly Dictionary<FormKey, int> _numbers;
-        private Func<RecordRowViewModel, bool> _test = _ => true;
+        private Func<RecordRowViewModel, bool?> _test = _ => true;
         private int _stopped;
         private int _holding;
 
@@ -177,7 +177,7 @@ public sealed class PoorFitFilterTests
             _game.Dispose();
         }
 
-        private IEnumerable<int> Shown() => _rows.Where(_test).Select(r => _numbers[r.Record.FormKey]);
+        private IEnumerable<int> Shown() => _rows.Where(r => _test(r) != false).Select(r => _numbers[r.Record.FormKey]);
 
         private async Task<IReadOnlySet<FormKey>> PoorFit(RecordKind kind, IReadOnlyList<RecordSummary> records, MaleFemaleGender sex, CancellationToken cancel)
         {

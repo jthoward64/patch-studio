@@ -20,9 +20,9 @@ internal sealed class DfRuntimeLayer(IModlistContext modlist, DfRules rules) : R
     public override IReadOnlyList<Rule> Rules => [.. rules.Lines.Select(DfRules.AsRule)];
 
     // alike when the entries the record can take, its own and its keywords', are the same
-    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
+    public override bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded) =>
         before is DfRuntimeLayer earlier && Same(earlier, record.FormKey)
-        && record.Keywords.All(k => Same(earlier, k));
+        && record.Keywords.Concat(record.Possible?.Keywords ?? Enumerable.Empty<Mutagen.Bethesda.Plugins.FormKey>()).All(k => Same(earlier, k));
 
     private bool Same(DfRuntimeLayer earlier, Mutagen.Bethesda.Plugins.FormKey form) =>
         Equals(rules.Standing.GetValueOrDefault(form), earlier.Read.Standing.GetValueOrDefault(form));
@@ -32,9 +32,17 @@ internal sealed class DfRuntimeLayer(IModlistContext modlist, DfRules rules) : R
     protected override RuleRun? Run(IRecordContext record)
     {
         var run = new RuleRun(record, modlist);
-        IReadOnlyList<DfEntry> found = rules.Standing.TryGetValue(record.FormKey, out var own)
-            ? [own]
-            : [.. run.Current.Keywords.Select(rules.Standing.GetValueOrDefault).OfType<DfEntry>()];
+        List<DfEntry> Found(IRecordContext item) =>
+            rules.Standing.TryGetValue(record.FormKey, out var own) ? [own] : [.. item.Keywords.Select(rules.Standing.GetValueOrDefault).OfType<DfEntry>()];
+        var found = Found(run.Current);
+        if (run.Current.Possible is { } possible && Found(possible) is var may && !may.ToHashSet().SetEquals(found))
+        {
+            foreach (var entry in found.Union(may))
+            {
+                run.Possible([new SetDescription(entry.Text)], entry.Source, 100);
+            }
+            return run;
+        }
         if (found.Count == 0)
         {
             return null;

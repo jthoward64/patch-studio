@@ -34,6 +34,9 @@ public interface IRecordContext
     /// <summary>The record before any Edit or runtime layer; itself for one as the load order leaves it.</summary>
     IRecordContext Base => this;
 
+    /// <summary>The record with everything runtime frameworks may do to it by a roll done too; null when none rolls for it.</summary>
+    IRecordContext? Possible => null;
+
     /// <summary>The biped slots it takes, by number from 30; null for a record without them.</summary>
     IReadOnlySet<int>? BipedSlots { get; }
 

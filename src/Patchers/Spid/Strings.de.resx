@@ -15,9 +15,6 @@
   <data name="ActorValueFilters" xml:space="preserve">
     <value>Akteurwert-Filter, die im Spiel vom NPC gelesen werden, daher nicht simuliert</value>
   </data>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>ein Zufallswurf, der im Spiel pro Akteur erfolgt und daher nicht simuliert wird</value>
-  </data>
   <data name="CountRange" xml:space="preserve">
     <value>ein Mengenbereich, der im Spiel pro Akteur gewürfelt wird und daher nicht simuliert wird</value>
   </data>

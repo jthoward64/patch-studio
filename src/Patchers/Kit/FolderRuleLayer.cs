@@ -37,7 +37,7 @@ public sealed class FolderRuleLayer : RuleRunLayer
         // each type's rules in folder order, as the folders apply one after another; one that can never match changes nothing
         _rulesByType = byFolder.SelectMany(f => f.RecordTypes.Distinct().Select(t => (Type: t, f.Rules)))
             .GroupBy(f => f.Type, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<Rule>)[.. g.SelectMany(f => f.Rules).Where(r => r.Filter.CanMatch)], StringComparer.Ordinal);
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<Rule>)[.. g.SelectMany(f => f.Rules).Where(CompiledRule.CanApply)], StringComparer.Ordinal);
         var reads = _rulesByType.Values.SelectMany(r => r).SelectMany(r => LinkedTypes(r.Filter)).ToHashSet(StringComparer.Ordinal);
         _linking = _rulesByType.Where(t => t.Value.Any(r => LinkedTypes(r.Filter).Any())).Select(t => t.Key).ToHashSet(StringComparer.Ordinal);
         _byType = _rulesByType.Where(t => !_linking.Contains(t.Key)).ToDictionary(t => t.Key, t => Index(t.Value, modlist), StringComparer.Ordinal);
@@ -91,7 +91,7 @@ public sealed class FolderRuleLayer : RuleRunLayer
     protected override bool Leaves(string recordType) => !_byType.ContainsKey(recordType) && !_linking.Contains(recordType);
 
     // a type whose rules look through a link depends on other records too
-    protected override IReadOnlyList<Rule>? RulesFor(IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) =>
+    protected override IReadOnlyList<Rule>? RulesFor(IRecordContext record, RuntimeOutcome expanded) =>
         _linking.Contains(record.RecordType) ? null : _byType.TryGetValue(record.RecordType, out var rules) ? [.. rules.For(record.FormKey).Select(r => r.Rule)] : [];
 
     private EffectiveContext Apply(IRecordContext record, FormRuleIndex rules)

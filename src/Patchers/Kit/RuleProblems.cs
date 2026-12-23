@@ -9,13 +9,9 @@ namespace PatchStudio.Patchers.Kit;
 /// <summary>What of an installed rule a runtime layer keeps without simulating it.</summary>
 public static class RuleProblems
 {
-    /// <summary>One line per kind: chance rolls and filters left undecided, actions not applied; empty when the rule is fully simulated.</summary>
+    /// <summary>One line per kind: filters left undecided, actions not applied; empty when the rule is fully simulated.</summary>
     public static IEnumerable<UnreadReason> Of(Rule rule)
     {
-        if (Leaves(rule.Filter).OfType<Chance>().Any(c => c.Percent < 100))
-        {
-            yield return UnreadReason.Random(Strings.RuleChance);
-        }
         var filters = Leaves(rule.Filter).OfType<FrameworkFilter>().Select(f => f.Key).Distinct(StringComparer.Ordinal).ToList();
         if (filters.Count > 0)
         {

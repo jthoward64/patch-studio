@@ -46,10 +46,17 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
         return context;
     }
 
+    /// <inheritdoc cref="IRecordContext.Possible"/>
+    /// <remarks>Changes apply to it as well.</remarks>
+    public EffectiveContext? Possible { get; set; } = record.Possible is { } possible ? new(possible, modlist) : null;
+
+    IRecordContext? IRecordContext.Possible => Possible;
+
     /// <summary>Applies a change on top of those before it.</summary>
     /// <returns>Whether it touched the record; a change that sets a part counts even when it sets the value already there.</returns>
     public bool Apply(Change change)
     {
+        Possible?.Apply(change);
         Changes++;
         change = _edits.Remapped(change);
         var part = _edits.Apply(change);

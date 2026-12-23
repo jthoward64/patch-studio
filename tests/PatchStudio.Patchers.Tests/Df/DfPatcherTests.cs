@@ -37,7 +37,7 @@ public sealed class DfPatcherTests
         bool Alike(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record)
         {
             var context = modlist.Context(record);
-            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            var alike = after.ExpandsAsBefore(before, context, before.Outcome(context));
             if (alike)
             {
                 after.Expand(context).ShouldBe(before.Expand(context));
@@ -143,4 +143,20 @@ public sealed class DfPatcherTests
     [Fact]
     public void DoesNotOpenWithoutItsDll() =>
         BuiltPatchers.Get("df").Open(new TestModlist(GameRelease.SkyrimSE, _master), NullLogger.Instance).Session.ShouldBeNull();
+
+    [Fact]
+    public void AKeywordTheItemMayCarryMakesItsDescriptionPossibleButNotOverTheItemsOwn()
+    {
+        var sharp = _master.Keywords.AddNew("PS_Sharp");
+        var sword = _master.Weapons.AddNew("Sword");
+        var plate = _master.Armors.AddNew("Plate");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Dll] = [];
+        modlist.Files["A_DESC.ini"] = $"PS_Sharp|Cuts\n0x{plate.FormKey.ID:X}~Skyrim.esm|Plain\n";
+        var layer = BuiltPatchers.Open("df", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.Lines(modlist.MayCarry(sword, sharp.FormKey)).ShouldBe([(1, 100)]);
+        layer.Expand(modlist.MayCarry(sword, sharp.FormKey)).ShouldBeEmpty();
+        layer.Lines(modlist.MayCarry(plate, sharp.FormKey)).ShouldBe([(2, null)]);
+    }
 }

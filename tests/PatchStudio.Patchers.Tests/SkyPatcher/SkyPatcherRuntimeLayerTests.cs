@@ -34,7 +34,7 @@ public sealed class SkyPatcherRuntimeLayerTests
         bool Alike(IRuntimeLayer after, Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter record)
         {
             var context = modlist.Context(record);
-            var alike = after.ExpandsAsBefore(before, context, [.. before.Expand(context)]);
+            var alike = after.ExpandsAsBefore(before, context, before.Outcome(context));
             if (alike)
             {
                 after.Expand(context).ShouldBe(before.Expand(context));

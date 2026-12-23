@@ -1692,6 +1692,12 @@
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
     <value>Считать записи построенными из одних мешей, только если совпадают и их замены текстур</value>
   </data>
+  <data name="RecordsPossible" xml:space="preserve">
+    <value>(возможно)</value>
+  </data>
+  <data name="RecordsPossibleTip" xml:space="preserve">
+    <value>Соответствие фильтрам игра определяет случайно</value>
+  </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>В plugin: {0}</value>
   </data>

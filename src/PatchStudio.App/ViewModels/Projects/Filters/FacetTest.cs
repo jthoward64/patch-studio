@@ -8,7 +8,7 @@ internal sealed class FacetTest(IFacet facet, object key) : IRowTest
 {
     public bool Ready(FilterScope scope) => facet.Ready(scope);
 
-    public async Task<Func<RecordRowViewModel, bool>> Prepare(FilterScope scope, CancellationToken cancel)
+    public async Task<Func<RecordRowViewModel, bool?>> Prepare(FilterScope scope, CancellationToken cancel)
     {
         var read = await facet.Read(scope).WaitAsync(cancel).ConfigureAwait(false);
         return row => read.Has(row.Record.FormKey, key);

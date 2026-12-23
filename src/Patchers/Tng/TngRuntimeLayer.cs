@@ -70,29 +70,46 @@ internal sealed class TngRuntimeLayer(IModlistContext modlist, ModKey plugin, Tn
                 Hardcoded);
             return run;
         }
-        var loc = TngLoc.Of(record.FormKey);
-        if (_settled.Any(armor.Keywords.Contains)
-            || armor.Entries(RecordList.ArmorAddons) is not { Count: > 0 } addons
-            || armor.Link(RecordLink.Race) is not { } race
-            || inis.IsSkin(loc)
-            || armor.BipedSlots?.Contains(GenitalSlot) == true
-            || _genitalAddons.Value?.Overlaps(addons) == true
-            || (inis.StatusOf(loc, () => armor.BipedSlots?.Contains(BodySlot) == true) ?? Sos(armor)) is not { } entry)
+        var entry = Entry(armor);
+        if (armor.Possible is { } possible && Entry(possible) is var may && !Equals(may, entry))
+        {
+            foreach (var either in new[] { entry, may }.OfType<TngEntry>())
+            {
+                run.Possible(Gives(either), either.Source, 100);
+            }
+            return run;
+        }
+        if (entry is null)
         {
             return null;
         }
-        IReadOnlyList<Change> changes = [new AddKeyword(new KeywordForm(entry.Status.Keyword(plugin)))];
         // TNG marks the other races it serves as it runs, addons' slots are known once the host hands the layer them, and a keyword another
         // framework or the project gives may come after TNG looks
-        if (race != DefaultRace || _genitalAddons.Value is null || (entry.Source == SosKeyword && !PluginGivesSos(record)))
+        if (armor.Link(RecordLink.Race) != DefaultRace || _genitalAddons.Value is null || (entry.Source == SosKeyword && !PluginGivesSos(record)))
         {
-            run.Undecided(changes, entry.Source);
+            run.Undecided(Gives(entry), entry.Source);
         }
         else
         {
-            run.Apply(changes, entry.Source);
+            run.Apply(Gives(entry), entry.Source);
         }
         return run;
+    }
+
+    private Change[] Gives(TngEntry entry) => [new AddKeyword(new KeywordForm(entry.Status.Keyword(plugin)))];
+
+    // what decides the armor's status; null for one TNG leaves alone
+    private TngEntry? Entry(EffectiveContext armor)
+    {
+        var loc = TngLoc.Of(armor.FormKey);
+        return _settled.Any(armor.Keywords.Contains)
+            || armor.Entries(RecordList.ArmorAddons) is not { Count: > 0 } addons
+            || armor.Link(RecordLink.Race) is null
+            || inis.IsSkin(loc)
+            || armor.BipedSlots?.Contains(GenitalSlot) == true
+            || _genitalAddons.Value?.Overlaps(addons) == true
+            ? null
+            : inis.StatusOf(loc, () => armor.BipedSlots?.Contains(BodySlot) == true) ?? Sos(armor);
     }
 
     // the status TNG gives a body armor carrying SOS_Revealing, in any case, that no line names (Inis.cpp:488)

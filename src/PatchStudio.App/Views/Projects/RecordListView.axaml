@@ -188,6 +188,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Name}" ToolTip.Tip="{Binding NameBefore}" />
                 <TextBlock Text="{Binding StackCount}" ToolTip.Tip="{Binding StackNames}" Classes="secondary" VerticalAlignment="Center"
                            IsVisible="{Binding StackCount, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{x:Static res:Strings.RecordsPossible}" ToolTip.Tip="{x:Static res:Strings.RecordsPossibleTip}" Classes="secondary" VerticalAlignment="Center"
+                           IsVisible="{Binding IsPossible}" />
               </StackPanel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>

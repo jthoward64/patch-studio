@@ -111,11 +111,11 @@ public sealed class RuntimeChain
         {
             if (!Keeps(run, stamp, count))
             {
-                return [.. outputs.SelectMany(o => o)];
+                return [.. outputs.SelectMany(o => o.Edits)];
             }
             if (!run.Effects.TryGetValue(count, out var effects))
             {
-                run.Effects[count] = effects = [.. run.Outputs.Take(count).SelectMany(o => o)];
+                run.Effects[count] = effects = [.. run.Outputs.Take(count).SelectMany(o => o.Edits)];
             }
             return effects;
         }
@@ -129,6 +129,12 @@ public sealed class RuntimeChain
         .. Layers.SelectMany((layer, i) => (Untrusted.Try(() => Calling(all, () => layer.Matches(Handed(record, i, all)).ToList())) ?? [])
             .Select(m => new RecordRule(layer.Info.Name, _modOf(m.Source.Path), m.Source, m.Changes, m.Decided, Roll: m.Roll))),
     ];
+
+    /// <summary>The layers that may change the record besides what <see cref="Effects"/> gives, by a roll the game makes, by name.</summary>
+    /// <param name="record">The record as the load order leaves it.</param>
+    /// <param name="all">As for <see cref="Effects"/>.</param>
+    public IReadOnlyList<string> Rolling(IRecordContext record, ILookup<FormKey, AppliedEdit> all) =>
+        [.. Bring(RunOf(record, all), record, all, StampOf(all), Layers.Count).Zip(Layers).Where(o => o.First.Rolled is not null).Select(o => o.Second.Info.Name)];
 
     /// <summary>The record as its Edits and the first <paramref name="count"/> layers leave it: the same object while none of that changes, so what
     /// patchers keep by record holds; callers only read it.</summary>
@@ -228,7 +234,7 @@ public sealed class RuntimeChain
     // alike, does; one replaced does when it says so; a layer reading across records after one replaced does only for a type its reading cannot change
     private void Carry(RuntimeChain before, Run old, Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all)
     {
-        IReadOnlyList<AppliedEdit>[] outputs;
+        Output[] outputs;
         Dictionary<int, EffectiveContext> handedBefore;
         long[]? seen;
         lock (old)
@@ -247,13 +253,14 @@ public sealed class RuntimeChain
             if (replaced)
             {
                 var handed = handedBefore.GetValueOrDefault(i) ?? Leaving(run.Project, record, run.Outputs);
-                var expanded = outputs[i].Select(a => new RuntimeEdit(a.Edit, RuntimeOf(a.Origin).Rule)).ToList();
+                var expanded = new RuntimeOutcome([.. outputs[i].Edits.Select(a => new RuntimeEdit(a.Edit, RuntimeOf(a.Origin).Rule))], outputs[i].Rolled);
                 if (!(Untrusted.Run(() => Calling(all, () => layer.ExpandsAsBefore(before.Layers[i], handed, expanded))).TryGet(out var alike, out _) && alike))
                 {
                     break;
                 }
             }
-            run.Outputs.Add(i < _firstReplaced ? outputs[i] : [.. outputs[i].Select(a => new AppliedEdit(a.Edit, _origin(RuntimeOf(a.Origin), a.Edit)))]);
+            run.Outputs.Add(i < _firstReplaced ? outputs[i]
+                : outputs[i] with { Edits = [.. outputs[i].Edits.Select(a => new AppliedEdit(a.Edit, _origin(RuntimeOf(a.Origin), a.Edit)))] });
         }
         // the same objects handed on, so what a layer keeps by record holds
         foreach (var (count, handed) in handedBefore.Where(h => h.Key <= run.Outputs.Count))
@@ -285,18 +292,25 @@ public sealed class RuntimeChain
         }
     }
 
-    private EffectiveContext Leaving(IReadOnlyList<Edit> project, IRecordContext record, IEnumerable<IReadOnlyList<AppliedEdit>> outputs) =>
-        EffectiveContext.Of(record, [.. project, .. outputs.SelectMany(o => o).Select(e => e.Edit)], _modlist);
+    private EffectiveContext Leaving(IReadOnlyList<Edit> project, IRecordContext record, IReadOnlyList<Output> outputs)
+    {
+        var context = EffectiveContext.Of(record, [.. project, .. outputs.SelectMany(o => o.Edits).Select(e => e.Edit)], _modlist);
+        if (outputs.Any(o => o.Rolled is not null))
+        {
+            context.Possible = EffectiveContext.Of(record, [.. project, .. outputs.SelectMany(o => o.Rolled ?? o.Edits.Select(e => e.Edit))], _modlist);
+        }
+        return context;
+    }
 
     // as above, the one handed at an earlier layer again while no layer since gave Edits
-    private EffectiveContext Leaving(IReadOnlyList<Edit> project, IRecordContext record, List<IReadOnlyList<AppliedEdit>> outputs, (EffectiveContext Context, int At)? last)
+    private EffectiveContext Leaving(IReadOnlyList<Edit> project, IRecordContext record, List<Output> outputs, (EffectiveContext Context, int At)? last)
     {
         if (last is { } earlier)
         {
             var unchanged = true;
             for (var i = earlier.At; i < outputs.Count && unchanged; i++)
             {
-                unchanged = outputs[i].Count == 0;
+                unchanged = outputs[i] is { Edits.Count: 0, Rolled: null };
             }
             if (unchanged)
             {
@@ -308,9 +322,9 @@ public sealed class RuntimeChain
 
     // what the first count layers do to the record, kept on its run while it is asked with the same Edits of every record
     // the run is locked only between layers, never while one runs, so a layer reading other records, this one among them, waits on no other's
-    private List<IReadOnlyList<AppliedEdit>> Bring(Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all, long stamp, int count)
+    private List<Output> Bring(Run run, IRecordContext record, ILookup<FormKey, AppliedEdit> all, long stamp, int count)
     {
-        var outputs = new List<IReadOnlyList<AppliedEdit>>();
+        var outputs = new List<Output>();
         (EffectiveContext Context, int At)? last = null;
         while (true)
         {
@@ -332,10 +346,7 @@ public sealed class RuntimeChain
                     last = (handed, outputs.Count);
                 }
             }
-            var output = handed is null ? [] : Untrusted.Try(() => Calling(all, () => layer.Expand(handed)
-                .Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
-                .Select(e => new AppliedEdit(e.Edit, _origin(new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path)), e.Edit)))
-                .ToList())) ?? [];
+            var output = handed is null ? Output.None : Untrusted.Try(() => Calling(all, () => Told(layer, layer.Outcome(handed)))) ?? Output.None;
             lock (run)
             {
                 // another asker may have run the layer meanwhile, or asked with other Edits
@@ -347,6 +358,13 @@ public sealed class RuntimeChain
             outputs.Add(output);
         }
     }
+
+    private Output Told(IRuntimeLayer layer, RuntimeOutcome outcome) => outcome is { Edits.Count: 0, Rolled: null } ? Output.None : new(
+        [
+            .. outcome.Edits.Where(e => layer.Info.Changes.Contains(e.Edit.Change.GetType()))
+                .Select(e => new AppliedEdit(e.Edit, _origin(new RuntimeOrigin(layer.Info.Name, e.Source, _modOf(e.Source.Path)), e.Edit))),
+        ],
+        outcome.Rolled);
 
     // drops what layers did that other Edits of every record may change for a record of the type; the caller holds the run
     private void Align(Run run, string recordType, ILookup<FormKey, AppliedEdit> all, long stamp)
@@ -414,6 +432,12 @@ public sealed class RuntimeChain
         return Layers.Count;
     }
 
+    // what a layer does to a record, as its RuntimeOutcome tells it
+    private sealed record Output(IReadOnlyList<AppliedEdit> Edits, IReadOnlyList<Edit>? Rolled)
+    {
+        public static Output None { get; } = new([], null);
+    }
+
     // a record's run: the Edits it was handed before any layer, every record's Edits when last run, and each layer's Edits as far as it has gone
     private sealed class Run(IReadOnlyList<Edit> project, IRecordContext @base)
     {
@@ -434,7 +458,7 @@ public sealed class RuntimeChain
         // each reading layer's version when the outputs were last aligned
         public long[]? Versions { get; set; }
 
-        public List<IReadOnlyList<AppliedEdit>> Outputs { get; } = [];
+        public List<Output> Outputs { get; } = [];
 
         // the record handed to the layer at each index, as the layers before it leave it
         public Dictionary<int, EffectiveContext> Handed { get; } = [];

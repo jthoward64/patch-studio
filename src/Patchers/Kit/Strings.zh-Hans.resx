@@ -48,9 +48,6 @@
   <data name="ProblemLogLine" xml:space="preserve">
     <value>{0}：{1} 行，例如 {2}</value>
   </data>
-  <data name="RuleChance" xml:space="preserve">
-    <value>PatchStudio 无法进行的概率判定，因此该行不匹配任何依赖它的记录</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>PatchStudio 不评估的筛选（{0}），因此该行不匹配任何依赖它们的记录</value>
   </data>

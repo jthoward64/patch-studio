@@ -479,6 +479,28 @@ public sealed class RuntimeChainTests
         return new(edits);
     }
 
+    [Fact]
+    public void ALaterLayerIsHandedWhatEarlierOnesMayDoBesidesWhatTheyDo()
+    {
+        List<(string? Name, string? Possible)> handed = [];
+        Layer Seeing() => new(r =>
+        {
+            handed.Add((r.Name, r.Possible?.Name));
+            return [];
+        });
+        var rolling = new Layer(r => [new Edit(r.FormKey, new SetName("Sure"))], typeof(SetName)) { Rolled = r => [new Edit(r.FormKey, new SetName("Sure")), new Edit(r.FormKey, new SetName("Lucky"))] };
+        var after = new Layer(r => [new Edit(r.FormKey, new SetField(RecordField.Weight, 3))], typeof(SetField));
+        var chain = Chain(Seeing(), rolling, after, Seeing());
+        var context = _modlist.Context(_cuirass);
+
+        chain.Effects(context, 4, _edits).Select(e => e.Edit.Change).ShouldBe([new SetName("Sure"), new SetField(RecordField.Weight, 3)]);
+
+        handed.ShouldBe([(context.Name, null), ("Sure", "Lucky")]);
+        var possible = chain.Effective(context, 4, _edits).Possible.ShouldNotBeNull();
+        (possible.Name, possible.Field(RecordField.Weight)).ShouldBe(("Lucky", 3));
+        chain.Rolling(context, _edits).ShouldBe(["layer"]);
+    }
+
     private RuntimeChain Chain(params IRuntimeLayer[] layers) => Chain(type => type == "Weapon" ? [_modlist.Context(_sword)] : [], layers);
 
     private RuntimeChain Chain(Func<string, IReadOnlyList<IRecordContext>> recordsOf, params IRuntimeLayer[] layers) =>
@@ -494,6 +516,8 @@ public sealed class RuntimeChainTests
 
         public Func<IRecordContext, bool>? AsBefore { get; init; }
 
+        public Func<IRecordContext, IReadOnlyList<Edit>>? Rolled { get; init; }
+
         public Action<IRuntimeRecords>? Connected { get; init; }
 
         public RuntimeLayerInfo Info => new("layer", changes.ToHashSet(), new RuntimeStage(ExtenderMessage.SkseDataLoaded, "layer.dll"), Reads: Reads, ReadsChange: ReadsChange, Types: Types);
@@ -504,6 +528,8 @@ public sealed class RuntimeChainTests
 
         public IEnumerable<RuntimeEdit> Expand(IRecordContext record) => expand(record).Select(e => new RuntimeEdit(e, Line));
 
-        public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, IReadOnlyList<RuntimeEdit> expanded) => AsBefore?.Invoke(record) ?? false;
+        public RuntimeOutcome Outcome(IRecordContext record) => new([.. Expand(record)], Rolled?.Invoke(record));
+
+        public bool ExpandsAsBefore(IRuntimeLayer before, IRecordContext record, RuntimeOutcome expanded) => AsBefore?.Invoke(record) ?? false;
     }
 }

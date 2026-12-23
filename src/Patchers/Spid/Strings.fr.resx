@@ -15,9 +15,6 @@
   <data name="ActorValueFilters" xml:space="preserve">
     <value>des filtres de valeurs d'acteur, lus sur le PNJ en jeu, donc non simulés</value>
   </data>
-  <data name="ChanceRoll" xml:space="preserve">
-    <value>un tirage aléatoire, effectué pour chaque acteur en jeu, donc non simulé</value>
-  </data>
   <data name="CountRange" xml:space="preserve">
     <value>une plage de quantité, tirée pour chaque acteur en jeu, donc non simulée</value>
   </data>

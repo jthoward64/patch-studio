@@ -113,8 +113,14 @@ internal static class QtIniValue
         }
     }
 
-    public static string UnwrapByteArray(string value) =>
-        value.StartsWith("@ByteArray(", StringComparison.Ordinal) && value.EndsWith(')', StringComparison.Ordinal)
-            ? value["@ByteArray(".Length..^1]
-            : value;
+    // each character stands for one byte of UTF-8 text
+    public static string UnwrapByteArray(string value)
+    {
+        if (!value.StartsWith("@ByteArray(", StringComparison.Ordinal) || !value.EndsWith(')', StringComparison.Ordinal))
+        {
+            return value;
+        }
+        var bytes = value["@ByteArray(".Length..^1];
+        return bytes.Any(c => c > 0xFF) ? bytes : Encoding.UTF8.GetString(Encoding.Latin1.GetBytes(bytes));
+    }
 }

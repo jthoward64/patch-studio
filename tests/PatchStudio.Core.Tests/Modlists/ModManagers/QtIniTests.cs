@@ -13,6 +13,11 @@ public sealed class QtIniTests
         QtIni.Parse(["[General]", @"gamePath=@ByteArray(C:\\Games\\Skyrim Special Edition)"])
             .Get("General/gamePath").ShouldBe(@"C:\Games\Skyrim Special Edition");
 
+    // as QSettings writes the path's UTF-8 bytes
+    [Fact]
+    public void AByteArrayPathIsReadAsUtf8() =>
+        QtIni.Parse(["[General]", @"gamePath=@ByteArray(C:\\Spi\xc3\xabl\\Skyrim)"]).Get("General/gamePath").ShouldBe("C:\\Spi\u00ebl\\Skyrim");
+
     [Fact]
     public void KeysBeforeAnySectionAreGeneral() =>
         QtIni.Parse(["gameName=Skyrim Special Edition"]).Get("General/gameName").ShouldBe("Skyrim Special Edition");

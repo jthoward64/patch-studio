@@ -34,7 +34,7 @@ internal static class Credits
             "ReactiveUI.SourceGenerators",
         ]),
         new("Splat", "MIT", ["Splat", "Splat.Builder", "Splat.Core", "Splat.Logging"]),
-        new("Reactive Extensions", "MIT", ["System.Reactive", "System.Interactive.Async", "System.Linq.Async"]),
+        new("Reactive Extensions", "MIT", ["System.Reactive", "System.Interactive.Async"]),
         new("DynamicData", "MIT", ["DynamicData"]),
         new("Aura3D", "MIT", ["Aura3D.Avalonia", "Aura3D.Core"]),
         new("Silk.NET", "MIT", ["Silk.NET.Core", "Silk.NET.Maths", "Silk.NET.OpenGLES"]),
@@ -122,9 +122,8 @@ internal static class Credits
             ["System.IO.Abstractions", "TestableIO.System.IO.Abstractions", "TestableIO.System.IO.Abstractions.Wrappers", "Testably.Abstractions.FileSystem.Interface"]),
         new(".NET libraries", "MIT",
         [
-            "Microsoft.Extensions.Logging", "Microsoft.Extensions.Logging.Abstractions", "Microsoft.Extensions.DependencyInjection",
-            "Microsoft.Extensions.DependencyInjection.Abstractions", "Microsoft.Extensions.DependencyModel", "Microsoft.DotNet.PlatformAbstractions",
-            "System.Collections.Immutable", "System.IO.Hashing", "System.IO.Pipelines", "System.Text.Encoding.CodePages",
+            "Microsoft.Extensions.Logging", "Microsoft.Extensions.DependencyInjection", "Microsoft.Extensions.DependencyModel",
+            "Microsoft.DotNet.PlatformAbstractions", "System.IO.Hashing",
         ]),
     ];
 }

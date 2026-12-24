@@ -54,7 +54,7 @@ modules:
         DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
         MSBUILDDISABLENODEREUSE: '1'
         # PGMutagen's own restore, inside PGPatcher's CMake
-        RestoreSources: /run/build/patchstudio/nuget-sources
+        RestoreSources: /run/build/patchstudio/nuget-sources;/usr/lib/sdk/dotnet11/nuget/packages
         # PGPatcher's ports, offline: downloads from vcpkg-assets by checksum, registries from the vcpkg checkout
         VCPKG_ROOT: /run/build/patchstudio/vcpkg
         X_VCPKG_ASSET_SOURCES: x-azurl,file:///run/build/patchstudio/vcpkg-assets;x-block-origin

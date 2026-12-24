@@ -30,6 +30,9 @@
   <data name="SkillFilters" xml:space="preserve">
     <value>スキルフィルター。ゲーム内ではクラスとレベルから決まるため、シミュレートしません</value>
   </data>
+  <data name="UnreadableLine" xml:space="preserve">
+    <value>SPIDが読み取れない行のため、スキップされます</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>ゲーム内でNPCにキーワード、アイテム、勢力、パーク、呪文、パッケージ、服装を与える_DISTR.ini</value>
   </data>

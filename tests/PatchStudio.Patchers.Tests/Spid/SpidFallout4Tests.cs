@@ -89,6 +89,7 @@ public sealed class SpidFallout4Tests
         [
             "actor value filters, not simulated",
             "linked or death distribution, not simulated",
+            "line cannot be read by SPID; skipped",
         ], ignoreOrder: true);
         layer.Problems.SelectMany(p => p.Files).Distinct().ShouldBe(["A_DISTR.ini"]);
     }

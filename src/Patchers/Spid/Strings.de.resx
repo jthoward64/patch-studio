@@ -30,6 +30,9 @@
   <data name="SkillFilters" xml:space="preserve">
     <value>Fertigkeitsfilter, die sich im Spiel aus Klasse und Level ergeben und daher nicht simuliert werden</value>
   </data>
+  <data name="UnreadableLine" xml:space="preserve">
+    <value>eine Zeile, die SPID nicht lesen kann und daher überspringt</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Eine _DISTR.ini, die NPCs im Spiel Schlüsselwörter, Gegenstände, Fraktionen, Perks, Zauber, Pakete und Outfits gibt</value>
   </data>

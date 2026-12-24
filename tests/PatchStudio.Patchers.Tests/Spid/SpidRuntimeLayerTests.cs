@@ -346,6 +346,27 @@ public sealed class SpidRuntimeLayerTests
     }
 
     [Fact]
+    public void ALineSpidCannotReadIsNamedAsSkipped()
+    {
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_DISTR.ini"] = """
+            Keyword = PS_A|NONE
+            Keyword = PS_B|NONE|NONE|high
+            Keywrd = PS_C|NONE
+            ExclusiveGroup = Pick
+            """;
+
+        var problem = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem().Problems.ShouldHaveSingleItem();
+
+        problem.Kind.ShouldBe(UnreadKind.Skipped);
+        problem.Files.ShouldBe(["A_DISTR.ini"]);
+        foreach (var line in (int[])[2, 3, 4])
+        {
+            problem.Text.ShouldContain($"A_DISTR.ini:{line}", Case.Sensitive);
+        }
+    }
+
+    [Fact]
     public void AFormFilterNeverFindsAKeywordNorOneInAFormList()
     {
         var race = _master.Races.AddNew("NordRace");

@@ -98,6 +98,7 @@ internal sealed class SpidConfig(SpidGame game)
         }
         if (SpidLineParser.Parse(key, value, source, game) is not { } entry)
         {
+            Note(UnreadReason.Skipped(Strings.UnreadableLine), where);
             return;
         }
         _entries.Add(entry);
@@ -113,6 +114,7 @@ internal sealed class SpidConfig(SpidGame game)
         var sections = value.Split('|');
         if (sections.Length != 2 || sections[1].Length == 0)
         {
+            Note(UnreadReason.Skipped(Strings.UnreadableLine), source.ToString());
             return;
         }
         List<(SpidReference, bool)> forms = [];
@@ -121,6 +123,7 @@ internal sealed class SpidConfig(SpidGame game)
             var removed = piece.StartsWith('-', StringComparison.Ordinal);
             if (SpidReference.Parse(removed ? piece[1..] : piece) is not { } reference)
             {
+                Note(UnreadReason.Skipped(Strings.UnreadableLine), source.ToString());
                 return;
             }
             forms.Add((reference, removed));

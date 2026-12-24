@@ -30,6 +30,9 @@
   <data name="SkillFilters" xml:space="preserve">
     <value>des filtres de compétence, qui proviennent de la classe et du niveau en jeu, donc non simulés</value>
   </data>
+  <data name="UnreadableLine" xml:space="preserve">
+    <value>une ligne que SPID ne peut pas lire, donc il l'ignore</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Un _DISTR.ini qui donne en jeu aux PNJ mots-clés, objets, factions, atouts, sorts, paquets et tenues</value>
   </data>

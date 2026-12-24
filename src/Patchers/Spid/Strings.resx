@@ -30,6 +30,9 @@
   <data name="SkillFilters" xml:space="preserve">
     <value>skill filters, not simulated</value>
   </data>
+  <data name="UnreadableLine" xml:space="preserve">
+    <value>line cannot be read by SPID; skipped</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>_DISTR.ini file for NPC keywords, items, factions, perks, spells, packages and outfits</value>
   </data>

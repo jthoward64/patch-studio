@@ -30,6 +30,9 @@
   <data name="SkillFilters" xml:space="preserve">
     <value>技能篩選條件，於遊戲中取決於職業與等級，因此不模擬</value>
   </data>
+  <data name="UnreadableLine" xml:space="preserve">
+    <value>SPID 無法讀取的行，因此會略過</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>在遊戲中為 NPC 分配關鍵字、物品、派系、天賦、法術、行為包與服裝的 _DISTR.ini</value>
   </data>

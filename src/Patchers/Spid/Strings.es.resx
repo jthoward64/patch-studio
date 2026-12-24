@@ -30,6 +30,9 @@
   <data name="SkillFilters" xml:space="preserve">
     <value>filtros de habilidad, que en el juego provienen de la clase y el nivel, por lo que no se simulan</value>
   </data>
+  <data name="UnreadableLine" xml:space="preserve">
+    <value>una línea que SPID no puede leer, por lo que la omite</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Un _DISTR.ini que da a los PNJ palabras clave, objetos, facciones, ventajas, hechizos, paquetes y atuendos en el juego</value>
   </data>

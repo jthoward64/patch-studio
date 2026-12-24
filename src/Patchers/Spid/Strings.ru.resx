@@ -30,6 +30,9 @@
   <data name="SkillFilters" xml:space="preserve">
     <value>фильтры навыков, которые в игре берутся из класса и уровня, поэтому не имитируются</value>
   </data>
+  <data name="UnreadableLine" xml:space="preserve">
+    <value>строка, которую SPID не может прочитать и поэтому пропускает</value>
+  </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>_DISTR.ini, который выдаёт NPC в игре ключевые слова, предметы, фракции, перки, заклинания, пакеты и комплекты одежды</value>
   </data>

@@ -91,8 +91,8 @@ public sealed class HeelHeights(ProjectSession session)
         {
             using var document = JsonDocument.Parse(json ?? "");
             return document.RootElement.ValueKind != JsonValueKind.Array ? null : document.RootElement.EnumerateArray()
-                .Where(e => e.ValueKind == JsonValueKind.Object && e.TryGetProperty("name", out var name) && name.GetString() == "NPC" && e.TryGetProperty("pos", out var pos) && pos.GetArrayLength() == 3)
-                .Select(e => (float?)e.GetProperty("pos")[2].GetSingle())
+                .Where(e => e.ValueKind == JsonValueKind.Object && e.TryGetProperty("name", out var name) && AsText(name) == "NPC" && e.TryGetProperty("pos", out var pos) && pos.ValueKind == JsonValueKind.Array && pos.GetArrayLength() == 3)
+                .Select(e => e.GetProperty("pos")[2] is { ValueKind: JsonValueKind.Number } up ? (float?)up.GetSingle() : null)
                 .FirstOrDefault();
         }
         catch (JsonException)
@@ -122,6 +122,10 @@ public sealed class HeelHeights(ProjectSession session)
         try
         {
             using var document = JsonDocument.Parse(stream, new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return;
+            }
             foreach (var group in document.RootElement.EnumerateObject().Where(g => g.Value.ValueKind == JsonValueKind.Array))
             {
                 foreach (var entry in group.Value.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.Object))
@@ -130,7 +134,7 @@ public sealed class HeelHeights(ProjectSession session)
                     {
                         continue;
                     }
-                    if (entry.TryGetProperty("key", out var key) && key.GetString() is { Length: > 0 } mesh)
+                    if (entry.TryGetProperty("key", out var key) && AsText(key) is { Length: > 0 } mesh)
                     {
                         heights[Normalize(mesh)] = height;
                     }
@@ -152,18 +156,20 @@ public sealed class HeelHeights(ProjectSession session)
     // gender 0 the male model, 1 the female, 2 both; 3, an object modification's, is not read
     private static IEnumerable<string>? Models(ProjectSession session, string plugin, JsonElement id, JsonElement entry)
     {
-        var raw = id.ValueKind == JsonValueKind.String ? id.GetString() : id.ValueKind == JsonValueKind.Number ? id.GetUInt32().ToString("X", CultureInfo.InvariantCulture) : null;
+        var raw = id.ValueKind == JsonValueKind.Number && id.TryGetUInt32(out var number) ? number.ToString("X", CultureInfo.InvariantCulture) : AsText(id);
         if (!ModKey.TryFromFileName(plugin, out var mod) || !uint.TryParse(raw, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var local))
         {
             return null;
         }
-        var gender = entry.TryGetProperty("gender", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt32() : 1;
+        var gender = entry.TryGetProperty("gender", out var g) && g.ValueKind == JsonValueKind.Number && g.TryGetInt32(out var given) ? given : 1;
         var key = new FormKey(mod, local & 0xFFFFFF);
         IReadOnlyList<RecordKind> kinds = session.Records.FindKind("ArmorAddon") is { } kind ? [kind] : [];
         return session.Records.ResolveAmong([key], kinds).GetValueOrDefault(key)?.Record is Fallout4.IArmorAddonGetter addon
             ? new[] { gender is 0 or 2 ? addon.WorldModel?.Male?.File?.GivenPath : null, gender is 1 or 2 ? addon.WorldModel?.Female?.File?.GivenPath : null }.OfType<string>()
             : null;
     }
+
+    private static string? AsText(JsonElement value) => value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     private static float? Value(JsonElement entry) =>
         !entry.TryGetProperty("value", out var value) ? null

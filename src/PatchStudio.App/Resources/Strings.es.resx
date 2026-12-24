@@ -699,6 +699,15 @@
   <data name="SettingsUnread" xml:space="preserve">
     <value>No se pudo leer {0}, así que se usan sus valores predeterminados. Al guardar, el archivo antiguo se conserva como {1}.</value>
   </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Proyecto modificado en el disco</value>
+  </data>
+  <data name="OverwriteMessage" xml:space="preserve">
+    <value>Otra ventana guardó {0}, u otro programa lo cambió, desde que se abrió o guardó aquí. Al sobrescribir se descartan esos cambios.</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>_Sobrescribir</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problemas</value>
   </data>
@@ -4325,6 +4334,9 @@
   </data>
   <data name="ProblemProjectFolderGone" xml:space="preserve">
     <value>{0}: no se encuentra la carpeta del proyecto; no se ha guardado nada</value>
+  </data>
+  <data name="ProblemProjectFilesChanged" xml:space="preserve">
+    <value>{0}: algo más lo ha cambiado desde que se abrió o guardó aquí; no se ha guardado nada</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Pasos de deshacer guardados</value>

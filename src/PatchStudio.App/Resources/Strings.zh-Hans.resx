@@ -696,6 +696,15 @@
   <data name="SettingsUnread" xml:space="preserve">
     <value>无法读取 {0}，因此使用其默认值。保存时，旧文件会保留为 {1}。</value>
   </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>磁盘上的项目已更改</value>
+  </data>
+  <data name="OverwriteMessage" xml:space="preserve">
+    <value>自在此处打开或保存后，{0} 已由另一个窗口保存或被其他程序更改。覆盖将丢弃这些更改。</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>覆盖(_O)</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>问题</value>
   </data>
@@ -4325,6 +4334,9 @@
   </data>
   <data name="ProblemProjectFolderGone" xml:space="preserve">
     <value>{0}：找不到项目文件夹；未保存任何内容</value>
+  </data>
+  <data name="ProblemProjectFilesChanged" xml:space="preserve">
+    <value>{0}：自在此处打开或保存后已被其他程序更改；未保存任何内容</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>保留的撤销步骤</value>

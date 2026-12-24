@@ -46,6 +46,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>How the project was last exported; null before its first export.</summary>
     public ExportSettings? LastExport { get; init; }
 
+    /// <summary>The files this session read the project from and saves it to; every version of it made from this one shares them.</summary>
+    internal SavedFiles Saved { get; init; } = new();
+
     /// <summary>A project with one empty Plugin layer.</summary>
     public static Project New(string name, ModlistIdentity? modlist) => Of([], name, modlist);
 

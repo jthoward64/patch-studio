@@ -231,7 +231,8 @@ public sealed class ToolRunnerTests
         tree.File($"{Mods}/Base/textures/a.dds", "a");
         tree.File($"{Mods}/Base/textures/b.dds", "b");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        ProjectFolder.Create(tree.Path("project"), Project.Of([]));
-        return (new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), []), boots.FormKey);
+        var project = Project.Of([]);
+        ProjectFolder.Create(tree.Path("project"), project);
+        return (new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), []), boots.FormKey);
     }
 }

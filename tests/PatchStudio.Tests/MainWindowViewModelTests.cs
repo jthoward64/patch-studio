@@ -346,6 +346,46 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task SavingOverWhatAnotherWindowSavedAsksAndKeepsBothUntilToldToOverwrite() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
+        var folder = game.Tree.Path("Armory");
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
+        main.AskToSave.RegisterHandler(context => context.SetOutput(true));
+        List<string> asked = [];
+        var overwrite = false;
+        main.AskOverwrite.RegisterHandler(context =>
+        {
+            asked.Add(context.Input.Text);
+            context.SetOutput(overwrite);
+        });
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        var other = ProjectFolder.Load(folder).Unwrap().Project;
+        ProjectFolder.Save(folder, other with { Layers = [.. other.Layers, new RulesLayer("theirs", "Theirs", EspWriter.Id)], Stack = [.. other.Stack, new LayerItem("theirs")] });
+        await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
+
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+        (await main.ResolveUnsavedAsync().ConfigureAwait(true)).ShouldBeFalse();
+
+        asked.ShouldBe(Enumerable.Repeat(Formats.Format(Formats.OverwriteMessage, main.Project.DisplayName), 2));
+        main.Project.IsDirty.ShouldBeTrue();
+        ProjectFolder.Load(folder).Unwrap().Project.Layers.Select(l => l.Id).ShouldContain("theirs");
+        overwrite = true;
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+
+        main.Project.IsDirty.ShouldBeFalse();
+        ProjectFolder.Load(folder).Unwrap().Project.SameAs(main.Project.Project).ShouldBeTrue();
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+        asked.Count.ShouldBe(3);
+        main.Project.Dispose();
+    });
+
+    [Fact]
     public Task ANewProjectSavedAndOpenedAgainKeepsItsChanges() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

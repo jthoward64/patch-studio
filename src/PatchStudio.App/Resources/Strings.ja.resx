@@ -699,6 +699,15 @@
   <data name="SettingsUnread" xml:space="preserve">
     <value>{0}を読み取れなかったため、既定値を使用しています。保存時に、元のファイルは{1}として残されます。</value>
   </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>ディスク上のプロジェクトが変更されています</value>
+  </data>
+  <data name="OverwriteMessage" xml:space="preserve">
+    <value>{0}は、ここで開いた、または保存した後に、別のウィンドウで保存されたか、ほかのプログラムによって変更されました。上書きすると、それらの変更は失われます。</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>上書き(_O)</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>問題</value>
   </data>
@@ -4325,6 +4334,9 @@
   </data>
   <data name="ProblemProjectFolderGone" xml:space="preserve">
     <value>{0}：プロジェクトフォルダーが見つかりません。何も保存されていません</value>
+  </data>
+  <data name="ProblemProjectFilesChanged" xml:space="preserve">
+    <value>{0}：ここで開いた、または保存した後に、ほかから変更されました。何も保存されていません</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>保持する元に戻す手順</value>

@@ -155,7 +155,8 @@ public sealed class LowerLayersTests
         tree.File($"{Mods}/Base/a.dds", "plain");
         tree.File($"{Mods}/Base/plain.dds", "plain");
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
-        ProjectFolder.Create(tree.Path("project"), Project.Of([]));
-        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), tree.Path("project"), []);
+        var project = Project.Of([]);
+        ProjectFolder.Create(tree.Path("project"), project);
+        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, tree.Path("project"), []);
     }
 }

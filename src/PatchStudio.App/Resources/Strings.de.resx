@@ -672,6 +672,15 @@
   <data name="SettingsUnread" xml:space="preserve">
     <value>{0} konnte nicht gelesen werden, daher gelten die Standardwerte. Beim Speichern bleibt die alte Datei als {1} erhalten.</value>
   </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Projekt auf dem Datenträger geändert</value>
+  </data>
+  <data name="OverwriteMessage" xml:space="preserve">
+    <value>{0} wurde seit dem Öffnen oder Speichern hier in einem anderen Fenster gespeichert oder von einem anderen Programm geändert. Beim Überschreiben gehen diese Änderungen verloren.</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>Über_schreiben</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Probleme</value>
   </data>
@@ -4325,6 +4334,9 @@
   </data>
   <data name="ProblemProjectFolderGone" xml:space="preserve">
     <value>{0}: Projektordner nicht gefunden; nichts wurde gespeichert</value>
+  </data>
+  <data name="ProblemProjectFilesChanged" xml:space="preserve">
+    <value>{0}: seit dem Öffnen oder Speichern hier anderweitig geändert; nichts wurde gespeichert</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Gespeicherte Rückgängig-Schritte</value>

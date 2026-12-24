@@ -126,7 +126,7 @@ public sealed class LayerFilesTests
         tree.File($"P/runs/{name}/files/a.nif", "half!");
         File.SetLastWriteTimeUtc(tree.Path($"P/runs/{name}/files/a.nif"), project.Layers[0].Files.List["a.nif"].Written);
 
-        ProjectFolder.Save(tree.Path("P"), project);
+        ProjectFolder.Save(tree.Path("P"), project, overwrite: true);
 
         Loaded(tree.Path("P"))["a.nif"].ShouldBe("whole");
     }
@@ -261,7 +261,8 @@ public sealed class LayerFilesTests
         new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE).WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
         tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
         folder ??= tree.Path("P");
-        ProjectFolder.Create(folder, Project.Of([]));
-        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), Project.Of([]), folder, []);
+        var project = Project.Of([]);
+        ProjectFolder.Create(folder, project);
+        return new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), project, folder, []);
     }
 }

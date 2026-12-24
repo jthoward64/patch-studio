@@ -5,7 +5,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Linq;
 using PatchStudio.Contract;
+using PatchStudio.Core;
 using PatchStudio.Core.Caching;
+using PatchStudio.Core.Documents;
 using PatchStudio.Core.Import;
 using PatchStudio.Core.Logging;
 using PatchStudio.Core.Modlists;
@@ -169,6 +171,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     /// <summary>Asks the user whether to save a project's changes; null to cancel, true to save, false to discard.</summary>
     public Interaction<string, bool?> AskToSave { get; } = new();
+
+    /// <summary>Asks the user whether saving writes over what something else has changed in the project's folder; false to save nothing.</summary>
+    public Interaction<Confirmation, bool> AskOverwrite { get; } = new();
 
     /// <summary>Asks the user whether to repair a project folder an unexpected close left runs in before it opens; false to not open it.</summary>
     public Interaction<Unit, bool> AskRepair { get; } = new();
@@ -656,11 +661,23 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var path = project.Path;
         var saving = project.Project;
         var session = project.Session;
-        await project.WorkAsync(Strings.SavingProject, _ => Task.Run(() =>
+        Task Save(bool overwrite) => project.WorkAsync(Strings.SavingProject, _ => Task.Run(() =>
         {
-            ProjectFolder.Save(path, saving);
+            ProjectFolder.Save(path, saving, overwrite);
             session?.KeepRecordTypes();
-        })).ConfigureAwait(true);
+        }));
+        try
+        {
+            await Save(overwrite: false).ConfigureAwait(true);
+        }
+        catch (ProblemException e) when (e.Problem is ProjectFilesChanged)
+        {
+            if (!await AskOverwrite.AskAsync(new Confirmation(Strings.OverwriteTitle, Formats.Format(Formats.OverwriteMessage, project.DisplayName), Strings.OverwriteConfirm)).ConfigureAwait(true))
+            {
+                return;
+            }
+            await Save(overwrite: true).ConfigureAwait(true);
+        }
         project.MarkSaved(saving);
         Log.For(ProjectLog.Category).Saved(path);
     }

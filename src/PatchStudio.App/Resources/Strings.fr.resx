@@ -684,6 +684,15 @@
   <data name="SettingsUnread" xml:space="preserve">
     <value>Impossible de lire {0} ; ses valeurs par défaut sont utilisées. À l'enregistrement, l'ancien fichier est conservé sous {1}.</value>
   </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Projet modifié sur le disque</value>
+  </data>
+  <data name="OverwriteMessage" xml:space="preserve">
+    <value>{0} a été enregistré par une autre fenêtre ou modifié par un autre programme depuis son ouverture ou son enregistrement ici. L'écrasement supprime ces modifications.</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>_Écraser</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problèmes</value>
   </data>
@@ -4325,6 +4334,9 @@
   </data>
   <data name="ProblemProjectFolderGone" xml:space="preserve">
     <value>{0} : dossier du projet introuvable ; rien n'a été enregistré</value>
+  </data>
+  <data name="ProblemProjectFilesChanged" xml:space="preserve">
+    <value>{0} : modifié ailleurs depuis son ouverture ou son enregistrement ici ; rien n'a été enregistré</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Étapes d'annulation conservées</value>

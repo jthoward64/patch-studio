@@ -699,6 +699,15 @@
   <data name="SettingsUnread" xml:space="preserve">
     <value>無法讀取 {0}，因此使用其預設值。儲存時，舊檔案會保留為 {1}。</value>
   </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>磁碟上的專案已變更</value>
+  </data>
+  <data name="OverwriteMessage" xml:space="preserve">
+    <value>自在此處開啟或儲存後，{0} 已由另一個視窗儲存或被其他程式變更。覆寫將捨棄這些變更。</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>覆寫(_O)</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>問題</value>
   </data>
@@ -4325,6 +4334,9 @@
   </data>
   <data name="ProblemProjectFolderGone" xml:space="preserve">
     <value>{0}：找不到專案資料夾；未儲存任何內容</value>
+  </data>
+  <data name="ProblemProjectFilesChanged" xml:space="preserve">
+    <value>{0}：自在此處開啟或儲存後已被其他程式變更；未儲存任何內容</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>保留的復原步驟</value>

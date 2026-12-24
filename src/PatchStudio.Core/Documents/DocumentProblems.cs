@@ -36,6 +36,10 @@ public sealed record NotEmpty(string Path) : Problem;
 /// <summary>A project's folder that no longer holds it, moved or deleted since it was opened.</summary>
 public sealed record ProjectFolderGone(string Path) : Problem;
 
+/// <summary>A project's file that something else, such as another window, has written since this session last read or wrote it.</summary>
+/// <param name="Path">The first such file.</param>
+public sealed record ProjectFilesChanged(string Path) : Problem;
+
 /// <summary>A file that is the right format but missing or garbling part of its content.</summary>
 /// <param name="Path">The file.</param>
 /// <param name="Part">What could not be read.</param>

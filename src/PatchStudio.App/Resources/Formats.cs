@@ -72,6 +72,7 @@ internal static class Formats
     public static readonly CompositeFormat RecordsNewRecord = CompositeFormat.Parse(Strings.RecordsNewRecord);
     public static readonly CompositeFormat UnsavedMessage = CompositeFormat.Parse(Strings.UnsavedMessage);
     public static readonly CompositeFormat SettingsUnread = CompositeFormat.Parse(Strings.SettingsUnread);
+    public static readonly CompositeFormat OverwriteMessage = CompositeFormat.Parse(Strings.OverwriteMessage);
     public static readonly CompositeFormat WindowTitle = CompositeFormat.Parse(Strings.WindowTitle);
     public static readonly CompositeFormat ImportDone = CompositeFormat.Parse(Strings.ImportDone);
     public static readonly CompositeFormat ImportRules = CompositeFormat.Parse(Strings.ImportRules);
@@ -224,6 +225,7 @@ internal static class Formats
     public static readonly CompositeFormat ProblemNotEmpty = CompositeFormat.Parse(Strings.ProblemNotEmpty);
     public static readonly CompositeFormat ProblemNotAProject = CompositeFormat.Parse(Strings.ProblemNotAProject);
     public static readonly CompositeFormat ProblemProjectFolderGone = CompositeFormat.Parse(Strings.ProblemProjectFolderGone);
+    public static readonly CompositeFormat ProblemProjectFilesChanged = CompositeFormat.Parse(Strings.ProblemProjectFilesChanged);
     public static readonly CompositeFormat ProblemLayerMissing = CompositeFormat.Parse(Strings.ProblemLayerMissing);
     public static readonly CompositeFormat ProblemNoModlistInProject = CompositeFormat.Parse(Strings.ProblemNoModlistInProject);
     public static readonly CompositeFormat ProblemUnreadableAction = CompositeFormat.Parse(Strings.ProblemUnreadableAction);

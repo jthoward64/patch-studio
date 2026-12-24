@@ -56,6 +56,7 @@ internal static class ProblemText
             NotEmpty p => Formats.Format(Formats.ProblemNotEmpty, p.Path),
             NotAProject p => Formats.Format(Formats.ProblemNotAProject, p.Path),
             ProjectFolderGone p => Formats.Format(Formats.ProblemProjectFolderGone, p.Path),
+            ProjectFilesChanged p => Formats.Format(Formats.ProblemProjectFilesChanged, p.Path),
             UnreadablePart p => Part(p),
             UnknownKeywords p => Formats.Format(Formats.ProblemUnknownKeywords, Punctuation.List(p.EditorIds)),
             RuleChangesNothing => Strings.ProblemRuleChangesNothing,

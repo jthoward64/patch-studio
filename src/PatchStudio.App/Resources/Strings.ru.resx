@@ -696,6 +696,15 @@
   <data name="SettingsUnread" xml:space="preserve">
     <value>Не удалось прочитать {0}, поэтому используются значения по умолчанию. При сохранении старый файл останется как {1}.</value>
   </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Проект изменён на диске</value>
+  </data>
+  <data name="OverwriteMessage" xml:space="preserve">
+    <value>После открытия или сохранения здесь {0} был сохранён в другом окне или изменён другой программой. При перезаписи эти изменения будут потеряны.</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>_Перезаписать</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Проблемы</value>
   </data>
@@ -4325,6 +4334,9 @@
   </data>
   <data name="ProblemProjectFolderGone" xml:space="preserve">
     <value>{0}: папка проекта не найдена; ничего не сохранено</value>
+  </data>
+  <data name="ProblemProjectFilesChanged" xml:space="preserve">
+    <value>{0}: файл изменён извне после открытия или сохранения здесь; ничего не сохранено</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Сохраняемые шаги отмены</value>

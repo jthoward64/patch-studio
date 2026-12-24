@@ -5,6 +5,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
+using PatchStudio.Core.Documents;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
 using Shouldly;
@@ -60,7 +61,7 @@ public sealed class ProjectSaveTests
     }
 
     [Fact]
-    public void AFileChangedOnDiskSinceItWasWrittenIsWrittenAgainAndWhatAnEarlierSaveLeftHalfWayIsRemoved()
+    public void AFileChangedOnDiskSinceItWasWrittenIsWrittenAgainOnlyWhenAskedToAndWhatAnEarlierSaveLeftHalfWayIsRemoved()
     {
         using var tree = new TempTree();
         var path = tree.Path("P");
@@ -71,8 +72,11 @@ public sealed class ProjectSaveTests
         File.WriteAllText(annotations, written.Replace("<annotations", "<annotations ", StringComparison.Ordinal));
         var leftover = tree.Dir("P/runs/.staging-left");
         tree.File("P/runs/.staging-left/RecordData.yaml", "half");
+        var before = Stamps(path);
 
-        ProjectFolder.Save(path, project);
+        Should.Throw<ProblemException>(() => ProjectFolder.Save(path, project)).Problem.ShouldBe(new ProjectFilesChanged(annotations));
+        Stamps(path).ShouldBe(before);
+        ProjectFolder.Save(path, project, overwrite: true);
 
         File.ReadAllText(annotations).ShouldBe(written);
         Directory.Exists(leftover).ShouldBeFalse();
@@ -85,7 +89,7 @@ public sealed class ProjectSaveTests
         using var tree = new TempTree();
         var path = tree.Path("P");
         var project = Generated();
-        ProjectFolder.Create(path, project);
+        ProjectFolder.Create(path, project with { Layers = [.. project.Layers, new RulesLayer("gone", "Gone", EspWriter.Id)], Stack = [.. project.Stack, new LayerItem("gone")] });
         var (kept, gone) = (ProjectFolder.LayerOwn(path, "hand"), ProjectFolder.LayerOwn(path, "gone"));
         tree.File("P/layers/hand/summary/index.html", "kept");
         tree.File("P/layers/gone/summary/index.html", "gone");
@@ -95,6 +99,64 @@ public sealed class ProjectSaveTests
         kept.ShouldBe(tree.Path("P/layers/hand"));
         File.ReadAllText(Path.Combine(kept, "summary", "index.html")).ShouldBe("kept");
         Directory.Exists(gone).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SavingFromAWindowOpenedEarlierIsRefusedUntilAskedToWriteOverWhatAnotherSaved()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("P");
+        ProjectFolder.Create(path, Generated());
+        var first = ProjectFolder.Load(path).Unwrap().Project;
+        var second = ProjectFolder.Load(path).Unwrap().Project;
+        ProjectFolder.Save(path, second with { Layers = [.. second.Layers, new RulesLayer("new", "New", EspWriter.Id)], Stack = [.. second.Stack, new LayerItem("new")] });
+        var before = Stamps(path);
+        var renamed = first with { Name = "Renamed" };
+
+        Should.Throw<ProblemException>(() => ProjectFolder.Save(path, renamed)).Problem.ShouldBe(new ProjectFilesChanged(Path.Combine(path, "project.xml")));
+
+        Stamps(path).ShouldBe(before);
+        ProjectFolder.Load(path).Unwrap().Project.Layers.Select(l => l.Id).ShouldContain("new");
+        ProjectFolder.Save(path, renamed, overwrite: true);
+        ProjectFolder.Load(path).Unwrap().Project.SameAs(renamed).ShouldBeTrue();
+        File.Exists(Path.Combine(path, "layers", "new.xml")).ShouldBeFalse();
+        ProjectFolder.Save(path, renamed with { Name = "Again" });
+        Should.Throw<ProblemException>(() => ProjectFolder.Save(path, second)).Problem.ShouldBeOfType<ProjectFilesChanged>();
+    }
+
+    [Fact]
+    public void ALayerFileAnotherWindowAddedOrEditedIsNeitherRemovedNorWrittenOver()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("P");
+        ProjectFolder.Create(path, Generated());
+        var project = ProjectFolder.Load(path).Unwrap().Project;
+        var added = tree.File("P/layers/theirs.xml", "<layer/>");
+
+        Should.Throw<ProblemException>(() => ProjectFolder.Save(path, project with { Name = "Again" })).Problem.ShouldBe(new ProjectFilesChanged(added));
+
+        File.Delete(added);
+        var hand = Path.Combine(path, "layers", "hand.xml");
+        File.WriteAllText(hand, "<layer/>");
+        var edited = LayerOperations.Rename(project, "hand", "Mine");
+        Should.Throw<ProblemException>(() => ProjectFolder.Save(path, edited)).Problem.ShouldBe(new ProjectFilesChanged(hand));
+        File.ReadAllText(hand).ShouldBe("<layer/>");
+    }
+
+    [Fact]
+    public void ContentAnotherWindowIsStillSavingStaysAndWhatAStoppedSaveLeftBeforeTheProjectWasOpenedGoes()
+    {
+        using var tree = new TempTree();
+        var path = tree.Path("P");
+        ProjectFolder.Create(path, Generated());
+        tree.File("P/runs/stopped/files/a.nif", "left");
+        var project = ProjectFolder.Load(path).Unwrap().Project;
+        tree.File("P/runs/theirs/files/a.nif", "being saved");
+
+        ProjectFolder.Save(path, project with { Name = "Again" });
+
+        Directory.Exists(tree.Path("P/runs/stopped")).ShouldBeFalse();
+        File.ReadAllText(tree.Path("P/runs/theirs/files/a.nif")).ShouldBe("being saved");
     }
 
     [Fact]

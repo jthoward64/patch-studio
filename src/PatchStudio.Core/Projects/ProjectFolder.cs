@@ -54,8 +54,22 @@ public static class ProjectFolder
     }
 
     /// <returns>A problem when the folder is not a project this version can read; read-only when a newer version wrote any of its files.</returns>
-    public static Result<LoadedProject> Load(string folder) =>
-        IsProject(folder) ? Manifest.Load(Path.Combine(folder, ManifestFile)).Then(manifest => Read(folder, manifest)) : new NotAProject(folder);
+    public static Result<LoadedProject> Load(string folder)
+    {
+        if (!IsProject(folder))
+        {
+            return new NotAProject(folder);
+        }
+        var saved = Standing(Path.GetFullPath(folder));
+        return Manifest.Load(Path.Combine(folder, ManifestFile)).Then(manifest => Read(folder, manifest, saved));
+    }
+
+    // what a save may write over or remove
+    private static SavedFiles Standing(string folder)
+    {
+        string[] inner = [.. new[] { LayersFolder, RunsFolder }.Select(f => Path.Combine(folder, f)).Where(Directory.Exists)];
+        return SavedFiles.Standing(inner.Prepend(folder).SelectMany(f => Directory.EnumerateFiles(f, "*.xml")), inner.SelectMany(Directory.EnumerateDirectories));
+    }
 
     /// <summary>Whether the folder holds what a run left when the app that staged it ended before saving.</summary>
     public static bool NeedsRepair(string folder) => StagingFolder.Left(Path.Combine(folder, RunsFolder)).Count > 0;
@@ -64,7 +78,7 @@ public static class ProjectFolder
     public static void Repair(string folder) => StagingFolder.Sweep(Path.Combine(folder, RunsFolder));
 
     // a newer version's file is not checked against the schema, so what does not read in it is skipped
-    private static Result<LoadedProject> Read(string folder, LoadedXml manifest)
+    private static Result<LoadedProject> Read(string folder, LoadedXml manifest, SavedFiles saved)
     {
         var path = Path.Combine(folder, ManifestFile);
         var newer = manifest.FromNewerVersion;
@@ -111,7 +125,7 @@ public static class ProjectFolder
             {
                 LayerXml.Named(whole, name);
             }
-            Kept(file, whole, loaded.FromNewerVersion);
+            Kept(saved, file, whole, loaded.FromNewerVersion);
             layers.Add(whole);
         }
         var registry = IdRegistry.Empty;
@@ -124,7 +138,7 @@ public static class ProjectFolder
             }
             newer |= loaded.FromNewerVersion;
             registry = IdsXml.FromXml(loaded.Root);
-            Kept(ids, registry, loaded.FromNewerVersion);
+            Kept(saved, ids, registry, loaded.FromNewerVersion);
         }
         IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind> flags = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, FlagKind>();
         var annotations = Path.Combine(folder, AnnotationsFile);
@@ -136,7 +150,7 @@ public static class ProjectFolder
             }
             newer |= loaded.FromNewerVersion;
             flags = AnnotationsXml.FromXml(loaded.Root);
-            Kept(annotations, flags, loaded.FromNewerVersion);
+            Kept(saved, annotations, flags, loaded.FromNewerVersion);
         }
         IReadOnlyDictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>> dismissals = new Dictionary<Mutagen.Bethesda.Plugins.FormKey, IReadOnlySet<string>>();
         var dismissed = Path.Combine(folder, DismissalsFile);
@@ -148,7 +162,7 @@ public static class ProjectFolder
             }
             newer |= loaded.FromNewerVersion;
             dismissals = DismissalsXml.FromXml(loaded.Root);
-            Kept(dismissed, dismissals, loaded.FromNewerVersion);
+            Kept(saved, dismissed, dismissals, loaded.FromNewerVersion);
         }
         IReadOnlyList<Health.Acknowledgement> acknowledged = [];
         var acknowledgements = Path.Combine(folder, AcknowledgementsFile);
@@ -160,33 +174,39 @@ public static class ProjectFolder
             }
             newer |= loaded.FromNewerVersion;
             acknowledged = AcknowledgementsXml.FromXml(loaded.Root);
-            Kept(acknowledgements, acknowledged, loaded.FromNewerVersion);
+            Kept(saved, acknowledgements, acknowledged, loaded.FromNewerVersion);
         }
-        return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals, Acknowledged = acknowledged }, newer));
+        return Result.Ok(new LoadedProject(project with { Layers = layers, Ids = registry, Flags = flags, Dismissals = dismissals, Acknowledged = acknowledged, Saved = saved }, newer));
     }
 
-    /// <summary>Writes into the project's folder what changed since the project was last read from or written to it in this process, and removes
+    /// <summary>Writes into the project's folder what changed since the project was last read from or written to it in this session, and removes
     /// the files of layers it no longer holds and run content no layer names; a generated layer's content is written once, under its hash. Each file is
     /// replaced whole, and nothing is removed before what takes its place lasts; files layers hold are in the folder from then on, and those something
     /// else in this process still holds stay.</summary>
     /// <exception cref="ProblemException">With <see cref="ProjectFolderGone"/>: the folder holds no project, moved or deleted since; with
-    /// <see cref="WrittenByNewer"/>: a file the save would write or remove was written by a newer version. Either way nothing is written.</exception>
-    public static void Save(string folder, Project project)
+    /// <see cref="WrittenByNewer"/>: a file the save would write or remove was written by a newer version; with <see cref="ProjectFilesChanged"/>:
+    /// one is not as this session last read or wrote it. Either way nothing is written.</exception>
+    /// <param name="folder">The project's folder.</param>
+    /// <param name="project">The project.</param>
+    /// <param name="overwrite">Whether files something else has changed are written over and removed too.</param>
+    public static void Save(string folder, Project project, bool overwrite = false)
     {
         if (!IsProject(folder))
         {
             throw new ProblemException(new ProjectFolderGone(folder));
         }
-        Write(folder, project, files: true);
+        Write(folder, project, files: true, overwrite);
     }
 
-    /// <summary>Writes the project into any folder, creating it, as <see cref="Save(string, Project)"/> writes into its own.</summary>
+    /// <summary>Writes the project into any folder, creating it, as <see cref="Save"/> writes into its own.</summary>
     /// <param name="folder">The folder.</param>
     /// <param name="project">The project.</param>
     /// <param name="files">Whether the files layers hold go with it; without them the folder is not yet whole.</param>
-    internal static void Write(string folder, Project project, bool files)
+    /// <param name="overwrite">As <see cref="Save"/> takes it.</param>
+    internal static void Write(string folder, Project project, bool files, bool overwrite = false)
     {
         ArgumentNullException.ThrowIfNull(project);
+        var saved = project.Saved;
         folder = Path.GetFullPath(folder);
         using var held = LayerHolds.Of(project);
         var runs = Path.Combine(folder, RunsFolder);
@@ -213,10 +233,12 @@ public static class ProjectFolder
                 .. Directory.Exists(layers) ? Directory.EnumerateFiles(layers, "*.xml").Where(f => project.Layers.All(l => LayerPath(folder, l.Id) != f)) : [],
                 .. Directory.Exists(runs) ? Directory.EnumerateFiles(runs, "*.xml").Where(f => !named.Contains(Path.GetFileNameWithoutExtension(f))) : [],
             ];
-            List<string> unusedOwn = Directory.Exists(layers) ? [.. Directory.EnumerateDirectories(layers).Where(d => project.Layers.All(l => LayerOwn(folder, l.Id) != d))] : [];
+            // one this session never knew of may be another's, still being written
+            bool Ours(string own) => overwrite || saved.Knows(own);
+            List<string> unusedOwn = Directory.Exists(layers) ? [.. Directory.EnumerateDirectories(layers).Where(d => Ours(d) && project.Layers.All(l => LayerOwn(folder, l.Id) != d))] : [];
             List<string> unusedRecords =
                 Directory.Exists(runs)
-                    ? [.. Directory.EnumerateDirectories(runs).Where(d => !named.Contains(Path.GetFileName(d)) && !Path.GetFileName(d).StartsWith(StagingFolder.Prefix, StringComparison.Ordinal))]
+                    ? [.. Directory.EnumerateDirectories(runs).Where(d => Ours(d) && !named.Contains(Path.GetFileName(d)) && !Path.GetFileName(d).StartsWith(StagingFolder.Prefix, StringComparison.Ordinal))]
                     : [];
             List<(string Path, object Part, Func<XElement> Xml)> parts =
             [
@@ -226,13 +248,18 @@ public static class ProjectFolder
                 (Path.Combine(folder, DismissalsFile), project.Dismissals, () => DismissalsXml.ToXml(project.Dismissals)),
                 (Path.Combine(folder, AcknowledgementsFile), project.Acknowledged, () => AcknowledgementsXml.ToXml(project.Acknowledged)),
             ];
-            var changed = parts.Where(p => !SavedFiles.Holds(p.Path, p.Part)).ToList();
+            var changed = parts.Where(p => !saved.Holds(p.Path, p.Part)).ToList();
             var manifestPath = Path.Combine(folder, ManifestFile);
             var manifest = XmlFormat.Bytes(ManifestXml.ToXml(project));
             var manifestChanged = !File.Exists(manifestPath) || !File.ReadAllBytes(manifestPath).AsSpan().SequenceEqual(manifest);
-            if (changed.Select(p => p.Path).Concat(manifestChanged ? [manifestPath] : []).Concat(stale).FirstOrDefault(XmlFormat.FromNewer) is { } newer)
+            List<string> touched = [.. changed.Select(p => p.Path), .. manifestChanged ? [manifestPath] : Array.Empty<string>(), .. stale];
+            if (touched.FirstOrDefault(XmlFormat.FromNewer) is { } newer)
             {
                 throw new ProblemException(new WrittenByNewer(newer));
+            }
+            if (!overwrite && touched.FirstOrDefault(f => !saved.Stands(f)) is { } other)
+            {
+                throw new ProblemException(new ProjectFilesChanged(other));
             }
             foreach (var content in staged)
             {
@@ -242,6 +269,8 @@ public static class ProjectFolder
             foreach (var content in staged)
             {
                 RunContents.Name(runs, content);
+                saved.Keep(RunPath(folder, content.Name));
+                saved.KeepFolder(RecordsPath(folder, content.Name));
             }
             foreach (var (layer, name) in names)
             {
@@ -250,11 +279,12 @@ public static class ProjectFolder
             foreach (var (path, part, xml) in changed)
             {
                 XmlFormat.Write(path, XmlFormat.Bytes(xml()));
-                SavedFiles.Keep(path, part);
+                saved.Keep(path, part);
             }
             if (manifestChanged)
             {
                 XmlFormat.Write(manifestPath, manifest);
+                saved.Keep(manifestPath);
             }
             unusedRecords.RemoveAll(LayerFolder.Held);
             if (unusedRecords.Any(r => new[] { RulesLayer.FilesName, RulesLayer.StateName }.Any(f => Directory.Exists(RunContents.FilesOf(runs, Path.GetFileName(r), f)))))
@@ -264,11 +294,12 @@ public static class ProjectFolder
             foreach (var file in stale)
             {
                 File.Delete(file);
-                SavedFiles.Forget(file);
+                saved.Forget(file);
             }
             foreach (var records in unusedRecords.Concat(unusedOwn))
             {
                 Directory.Delete(records, recursive: true);
+                saved.Forget(records);
             }
             StagingFolder.Sweep(runs);
         }
@@ -282,11 +313,11 @@ public static class ProjectFolder
     }
 
     // what a newer version wrote is written again on the next save, which refuses it
-    private static void Kept(string path, object part, bool newer)
+    private static void Kept(SavedFiles saved, string path, object part, bool newer)
     {
         if (!newer)
         {
-            SavedFiles.Keep(Path.GetFullPath(path), part);
+            saved.Read(Path.GetFullPath(path), part);
         }
     }
 

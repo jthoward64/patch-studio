@@ -38,6 +38,8 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         {
             disposables(ViewModel!.AskToSave.RegisterHandler(async context =>
                 context.SetOutput(await new SaveChangesWindow(context.Input).ShowDialog<bool?>(this).ConfigureAwait(true))));
+            disposables(ViewModel.AskOverwrite.RegisterHandler(async context =>
+                context.SetOutput(await new ConfirmWindow(context.Input).ShowDialog<bool>(this).ConfigureAwait(true))));
             disposables(ViewModel.AskRepair.RegisterHandler(async context =>
                 context.SetOutput(await new RepairProjectWindow().ShowDialog<bool>(this).ConfigureAwait(true))));
             disposables(ViewModel.ShowSettings.RegisterHandler(async context =>

@@ -21,7 +21,8 @@ public sealed partial class TranslationTests
         "Resources.SourceMo2", "Resources.SourceAmethyst", "Resources.SourceVortex", "Resources.FieldMo2Instance", "Resources.FieldPluginsFile",
         "Resources.WindowTitle", "Resources.PreviewRecordEditorId", "Resources.PreviewRecordFormId", "Resources.FilterSourceEditorId",
         "OutfitKeywords.GroupBare", "OutfitKeywords.GroupCaekd", "OutfitKeywords.GroupOrf", "OutfitKeywords.GroupSla", "Vanilla.CategoryVATS",
-        "Fis.ChoiceEcoWorkbenches", "Fis.ChoiceAwkcrWorkbenches",
+        "Fis.ChoiceEcoWorkbenches", "Fis.ChoiceAwkcrWorkbenches", "Fis.TreeSimSettlements", "Fis.TreeStoryWealth",
+        "Resources.MeshSiblingsPatcher", "Resources.BodySlideTitle",
     ];
 
 
@@ -85,7 +86,7 @@ public sealed partial class TranslationTests
         [.. Repo.Sources("src", ".resx").Where(p => Path.GetFileName(p) == "Strings.resx").Select(p => Path.GetRelativePath(Repo.Root(), p))];
 
     // a key is left out only where its text is the same in every language, so it is left out of all of them or of none
-    [Theory(Skip = "Trait help awaits translation")]
+    [Theory]
     [MemberData(nameof(Neutrals))]
     public void AKeyIsInEveryLanguageOrInNone(string neutralRelative)
     {
@@ -95,10 +96,10 @@ public sealed partial class TranslationTests
         var neutral = ResxFile.Read(neutralPath);
         var missing = neutral.Keys.Select(k => (Key: k, Missing: Cultures.Where(c => !cultures[c].Contains(k)).ToList())).ToList();
 
-        missing.Where(k => k.Missing.Count is > 0 and < 7).Select(k => $"{k.Key}: missing from {string.Join(' ', k.Missing)}").ShouldBeEmpty();
-        missing.Where(k => k.Missing.Count == 7 && WordsRegex().IsMatch(PlaceholderRegex().Replace(neutral[k.Key], "")) && !SameInEveryLanguage.Contains($"{assembly}.{k.Key}"))
-            .Select(k => $"{k.Key}: \"{neutral[k.Key]}\" is in no language but English")
-            .ShouldBeEmpty();
+        missing.Where(k => k.Missing.Count > 0 && k.Missing.Count < Cultures.Length).Select(k => $"{k.Key}: missing from {string.Join(' ', k.Missing)}").ShouldBeEmpty();
+        missing.Where(k => k.Missing.Count == Cultures.Length && WordsRegex().IsMatch(PlaceholderRegex().Replace(neutral[k.Key], "")) && !SameInEveryLanguage.Contains($"{assembly}.{k.Key}"))
+            .Select(k => k.Key)
+            .ShouldBe(AwaitingTranslation.Of(assembly), ignoreOrder: true, "keys in no language but English");
     }
 
     [Theory]

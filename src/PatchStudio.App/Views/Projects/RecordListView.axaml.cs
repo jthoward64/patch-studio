@@ -25,7 +25,7 @@ namespace PatchStudio.Views.Projects;
 internal sealed partial class RecordListView : UserControl
 {
     // the order columns give way in as the list narrows, last to go first
-    private static readonly string[] Priority = ["Name", "Flag", "Slots", "Type", "EditorId", "Plugin", "FormId", "Origin"];
+    private static readonly string[] Priority = ["Name", "Flag", "EditorId", "Slots", "Type", "Plugin", "FormId", "Origin"];
 
     private readonly RecordsPanel _panel;
     private readonly AvaloniaList<MenuItem> _columnItems = [];

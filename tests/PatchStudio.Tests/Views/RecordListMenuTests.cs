@@ -121,8 +121,8 @@ public sealed class RecordListMenuTests
         string[] Shown() => [.. columns.Where(c => c.IsVisible).Select(c => (string)c.Tag!)];
         window.Show();
 
-        await Ui.Until(() => !Shown().Contains("EditorId"), "the narrow list's columns", () => string.Join(", ", Shown())).ConfigureAwait(true);
-        Shown().ShouldBe(["Flag", "Name", "Slots", "Type"], ignoreOrder: true);
+        await Ui.Until(() => !Shown().Contains("Type"), "the narrow list's columns", () => string.Join(", ", Shown())).ConfigureAwait(true);
+        Shown().ShouldBe(["Flag", "Name", "EditorId", "Slots"], ignoreOrder: true);
         window.Width = 1400;
         await Ui.Until(() => Shown().Contains("Origin"), "the wide list's columns", () => string.Join(", ", Shown())).ConfigureAwait(true);
         Shown().ShouldBe(["Flag", "Name", "EditorId", "FormId", "Origin", "Type", "Slots"], ignoreOrder: true);

@@ -109,6 +109,19 @@ public sealed class WorkspaceWidthTests
         window.Close();
     });
 
+    [Fact]
+    public Task ANarrowListKeepsTheEditorIdWhichTellsRecordsOfOneNameApart() => Headless.Run(async () =>
+    {
+        using var game = Armory();
+        using var project = ProjectSetup.Open(game.Write());
+        var window = await Shown(project, 1280).ConfigureAwait(true);
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        window.UpdateLayout();
+
+        grid.Columns.Where(c => c.IsVisible).Select(c => c.Tag).ShouldBe(["Flag", "Name", "EditorId"], ignoreOrder: true);
+        window.Close();
+    });
+
     private static SkyrimMo2 Armory()
     {
         var game = new SkyrimMo2(LongKeyword);

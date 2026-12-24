@@ -31,9 +31,20 @@ Lutris and Bottles.
 
 ## Optional Tools
 
-Because synthesis patchers are compiled when you use them, you will need the [.NET SDK](https://dotnet.microsoft.com/download)
-and [Git](https://git-scm.com/) installed. On windows these can be downloaded from the respective websites. On Linux Git is
-included and the SDK can be aquired from [Flathub](appstream://org.freedesktop.Sdk.Extension.dotnet11)
+Some parts of PatchStudio need programs which are not included. You can install them later, when you need them.
+
+| For | Windows | Linux |
+| --- | --- | --- |
+| Synthesis patchers, PGPatcher, Pandora, the grass cache, xLODGen, DynDOLOD and your own programs | [WinFsp](https://winfsp.dev/rel/) | the `fuse3` package of your distribution, often installed already |
+| Synthesis patchers | [.NET SDK](https://dotnet.microsoft.com/download) 10 or later, and [Git](https://git-scm.com/downloads) | the .NET SDK extension below; Git is included |
+
+On Linux, install the .NET SDK [from your software center](appstream:org.freedesktop.Sdk.Extension.dotnet11) or with:
+
+```sh
+flatpak install flathub org.freedesktop.Sdk.Extension.dotnet11//26.08
+```
+
+Start PatchStudio again afterwards, so that it finds the SDK.
 
 ## Next Steps
 

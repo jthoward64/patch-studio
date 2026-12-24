@@ -86,19 +86,15 @@ internal sealed class TraitsTab : IDisposable
                 if (a.Error is { } error)
                 {
                     problems([ProblemText.Of(error)]);
+                    // what was picked is not the records shown, which nothing done now is for
+                    if (!_shown.SameRecords(a.Request.Target))
+                    {
+                        ShowRead(new TraitsTarget([]), TraitSelection.None, []);
+                    }
                 }
                 else
                 {
-                    if (!_shown.SameRecords(a.Request.Target))
-                    {
-                        Traits.ForgetTyped();
-                    }
-                    _shown = a.Request.Target;
-                    _shownTargets.OnNext(a.Request.Target);
-                    Document.OffersOutfit = a.Request.Target.Kind?.Signature == "ARMO";
-                    Traits.SeveralTypes = a.Request.Target.SeveralTypes;
-                    Traits.Show(a.Result.Traits, a.Request.Target.Rows.Count);
-                    Document.Flags.Show(a.Result.Flags);
+                    ShowRead(a.Request.Target, a.Result.Traits, a.Result.Flags);
                 }
                 ShowWorking();
             }));
@@ -204,6 +200,20 @@ internal sealed class TraitsTab : IDisposable
             _problems([.. refused.Select(e => Punctuation.Labeled(records, ProblemText.Of(e)))]);
         }
         await before.ConfigureAwait(true);
+    }
+
+    private void ShowRead(TraitsTarget target, TraitSelection traits, IReadOnlyList<(FormKey Record, FlagKind Flag)> flags)
+    {
+        if (!_shown.SameRecords(target))
+        {
+            Traits.ForgetTyped();
+        }
+        _shown = target;
+        _shownTargets.OnNext(target);
+        Document.OffersOutfit = target.Kind?.Signature == "ARMO";
+        Traits.SeveralTypes = target.SeveralTypes;
+        Traits.Show(traits, target.Rows.Count);
+        Document.Flags.Show(flags);
     }
 
     private void ShowWorking() => Traits.Working = _traitsFor != _asked || _suggestionsFor != _asked;

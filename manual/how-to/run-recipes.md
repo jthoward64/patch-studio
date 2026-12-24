@@ -36,5 +36,5 @@ the change in another layer.
 A layer is marked **Stale** when what it was made from has changed, such as your load order or the records in the
 layers below it. Hover over the mark to see why.
 
-Right-click the layer and choose **Run Again…** to redo it with its earlier settings, or choose **Edit > Rerun Stale
-Layers…** to redo all of the stale ones.
+Right-click the layer and choose **Build** to run it again; its earlier settings are filled in for you. **Edit > Build
+All** does so for every layer that needs it, including those made by [tools](../reference/tools.md).

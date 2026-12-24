@@ -23,6 +23,7 @@ listed here.
 | [Re-Balancer](rebalancer.md) | Yes |  |
 | [Re-Evaluator](reevaluator.md) | Yes |  |
 | [RobCo Patcher](robco.md) |  | Yes |
+| [SCOURGE](scourge.md) |  | Yes |
 | [Skimpy Armor Keyword Resource](sakr.md) |  | Yes |
 | [SkyPatcher](skypatcher.md) | Yes |  |
 | [SkyUI](skyui.md) | Yes |  |

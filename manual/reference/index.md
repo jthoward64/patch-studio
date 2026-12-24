@@ -18,6 +18,8 @@ press Esc.
 ## Dialogs
 
 - [Modlists](modlists.md)
+- [Tools](tools.md)
+- [Health Checks](health.md)
 - [Export](export.md)
 - [Settings](settings.md)
 

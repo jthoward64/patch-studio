@@ -7,51 +7,36 @@ explains how to work with them.
 Installed rule files and your load order are listed around your layers. They are there to show the order, and you cannot
 change them.
 
-**Add Layer** makes a new layer and makes it active. **Run Synthesis Patcher…** builds and runs a
-[Synthesis](https://github.com/Mutagen-Modding/Synthesis) patcher on your modlist, putting its changes in a plugin layer
-of their own.
+**Add Layer** makes a new layer of the type you choose and makes it active. **Run Tool** runs a patcher, a LOD tool or a
+program of your own into a new layer. [Tools](tools.md) describes each of them.
 
-**Run Program…** opens a program you already use, such as xEdit, on your modlist together with the layers below. You work
-in it as usual, and once you close it, whatever it wrote in the data folder becomes a new layer. The files of your mods
-are left as they are. If the program wrote a plugin, PatchStudio asks whether to keep it as a plugin of its own or to
-put its changes into the project's plugin, and remembers your answer for the next run.
+## Build Layers
 
-The first time, choose **Add**, pick the program and fill in its arguments if it needs any. `{data}`, `{output}`,
-`{plugins}` and `{ini}` stand for folders and files of the run, so for xEdit you would write
-`-D:"{data}" -P:"{plugins}"`. Windows programs run through Wine on Linux, which needs the `org.winehq.Wine` Flatpak.
+A layer made by a tool or by Recipes is built from your modlist and the layers below it. When those or its settings
+change, it needs building again. Right-click it and choose **Build**, or choose **Edit > Build All** to build every
+enabled layer that needs it, from the lowest up. The layers of your own programs are left for you to run.
 
-> [!TIP]
-> PatchStudio does not press any buttons for you, and **Rerun Stale Layers…** leaves these layers alone, because
-> there may be work in them you did by hand.
-
-**Add Grass Cache Layer…** makes the grass cache that No Grass In Objects uses, which otherwise means leaving the game
-running for hours. It uses [FasterNGIO](https://github.com/panthuncia/FasterNGIO), which PatchStudio can download for
-you, and usually takes a few minutes. Your `GrassControl.ini` is followed, including the worlds it lists or skips, and in
-the layer's settings you can choose the worlds yourself instead.
-
-You can leave an older grass cache enabled in your mod manager. The new files are used in place of the old ones, and where
-grass no longer grows, the layer hides what the old cache still had. FasterNGIO cannot yet make all the grass of worlds
-that share the land of another, such as Riften and Solitude, so there the old files stay in use. Without an older cache
-those places may have no grass, and PatchStudio lists the worlds it concerns when it is done.
-
-> [!TIP]
-> If you also use DynDOLOD with grass, keep the grass cache layer below the DynDOLOD layer and generate it first.
+If layers below the one you build are not built or are out of date, PatchStudio asks whether to **Rebuild First** or
+**Run Anyway**.
 
 ## Markers
 
 | Marker | Meaning |
 | --- | --- |
 | **active** | your changes go into this layer |
-| **Stale** | a generated layer was made from things which have since changed |
+| **Not built** | a tool has not made this layer's files yet |
+| **Stale** | the layer was made from things which have since changed; click it to build the layer again |
 | **Unused** | some of the layer does nothing, such as changes a higher layer makes again |
 | **Misread** | the framework reads the written file differently from what you asked for |
 
-Hover over a marker for the details.
+A tool's layer can show other markers when its files are incomplete or out of date. Hover over a marker for the details,
+and click a Health Checks mark to see the [findings](health.md) about the layer.
 
 ## Right-Click Menu
 
 | Item | What it does |
 | --- | --- |
+| **Build** | builds the layer, or runs what made it again |
 | **Make Active** | sends new changes to this layer, as does double-clicking it |
 | **Rename…** | renames it |
 | **Move Up**, **Move Down** | reorders it (Alt+Up, Alt+Down) |
@@ -59,7 +44,8 @@ Hover over a marker for the details.
 | **Select Its Records** | selects the records it changes |
 | **Show Its Edits** | lists its changes |
 | **Filter to Layer Records** | shows only those records in the **Records** panel |
-| **Run Again…** | redoes a generated layer |
-| **Run** | opens the program of a **Run Program…** layer again, **From Scratch** or **From the Last Result** |
+| **Run** | opens the layer's [program](tools.md#program) again, **From Scratch** or **From the Last Result** |
 | **Move to New Folder…** | files it in a folder |
 | **Delete Layer** | removes it |
+
+Layers made by a tool also have their settings in this menu, such as **DynDOLOD Settings…**.

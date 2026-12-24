@@ -19,6 +19,7 @@ These settings belong to the open project.
 | --- | --- |
 | **Name** | the project's name |
 | **File names** | the file name for each output type, where it should differ from the project's name |
+| **Outfit prefix** | what new outfits' editor IDs start with |
 | **IDs from 001** | lets new records use form IDs below 800 |
 | **Load in editor** | whether installed patcher configs are read along with the plugins |
 | **Reclaim IDs** | reuses the IDs of records you have removed |

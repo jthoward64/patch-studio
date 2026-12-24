@@ -30,7 +30,7 @@ internal static class PatcherPages
     private static readonly string[] Plugins =
     [
         "SKSE/Plugins/CraftingCategories.dll", "SKSE/Plugins/DescriptionFramework.dll", "SKSE/Plugins/DynamicStringDistributor.dll",
-        "SKSE/Plugins/InventoryInjector.dll", "SKSE/Plugins/po3_ItemEquipRestrictor.dll", "SKSE/Plugins/wheeler.dll", "F4SE/Plugins/HHS.dll",
+        "SKSE/Plugins/InventoryInjector.dll", "SKSE/Plugins/po3_ItemEquipRestrictor.dll", "SKSE/Plugins/wheeler.dll", "F4SE/Plugins/GLXRM_SCOURGE.dll", "F4SE/Plugins/HHS.dll",
     ];
 
     private static SampleGame Skyrim()

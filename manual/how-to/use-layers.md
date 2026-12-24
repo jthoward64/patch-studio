@@ -23,6 +23,9 @@ active layer cannot store what you are doing, PatchStudio asks which layer to pu
 The new layer becomes the active one, and your changes are added to it. To switch to a different layer, double-click it,
 or right-click it and choose **Make Active**.
 
+**Run Tool**, beside **Add Layer**, makes layers with [tools](../reference/tools.md) such as BodySlide, Pandora or
+DynDOLOD.
+
 ## Arrange Layers
 
 Drag a layer by its handle to move it, or press Alt+Up or Alt+Down. Layers stay within their type's group.

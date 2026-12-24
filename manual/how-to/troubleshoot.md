@@ -3,6 +3,8 @@
 When PatchStudio notices something wrong with a project, a warning appears at the bottom right of the window. Click it
 to see the details.
 
+**View > Health Checks** looks for problems in the whole modlist. See [Health Checks](../reference/health.md).
+
 ## A Record Is Missing
 
 Check that the right record type is chosen and that no filters are left over (**Clear All** removes them). The record's

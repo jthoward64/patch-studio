@@ -72,7 +72,7 @@ public sealed class SkyPatcherReadBackTests
             (helmet, new AddBipedSlot(32)),
             (sword, new SetField(RecordField.Damage, 9)),
             (sword, new SetField(RecordField.Speed, 1.25)),
-            (sword, new SetName("Fine Sword")),
+            (sword, new SetName("Épée Меч")),
             (arrow, new SetField(RecordField.Weight, 0.5)),
             (arrow, new AddKeyword(new KeywordForm(_marked.FormKey))),
             (tome, new AddKeyword(new KeywordForm(_marked.FormKey))),

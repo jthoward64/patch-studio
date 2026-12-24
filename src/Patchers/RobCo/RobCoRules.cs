@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
@@ -61,10 +60,8 @@ internal sealed class RobCoRules
     // false when a line throws in RobCo, which ends its run (main.cpp:552-556)
     private bool ReadFile(IModlistContext modlist, RobCoFolder folder, string path, List<Rule> read)
     {
-        using var stream = modlist.OpenFile(path)!;
-        using var reader = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false);
         // text mode turns CRLF into LF; a lone CR stays in the line
-        var lines = reader.ReadToEnd().Split('\n');
+        var lines = RuleText.Read(modlist, path).Split('\n');
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i] is [.., '\r'] ? lines[i][..^1] : lines[i];

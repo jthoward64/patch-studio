@@ -68,6 +68,15 @@ public sealed class KidRulesTests
     }
 
     [Fact]
+    public void AFilterWithLettersOutsideAsciiFindsTheName()
+    {
+        _helmet.Name = "Железный шлем";
+        _modlist.Files["a_KID.ini"] = "Keyword = PS_Part|Armor|*шлем\nKeyword = PS_Whole|Armor|Железный шлем\nKeyword = PS_Other|Armor|*меч";
+
+        Added().ShouldBe(["PS_Part", "PS_Whole"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void FilesNeedKidInTheirNameInCapitalsALowercaseIniExtensionAndMustBeLoose()
     {
         _modlist.Files["a_kid.ini"] = "Keyword = PS_Lower|Armor";

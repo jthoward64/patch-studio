@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
@@ -78,9 +77,7 @@ internal sealed class SkyPatcherRules
 
     private static Parsed Parse(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds)
     {
-        using var stream = modlist.OpenFile(path)!;
-        using var reader = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false);
-        var lines = reader.ReadToEnd().Split('\n');
+        var lines = RuleText.Read(modlist, path).Split('\n');
         List<Rule> rules = [];
         List<(UnreadReason, string)> problems = [];
         for (var i = 0; i < lines.Length; i++)

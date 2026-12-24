@@ -69,7 +69,7 @@ public sealed class RobCoReadBackTests
             (gun, new SetField(RecordField.Damage, 18)),
             (gun, new SetField(RecordField.RangeMax, 512)),
             (gun, new SetLink(RecordLink.Ammo, ammo.FormKey)),
-            (gun, new SetName("Fine Pistol")),
+            (gun, new SetName("Pistolet à Пар")),
             (ammo, new AddKeyword(new KeywordForm(_marked.FormKey))),
             (raider, new AddKeyword(new KeywordForm(_marked.FormKey))),
             (raider, new DistributeItem(gun.FormKey)),

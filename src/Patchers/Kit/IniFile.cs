@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Text;
 using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Kit;
@@ -19,13 +18,10 @@ public static class IniFile
     /// </remarks>
     public static IReadOnlyList<IniSection> Read(IModlistContext modlist, string path, bool keyOnly)
     {
-        using var stream = modlist.OpenFile(path)!;
-        using var reader = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false);
-        var text = reader.ReadToEnd();
-        // a UTF-8 byte order mark read byte by byte
-        if (text.StartsWith("ï»¿", StringComparison.Ordinal))
+        var text = RuleText.Read(modlist, path);
+        if (text.StartsWith(RuleText.Bom, StringComparison.Ordinal))
         {
-            text = text[3..];
+            text = text[1..];
         }
         var sections = new List<(string Name, List<IniEntry> Entries)>();
         var current = Section("");

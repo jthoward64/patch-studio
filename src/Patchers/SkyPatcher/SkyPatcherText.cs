@@ -8,9 +8,6 @@ namespace PatchStudio.Patchers.SkyPatcher;
 /// <summary>A SkyPatcher line's keys as <c>sp::KeyTable</c> finds them (parsetable.h): at every <c>=</c> of every <c>:</c> token, by suffix.</summary>
 internal sealed class SkyPatcherText
 {
-    // a UTF-8 byte order mark read byte by byte
-    private const string Bom = "ï»¿";
-
     private readonly List<(int Start, int End)> _tokens = [];
 
     private SkyPatcherText(string line)
@@ -30,9 +27,9 @@ internal sealed class SkyPatcherText
     /// <summary>A line as SkyPatcher reads it (utility.cpp:264-279); null for a blank or comment line.</summary>
     public static SkyPatcherText? Parse(string line)
     {
-        if (line.StartsWith(Bom, StringComparison.Ordinal))
+        if (line.StartsWith(RuleText.Bom, StringComparison.Ordinal))
         {
-            line = line[Bom.Length..];
+            line = line[1..];
         }
         // ';' starts a comment at the line's start or after a space or tab
         for (var i = 0; i < line.Length; i++)

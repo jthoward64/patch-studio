@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Health;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Projects;
@@ -19,6 +22,62 @@ namespace PatchStudio.Tests.Health;
 public sealed class HealthListTests
 {
     private static readonly Dictionary<string, string> Kinds = new() { ["worn"] = "Worn Out", ["slots"] = "Wrong Slots" };
+
+    [Fact]
+    public Task ACheckRunWhenAskedSaysItsResultIsOutOfDateOnceWhatItReadChangesAndNoMoreOnceRunAgain() => Headless.Run(async () =>
+    {
+        using var game = Game();
+        var asked = new FakeCheck("asked", false, ask => HealthResult.Ok($"{ask.Project.Problems.Count} problems"));
+        using var project = Open(game, asked);
+        var health = project.Health;
+        var list = await OpenListAsync(project, 1).ConfigureAwait(true);
+        CheckItem Item() => list.Items.OfType<CheckItem>().Single();
+        await health.Run.Execute(Item().Row).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Item() is { Progress: CheckProgress.None, Status: null }, "the check run").ConfigureAwait(true);
+        Item().Text.ShouldBe("0 problems");
+
+        await project.Act.Execute([Gone(1)]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Item().Status == Strings.HealthOutdated, "the result out of date", () => Item().Status ?? "").ConfigureAwait(true);
+        (Item().Text, asked.Runs).ShouldBe(("0 problems", 1));
+
+        await health.Run.Execute(Item().Row).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Item() is { Progress: CheckProgress.None, Status: null }, "the check run again").ConfigureAwait(true);
+        (Item().Text, asked.Runs).ShouldBe(("1 problems", 2));
+    });
+
+    [Fact]
+    public Task ChangesMadeWhileTheChecksRunAreReadInOnePassAfterAndACheckAskedForMeanwhileStillRuns() => Headless.Run(async () =>
+    {
+        using var game = Game();
+        using var gate = new ManualResetEventSlim(true);
+        var live = new FakeCheck("live", true, ask =>
+        {
+            var problems = ask.Project.Problems.Count;
+            return gate.Wait(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken) ? HealthResult.Ok($"{problems} problems") : throw new TimeoutException("never let through");
+        });
+        var asked = new FakeCheck("asked", false, _ => HealthResult.Ok("done"));
+        using var project = Open(game, live, asked);
+        var health = project.Health;
+        await OpenListAsync(project, 2).ConfigureAwait(true);
+        CheckRowViewModel Row(string title) => health.Checks.Single(c => c.Title == title);
+        gate.Reset();
+        await project.Act.Execute([Gone(1)]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => live.Runs == 2, "the live check held").ConfigureAwait(true);
+        var passes = 0;
+        using var counting = health.WhenAnyValue(h => h.Checks).Skip(1).Subscribe(_ => passes++);
+
+        for (uint i = 2; i <= 6; i++)
+        {
+            await project.Act.Execute([Gone(i)]).ToTask().ConfigureAwait(true);
+        }
+        await health.Run.Execute(Row("asked")).ToTask().ConfigureAwait(true);
+        gate.Set();
+        await Ui.Until(() => Row("asked").HasRun && Row("live").Text == "6 problems", "both current", () => Row("live").Text).ConfigureAwait(true);
+
+        // the one held, one for all the changes, the one asked for, and one more should a change have come late
+        passes.ShouldBeLessThanOrEqualTo(4);
+        asked.Runs.ShouldBe(1);
+    });
 
     [Fact]
     public Task FindingsStandUnderTheirNamedKindsWhichACheckOfOneKindLeavesOutAndTheirLinesSayWhatIsAtFaultAndHowMuchItCovers() => Headless.Run(async () =>
@@ -234,6 +293,9 @@ public sealed class HealthListTests
 
         list.Items.Select(Line).ShouldBe(["check twice", "First", "Second", "a", "a"]);
     });
+
+    // a rule on a record no plugin has, which is a problem of the project
+    private static AddRule Gone(uint id) => new(new Edit(new FormKey(ModKey.FromFileName("Missing.esp"), 0x800 + id), new SetName("X")));
 
     private static SkyrimMo2 Game()
     {

@@ -26,6 +26,19 @@ public sealed class HealthStateTests
     private static HealthResult LooksForTexture(HealthAsk ask) => ask.Modlist.FileExists("textures/a.dds") ? HealthResult.Ok("there") : Found(HealthLevel.Problem);
 
     [Fact]
+    public void ARefreshCancelledBeforeItBeginsRunsNoCheck()
+    {
+        using var tree = new TempTree();
+        var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
+        var live = new FakeCheck("live", live: true, _ => HealthResult.Ok("fine"));
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [live])], modlist));
+
+        Should.Throw<OperationCanceledException>(() => state.Refresh(modlist, Project, Machine, new CancellationToken(canceled: true)));
+
+        live.Runs.ShouldBe(0);
+    }
+
+    [Fact]
     public void OnlyLiveChecksRunOnTheirOwnAndAgainOnlyWhenWhatTheyReadChanged()
     {
         using var tree = new TempTree();
@@ -37,7 +50,7 @@ public sealed class HealthStateTests
         var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [file, nothing, asked])], session.Modlist));
 
         state.Checks.Select(c => (c.Check.Name, c.Result)).ShouldBe([("p:file", null), ("p:nothing", null), ("p:asked", null)]);
-        state = state.Refresh(session.Modlist, Project, Machine).Refresh(session.Modlist, Project, Machine);
+        state = state.Refresh(session.Modlist, Project, Machine, TestContext.Current.CancellationToken).Refresh(session.Modlist, Project, Machine, TestContext.Current.CancellationToken);
         (file.Runs, nothing.Runs, asked.Runs).ShouldBe((1, 1, 0));
 
         state = state.Run("p:asked", thorough: false, session.Modlist, Project, Machine);
@@ -46,7 +59,7 @@ public sealed class HealthStateTests
         var now = ToolProjects.Open(tree, project).Modlist;
         state.Checks.Select(c => c.Outdated(now, Project, Machine)).ShouldBe([true, false, true]);
 
-        state = state.Refresh(now, Project, Machine);
+        state = state.Refresh(now, Project, Machine, TestContext.Current.CancellationToken);
         (file.Runs, nothing.Runs, asked.Runs).ShouldBe((2, 1, 1));
     }
 
@@ -57,16 +70,16 @@ public sealed class HealthStateTests
         var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
         var machine = new FakeMachine { DefenderScans = true };
         var excluded = new FakeCheck("excluded", live: true, ask => ask.Machine.FolderHelperExcluded ? HealthResult.Ok("left alone") : Found(HealthLevel.Warning));
-        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [excluded])], modlist)).Refresh(modlist, Project, machine);
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [excluded])], modlist)).Refresh(modlist, Project, machine, TestContext.Current.CancellationToken);
 
         machine.DefenderScans = false;
-        state = state.Refresh(modlist, Project, machine);
+        state = state.Refresh(modlist, Project, machine, TestContext.Current.CancellationToken);
         excluded.Runs.ShouldBe(1);
         state.Worst(Acknowledged.None).ShouldBe(HealthLevel.Warning);
 
         machine.FolderHelperExcluded = true;
         state.Checks.Single().Outdated(modlist, Project, machine).ShouldBeTrue();
-        state = state.Refresh(modlist, Project, machine);
+        state = state.Refresh(modlist, Project, machine, TestContext.Current.CancellationToken);
         excluded.Runs.ShouldBe(2);
         state.Worst(Acknowledged.None).ShouldBe(HealthLevel.Ok);
     }
@@ -77,7 +90,7 @@ public sealed class HealthStateTests
         using var tree = new TempTree();
         var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
         HealthState With(params HealthLevel[] levels) =>
-            HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [.. levels.Select((l, i) => new FakeCheck($"c{i}", true, _ => Found(l)))])], modlist)).Refresh(modlist, Project, Machine);
+            HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [.. levels.Select((l, i) => new FakeCheck($"c{i}", true, _ => Found(l)))])], modlist)).Refresh(modlist, Project, Machine, TestContext.Current.CancellationToken);
         var ok = HealthState.Of(PatcherSessions.Open([], modlist));
 
         ok.Worst(Acknowledged.None).ShouldBe(HealthLevel.Ok);
@@ -94,7 +107,7 @@ public sealed class HealthStateTests
         using var tree = new TempTree();
         var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
         var ok = HealthState.Of(PatcherSessions.Open([], modlist));
-        var info = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [new FakeCheck("c", true, _ => Found(HealthLevel.Info))])], modlist)).Refresh(modlist, Project, Machine);
+        var info = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [new FakeCheck("c", true, _ => Found(HealthLevel.Info))])], modlist)).Refresh(modlist, Project, Machine, TestContext.Current.CancellationToken);
 
         info.Checks.Single().Level(Acknowledged.None).ShouldBe(HealthLevel.Info);
         (info.Worst(Acknowledged.None), info.WorseThan(ok, Acknowledged.None)).ShouldBe((HealthLevel.Ok, false));
@@ -108,7 +121,7 @@ public sealed class HealthStateTests
         var modlist = ToolProjects.Open(tree, Ran(tree)).Modlist;
         var throws = new FakeCheck("throws", live: true, _ => throw new InvalidOperationException("broke"));
 
-        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [throws]), new Unreadable()], modlist)).Refresh(modlist, Project, Machine);
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [throws]), new Unreadable()], modlist)).Refresh(modlist, Project, Machine, TestContext.Current.CancellationToken);
 
         state.Checks.Select(c => (c.Check.Patcher.Id, c.Level(Acknowledged.None), c.Result!.Problem is not null)).ShouldBe([("p", HealthLevel.Warning, true), ("unreadable", HealthLevel.Warning, true)]);
         state.Worst(Acknowledged.None).ShouldBe(HealthLevel.Warning);

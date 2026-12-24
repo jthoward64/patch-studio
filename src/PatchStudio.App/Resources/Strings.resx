@@ -4908,6 +4908,9 @@
   <data name="HealthNotRun" xml:space="preserve">
     <value>Not run yet.</value>
   </data>
+  <data name="HealthOutdated" xml:space="preserve">
+    <value>Out of date</value>
+  </data>
   <data name="HealthAcknowledge" xml:space="preserve">
     <value>Ac_knowledge</value>
   </data>

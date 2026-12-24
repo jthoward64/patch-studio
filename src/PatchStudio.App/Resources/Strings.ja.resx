@@ -4857,6 +4857,9 @@
   <data name="HealthNotRun" xml:space="preserve">
     <value>まだ実行されていません。</value>
   </data>
+  <data name="HealthOutdated" xml:space="preserve">
+    <value>最新ではありません</value>
+  </data>
   <data name="HealthAcknowledge" xml:space="preserve">
     <value>確認済みにする(_K)</value>
   </data>

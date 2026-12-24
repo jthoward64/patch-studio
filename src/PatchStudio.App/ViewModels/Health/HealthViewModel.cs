@@ -77,15 +77,18 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(Observable.Switch(_worsened.Select(_ => Observable.Return(true).Concat(Observable.Return(false).Delay(FlashFor, RxSchedulers.MainThreadScheduler))))
             .Subscribe(on => IsFlashing = on));
         _subscriptions.Add(_requests
-            .Select(r => Observable.FromAsync(() => Task.Run(() => Read(r)))
-                .Select(reading => (Reading: reading, Error: (string?)null))
-                .Catch((Exception e) =>
-                {
-                    Log.For(WorkLog.Category).RequestFailed(nameof(HealthViewModel), e);
-                    return Observable.Return<(HealthReading? Reading, string? Error)>((null, ProblemText.Of(e)));
-                }))
+            .Select(r => Observable.Defer(() => _queue.Exists(q => ReferenceEquals(q, r))
+                    ? Observable.FromAsync(cancel => Task.Run(() => Read(r, cancel), cancel))
+                        .Select(reading => (Reading: reading, Error: (string?)null))
+                        .Catch((Exception e) =>
+                        {
+                            Log.For(WorkLog.Category).RequestFailed(nameof(HealthViewModel), e);
+                            return Observable.Return<(HealthReading? Reading, string? Error)>((null, ProblemText.Of(e)));
+                        })
+                    : Observable.Empty<(HealthReading? Reading, string? Error)>())
+                // so the next is looked up in the queue on the UI thread, once this one is shown
+                .ObserveOn(RxSchedulers.MainThreadScheduler))
             .Concat()
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Show(a.Reading, a.Error)));
         _subscriptions.Add(sessions.Subscribe(session => Ask(new Request(_session = session, null))));
     }
@@ -217,6 +220,14 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
 
     private void Ask(Request request)
     {
+        // a refresh reads the session as it is by then, so the last one waiting is enough; with no session none is
+        for (var i = _queue.Count - 1; i > 0; i--)
+        {
+            if (request.Session is null || (request.Check is null && _queue[i].Check is null))
+            {
+                _queue.RemoveAt(i);
+            }
+        }
         _queue.Add(request);
         ShowProgress();
         _requests.OnNext(request);
@@ -235,7 +246,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         this.RaisePropertyChanged(nameof(IsReading));
     }
 
-    private HealthReading? Read(Request request)
+    private HealthReading? Read(Request request, CancellationToken cancel)
     {
         if (request.Session is not { } session)
         {
@@ -245,9 +256,10 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         var state = _state is { } kept && ReferenceEquals(kept.Patchers, session.Patchers) ? kept.State : HealthState.Of(session.Patchers);
         var project = new SessionProjectView(session, () => _builds(session).Where(s => s.Value.Needed)
             .ToDictionary(s => s.Key, s => (IReadOnlyList<string>)(s.Value.Reasons?.Split('\n') ?? [s.Value.Tag!]), StringComparer.Ordinal));
-        state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project, _machine) : state.Refresh(session.Modlist, project, _machine);
+        state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project, _machine) : state.Refresh(session.Modlist, project, _machine, cancel);
         _state = (session.Patchers, state);
-        return HealthReading.Of(session, state);
+        cancel.ThrowIfCancellationRequested();
+        return HealthReading.Of(session, state, project, _machine);
     }
 
     private void Show(HealthReading? reading, string? error)

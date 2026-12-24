@@ -74,7 +74,7 @@ public sealed class AcknowledgementsTests
         var modlist = Modlist(tree, project);
         var findings = new FakeCheck("c", live: true, _ => new HealthResult("x", [Found("a"), Found("b", new PluginSubject(Base))]));
         var asked = new FakeCheck("asked", live: false, _ => HealthResult.Ok("fine"));
-        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [findings, asked])], modlist)).Refresh(modlist, new FakeProject(), new FakeMachine());
+        var state = HealthState.Of(PatcherSessions.Open([new FakePatcher("p", [], checks: [findings, asked])], modlist)).Refresh(modlist, new FakeProject(), new FakeMachine(), TestContext.Current.CancellationToken);
         Acknowledged With(params Acknowledgement[] items) => Acknowledged.Of(project with { Acknowledged = items }, modlist);
         var one = With().Of(Check, Found("b", new PluginSubject(Base)));
 

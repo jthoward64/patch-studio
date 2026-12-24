@@ -26,8 +26,9 @@ public sealed record HealthState(IReadOnlyList<CheckState> Checks)
     /// <param name="modlist">The modlist as installed.</param>
     /// <param name="project">The open project.</param>
     /// <param name="machine">The computer.</param>
-    public HealthState Refresh(ModlistContext modlist, IProjectView project, IMachine machine) =>
-        new([.. Checks.AsParallel().AsOrdered().Select(c => c.Check.Live && (c.Inputs is null || c.Inputs.Changed(modlist, project, machine)) ? c.Run(modlist, project, machine, thorough: false) : c)]);
+    /// <param name="cancel">Stops before the checks not yet begun.</param>
+    public HealthState Refresh(ModlistContext modlist, IProjectView project, IMachine machine, CancellationToken cancel = default) =>
+        new([.. Checks.AsParallel().AsOrdered().WithCancellation(cancel).Select(c => c.Check.Live && (c.Inputs is null || c.Inputs.Changed(modlist, project, machine)) ? c.Run(modlist, project, machine, thorough: false) : c)]);
 
     /// <summary>Runs one check, live or not, as the user asks.</summary>
     /// <param name="check">Its qualified name.</param>

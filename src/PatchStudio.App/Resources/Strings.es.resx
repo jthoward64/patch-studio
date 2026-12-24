@@ -4857,6 +4857,9 @@
   <data name="HealthNotRun" xml:space="preserve">
     <value>Aún no se ha ejecutado.</value>
   </data>
+  <data name="HealthOutdated" xml:space="preserve">
+    <value>Desactualizado</value>
+  </data>
   <data name="HealthAcknowledge" xml:space="preserve">
     <value>_Marcar como visto</value>
   </data>

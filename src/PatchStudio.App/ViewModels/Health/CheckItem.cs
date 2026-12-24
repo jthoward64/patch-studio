@@ -35,16 +35,16 @@ internal sealed class CheckItem(CheckRowViewModel row) : HealthGroupItem(row.Nam
 
     public bool CanStart => Progress == CheckProgress.None;
 
-    /// <summary>What it is doing, or that it has not run; null when it has run and is doing nothing.</summary>
+    /// <summary>What it is doing, or that it has not run or is out of date; null when its result stands and it is doing nothing.</summary>
     public string? Status => Progress switch
     {
         CheckProgress.Running => Strings.HealthRunning,
         CheckProgress.Waiting => Strings.HealthWaiting,
-        _ => Row.HasRun ? null : Strings.HealthNotRun,
+        _ => !Row.HasRun ? Strings.HealthNotRun : Row.IsOutdated ? Strings.HealthOutdated : null,
     };
 
     /// <summary>What it is doing, else what it last said.</summary>
-    public string Text => Status ?? Row.Text;
+    public string Text => Progress == CheckProgress.None ? Row.Text : Status!;
 
     private void Said()
     {

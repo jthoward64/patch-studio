@@ -15,9 +15,11 @@ namespace PatchStudio.ViewModels.Health;
 /// <param name="HasFailed">Whether it failed, so it says why and has no findings.</param>
 /// <param name="CanRun">Whether it runs only when asked, so it has a Run button.</param>
 /// <param name="CanRunFull">Whether it runs only when asked and has a fuller run, so it has a Run Full button.</param>
+/// <param name="IsOutdated">Whether it runs only when asked and something it read changed since it ran.</param>
 /// <param name="Findings">Its findings, the worst first, acknowledged ones too.</param>
 internal sealed record CheckRowViewModel(
-    string Name, string Title, string? Description, HealthLevel Level, string Text, bool HasRun, bool HasFailed, bool CanRun, bool CanRunFull, IReadOnlyList<FindingRowViewModel> Findings)
+    string Name, string Title, string? Description, HealthLevel Level, string Text, bool HasRun, bool HasFailed, bool CanRun, bool CanRunFull, bool IsOutdated,
+    IReadOnlyList<FindingRowViewModel> Findings)
 {
     public string Glyph => HasRun ? HealthGlyph.Of(Level) : HealthGlyph.NotRun;
 

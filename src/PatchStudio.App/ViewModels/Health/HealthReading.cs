@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
@@ -20,7 +21,11 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
     public HealthLevel Worst => State.Worst(Acknowledged);
 
     /// <summary>Lists the checks as they stand; reads records and files, so not for the UI thread.</summary>
-    public static HealthReading Of(ProjectSession session, HealthState state)
+    /// <param name="session">The project's session.</param>
+    /// <param name="state">The checks and what they last found.</param>
+    /// <param name="project">The project as the checks are asked through it.</param>
+    /// <param name="machine">The computer.</param>
+    public static HealthReading Of(ProjectSession session, HealthState state, IProjectView project, IMachine machine)
     {
         var acknowledged = Acknowledged.Of(session.Project, session.Modlist);
         var names = SubjectNames.Of(session, [
@@ -39,7 +44,7 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
         [
             .. state.Checks.Select(c => new CheckRowViewModel(
                     c.Check.Name, c.Check.Info.DisplayName, c.Check.Info.Description, c.Level(acknowledged), TextOf(c), c.Result is not null, c.Result is { Problem: not null },
-                    !c.Check.Live, !c.Check.Live && c.Check.Info.Thorough,
+                    !c.Check.Live, !c.Check.Live && c.Check.Info.Thorough, !c.Check.Live && c.Outdated(session.Modlist, project, machine),
                     [.. Keyed(c.Findings).Select(f => Row(c, f.Finding, f.Key)).OrderByDescending(f => f.Finding.Level)]))
                 .OrderByDescending(c => c.Level).ThenBy(c => c.Title, StringComparer.CurrentCulture),
         ];

@@ -4857,6 +4857,9 @@
   <data name="HealthNotRun" xml:space="preserve">
     <value>尚未執行。</value>
   </data>
+  <data name="HealthOutdated" xml:space="preserve">
+    <value>已過時</value>
+  </data>
   <data name="HealthAcknowledge" xml:space="preserve">
     <value>標記為已知曉(_K)</value>
   </data>

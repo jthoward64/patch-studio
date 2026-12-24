@@ -60,7 +60,7 @@ internal sealed class Fallout4NpcAppearance : INpcAppearance
     {
         var (plugin, id) = NpcFields.FaceGenParts(npc);
         var textures = $"textures/actors/character/facecustomization/{plugin}/{id}";
-        return [$"meshes/actors/character/facegendata/facegeom/{plugin}/{id}.nif", $"{textures}_d.dds", $"{textures}_msn.dds", $"{textures}_s.dds"];
+        return [$"{NpcFields.FaceGenMeshes}/{plugin}/{id}.nif", $"{textures}_d.dds", $"{textures}_msn.dds", $"{textures}_s.dds"];
     }
 
     public FormKey Race(IMajorRecordGetter npc) => ((INpcGetter)npc).Race.FormKey;

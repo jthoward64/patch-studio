@@ -55,7 +55,7 @@ internal sealed class SkyrimNpcAppearance : INpcAppearance
     public IReadOnlyList<string> FaceGenFiles(FormKey npc)
     {
         var (plugin, id) = NpcFields.FaceGenParts(npc);
-        return [$"meshes/actors/character/facegendata/facegeom/{plugin}/{id}.nif", $"textures/actors/character/facegendata/facetint/{plugin}/{id}.dds"];
+        return [$"{NpcFields.FaceGenMeshes}/{plugin}/{id}.nif", $"textures/actors/character/facegendata/facetint/{plugin}/{id}.dds"];
     }
 
     public FormKey Race(IMajorRecordGetter npc) => ((INpcGetter)npc).Race.FormKey;

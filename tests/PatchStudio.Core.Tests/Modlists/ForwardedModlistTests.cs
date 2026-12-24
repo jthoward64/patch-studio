@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reflection;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
@@ -21,6 +22,15 @@ public sealed class ForwardedModlistTests
     }
 
     [Fact]
+    public void EveryMemberOfAModlistIsRecordedAsReadBesidesThoseLeftFree() =>
+        Unrecorded(typeof(InputRecorder)).Select(m => m.Name)
+            .ShouldBe(["get_Release", "get_Language", "get_MeshShape", "get_OffersMissing", "EditScriptFiles", "OpenEditScript"], ignoreOrder: true);
+
+    [Fact]
+    public void EveryDataFileAPatcherAsksAboutIsRecorded() =>
+        Unrecorded(typeof(PatcherFiles)).Where(m => m is { IsFinal: false } && m.GetParameters().Any(p => p.Name is "path" or "mesh" or "folder")).Select(m => m.Name).ShouldBeEmpty();
+
+    [Fact]
     public void AModlistWithFilesOverlaidStillFindsFormsRecordsAndPlacements()
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
@@ -39,5 +49,12 @@ public sealed class ForwardedModlistTests
         context.FilesUnder("meshes").ShouldBe(["meshes/b.nif", "meshes/c.nif"], ignoreOrder: true);
         using var read = new StreamReader(context.OpenFile("meshes/c.nif")!);
         read.ReadToEnd().ShouldBe("c");
+    }
+
+    private static IEnumerable<MethodInfo> Unrecorded(Type recorder)
+    {
+        const BindingFlags Declared = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+        var recorded = recorder.GetMethods(Declared).Select(m => m.GetBaseDefinition()).ToHashSet();
+        return typeof(ForwardedModlist).GetMethods(Declared).Where(m => !recorded.Contains(m));
     }
 }

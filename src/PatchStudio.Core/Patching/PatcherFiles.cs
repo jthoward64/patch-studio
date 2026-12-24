@@ -48,6 +48,30 @@ internal sealed class PatcherFiles(IModlistContext modlist, ILogger log) : Forwa
         return Inner.Checksum(path);
     }
 
+    public override Version? FileVersion(string path)
+    {
+        Read.File(path);
+        return Inner.FileVersion(path);
+    }
+
+    public override bool IsLoose(string path)
+    {
+        Read.File(path);
+        return Inner.IsLoose(path);
+    }
+
+    public override bool IsPicked(string path)
+    {
+        Read.File(path);
+        return Inner.IsPicked(path);
+    }
+
+    public override float? MeshFloat(string mesh, string name)
+    {
+        Read.File(mesh);
+        return Inner.MeshFloat(mesh, name);
+    }
+
     public override InstalledFile? Installed(string path)
     {
         Read.File(path);

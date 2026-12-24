@@ -36,6 +36,26 @@ public sealed class CheckInputsTests
     }
 
     [Fact]
+    public void ACheckThatReadFaceGenIsChangedByAFaceMeshAndOneThatReadAMeshsFloatByThatMesh()
+    {
+        using var tree = new TempTree();
+        var project = Ran(tree);
+        var faces = Read(tree, project, read => read.FaceGen());
+        var heel = Read(tree, project, read => read.MeshFloat("meshes/heels.nif", "HHS"));
+
+        tree.File(Texture, "changed");
+        Changed(tree, project, faces).ShouldBeFalse();
+        Changed(tree, project, heel).ShouldBeFalse();
+
+        tree.File($"{ToolProjects.Mods}/Base/meshes/actors/character/facegendata/facegeom/Base.esm/00000800.nif", "face");
+        Changed(tree, project, faces).ShouldBeTrue();
+        Changed(tree, project, heel).ShouldBeFalse();
+
+        tree.File($"{ToolProjects.Mods}/Base/meshes/heels.nif", "heels");
+        Changed(tree, project, heel).ShouldBeTrue();
+    }
+
+    [Fact]
     public void ACheckThatReadARecordOrTheLoadOrderIsChangedByAPluginAndNotByAFile()
     {
         using var tree = new TempTree();

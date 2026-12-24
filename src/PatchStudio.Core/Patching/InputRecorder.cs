@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Assets;
+using PatchStudio.Core.Games;
 
 namespace PatchStudio.Core.Patching;
 
@@ -177,6 +178,30 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
     {
         Read.File(path);
         return Inner.FileVersion(path);
+    }
+
+    public override bool IsLoose(string path)
+    {
+        Read.File(path);
+        return Inner.IsLoose(path);
+    }
+
+    public override bool IsPicked(string path)
+    {
+        Read.File(path);
+        return Inner.IsPicked(path);
+    }
+
+    public override float? MeshFloat(string mesh, string name)
+    {
+        Read.File(mesh);
+        return Inner.MeshFloat(mesh, name);
+    }
+
+    public override FaceGenReading FaceGen()
+    {
+        Read.Listing(NpcFields.FaceGenMeshes, nested: true);
+        return Given(Inner.FaceGen());
     }
 
     public override VoiceReading VoiceLines()

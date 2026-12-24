@@ -16,14 +16,16 @@ public sealed class BosWriter : IWriter
 
     internal BosWriter(BosVersion version) => _version = version;
 
+    private const string Separators = "~";
+
     private static readonly RecordField[] Position = [RecordField.PositionX, RecordField.PositionY, RecordField.PositionZ];
     private static readonly RecordField[] Rotation = [RecordField.RotationX, RecordField.RotationY, RecordField.RotationZ];
 
     public WriterInfo Info { get; } = BosFramework.Identity.Writer(Strings.WriterDescription);
 
-    public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType is "PlacedObject" or "PlacedNpc" && edit.Change switch
+    public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType is "PlacedObject" or "PlacedNpc" && FormRefs.Writable(target.FormKey, Separators) && edit.Change switch
     {
-        SetLink { Link: RecordLink.BaseObject, Value: not null } => true,
+        SetLink { Link: RecordLink.BaseObject, Value: { } swapped } => FormRefs.Writable(swapped, Separators),
         SetField or AddToField or MultiplyField => Field(edit.Change) is { } field && (Position.Contains(field) || Rotation.Contains(field) || field == RecordField.Scale),
         SetRecordFlag { Flag: RecordFlagKind.InitiallyDisabled } => _version.PropertyRules.ClearFlags is not null,
         FrameworkAction { Framework: BosFramework.Id } => true,

@@ -16,7 +16,7 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
     public WriterInfo Info { get; } = KidFramework.Identity.Writer(Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null && Writable(add.Keyword);
+        edit.Change is AddKeyword add && KidTypes.Of(target.RecordType) is not null && Writable(target.FormKey) && Writable(add.Keyword);
 
     // as KID's own reading of the fields finds it, effects' keywords included
     public RuleFilter? AsRead(WrittenRule rule)
@@ -43,7 +43,13 @@ public sealed class KidWriter(IModlistContext modlist) : IWriter
         return new AllOf([new RecordTypeIs(rule.RecordType), .. traits, .. read.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>()]);
     }
 
-    private static bool Writable(KeywordRef keyword) => keyword is not RuntimeKeyword { EditorId: var id } || FormRefs.IsPlainEditorId(id);
+    private bool Writable(KeywordRef keyword) => keyword switch
+    {
+        KeywordForm { FormKey: var form } => Writable(form) || Keyword(keyword) != FormRefs.Tilde(form),
+        RuntimeKeyword { EditorId: var id } => FormRefs.IsPlainEditorId(id),
+    };
+
+    private static bool Writable(Mutagen.Bethesda.Plugins.FormKey form) => FormRefs.Writable(form, ",+~");
 
     // the filter field: every keyword of All in one '+' group, with one of Any in each group when it lists any and one of Plugins when it lists any, then each of
     // None excluded; and the traits field

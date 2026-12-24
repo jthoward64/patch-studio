@@ -7,11 +7,32 @@ using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using Shouldly;
+using ObjectModProperty = PatchStudio.Contract.Edits.ObjectModProperty;
 
 namespace PatchStudio.Patchers.Tests.RobCo;
 
 public sealed class RobCoWriterTests
 {
+    [Theory]
+    [InlineData("A, B.esp", false)]
+    [InlineData("A+B.esp", true)]
+    public void NamesOnlyPluginsItsLinesKeepWhole(string plugin, bool written)
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var odd = new Fallout4Mod(ModKey.FromFileName(plugin), Fallout4Release.Fallout4);
+        var (vest, oddVest) = (master.Armors.AddNew("Vest"), odd.Armors.AddNew("OddVest"));
+        var tag = odd.Keywords.AddNew("Tag");
+        var mod = new WeaponModification(master) { EditorID = "Barrel" };
+        master.ObjectModifications.Add(mod);
+        var modlist = new TestModlist(GameRelease.Fallout4, master, odd);
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        bool Can(Fallout4MajorRecord record, Change change) => writer.CanExpress(new Edit(record.FormKey, change), modlist.Context(record));
+
+        Can(oddVest, new SetField(RecordField.Weight, 2)).ShouldBe(written);
+        Can(vest, new AddKeyword(new KeywordForm(tag.FormKey))).ShouldBe(written);
+        Can(mod, new AddObjectModProperty(new ObjectModProperty("Ammo", ObjectModValueType.FormInt, ObjectModFunction.Set, 0, 0, tag.FormKey))).ShouldBe(written);
+    }
+
     [Fact]
     public void WritesOneLinePerRecordInItsTypesFolderUnderTheGroupInAFileNamedForThePatchedPlugin()
     {

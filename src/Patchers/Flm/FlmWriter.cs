@@ -15,7 +15,14 @@ public sealed class FlmWriter : IWriter
     public WriterInfo Info { get; } = FlmFramework.Identity.Writer(Strings.WriterDescription);
 
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is AddToFormList or FrameworkAction { Framework: FlmFramework.Id } && target.RecordType == "FormList";
+        target.RecordType == "FormList" && Writable(target.FormKey) && edit.Change switch
+        {
+            AddToFormList add => Writable(add.Item) && (add.Pair is not { } pair || Writable(pair.Item)),
+            FrameworkAction { Framework: FlmFramework.Id } => true,
+            _ => false,
+        };
+
+    private static bool Writable(FormKey form) => FormRefs.Writable(form, ",~");
 
     public WriteResult Write(WriteRequest request)
     {

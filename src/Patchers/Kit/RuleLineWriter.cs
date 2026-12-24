@@ -12,9 +12,11 @@ namespace PatchStudio.Patchers.Kit;
 /// <summary>Writes Edits as one rule line per record, filtered to it by form, and rules over keywords as one line each, in their type's folder under their group.</summary>
 public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistContext modlist) : IWriter
 {
+    public const string Separators = ",~=";
+
     public WriterInfo Info => info;
 
-    public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && type.Reaches?.Invoke(target) != false && edit.Change switch
+    public bool CanExpress(Edit edit, IRecordContext target) => format.Types.GetValueOrDefault(target.RecordType) is { } type && type.Reaches?.Invoke(target) != false && Writable(edit.Change, target) && edit.Change switch
     {
         AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is not null,
         RemoveKeyword remove => type.RemovesKeywords && FormRefs.Resolve(modlist, remove.Keyword) is not null,
@@ -40,6 +42,27 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         _ => false,
     };
 
+    private bool Writable(Change change, IRecordContext target) => Named(change, target).Prepend(target.FormKey).All(f => FormRefs.Writable(f, Separators));
+
+    // the forms its line would name; a property's is its format's to check
+    private IEnumerable<FormKey> Named(Change change, IRecordContext target) => change switch
+    {
+        AddKeyword { Keyword: var keyword } => Resolved(keyword),
+        RemoveKeyword { Keyword: var keyword } => Resolved(keyword),
+        DistributeItem { Item: var item } => [item],
+        AddToFormList { Item: var item } => [item],
+        RemoveFromFormList { Item: var item } => [item],
+        SetLink { Value: { } value } => [value],
+        AddAttachParentSlot { Slot: var slot } => [slot],
+        RemoveAttachParentSlot { Slot: var slot } => [slot],
+        AddEntry { Form: var form } => [form],
+        RemoveEntry { Form: var form } => [form],
+        DropObjectModProperties drop => target.Keywords.Where(k => drop.DropsKeyword(new KeywordForm(k))),
+        _ => [],
+    };
+
+    private IEnumerable<FormKey> Resolved(KeywordRef keyword) => FormRefs.Resolve(modlist, keyword) is { } form ? [form] : [];
+
     // as the patcher's own reading of the line finds it
     public RuleFilter? AsRead(WrittenRule rule) => CanWrite(rule) ? format.ReadFilter(rule.RecordType, RuleLine(format.Types[rule.RecordType], rule), modlist) : null;
 
@@ -49,8 +72,8 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         && (filter.Slots.Count == 0 || (type.SlotKey is not null && !(type.SlotKeyIsGroup && filter.All.Count + filter.Any.Count > 0)))
         && rule.Changes.Count > 0 && rule.Changes.All(change => change switch
         {
-            AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is not null,
-            RemoveKeyword remove => type.RemovesKeywords && FormRefs.Resolve(modlist, remove.Keyword) is not null,
+            AddKeyword add => type.AddsKeywords && FormRefs.Resolve(modlist, add.Keyword) is { } added && FormRefs.Writable(added, Separators),
+            RemoveKeyword remove => type.RemovesKeywords && FormRefs.Resolve(modlist, remove.Keyword) is { } removed && FormRefs.Writable(removed, Separators),
             SetField field => type.Fields?.ContainsKey(field.Field) ?? false,
             _ => false,
         });

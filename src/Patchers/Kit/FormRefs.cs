@@ -18,6 +18,11 @@ public static class FormRefs
     /// <summary><c>0xID~Plugin</c>, as KID and SPID read it; never bare hex, which they take as a runtime ID.</summary>
     public static string Tilde(FormKey form) => $"0x{Hex(form)}~{form.ModKey.FileName}";
 
+    /// <summary>Whether the form's plugin has none of the characters a rule line is split on in its name.</summary>
+    /// <param name="form">The form.</param>
+    /// <param name="separators">The characters.</param>
+    public static bool Writable(FormKey form, string separators) => !form.ModKey.FileName.String.AsSpan().ContainsAny(separators.AsSpan());
+
     /// <summary>Whether KID and SPID read the text as the editor ID it is: no field or list separators, no space, and no
     /// <c>0x</c> start, which makes them read a form ID.</summary>
     public static bool IsPlainEditorId(string editorId) =>

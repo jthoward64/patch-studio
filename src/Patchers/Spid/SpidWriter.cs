@@ -32,7 +32,7 @@ public sealed class SpidWriter : IWriter
     public bool CanExpress(Edit edit, IRecordContext target) => target.RecordType == "Npc" && edit.Change switch
     {
         FrameworkAction { Framework: SpidFramework.Id } => true,
-        var change => Given(change, target) is not null,
+        var change => Writable(target.FormKey) && Given(change, target) is not null,
     };
 
     // as SPID's own parsing of the line finds it
@@ -51,7 +51,7 @@ public sealed class SpidWriter : IWriter
     private (string Head, string Tail)? Given(Change change, IRecordContext? target) => change switch
     {
         AddKeyword add when Writable(add.Keyword) => ($"Keyword = {FormRefs.KeywordText(_modlist, add.Keyword, ReadsAsWritten)}", ""),
-        DistributeItem item => ($"Item = {FormRefs.Tilde(item.Item)}", string.Create(CultureInfo.InvariantCulture, $"|NONE|{item.Count}")),
+        DistributeItem item when Writable(item.Item) => ($"Item = {FormRefs.Tilde(item.Item)}", string.Create(CultureInfo.InvariantCulture, $"|NONE|{item.Count}")),
         AddEntry add when Key(add, target) is { } type => ($"{type} = {FormRefs.Tilde(add.Form)}", ""),
         SetLink set when Key(set, target) is { } type => ($"{type} = {FormRefs.Tilde(set.Value!.Value)}", ""),
         _ => null,
@@ -59,7 +59,11 @@ public sealed class SpidWriter : IWriter
 
     // a keyword the load order lacks SPID creates from its editor ID (FormData.h, find_or_create_keyword), so it must survive SPID's line parsing
     private bool Writable(KeywordRef keyword) =>
-        FormRefs.Resolve(_modlist, keyword) is not null || (keyword is RuntimeKeyword { EditorId: var id } && ReadsAsWritten(id));
+        FormRefs.Resolve(_modlist, keyword) is { } form
+            ? Writable(form) || FormRefs.KeywordText(_modlist, keyword, ReadsAsWritten) != FormRefs.Tilde(form)
+            : keyword is RuntimeKeyword { EditorId: var id } && ReadsAsWritten(id);
+
+    private static bool Writable(Mutagen.Bethesda.Plugins.FormKey form) => FormRefs.Writable(form, ",+~") && SpidText.Sanitize(FormRefs.Tilde(form)) == FormRefs.Tilde(form);
 
     // an editor ID SPID's sanitizing leaves alone and its get_record takes for one, not a plugin or a form ID
     private static bool ReadsAsWritten(string editorId) =>
@@ -80,7 +84,7 @@ public sealed class SpidWriter : IWriter
         _ => null,
     };
 
-    private bool Is(Mutagen.Bethesda.Plugins.FormKey form, string recordType) => _modlist.IsActive(form.ModKey) && _modlist.IsRecordType(form, recordType) == true;
+    private bool Is(Mutagen.Bethesda.Plugins.FormKey form, string recordType) => Writable(form) && _modlist.IsActive(form.ModKey) && _modlist.IsRecordType(form, recordType) == true;
 
     // the rule's line for one change; null when SPID cannot say it as written
     private string? Line(WrittenRule rule, Change change)

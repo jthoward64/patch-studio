@@ -109,7 +109,7 @@ internal static partial class RobCoObjectModProperties
 
     private static string? Entry(IModlistContext modlist, IRecordContext target, ObjectModProperty property)
     {
-        if (RobCoName(modlist, target.RecordType, property.Name) is not { } name)
+        if (RobCoName(modlist, target.RecordType, property.Name) is not { } name || !Writable(property))
         {
             return null;
         }
@@ -134,11 +134,12 @@ internal static partial class RobCoObjectModProperties
     private static (string Key, string Entry)? Remove(IModlistContext modlist, IRecordContext target, ObjectModProperty property)
     {
         var properties = target.ObjectModProperties ?? [];
-        if (property is { Type: ObjectModValueType.FormInt, Form: { } form } && properties.Count(p => p.Type == ObjectModValueType.FormInt && p.Form == form) == 1 && !target.Keywords.Contains(form))
+        var writable = Writable(property);
+        if (writable && property is { Type: ObjectModValueType.FormInt, Form: { } form } && properties.Count(p => p.Type == ObjectModValueType.FormInt && p.Form == form) == 1 && !target.Keywords.Contains(form))
         {
             return ("removeOModPropertiesForm", FormRefs.Pipe(form));
         }
-        if (property is { Type: ObjectModValueType.FormFloat, Form: { } pairForm } && properties.Count(p => p.Type == ObjectModValueType.FormFloat && p.Form == pairForm) == 1)
+        if (writable && property is { Type: ObjectModValueType.FormFloat, Form: { } pairForm } && properties.Count(p => p.Type == ObjectModValueType.FormFloat && p.Form == pairForm) == 1)
         {
             return ("removeOModPropertiesVP", FormRefs.Pipe(pairForm));
         }
@@ -146,6 +147,8 @@ internal static partial class RobCoObjectModProperties
             ? ("removeOModProperties", name)
             : null;
     }
+
+    private static bool Writable(ObjectModProperty property) => property.Form is not { } form || FormRefs.Writable(form, RuleLineWriter.Separators);
 
     private static string Op(ObjectModFunction function) => function switch
     {

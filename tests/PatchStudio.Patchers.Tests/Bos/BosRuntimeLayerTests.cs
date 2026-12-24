@@ -144,6 +144,20 @@ public sealed class BosRuntimeLayerTests
             [.. changes, new SetField(RecordField.PositionY, 0), new SetField(RecordField.PositionZ, 0)], ignoreOrder: true);
     }
 
+    [Theory]
+    [InlineData("A~B.esp", false)]
+    [InlineData("A, B.esp", true)]
+    public void ASwapToAFormOfAPluginWithATildeInItsNameCannotBeWritten(string plugin, bool written)
+    {
+        var placed = Place(Cell("InnCell", _master.Locations.AddNew("TownLocation")), _master.Furniture.AddNew("Chair"));
+        var odd = new SkyrimMod(ModKey.FromFileName(plugin), SkyrimRelease.SkyrimSE);
+        var stool = odd.Furniture.AddNew("Stool");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master, odd);
+        var writer = BuiltPatchers.Open("bos", modlist).Writers.ShouldHaveSingleItem();
+
+        writer.CanExpress(new Edit(placed.FormKey, new SetLink(RecordLink.BaseObject, stool.FormKey)), modlist.Context(placed)).ShouldBe(written);
+    }
+
     [Fact]
     public void AnEditWhoseReferenceIsNotGivenIsReportedNotWritableWhileACarriedLineIsStillWritten()
     {

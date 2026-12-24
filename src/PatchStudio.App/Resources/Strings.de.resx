@@ -1482,6 +1482,12 @@
   <data name="PresetDelete" xml:space="preserve">
     <value>_Löschen</value>
   </data>
+  <data name="PresetReplaceTitle" xml:space="preserve">
+    <value>Vorlage ersetzen</value>
+  </data>
+  <data name="PresetReplaceIntro" xml:space="preserve">
+    <value>Es gibt bereits eine andere Vorlage namens {0}. Soll sie durch {1} ersetzt werden?</value>
+  </data>
   <data name="PresetName" xml:space="preserve">
     <value>Name</value>
   </data>

@@ -31,11 +31,17 @@ internal sealed class PresetEditorViewModel : ReactiveObject, IDisposable
         FromSelection = ReactiveCommand.Create(() => Add(facts().Read(states()).Answers));
         var picked = this.WhenAnyValue(e => e.Selected).Select(s => s is not null);
         Delete = ReactiveCommand.Create(() => user.Delete(Selected!.Id), picked);
-        Save = ReactiveCommand.Create(
-            () =>
+        Save = ReactiveCommand.CreateFromTask(
+            async () =>
             {
+                var was = Selected!.Id;
                 var saved = new Preset(Name.Trim(), Groups.Where(g => g.Chosen.State is not null).ToDictionary(g => g.Id, g => g.Chosen.State!, StringComparer.Ordinal));
-                user.Save(saved, Selected!.Id);
+                if (saved.Id != was && Presets.Any(p => p.Id == saved.Id)
+                    && !await AskReplace.AskAsync(new Confirmation(Strings.PresetReplaceTitle, Formats.Format(Formats.PresetReplaceIntro, saved.Id, was), Strings.ReplaceLinksReplace)).ConfigureAwait(true))
+                {
+                    return;
+                }
+                user.Save(saved, was);
                 Selected = Presets.FirstOrDefault(p => p.Id == saved.Id);
             },
             this.WhenAnyValue(e => e.Selected, e => e.Name, (s, n) => s is not null && !string.IsNullOrWhiteSpace(n)));
@@ -78,8 +84,11 @@ internal sealed class PresetEditorViewModel : ReactiveObject, IDisposable
 
     public ReactiveCommand<Unit, Unit> Delete { get; }
 
-    /// <summary>Keeps the name and settings shown for the preset picked.</summary>
+    /// <summary>Keeps the name and settings shown for the preset picked, asking first when that replaces another preset.</summary>
     public ReactiveCommand<Unit, Unit> Save { get; }
+
+    /// <summary>Asks whether to replace the other preset of the name typed: true to.</summary>
+    public Interaction<Confirmation, bool> AskReplace { get; } = new();
 
     public void Dispose() => _listed.Dispose();
 

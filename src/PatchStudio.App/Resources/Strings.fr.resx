@@ -1500,6 +1500,12 @@
   <data name="PresetDelete" xml:space="preserve">
     <value>Su_pprimer</value>
   </data>
+  <data name="PresetReplaceTitle" xml:space="preserve">
+    <value>Remplacer le préréglage</value>
+  </data>
+  <data name="PresetReplaceIntro" xml:space="preserve">
+    <value>Il existe déjà un autre préréglage nommé {0}. Le remplacer par {1} ?</value>
+  </data>
   <data name="PresetName" xml:space="preserve">
     <value>Nom</value>
   </data>

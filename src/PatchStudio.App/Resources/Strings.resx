@@ -1542,6 +1542,12 @@
   <data name="PresetDelete" xml:space="preserve">
     <value>_Delete</value>
   </data>
+  <data name="PresetReplaceTitle" xml:space="preserve">
+    <value>Replace Preset</value>
+  </data>
+  <data name="PresetReplaceIntro" xml:space="preserve">
+    <value>There is another preset named {0}. Replace it with {1}?</value>
+  </data>
   <data name="PresetName" xml:space="preserve">
     <value>Name</value>
   </data>

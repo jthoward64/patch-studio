@@ -1518,6 +1518,12 @@
   <data name="PresetDelete" xml:space="preserve">
     <value>刪除(_D)</value>
   </data>
+  <data name="PresetReplaceTitle" xml:space="preserve">
+    <value>替換預設</value>
+  </data>
+  <data name="PresetReplaceIntro" xml:space="preserve">
+    <value>已有另一個名為 {0} 的預設。要用 {1} 替換它嗎？</value>
+  </data>
   <data name="PresetName" xml:space="preserve">
     <value>名稱</value>
   </data>

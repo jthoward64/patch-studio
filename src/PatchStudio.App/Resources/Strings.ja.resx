@@ -1518,6 +1518,12 @@
   <data name="PresetDelete" xml:space="preserve">
     <value>削除(_D)</value>
   </data>
+  <data name="PresetReplaceTitle" xml:space="preserve">
+    <value>プリセットの置き換え</value>
+  </data>
+  <data name="PresetReplaceIntro" xml:space="preserve">
+    <value>{0} という名前の別のプリセットがあります。{1} で置き換えますか？</value>
+  </data>
   <data name="PresetName" xml:space="preserve">
     <value>名前</value>
   </data>

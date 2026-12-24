@@ -4,6 +4,7 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Facts;
+using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Presets;
 using PatchStudio.Core.Projects;
@@ -19,6 +20,34 @@ namespace PatchStudio.Tests.Traits;
 public sealed class PresetTests
 {
     private static readonly SessionOptions Offering = SessionOptions.Default with { OffersMissing = true };
+
+    [Fact]
+    public Task SavingAPresetUnderAnothersNameAsksBeforeReplacingItAndCancellingKeepsBoth() => Headless.Run(async () =>
+    {
+        var user = UserPresets.Load(Path.Combine(TestTemp.Path("presets"), "presets.xml"));
+        user.Save(new Preset("One", new Dictionary<string, string> { ["bra"] = "bra" }));
+        user.Save(new Preset("Two", new Dictionary<string, string> { ["shoes"] = "heels" }));
+        using var editor = new PresetEditorViewModel(user, () => new Dictionary<string, TraitState>(), () => new OutfitFactMap([]));
+        var (asked, answer) = (0, false);
+        editor.AskReplace.RegisterHandler(context =>
+        {
+            asked++;
+            context.Input.Text.ShouldBe(Formats.Format(Formats.PresetReplaceIntro, "Two", "One"));
+            context.SetOutput(answer);
+        });
+        editor.Selected = editor.Presets[0];
+        editor.Name = " Two ";
+
+        await editor.Save.Execute().ToTask().ConfigureAwait(true);
+        user.All.Select(p => (p.Id, p.Settings.Keys.Single())).ShouldBe([("One", "bra"), ("Two", "shoes")]);
+        (asked, editor.Selected!.Id, editor.Name).ShouldBe((1, "One", " Two "));
+
+        answer = true;
+        await editor.Save.Execute().ToTask().ConfigureAwait(true);
+        user.All.Select(p => (p.Id, p.Settings.Keys.Single())).ShouldBe([("Two", "bra")]);
+        await editor.Save.Execute().ToTask().ConfigureAwait(true);
+        (asked, editor.Selected!.Id).ShouldBe((2, "Two"));
+    });
 
     [Fact]
     public Task TheBraPresetTakesOffTheTopTheProjectPutOnAndPutsOnEveryVocabularysBraAndCoversTheNipples() => Headless.Run(async () =>

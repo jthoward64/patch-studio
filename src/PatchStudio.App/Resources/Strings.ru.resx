@@ -1512,6 +1512,12 @@
   <data name="PresetDelete" xml:space="preserve">
     <value>_Удалить</value>
   </data>
+  <data name="PresetReplaceTitle" xml:space="preserve">
+    <value>Замена набора</value>
+  </data>
+  <data name="PresetReplaceIntro" xml:space="preserve">
+    <value>Уже есть другой набор с именем {0}. Заменить его набором {1}?</value>
+  </data>
   <data name="PresetName" xml:space="preserve">
     <value>Имя</value>
   </data>

@@ -1518,6 +1518,12 @@
   <data name="PresetDelete" xml:space="preserve">
     <value>_Eliminar</value>
   </data>
+  <data name="PresetReplaceTitle" xml:space="preserve">
+    <value>Reemplazar ajuste predefinido</value>
+  </data>
+  <data name="PresetReplaceIntro" xml:space="preserve">
+    <value>Ya hay otro ajuste predefinido llamado {0}. ¿Reemplazarlo por {1}?</value>
+  </data>
   <data name="PresetName" xml:space="preserve">
     <value>Nombre</value>
   </data>

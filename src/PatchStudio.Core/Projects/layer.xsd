@@ -715,7 +715,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:complexType>
           <xs:attribute name="item" type="p:Form" use="required"/>
           <xs:attribute name="level" type="xs:short" use="required"/>
-          <xs:attribute name="count" type="xs:short" use="required"/>
+          <xs:attribute name="count" type="xs:int" use="required"/>
           <xs:attribute name="once" type="xs:boolean"/>
           <xs:attribute name="chanceNone" type="xs:unsignedByte"/>
         </xs:complexType>

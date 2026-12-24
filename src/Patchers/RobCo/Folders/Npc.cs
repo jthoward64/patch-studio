@@ -187,9 +187,9 @@ internal sealed partial class Npc : RobCoFolder
         {
             var equals = entry.LastIndexOf('=', StringComparison.Ordinal);
             if (equals > 0 && RobCoForms.Resolve(CText.Trim(entry[..equals]), line.Modlist) is { } item
-                && CNumbers.Stoi(entry[(equals + 1)..]).Value is { } count and >= short.MinValue and <= short.MaxValue)
+                && CNumbers.Stoi(entry[(equals + 1)..]).Value is { } count)
             {
-                yield return new DistributeItem(item, Count: (short)count);
+                yield return new DistributeItem(item, Count: (int)count);
             }
         }
     }

@@ -203,7 +203,7 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         Message = null;
         if (suggestion.Target is { } target)
         {
-            var given = target.Into is null ? target : target with { Count = Number(Count, Strings.DistributeCount) };
+            var given = target.Into is null ? target : target with { Count = Number(Count, Strings.DistributeCount, int.MaxValue) };
             await _change(rules => Distributions.Give(given, records, type, rules)).ConfigureAwait(true);
             return;
         }
@@ -226,13 +226,14 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
             var target = change.Slot.Given;
             return _change(rules => Distributions.Of(rules, records.ToHashSet()).FirstOrDefault(g => g.Target == target) is { } given ? Distributions.TakeBack(given) : []);
         }
-        var picked = change.Slot.Target(TakesLevel ? Number(Level, Strings.DistributeLevel) : (short)1, TakesCount ? Number(Count, Strings.DistributeCount) : (short)1);
+        var picked = change.Slot.Target(TakesLevel ? (short)Number(Level, Strings.DistributeLevel, short.MaxValue) : (short)1,
+            TakesCount ? Number(Count, Strings.DistributeCount, TakesLevel ? short.MaxValue : int.MaxValue) : 1);
         Message = null;
         return _change(rules => Distributions.Give(picked, records, type, rules));
     }
 
-    private static short Number(string text, string name) =>
-        short.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out var value) && value >= 1
+    private static int Number(string text, string name, int most) =>
+        int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out var value) && value >= 1 && value <= most
             ? value
-            : throw new FormatException(Formats.Format(Formats.DistributeBadNumber, name, short.MaxValue));
+            : throw new FormatException(Formats.Format(Formats.DistributeBadNumber, name, most));
 }

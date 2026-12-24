@@ -8,10 +8,10 @@ namespace PatchStudio.Contract.Edits;
 /// <summary>Adds an item to a leveled list, container, outfit or NPC inventory.</summary>
 /// <param name="Item">What is added.</param>
 /// <param name="Level">The level at which a leveled list offers it; ignored elsewhere.</param>
-/// <param name="Count">How many.</param>
+/// <param name="Count">How many; a leveled list's entry holds at most 32,767.</param>
 /// <param name="Once">Nothing is added when the record already holds the item.</param>
 /// <param name="ChanceNone">The chance in percent that a Fallout 4 leveled list's entry gives nothing; 0 elsewhere.</param>
-public sealed record DistributeItem(FormKey Item, short Level = 1, short Count = 1, bool Once = false, byte ChanceNone = 0) : Change;
+public sealed record DistributeItem(FormKey Item, short Level = 1, int Count = 1, bool Once = false, byte ChanceNone = 0) : Change;
 
 /// <summary>
 /// Takes an item's entries out of a leveled list, container, outfit or NPC inventory: every one, or only the first, whose level and count lie within

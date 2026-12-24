@@ -177,19 +177,19 @@ internal sealed class SkyrimRecordMutator : IRecordMutator
             case ILeveledItem list:
                 (list.Entries ??= []).Add(new LeveledItemEntry
                 {
-                    Data = new LeveledItemEntryData { Level = level, Count = count, Reference = new FormLink<IItemGetter>(item) },
+                    Data = new LeveledItemEntryData { Level = level, Count = (short)count, Reference = new FormLink<IItemGetter>(item) },
                 });
                 break;
             case ILeveledNpc list:
                 (list.Entries ??= []).Add(new LeveledNpcEntry
                 {
-                    Data = new LeveledNpcEntryData { Level = level, Count = count, Reference = new FormLink<INpcSpawnGetter>(item) },
+                    Data = new LeveledNpcEntryData { Level = level, Count = (short)count, Reference = new FormLink<INpcSpawnGetter>(item) },
                 });
                 break;
             case ILeveledSpell list:
                 (list.Entries ??= []).Add(new LeveledSpellEntry
                 {
-                    Data = new LeveledSpellEntryData { Level = level, Count = count, Reference = new FormLink<ISpellRecordGetter>(item) },
+                    Data = new LeveledSpellEntryData { Level = level, Count = (short)count, Reference = new FormLink<ISpellRecordGetter>(item) },
                 });
                 break;
             case IContainer container:

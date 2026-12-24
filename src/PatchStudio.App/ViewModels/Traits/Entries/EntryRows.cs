@@ -27,7 +27,7 @@ internal static class EntryRows
         var holding = npcs.Select(n => (n.Record, Held: n.Entries.Where(e => e.Held).ToList())).Where(n => n.Held.Count > 0).ToList();
         var label = selection.FormName(form);
         var amounts = (holding.Count > 0 ? holding.Select(n => Amount(kind, n.Held)) : npcs.Select(n => Amount(kind, n.Entries))).Distinct().ToList();
-        var count = (short)Math.Clamp(amounts.FirstOrDefault() ?? 1, 1, short.MaxValue);
+        var count = Math.Max(amounts.FirstOrDefault() ?? 1, 1);
         var (source, tip) = holding.Count > 0
             ? EntrySources.Of(holding.SelectMany(n => n.Held.Select(e => (n.Record, e.By))), selection.TraitName)
             : EntrySources.Of(npcs.SelectMany(n => n.Entries.Select(e => (n.Record, e.RemovedBy))), selection.TraitName);

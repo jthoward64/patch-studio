@@ -43,9 +43,8 @@ public sealed class SkyPatcherInventoryTests
             new DistributeItem(apple.FormKey, Count: 9, Once: true), new DistributeItem(gold.FormKey, Count: 2, Once: true),
         ]);
         Items(chest).ShouldBe([(apple.FormKey, 4), (gold.FormKey, 2)]);
-        Changes(barrel).ShouldBe([new ClearItems(), new DistributeItem(gold.FormKey, Once: true)]);
-        BuiltPatchers.Open("skypatcher", _modlist).RuntimeLayers.ShouldHaveSingleItem().Rules.SelectMany(r => r.Changes)
-            .ShouldContain(new FrameworkAction("skypatcher", "addToContainers", $"{Pipe(gold)}~40000"));
+        Changes(barrel).ShouldBe([new ClearItems(), new DistributeItem(gold.FormKey, Count: 40000), new DistributeItem(gold.FormKey, Once: true)]);
+        Items(barrel).ShouldBe([(gold.FormKey, 40000)]);
     }
 
     [Fact]

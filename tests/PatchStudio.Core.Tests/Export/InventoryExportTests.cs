@@ -43,6 +43,28 @@ public sealed class InventoryExportTests
     }
 
     [Fact]
+    public void ACountPastAShortsIsWrittenToAContainerAndLeftOutOfALeveledListWhichCannotHoldIt()
+    {
+        using var tree = new TempTree();
+        var master = new Sk.SkyrimMod(ModKey.FromFileName("Base.esm"), Sk.SkyrimRelease.SkyrimSE);
+        var gold = master.MiscItems.AddNew("Gold");
+        var chest = master.Containers.AddNew("Chest");
+        var list = master.LeveledItems.AddNew("List");
+        Edit[] edits =
+        [
+            new Edit(chest.FormKey, new DistributeItem(gold.FormKey, Count: 40000)),
+            new Edit(list.FormKey, new DistributeItem(gold.FormKey, Count: 2)),
+            new Edit(list.FormKey, new DistributeItem(gold.FormKey, Count: 40000)),
+        ];
+
+        using var patch = LeveledListExportTests.Export(tree, master, GameRelease.SkyrimSE, edits, edits[2]);
+
+        var written = (Sk.ISkyrimModGetter)patch;
+        Items(written.Containers.ShouldHaveSingleItem()).ShouldBe([(gold.FormKey, 40000)]);
+        written.LeveledItems.ShouldHaveSingleItem().Entries!.Select(e => (int)e.Data!.Count).ShouldBe([2]);
+    }
+
+    [Fact]
     public void TakesEveryEntryOfAFormOutOfASkyrimOutfitAndNpcAndClearsThem()
     {
         using var tree = new TempTree();

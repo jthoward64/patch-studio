@@ -34,6 +34,7 @@ internal sealed class RecordPatcher(
         SwapObjectModPropertyForm or DropObjectModProperties => target.ObjectModProperties is not null,
         AddEntry add => mutator.HasEntries(target.Record, add.List),
         RemoveEntry remove => mutator.HasEntries(target.Record, remove.List),
+        DistributeItem { Count: < short.MinValue or > short.MaxValue } when target.RecordType is "LeveledItem" or "LeveledNpc" or "LeveledSpell" => false,
         DistributeItem item => mutator.CanDistributeTo(target.Record) && (item.ChanceNone == 0 || mutator.HasEntryChances(target.Record)),
         RemoveItem or ClearItems => mutator.CanDistributeTo(target.Record),
         AddToFormList or RemoveFromFormList => mutator.IsFormList(target.Record),

@@ -130,14 +130,14 @@ internal sealed class SkyrimRecordReader : IRecordReader
 
     private static HashSet<FormKey> Set(IEnumerable<FormKey> forms) => [.. forms];
 
-    public IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record) => record switch
+    public IReadOnlyList<(FormKey Item, short Level, int Count)> Contents(IMajorRecordGetter record) => record switch
     {
-        ILeveledItemGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledItemEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],
-        ILeveledNpcGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledNpcEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],
-        ILeveledSpellGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledSpellEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, d.Count))],
-        IContainerGetter container => [.. (container.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, (short)e.Item.Count))],
-        IOutfitGetter outfit => [.. (outfit.Items ?? []).Select(i => (i.FormKey, (short)1, (short)1))],
-        INpcGetter npc => [.. (npc.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, (short)e.Item.Count))],
+        ILeveledItemGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledItemEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, (int)d.Count))],
+        ILeveledNpcGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledNpcEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, (int)d.Count))],
+        ILeveledSpellGetter list => [.. (list.Entries ?? []).Select(e => e.Data).OfType<ILeveledSpellEntryDataGetter>().Select(d => (d.Reference.FormKey, d.Level, (int)d.Count))],
+        IContainerGetter container => [.. (container.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, e.Item.Count))],
+        IOutfitGetter outfit => [.. (outfit.Items ?? []).Select(i => (i.FormKey, (short)1, 1))],
+        INpcGetter npc => [.. (npc.Items ?? []).Select(e => (e.Item.Item.FormKey, (short)1, e.Item.Count))],
         _ => [],
     };
 

@@ -193,8 +193,8 @@ public sealed class LeveledListExportTests
     private static Fo4.LeveledItemEntry Entry(Fo4.IItemGetter item, short level, short count) =>
         new() { Data = new Fo4.LeveledItemEntryData { Reference = item.ToLink(), Level = level, Count = count } };
 
-    // the edits exported to a plugin of their own over a game holding only the master, all of them carried
-    internal static IModDisposeGetter Export(TempTree tree, IMod master, GameRelease release, IReadOnlyList<Edit> edits)
+    // the edits exported to a plugin of their own over a game holding only the master, all of them carried but those left out
+    internal static IModDisposeGetter Export(TempTree tree, IMod master, GameRelease release, IReadOnlyList<Edit> edits, params Edit[] left)
     {
         tree.Dir("game/Data");
         master.WriteToBinary(tree.Path("game/Data/Base.esm"));
@@ -207,8 +207,8 @@ public sealed class LeveledListExportTests
         var writer = new EspWriter(release, data.LoadOrder, GameLanguage.Of(data.Source));
         var plan = ExportPlan.For([(writer, [.. edits.Select(AppliedEdit.Manual)])], records);
         var result = ExportedTo.Folder(plan, records, modlist, tree.Path("out"), _ => "Studio");
-        plan.Unexpressed.ShouldBeEmpty();
-        result.Problems.ShouldBeEmpty();
+        plan.Unexpressed.Select(e => e.Edit).ShouldBe(left);
+        result.Problems.Select(p => p.ShouldBeOfType<Unexpressible>().Edit).ShouldBe(left);
         return ModFactory.ImportGetter(new ModPath(tree.Path("out/Studio.esp")), release);
     }
 }

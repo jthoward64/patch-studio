@@ -63,7 +63,7 @@ internal interface IRecordReader
     string? Text(IMajorRecordGetter record, RecordText text, int? index) => null;
 
     /// <summary>A leveled list's, container's, outfit's or NPC's entries; empty for other records.</summary>
-    IReadOnlyList<(FormKey Item, short Level, short Count)> Contents(IMajorRecordGetter record);
+    IReadOnlyList<(FormKey Item, short Level, int Count)> Contents(IMajorRecordGetter record);
 
     /// <summary>A form list's forms; empty for other records.</summary>
     IReadOnlyList<FormKey> FormListItems(IMajorRecordGetter record);

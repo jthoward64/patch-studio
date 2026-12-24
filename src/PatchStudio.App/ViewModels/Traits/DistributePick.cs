@@ -15,7 +15,7 @@ namespace PatchStudio.ViewModels.Traits;
 internal sealed record DistributePick(DistributionTarget? Given, NpcGroup? Group = null, FormKey? Into = null, string? IntoType = null)
 {
     /// <summary>The target given with the level and count typed, where it takes them.</summary>
-    public DistributionTarget Target(short level, short count) => Given ?? (Group is { } group
+    public DistributionTarget Target(short level, int count) => Given ?? (Group is { } group
         ? Distributions.To(group, count)
         : Distributions.Into(Into!.Value, IntoType!, level, count));
 }

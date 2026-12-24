@@ -183,7 +183,7 @@ public static class ManualEdits
     /// <param name="count">How many an NPC without it is given.</param>
     /// <param name="writers">The installed writers.</param>
     public static ManualEditStep SetItem(
-        IReadOnlyList<IRecordContext> records, HandEdits hand, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline, FormKey item, bool held, short count,
+        IReadOnlyList<IRecordContext> records, HandEdits hand, Func<IRecordContext, IEnumerable<AppliedEdit>> baseline, FormKey item, bool held, int count,
         IReadOnlyList<IWriter> writers) =>
         Hold(
             records.Where(NpcEntries.Applies), hand, writers, e => e.Change switch { DistributeItem given => given.Item == item, RemoveItem taken => taken.Item == item, _ => false },

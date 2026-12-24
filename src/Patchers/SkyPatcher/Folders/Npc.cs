@@ -312,9 +312,9 @@ internal sealed partial class Npc : ScanFolder
         foreach (Match match in ObjectEntries().Matches(value))
         {
             if (SkyPatcherForms.Resolve(CText.Trim(match.Groups[1].Value), line.Modlist) is { } item
-                && CNumbers.Stoi(match.Groups[2].Value).Value is { } count and >= 1 and <= short.MaxValue)
+                && CNumbers.Stoi(match.Groups[2].Value).Value is { } count and >= 1)
             {
-                yield return new DistributeItem(item, Count: (short)count);
+                yield return new DistributeItem(item, Count: (int)count);
             }
         }
     }

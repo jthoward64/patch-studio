@@ -33,6 +33,7 @@ public sealed class EspImporterTests
         list.Entries = [];
         var chest = master.Containers.AddNew("Chest");
         chest.Items = [new ContainerEntry { Item = new ContainerItem { Item = cuirass.ToLink<IItemGetter>(), Count = 1 } }];
+        var purse = master.Containers.AddNew("Purse");
         var forms = master.FormLists.AddNew("ArmorList");
         forms.Items.AddRange([heavy.ToLink<ISkyrimMajorRecordGetter>(), heavy.ToLink<ISkyrimMajorRecordGetter>(), light.ToLink<ISkyrimMajorRecordGetter>()]);
         Write(tree, master, $"{mods}/Base/Base.esm");
@@ -52,6 +53,7 @@ public sealed class EspImporterTests
         listed.RemoveAll(i => i.FormKey == heavy.FormKey);
         listed.Add(cuirass.ToLink<ISkyrimMajorRecordGetter>());
         mine.Containers.GetOrAddAsOverride(chest).Items![0].Item.Count = 5;
+        mine.Containers.GetOrAddAsOverride(purse).Items = [new ContainerEntry { Item = new ContainerItem { Item = cuirass.ToLink<IItemGetter>(), Count = 40000 } }];
         mine.Keywords.AddNew("NewKeyword");
         Write(tree, mine, $"{mods}/Mine/Mine.esp");
 
@@ -71,6 +73,7 @@ public sealed class EspImporterTests
             new(forms.FormKey, new RemoveFromFormList(heavy.FormKey)),
             new(forms.FormKey, new AddToFormList(cuirass.FormKey)),
             new(list.FormKey, new DistributeItem(cuirass.FormKey, 4, 1)),
+            new(purse.FormKey, new DistributeItem(cuirass.FormKey, Count: 40000)),
         }.Select(Rule.For).Append(new Rule(new FormIs(cuirass.FormKey), [new CarryField("EnchantmentAmount")])), ignoreOrder: true);
         result.Carried.ShouldBe(
         [

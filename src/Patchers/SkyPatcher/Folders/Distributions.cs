@@ -20,7 +20,7 @@ internal static class Distributions
     public static IEnumerable<Change> Inventory(SkyPatcherLineReader line, string key) =>
         Given(line, key, once: true, text => text.Length == 0 ? 1 : Removals.Stoul(text));
 
-    // a count of 0 adds nothing (enginelists.cpp:274-280); one beyond a short's is written by no Change
+    // a count of 0 adds nothing (enginelists.cpp:274-280)
     private static IEnumerable<Change> Given(SkyPatcherLineReader line, string key, bool once, Func<string, int?> count)
     {
         foreach (var entry in line.Text.Entries(key))
@@ -29,9 +29,7 @@ internal static class Distributions
             {
                 continue;
             }
-            yield return given is >= short.MinValue and <= short.MaxValue
-                ? new DistributeItem(item, Count: (short)given, Once: once)
-                : new FrameworkAction(SkyPatcherFramework.Id, key, string.Join('~', entry));
+            yield return new DistributeItem(item, Count: given, Once: once);
         }
     }
 

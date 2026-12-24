@@ -86,6 +86,10 @@ public sealed class DistributeTests
         distribute.Given.Adding = distribute.Given.Choices.Single();
         await Ui.Until(() => distribute.Message is not null, "the level refused").ConfigureAwait(true);
         distribute.Message.ShouldBe(Formats.Format(Formats.DistributeBadNumber, Strings.DistributeLevel, short.MaxValue));
+        (distribute.Level, distribute.Count) = ("5", "40000");
+        distribute.Given.Adding = distribute.Given.Choices.Single();
+        await Ui.Until(() => distribute.Message == Formats.Format(Formats.DistributeBadNumber, Strings.DistributeCount, short.MaxValue), "a count no leveled list holds refused")
+            .ConfigureAwait(true);
         (distribute.Level, distribute.Count) = ("5", "2");
         distribute.Given.Adding = distribute.Given.Choices.Single();
         await Ui.Until(() => distribute.Given.Chips.Count == 1, "the list given the helmet").ConfigureAwait(true);

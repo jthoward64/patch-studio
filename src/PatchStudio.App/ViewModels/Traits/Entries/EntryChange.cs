@@ -11,4 +11,4 @@ namespace PatchStudio.ViewModels.Traits.Entries;
 /// <param name="Form">The faction, perk, spell or item.</param>
 /// <param name="Held">Whether they are to hold it.</param>
 /// <param name="Count">How many of an item an NPC without it is given.</param>
-internal sealed record EntryChange(NpcEntryKind Kind, FormKey Form, bool Held, short Count = 1);
+internal sealed record EntryChange(NpcEntryKind Kind, FormKey Form, bool Held, int Count = 1);

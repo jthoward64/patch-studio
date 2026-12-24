@@ -90,7 +90,7 @@ internal static class RecordDiff
         }
         var removed = new List<CarriedKind>();
         var entries = reader.Contents(before).ToList();
-        var added = new List<(FormKey Item, short Level, short Count)>();
+        var added = new List<(FormKey Item, short Level, int Count)>();
         foreach (var entry in reader.Contents(after))
         {
             if (!entries.Remove(entry))

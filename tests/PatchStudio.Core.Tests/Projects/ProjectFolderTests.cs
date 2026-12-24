@@ -465,7 +465,7 @@ public sealed class ProjectFolderTests
                 new SetField(RecordField.ActionPointCost, 25),
                 new AddBipedSlot(52),
                 new RemoveBipedSlot(61),
-                new DistributeItem(Boots, 1, 2),
+                new DistributeItem(Boots, 1, 40000),
                 new DistributeItem(Boots, 3, 1, Once: true, ChanceNone: 25),
                 new RemoveItem(Boots),
                 new RemoveItem(Boots, 2, 5, 1, null),

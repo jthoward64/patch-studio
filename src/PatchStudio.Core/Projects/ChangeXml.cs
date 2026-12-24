@@ -105,7 +105,7 @@ internal static class ChangeXml
             new SetField(field, value),
         "distributeItem" when Form(e, "item") is { } item
             && short.TryParse(Text(e, "level"), CultureInfo.InvariantCulture, out var level)
-            && short.TryParse(Text(e, "count"), CultureInfo.InvariantCulture, out var count) =>
+            && int.TryParse(Text(e, "count"), CultureInfo.InvariantCulture, out var count) =>
             new DistributeItem(
                 item, level, count, Text(e, "once") == "true",
                 byte.TryParse(Text(e, "chanceNone"), CultureInfo.InvariantCulture, out var chanceNone) ? chanceNone : (byte)0),
@@ -196,7 +196,7 @@ internal static class ChangeXml
     private static int? Slot(XElement e) =>
         int.TryParse(Text(e, "slot"), CultureInfo.InvariantCulture, out var slot) && slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? slot : null;
 
-    private static string Number(short value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     private static string Exact(double value) => value.ToString("R", CultureInfo.InvariantCulture);
 

@@ -214,10 +214,10 @@ internal sealed class Fallout4RecordMutator : IRecordMutator
         switch (record)
         {
             case ILeveledItem list:
-                (list.Entries ??= []).Add(new LeveledItemEntry { Data = new LeveledItemEntryData { Level = level, Count = count, ChanceNone = BytePercent.Of(distributed.ChanceNone), Reference = new FormLink<IItemGetter>(item) } });
+                (list.Entries ??= []).Add(new LeveledItemEntry { Data = new LeveledItemEntryData { Level = level, Count = (short)count, ChanceNone = BytePercent.Of(distributed.ChanceNone), Reference = new FormLink<IItemGetter>(item) } });
                 break;
             case ILeveledNpc list:
-                (list.Entries ??= []).Add(new LeveledNpcEntry { Data = new LeveledNpcEntryData { Level = level, Count = count, ChanceNone = BytePercent.Of(distributed.ChanceNone), Reference = new FormLink<INpcSpawnGetter>(item) } });
+                (list.Entries ??= []).Add(new LeveledNpcEntry { Data = new LeveledNpcEntryData { Level = level, Count = (short)count, ChanceNone = BytePercent.Of(distributed.ChanceNone), Reference = new FormLink<INpcSpawnGetter>(item) } });
                 break;
             case IContainer container:
                 (container.Items ??= []).Add(new ContainerEntry { Item = new ContainerItem { Item = new FormLink<IItemGetter>(item), Count = count } });

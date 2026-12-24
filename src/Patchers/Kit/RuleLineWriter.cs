@@ -234,6 +234,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
     // the key and entry giving the item; null where the type takes none or not as given
     private (string Key, string Entry)? Distribution(RuleType type, DistributeItem item) => type.Distribution switch
     {
+        RuleDistribution.LeveledList when item.Count is < short.MinValue or > short.MaxValue => null,
         RuleDistribution.LeveledList => format.LeveledListEntry(item),
         _ when item.Once || item.ChanceNone != 0 => null,
         RuleDistribution.Container => ("addToContainers", string.Create(CultureInfo.InvariantCulture, $"{FormRefs.Pipe(item.Item)}~{item.Count}")),

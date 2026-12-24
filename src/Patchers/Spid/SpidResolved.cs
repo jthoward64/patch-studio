@@ -47,7 +47,7 @@ internal sealed record SpidResolved(
         // a form of a type the key cannot take drops the entry; factions and perks join at rank 1 (Distribute.cpp:21-34)
         var change = known switch
         {
-            SpidType.Item => (Change?)(entry.Count.Min == entry.Count.Max && entry.Count.Min is > 0 and <= short.MaxValue ? new DistributeItem(form, Count: (short)entry.Count.Min) : carried),
+            SpidType.Item => (Change?)(entry.Count.Min == entry.Count.Max && entry.Count.Min > 0 ? new DistributeItem(form, Count: entry.Count.Min) : carried),
             SpidType.Faction => Is("Faction") ? new AddEntry(RecordList.Factions, form, 1) : null,
             SpidType.Perk => Is("Perk") ? new AddEntry(RecordList.Perks, form, 1) : null,
             SpidType.Spell => Is("Spell") || Is("LeveledSpell") ? new AddEntry(RecordList.Spells, form) : null,

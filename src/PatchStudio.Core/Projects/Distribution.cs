@@ -15,7 +15,7 @@ namespace PatchStudio.Core.Projects;
 /// <param name="Count">How many; 1 for a faction, perk or spell.</param>
 /// <param name="Listed">Whether <paramref name="Into"/> is a form list, which takes the record as a form once.</param>
 /// <param name="Levels">The levels of the group's NPCs given it; null for all.</param>
-public sealed record DistributionTarget(NpcGroup? Group, FormKey? Into, short Level = 1, short Count = 1, bool Listed = false, LevelRange? Levels = null);
+public sealed record DistributionTarget(NpcGroup? Group, FormKey? Into, short Level = 1, int Count = 1, bool Listed = false, LevelRange? Levels = null);
 
 /// <summary>NPC levels from one to another, both included; either end open.</summary>
 public sealed record LevelRange(short? Min, short? Max);

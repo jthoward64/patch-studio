@@ -29,6 +29,7 @@ public interface IWindowsHost
     /// <param name="game">The game, as its setup names it.</param>
     /// <param name="folder">Its folder, as its programs name it.</param>
     /// <param name="cancel">Stops it.</param>
+    /// <exception cref="ToolFailedException">They cannot be told.</exception>
     void TellGame(string game, string folder, CancellationToken cancel = default);
 
     /// <summary>How a program is started.</summary>

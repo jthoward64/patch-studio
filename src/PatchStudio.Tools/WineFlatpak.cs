@@ -47,7 +47,7 @@ public sealed class WineFlatpak(string folder, string? flatpak = null, string? i
 
     private string Prefix => Path.Combine(folder, "wine");
 
-    // there once the prefix is whole, naming the Wine that made it
+    // there once the prefix is whole, naming the Wine that made it and, once that was told it, what becomes of windows
     private string Made => Path.Combine(folder, "wine-made");
 
     /// <summary>The newest branch installed; null when there is none.</summary>
@@ -98,18 +98,25 @@ public sealed class WineFlatpak(string folder, string? flatpak = null, string? i
         }
         if (made.ElementAtOrDefault(1) != $"{windows}")
         {
-            // the sandbox ends with its first program, and the registry with it unless it was written
-            List<string> steps = [.. made.Length == 0 ? ["wine wineboot -i"] : (string[])[], .. windows == ProgramWindows.Undrawn ? [$"wine reg add {Driver} /d null /f"]
-                : made.Length == 0 ? (string[])[] : [$"wine reg delete {Driver} /f"], "wineserver -w"];
-            var script = string.Join(" && ", steps);
-            var make = Flatpak(["--command=sh"], ["-c", script]);
-            var (_, printed) = ToolProcess.Run(display is null ? make : display.On(make), cancel: cancel);
-            if (!Directory.Exists(Path.Combine(Prefix, "drive_c", "users")))
+            if (made.Length > 0)
             {
-                throw new ToolFailedException("Wine did not start", printed);
+                File.WriteAllLines(Made, [branch]);
             }
-            Unlink();
-            File.WriteAllLines(Made, [branch, $"{windows}"]);
+            // the sandbox ends with its first program, and the registry with it unless it was written; a hidden display does not tell how that went, so the last step does
+            List<string> steps =
+            [
+                .. made.Length == 0 ? ["wine wineboot -i"] : (string[])[],
+                .. windows == ProgramWindows.Undrawn || made.Length > 0 ? [$"wine reg add {Driver} /d null /f"] : (string[])[],
+                // only one that is there can be deleted
+                .. windows == ProgramWindows.Drawn && made.Length > 0 ? [$"wine reg delete {Driver} /f"] : (string[])[],
+                "wineserver -w", @"printf '%s\n' ""$1"" ""$2"" > ""$3""",
+            ];
+            var make = Flatpak(["--command=sh"], ["-c", string.Join(" && ", steps), "sh", branch, $"{windows}", Made]);
+            var (_, printed) = ToolProcess.Run(display is null ? make : display.On(make), cancel: cancel);
+            if (!File.Exists(Made) || File.ReadAllLines(Made).Length < 2)
+            {
+                throw new ToolFailedException("Wine could not be set up", printed);
+            }
         }
         Unlink();
         _drawn = windows == ProgramWindows.Drawn;
@@ -117,9 +124,16 @@ public sealed class WineFlatpak(string folder, string? flatpak = null, string? i
 
     /// <inheritdoc/>
     // the sandbox ends with its first program, and the registry with it unless it was written
-    public void TellGame(string game, string folder, CancellationToken cancel = default) => ToolProcess.Run(
-        Flatpak(["--command=sh"], ["-c", "wine reg add \"$1\" /v 'Installed Path' /d \"$2\" /f && wineserver -w", "sh", $@"HKLM\Software\Wow6432Node\Bethesda Softworks\{game}", folder + @"\"]),
-        cancel: cancel);
+    public void TellGame(string game, string folder, CancellationToken cancel = default)
+    {
+        var (exit, printed) = ToolProcess.Run(
+            Flatpak(["--command=sh"], ["-c", "wine reg add \"$1\" /v 'Installed Path' /d \"$2\" /f && wineserver -w", "sh", $@"HKLM\Software\Wow6432Node\Bethesda Softworks\{game}", folder + @"\"]),
+            cancel: cancel);
+        if (exit != 0)
+        {
+            throw new ToolFailedException("Wine could not be set up", printed);
+        }
+    }
 
     /// <inheritdoc/>
     /// <remarks>One of Wine's own goes by its name.</remarks>

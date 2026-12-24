@@ -53,6 +53,9 @@ SPDX-License-Identifier: GPL-3.0-only
           <SolidColorBrush x:Key="SurfaceBorder">#34353B</SolidColorBrush>
           <SolidColorBrush x:Key="RowEdited">#2A3B82F6</SolidColorBrush>
           <StaticResource x:Key="WindowDefaultBackground" ResourceKey="SurfaceGround" />
+          <!-- the dark theme's solid colours are light, so white falls short on them -->
+          <StaticResource x:Key="ButtonSolidForeground" ResourceKey="SurfaceGround" />
+          <StaticResource x:Key="ButtonSolidPrimaryPressedForeground" ResourceKey="SurfaceGround" />
           <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="SurfaceGround" />
           <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="SurfaceRaised" />
           <StaticResource x:Key="DockSurfaceHeaderBrush" ResourceKey="SurfaceHeader" />

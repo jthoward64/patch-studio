@@ -3,8 +3,11 @@
 
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using PatchStudio.Core.Projects;
 using PatchStudio.Views.Projects;
 using Shouldly;
@@ -13,6 +16,8 @@ namespace PatchStudio.Tests.Views;
 
 public sealed partial class TextHierarchyTests
 {
+    private static readonly string[] States = ["", ":pointerover", ":pressed"];
+
     private static readonly string[] Surfaces = ["SurfaceGround", "SurfaceRaised", "SurfaceHeader"];
 
     private static readonly string[] TextClasses = ["secondary", "hint", "label", "title", "subheader", "warning", "caution", "danger", "success"];
@@ -37,6 +42,60 @@ public sealed partial class TextHierarchyTests
                       let ratio = Contrast(Over(text.Item2, ground), ground)
                       where ratio < 4.5
                       select $"{text.Item1} on {surface}: {ratio:0.00}";
+        failing.ShouldBeEmpty();
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Theory]
+    [MemberData(nameof(Variants))]
+    public Task ThePrimaryButtonAndACheckedToggleReadAtAaContrastAtRestUnderThePointerAndPressed(string variant) => Headless.Run(() =>
+    {
+        var theme = variant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        var panel = new StackPanel();
+        var window = new Window { RequestedThemeVariant = theme, Content = panel };
+        window.TryFindResource("SolidButton", theme, out var solid).ShouldBeTrue();
+        Button[] buttons = [new Button { Name = "Save", Content = "Save", Theme = (ControlTheme)solid! }, new ToggleButton { Name = "Traits", Content = "Traits", IsChecked = true }];
+        panel.Children.AddRange(buttons);
+        window.Show();
+        var ground = Brush(window, "SurfaceRaised", theme).Color;
+
+        List<string> failing = [];
+        foreach (var button in buttons)
+        {
+            var shown = button.GetVisualDescendants().OfType<ContentPresenter>().First();
+            foreach (var state in States)
+            {
+                ((IPseudoClasses)button.Classes).Set(":pointerover", state.Length > 0);
+                ((IPseudoClasses)button.Classes).Set(":pressed", state == ":pressed");
+                var back = Over((ISolidColorBrush)shown.Background!, ground);
+                if (Contrast(Over((ISolidColorBrush)shown.Foreground!, back), back) is var ratio && ratio < 4.5)
+                {
+                    failing.Add($"{button.Name}{state}: {ratio:0.00}");
+                }
+            }
+        }
+        failing.ShouldBeEmpty();
+        window.Close();
+        return Task.CompletedTask;
+    });
+
+    [Theory]
+    [MemberData(nameof(Variants))]
+    public Task APlaceholderReadsAtAaContrastInItsFieldOnEverySurface(string variant) => Headless.Run(() =>
+    {
+        var theme = variant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        var (box, combo) = (new TextBox { PlaceholderText = "Filter" }, new ComboBox { PlaceholderText = "Type" });
+        var window = new Window { RequestedThemeVariant = theme, Content = new StackPanel { Children = { box, combo } } };
+        window.Show();
+        (string Name, IBrush? Text, IBrush? Fill)[] fields = [("text box", box.PlaceholderForeground, box.Background), ("dropdown", combo.PlaceholderForeground, combo.Background)];
+
+        var failing = from surface in Surfaces
+                      from field in fields
+                      let ground = Over((ISolidColorBrush)field.Fill!, Brush(window, surface, theme).Color)
+                      let ratio = Contrast(Over((ISolidColorBrush)field.Text!, ground), ground)
+                      where ratio < 4.5
+                      select $"{field.Name} on {surface}: {ratio:0.00}";
         failing.ShouldBeEmpty();
         window.Close();
         return Task.CompletedTask;

@@ -11,6 +11,8 @@ SPDX-License-Identifier: GPL-3.0-only
         <ResourceDictionary x:Key="Default">
           <!-- Semi's text colour; its own Text2 falls short on SurfaceGround -->
           <SolidColorBrush x:Key="TextHint" Color="#1C1F23" Opacity="0.66" />
+          <StaticResource x:Key="TextBoxPlaceholderForeground" ResourceKey="TextHint" />
+          <StaticResource x:Key="ComboBoxSelectorPlaceHolderForeground" ResourceKey="TextHint" />
           <StaticResource x:Key="TextDanger" ResourceKey="SemiColorDangerActive" />
           <StaticResource x:Key="TextSuccess" ResourceKey="SemiColorSuccessActive" />
           <StaticResource x:Key="TextWarning" ResourceKey="SemiColorWarningActive" />
@@ -18,6 +20,9 @@ SPDX-License-Identifier: GPL-3.0-only
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <StaticResource x:Key="TextHint" ResourceKey="SemiColorText2" />
+          <!-- a key missing here falls back to Default above, not to Semi's dark one -->
+          <StaticResource x:Key="TextBoxPlaceholderForeground" ResourceKey="TextHint" />
+          <StaticResource x:Key="ComboBoxSelectorPlaceHolderForeground" ResourceKey="TextHint" />
           <StaticResource x:Key="TextDanger" ResourceKey="SemiColorDanger" />
           <StaticResource x:Key="TextSuccess" ResourceKey="SemiColorSuccess" />
           <StaticResource x:Key="TextWarning" ResourceKey="SemiColorWarning" />

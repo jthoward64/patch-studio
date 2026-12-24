@@ -7744,4 +7744,19 @@
   <data name="ChipTypedUnknown" xml:space="preserve">
     <value>{0}: no es un filtro, así que se busca como texto. ¿Querías decir {1}:?</value>
   </data>
+  <data name="StartNewProject" xml:space="preserve">
+    <value>Nuevo proyecto…</value>
+  </data>
+  <data name="StartOpenProject" xml:space="preserve">
+    <value>Abrir proyecto…</value>
+  </data>
+  <data name="StartRecent" xml:space="preserve">
+    <value>Proyectos recientes</value>
+  </data>
+  <data name="ModlistsNoneFound" xml:space="preserve">
+    <value>No se encontraron modlists</value>
+  </data>
+  <data name="ModlistsAdd" xml:space="preserve">
+    <value>_Añadir modlist…</value>
+  </data>
 </root>

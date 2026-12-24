@@ -16,6 +16,7 @@ internal sealed partial class ModlistPickerWindow : ReactiveWindow<ModlistPicker
         {
             disposables(ViewModel!.Choose.Subscribe(Close));
             disposables(ViewModel.Cancel.Subscribe(Close));
+            disposables(ViewModel.Add.Subscribe(Close));
         });
     }
 }

@@ -30,31 +30,37 @@ SPDX-License-Identifier: GPL-3.0-only
     <TextBox DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.ModlistsSearch}"
              AutomationProperties.Name="{x:Static res:Strings.ModlistsSearch}" />
     <Border Classes="card" Padding="6">
-      <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}">
-        <ListBox.ItemContainerTheme>
-          <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="vm:ModlistChoice">
-            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
-          </ControlTheme>
-        </ListBox.ItemContainerTheme>
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:ModlistChoice">
-            <DockPanel>
-              <Button DockPanel.Dock="Left" Theme="{DynamicResource BorderlessButton}" Padding="4" Margin="0,0,4,0"
-                      Command="{Binding $parent[ListBox].((vm:ModlistPickerViewModel)DataContext).ToggleStar}" CommandParameter="{Binding}"
-                      ToolTip.Tip="{x:Static res:Strings.ModlistStar}" AutomationProperties.Name="{x:Static res:Strings.ModlistStar}">
-                <Viewbox Width="14" Height="14">
-                  <Path Classes="glyph star" Classes.starred="{Binding Modlist.Starred}" Data="{StaticResource StarIcon}" />
+      <Panel>
+        <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemContainerTheme>
+            <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="vm:ModlistChoice">
+              <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+            </ControlTheme>
+          </ListBox.ItemContainerTheme>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ModlistChoice">
+              <DockPanel>
+                <Button DockPanel.Dock="Left" Theme="{DynamicResource BorderlessButton}" Padding="4" Margin="0,0,4,0"
+                        Command="{Binding $parent[ListBox].((vm:ModlistPickerViewModel)DataContext).ToggleStar}" CommandParameter="{Binding}"
+                        ToolTip.Tip="{x:Static res:Strings.ModlistStar}" AutomationProperties.Name="{x:Static res:Strings.ModlistStar}">
+                  <Viewbox Width="14" Height="14">
+                    <Path Classes="glyph star" Classes.starred="{Binding Modlist.Starred}" Data="{StaticResource StarIcon}" />
+                  </Viewbox>
+                </Button>
+                <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0">
+                  <Path Classes="glyph" Data="{Binding Modlist.Source, Converter={x:Static mv:SourceIconConverter.Instance}}" />
                 </Viewbox>
-              </Button>
-              <Viewbox DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,8,0">
-                <Path Classes="glyph" Data="{Binding Modlist.Source, Converter={x:Static mv:SourceIconConverter.Instance}}" />
-              </Viewbox>
-              <TextBlock Classes="hint" DockPanel.Dock="Right" Text="{Binding Game}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
-              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-            </DockPanel>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+                <TextBlock Classes="hint" DockPanel.Dock="Right" Text="{Binding Game}" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0" />
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Name="NoneFound" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding NoneFound}">
+          <TextBlock Classes="hint" Text="{x:Static res:Strings.ModlistsNoneFound}" HorizontalAlignment="Center" />
+          <Button Content="{x:Static res:Strings.ModlistsAdd}" Command="{Binding Add}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Panel>
     </Border>
   </DockPanel>
 </rxui:ReactiveWindow>

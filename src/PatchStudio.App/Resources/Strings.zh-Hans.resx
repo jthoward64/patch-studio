@@ -7744,4 +7744,19 @@
   <data name="ChipTypedUnknown" xml:space="preserve">
     <value>{0}: 不是筛选条件，因此按文本搜索。您是否想输入 {1}:？</value>
   </data>
+  <data name="StartNewProject" xml:space="preserve">
+    <value>新建项目…</value>
+  </data>
+  <data name="StartOpenProject" xml:space="preserve">
+    <value>打开项目…</value>
+  </data>
+  <data name="StartRecent" xml:space="preserve">
+    <value>最近的项目</value>
+  </data>
+  <data name="ModlistsNoneFound" xml:space="preserve">
+    <value>未找到模组列表</value>
+  </data>
+  <data name="ModlistsAdd" xml:space="preserve">
+    <value>添加模组列表(_A)…</value>
+  </data>
 </root>

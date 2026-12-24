@@ -119,8 +119,27 @@ SPDX-License-Identifier: GPL-3.0-only
                  Classes.danger="{Binding Status.IsError, FallbackValue=False}" Classes.success="{Binding Status.IsDone, FallbackValue=False}" />
     </DockPanel>
     <Panel Margin="{StaticResource WindowPadding}">
-      <TextBlock Classes="hint" Text="{x:Static res:Strings.NoProject}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                 IsVisible="{Binding Project, Converter={x:Static ObjectConverters.IsNull}}" />
+      <StackPanel Name="StartPage" MaxWidth="560" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  IsVisible="{Binding Project, Converter={x:Static ObjectConverters.IsNull}}">
+        <TextBlock Classes="hint" Text="{x:Static res:Strings.NoProject}" TextWrapping="Wrap" HorizontalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource DialogButtonSpacing}" HorizontalAlignment="Center">
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.StartNewProject}" Command="{Binding NewProject}" />
+          <Button Content="{x:Static res:Strings.StartOpenProject}" Command="{Binding OpenProject}" />
+        </StackPanel>
+        <StackPanel Spacing="2" IsVisible="{Binding RecentProjects.Count}">
+          <TextBlock Classes="secondary" Text="{x:Static res:Strings.StartRecent}" HorizontalAlignment="Center" />
+          <ItemsControl Name="StartRecents" ItemsSource="{Binding RecentProjects}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Button Theme="{DynamicResource BorderlessButton}" HorizontalAlignment="Center" ToolTip.Tip="{Binding}" AutomationProperties.Name="{Binding}"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecent}" CommandParameter="{Binding}">
+                  <TextBlock Text="{Binding}" TextTrimming="PrefixCharacterEllipsis" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
       <ContentControl Content="{Binding Project}">
         <ContentControl.DataTemplates>
           <DataTemplate DataType="pvm:ProjectViewModel"><pv:ProjectView /></DataTemplate>

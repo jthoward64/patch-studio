@@ -7744,4 +7744,19 @@
   <data name="ChipTypedUnknown" xml:space="preserve">
     <value>{0}: 不是篩選條件，因此以文字搜尋。您是否想輸入 {1}:？</value>
   </data>
+  <data name="StartNewProject" xml:space="preserve">
+    <value>新增專案…</value>
+  </data>
+  <data name="StartOpenProject" xml:space="preserve">
+    <value>開啟專案…</value>
+  </data>
+  <data name="StartRecent" xml:space="preserve">
+    <value>最近的專案</value>
+  </data>
+  <data name="ModlistsNoneFound" xml:space="preserve">
+    <value>找不到 modlist</value>
+  </data>
+  <data name="ModlistsAdd" xml:space="preserve">
+    <value>新增 modlist(_A)…</value>
+  </data>
 </root>

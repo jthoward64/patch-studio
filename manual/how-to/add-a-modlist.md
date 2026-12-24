@@ -4,7 +4,8 @@ A modlist is the set of mods and plugins a project patches. PatchStudio finds yo
 instances, Amethyst profiles and Vortex deployments by itself, so you may find yours is already listed when you make a
 new project. If it is not, you can add it.
 
-1. Choose **Settings > Configure PatchStudio…** and open **Modlists**.
+1. Choose **Settings > Configure PatchStudio…** and open **Modlists**. When a new project finds no modlist at all,
+   **Add Modlist…** opens the same page.
 2. Click **New** and choose **Mod Organizer 2**, **Amethyst**, **Vortex** or **Game data**.
 3. Fill in the fields:
    - **Mod Organizer 2**: the instance's `ModOrganizer.ini` and a profile.

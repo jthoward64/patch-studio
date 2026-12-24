@@ -30,6 +30,11 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
         Show(library.Entries.Select(e => e.Modlist));
         Choose = ReactiveCommand.Create(() => Selected?.Modlist, this.WhenAnyValue(p => p.Selected).Select(s => s is not null));
         Cancel = ReactiveCommand.Create(() => (Modlist?)null);
+        Add = ReactiveCommand.Create(() =>
+        {
+            WantsToAdd = true;
+            return (Modlist?)null;
+        });
         ToggleStar = ReactiveCommand.Create<ModlistChoice>(Star, Observable.Return(!library.Stored.ReadOnly));
         ToggleStar.ThrownExceptions.Subscribe(e => Error = ProblemText.Of(e));
     }
@@ -89,6 +94,15 @@ internal sealed class ModlistPickerViewModel : ReactiveObject
     public ReactiveCommand<Unit, Modlist?> Choose { get; }
 
     public ReactiveCommand<Unit, Modlist?> Cancel { get; }
+
+    /// <summary>Closes the dialog without a choice, to add a modlist in the settings.</summary>
+    public ReactiveCommand<Unit, Modlist?> Add { get; }
+
+    /// <summary>Whether the dialog closed through <see cref="Add"/>.</summary>
+    public bool WantsToAdd { get; private set; }
+
+    /// <summary>Whether there is no modlist to pick, whatever the search.</summary>
+    public bool NoneFound => _all.Count == 0;
 
     public ReactiveCommand<ModlistChoice, Unit> ToggleStar { get; }
 

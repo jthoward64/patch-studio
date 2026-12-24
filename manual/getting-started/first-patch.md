@@ -5,7 +5,7 @@ manager. Steps are the same for either game, and it does not change any of your 
 
 ## Create a Project
 
-1. Open PatchStudio and choose **File > New Project…**.
+1. Open PatchStudio and click **New Project…**.
 2. Select your modlist from the list. Use the search box if you have a lot of them.
 3. Leave **Start with** set to **From scratch**, then click **Choose**.
 4. Choose where to keep the project, then click **Save**. PatchStudio makes a folder there for the project, named after

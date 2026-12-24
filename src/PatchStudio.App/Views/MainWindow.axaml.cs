@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -9,6 +10,7 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
 using PatchStudio.ViewModels;
+using PatchStudio.ViewModels.Modlists;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Import;
 using PatchStudio.Views.Projects;
@@ -25,6 +27,9 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     private static readonly FilePickerFileType ProjectZips = new(Strings.ProjectZipType) { Patterns = ["*" + ProjectArchive.Extension] };
 
     private readonly Size _defaultSize;
+
+    // the settings about to open were asked for by a modlist picker with none to pick
+    private bool _addingModlist;
 
     public MainWindow()
     {
@@ -50,6 +55,11 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 context.SetOutput(await new RepairProjectWindow().ShowDialog<bool>(this).ConfigureAwait(true))));
             disposables(ViewModel.ShowSettings.RegisterHandler(async context =>
             {
+                if (_addingModlist)
+                {
+                    _addingModlist = false;
+                    context.Input.Selected = context.Input.Pages.OfType<ModlistsViewModel>().Single();
+                }
                 await new SettingsWindow { ViewModel = context.Input }.ShowDialog(this).ConfigureAwait(true);
                 context.SetOutput(Unit.Default);
             }));
@@ -99,7 +109,14 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             disposables(ViewModel.ChooseRuleGroups.RegisterHandler(async context =>
                 context.SetOutput(await new RuleGroupsWindow { ViewModel = context.Input }.ShowDialog<IReadOnlySet<Core.Import.ImportGroup>?>(this).ConfigureAwait(true))));
             disposables(ViewModel.ChooseModlist.RegisterHandler(async context =>
-                context.SetOutput(await new ModlistPickerWindow { ViewModel = context.Input }.ShowDialog<Core.Modlists.Modlist?>(this).ConfigureAwait(true))));
+            {
+                context.SetOutput(await new ModlistPickerWindow { ViewModel = context.Input }.ShowDialog<Core.Modlists.Modlist?>(this).ConfigureAwait(true));
+                if (context.Input.WantsToAdd)
+                {
+                    _addingModlist = true;
+                    ((ICommand)ViewModel.OpenSettings).Execute(null);
+                }
+            }));
             disposables(ViewModel.PickProjectToOpen.RegisterHandler(async context =>
             {
                 var picked = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()).ConfigureAwait(true);

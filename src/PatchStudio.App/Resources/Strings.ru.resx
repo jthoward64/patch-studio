@@ -7744,4 +7744,19 @@
   <data name="ChipTypedUnknown" xml:space="preserve">
     <value>{0}: не фильтр, поэтому ищется как текст. Возможно, вы имели в виду {1}:?</value>
   </data>
+  <data name="StartNewProject" xml:space="preserve">
+    <value>Новый проект…</value>
+  </data>
+  <data name="StartOpenProject" xml:space="preserve">
+    <value>Открыть проект…</value>
+  </data>
+  <data name="StartRecent" xml:space="preserve">
+    <value>Недавние проекты</value>
+  </data>
+  <data name="ModlistsNoneFound" xml:space="preserve">
+    <value>Модлисты не найдены</value>
+  </data>
+  <data name="ModlistsAdd" xml:space="preserve">
+    <value>_Добавить модлист…</value>
+  </data>
 </root>

@@ -236,6 +236,33 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public void WhatRetypingMovesOutOfALayerStaysInItsPlaceBehindItsMask()
+    {
+        using var game = new Game();
+        var keyword = new AddKeyword(new KeywordForm(game.Keyword));
+        var project = Layered with
+        {
+            Layers =
+            [
+                new RulesLayer("p", "Plugin", EspWriter.Id, [new Rule(new RecordTypeIs("Armor"), [keyword, new SetName("Same")])], []) { Mask = [new MaskEntry(game.Hood)] },
+                new RulesLayer("q", "Above", EspWriter.Id, [Rule.For(new Edit(game.Boots, new SetName("Above")))], []),
+                new RulesLayer("f", "Lines", Framework),
+            ],
+            Stack = [new FolderItem("x", "Folder", [new LayerItem("p")]), new LayerItem("q"), new LayerItem("f")],
+        };
+        var session = game.Open(project);
+        session.Activate("q");
+
+        session.Retype(["p"], Framework);
+
+        var rest = session.Project.Layers.Single(l => l.Id is not ("p" or "q" or "f"));
+        (rest.Target, rest.Mask.Single()).ShouldBe((EspWriter.Id, new MaskEntry(game.Hood)));
+        session.Project.Stack.ShouldBe([new FolderItem("x", "Folder", [new LayerItem("p"), new LayerItem(rest.Id)]), new LayerItem("q"), new LayerItem("f")]);
+        session.Replay.All.Select(e => e.Edit).ShouldBe(
+            [new Edit(game.Boots, new SetName("Same")), new Edit(game.Boots, new SetName("Above")), new Edit(game.Boots, keyword)]);
+    }
+
+    [Fact]
     public void AnEditTheActiveLayersWriterCannotExpressIsRefusedThoughAnotherLayerMakesTheSame()
     {
         using var game = new Game();

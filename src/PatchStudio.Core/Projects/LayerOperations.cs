@@ -26,6 +26,16 @@ public static class LayerOperations
         return project with { Layers = [.. project.Layers, layer], Stack = stack };
     }
 
+    /// <summary>Adds a layer split off from another directly above that one, in its folder, enabled when that one is.</summary>
+    /// <param name="project">The project.</param>
+    /// <param name="from">The ID of the layer it is split off from.</param>
+    /// <param name="layer">The new layer.</param>
+    public static Project Split(Project project, string from, RulesLayer layer)
+    {
+        var item = StackOrder.Layers(project.Stack).First(l => l.Layer == from) with { Layer = layer.Id };
+        return project with { Layers = [.. project.Layers, layer], Stack = Insert(project.Stack, from, item) };
+    }
+
     /// <summary>Takes the layer out.</summary>
     public static Project Delete(Project project, string layer) =>
         project with { Layers = [.. project.Layers.Where(l => l.Id != layer)], Stack = Without(project.Stack, layer) };

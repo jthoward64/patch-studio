@@ -419,7 +419,7 @@ internal sealed class SessionHistory
     {
         var project = _history.Current;
         var writers = _writers();
-        var retyped = LayerRetype.Retype(project, layers, target, State.Replay.ByLayer, writers, Holds, _history.ActiveLayer);
+        var retyped = LayerRetype.Retype(project, layers, target, State.Replay.ByLayer, writers, Holds);
         var moved = retyped.Layers.Count > project.Layers.Count;
         if (moved && project.Layers.FirstOrDefault(l => layers.Contains(l.Id) && l.Run is not null) is { } generated)
         {
@@ -434,7 +434,7 @@ internal sealed class SessionHistory
     {
         var state = State;
         var project = state.Project;
-        var retyped = LayerRetype.Retype(project, layers, target, state.Replay.ByLayer, _writers(), Holds, state.ActiveLayer);
+        var retyped = LayerRetype.Retype(project, layers, target, state.Replay.ByLayer, _writers(), Holds);
         var made = retyped.Layers.Where(l => !project.Layers.Any(o => o.Id == l.Id)).ToList();
         return (made.Sum(l => l.Rules.Count), made.Sum(l => l.Created.Count), made.FirstOrDefault()?.Target);
     }

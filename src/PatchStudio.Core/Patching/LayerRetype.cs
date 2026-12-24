@@ -8,7 +8,7 @@ using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
 
-/// <summary>Layers given another target, what it cannot express split off into a layer of a target that can.</summary>
+/// <summary>Layers given another target, what it cannot express split off into a layer of a target that can, in the same place with the same mask.</summary>
 internal static class LayerRetype
 {
     /// <param name="project">The project.</param>
@@ -17,9 +17,8 @@ internal static class LayerRetype
     /// <param name="edits">The Edits of each layer, by layer ID.</param>
     /// <param name="writers">Every writer, most preferred first.</param>
     /// <param name="holds">Whether a writer can express an Edit.</param>
-    /// <param name="active">The active layer's ID; null for none.</param>
     public static Project Retype(
-        Project project, IReadOnlyCollection<string> layers, string target, ILookup<string, AppliedEdit> edits, IReadOnlyList<IWriter> writers, Func<IWriter, Edit, bool> holds, string? active)
+        Project project, IReadOnlyCollection<string> layers, string target, ILookup<string, AppliedEdit> edits, IReadOnlyList<IWriter> writers, Func<IWriter, Edit, bool> holds)
     {
         var writer = writers.FirstOrDefault(w => w.Info.Id == target) ?? throw new ArgumentException($"No writer {target}", nameof(target));
         foreach (var id in layers)
@@ -42,7 +41,7 @@ internal static class LayerRetype
             }
             var into = new[] { layer.Target }.Concat(writers.Select(w => w.Info.Id))
                 .First(t => writers.FirstOrDefault(w => w.Info.Id == t) is { } w && (created.Count == 0 || w.Info.CreatesRecords) && rest.All(e => holds(w, e)));
-            project = LayerOperations.Add(project, new RulesLayer(LayerOperations.NewId(project), layer.Name, into, moved, created), active);
+            project = LayerOperations.Split(project, id, new RulesLayer(LayerOperations.NewId(project), layer.Name, into, moved, created) { Mask = layer.Mask });
         }
         return project;
     }

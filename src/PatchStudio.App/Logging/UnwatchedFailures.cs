@@ -6,7 +6,7 @@ using PatchStudio.Resources;
 
 namespace PatchStudio.Logging;
 
-/// <summary>Takes the failures of commands whose <c>ThrownExceptions</c> nothing subscribes to: each is logged, and shown while there is a window to show it.</summary>
+/// <summary>Takes the failures of work nothing awaits and of commands whose <c>ThrownExceptions</c> nothing subscribes to: each is logged, and shown while there is a window to show it.</summary>
 internal sealed class UnwatchedFailures : IObserver<Exception>
 {
     private UnwatchedFailures()

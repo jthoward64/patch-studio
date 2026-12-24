@@ -12,6 +12,7 @@ using PatchStudio.Contract.Facts;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Traits;
@@ -25,6 +26,50 @@ public sealed class OutfitTests
     private static readonly SessionOptions Offering = SessionOptions.Default with { OffersMissing = true };
 
     private static readonly string[] Covering = ["top", "bra", "bottom", "panties"];
+
+    [Fact]
+    public Task SyncSetByHandStandsThoughWhetherTheMeshesDifferWasJustRead() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"])]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+        outfit.Show(map, new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra") });
+        outfit.Sync.ShouldBeTrue();
+
+        outfit.IsShown = true;
+        outfit.Sync = false;
+        await Pump().ConfigureAwait(true);
+
+        outfit.Sync.ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task AFailedReadOfTheRecordsMeshesOrSuggestionsIsShownAndTheViewStaysUsable() => Headless.Run(async () =>
+    {
+        var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra") };
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"])]);
+        static Task<T> Fails<T>(string what) => Task.FromException<T>(new InvalidOperationException(what));
+        using var outfit = new OutfitViewModel(_ => { }, new OutfitLookups(
+            (_, _) => Fails<IReadOnlyDictionary<string, string>?>("suggestions"), _ => Fails<bool>("sexes"), MenWearNothing: _ => Fails<bool>("men"))
+        {
+            Piece = _ => Fails<string?>("piece"),
+        });
+        List<string> shown = [];
+        UnwatchedFailures.Handler.Show = shown.Add;
+        try
+        {
+            outfit.IsShown = true;
+            outfit.Show(map, states);
+            await Ui.Until(() => shown.Distinct().Count() == 4, "each failure shown", () => string.Join(", ", shown)).ConfigureAwait(true);
+        }
+        finally
+        {
+            UnwatchedFailures.Handler.Show = null;
+        }
+
+        shown.Distinct().ShouldBe(["men", "piece", "sexes", "suggestions"], ignoreOrder: true);
+        outfit.Suggesting.ShouldBeFalse();
+        outfit.Unsayable.ShouldBeFalse();
+    });
 
     [Fact]
     public Task AsksWhatTheAnswersSoFarCallForReadingWhatTheKeywordsSay() => Headless.Run(async () =>

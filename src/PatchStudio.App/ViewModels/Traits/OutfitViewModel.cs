@@ -2,11 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Contract.Facts;
 using PatchStudio.Core.Facts;
 using PatchStudio.Core.Patching;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
@@ -31,7 +35,13 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private readonly PlanOnStates _plan;
     private readonly OutfitLookups _lookups;
     private IReadOnlyList<FormKey> _records = [];
-    private CancellationTokenSource? _syncing;
+    private readonly CompositeDisposable _subscriptions = [];
+    // each asks for a read of the records shown, the last cancelling the one before; false or null only cancels it
+    private readonly Subject<bool> _differs = new();
+    private readonly Subject<bool> _pieces = new();
+    private readonly Subject<bool> _menAsked = new();
+    private readonly Subject<MaleFemaleGender?> _suggestions = new();
+    private bool _disposed;
     // whether the records' meshes are still to be read for men and the slot piece, and whether the sexes' meshes differ, once in sight
     private bool _heldReads;
     private bool _heldDiffer;
@@ -41,11 +51,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private OutfitFactMap _all = new([]);
     private IReadOnlyDictionary<string, TraitState> _states = new Dictionary<string, TraitState>();
     private FactReading _reading = Nothing;
-    private CancellationTokenSource? _suggesting;
-    private CancellationTokenSource? _asking;
     // the piece the records' slots make them, which counts as said while no keyword says one
     private string? _slotPiece;
-    private CancellationTokenSource? _piecing;
 
     /// <param name="plan">Records as one undo step the actions worked out from the records' Trait states as the change finds them.</param>
     /// <param name="lookups">What the outfit Recipes and the meshes say of the records shown.</param>
@@ -66,6 +73,41 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             },
             this.WhenAnyValue(o => o.Suggested, s => s is { Answers.Count: > 0 }));
         Reset = ReactiveCommand.Create(() => _lookups.Reset?.Invoke(Outfitting()), this.WhenAnyValue(o => o.CanReset));
+        Answers(_differs, async (asked, cancel) => asked ? await _lookups.SexesDiffer(cancel).ConfigureAwait(false) : (bool?)null, (_, differ) =>
+        {
+            if (differ is { } apart)
+            {
+                Settle(!apart);
+            }
+        });
+        Answers(_pieces, async (asked, cancel) => asked && _lookups.Piece is { } piece ? await piece(cancel).ConfigureAwait(false) : null, (_, piece) =>
+        {
+            if (piece is not null)
+            {
+                _slotPiece = piece;
+                Render();
+            }
+        });
+        // where nothing shows on a man, women alone are asked
+        Answers(_menAsked, async (asked, cancel) => asked && _lookups.MenWearNothing is { } nothing && await nothing(cancel).ConfigureAwait(false), (_, nothing) =>
+        {
+            if (nothing)
+            {
+                CanMen = false;
+                ForMen = false;
+                CancelSyncing();
+                SetSync(false);
+            }
+        });
+        Answers(_suggestions, async (sex, cancel) => sex is { } asked ? await _lookups.Suggestions(asked, cancel).ConfigureAwait(false) : null, (sex, said) =>
+        {
+            if (sex is not null)
+            {
+                Suggesting = false;
+                _said = said;
+                Read();
+            }
+        });
     }
 
     /// <summary>Whether men's answers are asked rather than women's; kept as the selection changes.</summary>
@@ -242,77 +284,48 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private async void ReadDiffer()
-    {
-        var cancel = _syncing = new CancellationTokenSource();
-        try
-        {
-            var differ = await _lookups.SexesDiffer(cancel.Token).ConfigureAwait(true);
-            if (!cancel.IsCancellationRequested)
-            {
-                Settle(!differ);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-    }
+    private void ReadDiffer() => Ask(_differs, true);
 
     // sync as the records call for, turning it on only where the user lets it and men wear something
     private void Settle(bool synced) => SetSync(synced && CanMen && (Sync || (_lookups.SyncsOn?.Invoke() ?? true)));
 
-    private async void ReadPiece()
+    private void ReadPiece()
     {
-        _piecing?.Cancel();
-        _piecing?.Dispose();
-        _piecing = null;
-        if (!IsShown)
+        _heldReads |= !IsShown;
+        Ask(_pieces, IsShown);
+    }
+
+    private void AskMen()
+    {
+        _heldReads |= !IsShown;
+        Ask(_menAsked, IsShown);
+    }
+
+    private void Ask<TRequest>(Subject<TRequest> reads, TRequest request)
+    {
+        if (!_disposed)
         {
-            _heldReads = true;
-            return;
-        }
-        var cancel = _piecing = new CancellationTokenSource();
-        try
-        {
-            if (_lookups.Piece is { } piece && await piece(cancel.Token).ConfigureAwait(true) is { } read && !cancel.IsCancellationRequested)
-            {
-                _slotPiece = read;
-                Render();
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            return;
+            reads.OnNext(request);
         }
     }
 
-    // where nothing shows on a man, women alone are asked
-    private async void AskMen()
+    // shows each answer on the UI thread; a read that fails answers with nothing and says why
+    private void Answers<TRequest, TResult>(Subject<TRequest> reads, Func<TRequest, CancellationToken, Task<TResult>> read, Action<TRequest, TResult?> show)
     {
-        _asking?.Cancel();
-        _asking?.Dispose();
-        _asking = null;
-        if (!IsShown)
-        {
-            _heldReads = true;
-            return;
-        }
-        var cancel = _asking = new CancellationTokenSource();
-        try
-        {
-            if (_lookups.MenWearNothing is { } nothing && await nothing(cancel.Token).ConfigureAwait(true) && !cancel.IsCancellationRequested)
+        var last = 0;
+        _subscriptions.Add(reads.Select((request, index) => (Request: request, Number: last = index + 1))
+            .Latest((r, cancel) => read(r.Request, cancel))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            // cancelling does not call back an answer already on its way to the UI thread
+            .Where(a => a.Request.Number == last)
+            .Subscribe(a =>
             {
-                CanMen = false;
-                ForMen = false;
-                CancelSyncing();
-                SetSync(false);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
+                show(a.Request.Request, a.Result);
+                if (a.Error is { } error)
+                {
+                    UnwatchedFailures.Handler.Show?.Invoke(ProblemText.Of(error));
+                }
+            }));
     }
 
     // every Trait saying a fact of either sex's outfit
@@ -348,9 +361,7 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
     private void CancelSyncing()
     {
         _heldDiffer = false;
-        _syncing?.Cancel();
-        _syncing?.Dispose();
-        _syncing = null;
+        Ask(_differs, false);
     }
 
     private void Read()
@@ -419,51 +430,22 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
             : null;
 
     // what the outfit Recipes suggest of the records shown, the last asking cancelling those before
-    private async void Suggest()
+    private void Suggest()
     {
-        _suggesting?.Cancel();
-        _suggesting?.Dispose();
-        _suggesting = null;
         _said = null;
         Read();
-        if (!IsShown || Unsayable)
-        {
-            Suggesting = false;
-            return;
-        }
-        var cancel = _suggesting = new CancellationTokenSource();
-        Suggesting = true;
-        try
-        {
-            var said = await _lookups.Suggestions(ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female, cancel.Token).ConfigureAwait(true);
-            if (!cancel.IsCancellationRequested)
-            {
-                _said = said;
-                Read();
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-        finally
-        {
-            if (_suggesting == cancel)
-            {
-                Suggesting = false;
-            }
-        }
+        Suggesting = IsShown && !Unsayable;
+        Ask(_suggestions, Suggesting ? ForMen ? MaleFemaleGender.Male : MaleFemaleGender.Female : null);
     }
 
     public void Dispose()
     {
-        CancelSyncing();
-        _suggesting?.Cancel();
-        _suggesting?.Dispose();
-        _asking?.Cancel();
-        _asking?.Dispose();
-        _piecing?.Cancel();
-        _piecing?.Dispose();
+        _disposed = true;
+        _subscriptions.Dispose();
+        _differs.Dispose();
+        _pieces.Dispose();
+        _menAsked.Dispose();
+        _suggestions.Dispose();
         TakeSuggested.Dispose();
         Reset.Dispose();
     }

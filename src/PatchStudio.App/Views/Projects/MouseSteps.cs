@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive.Linq;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Workspaces;
 
 namespace PatchStudio.Views.Projects;
@@ -12,7 +12,7 @@ namespace PatchStudio.Views.Projects;
 internal static class MouseSteps
 {
     /// <param name="window">Where the buttons are pressed.</param>
-    /// <param name="list">The list stepped through; null while none is open.</param>
+    /// <param name="list">The list stepped through; null while none is open or it is held for work.</param>
     public static void Attach(InputElement window, Func<IWorkspaceList?> list) =>
         // seen on the way down, before a control under the pointer can take the press
         window.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
@@ -35,7 +35,7 @@ internal static class MouseSteps
                 (true, true) => items.DoneAndNext,
                 (false, true) => items.DoneAndPrevious,
             };
-            step?.Execute().Subscribe();
+            step?.Run();
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
 }

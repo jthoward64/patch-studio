@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.Views.Projects;
@@ -44,7 +45,7 @@ internal sealed partial class LayersView : UserControl
     {
         if (e.Source is Control { DataContext: LayerRow row } source && source.FindAncestorOfType<CheckBox>(includeSelf: true) is null && Layers is { } layers)
         {
-            layers.Activate.Execute(row).Subscribe();
+            layers.Activate.Run(row);
             e.Handled = true;
         }
     }
@@ -56,7 +57,7 @@ internal sealed partial class LayersView : UserControl
     {
         if (Target(e) is { } target && Layers is { } layers && layers.CanDrop(target.Layer, target.Onto))
         {
-            layers.Drop.Execute(target).Subscribe();
+            layers.Drop.Run(target);
         }
     }
 
@@ -83,7 +84,7 @@ internal sealed partial class LayersView : UserControl
         }
         if (e.Key is Key.Up or Key.Down)
         {
-            (e.Key == Key.Up ? layers.MoveUp : layers.MoveDown).Execute(row).Subscribe();
+            (e.Key == Key.Up ? layers.MoveUp : layers.MoveDown).Run(row);
             e.Handled = true;
         }
     }

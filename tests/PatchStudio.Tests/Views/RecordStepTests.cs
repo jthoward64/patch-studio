@@ -2,15 +2,21 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.ComponentModel;
+using System.Reactive;
 using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
+using PatchStudio.Core.Projects;
 using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Workspaces;
+using PatchStudio.Views;
 using PatchStudio.Views.Projects;
+using ReactiveUI.Reactive;
 using Shouldly;
 
 namespace PatchStudio.Tests.Views;
@@ -18,6 +24,68 @@ namespace PatchStudio.Tests.Views;
 /// <summary>Next and previous record step the selection through the list in the order it shows.</summary>
 public sealed class RecordStepTests
 {
+    [Fact]
+    public Task AMouseButtonWhoseStepFailsTellsTheCommandAloneAndStillWorksAfter() => Headless.Run(async () =>
+    {
+        var failing = new FailingList();
+        List<Exception> failures = [];
+        using var failed = failing.SelectNext.ThrownExceptions.Subscribe(failures.Add);
+        var window = new Window { Width = 200, Height = 200, Content = new Border { Background = Brushes.White } };
+        MouseSteps.Attach(window, () => failing);
+        window.Show();
+
+        window.MouseDown(new Point(50, 50), MouseButton.XButton2);
+        window.MouseUp(new Point(50, 50), MouseButton.XButton2);
+        await Ui.Until(() => failures.Count == 1, "the first failure").ConfigureAwait(true);
+        window.MouseDown(new Point(50, 50), MouseButton.XButton2);
+        window.MouseUp(new Point(50, 50), MouseButton.XButton2);
+        await Ui.Until(() => failures.Count == 2, "the second failure").ConfigureAwait(true);
+
+        failures.ShouldAllBe(e => e.Message == "no step");
+        window.Close();
+    });
+
+    [Fact]
+    public Task TheMouseButtonsDoNothingWhileAChangeIsBeingMade() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        var amulet = armory.Armors.AddNew("Amulet");
+        armory.Armors.AddNew("Bracers");
+        using var gated = new GatedTraitPatcher();
+        var main = await ClosingProjectTests.OpenAsync(game, gated).ConfigureAwait(true);
+        using var project = main.Project!;
+        ProjectSetup.PickKind(project);
+        await Ui.Until(() => project.Records!.Rows.Count == 2, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var window = new MainWindow { ViewModel = main, Width = 1200, Height = 800 };
+        window.Show();
+        await Ui.Until(() => window.IsLoaded, "the main window to load").ConfigureAwait(true);
+        // registered after the window's own, so it answers instead of its dialog
+        main.AskToSave.RegisterHandler(context => context.SetOutput(false));
+        ProjectSetup.Select(project, list.Rows.Single(r => r.Record.EditorId == "Amulet"));
+        gated.Arm();
+        var changing = project.Act.Execute([new ApplyTrait(GatedTraitPatcher.Trait, [amulet.FormKey])]).ToTask();
+        await Ui.Until(() => project.Busy!.Working, "the change on its way").ConfigureAwait(true);
+        void Forward()
+        {
+            window.MouseDown(new Point(300, 400), MouseButton.XButton2);
+            window.MouseUp(new Point(300, 400), MouseButton.XButton2);
+        }
+
+        Forward();
+        await Task.Delay(200, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        list.Selected!.Record.EditorId.ShouldBe("Amulet");
+
+        gated.Release();
+        await changing.ConfigureAwait(true);
+        await Ui.Until(() => !project.Busy!.Working, "the change made").ConfigureAwait(true);
+        Forward();
+        await Ui.Until(() => list.Selected?.Record.EditorId == "Bracers", "forward to the bracers").ConfigureAwait(true);
+        window.Close();
+        await Ui.Until(() => !window.IsVisible, "the window to close").ConfigureAwait(true);
+    });
+
     [Fact]
     public Task NextAndPreviousFollowTheListsSortAndStopAtItsEnds() => Headless.Run(async () =>
     {
@@ -71,7 +139,7 @@ public sealed class RecordStepTests
 
         await list.DoneAndNext.Execute().ToTask().ConfigureAwait(true);
 
-        await Ui.Until(() => first.Flag == Core.Projects.FlagKind.Done, "the first flagged done").ConfigureAwait(true);
+        await Ui.Until(() => first.Flag == FlagKind.Done, "the first flagged done").ConfigureAwait(true);
         await Ui.Until(() => list.Selected == list.Rows[1], "the next selected").ConfigureAwait(true);
         window.Close();
     });
@@ -108,11 +176,22 @@ public sealed class RecordStepTests
         var amulet = list.Selected!;
         window.MouseDown(over, MouseButton.XButton2, RawInputModifiers.Shift);
         window.MouseUp(over, MouseButton.XButton2, RawInputModifiers.Shift);
-        await Ui.Until(() => amulet.Flag == Core.Projects.FlagKind.Done && list.Selected?.Name == "Bracers", "the amulet done and the bracers next").ConfigureAwait(true);
+        await Ui.Until(() => amulet.Flag == FlagKind.Done && list.Selected?.Name == "Bracers", "the amulet done and the bracers next").ConfigureAwait(true);
         var bracers = list.Selected!;
         window.MouseDown(over, MouseButton.XButton1, RawInputModifiers.Shift);
         window.MouseUp(over, MouseButton.XButton1, RawInputModifiers.Shift);
-        await Ui.Until(() => bracers.Flag == Core.Projects.FlagKind.Done && list.Selected?.Name == "Amulet", "the bracers done and back to the amulet").ConfigureAwait(true);
+        await Ui.Until(() => bracers.Flag == FlagKind.Done && list.Selected?.Name == "Amulet", "the bracers done and back to the amulet").ConfigureAwait(true);
         window.Close();
     });
+
+    private sealed class FailingList : IWorkspaceList
+    {
+        public ReactiveCommand<Unit, int> SelectNext { get; } = ReactiveCommand.Create<int>(() => throw new InvalidOperationException("no step"));
+
+        public ReactiveCommand<Unit, int> SelectPrevious => SelectNext;
+
+        public ReactiveCommand<Unit, int>? DoneAndNext => null;
+
+        public ReactiveCommand<Unit, int>? DoneAndPrevious => null;
+    }
 }

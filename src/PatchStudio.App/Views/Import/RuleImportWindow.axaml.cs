@@ -4,6 +4,7 @@
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Import;
 using ReactiveUI.Avalonia.Reactive;
 using ReactiveUI.Reactive;
@@ -21,7 +22,7 @@ internal sealed partial class RuleImportWindow : ReactiveWindow<RuleImportViewMo
         {
             if (e.Key == Key.Space && e.KeyModifiers == KeyModifiers.None && ViewModel is { } vm)
             {
-                vm.ToggleSelected.Execute().Subscribe();
+                vm.ToggleSelected.Run();
                 e.Handled = true;
             }
         }, RoutingStrategies.Tunnel);

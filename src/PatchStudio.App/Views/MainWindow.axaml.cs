@@ -31,7 +31,7 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         InitializeComponent();
         _defaultSize = new Size(Width, Height);
         CloseGuard.Attach(this, () => ViewModel is { HoldsClosing: true }, () => ViewModel!.ResolveUnsavedAsync());
-        MouseSteps.Attach(this, () => ViewModel?.Project?.Workspaces?.Current.List);
+        MouseSteps.Attach(this, () => ViewModel?.Project is { Busy: not { Working: true } } project ? project.Workspaces?.Current.List : null);
         LoadLayoutMenu.SubmenuOpened += (_, _) => ViewModel?.Project?.ReadLayoutMenu();
         Closed += (_, _) => ViewModel?.KeepWindowSize(SizeLeft());
         this.WhenActivated(disposables =>

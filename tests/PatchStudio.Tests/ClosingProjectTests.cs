@@ -123,7 +123,7 @@ public sealed class ClosingProjectTests
         after.Session!.Replay.Traits[plate.FormKey].Keys.ShouldBe([GatedTraitPatcher.Trait]);
     });
 
-    private static async Task<MainWindowViewModel> OpenAsync(SkyrimMo2 game, GatedTraitPatcher gated)
+    internal static async Task<MainWindowViewModel> OpenAsync(SkyrimMo2 game, GatedTraitPatcher gated)
     {
         var main = new MainWindowViewModel(new PatcherLoadResult([new LoadedPatcher(gated, "gated")], []), MainWindowViewModelTests.Data(game.Write()));
         NewProjects.CreateUnder(main, game.Tree.Root);

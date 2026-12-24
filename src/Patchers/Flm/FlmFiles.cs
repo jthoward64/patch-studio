@@ -20,7 +20,7 @@ internal static class FlmFiles
     {
         var root = RootConfigs.List(modlist, Tag);
         var folder = FolderWalk.BreadthFirst(modlist, Folder)
-            .Where(p => p.Count(c => c == '/') == 1 && Ini(p) && modlist.IsLoose(p));
+            .Where(p => p.Count(c => c == '/') == 1 && Ini(p));
         return root.Concat(folder);
     }
 

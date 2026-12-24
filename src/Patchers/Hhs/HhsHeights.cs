@@ -91,7 +91,7 @@ internal sealed partial class HhsHeights
     // and gender; files in name order
     private void ReadJson()
     {
-        var files = _modlist.FilesUnder(HhsFramework.Folder, nested: false).Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+        var files = _modlist.FilesUnder(HhsFramework.Folder, nested: false).Where(f => f.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && _modlist.IsLoose(f))
             .Order(Comparer<string>.Create((a, b) => string.CompareOrdinal(Contract.Rules.AsciiText.Lower(a), Contract.Rules.AsciiText.Lower(b))));
         foreach (var file in files)
         {

@@ -5,7 +5,7 @@ using PatchStudio.Contract;
 
 namespace PatchStudio.Patchers.Kit;
 
-/// <summary>A folder's files as a framework walking it with <c>readdir</c> meets them, under Wine or Proton.</summary>
+/// <summary>A folder's loose files as a framework walking it with <c>readdir</c> meets them, under Wine or Proton.</summary>
 public static class FolderWalk
 {
     /// <summary>The order Wine lists a directory's entries in: upper-cased, then exactly (dlls/ntdll/unix/file.c name_compare).</summary>
@@ -16,5 +16,5 @@ public static class FolderWalk
     /// <param name="modlist">The data folder.</param>
     /// <param name="folder">The folder, relative to the data folder.</param>
     public static IEnumerable<string> BreadthFirst(IModlistContext modlist, string folder) =>
-        modlist.FilesUnder(folder).OrderBy(p => p.Count(c => c == '/')).ThenBy(p => p, Order);
+        modlist.FilesUnder(folder).Where(modlist.IsLoose).OrderBy(p => p.Count(c => c == '/')).ThenBy(p => p, Order);
 }

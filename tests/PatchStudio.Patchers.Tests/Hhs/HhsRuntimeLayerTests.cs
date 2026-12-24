@@ -70,6 +70,18 @@ public sealed class HhsRuntimeLayerTests
     }
 
     [Fact]
+    public void AJsonFileInAnArchiveIsNotRead()
+    {
+        var (boots, _) = Armor("Boots", "Shoes\\Boots.nif");
+        var modlist = Modlist();
+        modlist.Files[$"{Folder}/a.json"] = """{"Shoes": [{"key": "Shoes\\Boots.nif", "value": 5}]}""";
+
+        Heights(modlist, boots).ShouldBe([(5, $"{Folder}/a.json#Shoes:1")]);
+        modlist.Archived.Add($"{Folder}/a.json");
+        Heights(modlist, boots).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AnArmorWhoseMeshesGiveDifferentHeightsIsUndecided()
     {
         var (outfit, _) = Armor("Outfit", "Outfit\\Body.nif");

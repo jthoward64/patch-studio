@@ -23,7 +23,7 @@ internal static class ProtectedKeywords
     {
         var files = FolderWalk.BreadthFirst(modlist, "AAF").Where(p => p.Count(c => c == '/') == 1)
             .Concat(FolderWalk.BreadthFirst(modlist, "NAF"))
-            .Where(p => p.EndsWith(".xml", StringComparison.Ordinal) && modlist.IsLoose(p));
+            .Where(p => p.EndsWith(".xml", StringComparison.Ordinal));
         var keywords = new Dictionary<FormKey, string>();
         foreach (var file in files)
         {

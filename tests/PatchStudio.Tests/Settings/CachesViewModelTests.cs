@@ -60,6 +60,18 @@ public sealed class CachesViewModelTests
     });
 
     [Fact]
+    public Task AClearThatFailsSaysWhy() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        var caches = new CachesViewModel(tree.Path("cache"), () => throw new IOException("the disk is gone"));
+
+        await Should.ThrowAsync<IOException>(() => caches.Clear.Execute().ToTask()).ConfigureAwait(true);
+
+        await Ui.Until(() => caches.Left is not null, "the failure to be told").ConfigureAwait(true);
+        caches.Left.ShouldNotBeNull().ShouldContain("the disk is gone");
+    });
+
+    [Fact]
     public Task TheFolderIsMeasuredOffTheCallingThreadAndShownOnceMeasured() => Headless.Run(async () =>
     {
         using var tree = new TempTree();

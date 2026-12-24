@@ -56,4 +56,61 @@ public sealed class CacheFolderTests
             Mode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
     }
+
+    [Fact]
+    public void ALinkIsDeletedAndWhatItLeadsToIsNeitherCountedNorDeleted()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "links need a privilege there");
+        using var tree = new TempTree();
+        var root = tree.Path("cache");
+        var outside = tree.File("outside/deep/precious.txt", new string('x', 1000));
+        tree.File("cache/dyndolod/wine/system.reg", "12345");
+        var drives = tree.Dir("cache/dyndolod/wine/dosdevices");
+        Directory.CreateSymbolicLink(Path.Combine(drives, "z:"), tree.Path("outside"));
+        Directory.CreateSymbolicLink(Path.Combine(drives, "loop"), root);
+        Directory.CreateSymbolicLink(Path.Combine(drives, "gone"), tree.Path("nowhere"));
+        File.CreateSymbolicLink(tree.Path("cache/precious.txt"), outside);
+
+        CacheFolder.Size(root).ShouldBe(5);
+        CacheFolder.Clear(root).ShouldBeEmpty();
+
+        Directory.EnumerateFileSystemEntries(root).ShouldBeEmpty();
+        File.ReadAllText(outside).Length.ShouldBe(1000);
+    }
+
+    [Fact]
+    public void ACacheFolderThatIsItselfALinkIsCleared()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "links need a privilege there");
+        using var tree = new TempTree();
+        tree.File("disk/a/references.bin", "12345");
+        Directory.CreateSymbolicLink(tree.Path("cache"), tree.Path("disk"));
+
+        CacheFolder.Size(tree.Path("cache")).ShouldBe(5);
+        CacheFolder.Clear(tree.Path("cache")).ShouldBeEmpty();
+
+        Directory.EnumerateFileSystemEntries(tree.Path("disk")).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AFolderThatCannotBeReadIsReportedAndTheRestAreGone()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's mode keeps it from being read");
+        using var tree = new TempTree();
+        var root = tree.Path("cache");
+        tree.File("cache/a/references.bin", "x");
+        tree.File("cache/z/references.bin", "x");
+        tree.File("cache/locked/mesh-shape.bin", "x");
+        var locked = tree.Path("cache/locked");
+        Mode(locked, UnixFileMode.None);
+        try
+        {
+            CacheFolder.Clear(root).ShouldBe([locked]);
+            Directory.EnumerateDirectories(root).ShouldBe([locked]);
+        }
+        finally
+        {
+            Mode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
 }

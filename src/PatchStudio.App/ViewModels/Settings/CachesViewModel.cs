@@ -31,6 +31,7 @@ internal sealed class CachesViewModel : ReactiveObject
             Left = left.Count == 0 ? null : string.Format(CultureInfo.CurrentCulture, Formats.SettingsCachesLeft, left.Count);
             await MeasureAsync().ConfigureAwait(true);
         });
+        Clear.ThrownExceptions.Subscribe(e => Left = ProblemText.Of(e));
     }
 
     /// <summary>How much is kept, and where; empty until the folder is measured, or when it cannot be.</summary>
@@ -43,7 +44,7 @@ internal sealed class CachesViewModel : ReactiveObject
     /// <summary>Ends once the folder as it was found is measured.</summary>
     public Task Measured { get; }
 
-    /// <summary>What the last clear could not delete; null when it deleted everything.</summary>
+    /// <summary>What the last clear could not delete, or why it failed; null when it deleted everything.</summary>
     public string? Left
     {
         get;

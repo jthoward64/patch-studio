@@ -32,17 +32,18 @@ public sealed record ExportFolder(string Folder) : ExportTarget
         void List(bool complete)
         {
             Disk.Flush(copied);
-            earlier.Record(project, placed.Where(f => !ModMeta.Is(f)).Select(f => KeyValuePair.Create(f, output.Held(f)?.Sha256)), complete);
+            earlier.Record(project, Listed(placed), complete);
         }
+        IEnumerable<KeyValuePair<string, string?>> Listed(IEnumerable<string> files) =>
+            files.Where(f => !ModMeta.Is(f)).Select(f => KeyValuePair.Create(f, output.Held(f)?.Sha256));
         try
         {
-            foreach (var file in ExportRun.Written(result).Except(built, StringComparer.OrdinalIgnoreCase))
+            var going = ExportRun.Written(result).Except(built, StringComparer.OrdinalIgnoreCase).ToList();
+            refused.UnionWith(going.Where(f => !Clear(earlier, f)));
+            going.RemoveAll(refused.Contains);
+            earlier.Expect(project, Listed(going));
+            foreach (var file in going)
             {
-                if (!Clear(earlier, file))
-                {
-                    refused.Add(file);
-                    continue;
-                }
                 var target = Path.Combine(Folder, file);
                 if (output.Held(file) is { } held && earlier.HashOf(file) == held.Sha256 && held.Stamps(new FileInfo(target)))
                 {

@@ -47,7 +47,4 @@ public static partial class ExportedMods
         IsExport(folder) && Untrusted.Try(() => File.ReadLines(Path.Combine(folder, Marker)).FirstOrDefault()) is { } first ? Export.ProjectStamp.Read(first) : null;
 
     internal static string Normal(string path) => path.Trim().Replace('\\', '/');
-
-    /// <summary>Whether a path relative to a folder, with forward slashes, stays inside it.</summary>
-    internal static bool Inside(string path) => !Path.IsPathRooted(path) && !path.Split('/').Contains("..");
 }

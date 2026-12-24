@@ -4,7 +4,6 @@
 using System.Globalization;
 using System.Xml.Linq;
 using PatchStudio.Core.Documents;
-using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Export;
@@ -50,7 +49,7 @@ internal static class BuiltRecord
     }
 
     private static (string Path, LayerFile File)? FileOf(XElement file) =>
-        (string?)file.Attribute("path") is { Length: > 0 } path && ExportedMods.Inside(path) && (string?)file.Attribute("sha256") is { } hash
+        (string?)file.Attribute("path") is { } path && MemoryFiles.Inside(path) && (string?)file.Attribute("sha256") is { } hash
         && long.TryParse((string?)file.Attribute("size"), CultureInfo.InvariantCulture, out var size)
         && long.TryParse((string?)file.Attribute("written"), CultureInfo.InvariantCulture, out var ticks) && ticks >= 0 && ticks <= DateTime.MaxValue.Ticks
             ? (path, new LayerFile(size, new DateTime(ticks, DateTimeKind.Utc), hash))

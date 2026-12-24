@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text.RegularExpressions;
-
+using PatchStudio.Core.Documents;
 using PatchStudio.Core.Export;
 
 namespace PatchStudio.Core.Modlists;
@@ -25,7 +25,7 @@ public sealed partial class ExportedFolder
         {
             var hashed = Hashed().Match(line);
             var path = ExportedMods.Normal(hashed.Success ? line[..hashed.Index] : line);
-            if (path.Length > 0 && ExportedMods.Inside(path))
+            if (MemoryFiles.Inside(path))
             {
                 listed[path] = hashed.Success ? hashed.Groups[1].Value : null;
             }
@@ -69,7 +69,22 @@ public sealed partial class ExportedFolder
         return true;
     }
 
-    /// <summary>Lists what an export wrote; when it is complete, deletes what the last export wrote and this one did not.</summary>
+    /// <summary>Lists what an export is about to write along with what the last one wrote, so one stopped part way leaves only files the next knows
+    /// as its own.</summary>
+    /// <param name="project">The project exported.</param>
+    /// <param name="files">As <see cref="Record"/> takes them.</param>
+    public void Expect(Guid project, IEnumerable<KeyValuePair<string, string?>> files)
+    {
+        var expected = _listed.ToDictionary(StringComparer.OrdinalIgnoreCase);
+        foreach (var (path, hash) in files)
+        {
+            expected[ExportedMods.Normal(path)] = HashOf(path) == hash ? hash : null;
+        }
+        Mark(project, expected);
+    }
+
+    /// <summary>Lists what an export wrote; when it is complete, deletes what the last export wrote and this one did not. A file
+    /// written again under a name differing only in case leaves none under the old one.</summary>
     /// <param name="project">The project exported.</param>
     /// <param name="written">Paths relative to the folder, each with its content's SHA-256 when that is known.</param>
     /// <param name="complete">Every writer wrote; when one failed, its earlier files are kept and stay listed.</param>
@@ -80,20 +95,26 @@ public sealed partial class ExportedFolder
         {
             kept[ExportedMods.Normal(path)] = hash;
         }
-        foreach (var (earlier, hash) in _listed.Where(f => !kept.ContainsKey(f.Key)).ToList())
+        var spelled = kept.Keys.ToHashSet(StringComparer.Ordinal);
+        var tellsCase = TellsCase();
+        foreach (var (earlier, hash) in _listed.Where(f => !spelled.Contains(f.Key)))
         {
             var path = Path.Combine(_folder, earlier);
-            if (complete)
+            var renamed = kept.ContainsKey(earlier);
+            if (!File.Exists(path) || (renamed && !tellsCase))
+            {
+                continue;
+            }
+            if (complete || renamed)
             {
                 File.Delete(path);
             }
-            else if (File.Exists(path))
+            else
             {
                 kept[earlier] = hash;
             }
         }
-        Directory.CreateDirectory(_folder);
-        File.WriteAllLines(Path.Combine(_folder, ExportedMods.Marker), Marked(project, kept));
+        Mark(project, kept);
     }
 
     /// <summary>Takes files off the list, which stay where they are and are another's from now on.</summary>
@@ -104,8 +125,22 @@ public sealed partial class ExportedFolder
         var forgotten = files.Count(f => _listed.Remove(ExportedMods.Normal(f)));
         if (forgotten > 0)
         {
-            File.WriteAllLines(Path.Combine(_folder, ExportedMods.Marker), Marked(project, _listed));
+            Mark(project, _listed);
         }
+    }
+
+    // whether names differing only in case are two files on the folder's drive
+    private bool TellsCase() => ExportedMods.IsExport(_folder) && !File.Exists(Path.Combine(_folder, ExportedMods.Marker.ToUpperInvariant()));
+
+    private void Mark(Guid project, IEnumerable<KeyValuePair<string, string?>> files)
+    {
+        Directory.CreateDirectory(_folder);
+        ReplacedFile.Write(Path.Combine(_folder, ExportedMods.Marker), temporary =>
+        {
+            File.WriteAllLines(temporary, Marked(project, files));
+            Disk.Flush([temporary]);
+            return null;
+        });
     }
 
     /// <summary>A marker's lines: the project, then each file.</summary>

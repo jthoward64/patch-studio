@@ -236,6 +236,11 @@ public sealed class LayersPanelTests
         page.OutfitPrefix = " PS_ ";
         page.IsDirty.ShouldBeTrue();
         page.Apply().ShouldBeNull();
+        page.IsDirty.ShouldBeFalse();
+        page.PluginsOnly = false;
+        page.IsDirty.ShouldBeTrue();
+        page.PluginsOnly = true;
+        page.IsDirty.ShouldBeFalse();
 
         await Ui.Until(() => project.Session!.Project.PluginsOnly, "the settings applied").ConfigureAwait(true);
         project.DisplayName.ShouldBe("Armory Patch");

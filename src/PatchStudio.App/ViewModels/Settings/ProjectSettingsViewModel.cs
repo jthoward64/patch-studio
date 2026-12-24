@@ -3,6 +3,8 @@
 
 using System.Reactive;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Projects;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
 using ReactiveUI.Reactive;
@@ -30,21 +32,18 @@ internal sealed record LowerRangeChoice(bool? Allowed, string Name);
 internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
 {
     private readonly ProjectViewModel _project;
-    private readonly string _name;
-    private readonly IReadOnlyDictionary<string, string> _outputs;
-    private readonly bool? _lower;
-    private readonly bool _pluginsOnly;
-    private readonly string _outfitPrefix;
+    // as the project has them, or will once the last ones applied are in it
+    private Kept _kept;
 
     public ProjectSettingsViewModel(ProjectViewModel project)
     {
         _project = project;
         var session = project.Session!;
         var settings = session.Project;
-        (_name, _outputs, _lower, _pluginsOnly, _outfitPrefix) = (settings.Name, settings.OutputNames, settings.LowerRange, settings.PluginsOnly, settings.OutfitPrefix);
-        PluginsOnly = _pluginsOnly;
-        OutfitPrefix = _outfitPrefix;
-        Name = _name;
+        _kept = Kept.Of(settings);
+        PluginsOnly = _kept.PluginsOnly;
+        OutfitPrefix = _kept.OutfitPrefix;
+        Name = _kept.Name;
         Outputs =
         [
             .. session.LayerSections(settings).Select(s => new OutputNameRow(
@@ -54,7 +53,7 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         {
             row.PropertyChanged += (_, _) => this.RaisePropertyChanged(nameof(IsDirty));
         }
-        LowerRange = LowerRanges.Single(c => c.Allowed == _lower);
+        LowerRange = LowerRanges.Single(c => c.Allowed == _kept.LowerRange);
         Reclaim = ReactiveCommand.Create(() =>
         {
             session.ReclaimRetiredIds();
@@ -126,7 +125,8 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
     /// <summary>Takes back the kept IDs at once, so new forms may take them.</summary>
     public ReactiveCommand<Unit, Unit> Reclaim { get; }
 
-    public bool IsDirty => Name.Trim() != _name || LowerRange.Allowed != _lower || PluginsOnly != _pluginsOnly || OutfitPrefix.Trim() != _outfitPrefix || Outputs.Any(o => o.Name.Trim() != (_outputs.GetValueOrDefault(o.Target) ?? ""));
+    public bool IsDirty => Name.Trim() != _kept.Name || LowerRange.Allowed != _kept.LowerRange || PluginsOnly != _kept.PluginsOnly || OutfitPrefix.Trim() != _kept.OutfitPrefix
+        || Outputs.Any(o => o.Name.Trim() != (_kept.Outputs.GetValueOrDefault(o.Target) ?? ""));
 
     public string? Apply()
     {
@@ -138,8 +138,33 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         {
             return Strings.SettingsOutfitPrefixInvalid;
         }
-        _ = _project.ApplySettingsAsync(
-            name, Outputs.Where(o => o.Name.Trim().Length > 0).ToDictionary(o => o.Target, o => o.Name.Trim(), StringComparer.Ordinal), LowerRange.Allowed, PluginsOnly, OutfitPrefix.Trim());
+        KeepAsync(new(
+            name, Outputs.Where(o => o.Name.Trim().Length > 0).ToDictionary(o => o.Target, o => o.Name.Trim(), StringComparer.Ordinal), LowerRange.Allowed, PluginsOnly, OutfitPrefix.Trim())).Watched();
         return null;
+    }
+
+    private async Task KeepAsync(Kept applied)
+    {
+        Keep(applied);
+        try
+        {
+            await _project.ApplySettingsAsync(applied.Name, applied.Outputs, applied.LowerRange, applied.PluginsOnly, applied.OutfitPrefix).ConfigureAwait(true);
+        }
+        catch
+        {
+            Keep(Kept.Of(_project.Project));
+            throw;
+        }
+    }
+
+    private void Keep(Kept kept)
+    {
+        _kept = kept;
+        this.RaisePropertyChanged(nameof(IsDirty));
+    }
+
+    private sealed record Kept(string Name, IReadOnlyDictionary<string, string> Outputs, bool? LowerRange, bool PluginsOnly, string OutfitPrefix)
+    {
+        public static Kept Of(Project project) => new(project.Name, project.OutputNames, project.LowerRange, project.PluginsOnly, project.OutfitPrefix);
     }
 }

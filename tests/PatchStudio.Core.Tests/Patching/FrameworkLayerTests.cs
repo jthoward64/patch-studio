@@ -694,6 +694,38 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public async Task TwoFrameworksWritingOneFileIsAProblemOnTheirLayersUntilAChangeEndsItAndTheFrameworksStayAsLastRead()
+    {
+        using var game = new Game();
+        var tag = new AddKeyword(new KeywordForm(game.Keyword));
+        // both write Lines/P_x_a.txt
+        var project = new Project("P", null, [new RulesLayer("1", "One", "a"), new RulesLayer("2", "Two", "x_a")], [new LayerItem("1"), new LayerItem("2")])
+        {
+            OutputNames = new Dictionary<string, string> { ["a"] = "P_x" },
+        };
+        var session = game.Open(project, new LineFramework("a", game.Keyword), new LineFramework("x_a", game.Keyword));
+        session.Activate("1");
+        session.Do([new AddRule(new Edit(game.Hood, tag))]);
+        await session.Settled();
+        session.LayerProblems.ShouldBeEmpty();
+        session.Activate("2");
+
+        session.Do([new AddRule(new Edit(game.Boots, tag))]);
+        await session.Settled();
+
+        session.FrameworksPending.ShouldBeFalse();
+        session.LayerProblems.Select(p => (p.Layer, p.Problem.ShouldBeOfType<WriterFailed>().Writer.Id)).ShouldBe([("1", "a"), ("2", "x_a")], ignoreOrder: true);
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem().Origin.ShouldBeOfType<LayerOrigin>();
+
+        session.Undo();
+        await session.Settled();
+
+        session.FrameworksPending.ShouldBeFalse();
+        session.LayerProblems.ShouldBeEmpty();
+        session.Baseline(Game.Context(session, game.Hood)).ShouldHaveSingleItem().Origin.ShouldBeOfType<LayerOrigin>();
+    }
+
+    [Fact]
     public async Task ARecordReadBackOtherwiseIsCountedAgainOnceAChangeReachesIt()
     {
         using var game = new Game();

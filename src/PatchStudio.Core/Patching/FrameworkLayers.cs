@@ -34,7 +34,7 @@ internal sealed class FrameworkLayers
     // by framework writer ID, the files its writer wrote and did not report or reported and did not write; only frameworks with any
     private IReadOnlyDictionary<string, IReadOnlyList<string>> Unread { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
 
-    // by framework writer ID, how its writer failed; only frameworks whose writer threw
+    // by framework writer ID, how writing its layers failed; only frameworks where it did
     private IReadOnlyDictionary<string, WriterFailed> Failed { get; init; } = new Dictionary<string, WriterFailed>();
 
     /// <summary>Whether no Edits were written.</summary>
@@ -76,6 +76,20 @@ internal sealed class FrameworkLayers
             }
         }
         return new(replay.WrittenOn, files, modlist) { Unread = unread, Failed = failed };
+    }
+
+    /// <summary>These files still, for a replay whose Edits could not be written: every framework it has Edits for failed.</summary>
+    /// <param name="replay">The replay.</param>
+    /// <param name="writers">The installed patchers' writers.</param>
+    /// <param name="error">What went wrong.</param>
+    public FrameworkLayers Failing(ReplayResult replay, IEnumerable<IWriter> writers, Problem error)
+    {
+        List<WriterInfo> installed = [.. writers.Select(w => w.Info)];
+        return new(replay.WrittenOn, _files, _modlist)
+        {
+            Failed = replay.Written.Select(w => w.Layer.Framework!).Distinct(StringComparer.Ordinal)
+                .ToDictionary(f => f, f => new WriterFailed(installed.Find(w => w.Id == f) ?? new WriterInfo(f, f), error), StringComparer.Ordinal),
+        };
     }
 
     /// <summary>Whether each record's written Edits are those these were written from.</summary>

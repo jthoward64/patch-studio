@@ -584,9 +584,7 @@ internal sealed class SessionHistory
             }
             try
             {
-                var layers = FrameworkLayers.Write(
-                    state.Replay, state.Project, state.Frameworks.Patchers.Writers, _records.KnownRecords(), _records.Of, _modlist, rebuilding.Token);
-                var frameworks = state.Frameworks.With(layers, rebuilding.Token);
+                var frameworks = Reread(state, rebuilding.Token);
                 Rebuilding?.Invoke();
                 lock (_lock)
                 {
@@ -613,6 +611,21 @@ internal sealed class SessionHistory
                 }
             }
         }, CancellationToken.None));
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Patchers' code can throw anything; the layers show the failure")]
+    private SessionFrameworks Reread(SessionState state, CancellationToken cancel)
+    {
+        try
+        {
+            var layers = FrameworkLayers.Write(state.Replay, state.Project, state.Frameworks.Patchers.Writers, _records.KnownRecords(), _records.Of, _modlist, cancel);
+            return state.Frameworks.With(layers, cancel);
+        }
+        catch (Exception e) when (e is not OperationCanceledException || !cancel.IsCancellationRequested)
+        {
+            Log.For("Replay").Caught(nameof(Reread), e);
+            return state.Frameworks.Failing(state.Replay, Failures.Of(e));
+        }
     }
 
     // creates the records the actions create, resolves the records the actions since the last replay and the Edits name, then replays

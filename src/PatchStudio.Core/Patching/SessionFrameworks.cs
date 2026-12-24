@@ -107,6 +107,11 @@ internal sealed class SessionFrameworks
         return new SessionFrameworks(_sources, Patchers, read, layers, Runtime);
     }
 
+    /// <summary>These frameworks as they last read the project's framework layers, whose Edits in the replay could not be written or read.</summary>
+    /// <param name="replay">The replay.</param>
+    /// <param name="error">What went wrong.</param>
+    public SessionFrameworks Failing(ReplayResult replay, Problem error) => new(_sources, Patchers, _read, Layers.Failing(replay, Patchers.Writers, error), Runtime);
+
     /// <summary>A print of the rule files installed for the runtime frameworks that change records of the types, as the frameworks read the modlist.</summary>
     /// <param name="types">The record types; every type when null.</param>
     public string RuleFilesPrint(IReadOnlySet<string>? types) =>

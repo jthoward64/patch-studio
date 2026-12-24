@@ -29,9 +29,10 @@ internal sealed class LipRun(GameData data, LipProgram program, ToolCache kept)
     /// <param name="output">A folder laid out like the data folder, for a <c>.fuz</c> in the place of one and a <c>.lip</c> to go beside any other.</param>
     /// <param name="done">Told how many files were tried so far.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>.</param>
-    /// <returns>What was written for each file, its path in the output folder; null for one that got no lip data.</returns>
-    /// <exception cref="ToolFailedException">It cannot be started.</exception>
-    public IReadOnlyList<string?> Make(IReadOnlyList<LipLine> lines, string output, IProgress<int>? done = null, CancellationToken cancel = default)
+    /// <returns>What was written for each file, its path in the output folder, null for one that got no lip data; and whether its programs ran to the end, without
+    /// which nothing says it would get none.</returns>
+    /// <exception cref="ToolFailedException">It cannot be started, or did not run for each file.</exception>
+    public IReadOnlyList<(string? Path, bool Ran)> Make(IReadOnlyList<LipLine> lines, string output, IProgress<int>? done = null, CancellationToken cancel = default)
     {
         var host = kept.Host;
         host.Prepare(ProgramWindows.Undrawn, cancel: cancel);
@@ -51,16 +52,16 @@ internal sealed class LipRun(GameData data, LipProgram program, ToolCache kept)
             {
                 var runs = left.ToDictionary(l => l, l => Runs(host, l, decoder, generator, map));
                 var lineOf = runs.SelectMany(r => r.Value, (r, w) => (r.Key, Run: w)).ToDictionary(r => r.Run, r => r.Key);
-                var failed = new ConcurrentDictionary<Taken, bool>();
+                var well = new ConcurrentDictionary<Taken, int>();
                 var first = pass == 0;
                 host.RunAll(
                     [.. left.Select((l, i) => (l, Queue: i % Environment.ProcessorCount)).GroupBy(l => l.Queue, l => l.l).Select(q => q.SelectMany(l => runs[l]).ToList())],
                     (ended, exit) =>
                     {
                         var line = lineOf[ended];
-                        if (exit != 0)
+                        if (exit == 0)
                         {
-                            failed[line] = true;
+                            well.AddOrUpdate(line, 1, (_, ran) => ran + 1);
                         }
                         if (first && ReferenceEquals(ended, runs[line][^1]))
                         {
@@ -69,10 +70,10 @@ internal sealed class LipRun(GameData data, LipProgram program, ToolCache kept)
                     },
                     cancel);
                 cancel.ThrowIfCancellationRequested();
-                left = [.. left.Where(failed.ContainsKey)];
+                left = [.. left.Where(l => well.GetValueOrDefault(l) < runs[l].Length)];
             }
             var broken = left.ToHashSet();
-            return [.. taken.AsParallel().AsOrdered().Select(l => l is null || broken.Contains(l) ? null : Written(l, output))];
+            return [.. taken.AsParallel().AsOrdered().Select(l => l is null ? (null, true) : broken.Contains(l) ? (null, false) : (Written(l, output), true))];
         }
         finally
         {

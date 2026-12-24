@@ -64,7 +64,7 @@ public interface IWindowsHost
     /// <param name="queues">The programs, all in the folder every program sees.</param>
     /// <param name="ended">Given each as it ends and its exit code, from any thread.</param>
     /// <param name="cancel">Stops them all.</param>
-    /// <exception cref="ToolFailedException">They cannot be started.</exception>
+    /// <exception cref="ToolFailedException">They cannot be started, or what runs them ended before each had run.</exception>
     /// <exception cref="OperationCanceledException">They were cancelled.</exception>
     void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action<WindowsRun, int> ended, CancellationToken cancel = default)
     {

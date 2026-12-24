@@ -34,7 +34,7 @@ public sealed class RealLipGeneratorTests : IDisposable
         var gaps = Said(data, voice).Take(Lines).ToList();
         gaps.Count.ShouldBe(Lines);
 
-        var made = new LipRun(data, new LipProgram(program), kept).Make([.. gaps.Select(g => new LipLine(g, layout))], _tree.Dir("out"), cancel: TestContext.Current.CancellationToken);
+        var made = new LipRun(data, new LipProgram(program), kept).Make([.. gaps.Select(g => new LipLine(g, layout))], _tree.Dir("out"), cancel: TestContext.Current.CancellationToken).Select(m => m.Path).ToList();
 
         made.ShouldNotContain((string?)null);
         var matches = gaps.Zip(made.OfType<string>(), (g, m) => (Text: $"{g.File.Path} {g.Text}", Best: Enumerable.Range(-4, 9).Select(s => (Shift: s, Match: Match(Own(data, g), Made(m), s))).MaxBy(s => s.Match))).ToList();

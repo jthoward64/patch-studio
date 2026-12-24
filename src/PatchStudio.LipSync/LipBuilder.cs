@@ -38,6 +38,7 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
         var status = LipStatus.Of(session).GetValueOrDefault(layer) ?? throw new ArgumentException($"No enabled layer {layer} makes lip data", nameof(layer));
         var (made, tried) = (0, 0);
         List<string> nothing = [];
+        List<string> failed = [];
         List<Problem> kept = [];
         if (status.Todo.Count > 0)
         {
@@ -49,15 +50,19 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
                 var output = LayerFolder.In(session.LayerRoot);
                 try
                 {
-                    var paths = Made(run, chunk, output.Location, new Count(done => progress?.Report((before + done, status.Todo.Count))), cancel);
-                    var parts = chunk.Zip(paths).ToDictionary(
+                    var results = Made(run, chunk, output.Location, new Count(done => progress?.Report((before + done, status.Todo.Count))), cancel);
+                    // one whose programs failed stays to be made
+                    var parts = chunk.Zip(results).Where(p => p.Second.Ran).ToDictionary(
                         p => p.First.Line.Key,
-                        p => (BuiltPart?)(BuiltPart.Of(p.First.Recipe, output.Location, p.Second is { } path ? [path] : []) with { Layer = layer }),
+                        p => (BuiltPart?)(BuiltPart.Of(p.First.Recipe, output.Location, p.Second.Path is { } path ? [path] : []) with { Layer = layer }),
                         StringComparer.OrdinalIgnoreCase);
                     var problems = built.Place(session.Project.Id, output.Location, parts);
                     kept.AddRange(problems);
-                    nothing.AddRange(chunk.Zip(paths).Where(p => p.Second is null).Select(p => p.First.Line.Gap.File.Path));
-                    made += paths.Count(p => p is not null) - problems.Count;
+                    foreach (var ((line, _), (_, ran)) in chunk.Zip(results).Where(r => r.Second.Path is null))
+                    {
+                        (ran ? nothing : failed).Add(line.Gap.File.Path);
+                    }
+                    made += results.Count(r => r.Path is not null) - problems.Count;
                 }
                 finally
                 {
@@ -67,7 +72,7 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
             }
         }
         kept.AddRange(built.Place(session.Project.Id, mod, status.Gone.ToDictionary(g => g, _ => (BuiltPart?)null)));
-        return new(made, nothing, kept);
+        return new(made, nothing, failed, kept);
     }
 
     private ToolCache Hold()
@@ -81,12 +86,12 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
         throw new LipFailedException(LipFailure.NoWine);
     }
 
-    private static IReadOnlyList<string?> Made(LipRun run, (LipLine Line, string Recipe)[] chunk, string output, IProgress<int> done, CancellationToken cancel)
+    private static IReadOnlyList<(string? Path, bool Ran)> Made(LipRun run, (LipLine Line, string Recipe)[] chunk, string output, IProgress<int> done, CancellationToken cancel)
     {
-        IReadOnlyList<string?> paths;
+        IReadOnlyList<(string? Path, bool Ran)> results;
         try
         {
-            paths = run.Make([.. chunk.Select(c => c.Line)], output, done, cancel);
+            results = run.Make([.. chunk.Select(c => c.Line)], output, done, cancel);
         }
         catch (ToolFailedException stopped)
         {
@@ -96,7 +101,7 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
         {
             throw new LipFailedException(LipFailure.NoRoom);
         }
-        return paths.Count >= Many && paths.All(p => p is null) ? throw new LipFailedException(LipFailure.NothingMade) : paths;
+        return results.Count >= Many && results.All(r => r.Path is null) ? throw new LipFailedException(LipFailure.NothingMade) : results;
     }
 
     // told on the thread that counts, so the last is never told before one it follows

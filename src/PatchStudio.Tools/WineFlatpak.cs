@@ -8,7 +8,9 @@ namespace PatchStudio.Tools;
 
 /// <summary>Wine's Flatpak with a Windows of its own, whose programs see one folder of this computer and no network.</summary>
 /// <param name="folder">The folder they see, which holds that Windows between runs.</param>
-public sealed class WineFlatpak(string folder) : IWindowsHost
+/// <param name="flatpak">Flatpak's program; null for the one on the path.</param>
+/// <param name="installation">The folder of the user's Flatpaks; null for the usual one.</param>
+public sealed class WineFlatpak(string folder, string? flatpak = null, string? installation = null) : IWindowsHost
 {
     /// <summary>The Flatpak it needs.</summary>
     public const string App = "org.winehq.Wine";
@@ -49,14 +51,16 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
     private string Made => Path.Combine(folder, "wine-made");
 
     /// <summary>The newest branch installed; null when there is none.</summary>
-    private static string? Branch => ProgramPath.Find("flatpak") is null ? null : Installations
+    private string? Branch => Program is null ? null : Installations
         .Select(i => Path.Combine(i, "app", App, "x86_64")).Where(Directory.Exists).SelectMany(Directory.EnumerateDirectories)
         .Where(b => Path.Exists(Path.Combine(b, "active"))).Select(b => Path.GetFileName(b)).Where(b => b.StartsWith("stable", StringComparison.Ordinal)).Max(StringComparer.Ordinal);
 
-    private static string UserInstallation => Environment.GetEnvironmentVariable("FLATPAK_USER_DIR") is { Length: > 0 } named ? named
-        : Path.Combine(Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } data ? data : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"), "flatpak");
+    private string? Program => flatpak ?? ProgramPath.Find("flatpak");
 
-    private static string[] Installations => [UserInstallation, "/var/lib/flatpak"];
+    private string UserInstallation => installation ?? (Environment.GetEnvironmentVariable("FLATPAK_USER_DIR") is { Length: > 0 } named ? named
+        : Path.Combine(Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } data ? data : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"), "flatpak"));
+
+    private string[] Installations => [UserInstallation, "/var/lib/flatpak"];
 
     /// <inheritdoc/>
     public bool Installed => Branch is not null;
@@ -133,17 +137,23 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
             files.Add(Path.Combine(staging.Path, $"{files.Count}"));
             File.WriteAllText(files[^1], QueueOf(queue));
         }
-        ToolProcess.Run(
+        var told = 0;
+        var (_, printed) = ToolProcess.Run(
             Flatpak(["--command=bash"], ["-c", Queues, "bash", .. files]),
             answer: line =>
             {
                 if (line.Split(' ') is [var queue, var run, var exit])
                 {
                     ended(queues[int.Parse(queue, CultureInfo.InvariantCulture)][int.Parse(run, CultureInfo.InvariantCulture)], int.Parse(exit, CultureInfo.InvariantCulture));
+                    told++;
                 }
                 return null;
             },
             cancel: cancel);
+        if (told < queues.Sum(q => q.Count))
+        {
+            throw new ToolFailedException("Wine ended before every program ran", printed);
+        }
     }
 
     /// <inheritdoc/>
@@ -163,7 +173,7 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
             .Select(w => w.Replace("\0", "", StringComparison.Ordinal) + "\0"));
 
     private ToolCommand Flatpak(IReadOnlyList<string> options, IReadOnlyList<string> arguments) => new(
-        ProgramPath.Find("flatpak") ?? "flatpak",
+        Program ?? "flatpak",
         [
             "run", "--die-with-parent", $"--branch={Branch}", "--unshare=network", "--nosocket=pulseaudio", .. (_drawn ? [] : Displays).Select(d => $"--nosocket={d}"),
             .. Opened.Select(o => $"--nofilesystem=xdg-{o}"),

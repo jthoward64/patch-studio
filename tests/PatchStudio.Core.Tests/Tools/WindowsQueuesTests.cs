@@ -60,6 +60,25 @@ public sealed class WindowsQueuesTests : IDisposable
     }
 
     [Fact]
+    public void WhenWineEndsBeforeEveryProgramRanThatIsToldAndNotTakenForDone()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Wine runs on Linux.");
+        }
+        _tree.Dir("installed/app/org.winehq.Wine/x86_64/stable/active");
+        IWindowsHost host = new WineFlatpak(_tree.Dir("wine"), Sh.Runnable(_tree.File("flatpak", "#!/bin/sh\necho 0 0 0; echo killed >&2; exit 137\n")), _tree.Path("installed"));
+        var ended = new ConcurrentBag<(WindowsRun, int)>();
+        var queue = Queue("note.exe", "one");
+
+        var failed = Should.Throw<ToolFailedException>(() => host.RunAll([queue], (run, exit) => ended.Add((run, exit)), TestContext.Current.CancellationToken));
+
+        failed.Output.ShouldBe("killed");
+        ended.ShouldBe([(queue[0], 0)]);
+        Directory.EnumerateFileSystemEntries(_tree.Path("wine/queues")).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void CancellingStopsEveryQueue()
     {
         var program = _tree.File("wait.exe", "echo started >> \"$1\"; sleep 30");

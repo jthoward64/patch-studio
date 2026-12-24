@@ -7,6 +7,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Voice;
 using PatchStudio.LipSync;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.LipSync;
@@ -15,6 +16,8 @@ namespace PatchStudio.Core.Tests.LipSync;
 public sealed class LipBuilderTests : IDisposable
 {
     private readonly SpokenModlist _modlist = new();
+
+    private IReadOnlyList<string> _failed = [];
 
     private string Mod => _modlist.Tree.Path("out");
 
@@ -59,6 +62,38 @@ public sealed class LipBuilderTests : IDisposable
         _modlist.Voice("Talk", "nick", 2, 4, ".xwm");
         Build(session).ShouldBe((1, 0));
         Status(session).Nothing.ShouldBe(0);
+    }
+
+    [Fact]
+    public void AFileLipGeneratorFailsOnIsToldAndTriedAgainByTheNextBuild()
+    {
+        _modlist.Voice("Talk", "nick", 1, 3, ".xwm");
+        _modlist.Voice("Talk", "nick", 2, 5, ".xwm");
+        _modlist.Tree.File("seen/broken", "Line 2");
+        var session = Open("Talk");
+
+        Build(session).ShouldBe((1, 0));
+
+        _failed.ShouldHaveSingleItem().ShouldEndWith("00000900_2.xwm", Case.Insensitive);
+        (Status(session).Missing, Status(session).Nothing).ShouldBe((1, 0));
+        File.Delete(_modlist.Tree.Path("seen/broken"));
+        Build(session).ShouldBe((1, 0));
+        _failed.ShouldBeEmpty();
+        Status(session).Missing.ShouldBe(0);
+    }
+
+    [Fact]
+    public void FilesNoProgramRanForAreMadeByTheNextBuild()
+    {
+        _modlist.Voice("Talk", "nick", 1, 3, ".xwm");
+        _modlist.Voice("Talk", "nick", 2, 5, ".xwm");
+        var session = Open("Talk");
+
+        Build(session, host: f => new HalfHost(f)).Nothing.ShouldBe(0);
+
+        _failed.Count.ShouldBe(1);
+        Status(session).Missing.ShouldBe(1);
+        Build(session).ShouldBe((1, 0));
     }
 
     [Fact]
@@ -160,10 +195,11 @@ public sealed class LipBuilderTests : IDisposable
         GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Lips", EspWriter.Id) { Lips = Choices(mods) }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
 
     /// <returns>How many files got lip data, and how many gave none.</returns>
-    private (int Made, int Nothing) Build(ProjectSession session, string layer = "l")
+    private (int Made, int Nothing) Build(ProjectSession session, string layer = "l", Func<string, IWindowsHost>? host = null)
     {
-        var outcome = new LipBuilder(session, new(_modlist.Program), _modlist.Tree.Path("cache"), f => new ShellHost(f)).Build(layer, Mod, cancel: TestContext.Current.CancellationToken);
+        var outcome = new LipBuilder(session, new(_modlist.Program), _modlist.Tree.Path("cache"), host ?? (f => new ShellHost(f))).Build(layer, Mod, cancel: TestContext.Current.CancellationToken);
         outcome.Kept.ShouldBeEmpty();
+        _failed = outcome.Failed;
         return (outcome.Made, outcome.Nothing.Count);
     }
 
@@ -173,4 +209,32 @@ public sealed class LipBuilderTests : IDisposable
 
     private List<string> Files() =>
         [.. Directory.EnumerateFiles(PathOf(""), "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(PathOf(""), f).Replace('\\', '/')).Order(StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>Runs only the first line's programs each time, and says nothing of the others.</summary>
+    private sealed class HalfHost(string folder) : IWindowsHost
+    {
+        private readonly IWindowsHost _whole = new ShellHost(folder);
+
+        private string? _first;
+
+        public bool Installed => true;
+
+        public string LocalAppData => _whole.LocalAppData;
+
+        public string Documents => _whole.Documents;
+
+        public string PathOf(string path) => _whole.PathOf(path);
+
+        public void Prepare(ProgramWindows windows, HiddenDisplay? display = null, CancellationToken cancel = default) => _whole.Prepare(windows, display, cancel);
+
+        public void TellGame(string game, string folder, CancellationToken cancel = default) => _whole.TellGame(game, folder, cancel);
+
+        public ToolCommand Command(string program, IReadOnlyList<string> arguments, params IReadOnlyList<string> folders) => _whole.Command(program, arguments, folders);
+
+        public void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action<WindowsRun, int> ended, CancellationToken cancel = default)
+        {
+            _first ??= queues[0][0].Folder;
+            _whole.RunAll([.. queues.Select(q => q.Where(r => r.Folder == _first).ToList())], ended, cancel);
+        }
+    }
 }

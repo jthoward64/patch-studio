@@ -152,7 +152,7 @@ public sealed class LipRunTests : IDisposable
         List<LipGap> gaps = [.. lines.Select(l => new LipGap(Game, "nick", data.TryGet($"{Folder}/{l.Name}", out var file) ? file : throw new FileNotFoundException(l.Name), l.Text))];
         var made = new LipRun(data, new LipProgram(FakeLipGenerator.Write(_tree)), kept).Make([.. gaps.Select(g => new LipLine(g, layout))], _tree.Dir("out"), told, TestContext.Current.CancellationToken);
         made.Count.ShouldBe(gaps.Count);
-        return ([.. made.OfType<string>()], [.. gaps.Zip(made).Where(m => m.Second is null).Select(m => m.First.File.Path)]);
+        return ([.. made.Select(m => m.Path).OfType<string>()], [.. gaps.Zip(made).Where(m => m.Second.Path is null).Select(m => m.First.File.Path)]);
     }
 
     private sealed class Told : IProgress<int>

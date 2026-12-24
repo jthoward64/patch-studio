@@ -107,7 +107,7 @@ internal sealed class LipRunner(
 
     private static LayerMade Told(LipOutcome outcome)
     {
-        string[] lines = [.. outcome.Nothing, .. outcome.Kept.Select(p => ProblemText.Of(p))];
+        string[] lines = [.. outcome.Nothing, .. outcome.Failed, .. outcome.Kept.Select(p => ProblemText.Of(p))];
         return new(null, lines.Length == 0 ? null : new(Strings.LipsFailedTitle, Formats.Format(Formats.LipsFailedIntro, lines.Length, outcome.Made), lines));
     }
 

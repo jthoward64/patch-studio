@@ -114,8 +114,8 @@ public sealed class SkinSamples
     {
         var (positions, indices) = (shape.Positions.ToArray(), shape.Indices.ToArray());
         var normals = shape.Normals.Length == shape.Positions.Length ? shape.Normals.ToArray() : null;
-        var (vertexBones, parts) = (shape.VertexBones.ToArray(), shape.Bones.Select(PartOf).ToArray());
-        BodyPart? Of(uint vertex) => vertex < vertexBones.Length && vertexBones[vertex] < parts.Length ? parts[vertexBones[vertex]] : null;
+        var parts = shape.Bones.Select(PartOf).ToArray();
+        BodyPart? Of(uint vertex) => shape.BoneOf(vertex) is { } bone ? parts[bone] : null;
         for (var t = 0; t + 2 < indices.Length; t += 3)
         {
             var (a, b, c) = (At(positions, indices[t]), At(positions, indices[t + 1]), At(positions, indices[t + 2]));

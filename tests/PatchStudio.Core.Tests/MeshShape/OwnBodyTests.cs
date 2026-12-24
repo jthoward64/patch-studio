@@ -48,6 +48,19 @@ public sealed class OwnBodyTests
     }
 
     [Fact]
+    public void AVertexWeightedToABoneTheMeshLacksIsLeftOut()
+    {
+        List<MeshPart> own = [.. Body.Skin.Select(p => Moved(p, BodyPart.Breast, new Vector3(0, Morph, 0))).Select(p =>
+        {
+            var bones = p.VertexBones.ToArray();
+            bones[p.Indices.Span[0]] = ushort.MaxValue;
+            return p with { VertexBones = bones };
+        })];
+
+        OwnBody.For(Body, own).Skin.ShouldBe(own, ignoreOrder: true);
+    }
+
+    [Fact]
     public void CupsBuiltForTheMorphedBustCoverItWhenMeasuredOnIt()
     {
         List<MeshPart> own = [.. Body.Skin.Select(p => Moved(p, BodyPart.Breast, new Vector3(0, Morph, 0)))];

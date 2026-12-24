@@ -17,4 +17,8 @@ public sealed record MeshPart(string Name, ReadOnlyMemory<float> Positions, Read
 
     /// <summary>For each vertex, its most heavily weighted bone as an index into <see cref="Bones"/>; empty when the shape is not skinned.</summary>
     public ReadOnlyMemory<ushort> VertexBones { get; init; }
+
+    /// <summary>A vertex's most heavily weighted bone as an index into <see cref="Bones"/>; null when it has none or the mesh gives one past them.</summary>
+    /// <param name="vertex">The vertex.</param>
+    public int? BoneOf(uint vertex) => vertex < VertexBones.Length && VertexBones.Span[(int)vertex] is var bone && bone < Bones.Count ? bone : null;
 }

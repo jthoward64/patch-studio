@@ -61,23 +61,23 @@ public static class OwnBody
     private static IEnumerable<(Vector3 Point, BodyPart? Part)> Vertices(MeshPart part)
     {
         var positions = part.Positions.ToArray();
-        var bones = part.VertexBones.ToArray();
         for (var i = 0; (i * 3) + 2 < positions.Length; i++)
         {
-            yield return (new Vector3(positions[i * 3], positions[(i * 3) + 1], positions[(i * 3) + 2]), i < bones.Length ? SkinSamples.PartOf(part.Bones[bones[i]]) : null);
+            yield return (new Vector3(positions[i * 3], positions[(i * 3) + 1], positions[(i * 3) + 2]), PartOf(part, (uint)i));
         }
     }
+
+    private static BodyPart? PartOf(MeshPart part, uint vertex) => part.BoneOf(vertex) is { } bone ? SkinSamples.PartOf(part.Bones[bone]) : null;
 
     // each part's skin area, a triangle counted to the part of its first corner's bone
     private static Dictionary<BodyPart, double> Areas(MeshPart part)
     {
         var positions = part.Positions.Span;
         var indices = part.Indices.Span;
-        var bones = part.VertexBones.Span;
         Dictionary<BodyPart, double> areas = [];
         for (var t = 0; t + 2 < indices.Length; t += 3)
         {
-            if (indices[t] >= bones.Length || SkinSamples.PartOf(part.Bones[bones[(int)indices[t]]]) is not { } bodyPart)
+            if (PartOf(part, indices[t]) is not { } bodyPart)
             {
                 continue;
             }

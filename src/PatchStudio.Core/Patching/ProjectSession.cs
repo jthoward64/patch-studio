@@ -608,6 +608,35 @@ public sealed class ProjectSession
     /// <summary>The exported mod's folder, which files are built into; null until there is one.</summary>
     public string? BuiltFolder { get; set; }
 
+    /// <summary>Makes a mod the one files are built into, the files of layers switched off since put aside and those of layers switched on put back.</summary>
+    /// <param name="mod">The mod's folder.</param>
+    public BuiltMod BuildInto(string mod)
+    {
+        var built = new BuiltMod(mod);
+        built.Repair();
+        DisabledBuilds.Settle(built, Project);
+        BuiltFolder = mod;
+        return built;
+    }
+
+    /// <summary>Puts the built files of layers switched on again back in the mod.</summary>
+    public void BringBackBuilt()
+    {
+        if (BuiltFolder is { } folder)
+        {
+            DisabledBuilds.BringBack(new BuiltMod(folder), Project);
+        }
+    }
+
+    /// <summary>How many files each layer has built, switched off or not, and their size in bytes, by layer ID.</summary>
+    public IReadOnlyDictionary<string, (int Files, long Size)> BuiltSizes() =>
+        BuiltFolder is { } folder ? DisabledBuilds.Sizes(new BuiltMod(folder)) : new Dictionary<string, (int, long)>();
+
+    /// <summary>Deletes the files built for a layer, which then counts as not built.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    /// <returns>As <see cref="DisabledBuilds.Clear"/>.</returns>
+    public IReadOnlyList<Problem> ClearBuilt(string layer) => BuiltFolder is { } folder ? DisabledBuilds.Clear(new BuiltMod(folder), layer) : [];
+
     /// <summary>The files besides records a layer gives: those it holds, or those built for it, as they are in <see cref="BuiltFolder"/>.</summary>
     public LayerFiles FilesOf(RulesLayer layer)
     {

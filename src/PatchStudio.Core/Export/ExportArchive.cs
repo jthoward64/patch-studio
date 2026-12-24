@@ -6,6 +6,7 @@ using System.Text;
 using PatchStudio.Contract;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Export;
 
@@ -18,7 +19,7 @@ public sealed record ExportArchive(string Archive) : ExportTarget
 
     internal override bool WantsMeta() => true;
 
-    internal override ExportResult Place(ExportResult result, OutputFiles output, Guid project)
+    internal override ExportResult Place(ExportResult result, OutputFiles output, Project project)
     {
         var replaces = File.Exists(Archive);
         if (replaces && !result.Complete)
@@ -49,7 +50,7 @@ public sealed record ExportArchive(string Archive) : ExportTarget
             }
             if (packed.Count > 0)
             {
-                using var marker = new MemoryStream(Encoding.UTF8.GetBytes(string.Join('\n', ExportedFolder.Marked(project, packed)) + "\n"));
+                using var marker = new MemoryStream(Encoding.UTF8.GetBytes(string.Join('\n', ExportedFolder.Marked(project.Id, packed)) + "\n"));
                 zipped.Add(ExportedMods.Marker, marker, null);
             }
             return replaces ? lost.FirstOrDefault() : null;

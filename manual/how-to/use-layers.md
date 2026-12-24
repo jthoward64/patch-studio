@@ -34,6 +34,10 @@ Right-click a layer to **Rename…** it, to **Move to New Folder…** or to **Ch
 Untick a layer to disable it. A disabled layer is ignored everywhere, including in the export. **Delete Layer** removes
 it, and like other changes this can be undone with Ctrl+Z.
 
+When you disable a layer a tool built files for, the next export or build moves the files to a `.patchstudio-disabled`
+folder inside the exported mod. Enable the layer again and they return, with no need to rebuild. To free the space,
+right-click the layer and choose **Clear Built Files**. Deleting the layer deletes its files at the next export.
+
 ## See What a Layer Changes
 
 Right-click a layer and choose **Show Its Edits** to list its changes, **Select Its Records** to select them, or

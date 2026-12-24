@@ -37,9 +37,7 @@ public sealed class SynthBuilder(ProjectSession session, SynthProgram program, s
     /// <exception cref="SynthFailedException">It cannot run, or it gives nothing.</exception>
     public SynthOutcome Build(string layer, string mod, IProgress<(int Done, int Total)>? progress = null, CancellationToken cancel = default)
     {
-        session.BuiltFolder = mod;
-        var built = new BuiltMod(mod);
-        built.Repair();
+        var built = session.BuildInto(mod);
         var installed = program.Voices(session.Records.Data.Source.Release).ToDictionary(v => v.Id, StringComparer.Ordinal);
         var status = SynthStatus.Of(session, [.. installed.Values]).GetValueOrDefault(layer) ?? throw new ArgumentException($"No enabled layer {layer} makes voice files", nameof(layer));
         var pace = session.Project.Layers.First(l => l.Id == layer).Voices!.Pace;

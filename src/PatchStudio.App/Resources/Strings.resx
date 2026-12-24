@@ -4476,6 +4476,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>Move to New Folder…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>Clear Built Files</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>The files built for {0} ({1}) will be deleted, and the layer will need building again. This cannot be undone.</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>_Clear Files</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>Delete Layer</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>The files built for {0} ({1}) will be deleted at the next export. Until then, Undo brings back the layer and its files.</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>_Delete Layer</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} GB</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>Delete Layer</value>
   </data>

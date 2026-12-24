@@ -46,9 +46,7 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
     public BuildOutcome Build(BuildStatus status, string mod, IProgress<int>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(status);
-        var built = new BuiltMod(mod);
-        built.Repair();
-        session.BuiltFolder = mod;
+        var built = session.BuildInto(mod);
         var (done, count) = (0, 0);
         var failed = new List<(OutfitBuild, string)>();
         var kept = new List<Problem>();
@@ -74,8 +72,10 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
             done += run.Length;
             progress?.Report(done);
         }
-        var gone = built.Place(session.Project.Id, mod, status.Gone.ToDictionary(g => g, _ => (BuiltPart?)null));
-        return new(count, status.Gone.Count - gone.Count, failed, [.. kept, .. gone]);
+        var there = built.Parts;
+        var going = status.Gone.Where(there.ContainsKey).ToDictionary(g => g, _ => (BuiltPart?)null);
+        var gone = built.Place(session.Project.Id, mod, going);
+        return new(count, going.Count - gone.Count, failed, [.. kept, .. gone]);
     }
 
     /// <summary>Builds outfits into a folder of the caller's and leaves the mod as it is, for a tool that needs files another layer's have since

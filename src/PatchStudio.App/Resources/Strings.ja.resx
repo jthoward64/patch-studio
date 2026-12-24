@@ -4425,6 +4425,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>新しいフォルダーに入れる…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>ビルドしたファイルを削除</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>{0} 用にビルドしたファイル ({1}) を削除します。レイヤーはもう一度ビルドが必要になります。この操作は元に戻せません。</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>ファイルを削除(_C)</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>レイヤーを削除</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>{0} 用にビルドしたファイル ({1}) は次回のエクスポート時に削除されます。それまでは「元に戻す」でレイヤーとファイルを戻せます。</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>レイヤーを削除(_D)</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} GB</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>レイヤーを削除</value>
   </data>

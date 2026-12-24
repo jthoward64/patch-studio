@@ -4425,6 +4425,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>放入新文件夹…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>清除构建的文件</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>将删除为 {0} 构建的文件（{1}），该图层需要重新构建。此操作无法撤销。</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>清除文件(_C)</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>删除图层</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>为 {0} 构建的文件（{1}）将在下次导出时删除。在此之前，撤销可恢复该图层及其文件。</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>删除图层(_D)</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} GB</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>删除图层</value>
   </data>

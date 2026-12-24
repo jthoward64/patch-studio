@@ -21,6 +21,9 @@ public sealed class BuiltMod(string folder)
     // what the list is to be, there only while files are being replaced
     internal const string Journal = Record + "-next";
 
+    // builds, exports and changes to the project each change built files from a thread of their own
+    internal static Lock Changing { get; } = new();
+
     private string RecordPath => Path.Combine(folder, Record);
 
     private string JournalPath => Path.Combine(folder, Journal);
@@ -39,22 +42,105 @@ public sealed class BuiltMod(string folder)
     /// <param name="paths">Paths in the data folder, in any case.</param>
     internal void KeepOnly(IEnumerable<string> paths)
     {
-        var parts = Parts;
         var kept = paths.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var going = parts.Values.SelectMany(p => p.Files).Where(f => !kept.Contains(f.Key) && f.Value.Is(Path.Combine(folder, f.Key)))
-            .Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (going.Count == 0)
+        Remove(f => !kept.Contains(f));
+    }
+
+    /// <summary>Removes built files, but for any changed since it was built.</summary>
+    /// <param name="going">Tells them by their paths in the data folder.</param>
+    internal void Remove(Func<string, bool> going)
+    {
+        lock (Changing)
+        {
+            var parts = Parts;
+            var gone = parts.Values.SelectMany(p => p.Files).Where(f => going(f.Key) && f.Value.Is(Path.Combine(folder, f.Key)))
+                .Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (gone.Count == 0)
+            {
+                return;
+            }
+            foreach (var path in gone)
+            {
+                Delete(path);
+            }
+            BuiltRecord.Write(RecordPath, parts
+                .Select(p => (p.Key, Part: p.Value with { Files = p.Value.Files.Where(f => !gone.Contains(f.Key)).ToDictionary(StringComparer.OrdinalIgnoreCase) }))
+                .Where(p => p.Part.Files.Count > 0 || parts[p.Key].Files.Count == 0)
+                .ToDictionary(p => p.Key, p => p.Part, StringComparer.OrdinalIgnoreCase));
+        }
+    }
+
+    /// <summary>Removes parts with their files, but for files changed since they were built, which stay in their part.</summary>
+    /// <returns>The files left.</returns>
+    internal IReadOnlyList<string> TakeOut(Func<KeyValuePair<string, BuiltPart>, bool> going)
+    {
+        lock (Changing)
+        {
+            var parts = Parts.ToDictionary(StringComparer.OrdinalIgnoreCase);
+            var taken = parts.Where(going).ToList();
+            if (taken.Count == 0)
+            {
+                return [];
+            }
+            List<string> left = [];
+            foreach (var (key, part) in taken)
+            {
+                var edited = part.Files.Where(f => Path.Combine(folder, f.Key) is var real && File.Exists(real) && !f.Value.Is(real)).ToDictionary(StringComparer.OrdinalIgnoreCase);
+                foreach (var path in part.Files.Keys.Where(f => !edited.ContainsKey(f)))
+                {
+                    Delete(path);
+                }
+                left.AddRange(edited.Keys);
+                parts.Remove(key);
+                if (edited.Count > 0)
+                {
+                    parts[key] = part with { Files = edited };
+                }
+            }
+            BuiltRecord.Write(RecordPath, parts);
+            return left;
+        }
+    }
+
+    /// <summary>Moves parts with their files, changed ones too, to another folder on the drive, over any there. Stopped at any point, both list the parts
+    /// and each file is in one of them; moving them again either way puts them together.</summary>
+    internal void MoveTo(BuiltMod other, IReadOnlyDictionary<string, BuiltPart> moving)
+    {
+        lock (Changing)
+        {
+            Directory.CreateDirectory(other.Folder);
+            BuiltRecord.Write(other.RecordPath, other.Parts.Where(p => !moving.ContainsKey(p.Key)).Concat(moving).ToDictionary(StringComparer.OrdinalIgnoreCase));
+            foreach (var path in moving.Values.SelectMany(p => p.Files.Keys))
+            {
+                var real = Path.Combine(folder, path);
+                if (File.Exists(real))
+                {
+                    var target = Path.Combine(other.Folder, path);
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Move(real, target, overwrite: true);
+                    DropEmptyAbove(path);
+                }
+            }
+            BuiltRecord.Write(RecordPath, Parts.Where(p => !moving.ContainsKey(p.Key)).ToDictionary(StringComparer.OrdinalIgnoreCase));
+        }
+    }
+
+    /// <summary>Removes the folder and the one it is in when it lists no parts and nothing else is in them.</summary>
+    internal void DropEmpty()
+    {
+        if (!Directory.Exists(folder) || Parts.Count > 0)
         {
             return;
         }
-        foreach (var path in going)
+        File.Delete(RecordPath);
+        foreach (var empty in new[] { folder, Path.GetDirectoryName(folder)! })
         {
-            Delete(path);
+            if (Directory.EnumerateFileSystemEntries(empty).Any())
+            {
+                return;
+            }
+            Directory.Delete(empty);
         }
-        BuiltRecord.Write(RecordPath, parts
-            .Select(p => (p.Key, Part: p.Value with { Files = p.Value.Files.Where(f => !going.Contains(f.Key)).ToDictionary(StringComparer.OrdinalIgnoreCase) }))
-            .Where(p => p.Part.Files.Count > 0 || parts[p.Key].Files.Count == 0)
-            .ToDictionary(p => p.Key, p => p.Part, StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>How each part stands on disk.</summary>
@@ -72,6 +158,7 @@ public sealed class BuiltMod(string folder)
     public IReadOnlyList<Problem> Place(Guid project, string made, IReadOnlyDictionary<string, BuiltPart?> changes, bool together = false)
     {
         ArgumentNullException.ThrowIfNull(changes);
+        using var changing = Changing.EnterScope();
         if (ExportedMods.Foreign(folder))
         {
             return [new ForeignFolder(folder)];
@@ -143,6 +230,7 @@ public sealed class BuiltMod(string folder)
     /// <summary>Settles what a stopped <see cref="Place"/> left; nothing when none was.</summary>
     public void Repair()
     {
+        using var changing = Changing.EnterScope();
         if (!File.Exists(JournalPath))
         {
             return;
@@ -245,6 +333,11 @@ public sealed class BuiltMod(string folder)
             return;
         }
         File.Delete(real);
+        DropEmptyAbove(path);
+    }
+
+    private void DropEmptyAbove(string path)
+    {
         for (var above = Path.GetDirectoryName(path); !string.IsNullOrEmpty(above); above = Path.GetDirectoryName(above))
         {
             var empty = Path.Combine(folder, above);

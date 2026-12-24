@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.ModManagers;
 using PatchStudio.Core.Modlists.ModManagers.Mo2;
@@ -94,6 +95,17 @@ public sealed class Mo2SourceTests
 
         source.Mods.Select(l => l.Name).ShouldBe(["Armor", "Patch"]);
         source.ModsDirectory.ShouldBe(tree.Path("MO2/mods"));
+    }
+
+    [Fact]
+    public void WhatAnExportedModHasPutAsideIsNoneOfItsFiles()
+    {
+        using var tree = new TempTree();
+        var ini = TestMo2.Instance(tree, "+Patch\n");
+        tree.File("MO2/mods/Patch/meshes/a.nif", "");
+        tree.File($"MO2/mods/Patch/{DisabledBuilds.Folder}/1/meshes/b.nif", "");
+
+        DataFileIndex.Build(Mo2Source.FromInstance(ini, "P")).Files.Select(f => f.Path).ShouldBe(["meshes/a.nif"]);
     }
 
     [Fact]

@@ -155,6 +155,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <MenuItem Header="{x:Static res:Strings.TerrainSettings}" IsVisible="{Binding IsTerrain}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.TerrainSetUp}" IsVisible="{Binding IsTerrain}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetUpLod}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.GrassSettings}" IsVisible="{Binding IsGrass}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SetLod}" CommandParameter="{Binding}" />
+                <MenuItem Name="ClearBuiltItem" Header="{x:Static res:Strings.LayersClearBuilt}" IsVisible="{Binding IsBuilt}" IsEnabled="{Binding HasBuiltFiles}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ClearBuilt}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersSelectRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).SelectRecords}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersShowEdits}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).ShowEdits}" CommandParameter="{Binding}" />
                 <MenuItem Header="{x:Static res:Strings.LayersFilterRecords}" Command="{Binding $parent[UserControl].((vm:LayersViewModel)DataContext).FilterRecords}" CommandParameter="{Binding}" />

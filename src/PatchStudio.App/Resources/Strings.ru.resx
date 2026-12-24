@@ -4425,6 +4425,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>Поместить в новую папку…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>Удалить собранные файлы</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>Файлы, собранные для слоя {0} ({1}), будут удалены, и слой придётся собрать заново. Это действие нельзя отменить.</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>_Удалить файлы</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>Удалить слой</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>Файлы, собранные для слоя {0} ({1}), будут удалены при следующем экспорте. До этого отмена вернёт слой и его файлы.</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>_Удалить слой</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} МБ</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} ГБ</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>Удалить слой</value>
   </data>

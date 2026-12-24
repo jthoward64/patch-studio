@@ -41,9 +41,7 @@ internal sealed class LodRun : IDisposable
     /// <exception cref="LodFailedException">What Windows programs run with could not be set up.</exception>
     public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, ProgramWindows? windows, ToolLog? log, CancellationToken cancel)
     {
-        (_session, _layer, _mod, _kept, _sources, _built, Log) = (session, layer, mod, kept, sources, new BuiltMod(mod), log);
-        _built.Repair();
-        session.BuiltFolder = mod;
+        (_session, _layer, _mod, _kept, _sources, _built, Log) = (session, layer, mod, kept, sources, session.BuildInto(mod), log);
         WholeBuilds.ThrowIfEdited(_built, layer);
         _known = LodInputs.Of(session.Records.Data);
         _print = LodInputs.Print(session, layer, sources);

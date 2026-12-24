@@ -342,6 +342,38 @@ public sealed class OutfitBuilderTests : IDisposable
         session.Edit(p => LayerOperations.SetEnabled(p, "b", false));
         ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
         Directory.Exists(Path.Combine(Mod, "meshes")).ShouldBeFalse();
+        session.BuiltSizes()["b"].Files.ShouldBe(4);
+
+        session.Edit(p => LayerOperations.SetEnabled(p, "b", true));
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
+        Read("dress_0.nif").ShouldBe(mesh);
+        Build(session).ShouldBe((0, 0));
+
+        session.Edit(p => LayerOperations.Delete(p, "b"));
+        ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(Mod)).Problems.ShouldBeEmpty();
+        session.BuiltSizes().ShouldBeEmpty();
+        Directory.Exists(Path.Combine(Mod, "meshes")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void BuildingOutfitsPutsWhatALayerSwitchedOffHasBuiltAsideForWhenItIsOnAgain()
+    {
+        var session = Open(Choices("Slim", Dress));
+        session.Edit(p => p with
+        {
+            Layers = [.. p.Layers, new RulesLayer("c", "Custom", EspWriter.Id) { Outfits = new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Boots] = new() } } }],
+            Stack = [.. p.Stack, new LayerItem("c")],
+        });
+        Build(session).ShouldBe((2, 0));
+        session.Edit(p => LayerOperations.SetEnabled(p, "c", false));
+
+        Build(session).ShouldBe((0, 0));
+        Files().ShouldBe(["dress_0.nif", "dress_1.nif"]);
+
+        session.Undo();
+        session.BringBackBuilt();
+        Files().ShouldBe(["boots_0.nif", "boots_1.nif", "dress_0.nif", "dress_1.nif"]);
+        Build(session).ShouldBe((0, 0));
     }
 
     [Fact]

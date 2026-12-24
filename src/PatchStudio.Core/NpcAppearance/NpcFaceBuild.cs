@@ -30,9 +30,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
     /// <exception cref="ProblemException">A file of the layer's last build was changed since, or a file in the mod is in the way.</exception>
     public NpcFaceBuilt Run(string layer, string mod, CancellationToken cancel = default)
     {
-        var built = new BuiltMod(mod);
-        built.Repair();
-        session.BuiltFolder = mod;
+        var built = session.BuildInto(mod);
         WholeBuilds.ThrowIfEdited(built, layer);
         var plan = Plan(layer, cancel);
         var data = session.Records.Data;

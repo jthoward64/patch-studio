@@ -4425,6 +4425,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>In neuen Ordner legen…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>Gebaute Dateien löschen</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>Die für {0} gebauten Dateien ({1}) werden gelöscht, und die Ebene muss neu gebaut werden. Das kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>_Dateien löschen</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>Ebene löschen</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>Die für {0} gebauten Dateien ({1}) werden beim nächsten Export gelöscht. Bis dahin stellt Rückgängig die Ebene und ihre Dateien wieder her.</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>Ebene _löschen</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} GB</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>Ebene löschen</value>
   </data>

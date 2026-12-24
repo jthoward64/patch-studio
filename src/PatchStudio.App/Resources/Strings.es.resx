@@ -4425,6 +4425,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>Poner en carpeta nueva…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>Borrar archivos generados</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>Se eliminarán los archivos generados para {0} ({1}) y habrá que volver a generar la capa. Esto no se puede deshacer.</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>_Borrar archivos</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>Eliminar capa</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>Los archivos generados para {0} ({1}) se eliminarán en la próxima exportación. Hasta entonces, Deshacer recupera la capa y sus archivos.</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>_Eliminar capa</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} GB</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>Eliminar capa</value>
   </data>

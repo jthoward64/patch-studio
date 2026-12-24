@@ -187,6 +187,13 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>Whether a program builds its files into the project's mod.</summary>
     public bool IsBuilt => IsBodySlide || IsPgPatcher || IsPandora || IsLips || IsSynth || IsNpcAppearance || IsLod || IsGrass;
 
+    /// <summary>Whether files were built for it that are still in the project's mod, put aside or not.</summary>
+    public bool HasBuiltFiles
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Whether the layer can take another type.</summary>
     public bool Retypes => !IsBuilt;
 
@@ -313,6 +320,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private readonly Dictionary<string, string?> _staleness = [with(StringComparer.Ordinal)];
     private IReadOnlyDictionary<string, LayerHealth> _health = new Dictionary<string, LayerHealth>();
     private readonly Dictionary<string, Tools.LayerBuild> _builds = [with(StringComparer.Ordinal)];
+
+    // the layers with built files, kept as the rows are made again
+    private readonly HashSet<string> _built = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _unused = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string?> _misread = [with(StringComparer.Ordinal)];
     // the latest pass of each kind; a pass started since cancels it, so an older pass never lands over a newer one
@@ -401,7 +411,14 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         _stale = _staleRequests.Throttle(TimeSpan.FromMilliseconds(250)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Stale());
         Add = ReactiveCommand.CreateFromTask<LayerTarget>(t => Change((s, p) => s.AddLayer(id => new RulesLayer(id, t.Name, t.Target), p)));
         Activate = ReactiveCommand.CreateFromTask<LayerRow>(r => r.IsActive ? Task.CompletedTask : activate(r.Id));
-        Delete = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.Delete(p, r.Id)));
+        Delete = ReactiveCommand.CreateFromTask<LayerRow>(async r =>
+        {
+            if (await AgreedAsync(r, Strings.LayersDeleteTitle, Formats.LayersDeleteIntro, Strings.LayersDeleteConfirm, asksOfNone: false).ConfigureAwait(true))
+            {
+                await Edit(p => LayerOperations.Delete(p, r.Id)).ConfigureAwait(true);
+            }
+        });
+        ClearBuilt = ReactiveCommand.CreateFromTask<LayerRow>(ClearBuiltAsync, canRerun);
         MoveUp = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.MoveWithin(p, r.Id, 1)));
         MoveDown = ReactiveCommand.CreateFromTask<LayerRow>(r => Edit(p => LayerOperations.MoveWithin(p, r.Id, -1)));
         Rename = ReactiveCommand.CreateFromTask<LayerRow>(async r =>
@@ -434,7 +451,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddLips.ThrownExceptions, SetLips.ThrownExceptions, AddSynth.ThrownExceptions, SetSynth.ThrownExceptions, PickFields.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddLips.ThrownExceptions, SetLips.ThrownExceptions, AddSynth.ThrownExceptions, SetSynth.ThrownExceptions, PickFields.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, ClearBuilt.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -466,6 +483,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<LayerRow, Unit> Activate { get; }
 
     public ReactiveCommand<LayerRow, Unit> Delete { get; }
+
+    /// <summary>Deletes the files built for a layer, after asking.</summary>
+    public ReactiveCommand<LayerRow, Unit> ClearBuilt { get; }
 
     /// <summary>Runs a Synthesis patcher into a new layer.</summary>
     public ReactiveCommand<Unit, Unit> AddSynthesis { get; }
@@ -635,6 +655,9 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Asks whether to retype a layer whose content the new type cannot all hold, saying what moves: true to go on.</summary>
     public Interaction<Confirmation, bool> AskRetype { get; } = new();
 
+    /// <summary>Asks whether to delete files built for a layer, saying how large they are: true to go on.</summary>
+    public Interaction<Confirmation, bool> AskDeleteBuilt { get; } = new();
+
     /// <summary>Whether the layer can be dropped on the row: the row is a layer or folder of the same section.</summary>
     public bool CanDrop(string layer, string onto) => Sections.FirstOrDefault(s => Contains(s, layer)) is { } section && Contains(section, onto) && layer != onto;
 
@@ -679,6 +702,35 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         }
         await _change((s, _) => s.Retype([retype.Layer.Id], retype.Target.Target)).ConfigureAwait(true);
     }
+
+    // reads the size again, as a build may have ended since the row was made
+    private async Task<bool> AgreedAsync(LayerRow row, string title, System.Text.CompositeFormat intro, string confirm, bool asksOfNone)
+    {
+        var (files, size) = row.IsBuilt && _session() is { } session ? await Task.Run(() => session.BuiltSizes().GetValueOrDefault(row.Id)).ConfigureAwait(true) : default;
+        return files == 0 ? !asksOfNone : await AskDeleteBuilt.AskAsync(new Confirmation(title, Formats.Format(intro, row.Name, SizeText.Of(size)), confirm)).ConfigureAwait(true);
+    }
+
+    private async Task ClearBuiltAsync(LayerRow row)
+    {
+        if (!await AgreedAsync(row, Strings.LayersClearBuilt, Formats.LayersClearBuiltIntro, Strings.LayersClearBuiltConfirm, asksOfNone: true).ConfigureAwait(true))
+        {
+            return;
+        }
+        IReadOnlyList<Contract.Problem> left = [];
+        Error = null;
+        await _change((s, _) =>
+        {
+            left = s.ClearBuilt(row.Id);
+            return s.Replay;
+        }).ConfigureAwait(true);
+        if (left.Count > 0)
+        {
+            Error = string.Join('\n', left.Take(Listed).Select(p => ProblemText.Of(p)));
+        }
+    }
+
+    // a file for each voice line is not a message
+    private const int Listed = 6;
 
     // every layer row under a row, folders opened
     private static IEnumerable<LayerRow> Rows(LayerTreeRow row) => row is LayerRow layer ? [layer] : row.Children.SelectMany(Rows);
@@ -788,14 +840,19 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        var found = await Task.Run(() => builders.States(session), cancel).ConfigureAwait(true);
+        var (found, sizes) = await Task.Run(() => (builders.States(session), session.BuiltSizes()), cancel).ConfigureAwait(true);
         if (cancel.IsCancellationRequested)
         {
             return;
         }
         _builds.Clear();
+        _built.Clear();
         foreach (var row in rows)
         {
+            if (row.HasBuiltFiles = sizes.GetValueOrDefault(row.Id).Files > 0)
+            {
+                _built.Add(row.Id);
+            }
             row.Build = found.GetValueOrDefault(row.Id);
             if (row.Build is { } build)
             {
@@ -897,6 +954,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                     IsTerrain = layer.Terrain is not null,
                     IsGrass = layer.Grass is not null,
                     Build = !layer.Builds ? null : _builds.GetValueOrDefault(layer.Id),
+                    HasBuiltFiles = _built.Contains(layer.Id),
                     Unused = _unused.GetValueOrDefault(layer.Id),
                     Misread = _misread.GetValueOrDefault(layer.Id),
                     Generator = layer.Run is { } made ? session?.GeneratorOf(made) : null,

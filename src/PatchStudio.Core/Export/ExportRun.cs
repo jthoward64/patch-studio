@@ -34,9 +34,10 @@ public static class ExportRun
         {
             return new ExportResult([], [refused], Complete: false);
         }
+        session.BringBackBuilt();
         using var held = LayerHolds.Of(session.Project);
         var (result, output) = Gathered(session, format, layout, target.WantsMeta());
-        return target.Place(result, output, session.Project.Id);
+        return target.Place(result, output, session.Project);
     }
 
     /// <summary>What the export writes, written nowhere, keeping none of the places it gives forms.</summary>

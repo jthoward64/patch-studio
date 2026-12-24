@@ -32,9 +32,7 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
     /// <exception cref="LipFailedException">It cannot run, or it gives nothing.</exception>
     public LipOutcome Build(string layer, string mod, IProgress<(int Done, int Total)>? progress = null, CancellationToken cancel = default)
     {
-        session.BuiltFolder = mod;
-        var built = new BuiltMod(mod);
-        built.Repair();
+        var built = session.BuildInto(mod);
         var status = LipStatus.Of(session).GetValueOrDefault(layer) ?? throw new ArgumentException($"No enabled layer {layer} makes lip data", nameof(layer));
         var (made, tried) = (0, 0);
         List<string> nothing = [];

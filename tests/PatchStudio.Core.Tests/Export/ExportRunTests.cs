@@ -158,7 +158,7 @@ public sealed class ExportRunTests
         output.WriteText("a.ini", "text");
         output.Add(new LayerFiles(new Dictionary<string, LayerFile> { ["b.ini"] = new(1, DateTime.UnixEpoch, "") }, new Watched(() => { })));
 
-        var result = new ExportArchive(archive).Place(new ExportResult(["a.ini", "b.ini"], []), output, Guid.NewGuid());
+        var result = new ExportArchive(archive).Place(new ExportResult(["a.ini", "b.ini"], []), output, Project.New("Out", null));
 
         result.Problems.ShouldBe([new LayerFileGone("b.ini")]);
         result.Complete.ShouldBeFalse();
@@ -180,7 +180,7 @@ public sealed class ExportRunTests
         output.WriteText("z.ini", "");
         output.Add(new LayerFiles(new Dictionary<string, LayerFile> { ["b.ini"] = new(1, DateTime.UnixEpoch, "") }, new Watched(() => listed = ExportedMods.Listed(folder))));
 
-        var result = new ExportFolder(folder).Place(new ExportResult(["b.ini", "theirs.ini", "z.ini"], []), output, Guid.NewGuid());
+        var result = new ExportFolder(folder).Place(new ExportResult(["b.ini", "theirs.ini", "z.ini"], []), output, Project.New("Out", null));
 
         listed.ShouldBe(["old.ini", "b.ini", "z.ini"], ignoreOrder: true);
         result.Files.ShouldBe(["z.ini"]);

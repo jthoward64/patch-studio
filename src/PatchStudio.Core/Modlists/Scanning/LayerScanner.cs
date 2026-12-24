@@ -42,7 +42,7 @@ internal sealed class LayerScanner(IEnumerable<string> managedRoots)
             directory, (ref entry) => (entry.ToFullPath(), entry.IsDirectory), Enumeration)
         {
             ShouldIncludePredicate = (ref entry) => entry.IsDirectory
-                ? map.EntersDirectory(LayerPath(ref entry, root)) && EntersDirectory(ref entry, map, root)
+                ? !entry.FileName.Equals(Export.DisabledBuilds.Folder, StringComparison.OrdinalIgnoreCase) && map.EntersDirectory(LayerPath(ref entry, root)) && EntersDirectory(ref entry, map, root)
                 : IncludesFile(ref entry, map),
         };
         foreach (var (path, isDirectory) in entries)

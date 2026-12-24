@@ -4425,6 +4425,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>放入新資料夾…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>清除建置的檔案</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>將刪除為 {0} 建置的檔案（{1}），該圖層需要重新建置。此操作無法復原。</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>清除檔案(_C)</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>刪除圖層</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>為 {0} 建置的檔案（{1}）將在下次匯出時刪除。在此之前，復原可還原該圖層及其檔案。</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>刪除圖層(_D)</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} GB</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>刪除圖層</value>
   </data>

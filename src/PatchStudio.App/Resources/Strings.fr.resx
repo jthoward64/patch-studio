@@ -4425,6 +4425,30 @@
   <data name="LayersNewFolder" xml:space="preserve">
     <value>Placer dans un nouveau dossier…</value>
   </data>
+  <data name="LayersClearBuilt" xml:space="preserve">
+    <value>Effacer les fichiers générés</value>
+  </data>
+  <data name="LayersClearBuiltIntro" xml:space="preserve">
+    <value>Les fichiers générés pour {0} ({1}) seront supprimés et le calque devra être généré à nouveau. Cette action est irréversible.</value>
+  </data>
+  <data name="LayersClearBuiltConfirm" xml:space="preserve">
+    <value>_Effacer les fichiers</value>
+  </data>
+  <data name="LayersDeleteTitle" xml:space="preserve">
+    <value>Supprimer le calque</value>
+  </data>
+  <data name="LayersDeleteIntro" xml:space="preserve">
+    <value>Les fichiers générés pour {0} ({1}) seront supprimés lors du prochain export. D’ici là, Annuler rétablit le calque et ses fichiers.</value>
+  </data>
+  <data name="LayersDeleteConfirm" xml:space="preserve">
+    <value>_Supprimer le calque</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N0} Mo</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:N1} Go</value>
+  </data>
   <data name="LayersDelete" xml:space="preserve">
     <value>Supprimer le calque</value>
   </data>

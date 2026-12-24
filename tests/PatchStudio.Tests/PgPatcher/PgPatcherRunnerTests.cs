@@ -4,10 +4,12 @@
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
 using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.PgPatcher;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.PgPatcher;
@@ -78,6 +80,64 @@ public sealed class PgPatcherRunnerTests
         await Ui.Until(() => Row().IsStale, "the new version told").ConfigureAwait(true);
         await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !Row().IsStale, "the layer run again", () => Row().Stale ?? "").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task SwitchingALayerOffKeepsItsMeshesAndClearingOrDeletingItAsksWithTheirSizeFirst() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Files("Rocks", "meshes/rock.nif", "rock");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        project.PgPatcher = new() { Program = new(Sh.Runnable(Script(game))), Cache = game.Tree.Path("cache") };
+        project.BodySlideCache = game.Tree.Path("outfits");
+        using var setting = project.AskPgPatcher.Settings.RegisterHandler(context => context.SetOutput(true));
+        using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
+        using var telling = project.ShowNotice.RegisterHandler(context => context.SetOutput(System.Reactive.Unit.Default));
+        var (asked, answer) = (new List<Confirmation>(), false);
+        using var asking = project.Layers.AskDeleteBuilt.RegisterHandler(context =>
+        {
+            asked.Add(context.Input);
+            context.SetOutput(answer);
+        });
+        LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsPgPatcher);
+        LayerRow Row() => Found()!;
+        Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => string.Join("; ", project.Problems));
+        var mod = game.Tree.Path("MO2/mods/Test");
+        var mesh = Path.Combine(mod, "meshes/rock.nif");
+        void Export() => ExportRun.Write(project.Session!, ExportFormat.Plugin, new ExportFolder(mod)).Complete.ShouldBeTrue();
+
+        await project.Layers.AddPgPatcher.Execute().ToTask().ConfigureAwait(true);
+        await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
+        Row().HasBuiltFiles.ShouldBeFalse();
+        await project.Layers.ClearBuilt.Execute(Row()).ToTask().ConfigureAwait(true);
+        asked.ShouldBeEmpty();
+        await project.Layers.Build.Execute(Row()).ToTask().ConfigureAwait(true);
+        await Tagged(null).ConfigureAwait(true);
+        Row().HasBuiltFiles.ShouldBeTrue();
+
+        Row().IsEnabled = false;
+        await Ui.Until(() => project.Session!.Project.Enabled(project.Session.LayerOrder).All(l => l.Patching is null), "the layer off").ConfigureAwait(true);
+        Export();
+        File.Exists(mesh).ShouldBeFalse();
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Tagged(null).ConfigureAwait(true);
+        File.Exists(mesh).ShouldBeTrue();
+
+        await project.Layers.Delete.Execute(Row()).ToTask().ConfigureAwait(true);
+        asked.ShouldHaveSingleItem().Text.ShouldBe(Formats.Format(Formats.LayersDeleteIntro, Row().Name, SizeText.Of(1)));
+        await project.Layers.ClearBuilt.Execute(Row()).ToTask().ConfigureAwait(true);
+        asked.Count.ShouldBe(2);
+        File.Exists(mesh).ShouldBeTrue();
+
+        answer = true;
+        await project.Layers.ClearBuilt.Execute(Row()).ToTask().ConfigureAwait(true);
+        await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
+        File.Exists(mesh).ShouldBeFalse();
+        Row().HasBuiltFiles.ShouldBeFalse();
+        await project.Layers.Delete.Execute(Row()).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Found() is null, "the layer deleted").ConfigureAwait(true);
+        asked.Count.ShouldBe(3);
     });
 
     [Fact]

@@ -1140,8 +1140,23 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     // what a change left is shown before the panels hear of it, applied between
-    private Task ApplyAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null) =>
-        _changes.ApplyAsync(() => Session!, change, (replay, now, createdChanged) =>
+    private Task ApplyAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change, Action? applied = null)
+    {
+        Exception? stuck = null;
+        return _changes.ApplyAsync(() => Session!, (session, progress) =>
+        {
+            var replay = change(session, progress);
+            try
+            {
+                session.BringBackBuilt();
+            }
+            // the change is made all the same, and the next export tries again
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                stuck = e;
+            }
+            return replay;
+        }, (replay, now, createdChanged) =>
         {
             Refresh(now);
             if (createdChanged)
@@ -1151,7 +1166,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             applied?.Invoke();
             AwaitFrameworks(Session!, replay);
             _changed.OnNext(replay);
+            if (stuck is not null)
+            {
+                ShowProblems([ProblemText.Of(stuck)]);
+            }
         });
+    }
 
     // what a change touched is read again once the frameworks read the project's layers as it left them
     private void AwaitFrameworks(ProjectSession session, ReplayResult replay)

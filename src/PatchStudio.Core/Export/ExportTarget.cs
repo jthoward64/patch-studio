@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Export;
 
@@ -23,5 +24,5 @@ public abstract record ExportTarget
     /// <param name="result">What the writers wrote.</param>
     /// <param name="output">The files they wrote, and those the layers hold.</param>
     /// <param name="project">The project exported, which an export marks its files with.</param>
-    internal abstract ExportResult Place(ExportResult result, OutputFiles output, Guid project);
+    internal abstract ExportResult Place(ExportResult result, OutputFiles output, Project project);
 }

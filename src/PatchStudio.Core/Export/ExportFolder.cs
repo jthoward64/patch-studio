@@ -4,6 +4,7 @@
 using PatchStudio.Contract;
 using PatchStudio.Core.Documents;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Export;
 
@@ -17,7 +18,7 @@ public sealed record ExportFolder(string Folder) : ExportTarget
     internal override bool WantsMeta() => !File.Exists(Path.Combine(Folder, ModMeta.FileName));
 
     // the files the writers wrote and the layers hold over what earlier exports wrote, the rest refused; what is placed is listed even when placing fails
-    internal override ExportResult Place(ExportResult result, OutputFiles output, Guid project)
+    internal override ExportResult Place(ExportResult result, OutputFiles output, Project project)
     {
         ExportedMods.Sweep(Folder);
         var earlier = ExportedFolder.Read(Folder);
@@ -27,21 +28,25 @@ public sealed record ExportFolder(string Folder) : ExportTarget
         List<string> copied = [];
         // listed by the mod itself, not among what exports write
         var built = ExportRun.Written(result).Where(f => output.IsBuiltIn(f, Folder)).ToList();
-        new BuiltMod(Folder).KeepOnly(built);
+        var mod = new BuiltMod(Folder);
+        mod.Repair();
         // a hash is listed only for what lasts, as the next export leaves such a file as it is
         void List(bool complete)
         {
             Disk.Flush(copied);
-            earlier.Record(project, Listed(placed), complete);
+            earlier.Record(project.Id, Listed(placed), complete);
         }
         IEnumerable<KeyValuePair<string, string?>> Listed(IEnumerable<string> files) =>
             files.Where(f => !ModMeta.Is(f)).Select(f => KeyValuePair.Create(f, output.Held(f)?.Sha256));
         try
         {
             var going = ExportRun.Written(result).Except(built, StringComparer.OrdinalIgnoreCase).ToList();
+            var over = going.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            DisabledBuilds.PutAside(mod, project, over);
+            mod.Remove(over.Contains);
             refused.UnionWith(going.Where(f => !Clear(earlier, f)));
             going.RemoveAll(refused.Contains);
-            earlier.Expect(project, Listed(going));
+            earlier.Expect(project.Id, Listed(going));
             foreach (var file in going)
             {
                 var target = Path.Combine(Folder, file);
@@ -75,6 +80,12 @@ public sealed record ExportFolder(string Folder) : ExportTarget
             Complete = result.Complete && refused.Count == 0 && lost.Count == 0,
         };
         List(outcome.Complete);
+        if (outcome.Complete)
+        {
+            DisabledBuilds.PutAside(mod, project);
+            mod.KeepOnly(built);
+            DisabledBuilds.Tidy(mod, project);
+        }
         return outcome;
     }
 

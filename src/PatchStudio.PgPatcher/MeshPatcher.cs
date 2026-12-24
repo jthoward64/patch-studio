@@ -56,9 +56,7 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
     public PatchOutcome Run(string layer, string mod, bool fresh = false, IProgress<(PatchStage Stage, double? Share)>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         var patching = session.Project.Layers.First(l => l.Id == layer).Patching ?? MeshPatching.Default;
-        var built = new BuiltMod(mod);
-        built.Repair();
-        session.BuiltFolder = mod;
+        var built = session.BuildInto(mod);
         var key = BuiltPart.KeyOf(layer);
         WholeBuilds.ThrowIfEdited(built, layer);
         using var kept = new PatcherCache(cache);

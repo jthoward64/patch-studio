@@ -492,6 +492,14 @@ internal static class Formats
     public static readonly CompositeFormat ProblemWrittenFilesDiffer = CompositeFormat.Parse(Strings.ProblemWrittenFilesDiffer);
 
     public static readonly CompositeFormat LayerOfferGenerated = CompositeFormat.Parse(Strings.LayerOfferGenerated);
+    public static readonly CompositeFormat LayersClearBuiltIntro = CompositeFormat.Parse(Strings.LayersClearBuiltIntro);
+
+    public static readonly CompositeFormat LayersDeleteIntro = CompositeFormat.Parse(Strings.LayersDeleteIntro);
+
+    public static readonly CompositeFormat SizeMegabytes = CompositeFormat.Parse(Strings.SizeMegabytes);
+
+    public static readonly CompositeFormat SizeGigabytes = CompositeFormat.Parse(Strings.SizeGigabytes);
+
     public static readonly CompositeFormat LayersRetypeIntro = CompositeFormat.Parse(Strings.LayersRetypeIntro);
     public static readonly CompositeFormat RecordsClearEditsRunOnly = CompositeFormat.Parse(Strings.RecordsClearEditsRunOnly);
     public static readonly CompositeFormat RecordsClearEditsKept = CompositeFormat.Parse(Strings.RecordsClearEditsKept);

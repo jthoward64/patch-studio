@@ -41,9 +41,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
     public BehaviorOutcome Run(string layer, string mod, ToolLog? log = null, CancellationToken cancel = default)
     {
         var patching = session.Project.Layers.First(l => l.Id == layer).Behaviors ?? BehaviorPatching.Default;
-        var built = new BuiltMod(mod);
-        built.Repair();
-        session.BuiltFolder = mod;
+        var built = session.BuildInto(mod);
         WholeBuilds.ThrowIfEdited(built, layer);
 
         var known = BehaviorInputs.Of(session.Records.Data);

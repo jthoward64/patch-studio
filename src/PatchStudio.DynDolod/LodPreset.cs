@@ -119,10 +119,11 @@ public sealed record LodPreset(IReadOnlyDictionary<string, string> Options, IRea
     /// <summary>With other options over it, and no folder to write to, so that it takes the one beside it.</summary>
     internal Dictionary<string, string> Over(IReadOnlyDictionary<string, string> set)
     {
-        var options = Options.Where(o => o.Key != OutputPath).ToDictionary(StringComparer.OrdinalIgnoreCase);
-        foreach (var (name, value) in set)
+        static bool Kept(KeyValuePair<string, string> option) => !option.Key.AsSpan().Trim().Equals(OutputPath, StringComparison.OrdinalIgnoreCase);
+        var options = Options.Where(Kept).ToDictionary(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, value) in set.Where(Kept))
         {
-            options[name] = value;
+            options[name.Trim()] = value;
         }
         return options;
     }
@@ -130,6 +131,6 @@ public sealed record LodPreset(IReadOnlyDictionary<string, string> Options, IRea
     internal void Write(string path, string section)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllLines(path, [$"[{section}]", .. Options.Select(o => $"{o.Key}={o.Value}"), "", RulesSection, .. Rules.Select((r, i) => $"{Rule}{i + 1}={r}")]);
+        File.WriteAllLines(path, [$"[{section}]", .. OptionLines.Of(Options), "", RulesSection, .. Rules.Where(OptionLines.One).Select((r, i) => $"{Rule}{i + 1}={r}")]);
     }
 }

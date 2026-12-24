@@ -114,6 +114,22 @@ public sealed class LodMakerTests : IDisposable
     }
 
     [Fact]
+    public void WhatTheLayerSetsNeverChoosesTheOutputFolderNorAddsLines()
+    {
+        var session = Open(new LodSettings
+        {
+            Options = new Dictionary<string, string> { [" outputPath "] = "C:\\Elsewhere", ["OutputPath=C:\\Elsewhere"] = "", ["DoGrass"] = "1\r\nOutputPath=C:\\Elsewhere", ["[Other"] = "a]", ["Wind"] = "1" },
+            Rules = ["tree,Level1\nLODGen9=/,Level2", "/,Level0"],
+            TexGen = new Dictionary<string, string> { ["OutputPath"] = "C:\\Elsewhere", ["Billboards\nOutputPath"] = "C:\\Elsewhere", ["Billboards"] = "0" },
+        });
+
+        Run(session);
+
+        Seen("preset.ini").ReplaceLineEndings("\n").ShouldBe("[DynDOLOD]\nPreset=Medium\nLoadCandles=0\nTamriel=1\nOther=0\nWind=1\nTestWorld=1\n\n[Skyrim LODGen]\nLODGen1=/,Level0\n");
+        Seen("texgen.ini").ReplaceLineEndings("\n").ShouldStartWith("[TexGen]\nBillboards=0\n\n");
+    }
+
+    [Fact]
     public void EditsOfLayersBelowAreAPluginTheyReadAndOnlyThoseOfPlacedThingsMakeItOutOfDate()
     {
         var session = Open(LodSettings.Default, new AddRule(new Edit(_lever, new SetName("Renamed"))));

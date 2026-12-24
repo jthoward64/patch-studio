@@ -36,7 +36,7 @@ public static class TerrainOptions
         {
             options[name] = value;
         }
-        File.WriteAllLines(Path.Combine(folder, FileName), [Section, .. options.Select(o => $"{o.Key}={o.Value}")]);
+        File.WriteAllLines(Path.Combine(folder, FileName), [Section, .. OptionLines.Of(options)]);
     }
 
     /// <summary>What differs in the file from what a layer starts with; what xLODGen has besides is left out.</summary>

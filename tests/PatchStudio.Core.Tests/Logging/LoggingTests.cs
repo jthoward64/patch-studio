@@ -40,6 +40,29 @@ public sealed partial class LoggingTests
         lines[2].ShouldBe("System.InvalidOperationException: broken");
     }
 
+    [Fact]
+    public async Task ALogWhoseFileFailsStillCloses()
+    {
+#pragma warning disable CA2000 // disposed on another thread below
+        var sink = new LogSink(new StreamWriter(new Full()) { AutoFlush = true }, owned: true);
+#pragma warning restore CA2000
+        sink.WriteLine("first", now: true);
+        sink.WriteLine("second");
+
+        var closing = Task.Run(sink.Dispose, TestContext.Current.CancellationToken);
+
+        (await Task.WhenAny(closing, Task.Delay(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken))).ShouldBe(closing);
+        await closing.ConfigureAwait(true);
+    }
+
+    // a file on a disk with no room left
+    private sealed class Full : MemoryStream
+    {
+        public override void Write(byte[] buffer, int offset, int count) => throw new IOException("disk full");
+
+        public override void Write(ReadOnlySpan<byte> buffer) => throw new IOException("disk full");
+    }
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "not shown")]
     private static partial void Hidden(ILogger logger);
 

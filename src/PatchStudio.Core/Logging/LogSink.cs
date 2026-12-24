@@ -16,7 +16,7 @@ internal sealed class LogSink : IDisposable
     private readonly Channel<string> _lines = Channel.CreateUnbounded<string>(new UnboundedChannelOptions { SingleReader = true });
     private readonly Lock _writing = new();
     private readonly Thread _writer;
-    private bool _disposed;
+    private bool _failed;
 
     /// <param name="output">Where the lines go.</param>
     /// <param name="owned">Whether disposing this disposes the writer.</param>
@@ -61,10 +61,16 @@ internal sealed class LogSink : IDisposable
         lock (_writing)
         {
             WriteQueued();
-            _disposed = true;
             if (_owned)
             {
-                _output.Dispose();
+                try
+                {
+                    _output.Dispose();
+                }
+                catch (IOException)
+                {
+                    // the lines it still held are lost with its file
+                }
             }
         }
     }
@@ -81,17 +87,17 @@ internal sealed class LogSink : IDisposable
     // under _writing
     private void WriteQueued()
     {
-        if (_disposed)
-        {
-            return;
-        }
         var wrote = false;
         try
         {
             while (_lines.Reader.TryRead(out var line))
             {
-                _output.WriteLine(line);
-                wrote = true;
+                // read all the same, as Drain runs until none are left
+                if (!_failed)
+                {
+                    _output.WriteLine(line);
+                    wrote = true;
+                }
             }
             if (wrote)
             {
@@ -101,7 +107,7 @@ internal sealed class LogSink : IDisposable
         catch (Exception e) when (e is ObjectDisposedException or IOException)
         {
             // the writer was closed under it, or its file or pipe went away
-            _disposed = true;
+            _failed = true;
         }
     }
 }

@@ -5076,6 +5076,48 @@
   <data name="ToolFailed" xml:space="preserve">
     <value>{0} lief nicht: {1}</value>
   </data>
+  <data name="ToolGone" xml:space="preserve">
+    <value>{0} wurde nicht gefunden</value>
+  </data>
+  <data name="ToolExitCode" xml:space="preserve">
+    <value>Es endete mit Fehlercode {0}</value>
+  </data>
+  <data name="ToolDidNotStart" xml:space="preserve">
+    <value>{0} ist nicht gestartet</value>
+  </data>
+  <data name="ToolEndedEarly" xml:space="preserve">
+    <value>Es endete, bevor es antwortete</value>
+  </data>
+  <data name="ToolNotInstalled" xml:space="preserve">
+    <value>Das Flatpak {0} ist nicht installiert</value>
+  </data>
+  <data name="ToolWineNotReady" xml:space="preserve">
+    <value>Wine konnte nicht eingerichtet werden</value>
+  </data>
+  <data name="ToolWineEnded" xml:space="preserve">
+    <value>Wine endete, bevor alle Programme gelaufen waren</value>
+  </data>
+  <data name="ToolFolderMoved" xml:space="preserve">
+    <value>Der Ordner {0} ist nach {1} verschoben, außerhalb Ihres Benutzerordners, sodass Programme dort Ihre eigenen Dateien ändern würden</value>
+  </data>
+  <data name="ToolNoSdk" xml:space="preserve">
+    <value>Das .NET SDK wurde nicht gefunden</value>
+  </data>
+  <data name="ToolBuildFailed" xml:space="preserve">
+    <value>{0} konnte nicht gebaut werden</value>
+  </data>
+  <data name="ToolWhichProject" xml:space="preserve">
+    <value>Welche Projektdatei in {0} die des Patchers ist, ist unklar ({1} gefunden). Fügen Sie den Patcher mit eingetragener Projektdatei hinzu</value>
+  </data>
+  <data name="ToolNoGit" xml:space="preserve">
+    <value>Git wurde nicht gefunden</value>
+  </data>
+  <data name="ToolGitFailed" xml:space="preserve">
+    <value>git {0} ist fehlgeschlagen</value>
+  </data>
+  <data name="TerrainCrashed" xml:space="preserve">
+    <value>xLODGen ist abgestürzt</value>
+  </data>
   <data name="ToolChangedFiles" xml:space="preserve">
     <value>{0} hat {1} Dateien der Modliste auf der Festplatte geändert; prüfen Sie sie oder installieren Sie ihre Mods neu:</value>
   </data>

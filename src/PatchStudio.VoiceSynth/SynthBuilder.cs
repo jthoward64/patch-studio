@@ -99,7 +99,7 @@ public sealed class SynthBuilder(ProjectSession session, SynthProgram program, s
             }
             catch (ToolFailedException stopped)
             {
-                throw new SynthFailedException(SynthFailure.DidNotStart, stopped.Message);
+                throw new SynthFailedException(SynthFailure.DidNotStart, stopped);
             }
             finally
             {

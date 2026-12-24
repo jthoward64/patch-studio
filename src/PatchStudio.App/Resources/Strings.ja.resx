@@ -5076,6 +5076,48 @@
   <data name="ToolFailed" xml:space="preserve">
     <value>{0} を実行できませんでした: {1}</value>
   </data>
+  <data name="ToolGone" xml:space="preserve">
+    <value>{0} が見つかりません</value>
+  </data>
+  <data name="ToolExitCode" xml:space="preserve">
+    <value>エラーコード {0} で終了しました</value>
+  </data>
+  <data name="ToolDidNotStart" xml:space="preserve">
+    <value>{0} が起動しませんでした</value>
+  </data>
+  <data name="ToolEndedEarly" xml:space="preserve">
+    <value>応答する前に終了しました</value>
+  </data>
+  <data name="ToolNotInstalled" xml:space="preserve">
+    <value>Flatpak の {0} がインストールされていません</value>
+  </data>
+  <data name="ToolWineNotReady" xml:space="preserve">
+    <value>Wine をセットアップできませんでした</value>
+  </data>
+  <data name="ToolWineEnded" xml:space="preserve">
+    <value>すべてのプログラムが実行される前に Wine が終了しました</value>
+  </data>
+  <data name="ToolFolderMoved" xml:space="preserve">
+    <value>フォルダー {0} はユーザーフォルダーの外の {1} に移動されているため、プログラムがそこにある自分のファイルを変更してしまいます</value>
+  </data>
+  <data name="ToolNoSdk" xml:space="preserve">
+    <value>.NET SDK が見つかりません</value>
+  </data>
+  <data name="ToolBuildFailed" xml:space="preserve">
+    <value>{0} をビルドできませんでした</value>
+  </data>
+  <data name="ToolWhichProject" xml:space="preserve">
+    <value>{0} のどのプロジェクトファイルがパッチャーのものか判別できません ({1} 個見つかりました)。プロジェクトファイルを入力してパッチャーを追加してください</value>
+  </data>
+  <data name="ToolNoGit" xml:space="preserve">
+    <value>Git が見つかりません</value>
+  </data>
+  <data name="ToolGitFailed" xml:space="preserve">
+    <value>git {0} が失敗しました</value>
+  </data>
+  <data name="TerrainCrashed" xml:space="preserve">
+    <value>xLODGen がクラッシュしました</value>
+  </data>
   <data name="ToolChangedFiles" xml:space="preserve">
     <value>{0} がディスク上の modlist のファイルを {1} 個変更しました。確認するか、その mod を再インストールしてください:</value>
   </data>

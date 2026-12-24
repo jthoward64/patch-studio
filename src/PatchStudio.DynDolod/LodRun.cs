@@ -38,6 +38,7 @@ internal sealed class LodRun : IDisposable
     /// <param name="windows">What becomes of their windows; null when they are no Windows programs.</param>
     /// <param name="log">Given what they say as they go; null for nowhere.</param>
     /// <param name="cancel">Stops it.</param>
+    /// <exception cref="LodFailedException">What Windows programs run with could not be set up.</exception>
     public LodRun(ProjectSession session, string layer, string mod, ToolCache kept, LodSources sources, ProgramWindows? windows, ToolLog? log, CancellationToken cancel)
     {
         (_session, _layer, _mod, _kept, _sources, _built, Log) = (session, layer, mod, kept, sources, new BuiltMod(mod), log);
@@ -52,7 +53,14 @@ internal sealed class LodRun : IDisposable
         ProgramIni.Write(_known.Data.Source, Settings);
         if (windows is { } needed)
         {
-            kept.Host.Prepare(needed, cancel: cancel);
+            try
+            {
+                kept.Host.Prepare(needed, cancel: cancel);
+            }
+            catch (ToolFailedException failed)
+            {
+                throw new LodFailedException(LodFailure.Stopped, failed);
+            }
         }
         _pinned = new LayerPins(session.FilesBelow(layer));
         Files = Shown(_known.Data, [.. _pinned.Files, .. plugins.Select(p => (p, new FolderFile(Path.Combine(kept.Run("below"), p))))]);
@@ -122,7 +130,7 @@ internal sealed class LodRun : IDisposable
         }
         catch (ToolFailedException failed)
         {
-            throw new LodFailedException(LodFailure.Stopped, failed.Message);
+            throw new LodFailedException(LodFailure.Stopped, failed);
         }
         return Note(mounted);
     }

@@ -60,9 +60,16 @@ public sealed class TerrainMaker(ProjectSession session, TerrainProgram program,
         var presser = new TerrainPresser(worlds, messages, progress);
         var output = kept.Run("made");
         // without a folder for what it needs only for a while: it crashes with one named
-        run.Start(
-            Path.Combine(app.Folder, Path.GetFileName(program.Path)), run.Files, [$"-o:{run.PathOf(output)}"], shown ? null : presser.Next,
-            () => presser.IsStuck ? "xLODGen crashed" : null, cancel);
+        try
+        {
+            run.Start(
+                Path.Combine(app.Folder, Path.GetFileName(program.Path)), run.Files, [$"-o:{run.PathOf(output)}"], shown ? null : presser.Next,
+                () => presser.IsStuck ? "" : null, cancel);
+        }
+        catch (LodFailedException) when (presser.IsStuck)
+        {
+            throw new LodFailedException(LodFailure.Crashed);
+        }
 
         var said = LodLog.Read(Path.Combine(app.Folder, "SSELODGen_log.txt"));
         if (shown)

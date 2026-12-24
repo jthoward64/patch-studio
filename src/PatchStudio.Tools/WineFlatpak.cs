@@ -85,7 +85,7 @@ public sealed class WineFlatpak(string folder, string? flatpak = null, string? i
     {
         // made without a display unless there is a hidden one, so that nothing shows
         _drawn = display is not null;
-        var branch = Branch ?? throw new ToolFailedException($"{App} is not installed");
+        var branch = Branch ?? throw new ToolFailedException(ToolFailure.NotInstalled, "", App);
         var made = File.Exists(Made) ? File.ReadAllLines(Made) : [];
         if (made.FirstOrDefault() != branch)
         {
@@ -115,7 +115,7 @@ public sealed class WineFlatpak(string folder, string? flatpak = null, string? i
             var (_, printed) = ToolProcess.Run(display is null ? make : display.On(make), cancel: cancel);
             if (!File.Exists(Made) || File.ReadAllLines(Made).Length < 2)
             {
-                throw new ToolFailedException("Wine could not be set up", printed);
+                throw new ToolFailedException(ToolFailure.WineNotReady, printed);
             }
         }
         Unlink();
@@ -131,7 +131,7 @@ public sealed class WineFlatpak(string folder, string? flatpak = null, string? i
             cancel: cancel);
         if (exit != 0)
         {
-            throw new ToolFailedException("Wine could not be set up", printed);
+            throw new ToolFailedException(ToolFailure.WineNotReady, printed);
         }
     }
 
@@ -166,7 +166,7 @@ public sealed class WineFlatpak(string folder, string? flatpak = null, string? i
             cancel: cancel);
         if (told < queues.Sum(q => q.Count))
         {
-            throw new ToolFailedException("Wine ended before every program ran", printed);
+            throw new ToolFailedException(ToolFailure.WineEnded, printed);
         }
     }
 

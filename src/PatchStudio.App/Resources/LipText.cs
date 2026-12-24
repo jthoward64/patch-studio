@@ -18,6 +18,6 @@ internal static class LipText
         LipFailure.Running => Strings.LipsRunning,
         LipFailure.NothingMade => Strings.LipsNothingMade,
         LipFailure.NoRoom => Strings.LipsNoRoom,
-        _ => failed.Said.Length > 0 ? Punctuation.Labeled(Strings.LipsDidNotStart, failed.Said) : Strings.LipsDidNotStart,
+        _ => ToolFailureText.Behind(failed, failed.Said) is { Length: > 0 } why ? Punctuation.Labeled(Strings.LipsDidNotStart, why) : Strings.LipsDidNotStart,
     };
 }

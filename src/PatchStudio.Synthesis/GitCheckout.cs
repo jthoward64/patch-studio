@@ -26,19 +26,19 @@ public static class GitCheckout
         {
             using var staging = StagingFolder.In(cache);
             var whole = Path.Combine(staging.Path, "clone");
-            Git(cache, cancel, null, "clone", "--quiet", "--", repository, whole);
+            Git(cache, ["clone", "--quiet", "--", repository, whole], null, cancel);
             StagingFolder.Remove(folder);
             Directory.Move(whole, folder);
         }
         else
         {
-            Git(folder, cancel, null, "fetch", "--quiet", "origin");
+            Git(folder, ["fetch", "--quiet", "origin"], null, cancel);
             // the default branch may be another now
-            Git(folder, cancel, null, "remote", "set-head", "origin", "--auto");
+            Git(folder, ["remote", "set-head", "origin", "--auto"], null, cancel);
         }
-        Git(folder, cancel, null, "checkout", "--quiet", "--force", commit ?? "origin/HEAD");
+        Git(folder, ["checkout", "--quiet", "--force", commit ?? "origin/HEAD"], null, cancel);
         var head = "";
-        Git(folder, cancel, line => head = line.Trim(), "rev-parse", "HEAD");
+        Git(folder, ["rev-parse", "HEAD"], line => head = line.Trim(), cancel);
         return (folder, head);
     }
 
@@ -68,7 +68,7 @@ public static class GitCheckout
 
     private static string Folder(string repository, string cache) => Path.Combine(cache, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(repository)))[..16]);
 
-    private static void Git(string folder, CancellationToken cancel, Action<string>? said, params string[] arguments)
+    private static void Git(string folder, string[] arguments, Action<string>? said, CancellationToken cancel)
     {
         var command = new ToolCommand("git", arguments, folder)
         {
@@ -89,11 +89,11 @@ public static class GitCheckout
         }
         catch (ToolFailedException missing)
         {
-            throw new PatcherBuildException("Git is not on the path", missing.Message);
+            throw new PatcherBuildException(ToolFailure.NoGit, missing.Message);
         }
         if (exit != 0)
         {
-            throw new PatcherBuildException($"git {arguments[0]} failed", printed);
+            throw new PatcherBuildException(ToolFailure.GitFailed, printed, arguments[0]);
         }
     }
 }

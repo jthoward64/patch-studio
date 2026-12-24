@@ -58,7 +58,7 @@ internal sealed class ServerScript : IWindowsServer
                 if (server._script.Hear() is null)
                 {
                     cancel.ThrowIfCancellationRequested();
-                    throw new ToolFailedException("It ended before it answered", server._script.Errors);
+                    throw new ToolFailedException(ToolFailure.EndedEarly, server._script.Errors);
                 }
             }
             return server;

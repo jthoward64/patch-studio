@@ -5076,6 +5076,48 @@
   <data name="ToolFailed" xml:space="preserve">
     <value>{0} 未运行：{1}</value>
   </data>
+  <data name="ToolGone" xml:space="preserve">
+    <value>找不到 {0}</value>
+  </data>
+  <data name="ToolExitCode" xml:space="preserve">
+    <value>以错误代码 {0} 结束</value>
+  </data>
+  <data name="ToolDidNotStart" xml:space="preserve">
+    <value>{0} 未能启动</value>
+  </data>
+  <data name="ToolEndedEarly" xml:space="preserve">
+    <value>它在响应之前就结束了</value>
+  </data>
+  <data name="ToolNotInstalled" xml:space="preserve">
+    <value>未安装 Flatpak {0}</value>
+  </data>
+  <data name="ToolWineNotReady" xml:space="preserve">
+    <value>无法设置 Wine</value>
+  </data>
+  <data name="ToolWineEnded" xml:space="preserve">
+    <value>Wine 在所有程序运行完之前就结束了</value>
+  </data>
+  <data name="ToolFolderMoved" xml:space="preserve">
+    <value>文件夹 {0} 已移至用户文件夹之外的 {1}，程序会更改你在那里的文件</value>
+  </data>
+  <data name="ToolNoSdk" xml:space="preserve">
+    <value>找不到 .NET SDK</value>
+  </data>
+  <data name="ToolBuildFailed" xml:space="preserve">
+    <value>无法构建 {0}</value>
+  </data>
+  <data name="ToolWhichProject" xml:space="preserve">
+    <value>无法确定 {0} 中哪个项目文件属于补丁器（找到 {1} 个）。请在添加补丁器时填写其项目文件</value>
+  </data>
+  <data name="ToolNoGit" xml:space="preserve">
+    <value>找不到 Git</value>
+  </data>
+  <data name="ToolGitFailed" xml:space="preserve">
+    <value>git {0} 失败</value>
+  </data>
+  <data name="TerrainCrashed" xml:space="preserve">
+    <value>xLODGen 已崩溃</value>
+  </data>
   <data name="ToolChangedFiles" xml:space="preserve">
     <value>{0} 更改了磁盘上 modlist 自己的 {1} 个文件；请检查它们或重新安装其 mod：</value>
   </data>

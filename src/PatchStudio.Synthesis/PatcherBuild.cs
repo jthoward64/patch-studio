@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
@@ -30,7 +31,7 @@ public static class PatcherBuild
     /// <exception cref="PatcherBuildException">The SDK is missing or the build failed, with what it printed.</exception>
     public static string Build(string source, string project, string cache, ToolLog? log = null, CancellationToken cancel = default)
     {
-        var sdk = Sdk() ?? throw new PatcherBuildException("No .NET SDK is on the path", "");
+        var sdk = Sdk() ?? throw new PatcherBuildException(ToolFailure.NoSdk, "");
         var work = Path.Combine(cache, Key(source, project));
         var output = Path.Combine(work, "out");
         var assembly = Path.Combine(output, AssemblyName(Path.Combine(source, project)) + ".dll");
@@ -75,11 +76,11 @@ public static class PatcherBuild
         }
         catch (ToolFailedException failed)
         {
-            throw new PatcherBuildException("The .NET SDK did not start", failed.Output);
+            throw new PatcherBuildException(ToolFailure.DidNotStart, failed.Message, ".NET SDK");
         }
         if (exit != 0 || !File.Exists(assembly))
         {
-            throw new PatcherBuildException($"Building {project} failed", printed);
+            throw new PatcherBuildException(ToolFailure.BuildFailed, printed, project);
         }
         File.WriteAllText(whole, "");
         return assembly;
@@ -95,7 +96,7 @@ public static class PatcherBuild
             return only;
         }
         List<string> patchers = [.. projects.Where(p => File.ReadAllText(Path.Combine(source, p)).Contains("Mutagen.Bethesda.Synthesis", StringComparison.Ordinal))];
-        return patchers is [var patcher] ? patcher : throw new PatcherBuildException($"{Path.GetFileName(source)} holds {projects.Count} projects; name the patcher's", "");
+        return patchers is [var patcher] ? patcher : throw new PatcherBuildException(ToolFailure.WhichProject, "", Path.GetFileName(source), projects.Count.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>The version a folder's patcher builds as: its files as they stand and the host's versions.</summary>
@@ -157,6 +158,12 @@ public sealed class PatcherBuildException : ToolFailedException
     /// <param name="output">What the build printed.</param>
     public PatcherBuildException(string message, string output)
         : base(message, output)
+    {
+    }
+
+    /// <inheritdoc/>
+    public PatcherBuildException(ToolFailure failure, string output, params IReadOnlyList<string> named)
+        : base(failure, output, named)
     {
     }
 }

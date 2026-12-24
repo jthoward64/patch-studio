@@ -95,7 +95,7 @@ internal sealed class ToolLayers(
         }
         catch (ToolFailedException failed)
         {
-            problems([Formats.Format(Formats.ToolFailed, name, failed.Message), .. Errors(failed.Output)]);
+            problems([Formats.Format(Formats.ToolFailed, name, ToolFailureText.Of(failed)), .. Errors(failed.Output)]);
         }
         catch (ProblemException failed) when (failed.Problem is LayerFileGone or LayerFileChanged)
         {

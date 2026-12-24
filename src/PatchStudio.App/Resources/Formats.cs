@@ -450,6 +450,14 @@ internal static class Formats
     public static readonly CompositeFormat BuildBelowProgram = CompositeFormat.Parse(Strings.BuildBelowProgram);
 
     public static readonly CompositeFormat ToolFailed = CompositeFormat.Parse(Strings.ToolFailed);
+    public static readonly CompositeFormat ToolGone = CompositeFormat.Parse(Strings.ToolGone);
+    public static readonly CompositeFormat ToolExitCode = CompositeFormat.Parse(Strings.ToolExitCode);
+    public static readonly CompositeFormat ToolDidNotStart = CompositeFormat.Parse(Strings.ToolDidNotStart);
+    public static readonly CompositeFormat ToolNotInstalled = CompositeFormat.Parse(Strings.ToolNotInstalled);
+    public static readonly CompositeFormat ToolFolderMoved = CompositeFormat.Parse(Strings.ToolFolderMoved);
+    public static readonly CompositeFormat ToolBuildFailed = CompositeFormat.Parse(Strings.ToolBuildFailed);
+    public static readonly CompositeFormat ToolWhichProject = CompositeFormat.Parse(Strings.ToolWhichProject);
+    public static readonly CompositeFormat ToolGitFailed = CompositeFormat.Parse(Strings.ToolGitFailed);
 
     public static readonly CompositeFormat MountFailed = CompositeFormat.Parse(Strings.MountFailed);
 

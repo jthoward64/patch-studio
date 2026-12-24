@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
+
 namespace PatchStudio.Tools;
 
 /// <summary>A tool that is a program of its own, started once or several times for one result.</summary>
@@ -62,7 +64,7 @@ public abstract class ProgramTool : ITool
     {
         if (code != 0)
         {
-            throw new ToolFailedException($"exit code {code}", printed);
+            throw new ToolFailedException(ToolFailure.ExitCode, printed, code.ToString(CultureInfo.InvariantCulture));
         }
     }
 

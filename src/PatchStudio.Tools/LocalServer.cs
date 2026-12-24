@@ -49,7 +49,7 @@ internal sealed class LocalServer : IWindowsServer
                 }
                 if (process.HasExited)
                 {
-                    throw new ToolFailedException($"{Path.GetFileName(command.Program)} ended", log.Text);
+                    throw new ToolFailedException(ToolFailure.EndedEarly, log.Text);
                 }
             }
             return server;
@@ -85,7 +85,7 @@ internal sealed class LocalServer : IWindowsServer
                 using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
                 limit.CancelAfter(patience);
                 using var response = _http.Send(request, limit.Token);
-                using var reading = new StreamReader(response.Content.ReadAsStream());
+                using var reading = new StreamReader(response.Content.ReadAsStream(limit.Token));
                 return reading.ReadToEnd();
             }
         }

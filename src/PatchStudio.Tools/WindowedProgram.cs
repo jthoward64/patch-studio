@@ -57,7 +57,7 @@ public static class WindowedProgram
         var (_, printed) = ToolProcess.Run(host.Command(helper, [host.PathOf(program), .. arguments]), failure, Answer, log, cancel);
         if (!ended)
         {
-            throw new ToolFailedException($"{Path.GetFileName(program)} did not start", printed);
+            throw new ToolFailedException(ToolFailure.DidNotStart, printed, Path.GetFileName(program));
         }
     }
 

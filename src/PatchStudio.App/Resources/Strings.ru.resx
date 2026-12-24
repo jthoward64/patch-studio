@@ -5076,6 +5076,48 @@
   <data name="ToolFailed" xml:space="preserve">
     <value>{0} не запустился: {1}</value>
   </data>
+  <data name="ToolGone" xml:space="preserve">
+    <value>{0} не найден</value>
+  </data>
+  <data name="ToolExitCode" xml:space="preserve">
+    <value>Завершение с кодом ошибки {0}</value>
+  </data>
+  <data name="ToolDidNotStart" xml:space="preserve">
+    <value>{0} не запускается</value>
+  </data>
+  <data name="ToolEndedEarly" xml:space="preserve">
+    <value>Программа завершилась, не ответив</value>
+  </data>
+  <data name="ToolNotInstalled" xml:space="preserve">
+    <value>Flatpak {0} не установлен</value>
+  </data>
+  <data name="ToolWineNotReady" xml:space="preserve">
+    <value>Не удалось настроить Wine</value>
+  </data>
+  <data name="ToolWineEnded" xml:space="preserve">
+    <value>Wine завершился до запуска всех программ</value>
+  </data>
+  <data name="ToolFolderMoved" xml:space="preserve">
+    <value>Папка {0} перемещена в {1}, за пределы вашей папки пользователя, поэтому программы меняли бы там ваши собственные файлы</value>
+  </data>
+  <data name="ToolNoSdk" xml:space="preserve">
+    <value>.NET SDK не найден</value>
+  </data>
+  <data name="ToolBuildFailed" xml:space="preserve">
+    <value>Не удалось собрать {0}</value>
+  </data>
+  <data name="ToolWhichProject" xml:space="preserve">
+    <value>Неясно, какой файл проекта в {0} относится к патчеру (найдено: {1}). Добавьте патчер, указав его файл проекта</value>
+  </data>
+  <data name="ToolNoGit" xml:space="preserve">
+    <value>Git не найден</value>
+  </data>
+  <data name="ToolGitFailed" xml:space="preserve">
+    <value>Сбой git {0}</value>
+  </data>
+  <data name="TerrainCrashed" xml:space="preserve">
+    <value>Сбой xLODGen</value>
+  </data>
   <data name="ToolChangedFiles" xml:space="preserve">
     <value>{0} изменил на диске файлы списка модов ({1}); проверьте их или переустановите их моды:</value>
   </data>

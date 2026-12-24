@@ -95,7 +95,7 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
         }
         catch (ToolFailedException stopped)
         {
-            throw new LipFailedException(LipFailure.DidNotStart, stopped.Message);
+            throw new LipFailedException(LipFailure.DidNotStart, stopped);
         }
         if (new DriveInfo(output).AvailableFreeSpace < Room)
         {

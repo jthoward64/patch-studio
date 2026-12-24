@@ -74,6 +74,6 @@ public sealed class NativeWindows(string folder) : IWindowsHost
         using var shell = Registry.CurrentUser.OpenSubKey(ShellFolders);
         var named = shell?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
         return KnownFolders.Following(named, Profile, usual)
-            ?? throw new ToolFailedException($"{usual} is moved to {Environment.ExpandEnvironmentVariables(named!)}, out of the user folder, so programs would use the user's own");
+            ?? throw new ToolFailedException(ToolFailure.FolderMoved, "", usual, Environment.ExpandEnvironmentVariables(named!));
     }
 }

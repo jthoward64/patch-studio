@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
@@ -78,7 +79,7 @@ public sealed partial class CustomTool(
         var folder = Path.GetDirectoryName(Path.GetFullPath(program.Path))!;
         if (!File.Exists(program.Path))
         {
-            throw new ToolFailedException($"{program.Path} is not there");
+            throw new ToolFailedException(ToolFailure.Gone, "", program.Path);
         }
         if (program.ForWindows)
         {
@@ -130,7 +131,7 @@ public sealed partial class CustomTool(
         }
         if (written.Count == 0)
         {
-            throw _ended.Code == 0 ? new NothingMadeException("it wrote nothing", _ended.Printed) : new ToolFailedException($"exit code {_ended.Code}", _ended.Printed);
+            throw _ended.Code == 0 ? new NothingMadeException("it wrote nothing", _ended.Printed) : new ToolFailedException(ToolFailure.ExitCode, _ended.Printed, _ended.Code.ToString(CultureInfo.InvariantCulture));
         }
         // hand work is not thrown away for it
         Error = _ended.Code == 0 ? null : _ended.Code;

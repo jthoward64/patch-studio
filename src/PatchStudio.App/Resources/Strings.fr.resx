@@ -5076,6 +5076,48 @@
   <data name="ToolFailed" xml:space="preserve">
     <value>{0} ne s'est pas exécuté : {1}</value>
   </data>
+  <data name="ToolGone" xml:space="preserve">
+    <value>{0} est introuvable</value>
+  </data>
+  <data name="ToolExitCode" xml:space="preserve">
+    <value>Il s’est terminé avec le code d’erreur {0}</value>
+  </data>
+  <data name="ToolDidNotStart" xml:space="preserve">
+    <value>{0} n’a pas démarré</value>
+  </data>
+  <data name="ToolEndedEarly" xml:space="preserve">
+    <value>Il s’est arrêté avant de répondre</value>
+  </data>
+  <data name="ToolNotInstalled" xml:space="preserve">
+    <value>Le Flatpak {0} n’est pas installé</value>
+  </data>
+  <data name="ToolWineNotReady" xml:space="preserve">
+    <value>Impossible de configurer Wine</value>
+  </data>
+  <data name="ToolWineEnded" xml:space="preserve">
+    <value>Wine s’est arrêté avant que tous les programmes aient été exécutés</value>
+  </data>
+  <data name="ToolFolderMoved" xml:space="preserve">
+    <value>Le dossier {0} est déplacé vers {1}, hors de votre dossier utilisateur : les programmes y modifieraient vos propres fichiers</value>
+  </data>
+  <data name="ToolNoSdk" xml:space="preserve">
+    <value>Le SDK .NET est introuvable</value>
+  </data>
+  <data name="ToolBuildFailed" xml:space="preserve">
+    <value>Impossible de compiler {0}</value>
+  </data>
+  <data name="ToolWhichProject" xml:space="preserve">
+    <value>Le fichier de projet du patcher dans {0} n’est pas clair ({1} trouvés). Ajoutez le patcher en indiquant son fichier de projet</value>
+  </data>
+  <data name="ToolNoGit" xml:space="preserve">
+    <value>Git est introuvable</value>
+  </data>
+  <data name="ToolGitFailed" xml:space="preserve">
+    <value>git {0} a échoué</value>
+  </data>
+  <data name="TerrainCrashed" xml:space="preserve">
+    <value>xLODGen a planté</value>
+  </data>
   <data name="ToolChangedFiles" xml:space="preserve">
     <value>{0} a modifié {1} fichiers de la liste de mods sur le disque ; vérifiez-les ou réinstallez leurs mods :</value>
   </data>

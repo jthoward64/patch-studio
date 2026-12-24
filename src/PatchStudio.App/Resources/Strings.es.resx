@@ -5076,6 +5076,48 @@
   <data name="ToolFailed" xml:space="preserve">
     <value>{0} no se ejecutó: {1}</value>
   </data>
+  <data name="ToolGone" xml:space="preserve">
+    <value>No se encontró {0}</value>
+  </data>
+  <data name="ToolExitCode" xml:space="preserve">
+    <value>Terminó con el código de error {0}</value>
+  </data>
+  <data name="ToolDidNotStart" xml:space="preserve">
+    <value>{0} no se inició</value>
+  </data>
+  <data name="ToolEndedEarly" xml:space="preserve">
+    <value>Terminó antes de responder</value>
+  </data>
+  <data name="ToolNotInstalled" xml:space="preserve">
+    <value>El Flatpak {0} no está instalado</value>
+  </data>
+  <data name="ToolWineNotReady" xml:space="preserve">
+    <value>No se pudo configurar Wine</value>
+  </data>
+  <data name="ToolWineEnded" xml:space="preserve">
+    <value>Wine terminó antes de que se ejecutaran todos los programas</value>
+  </data>
+  <data name="ToolFolderMoved" xml:space="preserve">
+    <value>La carpeta {0} está movida a {1}, fuera de tu carpeta de usuario, así que los programas cambiarían allí tus propios archivos</value>
+  </data>
+  <data name="ToolNoSdk" xml:space="preserve">
+    <value>No se encontró el SDK de .NET</value>
+  </data>
+  <data name="ToolBuildFailed" xml:space="preserve">
+    <value>No se pudo compilar {0}</value>
+  </data>
+  <data name="ToolWhichProject" xml:space="preserve">
+    <value>No está claro qué archivo de proyecto de {0} es el del patcher ({1} encontrados). Añade el patcher indicando su archivo de proyecto</value>
+  </data>
+  <data name="ToolNoGit" xml:space="preserve">
+    <value>No se encontró Git</value>
+  </data>
+  <data name="ToolGitFailed" xml:space="preserve">
+    <value>git {0} falló</value>
+  </data>
+  <data name="TerrainCrashed" xml:space="preserve">
+    <value>xLODGen se cerró por un error</value>
+  </data>
   <data name="ToolChangedFiles" xml:space="preserve">
     <value>{0} cambió {1} archivos propios de la lista de mods en el disco; revísalos o reinstala sus mods:</value>
   </data>

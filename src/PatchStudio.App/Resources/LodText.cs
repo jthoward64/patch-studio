@@ -28,7 +28,8 @@ internal static class LodText
         LodFailure.NoTexGen => Strings.LodNoTexGen,
         LodFailure.Running => Strings.LodRunning,
         LodFailure.NoRoom => Strings.LodNoRoom,
-        _ => failed.Said.Length > 0 ? Punctuation.Labeled(Strings.LodStopped, failed.Said) : Strings.LodStopped,
+        LodFailure.Crashed => Strings.TerrainCrashed,
+        _ => ToolFailureText.Behind(failed, failed.Said) is { Length: > 0 } why ? Punctuation.Labeled(Strings.LodStopped, why) : Strings.LodStopped,
     };
 
     /// <summary>A group of messages, with how many there are.</summary>

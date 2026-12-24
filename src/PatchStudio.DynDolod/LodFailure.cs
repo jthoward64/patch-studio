@@ -18,6 +18,9 @@ public enum LodFailure
     /// <summary>It ended or stood still without being done.</summary>
     Stopped,
 
+    /// <summary>It crashed.</summary>
+    Crashed,
+
     /// <summary>The drive is full.</summary>
     NoRoom,
 }

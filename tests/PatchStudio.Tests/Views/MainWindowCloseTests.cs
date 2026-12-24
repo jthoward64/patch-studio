@@ -15,6 +15,34 @@ namespace PatchStudio.Tests.Views;
 public sealed class MainWindowCloseTests
 {
     [Fact]
+    public Task ClosingTheWindowKeepsWhereTheUserLeftOffToTheLastMomentAndTheProjectToReopen() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var data = MainWindowViewModelTests.Data(game.Write());
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        var window = new MainWindow { ViewModel = main, Width = 1200, Height = 800 };
+        window.Show();
+        await Ui.Until(() => window.IsLoaded, "the main window to load").ConfigureAwait(true);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project is { Session: not null, Busy.Working: false }, "the new project to open").ConfigureAwait(true);
+        var project = main.Project!;
+        await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !main.HoldsClosing, "nothing to ask").ConfigureAwait(true);
+
+        // sooner than it is kept by itself
+        project.Records!.Search = "plate";
+        window.Close();
+
+        window.IsVisible.ShouldBeFalse();
+        data.LeftOff.Load(project.Path).ShouldNotBeNull().Records.Search.ShouldBe("plate");
+        PatchStudio.Settings.GuiSettings.Load(data.Gui).LastProject.ShouldBe(project.Path);
+        project.Dispose();
+    });
+
+    [Fact]
     public Task ClosingWithChangesWhoseSaveFailsSaysWhyAndKeepsTheWindowAndTheFileAsTheyWere() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

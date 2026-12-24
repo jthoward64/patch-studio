@@ -169,6 +169,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
         _gui.Save();
     }
 
+    /// <summary>Lets the project go as the window closes, still the one to open at the next launch.</summary>
+    public void LetGo() => Project?.Dispose();
+
     /// <summary>Asks the user whether to save a project's changes; null to cancel, true to save, false to discard.</summary>
     public Interaction<string, bool?> AskToSave { get; } = new();
 

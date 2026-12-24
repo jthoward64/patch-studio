@@ -46,6 +46,23 @@ public sealed class XmlEscapesTests
         }));
 
         File.ReadAllText(path).ShouldBe("old");
-        File.Exists(path + ".tmp").ShouldBeFalse();
+        Directory.GetFileSystemEntries(tree.Root).ShouldBe([path]);
+    }
+
+    [Fact]
+    public void TwoWritesOfOneFileAtOnceBothFinishAndLeaveOneWhole()
+    {
+        using var tree = new TempTree();
+        var path = tree.File("item.xml", "old");
+
+        AtomicFile.Write(path, stream =>
+        {
+            stream.Write("first"u8);
+            AtomicFile.Write(path, other => other.Write("second"u8));
+            File.ReadAllText(path).ShouldBe("second");
+        });
+
+        File.ReadAllText(path).ShouldBe("first");
+        Directory.GetFileSystemEntries(tree.Root).ShouldBe([path]);
     }
 }

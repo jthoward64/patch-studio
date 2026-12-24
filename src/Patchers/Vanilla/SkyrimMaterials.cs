@@ -13,7 +13,7 @@ internal sealed class SkyrimMaterials(string patcher, IReadOnlyList<KeywordTrait
     : KeywordSuggestions(patcher, new RecipeInfo("material", Strings.MaterialName, Strings.MaterialDescription), traits)
 {
     private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _armorMaterials = Materials(traits, "ArmorMaterial");
-    private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _weaponMaterials = Materials(traits, "WeapMaterial");
+    private readonly IReadOnlyList<(KeywordTrait Trait, Regex Named)> _weaponMaterials = Materials(traits, "WeaponMaterial");
 
     public override RecipeType Type { get; } = new($"{patcher}:material", Strings.MaterialName, Strings.MaterialDescription);
 
@@ -48,10 +48,10 @@ internal sealed class SkyrimMaterials(string patcher, IReadOnlyList<KeywordTrait
         return null;
     }
 
-    // a family's materials with what finds each in an upper-case name, the longest phrase first
-    private static List<(KeywordTrait Trait, Regex Named)> Materials(IReadOnlyList<KeywordTrait> traits, string family) =>
+    // an exclusive group's materials with what finds each in an upper-case name, the longest phrase first
+    private static List<(KeywordTrait Trait, Regex Named)> Materials(IReadOnlyList<KeywordTrait> traits, string group) =>
     [
-        .. traits.Where(t => t.Info.Name.Contains(family, StringComparison.Ordinal))
+        .. traits.Where(t => t.Info.ExclusiveGroup == group)
             .Select(t => (Trait: t, Phrase: Phrase(t.Info.DisplayName)))
             .OrderByDescending(t => t.Phrase.Length)
             .Select(t => (t.Trait, Patterns.Of($@"\b{Regex.Escape(t.Phrase)}\b", RegexOptions.CultureInvariant))),

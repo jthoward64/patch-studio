@@ -463,6 +463,21 @@ public sealed class VanillaPatcherTests
         material.Traits.ShouldBe(["vanilla:ArmorMaterialIron", "vanilla:ArmorMaterialIronBanded", "vanilla:WeapMaterialSteel"], ignoreOrder: true);
     }
 
+    [Theory]
+    [InlineData("Stalhrim")]
+    [InlineData("Nordic")]
+    public void ADragonbornWeaponIsSuggestedItsMaterial(string material)
+    {
+        var master = new Skyrim.SkyrimMod(ModKey.FromFileName("Dragonborn.esm"), Skyrim.SkyrimRelease.SkyrimSE);
+        master.Keywords.AddNew($"DLC2WeaponMaterial{material}");
+        var sword = master.Weapons.AddNew("Sword");
+        sword.Name = $"{material} Sword";
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+
+        BuiltPatchers.Open("vanilla", modlist).Recipes.Single(r => r.Info.Name == "material")
+            .Suggest(modlist.Context(sword), RecipeAsks.Run()).Select(s => s.Trait).ShouldBe([$"vanilla:DLC2WeaponMaterial{material}"]);
+    }
+
     [Fact]
     public void PicksAMaterialsLightOrHeavyVariantByTheWeightKeywordAsEditedElseTheArmorType()
     {

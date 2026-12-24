@@ -95,7 +95,8 @@ SPDX-License-Identifier: GPL-3.0-only
             <Flyout Placement="BottomEdgeAlignedLeft" Opened="SavedFiltersOpened" Closed="SavedFiltersClosed">
               <StackPanel Width="300" Spacing="6">
                 <DockPanel>
-                  <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.SavedFilterSave}" Command="{Binding Saved.Save}" Margin="4,0,0,0" />
+                  <Button Name="SaveFilter" DockPanel.Dock="Right" Content="{x:Static res:Strings.SavedFilterSave}" IsVisible="{Binding !Saved.Replaces}" Command="{Binding Saved.Save}" Margin="4,0,0,0" />
+                  <Button Name="ReplaceFilter" DockPanel.Dock="Right" Content="{x:Static res:Strings.RunRecipesReplace}" IsVisible="{Binding Saved.Replaces}" Command="{Binding Saved.Save}" Margin="4,0,0,0" />
                   <TextBox Text="{Binding Saved.Name}" PlaceholderText="{x:Static res:Strings.SavedFilterName}" AutomationProperties.Name="{x:Static res:Strings.SavedFilterName}">
                     <TextBox.KeyBindings>
                       <KeyBinding Gesture="Enter" Command="{Binding Saved.Save}" />

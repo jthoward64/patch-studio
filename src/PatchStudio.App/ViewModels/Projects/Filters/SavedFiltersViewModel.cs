@@ -16,6 +16,7 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 internal sealed class SavedFiltersViewModel : ReactiveObject, IDisposable
 {
     private readonly IDisposable _rows;
+    private readonly ObservableAsPropertyHelper<bool> _replaces;
 
     /// <param name="store">Where the filters are kept.</param>
     /// <param name="filters">The chips.</param>
@@ -23,6 +24,7 @@ internal sealed class SavedFiltersViewModel : ReactiveObject, IDisposable
     public SavedFiltersViewModel(SavedFilters store, RecordFilters filters, RecordListViewModel list)
     {
         _rows = store.WhenAnyValue(s => s.All).Subscribe(all => Rows = [.. all.Select(f => new SavedFilterRow(f, () => Apply(f, filters, list), () => store.Delete(f.Name)))]);
+        _replaces = this.WhenAnyValue(s => s.Name, s => s.Rows, (name, rows) => rows.Any(r => r.Name == name.Trim())).ToProperty(this, nameof(Replaces));
         Save = ReactiveCommand.Create(
             () =>
             {
@@ -55,7 +57,14 @@ internal sealed class SavedFiltersViewModel : ReactiveObject, IDisposable
     /// <summary>Saves the chips under <see cref="Name"/>, in place of a filter of that name.</summary>
     public ReactiveCommand<Unit, Unit> Save { get; }
 
-    public void Dispose() => _rows.Dispose();
+    /// <summary>Whether saving takes the place of a filter already saved under <see cref="Name"/>.</summary>
+    public bool Replaces => _replaces.Value;
+
+    public void Dispose()
+    {
+        _rows.Dispose();
+        _replaces.Dispose();
+    }
 
     private static void Apply(SavedFilter filter, RecordFilters filters, RecordListViewModel list)
     {

@@ -52,6 +52,11 @@ public sealed class SavedFilterTests
         records.Rows.Single().Name.ShouldBe("Plate");
         records.Filters.Chips.Single().Missing.ShouldBeNull();
         records.Saved.Name.ShouldBeEmpty();
+        records.Saved.Replaces.ShouldBeFalse();
+        records.Saved.Name = " From the armory ";
+        records.Saved.Replaces.ShouldBeTrue();
+        records.Saved.Name = "From the Armory";
+        records.Saved.Replaces.ShouldBeFalse();
 
         using var smithy = new SkyrimMo2();
         smithy.Mod("Smithy").Armors.AddNew("Mail").Name = "Mail";

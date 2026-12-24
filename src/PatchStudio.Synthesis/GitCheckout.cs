@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using PatchStudio.Core.Projects;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Synthesis;
 
@@ -20,17 +21,25 @@ public static class GitCheckout
     public static (string Folder, string Commit) Fetch(string repository, string? commit, string cache, CancellationToken cancel = default)
     {
         var folder = Folder(repository, cache);
-        if (!Directory.Exists(Path.Combine(folder, ".git")))
+        // git names the default branch once it has the rest
+        if (Fetched(repository, cache) is null)
         {
-            Directory.CreateDirectory(cache);
-            Git(cache, cancel, "clone", "--quiet", repository, folder);
+            using var staging = StagingFolder.In(cache);
+            var whole = Path.Combine(staging.Path, "clone");
+            Git(cache, cancel, null, "clone", "--quiet", "--", repository, whole);
+            StagingFolder.Remove(folder);
+            Directory.Move(whole, folder);
         }
         else
         {
-            Git(folder, cancel, "fetch", "--quiet", "origin");
+            Git(folder, cancel, null, "fetch", "--quiet", "origin");
+            // the default branch may be another now
+            Git(folder, cancel, null, "remote", "set-head", "origin", "--auto");
         }
-        Git(folder, cancel, "checkout", "--quiet", "--force", commit ?? "origin/HEAD");
-        return (folder, Git(folder, cancel, "rev-parse", "HEAD").Trim());
+        Git(folder, cancel, null, "checkout", "--quiet", "--force", commit ?? "origin/HEAD");
+        var head = "";
+        Git(folder, cancel, line => head = line.Trim(), "rev-parse", "HEAD");
+        return (folder, head);
     }
 
     /// <summary>The commit the kept checkout of the repository last fetched as the default branch's newest, read without running git; null when
@@ -59,29 +68,32 @@ public static class GitCheckout
 
     private static string Folder(string repository, string cache) => Path.Combine(cache, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(repository)))[..16]);
 
-    private static string Git(string folder, CancellationToken cancel, params string[] arguments)
+    private static void Git(string folder, CancellationToken cancel, Action<string>? said, params string[] arguments)
     {
-        var start = new ProcessStartInfo("git") { WorkingDirectory = folder, RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (var argument in arguments)
+        var command = new ToolCommand("git", arguments, folder)
         {
-            start.ArgumentList.Add(argument);
-        }
-        start.Environment["GIT_TERMINAL_PROMPT"] = "0";
-        Process? git;
+            Environment = new Dictionary<string, string?> { ["GIT_TERMINAL_PROMPT"] = "0", ["GIT_ALLOW_PROTOCOL"] = "file:https:ssh" },
+        };
+        int exit;
+        string printed;
         try
         {
-            git = Process.Start(start);
+            (exit, printed) = ToolProcess.Run(
+                command,
+                answer: said is null ? null : line =>
+                {
+                    said(line);
+                    return null;
+                },
+                cancel: cancel);
         }
-        catch (System.ComponentModel.Win32Exception missing)
+        catch (ToolFailedException missing)
         {
             throw new PatcherBuildException("Git is not on the path", missing.Message);
         }
-        using var running = git ?? throw new PatcherBuildException("Git did not start", "");
-        using var stop = cancel.Register(() => running.Kill(entireProcessTree: true));
-        var said = running.StandardOutput.ReadToEndAsync(CancellationToken.None);
-        var failed = running.StandardError.ReadToEndAsync(CancellationToken.None);
-        running.WaitForExit();
-        cancel.ThrowIfCancellationRequested();
-        return running.ExitCode == 0 ? said.Result : throw new PatcherBuildException($"git {arguments[0]} failed", failed.Result);
+        if (exit != 0)
+        {
+            throw new PatcherBuildException($"git {arguments[0]} failed", printed);
+        }
     }
 }

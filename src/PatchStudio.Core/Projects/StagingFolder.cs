@@ -120,9 +120,18 @@ internal sealed class StagingFolder : IDisposable
 
     private static void Delete(string path)
     {
-        if (Directory.Exists(path))
+        if (!Directory.Exists(path))
         {
-            Directory.Delete(path, recursive: true);
+            return;
         }
+        // Windows deletes no read-only file, which git's are
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var file in new DirectoryInfo(path).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }).Where(f => f.IsReadOnly))
+            {
+                file.IsReadOnly = false;
+            }
+        }
+        Directory.Delete(path, recursive: true);
     }
 }

@@ -119,6 +119,7 @@ internal sealed partial class ProjectView : UserControl
         factory.InitLayout(layout);
         Panels.Factory = factory;
         Panels.Layout = layout;
+        project.Panels?.ReleaseCopiesBut(ProjectDockFactory.Dockables(layout).Select(d => d.Id).ToHashSet(StringComparer.Ordinal));
         foreach (var tab in project.Kept)
         {
             factory.Keep(layout, tab);

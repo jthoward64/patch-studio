@@ -98,6 +98,16 @@ internal sealed class ModelPanels(IReadOnlyDictionary<string, Func<ISubjectPanel
         }
     }
 
+    /// <summary>Lets go of every panel that is another of its kind and that the layout does not have.</summary>
+    /// <param name="laid">The IDs of the panels the layout has.</param>
+    public void ReleaseCopiesBut(IReadOnlySet<string> laid)
+    {
+        foreach (var id in _panels.Keys.Where(id => IsCopy(id) && !laid.Contains(id)).ToList())
+        {
+            Release(id);
+        }
+    }
+
     public void Dispose()
     {
         foreach (var id in _panels.Keys.ToList())

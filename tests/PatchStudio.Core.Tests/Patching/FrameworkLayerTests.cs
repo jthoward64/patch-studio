@@ -236,6 +236,21 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public void AnEditTheActiveLayersWriterCannotExpressIsRefusedThoughAnotherLayerMakesTheSame()
+    {
+        using var game = new Game();
+        var session = game.Open(Layered);
+        var named = new Edit(game.Hood, new SetName("Cowl"));
+        session.Activate("p");
+        session.Do([new AddRule(named)]);
+        session.Activate("f");
+
+        Should.Throw<InexpressibleStepException>(() => session.Do([new AddRule(named)])).Edits.ShouldBe([named]);
+
+        session.Active!.Rules.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ALayerHoldingWhatItsWriterCannotExpressIsFlaggedWithThoseEditsAsIsOneWhoseWriterIsNotInstalled()
     {
         using var game = new Game();

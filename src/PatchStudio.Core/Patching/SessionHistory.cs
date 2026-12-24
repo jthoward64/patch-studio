@@ -280,7 +280,9 @@ internal sealed class SessionHistory
         }
         var made = added.Count == 0
             ? []
-            : Touched(state.Replay).Where(e => e.Origin.Own() is { } own && own.Layer == layer.Id && added.Contains(own.Rule) && !before.AllOn[e.Edit.Target].Any(b => b.Edit == e.Edit))
+            : Touched(state.Replay)
+                .Where(e => e.Origin.Own() is { } own && own.Layer == layer.Id && added.Contains(own.Rule)
+                    && !before.AllOn[e.Edit.Target].Any(b => b.Edit == e.Edit && b.Origin.Own()?.Layer == layer.Id))
                 .Select(e => e.Edit).Distinct().ToList();
         var writers = _writers();
         bool HoldsAll(Contract.IWriter writer, IEnumerable<Contract.Edits.Edit> edits) => (!creates || writer.Info.CreatesRecords) && edits.All(e => Holds(writer, e));

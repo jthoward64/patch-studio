@@ -693,6 +693,9 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>不保存(_D)</value>
   </data>
+  <data name="SettingsUnread" xml:space="preserve">
+    <value>无法读取 {0}，因此使用其默认值。保存时，旧文件会保留为 {1}。</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>问题</value>
   </data>

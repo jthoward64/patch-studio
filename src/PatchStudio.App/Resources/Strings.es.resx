@@ -696,6 +696,9 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>_No guardar</value>
   </data>
+  <data name="SettingsUnread" xml:space="preserve">
+    <value>No se pudo leer {0}, así que se usan sus valores predeterminados. Al guardar, el archivo antiguo se conserva como {1}.</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problemas</value>
   </data>

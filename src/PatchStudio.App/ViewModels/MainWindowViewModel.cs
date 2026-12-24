@@ -99,6 +99,10 @@ internal sealed class MainWindowViewModel : ReactiveObject
         Observable.Switch(this.WhenAnyValue(m => m.Status)
                 .Select(s => s is { IsDone: true } done ? Observable.Timer(DoneShown, RxSchedulers.MainThreadScheduler).Select(_ => done) : Observable.Empty<StatusMessage>()))
             .Subscribe(done => Status = done with { Tone = StatusTone.Plain });
+        if (new[] { _settings.Unread, _gui.Unread, _filters.Unread, _presets.Unread, _runs.Unread }.OfType<UnreadSettings>().ToList() is { Count: > 0 } unread)
+        {
+            Status = new(string.Join('\n', unread.Select(u => Formats.Format(Formats.SettingsUnread, u.Path, u.KeptAs))), StatusTone.Error);
+        }
         // the frameworks with rule files are listed off the UI thread once a project opens
         this.WhenAnyValue(m => m.Project!.Session)
             .Latest((s, cancel) => s is null

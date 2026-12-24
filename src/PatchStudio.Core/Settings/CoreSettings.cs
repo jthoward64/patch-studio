@@ -86,6 +86,9 @@ public sealed class CoreSettings
     /// <summary>The Synthesis settings file the user picked for each modlist whose mod manager runs no Synthesis found.</summary>
     public Dictionary<Guid, string> SynthesisConfigs { get; } = [];
 
+    /// <summary>Its file, when that could not be read and so gave none of these; null otherwise.</summary>
+    public UnreadSettings? Unread => _file.Unread;
+
     public static CoreSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>

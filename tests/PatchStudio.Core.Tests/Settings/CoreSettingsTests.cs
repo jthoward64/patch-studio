@@ -76,7 +76,7 @@ public sealed class CoreSettingsTests
     [InlineData("""<patchers version="0"><disabled id="okt" /></patchers>""")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings" version="0"><patchers><disabled id="okt" /><disabled id="okt" /></patchers></settings>""")]
     [InlineData("""<settings xmlns="urn:patchstudio:settings"><patchers><disabled id="okt" /></patchers></settings>""")]
-    public void AnUnreadableFileHoldsTheDefaultsAndIsSavedOver(string contents)
+    public void AnUnreadableFileHoldsTheDefaultsAndIsKeptBesideWhatIsSavedInItsPlace(string contents)
     {
         using var tree = new TempTree();
         var path = tree.File("settings.xml", contents);
@@ -84,9 +84,28 @@ public sealed class CoreSettingsTests
         var settings = CoreSettings.Load(path);
         settings.DisabledPatchers.ShouldBeEmpty();
         settings.DisabledPatchers.Add("kid");
+        settings.Unread.ShouldBe(new UnreadSettings(path, path + ".bad"));
+        File.Exists(path + ".bad").ShouldBeFalse();
+        settings.Save();
         settings.Save();
 
         CoreSettings.Load(path).DisabledPatchers.ShouldBe(["kid"]);
+        CoreSettings.Load(path).Unread.ShouldBeNull();
+        File.ReadAllText(path + ".bad").ShouldBe(contents);
+        Directory.GetFiles(tree.Root).Length.ShouldBe(2);
+
+        File.WriteAllText(path, "broken again");
+        CoreSettings.Load(path).Save();
+        File.ReadAllText(path + ".bad").ShouldBe(contents);
+        File.ReadAllText(path + ".bad2").ShouldBe("broken again");
+    }
+
+    [Fact]
+    public void AMissingFileIsNotOneThatCouldNotBeRead()
+    {
+        using var tree = new TempTree();
+
+        CoreSettings.Load(tree.Path("settings.xml")).Unread.ShouldBeNull();
     }
 
     [Fact]

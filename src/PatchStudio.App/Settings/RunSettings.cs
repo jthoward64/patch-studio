@@ -34,6 +34,9 @@ internal sealed class RunSettings
             StringComparer.Ordinal);
     }
 
+    /// <summary>Its file, when that could not be read and so gave none of these; null otherwise.</summary>
+    public UnreadSettings? Unread => _file.Unread;
+
     public static RunSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     /// <summary>What a type was last run with, by setting id: a table's rows, any other setting's value as text; none for a type never run.</summary>

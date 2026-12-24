@@ -38,6 +38,9 @@ internal sealed class UserPresets : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Its file, when that could not be read and so gave none of these; null otherwise.</summary>
+    public UnreadSettings? Unread => _file.Unread;
+
     public static UserPresets Load(string path) => new(SettingsFile.Load(path, Format));
 
     /// <summary>Keeps the preset, in place of the one it was saved as before, or of one of the same name.</summary>

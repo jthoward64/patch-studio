@@ -693,6 +693,9 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>_Не сохранять</value>
   </data>
+  <data name="SettingsUnread" xml:space="preserve">
+    <value>Не удалось прочитать {0}, поэтому используются значения по умолчанию. При сохранении старый файл останется как {1}.</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Проблемы</value>
   </data>

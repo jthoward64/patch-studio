@@ -15,6 +15,7 @@ using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Presets;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.Settings;
@@ -594,6 +595,22 @@ public sealed class MainWindowViewModelTests
 
         asked.ShouldBeFalse();
         main.Project.ShouldBeNull();
+    });
+
+    [Fact]
+    public Task APresetsFileThatCouldNotBeReadIsToldAndKeptOnceAPresetIsSaved() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var data = Data(game.Write());
+        await File.WriteAllTextAsync(data.Presets, "<presets", TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        UserPresets.Load(data.Presets).Save(new Preset("Mine", new Dictionary<string, string> { ["group"] = "on" }));
+
+        main.Status!.Tone.ShouldBe(StatusTone.Error);
+        main.Status.Text.ShouldBe(Formats.Format(Formats.SettingsUnread, data.Presets, data.Presets + ".bad"));
+        (await File.ReadAllTextAsync(data.Presets + ".bad", TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("<presets");
+        UserPresets.Load(data.Presets).All.ShouldHaveSingleItem().Id.ShouldBe("Mine");
     });
 
     [Fact]

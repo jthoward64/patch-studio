@@ -103,6 +103,9 @@ internal sealed class GuiSettings
     /// <summary>The folder helper the user had PatchStudio exclude from Microsoft Defender's scans; null for none.</summary>
     public string? ExcludedHelper { get; set; }
 
+    /// <summary>Its file, when that could not be read and so gave none of these; null otherwise.</summary>
+    public UnreadSettings? Unread => _file.Unread;
+
     public static GuiSettings Load(string path) => new(SettingsFile.Load(path, Format));
 
     public void Save() =>

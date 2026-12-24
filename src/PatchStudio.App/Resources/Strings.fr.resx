@@ -681,6 +681,9 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>Ne _pas enregistrer</value>
   </data>
+  <data name="SettingsUnread" xml:space="preserve">
+    <value>Impossible de lire {0} ; ses valeurs par défaut sont utilisées. À l'enregistrement, l'ancien fichier est conservé sous {1}.</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>Problèmes</value>
   </data>

@@ -696,6 +696,9 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>保存しない(_D)</value>
   </data>
+  <data name="SettingsUnread" xml:space="preserve">
+    <value>{0}を読み取れなかったため、既定値を使用しています。保存時に、元のファイルは{1}として残されます。</value>
+  </data>
   <data name="ProblemsTitle" xml:space="preserve">
     <value>問題</value>
   </data>

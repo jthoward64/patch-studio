@@ -45,6 +45,9 @@ internal sealed class SavedFilters : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Its file, when that could not be read and so gave none of these; null otherwise.</summary>
+    public UnreadSettings? Unread => _file.Unread;
+
     public static SavedFilters Load(string path) => new(SettingsFile.Load(path, Format));
 
     /// <summary>Keeps the filter, in place of one of the same name.</summary>

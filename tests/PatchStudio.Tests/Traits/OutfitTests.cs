@@ -43,6 +43,26 @@ public sealed class OutfitTests
     });
 
     [Fact]
+    public Task SyncSetByHandStandsAsTheSameRecordsAreShownInAnotherOrder() => Headless.Run(async () =>
+    {
+        var map = new OutfitFactMap([new FactKeywords([new FactIs("bra", "bra")], ["p:Bra"])]);
+        using var outfit = new OutfitViewModel(_ => { }, Lookups());
+        var armory = ModKey.FromFileName("Armory.esp");
+        FormKey[] records = [new(armory, 1), new(armory, 2), new(armory, 3)];
+        static Dictionary<string, TraitState> Of(params FormKey[] shown) => new() { ["p:Bra"] = State("Bra", of: shown.Length) with { Records = shown } };
+        outfit.Show(map, Of(records));
+        outfit.IsShown = true;
+        outfit.Sync = false;
+
+        outfit.Show(map, Of(records[0], records[2], records[1]));
+        await Pump().ConfigureAwait(true);
+        outfit.Sync.ShouldBeFalse();
+
+        outfit.Show(map, Of(records[0], records[1]));
+        outfit.Sync.ShouldBeTrue();
+    });
+
+    [Fact]
     public Task AFailedReadOfTheRecordsMeshesOrSuggestionsIsShownAndTheViewStaysUsable() => Headless.Run(async () =>
     {
         var states = new Dictionary<string, TraitState> { ["p:Bra"] = State("Bra") };

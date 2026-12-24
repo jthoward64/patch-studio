@@ -228,7 +228,8 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         (_all, _states) = (facts, states);
         CanReset = _lookups.Reset is not null && Outfitting().Any(t => _states.GetValueOrDefault(t) is { } s && (s.Applied > 0 || s.Replaced));
         var records = states.Values.FirstOrDefault()?.Records ?? [];
-        var fresh = !records.SequenceEqual(_records);
+        // the list orders the same selection anew as it adds stacked records
+        var fresh = !records.ToHashSet().SetEquals(_records);
         if (fresh)
         {
             (_records, _said, _slotPiece) = (records, null, null);

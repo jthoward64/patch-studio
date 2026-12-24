@@ -11,6 +11,9 @@ internal sealed class LocalServer : IWindowsServer
 {
     private static readonly TimeSpan Moment = TimeSpan.FromMilliseconds(200);
 
+    // how long one try at an answer may take while it starts
+    private static readonly TimeSpan Try = TimeSpan.FromSeconds(5);
+
     private readonly Process _process;
     private readonly HttpClient _http;
 
@@ -19,7 +22,7 @@ internal sealed class LocalServer : IWindowsServer
     private LocalServer(Process process, int port)
     {
         _process = process;
-        _http = new() { BaseAddress = new UriBuilder(Uri.UriSchemeHttp, "127.0.0.1", port).Uri, Timeout = ServerScript.Patience };
+        _http = new() { BaseAddress = new UriBuilder(Uri.UriSchemeHttp, "127.0.0.1", port).Uri, Timeout = Timeout.InfiniteTimeSpan };
     }
 
     /// <summary>Whether a program of this computer listens on a port.</summary>
@@ -38,7 +41,7 @@ internal sealed class LocalServer : IWindowsServer
         var server = new LocalServer(process, port);
         try
         {
-            while (server.Send(new(HttpMethod.Get, "/")) is null)
+            while (server.Send(new(HttpMethod.Get, "/"), Try, cancel) is null)
             {
                 if (cancel.WaitHandle.WaitOne(Moment))
                 {
@@ -59,7 +62,7 @@ internal sealed class LocalServer : IWindowsServer
     }
 
     /// <inheritdoc/>
-    public string? Post(string path, string body) => Send(new(HttpMethod.Post, path) { Content = new StringContent(body) });
+    public string? Post(string path, string body) => Send(new(HttpMethod.Post, path) { Content = new StringContent(body) }, ServerScript.Patience);
 
     /// <inheritdoc/>
     public void Dispose()
@@ -73,13 +76,15 @@ internal sealed class LocalServer : IWindowsServer
         _http.Dispose();
     }
 
-    private string? Send(HttpRequestMessage request)
+    private string? Send(HttpRequestMessage request, TimeSpan patience, CancellationToken cancel = default)
     {
         try
         {
             using (request)
             {
-                using var response = _http.Send(request);
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+                limit.CancelAfter(patience);
+                using var response = _http.Send(request, limit.Token);
                 using var reading = new StreamReader(response.Content.ReadAsStream());
                 return reading.ReadToEnd();
             }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using PatchStudio.Tools;
@@ -57,6 +58,20 @@ public sealed class WindowsServerTests : IDisposable
 
         using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
         _ = Should.Throw<OperationCanceledException>(() => Start(script, () => { }, cancel: cancel.Token));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OneThatTakesARequestButNeverAnswersIsStoppedAtOnce(bool script)
+    {
+        using var silent = new TcpListener(IPAddress.Loopback, _port);
+        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        var since = Stopwatch.StartNew();
+
+        _ = Should.Throw<OperationCanceledException>(() => Start(script, silent.Start, cancel: cancel.Token));
+
+        since.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(30));
     }
 
     [Fact]

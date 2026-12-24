@@ -9,8 +9,8 @@ using System.Xml.Linq;
 namespace PatchStudio.Core.Documents;
 
 /// <summary>
-/// Text XML 1.0 cannot hold, such as a name's control characters, written as <c>\uXXXX</c>; a backslash before another or before
-/// <c>u</c> is doubled, any other backslash stays as it is.
+/// Text XML 1.0 cannot hold, such as a name's control characters, written as <c>\uXXXX</c>; a backslash before another, before <c>u</c>
+/// or before such a character is doubled, any other backslash stays as it is.
 /// </summary>
 public static class XmlEscapes
 {
@@ -26,7 +26,7 @@ public static class XmlEscapes
             var c = text[i];
             if (c == '\\')
             {
-                escaped.Append(i + 1 < text.Length && text[i + 1] is '\\' or 'u' ? @"\\" : @"\");
+                escaped.Append(i + 1 < text.Length && (text[i + 1] is '\\' or 'u' || !Holds(text, i + 1)) ? @"\\" : @"\");
             }
             else if (XmlConvert.IsXmlChar(c))
             {
@@ -43,6 +43,10 @@ public static class XmlEscapes
         }
         return escaped.ToString();
     }
+
+    // whether XML can hold the character there, alone or with the one after it
+    private static bool Holds(string text, int at) =>
+        XmlConvert.IsXmlChar(text[at]) || (at + 1 < text.Length && XmlConvert.IsXmlSurrogatePair(text[at + 1], text[at]));
 
     public static string Unescape(string text)
     {

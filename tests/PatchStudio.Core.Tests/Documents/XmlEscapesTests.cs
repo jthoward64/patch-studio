@@ -16,6 +16,7 @@ public sealed class XmlEscapesTests
     [InlineData(@"\u001D written out")]
     [InlineData(@"ends in a backslash\")]
     [InlineData(@"two\\ and \\u")]
+    [InlineData("a backslash before \\\u0001, \\\uD800 and \\😀")]
     [InlineData("😀 and a lone \uD800")]
     public void AnyTextComesBackExactlyAndIsWrittenInCharactersXml10Holds(string text)
     {

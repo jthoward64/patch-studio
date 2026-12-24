@@ -146,7 +146,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         // each keyword is the NPC's at once, so later keyword lines and the item lines see it
         foreach (var node in plan.Keywords)
         {
-            var free = npc.Lacks(node.EditorId).And(Free(plan, npc, node.Keyword));
+            var free = npc.Lacks(node.EditorId).And(Free(plan, npc, new SpidMember((node.Keyword as KeywordForm)?.FormKey, node.EditorId)));
             if (free == Verdict.No)
             {
                 continue;
@@ -201,7 +201,7 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         {
             var free = type is SpidType.Item or SpidType.Package ? Verdict.Yes
                 : decided.Contains(line.Change) ? Verdict.No
-                : npc.Lacks(line.Change).And(one ? dressed : Free(plan, npc, line.Change));
+                : npc.Lacks(line.Change).And(one ? dressed : line.Change is AddEntry add ? Free(plan, npc, new SpidMember(add.Form, null)) : Verdict.Yes);
             if (free == Verdict.No || npc.Matches(line).And(free) is not (var verdict and >= Verdict.Possible))
             {
                 continue;
@@ -219,15 +219,9 @@ public sealed class SpidRuntimeLayer : RuleRunLayer
         return passing;
     }
 
-    // a form is skipped when the NPC has another form of a group holding it
-    private static Verdict Free(SpidPlan plan, SpidNpc npc, Change change) =>
-        change is AddEntry add && plan.Partners.TryGetValue(add.Form, out var partners) ? Free(partners.Select(npc.Has)) : Verdict.Yes;
-
-    // a keyword is skipped when the NPC has another form of a group holding it
-    private Verdict Free(SpidPlan plan, SpidNpc npc, KeywordRef keyword) =>
-        keyword is KeywordForm form && plan.Partners.TryGetValue(form.FormKey, out var partners)
-            ? Free(partners.Select(m => _modlist.KeywordEditorId(m) is { } id ? npc.Keyword(id) : npc.Has(m))) : Verdict.Yes;
-
-    // one only the game can tell counts as not had
-    private static Verdict Free(IEnumerable<Verdict> had) => had.Where(h => h != Verdict.Unknown).Aggregate(Verdict.No, Verdicts.Or).Not();
+    // a form is skipped when the NPC has another form of a group holding it; one only the game can tell counts as not had
+    private static Verdict Free(SpidPlan plan, SpidNpc npc, SpidMember given) =>
+        plan.Partners.TryGetValue(given, out var partners)
+            ? partners.Select(m => m.EditorId is { } id ? npc.Keyword(id) : npc.Has(m.Form!.Value)).Where(h => h != Verdict.Unknown).Aggregate(Verdict.No, Verdicts.Or).Not()
+            : Verdict.Yes;
 }

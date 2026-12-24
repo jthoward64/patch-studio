@@ -323,6 +323,29 @@ public sealed class SpidRuntimeLayerTests
     }
 
     [Fact]
+    public void AnExclusiveGroupHoldsKeywordsNoPluginHasThatSpidCreatesInTheirExactCaseOrThatTheRaceWasGiven()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Keyword = PS_A|NONE
+            Keyword = PS_B|NONE
+            Keyword = PS_C|NONE
+            Keyword = PS_D|NONE
+            ExclusiveGroup = Pick|PS_A,PS_B
+            ExclusiveGroup = Case|ps_a,PS_C
+            ExclusiveGroup = Race|KID_Race,PS_D
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        var records = new TestRecords(modlist, race) { Edits = [new Edit(race.FormKey, new AddKeyword(new RuntimeKeyword("KID_Race")))] };
+        layer.Connect(records);
+
+        Keywords(layer, modlist, guard).ShouldBe(["PS_A", "PS_C"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void LinesThatTestAKeywordAnEarlierFrameworkMayGiveArePossibleAndOneThatGivesItIsCertain()
     {
         var race = _master.Races.AddNew("NordRace");

@@ -28,10 +28,14 @@ public static class PatcherBuild
     /// <param name="log">Given what the build says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops the build.</param>
     /// <returns>The built assembly's path.</returns>
-    /// <exception cref="PatcherBuildException">The SDK is missing or the build failed, with what it printed.</exception>
+    /// <exception cref="PatcherBuildException">The SDK is missing, the project is outside the source, or the build failed, with what it printed.</exception>
     public static string Build(string source, string project, string cache, ToolLog? log = null, CancellationToken cancel = default)
     {
         var sdk = Sdk() ?? throw new PatcherBuildException(ToolFailure.NoSdk, "");
+        if (!Path.GetFullPath(Path.Combine(source, project)).StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(source)) + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        {
+            throw new PatcherBuildException(ToolFailure.BuildFailed, "", project);
+        }
         var work = Path.Combine(cache, Key(source, project));
         var output = Path.Combine(work, "out");
         var assembly = Path.Combine(output, AssemblyName(Path.Combine(source, project)) + ".dll");

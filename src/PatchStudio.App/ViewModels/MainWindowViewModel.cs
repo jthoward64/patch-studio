@@ -39,6 +39,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private readonly SavedFilters _filters;
     private readonly UserPresets _presets;
     private readonly RunSettings _runs;
+    private readonly TrustedSources _sources;
 
     /// <param name="patchers">The installed patchers.</param>
     /// <param name="data">Where the user's modlists and settings are kept.</param>
@@ -51,6 +52,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         _filters = SavedFilters.Load(data.Filters);
         _presets = UserPresets.Load(data.Presets);
         _runs = RunSettings.Load(data.Runs);
+        _sources = TrustedSources.Load(data.Sources);
         this.WhenAnyValue(m => m.Project!.Path).Where(p => p is not null).Subscribe(path =>
         {
             _gui.LastProject = path;
@@ -558,6 +560,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         opened.Lips = opened.Lips with { Chosen = () => _settings.LipGenerator, Keep = KeepLipGenerator };
         opened.Synth = opened.Synth with { Chosen = () => _settings.XVaSynth, Keep = KeepXVaSynth };
         opened.Programs = new(() => _settings.Programs, KeepPrograms);
+        opened.SynthesisSources = _sources;
         if (modlist is { } list)
         {
             opened.SynthesisConfigs = opened.SynthesisConfigs with { Chosen = () => _settings.SynthesisConfigs.GetValueOrDefault(list.Id), Keep = config => KeepSynthesisConfig(list.Id, config) };

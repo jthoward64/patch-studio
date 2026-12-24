@@ -5040,6 +5040,19 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Trotzdem ausführen</value>
   </data>
+  <data name="SynthesisSourceTitle" xml:space="preserve">
+    <value>Patcher aus einer neuen Quelle bauen</value>
+  </data>
+  <data name="SynthesisSourceIntro" xml:space="preserve">
+    <value>{0} wurde auf diesem Computer noch nie aus dieser Quelle gebaut:
+
+{1}
+
+Der Code dort kann schon beim Bauen alles tun, was Sie auf diesem Computer tun können. Nur bauen, wenn Sie ihm vertrauen.</value>
+  </data>
+  <data name="SynthesisSourceConfirm" xml:space="preserve">
+    <value>_Trotzdem bauen</value>
+  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Projekt wird gespeichert…</value>
   </data>

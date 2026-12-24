@@ -5040,6 +5040,19 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Ejecutar igualmente</value>
   </data>
+  <data name="SynthesisSourceTitle" xml:space="preserve">
+    <value>Compilar un patcher de un origen nuevo</value>
+  </data>
+  <data name="SynthesisSourceIntro" xml:space="preserve">
+    <value>{0} nunca se ha compilado desde este origen en este equipo:
+
+{1}
+
+El código que contiene puede hacer todo lo que tú puedes hacer en este equipo, incluso mientras se compila. Compílalo solo si confías en él.</value>
+  </data>
+  <data name="SynthesisSourceConfirm" xml:space="preserve">
+    <value>_Compilar igualmente</value>
+  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Guardando el proyecto…</value>
   </data>

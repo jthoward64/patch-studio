@@ -1096,6 +1096,26 @@ public sealed class MainWindowViewModelTests
         project.Session!.InstalledRules().ShouldNotBeEmpty();
     });
 
+    [Fact]
+    public Task ASourceTrustedInAProjectIsKeptBesideTheModlistsAndNotInTheProject() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var modlist = game.Write();
+        var data = Data(modlist);
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        NewProjects.CreateUnder(main, game.Tree.Root);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        using var project = main.Project!;
+
+        project.SynthesisSources.Keep("/patchers/mine");
+
+        TrustedSources.Load(data.Sources).Has("/patchers/mine").ShouldBeTrue();
+        Directory.EnumerateFiles(project.Path, "*", SearchOption.AllDirectories).ShouldAllBe(f => !File.ReadAllText(f).Contains("/patchers/mine", StringComparison.Ordinal));
+    });
+
     internal static UserData Data(Modlist modlist, string? config = null)
     {
         config ??= TestTemp.Path("config");

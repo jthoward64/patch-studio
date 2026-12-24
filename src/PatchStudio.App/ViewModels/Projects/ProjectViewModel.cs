@@ -131,7 +131,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         DynDolod = new(applications);
         SynthesisConfigs = Synthesis.SynthesisConfigs.Installed(applications);
         _synthesis = new Synthesis.SynthesisRunner(
-            () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisWrites, () => SynthesisCache, () => SynthesisConfigs);
+            () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisSource, AskSynthesisWrites, () => SynthesisCache, () => SynthesisConfigs,
+            () => SynthesisSources);
         _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
         AskPgPatcher = new(ShowNotice);
         BuiltMod = new(ShowProblems);
@@ -552,6 +553,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Asks for a Synthesis patcher's settings.</summary>
     public Interaction<Synthesis.SynthesisSettingsViewModel, bool> AskSynthesisSettings { get; } = new();
 
+    /// <summary>Asks whether to build a Synthesis patcher from a source the user never let one be built from on this computer.</summary>
+    public Interaction<Confirmation, bool> AskSynthesisSource { get; } = new();
+
     /// <summary>Asks whether to run a Synthesis patcher that can write to disk itself.</summary>
     public Interaction<Confirmation, bool> AskSynthesisWrites { get; } = new();
 
@@ -593,6 +597,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     /// <summary>Finds Synthesis's settings for the modlist.</summary>
     internal Synthesis.SynthesisConfigs SynthesisConfigs { get; set; }
+
+    /// <summary>Where the user let Synthesis patchers be built from.</summary>
+    internal TrustedSources SynthesisSources { get; set; } = new();
 
     /// <summary>What running the user's programs asks the user.</summary>
     public CustomPrograms.ProgramQuestions AskPrograms { get; } = new();

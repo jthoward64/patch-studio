@@ -461,6 +461,8 @@ internal static class Formats
 
     public static readonly CompositeFormat MountFailed = CompositeFormat.Parse(Strings.MountFailed);
 
+    public static readonly CompositeFormat SynthesisSourceIntro = CompositeFormat.Parse(Strings.SynthesisSourceIntro);
+
     public static readonly CompositeFormat SynthesisWritesIntro = CompositeFormat.Parse(Strings.SynthesisWritesIntro);
 
     public static readonly CompositeFormat ToolChangedFiles = CompositeFormat.Parse(Strings.ToolChangedFiles);

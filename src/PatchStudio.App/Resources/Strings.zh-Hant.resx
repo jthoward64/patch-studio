@@ -5040,6 +5040,19 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>仍然執行(_R)</value>
   </data>
+  <data name="SynthesisSourceTitle" xml:space="preserve">
+    <value>從新來源建置補丁器</value>
+  </data>
+  <data name="SynthesisSourceIntro" xml:space="preserve">
+    <value>{0} 從未在這部電腦上從此來源建置過：
+
+{1}
+
+其中的程式碼在建置時就能在這部電腦上做你能做的任何事。僅在信任它時建置。</value>
+  </data>
+  <data name="SynthesisSourceConfirm" xml:space="preserve">
+    <value>仍然建置(_B)</value>
+  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>正在儲存專案…</value>
   </data>

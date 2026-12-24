@@ -5040,6 +5040,19 @@
   <data name="SynthesisWritesConfirm" xml:space="preserve">
     <value>_Lancer quand même</value>
   </data>
+  <data name="SynthesisSourceTitle" xml:space="preserve">
+    <value>Compiler un patcher d’une nouvelle source</value>
+  </data>
+  <data name="SynthesisSourceIntro" xml:space="preserve">
+    <value>{0} n’a jamais été compilé depuis cette source sur cet ordinateur :
+
+{1}
+
+Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordinateur, dès la compilation. Ne le compilez que si vous lui faites confiance.</value>
+  </data>
+  <data name="SynthesisSourceConfirm" xml:space="preserve">
+    <value>_Compiler quand même</value>
+  </data>
   <data name="SavingProject" xml:space="preserve">
     <value>Enregistrement du projet…</value>
   </data>

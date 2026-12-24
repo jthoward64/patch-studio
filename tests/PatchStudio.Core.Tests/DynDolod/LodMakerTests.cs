@@ -185,6 +185,10 @@ public sealed class LodMakerTests : IDisposable
         Status(session).ShouldBe((true, false, false));
         Made("meshes/terrain/rock.bto").ShouldBe("rock texture in detail\n");
 
+        // nothing starts in a folder that is not there
+        Should.Throw<LodFailedException>(() => new LodMaker(session, _program, Tree.Path("cache"), _ => new ShellHost(Tree.Path("gone")), _ => null)
+            .Run("d", Mod, cancel: TestContext.Current.CancellationToken)).InnerException.ShouldBeAssignableTo<ToolFailedException>();
+
         File.Delete(Tree.Path("apps/DynDOLOD/TexGenx64.exe"));
         Should.Throw<LodFailedException>(() => Run(session)).Failure.ShouldBe(LodFailure.NoTexGen);
     }

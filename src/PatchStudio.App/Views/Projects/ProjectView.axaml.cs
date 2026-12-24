@@ -182,6 +182,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Synthesis.SynthesisPickerWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskSynthesisSettings.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new Synthesis.SynthesisSettingsWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
+            project.AskSynthesisSource.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskSynthesisWrites.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.BuiltMod.NewMod.RegisterHandler(async context =>

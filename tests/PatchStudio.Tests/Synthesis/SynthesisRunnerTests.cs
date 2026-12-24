@@ -110,6 +110,63 @@ public sealed class SynthesisRunnerTests
     });
 
     [Fact]
+    public Task ALayerWhosePatchersSourceWasNeverTrustedHereAsksOnceAndBuildsNothingUntilItIsAlsoWhenEveryLayerIsBuilt() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Weight = 10;
+        var folder = game.Tree.Dir("patcher");
+        foreach (var file in Directory.EnumerateFiles(FixturePatchers.Folder("SynthesisFixture")))
+        {
+            File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor listed").ConfigureAwait(true);
+        project.SynthesisCache = game.Tree.Path("synthesis");
+        using var picking = project.AskSynthesisPatcher.RegisterHandler(context =>
+        {
+            (context.Input.FromFolder, context.Input.Folder, context.Input.Project) = (true, folder, "SynthesisFixture.csproj");
+            context.SetOutput(true);
+        });
+        using var settling = project.AskSynthesisSettings.RegisterHandler(context => context.SetOutput(true));
+        using var warning = project.AskSynthesisWrites.RegisterHandler(context => context.SetOutput(true));
+        List<string> asked = [];
+        var trusted = false;
+        using var trusting = project.AskSynthesisSource.RegisterHandler(context =>
+        {
+            asked.Add(context.Input.Text);
+            context.SetOutput(trusted);
+        });
+        await project.Layers.AddSynthesis.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Count == 2, "the patcher's layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        asked.ShouldBeEmpty();
+        var layer = project.Session!.Active.ShouldNotBeNull().Id;
+        LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == layer);
+        await Ui.Until(() => Row() is { CanBuild: true }, "the layer's row").ConfigureAwait(true);
+
+        // as on another computer
+        project.SynthesisSources = new();
+        project.SynthesisCache = game.Tree.Path("elsewhere");
+        await File.WriteAllTextAsync(Path.Combine(folder, "Added.cs"), "", TestContext.Current.CancellationToken).ConfigureAwait(true);
+        project.Session!.StalenessOf(layer).Stale.ShouldBeTrue();
+        await project.Layers.Build.Execute(Row()!).ToTask().ConfigureAwait(true);
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+
+        asked.Count.ShouldBe(2);
+        asked.ShouldAllBe(t => t.Contains(folder, StringComparison.Ordinal) && t.Contains("SynthesisFixture.csproj", StringComparison.Ordinal));
+        Directory.Exists(project.SynthesisCache).ShouldBeFalse();
+        project.Session!.StalenessOf(layer).Stale.ShouldBeTrue();
+
+        trusted = true;
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !project.Session!.StalenessOf(layer).Stale, "the layer built", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        asked.Count.ShouldBe(3);
+        await File.WriteAllTextAsync(Path.Combine(folder, "More.cs"), "", TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !project.Session!.StalenessOf(layer).Stale, "the layer built again", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        asked.Count.ShouldBe(3);
+    });
+
+    [Fact]
     public Task WhatTheFormSetsReachesThePatcherAndRunAgainOpensTheFormOnIt() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

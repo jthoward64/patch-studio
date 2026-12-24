@@ -10,7 +10,7 @@ using PatchStudio.Core.Modlists;
 namespace PatchStudio.Core.Export;
 
 /// <summary>One <c>.zip</c> laid out like the data folder, with a Mod Organizer 2 <c>meta.ini</c>, replacing whatever file is at its path; the last
-/// archive stays until the new one is whole.</summary>
+/// archive stays until the new one is whole, and when the export is incomplete.</summary>
 /// <param name="Archive">The archive's full path.</param>
 public sealed record ExportArchive(string Archive) : ExportTarget
 {
@@ -20,9 +20,14 @@ public sealed record ExportArchive(string Archive) : ExportTarget
 
     internal override ExportResult Place(ExportResult result, OutputFiles output, Guid project)
     {
+        var replaces = File.Exists(Archive);
+        if (replaces && !result.Complete)
+        {
+            return result with { Files = [] };
+        }
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(Archive))!);
         List<Problem> lost = [];
-        ReplacedFile.Write(Archive, temporary =>
+        var kept = ReplacedFile.Write(Archive, temporary =>
         {
             using var zipped = ZipFile.Open(temporary, ZipArchiveMode.Create);
             var packed = new List<KeyValuePair<string, string?>>();
@@ -47,8 +52,8 @@ public sealed record ExportArchive(string Archive) : ExportTarget
                 using var marker = new MemoryStream(Encoding.UTF8.GetBytes(string.Join('\n', ExportedFolder.Marked(project, packed)) + "\n"));
                 zipped.Add(ExportedMods.Marker, marker, null);
             }
-            return null;
-        });
-        return result with { Files = [Path.GetFileName(Archive)], Problems = [.. result.Problems, .. lost], Complete = result.Complete && lost.Count == 0 };
+            return replaces ? lost.FirstOrDefault() : null;
+        }) is not null;
+        return result with { Files = kept ? [] : [Path.GetFileName(Archive)], Problems = [.. result.Problems, .. lost], Complete = result.Complete && lost.Count == 0 };
     }
 }

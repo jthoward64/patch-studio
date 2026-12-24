@@ -130,6 +130,64 @@ public sealed class ExportRunTests
         archive.Entries.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void AnArchiveExportWhoseWriterFailsLeavesTheLastGoodArchive()
+    {
+        using var tree = new TempTree();
+        var writer = new Scripted("cfg", ["a.ini"], "good");
+        var session = Session(tree, writer);
+        Write(session, tree.Path("zip"), "Out", true).Files.ShouldBe(["Out.zip"]);
+        var before = File.ReadAllBytes(tree.Path("zip/Out.zip"));
+        writer.Fails = true;
+
+        var result = Write(session, tree.Path("zip"), "Out", true);
+
+        result.Complete.ShouldBeFalse();
+        result.Files.ShouldBeEmpty();
+        result.Problems.ShouldHaveSingleItem().ShouldBeOfType<WriterFailed>();
+        File.ReadAllBytes(tree.Path("zip/Out.zip")).ShouldBe(before);
+        Directory.GetFiles(tree.Path("zip")).Select(Path.GetFileName).ShouldBe(["Out.zip"]);
+    }
+
+    [Fact]
+    public void AnArchiveExportALayersFileIsGoneFromLeavesTheLastGoodArchive()
+    {
+        using var tree = new TempTree();
+        var archive = tree.File("Out.zip", "the last good one");
+        var output = new OutputFiles();
+        output.WriteText("a.ini", "text");
+        output.Add(new LayerFiles(new Dictionary<string, LayerFile> { ["b.ini"] = new(1, DateTime.UnixEpoch, "") }, new Watched(() => { })));
+
+        var result = new ExportArchive(archive).Place(new ExportResult(["a.ini", "b.ini"], []), output, Guid.NewGuid());
+
+        result.Problems.ShouldBe([new LayerFileGone("b.ini")]);
+        result.Complete.ShouldBeFalse();
+        result.Files.ShouldBeEmpty();
+        File.ReadAllText(archive).ShouldBe("the last good one");
+    }
+
+    [Fact]
+    public void AFolderExportListsWhatItIsAboutToWriteBeforeItWritesAnyOfIt()
+    {
+        using var tree = new TempTree();
+        var folder = tree.Path("out");
+        tree.File("out/old.ini", "");
+        tree.File("out/theirs.ini", "theirs");
+        tree.File($"out/{ExportedMods.Marker}", "old.ini\n");
+        IReadOnlySet<string> listed = new HashSet<string>();
+        var output = new OutputFiles();
+        output.WriteText("theirs.ini", "");
+        output.WriteText("z.ini", "");
+        output.Add(new LayerFiles(new Dictionary<string, LayerFile> { ["b.ini"] = new(1, DateTime.UnixEpoch, "") }, new Watched(() => listed = ExportedMods.Listed(folder))));
+
+        var result = new ExportFolder(folder).Place(new ExportResult(["b.ini", "theirs.ini", "z.ini"], []), output, Guid.NewGuid());
+
+        listed.ShouldBe(["old.ini", "b.ini", "z.ini"], ignoreOrder: true);
+        result.Files.ShouldBe(["z.ini"]);
+        ExportedMods.Listed(folder).ShouldBe(["old.ini", "z.ini"], ignoreOrder: true);
+        File.ReadAllText(tree.Path("out/theirs.ini")).ShouldBe("theirs");
+    }
+
     // a folder made read-only fails placing on Linux, where the tests run
     [Fact]
     [SupportedOSPlatform("linux")]
@@ -233,6 +291,20 @@ public sealed class ExportRunTests
 
     private static string MetaText() =>
         $"[General]{Environment.NewLine}gameName=SkyrimSE{Environment.NewLine}modid=0{Environment.NewLine}version={Today()}{Environment.NewLine}comments=Made with PatchStudio{Environment.NewLine}";
+
+    // a layer's files that are gone, telling when one is read
+    private sealed class Watched(Action read) : ILayerContent
+    {
+        public Result<T> Read<T>(string path, LayerFile file, Func<string, T> open)
+        {
+            read();
+            return new LayerFileGone(path);
+        }
+
+        public IDisposable Hold() => throw new NotSupportedException();
+
+        public IPinnedContent Pin() => throw new NotSupportedException();
+    }
 
     // a config writer writing the named files with the given text, then failing when asked to
     private sealed class Scripted(string id, string[] names, string contents) : IWriter

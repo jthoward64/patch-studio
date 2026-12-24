@@ -3421,7 +3421,7 @@
     <value>Opciones de vista</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Escribe un filtro y pulsa Intro para añadirlo, como in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:extremidades, only:cuerpo, kw:ArmorHeavy, trait:SAKR, flag:hecho, named:, playable: o edited:. Empieza con - para los registros sin ello, como -kw:ArmorHeavy o -named:</value>
+    <value>Escribe un filtro y pulsa Intro para añadirlo, como in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:extremidades, only:cuerpo, kw:ArmorHeavy, trait:SAKR, flag:hecho, named:, playable: o edited:. Empieza con - para los registros sin ello, como -kw:ArmorHeavy o -named:. flag y edited no se pueden invertir</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Cubierto</value>
@@ -7734,5 +7734,14 @@
   </data>
   <data name="LipsOwnFiles" xml:space="preserve">
     <value>Archivos de voz creados hasta ahora: {0}</value>
+  </data>
+  <data name="RecordsNoneListed" xml:space="preserve">
+    <value>Ningún registro coincide con la búsqueda y los filtros.</value>
+  </data>
+  <data name="RecordsNoneOfKind" xml:space="preserve">
+    <value>No hay registros de este tipo.</value>
+  </data>
+  <data name="ChipTypedUnknown" xml:space="preserve">
+    <value>{0}: no es un filtro, así que se busca como texto. ¿Querías decir {1}:?</value>
   </data>
 </root>

@@ -3403,7 +3403,7 @@
     <value>Параметры вида</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Введите фильтр и нажмите Enter, например in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:конечности, only:тело, kw:ArmorHeavy, trait:SAKR, flag:готово, named:, playable: или edited:. Начните с -, чтобы показать записи без него, например -kw:ArmorHeavy или -named:</value>
+    <value>Введите фильтр и нажмите Enter, например in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:конечности, only:тело, kw:ArmorHeavy, trait:SAKR, flag:готово, named:, playable: или edited:. Начните с -, чтобы показать записи без него, например -kw:ArmorHeavy или -named:. flag и edited обратить нельзя</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Закрыто</value>
@@ -7734,5 +7734,14 @@
   </data>
   <data name="LipsOwnFiles" xml:space="preserve">
     <value>Создано файлов озвучки на данный момент: {0}</value>
+  </data>
+  <data name="RecordsNoneListed" xml:space="preserve">
+    <value>Нет записей, подходящих под поиск и фильтры.</value>
+  </data>
+  <data name="RecordsNoneOfKind" xml:space="preserve">
+    <value>Записей этого типа нет.</value>
+  </data>
+  <data name="ChipTypedUnknown" xml:space="preserve">
+    <value>{0}: не фильтр, поэтому ищется как текст. Возможно, вы имели в виду {1}:?</value>
   </data>
 </root>

@@ -236,6 +236,53 @@ public sealed class RecordListFilterTests
         window.Close();
     });
 
+    [Fact]
+    public Task AListTheSearchAndFiltersEmptySaysSoAndClearsThemAndATypeWithNoRecordsSaysThat() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        game.Mod("Wardrobe").Armors.AddNew("Boots").Name = "Boots";
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 600, Content = view };
+        window.Show();
+        var (none, noneOfKind) = (view.FindControl<Control>("NoneListed")!, view.FindControl<Control>("NoneOfKind")!);
+        (none.IsVisible, noneOfKind.IsVisible).ShouldBe((false, false));
+
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Plugin, "Wardrobe.esp").ConfigureAwait(true), FacetState.Include);
+        records.Search = "zzz";
+        await Ui.Until(() => none.IsEffectivelyVisible, "the empty list to say why").ConfigureAwait(true);
+        noneOfKind.IsVisible.ShouldBeFalse();
+
+        Press(view.FindControl<Button>("ClearNarrowing")!);
+        await Ui.Until(() => records.Rows.Count == 2 && !none.IsVisible, "every armor back").ConfigureAwait(true);
+        (records.Search, records.Filters.HasChips).ShouldBe(("", false));
+
+        records.Kind = records.Kinds.Single(k => k.Name == "Book");
+        await Ui.Until(() => noneOfKind.IsVisible, "that there are no books").ConfigureAwait(true);
+        none.IsVisible.ShouldBeFalse();
+        window.Close();
+    });
+
+    [Fact]
+    public Task AMistypedFilterPrefixStaysASearchAndNamesTheRealOne() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+
+        records.Search = "kwd:Foo";
+        await records.SubmitSearch().ConfigureAwait(true);
+
+        (records.Search, records.TypedProblem).ShouldBe(("kwd:Foo", Formats.Format(Formats.ChipTypedUnknown, "kwd", "kw")));
+        records.Search = "";
+        records.TypedProblem.ShouldBeNull();
+    });
+
     // the flyout's sections, laid out
     private static ItemsControl Open(Button button)
     {

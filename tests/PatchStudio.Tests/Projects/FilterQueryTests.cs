@@ -61,7 +61,23 @@ public sealed class FilterQueryTests
     }
 
     [Theory]
+    [InlineData("kwd:Foo", "kwd", "kw")]
+    [InlineData("-keywords:Foo", "keywords", "keyword")]
+    [InlineData("Plugni:Foo", "Plugni", null)]
+    [InlineData("plugi:Foo", "plugi", "plugin")]
+    [InlineData("tarit:Foo", "tarit", null)]
+    [InlineData("play:", "play", "playable")]
+    public void AMistypedPrefixStaysASearchThatNamesTheNearestOne(string text, string typed, string? meant)
+    {
+        FilterQuery.Prefixed(text).ShouldBeFalse();
+
+        FilterQuery.Parse(text, Offers)?.Problem.ShouldBe(meant is null ? null : Formats.Format(Formats.ChipTypedUnknown, typed, meant));
+        (FilterQuery.Parse(text, Offers) is null).ShouldBe(meant is null);
+    }
+
+    [Theory]
     [InlineData("nord")]
+    [InlineData("000800:Skyrim.esm")]
     [InlineData("color:red")]
     [InlineData(":nord")]
     public void TextWithoutAKnownPrefixIsASearch(string text)

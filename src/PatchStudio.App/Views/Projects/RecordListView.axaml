@@ -149,6 +149,11 @@ SPDX-License-Identifier: GPL-3.0-only
       <pv:FilterChipsView Name="Chips" DataContext="{Binding Filters}" />
       <TextBlock Text="{x:Static res:Strings.RecordsPickType}" Classes="hint"
                  IsVisible="{Binding Kind, Converter={x:Static ObjectConverters.IsNull}}" />
+      <StackPanel Name="NoneListed" IsVisible="{Binding NoneListed}" HorizontalAlignment="Left">
+        <TextBlock Classes="hint" Text="{x:Static res:Strings.RecordsNoneListed}" TextWrapping="Wrap" />
+        <Button Name="ClearNarrowing" Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.RecordsClearFilters}" Command="{Binding ClearNarrowing}" />
+      </StackPanel>
+      <TextBlock Name="NoneOfKind" Classes="hint" Text="{x:Static res:Strings.RecordsNoneOfKind}" TextWrapping="Wrap" IsVisible="{Binding NoneOfKind}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Unreadable}" TextWrapping="Wrap" IsVisible="{Binding Unreadable, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>

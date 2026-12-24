@@ -3562,7 +3562,7 @@
     <value>View Options</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Press Enter to add a filter, such as in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:limbs, only:body, kw:ArmorHeavy, trait:SAKR, flag:done, named:, playable: or edited:. Prefix with - to exclude, such as -kw:ArmorHeavy or -named:</value>
+    <value>Press Enter to add a filter, such as in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:limbs, only:body, kw:ArmorHeavy, trait:SAKR, flag:done, named:, playable: or edited:. Prefix with - to exclude, such as -kw:ArmorHeavy or -named:. flag and edited cannot be excluded</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Covered</value>
@@ -7788,5 +7788,14 @@
   </data>
   <data name="LipsOwnFiles" xml:space="preserve">
     <value>Voice files made so far: {0}</value>
+  </data>
+  <data name="RecordsNoneListed" xml:space="preserve">
+    <value>No records match the search and filters.</value>
+  </data>
+  <data name="RecordsNoneOfKind" xml:space="preserve">
+    <value>There are no records of this type.</value>
+  </data>
+  <data name="ChipTypedUnknown" xml:space="preserve">
+    <value>{0}: is not a filter, so it is searched for as text. Did you mean {1}:?</value>
   </data>
 </root>

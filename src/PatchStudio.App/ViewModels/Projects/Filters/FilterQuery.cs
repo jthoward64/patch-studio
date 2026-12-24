@@ -13,7 +13,7 @@ internal static class FilterQuery
 
     /// <returns>
     /// The values of the kind on offer the text names: every one a name or editor ID equals, else the one whose name starts with it, else the one holding it; a
-    /// problem when it names none or several, or turns around a kind that cannot be. Null for text that is no filter.
+    /// problem when it names none or several, turns around a kind that cannot be, or has a mistyped prefix. Null for any other text that is no filter.
     /// </returns>
     /// <param name="text">What was typed.</param>
     /// <param name="offers">Every value on offer.</param>
@@ -21,7 +21,7 @@ internal static class FilterQuery
     {
         if (Split(text) is not var (kind, value, negated))
         {
-            return null;
+            return Nearest(text) is var (typed, meant) ? new TypedFilter([], false, Formats.Format(Formats.ChipTypedUnknown, typed, meant)) : null;
         }
         if (negated && !kind.Negatable)
         {
@@ -47,19 +47,41 @@ internal static class FilterQuery
     /// <returns>The kind the text names by its prefix; null for text that is no filter.</returns>
     public static FilterKind? KindOf(string text) => Split(text)?.Kind;
 
-    private static (FilterKind Kind, string Value, bool Negated)? Split(string text)
+    private static (FilterKind Kind, string Value, bool Negated)? Split(string text) =>
+        Parts(text) is var (prefix, value, negated) && FilterKinds.All.FirstOrDefault(k => k.Prefixes.Contains(prefix, StringComparer.OrdinalIgnoreCase)) is { } kind
+            ? (kind, value, negated)
+            : null;
+
+    private static (string Prefix, string Value, bool Negated)? Parts(string text)
     {
         var trimmed = text.Trim();
         var negated = trimmed.StartsWith('-', StringComparison.Ordinal);
         var body = negated ? trimmed[1..] : trimmed;
         var colon = body.IndexOf(':', StringComparison.Ordinal);
-        if (colon <= 0)
+        return colon <= 0 ? null : (body[..colon], body[(colon + 1)..].Trim(), negated);
+    }
+
+    // the prefix one letter off the one typed, else one it starts; shorter ones are too close to others to say
+    private static (string Typed, string Meant)? Nearest(string text)
+    {
+        if (Parts(text) is not var (typed, _, _) || typed.Length < 3)
         {
             return null;
         }
-        var prefix = body[..colon];
-        return FilterKinds.All.FirstOrDefault(k => k.Prefixes.Contains(prefix, StringComparer.OrdinalIgnoreCase)) is { } kind
-            ? (kind, body[(colon + 1)..].Trim(), negated)
+        List<string> prefixes = [.. FilterKinds.All.SelectMany(k => k.Prefixes)];
+        return (prefixes.FirstOrDefault(p => OneOff(typed.ToUpperInvariant(), p.ToUpperInvariant())) ?? prefixes.FirstOrDefault(p => p.StartsWith(typed, StringComparison.OrdinalIgnoreCase))) is { } meant
+            ? (typed, meant)
             : null;
+    }
+
+    // whether one letter changed, added or left out makes one the other
+    private static bool OneOff(string a, string b)
+    {
+        if (Math.Abs(a.Length - b.Length) > 1)
+        {
+            return false;
+        }
+        var same = a.AsSpan().CommonPrefixLength(b);
+        return a.AsSpan(Math.Min(a.Length, same + (a.Length >= b.Length ? 1 : 0))).SequenceEqual(b.AsSpan(Math.Min(b.Length, same + (b.Length >= a.Length ? 1 : 0))));
     }
 }

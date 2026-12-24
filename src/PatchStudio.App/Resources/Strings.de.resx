@@ -3364,7 +3364,7 @@
     <value>Ansichtsoptionen</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>Geben Sie einen Filter ein und drücken Sie Eingabe, etwa in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:gliedmaßen, only:körper, kw:ArmorHeavy, trait:SAKR, flag:erledigt, named:, playable: oder edited:. Beginnen Sie mit - für die Records ohne es, etwa -kw:ArmorHeavy oder -named:</value>
+    <value>Geben Sie einen Filter ein und drücken Sie Eingabe, etwa in:Skyrim.esm, game:KID, outfit:GuardOutfit, race:nord, slot:32, slot:gliedmaßen, only:körper, kw:ArmorHeavy, trait:SAKR, flag:erledigt, named:, playable: oder edited:. Beginnen Sie mit - für die Records ohne es, etwa -kw:ArmorHeavy oder -named:. flag und edited lassen sich nicht umkehren</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>Bedeckt</value>
@@ -7734,5 +7734,14 @@
   </data>
   <data name="LipsOwnFiles" xml:space="preserve">
     <value>Bisher erstellte Sprachdateien: {0}</value>
+  </data>
+  <data name="RecordsNoneListed" xml:space="preserve">
+    <value>Keine Datensätze passen zu Suche und Filtern.</value>
+  </data>
+  <data name="RecordsNoneOfKind" xml:space="preserve">
+    <value>Es gibt keine Datensätze dieses Typs.</value>
+  </data>
+  <data name="ChipTypedUnknown" xml:space="preserve">
+    <value>{0}: ist kein Filter und wird daher als Text gesucht. Meinten Sie {1}:?</value>
   </data>
 </root>

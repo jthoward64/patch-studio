@@ -91,6 +91,11 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         ReplaceLinks = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ReplaceEverywhere = ReactiveCommand.Create<RecordRowViewModel?, RecordRowViewModel?>(row => row);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
+        ClearNarrowing = ReactiveCommand.Create(() =>
+        {
+            Search = "";
+            Filters.ClearAll.Run();
+        });
         _subscriptions.Add(Filters);
         Saved = new SavedFiltersViewModel(saved, Filters, this);
         _subscriptions.Add(Saved);
@@ -120,9 +125,15 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
                 Summary = Formats.Format(Formats.RecordsSummary, _visibleRows.Count);
                 MarkPossible();
                 ScrollListed();
+                RaiseEmpty();
             }));
         // after the rows are filtered, as a filter that lists the same rows changes none
-        _subscriptions.Add(filters.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => MarkPossible()));
+        _subscriptions.Add(filters.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ =>
+        {
+            MarkPossible();
+            RaiseEmpty();
+        }));
+        _subscriptions.Add(Filters.WhenAnyValue(f => f.Preparing).Subscribe(_ => RaiseEmpty()));
         var loads = this.WhenAnyValue(l => l.Kind)
             .Merge(_reloads.Select(_ => Kind))
             .Where(k => k is not null)
@@ -144,6 +155,12 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         _subscriptions.Add(_listRequests.Latest((request, _) => ListedOf(listed, request.Records))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => ShowListed(a.Request, a.Result, ProblemText.Optional(a.Error))));
+    }
+
+    private void RaiseEmpty()
+    {
+        this.RaisePropertyChanged(nameof(NoneListed));
+        this.RaisePropertyChanged(nameof(NoneOfKind));
     }
 
     private void MarkPossible()
@@ -235,8 +252,21 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         {
             field = value;
             this.RaisePropertyChanged(nameof(Status));
+            RaiseEmpty();
         }
     }
+
+    /// <summary>Whether the type has records but the search and filters leave none of them.</summary>
+    public bool NoneListed => Settled && _rows.Count > 0 && _visibleRows.Count == 0;
+
+    /// <summary>Whether the modlist has no record of the type.</summary>
+    public bool NoneOfKind => Settled && _rows.Count == 0;
+
+    // whether the rows are what the type, search and filters leave
+    private bool Settled => Reading is null && _listed is not null && !Filters.Preparing;
+
+    /// <summary>Clears the search and the filters.</summary>
+    public ReactiveCommand<Unit, Unit> ClearNarrowing { get; }
 
     public string? Error
     {
@@ -768,6 +798,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         {
             ScrollTo(first);
         }
+        RaiseEmpty();
         RefreshListed();
         _stackRequests.OnNext(Unit.Default);
         RevealListed();

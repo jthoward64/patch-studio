@@ -3424,7 +3424,7 @@
     <value>檢視選項</value>
   </data>
   <data name="RecordsSearchTip" xml:space="preserve">
-    <value>輸入篩選條件並按 Enter 新增，例如 in:Skyrim.esm、game:KID、outfit:GuardOutfit、race:nord、slot:32、slot:limbs、only:body、kw:ArmorHeavy、trait:SAKR、flag:done、named:、playable: 或 edited:。以 - 開頭則顯示不具有它的記錄，例如 -kw:ArmorHeavy 或 -named:</value>
+    <value>輸入篩選條件並按 Enter 新增，例如 in:Skyrim.esm、game:KID、outfit:GuardOutfit、race:nord、slot:32、slot:limbs、only:body、kw:ArmorHeavy、trait:SAKR、flag:done、named:、playable: 或 edited:。以 - 開頭則顯示不具有它的記錄，例如 -kw:ArmorHeavy 或 -named:。flag 和 edited 無法反轉</value>
   </data>
   <data name="Mesh3DRaysCovered" xml:space="preserve">
     <value>已覆蓋</value>
@@ -7734,5 +7734,14 @@
   </data>
   <data name="LipsOwnFiles" xml:space="preserve">
     <value>目前已製作的語音檔：{0}</value>
+  </data>
+  <data name="RecordsNoneListed" xml:space="preserve">
+    <value>沒有符合搜尋和篩選條件的記錄。</value>
+  </data>
+  <data name="RecordsNoneOfKind" xml:space="preserve">
+    <value>沒有此類型的記錄。</value>
+  </data>
+  <data name="ChipTypedUnknown" xml:space="preserve">
+    <value>{0}: 不是篩選條件，因此以文字搜尋。您是否想輸入 {1}:？</value>
   </data>
 </root>

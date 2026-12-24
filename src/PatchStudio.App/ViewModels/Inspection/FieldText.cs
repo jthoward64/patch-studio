@@ -38,15 +38,17 @@ internal static class FieldText
     /// <summary>The field's value once every layer applies; a list entry a later layer took out as the last value it had, marked so.</summary>
     public static string? Effective(InspectedField field)
     {
-        var last = field.Values.Count - 1;
-        var value = At(field, last);
+        var value = At(field, field.Values.Count - 1);
         if (value is not null || field.Name is not ['[', ..])
         {
             return value;
         }
-        var had = Enumerable.Range(0, last).Reverse().Select(i => At(field, i)).OfType<string>().FirstOrDefault();
-        return had is null ? null : Formats.Format(Formats.InspectorRemoved, had);
+        return LastHeld(field) is { } had ? Formats.Format(Formats.InspectorRemoved, had) : null;
     }
+
+    /// <summary>The value in the last layer that has one.</summary>
+    public static string? LastHeld(InspectedField field) =>
+        Enumerable.Range(0, field.Values.Count).Reverse().Select(i => At(field, i)).OfType<string>().FirstOrDefault();
 
     /// <summary>Whether the layer differs from the one before it.</summary>
     public static bool ChangedAt(InspectedField field, int layer) => layer > 0 && At(field, layer) != At(field, layer - 1);

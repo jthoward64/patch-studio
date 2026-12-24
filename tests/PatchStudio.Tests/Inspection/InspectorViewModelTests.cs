@@ -48,8 +48,8 @@ public sealed class InspectorViewModelTests
             (Strings.EditWeight, "45", "Patch.esp", true, false),
             (Strings.EditArmorRating, "20", "Armory.esp", false, false),
             ("Keywords", Formats.Format(Formats.InspectorEntries, 2), "Edits", true, false),
-            ("", "ArmorHeavy (06BBD2:Skyrim.esm)", "Armory.esp", false, false),
-            ("", "Shiny (000800:Preview.esp)", "Edits", true, false),
+            ("ArmorHeavy (06BBD2:Skyrim.esm)", "ArmorHeavy (06BBD2:Skyrim.esm)", "Armory.esp", false, false),
+            ("Shiny (000800:Preview.esp)", "Shiny (000800:Preview.esp)", "Edits", true, false),
             ("Body template", "HeavyArmor; Body", "Armory.esp", false, false),
             ("Armor type", "HeavyArmor", "Armory.esp", false, false),
             ("First person flags", "Body", "Armory.esp", false, false),
@@ -90,14 +90,14 @@ public sealed class InspectorViewModelTests
 
         inspector.Show(Cuirass(layers, fields));
         await Ui.Until(() => inspector.Rows.Count > 0, "the cuirass's fields").ConfigureAwait(true);
-        Shown(inspector)[1].ShouldBe(("", Formats.Format(Formats.InspectorRemoved, "ArmorHeavy (06BBD2:Skyrim.esm)"), "Edits", true, false));
+        Shown(inspector)[1].ShouldBe(("ArmorHeavy (06BBD2:Skyrim.esm)", Formats.Format(Formats.InspectorRemoved, "ArmorHeavy (06BBD2:Skyrim.esm)"), "Edits", true, false));
 
         inspector.Search = "Shiny";
         await Ui.Until(() => inspector.Rows.Count == 2, "only the matching keyword", () => string.Join(" / ", Shown(inspector))).ConfigureAwait(true);
         Shown(inspector).ShouldBe(
         [
             ("Keywords", Formats.Format(Formats.InspectorEntries, 2), "Edits", true, false),
-            ("", "Shiny (000800:Preview.esp)", "Armory.esp", false, false),
+            ("Shiny (000800:Preview.esp)", "Shiny (000800:Preview.esp)", "Armory.esp", false, false),
         ]);
 
         inspector.Search = "first person";
@@ -190,7 +190,7 @@ public sealed class InspectorViewModelTests
         var rows = Shown(inspector);
         rows.ShouldContain((Strings.EditWeight, "40", "Patch.esp", true, false));
         rows.ShouldContain(("Keywords", Formats.Format(Formats.InspectorEntries, 2), "Keyword Item Distributor (KID)", true, false));
-        rows.ShouldContain(("", $"ArmorHeavy ({game.Keyword("ArmorHeavy")})", "Armory.esp", false, false));
+        rows.ShouldContain(($"ArmorHeavy ({game.Keyword("ArmorHeavy")})", $"ArmorHeavy ({game.Keyword("ArmorHeavy")})", "Armory.esp", false, false));
         rows.Single(r => r.Value.StartsWith("Shiny (", StringComparison.Ordinal)).SetBy.ShouldBe("Keyword Item Distributor (KID)");
         rows.ShouldNotContain(r => r.Name == "Major record flags raw");
     });

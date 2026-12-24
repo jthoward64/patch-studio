@@ -26,13 +26,11 @@ SPDX-License-Identifier: GPL-3.0-only
                  IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{x:Static res:Strings.InspectorEmpty}" Classes="hint"
                  IsVisible="{Binding Title, Converter={x:Static ObjectConverters.IsNull}}" />
-      <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}">
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
-          <CheckBox Content="{x:Static res:Strings.InspectorChangedOnly}" IsChecked="{Binding ChangedOnly}" />
-          <CheckBox Content="{x:Static res:Strings.InspectorHideHousekeeping}" IsChecked="{Binding HideHousekeeping}" />
-        </StackPanel>
-        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.InspectorSearch}" AutomationProperties.Name="{x:Static res:Strings.InspectorSearch}" />
-      </DockPanel>
+      <TextBox Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.InspectorSearch}" AutomationProperties.Name="{x:Static res:Strings.InspectorSearch}" />
+      <WrapPanel ItemSpacing="{StaticResource ToolbarSpacing}">
+        <CheckBox Content="{x:Static res:Strings.InspectorChangedOnly}" IsChecked="{Binding ChangedOnly}" />
+        <CheckBox Content="{x:Static res:Strings.InspectorHideHousekeeping}" IsChecked="{Binding HideHousekeeping}" />
+      </WrapPanel>
       <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Empty}" Classes="hint" TextWrapping="Wrap" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -40,24 +38,24 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataGrid Name="Fields" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
               GridLinesVisibility="None" HeadersVisibility="Column" CanUserResizeColumns="True" CanUserSortColumns="False">
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnField}" Width="240" x:DataType="vm:InspectorRowViewModel">
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnField}" Width="5*" MinWidth="70" x:DataType="vm:InspectorRowViewModel">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:InspectorRowViewModel">
-              <StackPanel Orientation="Horizontal" Margin="{Binding Indent}" VerticalAlignment="Center">
-                <Button Theme="{DynamicResource BorderlessButton}" Width="22" Padding="0" Command="{Binding Toggle}" IsVisible="{Binding CanExpand}"
+              <DockPanel Margin="{Binding Indent}" VerticalAlignment="Center">
+                <Button DockPanel.Dock="Left" Theme="{DynamicResource BorderlessButton}" Width="22" Padding="0" Command="{Binding Toggle}" IsVisible="{Binding CanExpand}"
                         ToolTip.Tip="{Binding ExpandTip}" AutomationProperties.Name="{Binding ExpandTip}">
                   <Panel>
                     <TextBlock Text="▾" IsVisible="{Binding Expanded}" />
                     <TextBlock Text="▸" IsVisible="{Binding !Expanded}" />
                   </Panel>
                 </Button>
-                <Panel Width="22" IsVisible="{Binding !CanExpand}" />
-                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Classes.layer="{Binding IsLayer}" />
-              </StackPanel>
+                <Panel DockPanel.Dock="Left" Width="22" IsVisible="{Binding !CanExpand}" />
+                <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes.layer="{Binding IsLayer}" />
+              </DockPanel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnValue}" Width="*" x:DataType="vm:InspectorRowViewModel">
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnValue}" Width="6*" MinWidth="100" x:DataType="vm:InspectorRowViewModel">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:InspectorRowViewModel">
               <TextBlock Text="{Binding Value}" ToolTip.Tip="{Binding Value}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis"
@@ -65,7 +63,13 @@ SPDX-License-Identifier: GPL-3.0-only
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static res:Strings.ColumnSetBy}" Binding="{Binding SetBy}" Width="200" x:DataType="vm:InspectorRowViewModel" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnSetBy}" ClipboardContentBinding="{Binding SetBy}" Width="4*" MinWidth="60" x:DataType="vm:InspectorRowViewModel">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:InspectorRowViewModel">
+              <TextBlock Text="{Binding SetBy}" ToolTip.Tip="{Binding SetBy}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

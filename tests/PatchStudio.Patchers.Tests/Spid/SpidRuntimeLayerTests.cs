@@ -346,6 +346,30 @@ public sealed class SpidRuntimeLayerTests
     }
 
     [Fact]
+    public void AFormFilterNeverFindsAKeywordNorOneInAFormList()
+    {
+        var race = _master.Races.AddNew("NordRace");
+        var town = _master.Factions.AddNew("TownFaction");
+        var human = _master.Keywords.AddNew("ActorTypeNPC");
+        var list = _master.FormLists.AddNew("Humans");
+        list.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(human.FormKey));
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        guard.Keywords = [human.ToLink()];
+        guard.Factions.Add(new RankPlacement { Faction = town.ToLink() });
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = """
+            Keyword = PS_All|NONE|ActorTypeNPC+TownFaction
+            Keyword = PS_List|NONE|Humans
+            Keyword = PS_Faction|NONE|TownFaction
+            """;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, race));
+
+        Keywords(layer, modlist, guard).ShouldBe(["PS_Faction"]);
+    }
+
+    [Fact]
     public void LinesThatTestAKeywordAnEarlierFrameworkMayGiveArePossibleAndOneThatGivesItIsCertain()
     {
         var race = _master.Races.AddNew("NordRace");

@@ -97,7 +97,7 @@ internal sealed class SpidNpc
     /// <summary>Whether the NPC has a form, its type worked out once.</summary>
     public Verdict Has(FormKey form) => Has(_matcher.Classify(form));
 
-    /// <summary>Whether the NPC has the form, as SPID's form filters and exclusive groups see it (LookupNPC.cpp:126-182).</summary>
+    /// <summary>Whether the NPC has the form, as SPID's form filters see it, which never find a keyword (LookupNPC.cpp:126-182).</summary>
     public Verdict Has(SpidFilterForm form) => form.Type switch
     {
         "Faction" => Listed(RecordList.Factions, form.Form),
@@ -111,7 +111,6 @@ internal sealed class SpidNpc
         "Armor" => Linked(RecordLink.Skin, form.Form),
         "Perk" => Listed(RecordList.Perks, form.Form),
         "FormList" => AnyMember(form.Form, []),
-        "Keyword" => _matcher.Modlist.KeywordEditorId(form.Form) is { } id ? Keyword(id) : Verdict.No,
         SpidFilterForm.PluginType => Verdicts.Of(_npc.FormKey.ModKey.FileName.String.Equals(form.Plugin, StringComparison.OrdinalIgnoreCase)
             || _npc.Link(RecordLink.Template)?.ModKey.FileName.String.Equals(form.Plugin, StringComparison.OrdinalIgnoreCase) == true),
         // a placed actor, a location, or a form of a type not found here

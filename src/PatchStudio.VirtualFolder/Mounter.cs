@@ -32,7 +32,8 @@ public static class Mounter
     internal static ProcessStartInfo Command(bool onHost, int? socket, IEnumerable<string> arguments)
     {
         var given = socket?.ToString(CultureInfo.InvariantCulture);
-        string[] host = !onHost ? [] : given is null ? ["--host", Name] : ["--host", $"--forward-fd={given}", $"--env={Socket}={given}", Name];
+        // the host lacks the sandbox's working folder
+        string[] host = !onHost ? [] : given is null ? ["--host", "--directory=/", Name] : ["--host", "--directory=/", $"--forward-fd={given}", $"--env={Socket}={given}", Name];
         var start = new ProcessStartInfo(onHost ? "flatpak-spawn" : Name, [.. host, .. arguments])
         {
             RedirectStandardInput = true,

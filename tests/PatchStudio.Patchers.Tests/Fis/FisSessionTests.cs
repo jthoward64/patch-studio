@@ -133,6 +133,30 @@ public sealed class FisSessionTests
     }
 
     [Fact]
+    public void ATagPickedOnANamedItemIsTheOnlyOneOfItsSlotPresentAndGivesWayToTheNextPicked()
+    {
+        var rule = _mod.InstanceNamingRules.AddNew("dn_PowerArmor");
+        rule.RuleSets.Add(new InstanceNamingRuleSet { Names = [new InstanceNamingRule { Name = "[PowerArmor]" }] });
+        var leg = Named(rule);
+        var (modlist, session) = Open();
+        var edited = new EffectiveContext(modlist.Context(leg), modlist);
+        void Pick(string tag)
+        {
+            foreach (var edit in session.Expand(edited, [Trait(session, tag)]).Where(e => e.Edit.Target == leg.FormKey).ToList())
+            {
+                edited.Apply(edit.Edit.Change);
+            }
+        }
+
+        Pick("PowerLegL");
+        (Trait(session, "PowerLegL").IsPresent(edited), Trait(session, "PowerArmor").IsPresent(edited)).ShouldBe((true, false));
+
+        Pick("T45");
+        edited.KeywordRefs.ShouldBe([new RuntimeKeyword("FIS_Tag_T45")]);
+        (Trait(session, "T45").IsPresent(edited), Trait(session, "PowerLegL").IsPresent(edited)).ShouldBe((true, false));
+    }
+
+    [Fact]
     public void ASlotLeftUnappliedKeepsTheNamesTagUnlessTheFirstReplacesBoth()
     {
         var leg = Leg("[PowerLegL] [PowerArmor] Leg");

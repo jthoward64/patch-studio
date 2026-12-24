@@ -25,12 +25,18 @@ internal sealed class FisInstanceNames(IModlistContext modlist)
     /// <summary>The name with the naming rule's words before it.</summary>
     public string? Visible(IRecordContext record) => Of(record).Visible;
 
-    /// <summary>Whether a loaded keyword gives the item some FIS tag in the slot.</summary>
+    /// <summary>Whether a keyword gives the item some FIS tag in the slot.</summary>
     public bool HasSlotKeyword(IRecordContext record, bool second) => second ? Of(record).Second : Of(record).First;
 
-    /// <summary>The loaded keywords that give the item a FIS tag in the slot.</summary>
-    public IEnumerable<(Mutagen.Bethesda.Plugins.FormKey Form, string EditorId)> SlotKeywords(IRecordContext record, bool second) =>
-        record.Keywords.Select(k => (k, modlist.KeywordEditorId(k) ?? "")).Where(k => FisKeywords.IsSlot(k.Item2, second));
+    /// <summary>The keywords that give the item a FIS tag in the slot, those only the game or an Edit makes included.</summary>
+    public IEnumerable<(KeywordRef Keyword, string EditorId)> SlotKeywords(IRecordContext record, bool second) =>
+        record.KeywordRefs.Select(k => (k, EditorId(k))).Where(k => FisKeywords.IsSlot(k.Item2, second));
+
+    private string EditorId(KeywordRef keyword) => keyword switch
+    {
+        KeywordForm loaded => modlist.KeywordEditorId(loaded.Form) ?? "",
+        RuntimeKeyword runtime => runtime.EditorId,
+    };
 
     private Seen Of(IRecordContext record)
     {

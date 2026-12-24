@@ -86,9 +86,9 @@ internal static class FisNaming
             yield break;
         }
         var keyword = FisKeywords.For(tag, second);
-        foreach (var (form, _) in names.SlotKeywords(record, second).Where(k => k.EditorId != keyword))
+        foreach (var (held, _) in names.SlotKeywords(record, second).Where(k => k.EditorId != keyword))
         {
-            yield return new TraitEdit(owner, new Edit(record.FormKey, new RemoveKeyword(new KeywordForm(form))));
+            yield return new TraitEdit(owner, new Edit(record.FormKey, new RemoveKeyword(held)));
         }
         yield return new TraitEdit(owner, new Edit(record.FormKey, new AddKeyword(new RuntimeKeyword(keyword))));
         yield return new TraitEdit(owner, new Edit(rule, new AddNamingRuleEntry(second ? 1 : 0, $"[{tag}]", [new RuntimeKeyword(keyword)])));

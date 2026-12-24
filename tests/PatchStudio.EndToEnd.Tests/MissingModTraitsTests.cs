@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -38,12 +39,37 @@ public sealed class MissingModTraitsTests
         var session = SkyrimMo2.Open(modlist, Project.Of([]), SessionOptions.Default with { OffersMissing = true });
 
         session.Do([new ApplyTrait("outfit:AND_Bra", [top.FormKey])]);
-        session.Plan().MissingMasters(session.Modlist).ShouldBeEmpty();
+        session.PluginShape()!.Missing.ShouldBeEmpty();
         session.IntoNewLayer("kid");
         session.Do([new ApplyTrait("outfit:EroticArmor", [top.FormKey])]);
 
-        session.Plan().MissingMasters(session.Modlist).ShouldBeEmpty();
+        session.PluginShape()!.Missing.ShouldBeEmpty();
         session.Retype([session.ActiveLayer!], EspWriter.Id);
-        session.Plan().MissingMasters(session.Modlist).ShouldBe([ModKey.FromFileName("SexLabAroused.esm")]);
+        session.PluginShape()!.Missing.ShouldBe([ModKey.FromFileName("SexLabAroused.esm")]);
+    }
+
+    [Fact]
+    public void APluginExportNamesAMissingPluginAnyRecordItWritesRefersTo()
+    {
+        using var game = new SkyrimMo2();
+        var list = game.Mod("Armory").LeveledItems.AddNew("Loot");
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+        var gone = ModKey.FromFileName("Gone.esp");
+
+        session.Do([new AddRule(new Edit(list.FormKey, new DistributeItem(new FormKey(gone, 0x800))))]);
+
+        session.PluginShape()!.Missing.ShouldBe([gone]);
+    }
+
+    [Fact]
+    public void AProjectThatOnlyCreatesRecordsStillSaysWhatItsPluginNeeds()
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory");
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+
+        session.Do([new CreateRecord("Location", new FormKey(ProjectRecords.Plugin, 0x800), "PS_Den")]);
+
+        session.PluginShape()!.NewRecords.ShouldBe(1);
     }
 }

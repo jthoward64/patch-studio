@@ -58,8 +58,9 @@ internal sealed class SessionExport
     /// <summary>What a plugin export would need of its plugins; null when the Plugin target writes nothing.</summary>
     public PluginShape? PluginShape()
     {
-        var edits = Plan().Assignments.Where(a => a.Writer.Info.Id == EspWriter.Id).SelectMany(a => a.Edits).Select(e => e.Edit).ToList();
-        return edits.Count == 0 ? null : _plugin.Shape(new WriteRequest(edits, _records.KnownNow(), _modlist, new MemoryFiles(), "Shape"));
+        // one with no Edits still writes the records the project creates
+        var plugin = Plan().Assignments.Where(a => a.Writer.Info.Id == EspWriter.Id).ToList();
+        return plugin.Count == 0 ? null : _plugin.Shape(new WriteRequest([.. plugin.SelectMany(a => a.Edits).Select(e => e.Edit)], _records.KnownNow(), _modlist, new MemoryFiles(), "Shape"));
     }
 
     /// <summary>Writes each target in use to a file under its output name, and the files enabled generated layers hold, a later layer's over an earlier

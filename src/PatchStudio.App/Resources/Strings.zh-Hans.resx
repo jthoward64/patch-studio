@@ -1810,7 +1810,7 @@
     <value>需要 {0}，但它未安装：在安装之前它在游戏中不起作用</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>该 plugin 需要 {0} 作为 master，但它未安装，因此不会加载。配置文件则会跳过这些关键字。</value>
+    <value>该 plugin 需要 {0} 作为 master，但它未安装，因此不会加载。配置文件则会跳过来自它的内容。</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>取消</value>

@@ -1873,7 +1873,7 @@
     <value>Requires {0} (not installed); no effect in game without it</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>The plugin will not load; missing masters: {0}. Config files skip the affected keywords.</value>
+    <value>The plugin will not load; missing masters: {0}. Config files skip anything from them.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancel</value>

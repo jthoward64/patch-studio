@@ -3,7 +3,6 @@
 
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
-using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 
 namespace PatchStudio.Core.Export;
@@ -25,15 +24,6 @@ public sealed record ExportPlan(IReadOnlyList<WriterAssignment> Assignments, IRe
 
     /// <summary>Why each of the project's filtered rules not in <see cref="Rules"/> is written record by record.</summary>
     public IReadOnlyList<Problem> Notes { get; init; } = [];
-
-    /// <summary>Plugins the load order lacks that a plugin written from the plan needs as masters, for keywords of mods not installed.</summary>
-    /// <remarks>Config files name such keywords harmlessly; a plugin missing a master does not load at all.</remarks>
-    public IReadOnlyList<ModKey> MissingMasters(IModlistContext modlist) =>
-    [
-        .. Assignments.Where(a => a.Writer.Info.Id == EspWriter.Id)
-            .SelectMany(a => a.Edits).Select(e => e.Edit.Change).OfType<AddKeyword>().Select(a => a.Keyword).OfType<KeywordForm>()
-            .Select(k => k.FormKey.ModKey).Where(m => !modlist.IsActive(m)).Distinct(),
-    ];
 
     /// <summary>Each target's Edits written by its writer alone; every record the project creates is written by the target that creates records.</summary>
     /// <param name="targets">Each target's writer, null when it is not installed, with the Edits of its layers.</param>

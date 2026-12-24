@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
+
 namespace PatchStudio.Core.Export;
 
 /// <summary>How a plugin export lays its records out over plugins.</summary>
@@ -23,6 +25,9 @@ public sealed record PluginLayout(bool Split = false, bool Light = false, bool S
 /// <param name="LightCapacity">How many records a light plugin can create; 0 when the game has none.</param>
 public sealed record PluginShape(int Masters, int Plugins, int NewRecords, int LightCapacity)
 {
+    /// <summary>The masters the load order lacks. Config files name their forms harmlessly; a plugin missing a master does not load at all.</summary>
+    public IReadOnlyList<ModKey> Missing { get; init; } = [];
+
     public bool OverMasters => Masters > PluginLayout.MasterLimit;
 
     public bool OverLight => NewRecords > LightCapacity;

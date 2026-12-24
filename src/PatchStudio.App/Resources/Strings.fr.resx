@@ -1798,7 +1798,7 @@
     <value>Nécessite {0}, qui n'est pas installé : ne fait rien en jeu tant qu'il ne l'est pas</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>Le plugin a besoin de {0} comme maître, qui n'est pas installé, il ne se chargera donc pas. Les fichiers de configuration ignorent plutôt ces mots-clés.</value>
+    <value>Le plugin a besoin de {0} comme maître, qui n'est pas installé, il ne se chargera donc pas. Les fichiers de configuration ignorent ce qui en provient.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Annuler</value>

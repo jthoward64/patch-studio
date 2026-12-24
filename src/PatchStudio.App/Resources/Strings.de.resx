@@ -1783,7 +1783,7 @@
     <value>Benötigt {0}, das nicht installiert ist: Es bewirkt im Spiel nichts, bis es installiert ist</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>Das Plugin braucht {0} als Master, der nicht installiert ist, daher lädt es nicht. Config-Dateien überspringen diese Schlüsselwörter stattdessen.</value>
+    <value>Das Plugin braucht {0} als Master, der nicht installiert ist, daher lädt es nicht. Config-Dateien überspringen alles, was daraus stammt.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Abbrechen</value>

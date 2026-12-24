@@ -1819,7 +1819,7 @@
     <value>Necesita {0}, que no está instalado: no hace nada en el juego hasta que lo esté</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>El plugin necesita {0} como máster, que no está instalado, así que no se cargará. Los archivos de configuración omiten estas palabras clave.</value>
+    <value>El plugin necesita {0} como máster, que no está instalado, así que no se cargará. Los archivos de configuración omiten lo que proviene de ahí.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancelar</value>

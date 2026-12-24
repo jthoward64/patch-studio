@@ -90,8 +90,11 @@ public sealed class EspWriter(
         var light = LightRange(built.Patch);
         var records = Weigh(built, _mutator.Records(built.Patch));
         var split = Lay(built, records, keyOf, new PluginLayout(Split: true));
-        return new PluginShape(
-            Masters(built.Patch, built.Winners.Values).Count(), split.Parts.Count, records.Count(r => r.Created), light is { } high ? (int)(high - Low() + 1) : 0);
+        List<ModKey> masters = [.. Masters(built.Patch, built.Winners.Values)];
+        return new PluginShape(masters.Count, split.Parts.Count, records.Count(r => r.Created), light is { } high ? (int)(high - Low() + 1) : 0)
+        {
+            Missing = [.. masters.Where(m => !_loadIndex.Value.ContainsKey(m))],
+        };
     }
 
     // created: the key in the patch of each record the project creates, by its placeholder; defined: the key of each keyword it defines, by editor ID

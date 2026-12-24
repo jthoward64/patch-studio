@@ -322,10 +322,10 @@ internal sealed class ExportViewModel : ReactiveObject
             .. plan.Notes.Count > 0 ? [Formats.Format(Formats.ExportPlanNotes, plan.Notes.Count)] : Array.Empty<string>(),
             .. plan.Unexpressed.Count > 0 ? [Formats.Format(Formats.ExportUnexpressed, plan.Unexpressed.Count)] : Array.Empty<string>(),
         ];
-        var missing = plan.MissingMasters(session.Modlist);
+        var shape = session.PluginShape();
         return new PlanSummary(lines, files > 0 || plan.Assignments.Count > 0 || plan.Rules.Count > 0,
-            missing.Count > 0 ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null,
-            session.PluginShape());
+            shape is { Missing: { Count: > 0 } missing } ? Formats.Format(Formats.ExportMissingMasters, Punctuation.List(missing.Select(m => m.FileName.String))) : null,
+            shape);
     }
 
     private static PreviewResult PreviewOf(ProjectSession session, ExportFormat format, PluginLayout layout)

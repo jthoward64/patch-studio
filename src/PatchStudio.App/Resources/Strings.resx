@@ -2829,6 +2829,9 @@
   <data name="ProblemNotDds" xml:space="preserve">
     <value>not a DDS texture</value>
   </data>
+  <data name="ProblemNotSvg" xml:space="preserve">
+    <value>not an SVG image that can be drawn</value>
+  </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
     <value>the mesh cannot be read</value>
   </data>

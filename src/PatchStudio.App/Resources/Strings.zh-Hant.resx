@@ -2757,6 +2757,9 @@
   <data name="ProblemNotDds" xml:space="preserve">
     <value>不是 DDS 貼圖</value>
   </data>
+  <data name="ProblemNotSvg" xml:space="preserve">
+    <value>不是可繪製的 SVG 影像</value>
+  </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
     <value>無法讀取該網格</value>
   </data>

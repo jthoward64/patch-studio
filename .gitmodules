@@ -21,3 +21,6 @@
 	path = external/wxWidgets
 	url = https://github.com/wxWidgets/wxWidgets.git
 	shallow = true
+[submodule "nanosvg"]
+	path = external/nanosvg
+	url = https://github.com/memononen/nanosvg.git

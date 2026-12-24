@@ -83,6 +83,21 @@ public sealed partial class ThirdPartyNoticesTests
         notices.ShouldContain("OpenGL Mathematics (GLM)\n\nCopyright (c) 2005 - G-Truc Creation\n\nPermission is hereby granted");
     }
 
+    [Fact]
+    public void TheNoticesHoldTheLicencesOfWhatIsCompiledIntoTheSvgLibrary()
+    {
+        var root = Repo.Root();
+        var notices = Lines(Notices());
+
+        SubmoduleRegex().Matches(File.ReadAllText(Path.Combine(root, "src", "PatchStudio.Svg.Native", "CMakeLists.txt"))).Select(m => m.Groups[1].Value).Distinct().ShouldBe(["nanosvg"]);
+        foreach (var header in Directory.GetFiles(Path.Combine(root, "external", "nanosvg", "src"), "*.h"))
+        {
+            var text = Lines(File.ReadAllText(header));
+            var licence = text[(text.IndexOf("/*\n", StringComparison.Ordinal) + 3)..text.IndexOf("\n */", StringComparison.Ordinal)];
+            notices.ShouldContain(string.Join('\n', licence.Split('\n').Select(l => l.TrimStart(' ', '*'))).Trim(), customMessage: header);
+        }
+    }
+
     private static string Lines(string text) => text.ReplaceLineEndings("\n");
 
     [Fact]

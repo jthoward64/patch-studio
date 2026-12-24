@@ -18,6 +18,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
 using PatchStudio.Core.Records.Sets;
 using PatchStudio.Resources;
+using PatchStudio.Svg;
 using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Previews;
@@ -240,10 +241,10 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
         return await _read.GetOrCreateValue(session).Movies.Get(path, key => Task.Run(() => IconAssets.Movie(session, key))).ConfigureAwait(false);
     }
 
-    public async Task<string?> SvgAsync(string path)
+    public async Task<SvgPicture?> SvgAsync(string path)
     {
         var session = await opening().ConfigureAwait(false);
-        return await Task.Run(() => IconAssets.Svg(session, path)).ConfigureAwait(false);
+        return await Task.Run(() => IconAssets.Svg(session, path) is { } svg ? SvgPicture.Draw(svg) : null).ConfigureAwait(false);
     }
 
     // one texture is viewed at a time, so it is not kept

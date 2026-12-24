@@ -12,7 +12,6 @@
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.AvaloniaEdit" />
     <PackageReference Include="UVtools.AvaloniaControls" />
-    <PackageReference Include="Svg.Controls.Skia.Avalonia" />
     <PackageReference Include="Avalonia.Controls.DataGrid" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Wayland" />
@@ -47,6 +46,7 @@
     <ProjectReference Include="..\PatchStudio.VoiceSynth\PatchStudio.VoiceSynth.csproj" />
     <ProjectReference Include="..\PatchStudio.Pandora\PatchStudio.Pandora.csproj" />
     <ProjectReference Include="..\PatchStudio.PgPatcher\PatchStudio.PgPatcher.csproj" />
+    <ProjectReference Include="..\PatchStudio.Svg\PatchStudio.Svg.csproj" />
     <ProjectReference Include="..\PatchStudio.Synthesis\PatchStudio.Synthesis.csproj" />
     <ProjectReference Include="..\PatchStudio.Synthesis.Json\PatchStudio.Synthesis.Json.csproj" />
     <!-- a program of its own, run from beside the app -->

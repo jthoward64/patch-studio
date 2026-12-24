@@ -19,7 +19,7 @@ public sealed class SelfCheckTests : IDisposable
 
         var (exit, told) = Run(Path.Combine(AppContext.BaseDirectory, "patchers"));
 
-        told.ShouldBe(["ok      Patchers", "ok      BodySlide", "ok      Pandora", "ok      PGPatcher", "ok      Mounted folder", "ok      Windows tools"]);
+        told.ShouldBe(["ok      Patchers", "ok      BodySlide", "ok      Pandora", "ok      PGPatcher", "ok      SVG icons", "ok      Mounted folder", "ok      Windows tools"]);
         exit.ShouldBe(0);
     }
 

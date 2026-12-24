@@ -11,6 +11,7 @@ public enum FileKind
     Swf,
     Dds,
     Nif,
+    Svg,
 }
 
 public enum FileFault

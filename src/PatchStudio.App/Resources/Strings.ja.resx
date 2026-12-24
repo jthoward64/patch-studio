@@ -2763,6 +2763,9 @@
   <data name="ProblemNotDds" xml:space="preserve">
     <value>DDSテクスチャではありません</value>
   </data>
+  <data name="ProblemNotSvg" xml:space="preserve">
+    <value>描画できるSVG画像ではありません</value>
+  </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
     <value>メッシュを読み取れません</value>
   </data>

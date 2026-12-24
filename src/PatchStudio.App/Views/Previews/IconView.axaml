@@ -11,6 +11,6 @@ SPDX-License-Identifier: GPL-3.0-only
              ToolTip.Tip="{Binding Error}">
   <Panel>
     <Image Source="{Binding Paths, Converter={x:Static local:SwfDrawingConverter.Instance}}" Stretch="Uniform" />
-    <Image Source="{Binding Svg, Converter={x:Static local:SvgTextConverter.Instance}}" Stretch="Uniform" />
+    <Image Source="{Binding Svg, Converter={x:Static local:SvgBitmapConverter.Instance}}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
   </Panel>
 </UserControl>

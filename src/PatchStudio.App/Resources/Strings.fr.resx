@@ -2733,6 +2733,9 @@
   <data name="ProblemNotDds" xml:space="preserve">
     <value>n'est pas une texture DDS</value>
   </data>
+  <data name="ProblemNotSvg" xml:space="preserve">
+    <value>n'est pas une image SVG pouvant être dessinée</value>
+  </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
     <value>le maillage est illisible</value>
   </data>

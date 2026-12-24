@@ -16,6 +16,7 @@
     <Project Path="src/PatchStudio.RecordFiles.Skyrim/PatchStudio.RecordFiles.Skyrim.csproj" />
     <Project Path="src/PatchStudio.Spriggit.Fallout4/PatchStudio.Spriggit.Fallout4.csproj" />
     <Project Path="src/PatchStudio.Spriggit.Skyrim/PatchStudio.Spriggit.Skyrim.csproj" />
+    <Project Path="src/PatchStudio.Svg/PatchStudio.Svg.csproj" />
     <Project Path="src/PatchStudio.Synthesis/PatchStudio.Synthesis.csproj" />
     <Project Path="src/PatchStudio.Synthesis.Json/PatchStudio.Synthesis.Json.csproj" />
     <Project Path="src/PatchStudio.Tools/PatchStudio.Tools.csproj" />

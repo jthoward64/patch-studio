@@ -19,8 +19,8 @@ public static class IconAssets
         return stream is null ? null : SwfMovie.Read(stream);
     }
 
-    /// <summary>An SVG's text from the data folder; null when it lacks it.</summary>
-    public static string? Svg(ProjectSession session, string path)
+    /// <summary>An SVG's bytes from the data folder; null when it lacks it.</summary>
+    public static byte[]? Svg(ProjectSession session, string path)
     {
         ArgumentNullException.ThrowIfNull(session);
         using var stream = session.Modlist.ReadFile(path.Replace('\\', '/'));
@@ -28,7 +28,8 @@ public static class IconAssets
         {
             return null;
         }
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
+        using var bytes = new MemoryStream();
+        stream.CopyTo(bytes);
+        return bytes.ToArray();
     }
 }

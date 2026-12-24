@@ -2757,6 +2757,9 @@
   <data name="ProblemNotDds" xml:space="preserve">
     <value>no es una textura DDS</value>
   </data>
+  <data name="ProblemNotSvg" xml:space="preserve">
+    <value>no es una imagen SVG que se pueda dibujar</value>
+  </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
     <value>la malla no se puede leer</value>
   </data>

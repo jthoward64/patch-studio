@@ -8,11 +8,12 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Pandora;
 using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
+using PatchStudio.Svg;
 using PatchStudio.Tools;
 
 namespace PatchStudio;
 
-/// <summary>Loads every patcher and starts each program that ships beside the app, for a package to be tried without a window.</summary>
+/// <summary>Loads every patcher and starts each program and library that ships beside the app, for a package to be tried without a window.</summary>
 internal static class SelfCheck
 {
     /// <summary>The argument that runs it instead of the app.</summary>
@@ -31,6 +32,7 @@ internal static class SelfCheck
             ("BodySlide", _ => OutfitCheck.Run()),
             ("Pandora", BehaviorCheck.Run),
             ("PGPatcher", _ => PgPatcherCheck.Run()),
+            ("SVG icons", _ => SvgCheck.Run()),
             ("Mounted folder", ToolCheck.Mount),
             ("Windows tools", _ => ToolCheck.Windows()),
         ];

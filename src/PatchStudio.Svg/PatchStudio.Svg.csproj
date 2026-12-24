@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NativeName>patchstudio-svg</NativeName>
+    <NativeSource>$(MSBuildThisFileDirectory)..\PatchStudio.Svg.Native</NativeSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PatchStudio.Core\PatchStudio.Core.csproj" />
+    <ProjectReference Include="..\PatchStudio.Tools\PatchStudio.Tools.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <NativeInput Include="..\..\external\nanosvg\src\*.h" />
+  </ItemGroup>
+  <Import Project="..\..\build\NativeLibrary.targets" />
+</Project>

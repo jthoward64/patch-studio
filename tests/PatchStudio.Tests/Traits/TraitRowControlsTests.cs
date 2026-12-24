@@ -42,7 +42,7 @@ public sealed class TraitRowControlsTests
         using var act = ReactiveCommand.Create<IReadOnlyList<ProjectAction>>(acted.AddRange);
         using var plan = ReactiveCommand.Create<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(p => acted.AddRange(p(session)));
         using var targets = new BehaviorSubject<TraitsTarget>(new([row]));
-        var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
+        var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<Svg.SvgPicture?>(null));
         using var tab = new TraitsTab("Traits", () => Task.FromResult(session), targets, act, plan, icons, _ => { }, new ViewModels.Traits.Folds(), Projects.TestFilters.Presets());
         var window = new Window { Width = 800, Height = 600, Content = new TraitsView { DataContext = tab.Traits } };
         window.Show();

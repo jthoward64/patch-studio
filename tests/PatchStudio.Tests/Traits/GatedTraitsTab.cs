@@ -81,7 +81,7 @@ internal sealed class GatedTraitsTab : IDisposable
         var opened = await session.ConfigureAwait(true);
         gated._armor = opened.Records.Kinds.Single(k => k.Name == "Armor");
         gated._rows = opened.Records.Catalog(gated._armor).Records.ToDictionary(r => r.EditorId!, r => new RecordRowViewModel(gated._armor, r, new Dictionary<int, string>()));
-        var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<string?>(null));
+        var icons = new IconFiles(_ => Task.FromResult<Core.Assets.Swf.SwfMovie?>(null), _ => Task.FromResult<Svg.SvgPicture?>(null));
         var targets = first.Count == 0 ? gated._targets : gated._targets.StartWith(gated.Target(first));
         gated.Tab = new TraitsTab("Traits", () => gated.Fails ? Task.FromException<ProjectSession>(new InvalidOperationException("unreadable")) : session, targets, gated._act, gated._plan, icons, _ => { }, new ViewModels.Traits.Folds(), Projects.TestFilters.Presets());
         return gated;

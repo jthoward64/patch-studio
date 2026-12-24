@@ -3,25 +3,12 @@
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <NativeName>patchstudio-bodyslide</NativeName>
     <NativeSource>$(MSBuildThisFileDirectory)..\PatchStudio.BodySlide.Native</NativeSource>
-    <NativeBuild>$(MSBuildThisFileDirectory)obj\native</NativeBuild>
-    <NativeLibrary Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(NativeBuild)\Release\patchstudio-bodyslide.dll</NativeLibrary>
-    <NativeLibrary Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(NativeBuild)\libpatchstudio-bodyslide.so</NativeLibrary>
   </PropertyGroup>
   <ItemGroup>
-    <NativeInput Include="$(NativeSource)\**\*" />
     <NativeInput Include="..\..\external\BodySlide\src\**\*;..\..\external\BodySlide\lib\nifly\src\**\*;..\..\external\BodySlide\lib\nifly\include\**\*" />
     <NativeInput Include="..\..\external\wxWidgets\include\wx\version.h" />
   </ItemGroup>
-  <Target Name="BuildNative" BeforeTargets="AssignTargetPaths" Inputs="@(NativeInput)" Outputs="$(NativeLibrary)">
-    <!-- the compiler's warnings are about BodySlide's code, not ours -->
-    <Exec Command="cmake -S &quot;$(NativeSource)&quot; -B &quot;$(NativeBuild)&quot; -DCMAKE_BUILD_TYPE=Release" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
-    <Exec Command="cmake --build &quot;$(NativeBuild)&quot; --config Release --parallel" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
-    <Touch Files="$(NativeLibrary)" />
-  </Target>
-  <Target Name="ShipNative" AfterTargets="BuildNative" BeforeTargets="AssignTargetPaths">
-    <ItemGroup>
-      <None Include="$(NativeLibrary)" Link="$([System.IO.Path]::GetFileName('$(NativeLibrary)'))" CopyToOutputDirectory="PreserveNewest" />
-    </ItemGroup>
-  </Target>
+  <Import Project="..\..\build\NativeLibrary.targets" />
 </Project>

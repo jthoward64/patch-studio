@@ -92,13 +92,6 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/avalonia.skia/12.2.0/avalonia.skia.12.2.0.nupkg",
-        "sha512": "08b5f1be45ec4ec197823cec9b44334d476b494559dda44b189dbfd37e67fa40805b09c45e3d20c310733dd99bd2df331c157a1de92ed4ab0a9c005efd588806",
-        "dest": "nuget-sources",
-        "dest-filename": "avalonia.skia.12.2.0.nupkg"
-    },
-    {
-        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/avalonia.skia/12.2.2/avalonia.skia.12.2.2.nupkg",
         "sha512": "a92ea09877e6dafc8010cb4f806c724adde5a5a163a53e598cae781cc8fd9129c95bd3993244b868265d55a82577ca4552b236c062a0d322ec3188eb94ab6004",
         "dest": "nuget-sources",
@@ -246,13 +239,6 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/excss/4.3.2/excss.4.3.2.nupkg",
-        "sha512": "0b5bfba053640439c05ba1e4fe25745fb1b1128351325ffdfee06d14e0427a43408b26341e6ad54d61ac4de25ff595653a3a18833b80f924d6a32bb42d352059",
-        "dest": "nuget-sources",
-        "dest-filename": "excss.4.3.2.nupkg"
-    },
-    {
-        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/fastmember.signed/1.5.0/fastmember.signed.1.5.0.nupkg",
         "sha512": "081e12f9238c9a5b39eb19f05ae1b903e136e6475d03eac07f17634a86d84014608fa47e8079913585ad70dd51bf6760eb7cd9eb0e80e6e546a404ee0b8aed31",
         "dest": "nuget-sources",
@@ -358,24 +344,10 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/harfbuzzsharp/14.4.0/harfbuzzsharp.14.4.0.nupkg",
-        "sha512": "a7af6e38509e82a79d6efacc450cdbd09cf17397703ff7007da445fd215c8fd5351befa7d5ffd032e02dcc96f8981e96e3f5f67ec7c08798e3f8a362d0b6accd",
-        "dest": "nuget-sources",
-        "dest-filename": "harfbuzzsharp.14.4.0.nupkg"
-    },
-    {
-        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/harfbuzzsharp/8.3.1.3/harfbuzzsharp.8.3.1.3.nupkg",
         "sha512": "8493b36e88beedfc80e12f13e3b986fb1e5560c4c8df86e672c1cad24a623fa36adc9a1a82f566fda3784f7a2d58975d10273ea65b7bcb119afc126b11a452c8",
         "dest": "nuget-sources",
         "dest-filename": "harfbuzzsharp.8.3.1.3.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/harfbuzzsharp.nativeassets.linux/14.4.0/harfbuzzsharp.nativeassets.linux.14.4.0.nupkg",
-        "sha512": "8ce4ef9017e9b68af948c32ef42700b65d774465bd8ce6eeb67eca4dee488be402ceb54c21fcb252f97388faf1d50bc0704cf4828a632191453cf947e97e9bfa",
-        "dest": "nuget-sources",
-        "dest-filename": "harfbuzzsharp.nativeassets.linux.14.4.0.nupkg"
     },
     {
         "type": "file",
@@ -386,10 +358,10 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/harfbuzzsharp.nativeassets.macos/14.4.0/harfbuzzsharp.nativeassets.macos.14.4.0.nupkg",
-        "sha512": "62f053e202b499c6daf2b52ab0f66beb3969a955884b3f8274cfe276dead516fc0a26c55fa02a26f8471132d4f32c624b6a44b9c1dde75ea965847df4fa04d16",
+        "url": "https://api.nuget.org/v3-flatcontainer/harfbuzzsharp.nativeassets.macos/8.3.1.3/harfbuzzsharp.nativeassets.macos.8.3.1.3.nupkg",
+        "sha512": "64222e104f945cc284c08fd98feaa4dbb355b92990eb77858d4179ab6ea112d1e6a127198075e9274745044fd41e99f691c4c68a138ddfd438c5ebdbb0571602",
         "dest": "nuget-sources",
-        "dest-filename": "harfbuzzsharp.nativeassets.macos.14.4.0.nupkg"
+        "dest-filename": "harfbuzzsharp.nativeassets.macos.8.3.1.3.nupkg"
     },
     {
         "type": "file",
@@ -400,10 +372,10 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/harfbuzzsharp.nativeassets.win32/14.4.0/harfbuzzsharp.nativeassets.win32.14.4.0.nupkg",
-        "sha512": "88bcccad094c1ada28daf3ab30a55aa148072935b042fa95ea308d2d349d623004cdb3e20d2d3a835574a6055d1e19f4e13c0fec887d46c75149ba563ec2c037",
+        "url": "https://api.nuget.org/v3-flatcontainer/harfbuzzsharp.nativeassets.win32/8.3.1.3/harfbuzzsharp.nativeassets.win32.8.3.1.3.nupkg",
+        "sha512": "156ab246a79aeb509672b10c109a1fa29e59b3ad1eb9713ac331e2f11b6bac4b7a96bcb765a8e2da4d3f59bb54d5b648e870aeae4d22543baca28b17cb046fcf",
         "dest": "nuget-sources",
-        "dest-filename": "harfbuzzsharp.nativeassets.win32.14.4.0.nupkg"
+        "dest-filename": "harfbuzzsharp.nativeassets.win32.8.3.1.3.nupkg"
     },
     {
         "type": "file",
@@ -1156,13 +1128,6 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/shimskiasharp/6.0.0/shimskiasharp.6.0.0.nupkg",
-        "sha512": "f3f596bdab491c84d04d9b6779b13a1eabc3a921f8689942b9bc1def4a4cc222161ed92f1a50de4006f96f70968bde159e99a270dad59b4e71487a3a1397e87a",
-        "dest": "nuget-sources",
-        "dest-filename": "shimskiasharp.6.0.0.nupkg"
-    },
-    {
-        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/silk.net.core/2.22.0/silk.net.core.2.22.0.nupkg",
         "sha512": "f11dcc751db2d901bf6d211182606d6ed8478e896d51033c68cc76285caed44567916d04a685a913a7782ebbf66bf583fe1c3d6e57c2e46aff017bff7059e686",
         "dest": "nuget-sources",
@@ -1191,13 +1156,6 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/skiasharp/4.151.1/skiasharp.4.151.1.nupkg",
-        "sha512": "3c0c8ea4f5902ec0a74d1a3cbe8bac2abc4bc41298fd8ac171583434adb38b62a62d1ea45903877be56f6912365d5ec3de6895ea84b5294661a39c6eb4ebf2ac",
-        "dest": "nuget-sources",
-        "dest-filename": "skiasharp.4.151.1.nupkg"
-    },
-    {
-        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.linux/3.119.4/skiasharp.nativeassets.linux.3.119.4.nupkg",
         "sha512": "f839cc35826b865ad45180427a16e2d7797be838192335aafcf3dcfda8b110ca04d7cf1aebf5f300c4adbf875454638d476fe8c44e9b32b388562bde0d558f72",
         "dest": "nuget-sources",
@@ -1205,17 +1163,10 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.linux/4.151.1/skiasharp.nativeassets.linux.4.151.1.nupkg",
-        "sha512": "212961093e7abb93372322d1a6b0754e4f683e172498b66d300c5ca9695aa894800c17e212ad5556a78ad2c3f6f2fc9ab4a2ecb72e38d71dbe5242bfc6639e34",
+        "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.macos/3.119.4/skiasharp.nativeassets.macos.3.119.4.nupkg",
+        "sha512": "518871337537a3fa204530d70265b8fdcc81be29de8c8871b6a20526982372cc4f56e218e552e0c6cf3778fb8e05f341bbbb7f59e85317ec3810be6c7620640e",
         "dest": "nuget-sources",
-        "dest-filename": "skiasharp.nativeassets.linux.4.151.1.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.macos/4.151.1/skiasharp.nativeassets.macos.4.151.1.nupkg",
-        "sha512": "ee7b72d8aeb2e6ab636a5ab44093e5e8d63da2cb7fca5b78dd45bd15d8774bbad00177c594268b7efca272b53aa77f7e6950aac30b6cad6c42e9b5783b1dcb33",
-        "dest": "nuget-sources",
-        "dest-filename": "skiasharp.nativeassets.macos.4.151.1.nupkg"
+        "dest-filename": "skiasharp.nativeassets.macos.3.119.4.nupkg"
     },
     {
         "type": "file",
@@ -1226,10 +1177,10 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.win32/4.151.1/skiasharp.nativeassets.win32.4.151.1.nupkg",
-        "sha512": "22156434fd2dc97ffc86d789eab8ac4e1af634775cadabbb47651957180ec3cd4210695fa3a888084da6b25fea1d0d955070e3d2a1d16f6beb72cd55d9367a7d",
+        "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.win32/3.119.4/skiasharp.nativeassets.win32.3.119.4.nupkg",
+        "sha512": "445bfd7c9305522e385110a672a43f15acbfb36b5c985c5af540db534f99ceb3a7ddf933a20587ee0527b14edf1b19cb9b167e781bea275ca2b3b77d9a0259cf",
         "dest": "nuget-sources",
-        "dest-filename": "skiasharp.nativeassets.win32.4.151.1.nupkg"
+        "dest-filename": "skiasharp.nativeassets.win32.3.119.4.nupkg"
     },
     {
         "type": "file",
@@ -1272,48 +1223,6 @@
         "sha512": "55d932cc2e4a63db4e285002e462c6630c9439c0b92af5fc08ddfddb792827748a6b8f042228d88bb018366698aa31098c214392f581b3d00df29eb8d4b20de5",
         "dest": "nuget-sources",
         "dest-filename": "stronginject.1.4.4.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/svg.animation/6.0.0/svg.animation.6.0.0.nupkg",
-        "sha512": "757773bce7ed697b759ab9dc952817d6f4cbac3879f25d0f7e9d5d30b8dcdea326eb70a96ea3e22ad93b22f4476823b28a2f1ed9010b50f7544745e28b23e62b",
-        "dest": "nuget-sources",
-        "dest-filename": "svg.animation.6.0.0.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/svg.controls.skia.avalonia/12.2.0.2/svg.controls.skia.avalonia.12.2.0.2.nupkg",
-        "sha512": "072c9a5ed1dcd1e6eeaa3569a1d1ce73f9d8a2dedbb4869ec42a778546fa330c997012e10a1ac457ce4a99962e77744d353462c8dc6630dd419c69adfb501bbc",
-        "dest": "nuget-sources",
-        "dest-filename": "svg.controls.skia.avalonia.12.2.0.2.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/svg.custom/6.0.0/svg.custom.6.0.0.nupkg",
-        "sha512": "4ef6bb8d68779239647e89623f30f8e7ce64888c54b0e964601ac21f31241d39df1f2f575ec737d3c12ef3f89b51d18cbbf4bad68825e89b927ffc6625235554",
-        "dest": "nuget-sources",
-        "dest-filename": "svg.custom.6.0.0.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/svg.model/6.0.0/svg.model.6.0.0.nupkg",
-        "sha512": "27fe23fdbccb5386ccf493dd0c71311dbda70bc1d987370801d219608c1f162212e759656922b0a71105830b7ae18b779bd2d31d83bfed9b22192952583e7005",
-        "dest": "nuget-sources",
-        "dest-filename": "svg.model.6.0.0.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/svg.scenegraph/6.0.0/svg.scenegraph.6.0.0.nupkg",
-        "sha512": "36bab328e95035d1bc2d672fb9ecf915aa47028fa0fb9019fbc39949f5c42d94043acffe067ba6e03569b438d8bb3d8a27acd33f9a9ecb2df1d595c1f99aab59",
-        "dest": "nuget-sources",
-        "dest-filename": "svg.scenegraph.6.0.0.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/svg.skia/6.0.0/svg.skia.6.0.0.nupkg",
-        "sha512": "5388c6a18fe5b4cf49f9ed54ebd322c6c6ff4dc19d064a57eeedc72330d53c1c4cc3a8bab3f55b4bc758ac4578e2820eea0a9b611f920ef583aa8f25fcec7c8b",
-        "dest": "nuget-sources",
-        "dest-filename": "svg.skia.6.0.0.nupkg"
     },
     {
         "type": "file",

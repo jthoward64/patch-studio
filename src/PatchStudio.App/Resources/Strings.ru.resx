@@ -2742,6 +2742,9 @@
   <data name="ProblemNotDds" xml:space="preserve">
     <value>не текстура DDS</value>
   </data>
+  <data name="ProblemNotSvg" xml:space="preserve">
+    <value>не изображение SVG, которое можно нарисовать</value>
+  </data>
   <data name="ProblemNifDoesNotParse" xml:space="preserve">
     <value>меш не читается</value>
   </data>

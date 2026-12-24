@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Runtime.InteropServices;
-using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using PatchStudio.Core.Assets.Swf;
@@ -26,13 +24,7 @@ internal static class SwfBitmaps
         {
             Tint(data, tint);
         }
-        var bitmap = new WriteableBitmap(new PixelSize(pixels.Width, pixels.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
-        using var buffer = bitmap.Lock();
-        for (var y = 0; y < pixels.Height; y++)
-        {
-            Marshal.Copy(data, y * pixels.Width * 4, buffer.Address + (y * buffer.RowBytes), pixels.Width * 4);
-        }
-        return bitmap;
+        return PixelBitmap.Of(pixels.Width, pixels.Height, data, PixelFormat.Bgra8888, AlphaFormat.Premul);
     }
 
     private static Bitmap Decoded(SwfEncodedImage encoded)

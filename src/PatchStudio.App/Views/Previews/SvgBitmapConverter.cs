@@ -3,17 +3,18 @@
 
 using System.Globalization;
 using Avalonia.Data.Converters;
-using Avalonia.Svg.Skia;
+using Avalonia.Platform;
+using PatchStudio.Svg;
 
 namespace PatchStudio.Views.Previews;
 
-/// <summary>An SVG's text as an image.</summary>
-internal sealed class SvgTextConverter : IValueConverter
+/// <summary>A drawn SVG as a bitmap.</summary>
+internal sealed class SvgBitmapConverter : IValueConverter
 {
-    public static readonly SvgTextConverter Instance = new();
+    public static readonly SvgBitmapConverter Instance = new();
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is string svg ? new SvgImage { Source = SvgSource.LoadFromSvg(svg) } : null;
+        value is SvgPicture svg ? PixelBitmap.Of(svg.Width, svg.Height, svg.Rgba, PixelFormat.Rgba8888, AlphaFormat.Unpremul) : null;
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }

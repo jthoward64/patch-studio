@@ -5,6 +5,7 @@ using System.Reactive.Linq;
 using PatchStudio.Contract;
 using PatchStudio.Core.Assets.Swf;
 using PatchStudio.Resources;
+using PatchStudio.Svg;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Previews;
@@ -20,7 +21,7 @@ internal sealed class IconViewModel : ReactiveObject
         {
             _ = Observable.FromAsync(() => files.Svg(icon.Path))
                 .Select(svg => (Svg: svg, Error: svg is null ? Strings.ModelTextureMissing : null))
-                .Catch((Exception e) => Observable.Return<(string? Svg, string? Error)>((null, ProblemText.Of(e))))
+                .Catch((Exception e) => Observable.Return<(SvgPicture? Svg, string? Error)>((null, ProblemText.Of(e))))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(r => (Svg, Error) = r);
             return;
@@ -38,8 +39,8 @@ internal sealed class IconViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>An SVG icon's text, once read.</summary>
-    public string? Svg
+    /// <summary>An SVG icon, once drawn.</summary>
+    public SvgPicture? Svg
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);

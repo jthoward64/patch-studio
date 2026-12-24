@@ -194,6 +194,7 @@ internal static class ProblemText
             FileKind.Ba2 => Strings.ProblemNotBa2,
             FileKind.Swf => Strings.ProblemNotSwf,
             FileKind.Dds => Strings.ProblemNotDds,
+            FileKind.Svg => Strings.ProblemNotSvg,
             _ => Strings.ProblemNifDoesNotParse,
         },
         FileFault.DoesNotParse => Strings.ProblemNifDoesNotParse,

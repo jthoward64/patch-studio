@@ -11,6 +11,9 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Read">Reads the rows from the project as it stands.</param>
 internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, CancellationToken, IReadOnlyList<EditRowViewModel>> Read)
 {
+    /// <summary>What the Edits are of: the records' form keys, or the layer's ID.</summary>
+    public IReadOnlyList<object> Subjects { get; private init; } = [];
+
     /// <summary>A Traits tab's records' Edits: the project's own, then those frameworks make in game.</summary>
     public static EditsSource Of(TraitsTarget target) =>
         target is { Kind: { } kind, Rows.Count: > 0 } ? Records(kind, [.. target.Rows.Select(r => (r.Record, r.Name))]) : new(target.Rows.Count > 0, (_, _) => []);
@@ -29,7 +32,8 @@ internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, Cancell
             edits.Add((summary, name, [.. made[record.FormKey], .. now.Baseline(record)]));
         }
         return Rows(session, now, edits.GroupBy(_ => kind));
-    });
+    })
+    { Subjects = [.. records.Select(r => (object)r.Record.FormKey)] };
 
     /// <summary>The Edits one layer makes, on records of every type.</summary>
     public static EditsSource Layer(string id) => new(true, (session, cancel) =>
@@ -47,7 +51,8 @@ internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, Cancell
             }
         }
         return Rows(session, now, edits.OrderBy(e => e.Record.Item2, StringComparer.CurrentCulture).GroupBy(e => e.Kind, e => e.Record));
-    });
+    })
+    { Subjects = [id] };
 
     private static List<EditRowViewModel> Rows(ProjectSession session, SessionSnapshot now, IEnumerable<IGrouping<RecordKind, (RecordSummary, string, IReadOnlyList<AppliedEdit> Edits)>> byKind)
     {

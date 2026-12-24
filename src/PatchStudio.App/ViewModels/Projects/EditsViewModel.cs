@@ -26,6 +26,8 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private readonly ReactiveCommand<EditRowViewModel, Unit> _flip;
     private readonly ReactiveCommand<EditRowViewModel, Unit> _editRow;
     private readonly System.Reactive.Subjects.Subject<string> _traitAsked = new();
+    // what the rows are the Edits of
+    private IReadOnlyList<object> _subjects = [];
 
     /// <param name="session">The project as it is open now, once it is.</param>
     /// <param name="sources">The Edits to show, each time they or the project change.</param>
@@ -45,13 +47,19 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
-                (Rows, SelectedRows, Message) = (a.Result ?? [], [], null);
+                (Rows, SelectedRows) = (a.Result ?? [], []);
+                // the project changing reads the same records again, right after the change the message is about
+                if (!a.Request.Subjects.SequenceEqual(_subjects))
+                {
+                    (_subjects, Message) = (a.Request.Subjects, null);
+                }
                 Status = ProblemText.Optional(a.Error) ?? (Rows.Count > 0 ? null : !a.Request.HasRecords ? Strings.EditsNoRecords : Strings.EditsNone);
             }));
         var manual = this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.IsManual));
         Remove = ReactiveCommand.CreateFromTask(
             async () =>
             {
+                Message = null;
                 var rows = SelectedRows.Where(r => r.IsManual).Select(r => r.Made).ToList();
                 var open = await session().ConfigureAwait(true);
                 await act.Execute(ManualEdits.TakeBack(open.Hand, rows));
@@ -60,6 +68,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         RemoveFromLayer = ReactiveCommand.CreateFromTask(
             async () =>
             {
+                Message = null;
                 List<ProjectAction> masks =
                 [
                     .. SelectedRows.Select(r => (r.Made.Origin.Own()?.Layer, Entry: new MaskEntry(r.Made.Edit.Target, r.Made.Edit.Change)))

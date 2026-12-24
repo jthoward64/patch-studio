@@ -6,6 +6,7 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using Shouldly;
 
@@ -14,6 +15,40 @@ namespace PatchStudio.Tests.Projects;
 /// <summary>A Traits tab shown as its records' Edits: the project's own to take back, and those frameworks make in game, read only.</summary>
 public sealed class EditsViewTests
 {
+    [Fact]
+    public Task WhyAChangeWasNotMadeStaysWhileTheProjectChangesAndGoesWithTheNextChangeOrOtherRecords() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        armory.Armors.AddNew("Boots").Weight = 5;
+        armory.Armors.AddNew("Plate").Weight = 30;
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2, "the armors to be listed").ConfigureAwait(true);
+        var (boots, plate) = (project.Records!.Rows.Single(r => r.Record.EditorId == "Boots"), project.Records.Rows.Single(r => r.Record.EditorId == "Plate"));
+        await project.Act.Execute([new AddRule(new Edit(plate.Record.FormKey, new SetField(RecordField.Weight, 40)))]).ToTask().ConfigureAwait(true);
+        ProjectSetup.Select(project, plate);
+        project.Document!.ShowsEdits = true;
+        var edits = project.Document.Edits;
+        await Ui.Until(() => edits.Rows is [{ Value: "40" }], "the weight", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        var refused = Formats.Format(Formats.EditInvalidNumber, Strings.EditWeight);
+
+        await edits.TypeAsync(edits.Rows[0], "heavy").ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Edit(plate.Record.FormKey, new SetName("Plate Cuirass")))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => edits.Rows.Count == 2, "the name listed too", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        edits.Message.ShouldBe(refused);
+
+        edits.SelectedRows = [edits.Rows.Single(r => r.Made.Edit.Change is SetName)];
+        await edits.Remove.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => edits.Rows.Count == 1, "the name taken back", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
+        edits.Message.ShouldBeNull();
+
+        await edits.TypeAsync(edits.Rows[0], "heavy").ConfigureAwait(true);
+        edits.Message.ShouldBe(refused);
+        ProjectSetup.Select(project, boots);
+        await Ui.Until(() => edits.Rows.Count == 0, "the boots' Edits, none").ConfigureAwait(true);
+        edits.Message.ShouldBeNull();
+    });
+
     [Fact]
     public Task TheEditsViewListsAHandMadeEditAndAFrameworksAndRemovesOnlyTheHandMadeOne() => Headless.Run(async () =>
     {

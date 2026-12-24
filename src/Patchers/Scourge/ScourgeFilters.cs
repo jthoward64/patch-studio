@@ -62,7 +62,7 @@ internal static class ScourgeFilters
         var yaml = new YamlStream();
         try
         {
-            yaml.Load(reader);
+            yaml.Load(new RepeatedKeys(new Parser(reader)));
         }
         catch (YamlException)
         {

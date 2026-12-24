@@ -76,6 +76,35 @@ public sealed class ScourgeRuntimeLayerTests
     }
 
     [Fact]
+    public void FiltersOfOneNameAllCountAndOfAKeyRepeatedInOneTheFirst()
+    {
+        Globals("Human", "Health", enable: 1, min: 50, max: 80);
+        Globals("Human", "Scale", enable: 1, min: 0.9, max: 1.1);
+        Globals("Late", "Health", max: 120);
+        var settler = Npc("Settler", _human);
+        var modlist = Modlist();
+        modlist.Files["SCOURGE/Twice.yaml"] = """
+            Humans:
+              GlobalVariables:
+                String: Human
+              GlobalVariables:
+                String: Late
+              Races:
+                - EditorID: HumanRace
+            Humans:
+              GlobalVariables:
+                String: Late
+              Races:
+                - EditorID: HumanRace
+            """;
+
+        var ranges = Ranges(modlist, settler);
+        ranges[NpcStat.Health].ShouldBe((new StatRange(50, 120), "SCOURGE/Twice.yaml:8"));
+        ranges[NpcStat.Scale].ShouldBe((new StatRange(0.9, 1.1), "SCOURGE/Twice.yaml:1"));
+        Layer(modlist).Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AnNpcListedByFormIdMatchesWhateverElseTheFilterAsksAndOneNamedOnlyByEditorIdIsNotFound()
     {
         Globals("Boss", "Health", enable: 1, min: 500, max: 600);

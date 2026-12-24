@@ -6424,6 +6424,22 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
   <data name="ProgramFromLastTip" xml:space="preserve">
     <value>Le programme voit aussi le contenu de cette couche, pour que vous puissiez continuer</value>
   </data>
+  <data name="ProgramNewTitle" xml:space="preserve">
+    <value>Lancer un nouveau programme</value>
+  </data>
+  <data name="ProgramNewIntro" xml:space="preserve">
+    <value>{0} n’a jamais été lancé ainsi sur cet ordinateur :
+
+{1}
+
+Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le lancez que si vous lui faites confiance.</value>
+  </data>
+  <data name="ProgramNewArguments" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="ProgramNewConfirm" xml:space="preserve">
+    <value>_Lancer quand même</value>
+  </data>
   <data name="ProgramGone" xml:space="preserve">
     <value>{0} n’est pas à l’emplacement {1}</value>
   </data>

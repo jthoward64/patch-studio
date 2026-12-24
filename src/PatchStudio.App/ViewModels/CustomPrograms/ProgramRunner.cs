@@ -7,6 +7,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
+using PatchStudio.Settings;
 using PatchStudio.Tools;
 using PatchStudio.ViewModels.Tools;
 using ReactiveUI.Reactive;
@@ -19,7 +20,8 @@ namespace PatchStudio.ViewModels.CustomPrograms;
 /// <param name="questions">What it asks the user.</param>
 /// <param name="setup">The programs, and what they run with.</param>
 /// <param name="problems">Shows what went wrong.</param>
-internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers layers, ProgramQuestions questions, Func<ProgramSetup> setup, Action<string[]> problems) : ILayerBuilder
+/// <param name="trusted">Which programs of others' projects the user let run on this computer.</param>
+internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers layers, ProgramQuestions questions, Func<ProgramSetup> setup, Action<string[]> problems, Func<TrustedSources> trusted) : ILayerBuilder
 {
     // a program opens its window and can hold work done by hand, so it runs only when asked to
     bool ILayerBuilder.Unattended => false;
@@ -44,12 +46,39 @@ internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers la
         }
     }
 
-    /// <summary>Runs the program that made a layer into it again.</summary>
+    /// <summary>Runs the program that made a layer into it again; first asks whether to when only the project names it and it never ran so on this computer.</summary>
     /// <param name="layer">The layer.</param>
     /// <param name="last">Whether it finds what the layer holds, to go on with; it starts from the layers below alone otherwise.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public Task RerunAsync(string layer, bool last, CancellationToken batch = default) =>
-        session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && setup().Of(made.Run) is { } program ? RunAsync(program, made, last, batch) : Task.CompletedTask;
+    public async Task RerunAsync(string layer, bool last, CancellationToken batch = default)
+    {
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } made && setup().Of(made.Run) is { } program && await MayRunAsync(program).ConfigureAwait(true))
+        {
+            await RunAsync(program, made, last, batch).ConfigureAwait(true);
+        }
+    }
+
+    private async Task<bool> MayRunAsync(CustomProgram program)
+    {
+        if (setup().Programs().Contains(program) || trusted().Has(program))
+        {
+            return true;
+        }
+        if (!File.Exists(program.Path))
+        {
+            problems([Formats.Format(Formats.ProgramGone, PlainText.Of(program.Name), PlainText.Of(program.Path))]);
+            return false;
+        }
+        var what = Punctuation.Labeled(Strings.ProgramsPath, PlainText.Of(Path.GetFullPath(program.Path)))
+            + (program.Arguments.Length == 0 ? "" : "\n" + Punctuation.Labeled(Strings.ProgramNewArguments, PlainText.Of(program.Arguments)));
+        if (!await questions.Unknown.AskAsync(new Confirmation(
+            Strings.ProgramNewTitle, Formats.Format(Formats.ProgramNewIntro, PlainText.Of(program.Name), what), Strings.ProgramNewConfirm)).ConfigureAwait(true))
+        {
+            return false;
+        }
+        trusted().Keep(program);
+        return true;
+    }
 
     private async Task RunAsync(CustomProgram program, RulesLayer? again, bool last, CancellationToken batch)
     {

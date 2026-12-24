@@ -134,6 +134,62 @@ public sealed class ProgramRunnerTests
     });
 
     [Fact]
+    public Task AProgramOnlyTheProjectNamesIsShownAndRunsOnceAllowedAndIsAskedAboutAgainOnceItDiffers() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var ran = game.Tree.Path("ran.txt");
+        var program = Script(game, $"""echo ran >> '{ran}'; echo a > "$1/a.ini" """);
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        IReadOnlyList<CustomProgram> kept = [new("Mine", program, "{output}")];
+        project.Programs = new(() => kept, p => kept = p) { Cache = game.Tree.Path("cache"), Host = f => new ShellHost(f) };
+        using var choosing = project.AskPrograms.Programs.RegisterHandler(context => context.SetOutput(true));
+        using var keeping = project.AskRerunKeep.RegisterHandler(context => context.SetOutput(true));
+        var (asked, allowed) = (new List<string>(), false);
+        using var asking = project.AskPrograms.Unknown.RegisterHandler(context =>
+        {
+            asked.Add(context.Input.Text);
+            context.SetOutput(allowed);
+        });
+        LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsProgram);
+        int Runs() => File.ReadAllLines(ran).Length;
+        Task Rerun(bool last = false) => (last ? project.Layers.RunFromLast : project.Layers.RunFromScratch).Execute(Found()!).ToTask();
+
+        await project.Layers.AddProgram.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => Found() is not null, "the layer", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        await Rerun().ConfigureAwait(true);
+        (Runs(), asked.Count).ShouldBe((2, 0));
+
+        // as on another computer
+        kept = [];
+        await Rerun().ConfigureAwait(true);
+        await Rerun(last: true).ConfigureAwait(true);
+        (Runs(), asked.Count).ShouldBe((2, 2));
+        asked.ShouldAllBe(t => t.Contains(program, StringComparison.Ordinal) && t.Contains("{output}", StringComparison.Ordinal));
+
+        allowed = true;
+        await Rerun().ConfigureAwait(true);
+        await Rerun().ConfigureAwait(true);
+        (Runs(), asked.Count).ShouldBe((4, 3));
+
+        allowed = false;
+        var id = Found()!.Id;
+        var run = project.Session!.Project.Layers.Single(l => l.Id == id).Run!;
+        await project.EditAsync(p => p with
+        {
+            Layers = [.. p.Layers.Select(l => l.Id != id ? l : l with { Run = run with { Settings = new Dictionary<string, object>(run.Settings) { ["arguments"] = "{output} \u202Eevil" } } })],
+        }).ConfigureAwait(true);
+        await Rerun().ConfigureAwait(true);
+        (Runs(), asked.Count).ShouldBe((4, 4));
+        asked[^1].ShouldContain("{output} \uFFFDevil");
+
+        File.Delete(program);
+        await Rerun().ConfigureAwait(true);
+        asked.Count.ShouldBe(4);
+        project.Problems.ShouldContain(Formats.Format(Formats.ProgramGone, "Mine", program));
+    });
+
+    [Fact]
     public Task ARunThatCannotStartWritesNothingOrIsDroppedLeavesNoLayerAndSaysWhy() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

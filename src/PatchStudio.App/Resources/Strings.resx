@@ -6493,6 +6493,22 @@ The code there can do anything you can do on this computer, already while it is 
   <data name="ProgramFromLastTip" xml:space="preserve">
     <value>The program also sees what this layer holds, so you can go on with it</value>
   </data>
+  <data name="ProgramNewTitle" xml:space="preserve">
+    <value>Run New Program</value>
+  </data>
+  <data name="ProgramNewIntro" xml:space="preserve">
+    <value>{0} was never run like this on this computer:
+
+{1}
+
+The program can do anything you can do on this computer. Run it only if you trust it.</value>
+  </data>
+  <data name="ProgramNewArguments" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="ProgramNewConfirm" xml:space="preserve">
+    <value>_Run Anyway</value>
+  </data>
   <data name="ProgramGone" xml:space="preserve">
     <value>{0} is not at {1}</value>
   </data>

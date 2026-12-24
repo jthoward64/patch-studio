@@ -132,8 +132,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         SynthesisConfigs = Synthesis.SynthesisConfigs.Installed(applications);
         _synthesis = new Synthesis.SynthesisRunner(
             () => Session, ToolLayers, c => SynthesisRegistryAsync(c), () => SynthesisTools(), AskSynthesisTools, AskSynthesisPatcher, AskSynthesisSettings, AskSynthesisSource, AskSynthesisWrites, () => SynthesisCache, () => SynthesisConfigs,
-            () => SynthesisSources);
-        _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems);
+            () => Trusted);
+        _programs = new CustomPrograms.ProgramRunner(() => Session, ToolLayers, AskPrograms, () => Programs, ShowProblems, () => Trusted);
         AskPgPatcher = new(ShowNotice);
         BuiltMod = new(ShowProblems);
         AskDynDolod = new(AskProgram);
@@ -598,8 +598,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Finds Synthesis's settings for the modlist.</summary>
     internal Synthesis.SynthesisConfigs SynthesisConfigs { get; set; }
 
-    /// <summary>Where the user let Synthesis patchers be built from.</summary>
-    internal TrustedSources SynthesisSources { get; set; } = new();
+    /// <summary>What the user let Synthesis patchers be built from, and which programs of others' projects they let run.</summary>
+    internal TrustedSources Trusted { get; set; } = new();
 
     /// <summary>What running the user's programs asks the user.</summary>
     public CustomPrograms.ProgramQuestions AskPrograms { get; } = new();

@@ -560,7 +560,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         opened.Lips = opened.Lips with { Chosen = () => _settings.LipGenerator, Keep = KeepLipGenerator };
         opened.Synth = opened.Synth with { Chosen = () => _settings.XVaSynth, Keep = KeepXVaSynth };
         opened.Programs = new(() => _settings.Programs, KeepPrograms);
-        opened.SynthesisSources = _sources;
+        opened.Trusted = _sources;
         if (modlist is { } list)
         {
             opened.SynthesisConfigs = opened.SynthesisConfigs with { Chosen = () => _settings.SynthesisConfigs.GetValueOrDefault(list.Id), Keep = config => KeepSynthesisConfig(list.Id, config) };

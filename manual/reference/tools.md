@@ -147,5 +147,8 @@ The first time, choose **Add**, pick the program and fill in its arguments if it
 To open the program again, right-click the layer and choose **Run > From Scratch**, where it sees only the layers below,
 or **Run > From the Last Result** to go on with what the layer holds.
 
+When someone else's project uses a program you have not added yourself, PatchStudio shows its path and arguments and asks
+before running it. Your answer is remembered on this computer until either changes.
+
 > [!TIP]
 > **Edit > Build All** leaves these layers alone, because there may be work in them you did by hand.

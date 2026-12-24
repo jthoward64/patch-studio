@@ -144,7 +144,7 @@ public sealed class SynthesisRunnerTests
         await Ui.Until(() => Row() is { CanBuild: true }, "the layer's row").ConfigureAwait(true);
 
         // as on another computer
-        project.SynthesisSources = new();
+        project.Trusted = new();
         project.SynthesisCache = game.Tree.Path("elsewhere");
         await File.WriteAllTextAsync(Path.Combine(folder, "Added.cs"), "", TestContext.Current.CancellationToken).ConfigureAwait(true);
         project.Session!.StalenessOf(layer).Stale.ShouldBeTrue();

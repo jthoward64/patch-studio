@@ -1110,7 +1110,7 @@ public sealed class MainWindowViewModelTests
         await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
         using var project = main.Project!;
 
-        project.SynthesisSources.Keep("/patchers/mine");
+        project.Trusted.Keep("/patchers/mine");
 
         TrustedSources.Load(data.Sources).Has("/patchers/mine").ShouldBeTrue();
         Directory.EnumerateFiles(project.Path, "*", SearchOption.AllDirectories).ShouldAllBe(f => !File.ReadAllText(f).Contains("/patchers/mine", StringComparison.Ordinal));

@@ -208,6 +208,8 @@ internal sealed partial class ProjectView : UserControl
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new DynDolod.LodQuestionWindow(context.Input).ShowDialog<string?>(owner).ConfigureAwait(true) : null)),
             project.AskPrograms.Programs.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner ? await new CustomPrograms.ProgramsWindow(context.Input).ShowDialog<bool?>(owner).ConfigureAwait(true) : null)),
+            project.AskPrograms.Unknown.RegisterHandler(async context =>
+                context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new ConfirmWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskPrograms.Plugins.RegisterHandler(async context =>
                 context.SetOutput(TopLevel.GetTopLevel(this) is Window owner && await new CustomPrograms.PluginUsesWindow(context.Input).ShowDialog<bool>(owner).ConfigureAwait(true))),
             project.AskPgPatcher.Settings.RegisterHandler(async context =>

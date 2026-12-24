@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using Mutagen.Bethesda;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Patching;
@@ -85,9 +84,9 @@ internal sealed class SynthesisRunner(
         {
             return true;
         }
-        var where = Punctuation.Labeled(source.Repository is null ? Strings.SynthesisFolder : Strings.SynthesisRepository, Plain(address))
-            + "\n" + Punctuation.Labeled(Strings.SynthesisProject, Plain(source.Project));
-        if (!await askSource.AskAsync(new Confirmation(Strings.SynthesisSourceTitle, Formats.Format(Formats.SynthesisSourceIntro, Plain(source.Name), where), Strings.SynthesisSourceConfirm)).ConfigureAwait(true))
+        var where = Punctuation.Labeled(source.Repository is null ? Strings.SynthesisFolder : Strings.SynthesisRepository, PlainText.Of(address))
+            + "\n" + Punctuation.Labeled(Strings.SynthesisProject, PlainText.Of(source.Project));
+        if (!await askSource.AskAsync(new Confirmation(Strings.SynthesisSourceTitle, Formats.Format(Formats.SynthesisSourceIntro, PlainText.Of(source.Name), where), Strings.SynthesisSourceConfirm)).ConfigureAwait(true))
         {
             return false;
         }
@@ -97,10 +96,6 @@ internal sealed class SynthesisRunner(
 
     private static string AddressOf(PatcherSource source) =>
         source.Repository ?? (source.Folder is { Length: > 0 } folder ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) : "");
-
-    // a project can hold characters that reorder or hide the others
-    private static string Plain(string text) => string.Concat(text.Select(c =>
-        char.GetUnicodeCategory(c) is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator ? '\uFFFD' : c));
 
     // asks when a program is missing: git for any patcher not picked yet, though one from a folder goes on without it
     private async Task<bool> HasToolsAsync(bool git, bool gitNeeded)

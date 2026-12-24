@@ -6424,6 +6424,22 @@
   <data name="ProgramFromLastTip" xml:space="preserve">
     <value>プログラムにはこのレイヤーの内容も見えるので、続きから作業できます</value>
   </data>
+  <data name="ProgramNewTitle" xml:space="preserve">
+    <value>新しいプログラムの実行</value>
+  </data>
+  <data name="ProgramNewIntro" xml:space="preserve">
+    <value>{0} はこのコンピューターで次の形で実行されたことがありません:
+
+{1}
+
+このプログラムは、このコンピューターであなたにできることを何でも実行できます。信頼できる場合のみ実行してください。</value>
+  </data>
+  <data name="ProgramNewArguments" xml:space="preserve">
+    <value>引数</value>
+  </data>
+  <data name="ProgramNewConfirm" xml:space="preserve">
+    <value>それでも実行(_R)</value>
+  </data>
   <data name="ProgramGone" xml:space="preserve">
     <value>{0} が {1} にありません</value>
   </data>

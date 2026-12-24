@@ -6424,6 +6424,22 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
   <data name="ProgramFromLastTip" xml:space="preserve">
     <value>El programa también ve lo que contiene esta capa, para que puedas seguir con ello</value>
   </data>
+  <data name="ProgramNewTitle" xml:space="preserve">
+    <value>Ejecutar un programa nuevo</value>
+  </data>
+  <data name="ProgramNewIntro" xml:space="preserve">
+    <value>{0} nunca se ha ejecutado así en este equipo:
+
+{1}
+
+El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo solo si confías en él.</value>
+  </data>
+  <data name="ProgramNewArguments" xml:space="preserve">
+    <value>Argumentos</value>
+  </data>
+  <data name="ProgramNewConfirm" xml:space="preserve">
+    <value>_Ejecutar de todos modos</value>
+  </data>
   <data name="ProgramGone" xml:space="preserve">
     <value>{0} no está en {1}</value>
   </data>

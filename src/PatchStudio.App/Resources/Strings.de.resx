@@ -6424,6 +6424,22 @@ Der Code dort kann schon beim Bauen alles tun, was Sie auf diesem Computer tun k
   <data name="ProgramFromLastTip" xml:space="preserve">
     <value>Das Programm sieht auch den Inhalt dieser Ebene, sodass du damit weitermachen kannst</value>
   </data>
+  <data name="ProgramNewTitle" xml:space="preserve">
+    <value>Neues Programm ausführen</value>
+  </data>
+  <data name="ProgramNewIntro" xml:space="preserve">
+    <value>{0} wurde auf diesem Computer noch nie so ausgeführt:
+
+{1}
+
+Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausführen, wenn Sie ihm vertrauen.</value>
+  </data>
+  <data name="ProgramNewArguments" xml:space="preserve">
+    <value>Argumente</value>
+  </data>
+  <data name="ProgramNewConfirm" xml:space="preserve">
+    <value>_Trotzdem ausführen</value>
+  </data>
   <data name="ProgramGone" xml:space="preserve">
     <value>{0} ist nicht unter {1}</value>
   </data>

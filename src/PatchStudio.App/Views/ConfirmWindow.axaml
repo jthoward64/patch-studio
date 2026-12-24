@@ -12,7 +12,9 @@ SPDX-License-Identifier: GPL-3.0-only
         Width="440" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner">
   <StackPanel Margin="12" Spacing="{StaticResource FormRowSpacing}">
-    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+    <ScrollViewer MaxHeight="400">
+      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+    </ScrollViewer>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
       <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding Confirm}" Click="Go" IsDefault="True" MinWidth="88" />
       <Button Content="{Binding Other}" Click="GoOther" IsVisible="{Binding HasOther}" MinWidth="88" />

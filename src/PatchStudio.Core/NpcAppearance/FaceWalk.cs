@@ -10,7 +10,7 @@ using PatchStudio.Core.Records;
 namespace PatchStudio.Core.NpcAppearance;
 
 /// <summary>The appearance records one face mod gives, reached from its faces' linked fields.</summary>
-/// <param name="Versions">Each record the mod defines or overrides, as the last of its plugins has it.</param>
+/// <param name="Versions">Each record the faces take a version of.</param>
 /// <param name="Links">The records each of <paramref name="Versions"/> links to that the walk went on to.</param>
 /// <param name="Missing">The records linked to that no plugin of the modlist has.</param>
 /// <param name="Read">The plugins it read.</param>
@@ -20,10 +20,10 @@ internal sealed record FaceWalk(
     /// <param name="reader">Opens the plugins.</param>
     /// <param name="chains">Each appearance record's type and the plugins that have it, in load order.</param>
     /// <param name="appearance">The game's appearance table.</param>
-    /// <param name="ofMod">Whether a plugin is one of the mod's.</param>
+    /// <param name="giving">The plugin whose version of a record the faces take, of those having it; null to leave the record as it is.</param>
     /// <param name="from">The records the faces link to.</param>
     public static FaceWalk Of(
-        PluginReader reader, IReadOnlyDictionary<FormKey, (RecordKind Kind, IReadOnlyList<ModKey> Plugins)> chains, INpcAppearance appearance, Func<ModKey, bool> ofMod,
+        PluginReader reader, IReadOnlyDictionary<FormKey, (RecordKind Kind, IReadOnlyList<ModKey> Plugins)> chains, INpcAppearance appearance, Func<IReadOnlyList<ModKey>, ModKey> giving,
         IEnumerable<FormKey> from)
     {
         var versions = new Dictionary<FormKey, IMajorRecord>();
@@ -42,7 +42,7 @@ internal sealed record FaceWalk(
                 {
                     missing.Add(key);
                 }
-                else if (chain.Plugins.LastOrDefault(ofMod) is { IsNull: false } plugin)
+                else if (giving(chain.Plugins) is { IsNull: false } plugin)
                 {
                     wanted.Add((plugin, chain.Kind, key));
                 }

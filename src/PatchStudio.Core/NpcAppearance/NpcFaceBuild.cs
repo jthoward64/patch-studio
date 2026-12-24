@@ -121,12 +121,16 @@ public sealed class NpcFaceBuild(ProjectSession session)
             : default;
         var staying = PluginVersions.Copies(plugins, chosen.Select(c => (Staying(c), npcKind, c.Npc)).Where(s => !s.Item1.IsNull));
         var merged = chosen.Where(c => c.Merged).Select(c => c.Option.Mod).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        // a merged face also takes what it reaches in any disabled plugin, as none loads
+        // whether a merged face cannot link to the plugin's own records, as it is to be turned off or never loads
         bool Takes(ModKey plugin, string mod) => mods.Is(plugin, mod) || (merged.Contains(mod) && mods.Off(plugin));
+        // whose version of a record a face takes, of the plugins having it: its mod's, or for a merged face a disabled plugin's when none loads;
+        // null to leave it as the load order has it
+        ModKey Giving(IReadOnlyList<ModKey> having, string mod) => having.LastOrDefault(p => mods.Is(p, mod)) is { IsNull: false } own ? own
+            : merged.Contains(mod) && having.All(mods.Off) ? having[^1] : default;
         var chains = Chains(records, disabled, appearance);
         var walks = chosen.GroupBy(c => c.Option.Mod, StringComparer.OrdinalIgnoreCase).ToDictionary(
             g => g.Key,
-            g => FaceWalk.Of(plugins, chains, appearance, p => Takes(p, g.Key), g.SelectMany(c => Linked(c, faceOf[(c.Option.Plugin, c.Face)]))),
+            g => FaceWalk.Of(plugins, chains, appearance, having => Giving(having, g.Key), g.SelectMany(c => Linked(c, faceOf[(c.Option.Plugin, c.Face)]))),
             StringComparer.OrdinalIgnoreCase);
         cancel.ThrowIfCancellationRequested();
 
@@ -148,7 +152,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
                 content.Add(copy, null);
                 foreach (var path in appearance.Files(copy))
                 {
-                    if ((ModFiles.Of(data, path, name) ?? (disabled.Providers(path) is [.., var last] ? last : null)) is { } file)
+                    if ((ModFiles.Of(data, path, name) ?? (!data.TryGet(path, out _) && disabled.Providers(path) is [.., var last] ? last : null)) is { } file)
                     {
                         files[file.Path] = file;
                     }

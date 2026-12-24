@@ -2625,6 +2625,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Особенность {0}: не найдена; возможно, её patcher выключен или больше её не предлагает</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0}: сбой на {1}; изменения этой записи отсутствуют: {2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>Запись {0}: больше нет в модлисте, поэтому изменения проекта для неё пропускаются</value>
   </data>
@@ -4964,6 +4967,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>Отсутствующие особенности</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>Особенности со сбоем</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>Правила без записей</value>

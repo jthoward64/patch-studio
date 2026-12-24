@@ -288,6 +288,7 @@ internal static class Formats
     public static readonly CompositeFormat ReferencesChance = CompositeFormat.Parse(Strings.ReferencesChance);
     public static readonly CompositeFormat FilterChance = CompositeFormat.Parse(Strings.FilterChance);
     public static readonly CompositeFormat ProblemTraitMissing = CompositeFormat.Parse(Strings.ProblemTraitMissing);
+    public static readonly CompositeFormat ProblemTraitsFailed = CompositeFormat.Parse(Strings.ProblemTraitsFailed);
     public static readonly CompositeFormat ProblemPluginsAfterProject = CompositeFormat.Parse(Strings.ProblemPluginsAfterProject);
     public static readonly CompositeFormat ProblemLayerCannotExpress = CompositeFormat.Parse(Strings.ProblemLayerCannotExpress);
     public static readonly CompositeFormat ProblemLinesFailing = CompositeFormat.Parse(Strings.ProblemLinesFailing);

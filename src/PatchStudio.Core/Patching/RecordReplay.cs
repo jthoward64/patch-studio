@@ -59,7 +59,7 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
         {
             return null;
         }
-        var edits = Edits();
+        var edits = Edits(_problems);
         return new RecordOutcome(
             record, order(_applied[0]), [.. edits.Where(e => e.Runtime is null).Select(e => e.Edit)], _traits.ToDictionary(t => t.Name, t => t.Recipe, StringComparer.Ordinal),
             [.. edits.Where(e => e.Runtime is not null).Select(e => (e.Runtime!, e.Edit))], _applied, _problems)
@@ -138,10 +138,10 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
 
     private RuleLayer? Runtime(ReplayStep step) => step.Layer is { Framework: { } framework } layer && sessions.AppliesAtRuntime(framework) ? layer : null;
 
-    private EffectiveContext View() => _view ??= EffectiveContext.Of(record, Edits().Where(e => e.Runtime is null).Select(e => e.Edit.Edit), modlist);
+    private EffectiveContext View() => _view ??= EffectiveContext.Of(record, Edits([]).Where(e => e.Runtime is null).Select(e => e.Edit.Edit), modlist);
 
     // each Trait's Edits sit at the position of the step that last applied it, before that step's other changes
-    private List<(AppliedEdit Edit, RuleLayer? Runtime)> Edits()
+    private List<(AppliedEdit Edit, RuleLayer? Runtime)> Edits(List<Problem> failed)
     {
         var installed = _traits.Where(t => t.Trait is not null).ToList();
         if (installed.Count == 0)
@@ -149,8 +149,9 @@ internal sealed class RecordReplay(IRecordContext record, PatcherSessions sessio
             return [.. _changes.Select(c => (c.Edit, c.Runtime))];
         }
         var placed = installed.ToDictionary(t => t.Name, t => t, StringComparer.Ordinal);
-        var expanded = sessions.Expand(record, installed.Select(t => t.Trait!))
-            .Where(e => masks.For(placed[e.Trait.QualifiedName].Layer, record.FormKey)?.Leaves(e.Edit.Change) != true)
+        var (edits, problems) = sessions.Expand(record, installed.Select(t => t.Trait!));
+        failed.AddRange(problems);
+        var expanded = edits.Where(e => masks.For(placed[e.Trait.QualifiedName].Layer, record.FormKey)?.Leaves(e.Edit.Change) != true)
             .Select(e => placed[e.Trait.QualifiedName] is var by
                 ? (by.Position, Kind: 0, Edit: new AppliedEdit(e.Edit, new ProjectOrigin(by.Rule, e.Trait.QualifiedName, by.Recipe, by.Layer)), by.Runtime)
                 : default);

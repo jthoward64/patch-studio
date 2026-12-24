@@ -100,6 +100,7 @@ internal static class ProblemText
             RuleRecordByRecord p => Formats.Format(Formats.ProblemRuleRecordByRecord, p.Records, WriterText.Name(p.Writer), Split(p)),
             RuleReadsDifferently p => ReadsDifferently(p, formName),
             TraitMissing p => Formats.Format(Formats.ProblemTraitMissing, p.Trait),
+            TraitsFailed p => Formats.Format(Formats.ProblemTraitsFailed, p.Patcher, formName(p.Record), Of(p.Error, formName)),
             GeneratedKeepsType p => Formats.Format(Formats.ProblemGeneratedRetype, p.Layer, WriterText.Name(p.Target)),
             WrittenFilesDiffer p => Formats.Format(Formats.ProblemWrittenFilesDiffer, p.Layer, Punctuation.List(p.Files)),
             LayerSupersedes p => Supersedes(p),

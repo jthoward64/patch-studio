@@ -2712,6 +2712,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Trait {0}: not found; its patcher may be disabled or no longer provide it</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0} failed on {1}; its changes to the record are missing: {2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>Record {0}: no longer in the modlist; project changes to it are skipped</value>
   </data>
@@ -5015,6 +5018,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>Missing Traits</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>Failed Traits</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>Rules without Records</value>

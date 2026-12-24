@@ -229,23 +229,31 @@ public sealed class PatcherSessions
         LayerOrigin layer => GroupOf(layer.Project),
     };
 
-    /// <summary>The Edits the Traits applied to a record make, each patcher's expanded together, with the Trait each is attributed to.</summary>
+    /// <summary>The Edits the Traits applied to a record make, each patcher's expanded together, with the Trait each is attributed to, and the
+    /// patchers that failed to.</summary>
     /// <param name="record">The record as the load order leaves it.</param>
     /// <param name="applied">The Traits applied to it, in the order applied.</param>
-    public IEnumerable<(SessionTrait Trait, Contract.Edits.Edit Edit)> Expand(IRecordContext record, IEnumerable<SessionTrait> applied)
+    public (IReadOnlyList<(SessionTrait Trait, Contract.Edits.Edit Edit)> Edits, IReadOnlyList<Problem> Problems) Expand(IRecordContext record, IEnumerable<SessionTrait> applied)
     {
+        var (edits, problems) = (new List<(SessionTrait, Contract.Edits.Edit)>(), new List<Problem>());
         foreach (var group in applied.GroupBy(t => t.Patcher.Id, StringComparer.Ordinal))
         {
             var session = Sessions.First(s => s.Patcher.Id == group.Key).Session;
             var traits = group.ToDictionary<SessionTrait, ITrait>(t => t.Trait, ReferenceEqualityComparer.Instance);
-            foreach (var edit in Untrusted.Try(() => session.Expand(record, [.. traits.Keys]).ToList()) ?? [])
+            if (!Untrusted.Run(() => session.Expand(record, [.. traits.Keys]).ToList()).TryGet(out var expanded, out var error))
+            {
+                problems.Add(new TraitsFailed(group.First().Patcher.Name, record.FormKey, record.RecordType, error));
+                continue;
+            }
+            foreach (var edit in expanded)
             {
                 if (traits.TryGetValue(edit.Trait, out var trait))
                 {
-                    yield return (trait, edit.Edit);
+                    edits.Add((trait, edit.Edit));
                 }
             }
         }
+        return (edits, problems);
     }
 
 }

@@ -2595,6 +2595,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Trait {0}: nicht gefunden; sein Patcher ist womöglich aus oder bietet ihn nicht mehr an</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0} ist bei {1} fehlgeschlagen; seine Änderungen am Record fehlen: {2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>Record {0}: nicht mehr in der Modliste, daher werden die Änderungen des Projekts daran übersprungen</value>
   </data>
@@ -4964,6 +4967,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>Fehlende Traits</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>Fehlgeschlagene Traits</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>Regeln ohne Records</value>

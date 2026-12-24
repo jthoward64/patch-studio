@@ -44,6 +44,7 @@ public sealed class ProjectProblemsTests
             [new FileSubject("SKSE/Plugins/SkyPatcher/npc/Armory.ini")], new RemoveRule(installed));
         Expect(new RuleWithoutTargets { Rule = own }, null, ProblemArea.Rules, HealthLevel.Warning, nameof(RuleWithoutTargets), [], new RemoveRule(own));
         Expect(new CannotCreate(Boots, "Mine", "Armor"), null, ProblemArea.Records, HealthLevel.Problem, nameof(CannotCreate), [new RecordSubject(Boots, "Armor")], null);
+        Expect(new TraitsFailed("Kid", Boots, "Armor", new PatcherText("no")), null, ProblemArea.Records, HealthLevel.Problem, nameof(TraitsFailed), [new RecordSubject(Boots, "Armor")], null);
         Expect(new TraitMissing("gone:trait"), null, ProblemArea.Records, HealthLevel.Warning, nameof(TraitMissing), [], null);
     }
 

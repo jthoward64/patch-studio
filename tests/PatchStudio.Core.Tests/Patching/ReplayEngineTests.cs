@@ -176,6 +176,22 @@ public sealed class ReplayEngineTests
     }
 
     [Fact]
+    public void APatcherFailingOnARecordIsAProblemNamingBothOnceWhileOtherPatchersEditsStay()
+    {
+        var broken = new FakePatcher("b", [new FakeTrait("tag", _ => [])],
+            expand: (record, _) => record.FormKey == _armors[1].FormKey ? throw new InvalidOperationException("bad trait") : []);
+        var sessions = PatcherSessions.Open([broken, new FakePatcher("p", [new FakeKeywordTrait("light", Light)])], null!);
+        var both = new Rule(new AnyOf([new FormIs(_armors[0].FormKey), new FormIs(_armors[1].FormKey)]), [new HasTrait("b:tag"), new HasTrait("p:light")]);
+        // its filter reads the record with the Traits before it in force
+        var after = new Rule(new AllOf([new FormIs(_armors[1].FormKey), new HasKeyword(new KeywordForm(Light))]), [new SetName("Seen")]);
+
+        var result = new ReplayEngine(Find, null, OfType).Apply([new AddRule(both), new AddRule(after)], sessions, []);
+
+        result.Problems.ShouldBe([new TraitsFailed("b", _armors[1].FormKey, "Armor", new Failed("bad trait"))]);
+        result.EditsOn[_armors[1].FormKey].Select(e => e.Edit.Change).ShouldBe([new AddKeyword(new KeywordForm(Light)), new SetName("Seen")]);
+    }
+
+    [Fact]
     public void ATrialOfAnEarlierReplayListsRecordsByTypeAsTheyWereForIt()
     {
         var sessions = Sessions();

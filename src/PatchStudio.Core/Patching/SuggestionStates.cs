@@ -229,7 +229,7 @@ public static class SuggestionStates
 
     // the record as it would be with the Traits applied
     private static EffectiveContext Assuming(PatcherSessions sessions, IRecordContext record, IEnumerable<SessionTrait> traits, IModlistContext modlist) =>
-        EffectiveContext.Of(record, Untrusted.Try(() => sessions.Expand(record, traits).Select(e => e.Edit).ToList()) ?? [], modlist);
+        EffectiveContext.Of(record, Untrusted.Try(() => sessions.Expand(record, traits).Edits.Select(e => e.Edit).ToList()) ?? [], modlist);
 
     private sealed record Found(int Recipe, Suggestion Suggestion, SessionTrait Trait, int Pass, string? Clash = null);
 }

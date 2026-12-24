@@ -2631,6 +2631,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>特性 {0}：未找到；其 patcher 可能已关闭或不再提供它</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0} 处理 {1} 时失败，缺少其对该记录的更改：{2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>记录 {0}：已不在模组列表中，因此项目对它的更改被跳过</value>
   </data>
@@ -4964,6 +4967,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>缺少的特性</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>失败的特性</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>没有记录的规则</value>

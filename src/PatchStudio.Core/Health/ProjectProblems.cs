@@ -50,6 +50,7 @@ public static class ProjectProblems
             { Rule: { } rule } => new(ProblemArea.Rules, new(
                 HealthLevel.Warning, code, problem, rule.Source is { } source ? [new FileSubject(source.Path)] : [], new RemoveRule(rule))),
             CannotCreate create => new(ProblemArea.Records, new(HealthLevel.Problem, code, problem, [new RecordSubject(create.Record, create.RecordType)])),
+            TraitsFailed failed => new(ProblemArea.Records, new(HealthLevel.Problem, code, problem, [new RecordSubject(failed.Record, failed.RecordType)])),
             _ => new(layer is null ? ProblemArea.Records : ProblemArea.Layers, new(HealthLevel.Warning, code, problem, onLayer)),
         };
     }

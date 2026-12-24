@@ -27,6 +27,7 @@ internal static class ProblemKindText
         nameof(WrittenFilesDiffer) => Strings.HealthKindFilesDiffer,
         nameof(RecordGone) => Strings.HealthKindRecordGone,
         nameof(TraitMissing) => Strings.HealthKindTraitMissing,
+        nameof(TraitsFailed) => Strings.HealthKindTraitsFailed,
         nameof(RuleWithoutTargets) => Strings.HealthKindNoTargets,
         nameof(CannotCreate) => Strings.HealthKindCannotCreate,
         _ => null,

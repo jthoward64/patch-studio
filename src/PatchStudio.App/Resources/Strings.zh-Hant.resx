@@ -2640,6 +2640,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>特性 {0}：找不到；其 patcher 可能已關閉或不再提供它</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0} 處理 {1} 時失敗，缺少其對該記錄的變更：{2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>記錄 {0}：已不在 modlist 中，因此專案對它的變更會略過</value>
   </data>
@@ -4964,6 +4967,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>缺少的特性</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>失敗的特性</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>沒有記錄的規則</value>

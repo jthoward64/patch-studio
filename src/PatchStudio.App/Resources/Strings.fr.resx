@@ -2616,6 +2616,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Trait {0} : introuvable ; son patcher est peut-être désactivé ou ne le propose plus</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0} a échoué sur {1} ; ses modifications de l'enregistrement manquent : {2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>Enregistrement {0} : n'est plus dans la modlist, les modifications du projet sur lui sont donc ignorées</value>
   </data>
@@ -4964,6 +4967,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>Traits manquants</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>Traits en échec</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>Règles sans enregistrements</value>

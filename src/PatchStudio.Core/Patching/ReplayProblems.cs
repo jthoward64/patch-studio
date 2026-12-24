@@ -9,6 +9,13 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Trait">Its qualified name.</param>
 public sealed record TraitMissing(string Trait) : Problem;
 
+/// <summary>A patcher that threw making the Edits of the Traits applied to a record, which are left out.</summary>
+/// <param name="Patcher">The patcher's name.</param>
+/// <param name="Record">The record.</param>
+/// <param name="RecordType">As <see cref="IRecordContext.RecordType"/> names it.</param>
+/// <param name="Error">What it threw.</param>
+public sealed record TraitsFailed(string Patcher, FormKey Record, string RecordType, Problem Error) : Problem;
+
 /// <summary>A layer holding Edits its writer cannot express, which the export leaves out.</summary>
 /// <param name="Layer">The layer's name.</param>
 /// <param name="Writer">Its writer; named by its ID alone when not installed.</param>

@@ -2646,6 +2646,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>特性{0}：見つかりません。そのpatcherが無効か、もう提供していない可能性があります</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0}が{1}で失敗しました。レコードへの変更は反映されていません：{2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>レコード{0}：モッドリストにもう存在しないため、プロジェクトの変更はスキップされます</value>
   </data>
@@ -4964,6 +4967,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>見つからない特性</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>失敗した特性</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>レコードのないルール</value>

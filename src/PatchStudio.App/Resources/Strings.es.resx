@@ -2640,6 +2640,9 @@
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Rasgo {0}: no encontrado; puede que su patcher esté desactivado o ya no lo ofrezca</value>
   </data>
+  <data name="ProblemTraitsFailed" xml:space="preserve">
+    <value>{0} falló en {1}; faltan sus cambios en el registro: {2}</value>
+  </data>
   <data name="ProblemRecordGone" xml:space="preserve">
     <value>Registro {0}: ya no está en la modlist, así que se omiten los cambios del proyecto en él</value>
   </data>
@@ -4964,6 +4967,9 @@
   </data>
   <data name="HealthKindTraitMissing" xml:space="preserve">
     <value>Rasgos ausentes</value>
+  </data>
+  <data name="HealthKindTraitsFailed" xml:space="preserve">
+    <value>Rasgos con errores</value>
   </data>
   <data name="HealthKindNoTargets" xml:space="preserve">
     <value>Reglas sin registros</value>

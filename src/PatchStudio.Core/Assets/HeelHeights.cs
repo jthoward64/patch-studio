@@ -105,7 +105,7 @@ public sealed class HeelHeights(ProjectSession session)
     private static Dictionary<string, float> Json(ProjectSession session)
     {
         var heights = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
-        foreach (var path in session.Modlist.FilesUnder(HhsFolder).Where(p => p.EndsWith(".json", StringComparison.OrdinalIgnoreCase)))
+        foreach (var path in session.Modlist.FilesUnder(HhsFolder, nested: false).Where(p => p.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && session.Modlist.IsLoose(p)))
         {
             Load(session, path, heights);
         }

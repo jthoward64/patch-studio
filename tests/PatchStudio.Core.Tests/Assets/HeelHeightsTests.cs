@@ -37,6 +37,7 @@ public sealed class HeelHeightsTests
         new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4).WriteToBinary(Path.Combine(tree.Dir("game/Data"), "Fallout4.esm"));
         tree.File("plugins.txt", "*Fallout4.esm\n");
         tree.File("game/Data/F4SE/Plugins/HHS/array.json", "[1]");
+        tree.File("game/Data/F4SE/Plugins/HHS/more/nested.json", """{ "a": [{ "key": "Shoes/Flats.nif", "value": 1 }] }""");
         tree.File("game/Data/F4SE/Plugins/HHS/mixed.json", """
             {
               "Fallout4.esm": [

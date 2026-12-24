@@ -56,7 +56,7 @@ narrows the list to the matches of your selection.
 | **Replace Links…** | swaps one record these link to for another |
 | **Replace Everywhere With…** | replaces links to this record with another record |
 | **Flag** | marks the records as **Done**, **Suspect** or **Important**, or clears the flag |
-| **Copy Name**, **Copy Editor ID**, **Copy FormKey** | copies to the clipboard |
+| **Copy Name**, **Copy Editor ID**, **Copy Form ID and Plugin** | copies to the clipboard |
 | **Invert Selection** | selects everything else in the list |
 
 ## New Records

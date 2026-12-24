@@ -265,7 +265,7 @@
     <value>Changed only</value>
   </data>
   <data name="InspectorHideHousekeeping" xml:space="preserve">
-    <value>Hide housekeeping</value>
+    <value>Hide technical fields</value>
   </data>
   <data name="InspectorSearch" xml:space="preserve">
     <value>Search fields and values</value>
@@ -1816,7 +1816,7 @@
     <value>Copy _Editor ID</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>Copy _FormKey</value>
+    <value>Copy _Form ID and Plugin</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>_Invert Selection</value>

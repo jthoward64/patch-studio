@@ -232,7 +232,7 @@
     <value>Nur Geändertes</value>
   </data>
   <data name="InspectorHideHousekeeping" xml:space="preserve">
-    <value>Verwaltungsfelder ausblenden</value>
+    <value>Technische Felder ausblenden</value>
   </data>
   <data name="InspectorSearch" xml:space="preserve">
     <value>Felder und Werte durchsuchen</value>
@@ -1750,7 +1750,7 @@
     <value>_Editor ID kopieren</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>_FormKey kopieren</value>
+    <value>_Form ID und Plugin kopieren</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>Auswahl _umkehren</value>

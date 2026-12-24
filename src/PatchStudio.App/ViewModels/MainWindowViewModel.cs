@@ -66,7 +66,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             }
         });
         Rebind = ReactiveCommand.CreateFromTask(RebindAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
-        PatcherSummary = Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
+        PatcherSummary = patchers.Failed.Count == 0 ? null : Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         // work shading the project leaves only starting, opening or closing a project
         var busy = Observable.Switch(this.WhenAnyValue(m => m.Project).Select(p => p is null ? Observable.Return<BusyOverlay?>(null) : p.WhenAnyValue(x => x.Busy)));
         var idle = Observable.Switch(busy.Select(b => b is null ? Observable.Return(true) : b.WhenAnyValue(o => o.Shown).Select(s => s is null)));
@@ -135,7 +135,8 @@ internal sealed class MainWindowViewModel : ReactiveObject
             });
     }
 
-    public string PatcherSummary { get; }
+    /// <summary>How many patchers loaded and failed; null when none failed.</summary>
+    public string? PatcherSummary { get; }
 
     /// <summary>What File > Import offers: a plugin, and each patcher reading installed rule files, listed without reading them.</summary>
     public IReadOnlyList<ImportSource> ImportSources

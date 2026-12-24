@@ -250,7 +250,7 @@
     <value>仅已更改</value>
   </data>
   <data name="InspectorHideHousekeeping" xml:space="preserve">
-    <value>隐藏杂项</value>
+    <value>隐藏技术字段</value>
   </data>
   <data name="InspectorSearch" xml:space="preserve">
     <value>搜索字段和值</value>
@@ -1777,7 +1777,7 @@
     <value>复制 Editor ID(_E)</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>复制 FormKey(_F)</value>
+    <value>复制 FormID 和插件(_F)</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>反选(_I)</value>

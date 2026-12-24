@@ -105,7 +105,7 @@ SPDX-License-Identifier: GPL-3.0-only
               <Path Fill="{DynamicResource SemiColorText1}"
                     Data="M1.2,0 A1.2,1.2 0 1 1 1.2,2.4 A1.2,1.2 0 1 1 1.2,0 Z M5.2,0 A1.2,1.2 0 1 1 5.2,2.4 A1.2,1.2 0 1 1 5.2,0 Z M1.2,4.4 A1.2,1.2 0 1 1 1.2,6.8 A1.2,1.2 0 1 1 1.2,4.4 Z M5.2,4.4 A1.2,1.2 0 1 1 5.2,6.8 A1.2,1.2 0 1 1 5.2,4.4 Z M1.2,8.8 A1.2,1.2 0 1 1 1.2,11.2 A1.2,1.2 0 1 1 1.2,8.8 Z M5.2,8.8 A1.2,1.2 0 1 1 5.2,11.2 A1.2,1.2 0 1 1 5.2,8.8 Z" />
             </Border>
-            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsEnabled}" ToolTip.Tip="{x:Static res:Strings.LayersEnabledTip}"
+            <CheckBox DockPanel.Dock="Left" Margin="0,0,6,0" IsChecked="{Binding IsEnabled}" ToolTip.Tip="{x:Static res:Strings.LayersEnabledTip}"
                       AutomationProperties.Name="{x:Static res:Strings.LayersEnabledTip}" />
             <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{x:Static res:Strings.LayersActive}" IsVisible="{Binding IsActive}" Margin="6,0,0,0"
                        VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.LayersActiveTip}" />

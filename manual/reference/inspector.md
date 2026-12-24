@@ -7,7 +7,7 @@ after the record's own plugin are in bold.
 Click ▸ beside a field to see what is inside it, or the value each plugin and framework gave it. A struck out value is
 one which something later replaced.
 
-**Changed only** hides the fields nothing has changed, **Hide housekeeping** hides the ones which are rarely of
+**Changed only** hides the fields nothing has changed, **Hide technical fields** hides the ones which are rarely of
 interest, and the search box narrows the list by field name or value.
 
 The **Inspector** only reads. To change a record, use the [Editor](editor.md).

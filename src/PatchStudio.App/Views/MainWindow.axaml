@@ -124,7 +124,8 @@ SPDX-License-Identifier: GPL-3.0-only
               Classes.success="{Binding Project.Health.IsOk, FallbackValue=False}" Classes.warning="{Binding Project.Health.IsWarning, FallbackValue=False}"
               Classes.danger="{Binding Project.Health.IsProblem, FallbackValue=False}" Classes.flash="{Binding Project.Health.IsFlashing, FallbackValue=False}"
               IsVisible="{Binding Project, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <TextBlock Classes="hint" Text="{Binding PatcherSummary}" VerticalAlignment="Center" />
+      <TextBlock Name="PatcherSummary" Classes="hint" Text="{Binding PatcherSummary}" VerticalAlignment="Center"
+                 IsVisible="{Binding PatcherSummary, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Classes="danger" Text="⚠" VerticalAlignment="Center" IsVisible="{Binding Status.IsError, FallbackValue=False}" />
       <TextBlock Classes="success" Text="✓" VerticalAlignment="Center" IsVisible="{Binding Status.IsDone, FallbackValue=False}" />
       <TextBlock Name="StatusText" Text="{Binding Status.Text, FallbackValue={x:Null}}" TextWrapping="Wrap" VerticalAlignment="Center"

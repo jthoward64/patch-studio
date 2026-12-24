@@ -4,6 +4,7 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels;
 using PatchStudio.Views;
 using Shouldly;
@@ -33,5 +34,27 @@ public sealed class StatusBarTests
         text.Foreground.ShouldBeSameAs(danger);
         (Sign("⚠").IsVisible, Sign("✓").IsVisible).ShouldBe((true, false));
         window.Close();
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task PatchersAreMentionedOnlyWhenOneFailedToLoad(bool broken) => Headless.Run(() =>
+    {
+        using var game = new SkyrimMo2();
+        var patchers = Directory.CreateDirectory(game.Tree.Path("patchers"));
+        if (broken)
+        {
+            patchers.CreateSubdirectory("Broken");
+        }
+        var data = new UserData(game.Tree.Path("modlists.xml"), game.Tree.Path("settings.xml"), game.Tree.Path("gui.xml"), () => []);
+        var window = new MainWindow { ViewModel = new MainWindowViewModel(PatcherLoader.LoadAll(patchers.FullName), data) };
+        window.Show();
+
+        var summary = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PatcherSummary");
+        summary.IsVisible.ShouldBe(broken);
+        (summary.Text ?? "").ShouldBe(broken ? Formats.Format(Formats.PatcherSummary, 0, 1) : "");
+        window.Close();
+        return Task.CompletedTask;
     });
 }

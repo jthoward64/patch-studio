@@ -247,7 +247,7 @@
     <value>Только изменённые</value>
   </data>
   <data name="InspectorHideHousekeeping" xml:space="preserve">
-    <value>Скрыть служебные</value>
+    <value>Скрыть технические поля</value>
   </data>
   <data name="InspectorSearch" xml:space="preserve">
     <value>Поиск по полям и значениям</value>
@@ -1777,7 +1777,7 @@
     <value>Копировать _Editor ID</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>Копировать _FormKey</value>
+    <value>Копировать _Form ID и плагин</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>_Инвертировать выбор</value>

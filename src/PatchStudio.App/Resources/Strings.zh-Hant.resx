@@ -250,7 +250,7 @@
     <value>僅顯示已變更</value>
   </data>
   <data name="InspectorHideHousekeeping" xml:space="preserve">
-    <value>隱藏內務欄位</value>
+    <value>隱藏技術欄位</value>
   </data>
   <data name="InspectorSearch" xml:space="preserve">
     <value>搜尋欄位與值</value>
@@ -1786,7 +1786,7 @@
     <value>複製 editor ID(_E)</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>複製 FormKey(_F)</value>
+    <value>複製 Form ID 與 plugin(_F)</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>反向選取(_I)</value>

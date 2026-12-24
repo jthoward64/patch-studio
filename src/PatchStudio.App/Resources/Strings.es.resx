@@ -250,7 +250,7 @@
     <value>Solo cambiados</value>
   </data>
   <data name="InspectorHideHousekeeping" xml:space="preserve">
-    <value>Ocultar campos internos</value>
+    <value>Ocultar campos técnicos</value>
   </data>
   <data name="InspectorSearch" xml:space="preserve">
     <value>Buscar campos y valores</value>
@@ -1786,7 +1786,7 @@
     <value>Copiar Editor ID (_e)</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>Copiar _FormKey</value>
+    <value>Copiar _FormID y plugin</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>_Invertir selección</value>

@@ -308,6 +308,9 @@ public sealed class LayersPanelTests
         panel.Show();
         await Ui.Until(() => Item(panel, Plugin(layers)[1]) is { Bounds.Height: > 0 }, "the row on screen").ConfigureAwait(true);
 
+        var box = Item(panel, Plugin(layers)[0])!.GetVisualDescendants().OfType<CheckBox>().First();
+        (NameOf(0).TranslatePoint(default, panel)!.Value.X - box.TranslatePoint(new Point(box.Bounds.Width, 0), panel)!.Value.X).ShouldBeGreaterThanOrEqualTo(4);
+
         // a run's first click can take longer than a double click may
         Click(panel, NameOf(0));
         DoubleClick(panel, NameOf(1));

@@ -250,7 +250,7 @@
     <value>変更のみ</value>
   </data>
   <data name="InspectorHideHousekeeping" xml:space="preserve">
-    <value>管理用フィールドを隠す</value>
+    <value>技術的なフィールドを隠す</value>
   </data>
   <data name="InspectorSearch" xml:space="preserve">
     <value>フィールドと値を検索</value>
@@ -1789,7 +1789,7 @@
     <value>Editor IDをコピー(_E)</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>FormKeyをコピー(_F)</value>
+    <value>Form IDとプラグインをコピー(_F)</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>選択を反転(_I)</value>

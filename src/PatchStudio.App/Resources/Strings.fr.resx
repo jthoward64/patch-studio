@@ -1765,7 +1765,7 @@
     <value>Copier l'_Editor ID</value>
   </data>
   <data name="RecordsCopyFormKey" xml:space="preserve">
-    <value>Copier la _FormKey</value>
+    <value>Copier la _Form ID et le plugin</value>
   </data>
   <data name="RecordsInvertSelection" xml:space="preserve">
     <value>_Inverser la sélection</value>

@@ -32,7 +32,12 @@ internal sealed class ConstructibleObject : RobCoFolder
                 ],
                 !line.Listed(Filter) && !keyed,
                 []);
-        // categoryKeywordsToAdd and categoryKeywordsToRemove are read but their code is commented out, so they do nothing (object_cobjs.cpp:117-160)
-        return One(line.NamedOrScan(RecordTypes, Filter, scan), [.. RobCoLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword)]);
+        // removals before additions (object_cobjs.cpp:233-277)
+        return One(line.NamedOrScan(RecordTypes, Filter, scan),
+        [
+            .. RobCoLinks.Read(line, "workbenchKeyword", RecordLink.WorkbenchKeyword),
+            .. line.Keywords("categoryKeywordsToRemove").Select(k => new RemoveEntry(RecordList.Categories, k)),
+            .. line.Keywords("categoryKeywordsToAdd").Select(k => new AddEntry(RecordList.Categories, k)),
+        ]);
     }
 }

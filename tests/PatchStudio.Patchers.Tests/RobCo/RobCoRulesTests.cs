@@ -614,7 +614,7 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
-    public void RecipesAreFoundByTheirWorkbenchOrCategoryKeywordAndCategoryChangesDoNothing()
+    public void RecipesAreFoundByTheirWorkbenchOrCategoryKeywordAsTheLinesBeforeLeaveIt()
     {
         var chem = _master.Keywords.AddNew("WorkbenchChem");
         var meds = _master.Keywords.AddNew("RecipeMeds");
@@ -623,18 +623,31 @@ public sealed class RobCoRulesTests
         stim.WorkbenchKeyword.SetTo(chem);
         var buffout = _master.ConstructibleObjects.AddNew("RecipeBuffout");
         buffout.Categories = [meds.ToLink()];
+        var food = _master.Keywords.AddNew("RecipeFood");
+        var gun = _master.Weapons.AddNew("Gun");
         var stew = _master.ConstructibleObjects.AddNew("RecipeStew");
+        stew.Categories = [food.ToLink()];
+        var tools = _master.Keywords.AddNew("RecipeTools");
+        var hammer = _master.ConstructibleObjects.AddNew("RecipeHammer");
+        var wrench = _master.ConstructibleObjects.AddNew("RecipeWrench");
+        wrench.Categories = [tools.ToLink()];
         var modlist = new TestModlist(GameRelease.Fallout4, _master);
         modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableConstructibleObjectPatching=1\n";
         modlist.Files[$"{Root}/constructibleObject/a.ini"] = string.Join('\n',
+            $"filterByCobjs={Pipe(stew)}:categoryKeywordsToAdd={Pipe(meds)},{Pipe(gun)}:categoryKeywordsToRemove={Pipe(food)}",
             $"filterByWorkbenchKeywordsOr={Pipe(chem)}:filterByCategoryKeywordsOr={Pipe(meds)}:workbenchKeyword={Pipe(cooking)}",
-            $"filterByCobjs={Pipe(stew)}:categoryKeywordsToAdd={Pipe(meds)}");
+            $"filterByCategoryKeywordsOr={Pipe(food)}:workbenchKeyword={Pipe(chem)}",
+            $"filterByCobjs={Pipe(hammer)},{Pipe(wrench)}:categoryKeywordsToAdd={Pipe(tools)}:categoryKeywordsToRemove={Pipe(tools)}");
         var layer = BuiltPatchers.Open("robco", modlist).RuntimeLayers.ShouldHaveSingleItem();
         IEnumerable<Change> Of(IMajorRecordGetter record) => layer.ExpandDeclared(modlist.Context(record)).Select(e => e.Change);
 
         Of(stim).ShouldBe([new SetLink(RecordLink.WorkbenchKeyword, cooking.FormKey)]);
         Of(buffout).ShouldBe([new SetLink(RecordLink.WorkbenchKeyword, cooking.FormKey)]);
-        Of(stew).ShouldBeEmpty();
+        Of(stew).ShouldBe(
+            [new RemoveEntry(RecordList.Categories, food.FormKey), new AddEntry(RecordList.Categories, meds.FormKey), new SetLink(RecordLink.WorkbenchKeyword, cooking.FormKey)],
+            ignoreOrder: true);
+        Of(hammer).ShouldBe([new AddEntry(RecordList.Categories, tools.FormKey)]);
+        Of(wrench).ShouldBeEmpty();
         layer.Problems.ShouldBeEmpty();
     }
 

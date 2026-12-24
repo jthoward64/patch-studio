@@ -4,7 +4,7 @@
 """Writes nuget-sources.json, the packages the Flatpak build restores offline.
 
 Packages from any feed other than nuget.org are copied into vendor/ and listed by path. PGPatcher's PGMutagen, which its build
-restores on its own, is restored here too.
+restores on its own, is restored here too. The runtime packs of the SDK's own .NET are left out, as Flathub's SDK brings them.
 """
 import base64
 import json
@@ -22,6 +22,7 @@ VENDOR = HERE / "vendor"
 OUTPUT = HERE / "nuget-sources.json"
 NUGET_ORG = "https://api.nuget.org/v3/index.json"
 DEST = "nuget-sources"
+SDK_PACKS = ("microsoft.netcore.app.runtime.linux-x64/11.", "microsoft.aspnetcore.app.runtime.linux-x64/11.")
 
 
 def source(sha512_file: Path) -> dict:
@@ -68,7 +69,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=work) as packages:
         restore(APP, packages)
         restore_pgmutagen(packages)
-        sources = sorted((source(f) for f in Path(packages).glob("*/*/*.nupkg.sha512")),
+        sources = sorted((source(f) for f in Path(packages).glob("*/*/*.nupkg.sha512")
+                          if not f.parent.relative_to(packages).as_posix().startswith(SDK_PACKS)),
                          key=lambda s: s["dest-filename"])
     # only now, as the restore reads vendor/ as a feed
     used = {s["path"].lower() for s in sources if "path" in s}

@@ -477,13 +477,6 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.app.runtime.linux-x64/11.0.1/microsoft.aspnetcore.app.runtime.linux-x64.11.0.1.nupkg",
-        "sha512": "9ad45fefc1ca9971a6fa19ab3478c51e9520a96b568b5a5e8280be207f028f96d7dd5a72343505b71a5b230baa4388954060b051ae4d47572fee5262c851ac20",
-        "dest": "nuget-sources",
-        "dest-filename": "microsoft.aspnetcore.app.runtime.linux-x64.11.0.1.nupkg"
-    },
-    {
-        "type": "file",
         "url": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.app.runtime.linux-x64/8.0.34/microsoft.aspnetcore.app.runtime.linux-x64.8.0.34.nupkg",
         "sha512": "5c0262d1b3d35280d66cb43bc61268428fedf43033e53771989e4812f8c5db652730e46fd3de5067e5d60b181a273f857270e60ca52382fbcb2481a692cd2f77",
         "dest": "nuget-sources",
@@ -558,13 +551,6 @@
         "sha512": "40ba6ce3628f373285d413ea5c32660ac52522641bbd73ace09f5968a24f00e19a1f726cd0c09a967ab6d771eef77fa67a2888bb51a76a37c325bf4460e90166",
         "dest": "nuget-sources",
         "dest-filename": "microsoft.netcore.app.ref.8.0.34.nupkg"
-    },
-    {
-        "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.runtime.linux-x64/11.0.1/microsoft.netcore.app.runtime.linux-x64.11.0.1.nupkg",
-        "sha512": "f2ecce7f2e36482249dfa98da8228d57c83269fecfce2fc87e702620a6987d39e96ecc3fde2e63d974d7ff13b6f00e7bc64b8aadde0be626274741002c9e2d32",
-        "dest": "nuget-sources",
-        "dest-filename": "microsoft.netcore.app.runtime.linux-x64.11.0.1.nupkg"
     },
     {
         "type": "file",

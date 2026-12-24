@@ -4,6 +4,8 @@ app-id: dev.jthoward.PatchStudio
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.dotnet11
 command: patchstudio
 finish-args:
   - --socket=wayland
@@ -45,7 +47,7 @@ modules:
     buildsystem: simple
     build-options:
       # PGPatcher's CMake runs dotnet itself
-      append-path: /run/build/patchstudio/dotnet
+      append-path: /usr/lib/sdk/dotnet11/bin
       env:
         DOTNET_CLI_TELEMETRY_OPTOUT: '1'
         DOTNET_NOLOGO: '1'
@@ -67,8 +69,9 @@ modules:
       - chmod +x vcpkg/vcpkg && mkdir -p vcpkg-registries
       # its source mapping refuses the offline folder
       - rm nuget.config
-      - DOTNET_CLI_HOME="$PWD/.dotnet-home" ./dotnet/dotnet publish src/PatchStudio.App -c Release -r linux-x64 --self-contained
-        -p:PublishTrimmed=false --source "$PWD/nuget-sources" -o /app/lib/patchstudio
+      # Flathub may move to an SDK with warnings CI has not seen
+      - DOTNET_CLI_HOME="$PWD/.dotnet-home" dotnet publish src/PatchStudio.App -c Release -r linux-x64 --self-contained
+        -p:PublishTrimmed=false -p:TreatWarningsAsErrors=false --source "$PWD/nuget-sources" --source /usr/lib/sdk/dotnet11/nuget/packages -o /app/lib/patchstudio
       - install -d /app/bin /app/lib/dotnet-sdk
       - ln -s ../lib/patchstudio/PatchStudio /app/bin/patchstudio
       - install -Dm644 -t /app/share/applications ${FLATPAK_ID}.desktop
@@ -79,13 +82,6 @@ modules:
       - type: git
         path: ../..
         branch: main
-      # build-only SDK: Flathub has no dotnet11 extension yet
-      - type: archive
-        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-x64.tar.gz
-        sha512: 295c0ef8402bc44557afca3ec502aae5cff0fd3b0311e3aa617b15b04d5346bec039012c109fc27f116ab4db2b96f3af0846d72b38dfc5fd7d1aa2c0fc2d6c06
-        dest: dotnet
-        only-arches:
-          - x86_64
       - nuget-sources.json
       - vcpkg-sources.json
       - type: file

@@ -8,7 +8,7 @@ namespace PatchStudio.Core.Patching;
 
 /// <summary>What a project's steps do to each record they apply to, and the Edits on each record those come to.</summary>
 /// <param name="Outcomes">Each record's outcome, by record.</param>
-/// <param name="EditsOn">The Edits on each record: those of the outcomes targeting it, in the outcomes' order.</param>
+/// <param name="EditsOn">The Edits on each record: those of the outcomes targeting it, in the order of the steps making them.</param>
 /// <param name="Traits">The Traits in force on each record with any.</param>
 /// <param name="Troubled">The records whose outcomes have problems.</param>
 /// <param name="Sources">The records whose Edits or written Edits target another record, by that record.</param>
@@ -21,7 +21,7 @@ internal sealed record ReplayState(
     /// <summary>What each layer's steps assert on records, printed by layer and record type.</summary>
     public PendingPrints Prints { get; private init; } = PendingPrints.None;
 
-    /// <summary>The written Edits on each record: those of <see cref="RecordOutcome.Written"/> targeting it, in the outcomes' order.</summary>
+    /// <summary>The written Edits on each record: those of <see cref="RecordOutcome.Written"/> targeting it, in the order of the steps making them.</summary>
     public ImmutableDictionary<FormKey, IReadOnlyList<(Projects.RuleLayer Layer, AppliedEdit Edit)>> WrittenOn { get; private init; } = [];
 
     /// <summary>The records whose outcomes have <see cref="RecordOutcome.Crossings"/>.</summary>
@@ -87,9 +87,9 @@ internal sealed record ReplayState(
             List<RecordOutcome> on = from is null
                 ? outcomes.GetValueOrDefault(target) is { } own ? [own] : []
                 : [.. from.Add(target).Select(outcomes.GetValueOrDefault).OfType<RecordOutcome>().OrderBy(o => o.Order, RecordOrder.By(positions))];
-            var list = from is null ? on is [var only] ? Own(only) : null : [.. on.SelectMany(o => o.Edits.Where(e => e.Edit.Target == target))];
+            var list = from is null ? on is [var only] ? Own(only) : null : [.. StepOrder.On(on, target, positions)];
             Set(lists, target, list is { Count: > 0 } ? list : null);
-            List<(Projects.RuleLayer Layer, AppliedEdit Edit)> writes = [.. on.SelectMany(o => o.Written.Where(w => w.Edit.Edit.Target == target))];
+            List<(Projects.RuleLayer Layer, AppliedEdit Edit)> writes = [.. StepOrder.WrittenOn(on, target, positions)];
             if (writes.Count > 0 || written.ContainsKey(target))
             {
                 Set(written, target, writes.Count > 0 ? writes : null);

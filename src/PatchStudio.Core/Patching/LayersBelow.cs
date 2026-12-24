@@ -117,7 +117,7 @@ internal sealed class LayersBelow
         [
             .. Sources(record, again).Select(s => Outcome(s, again)).OfType<RecordOutcome>().OrderBy(o => o.Order, RecordOrder.By(_live.Positions)),
         ];
-        return outcomes.SelectMany(o => o.Edits).Concat(written ? outcomes.SelectMany(o => o.Written.Select(w => w.Edit)) : []).Where(e => e.Edit.Target == record);
+        return StepOrder.On(outcomes, record, _live.Positions).Concat(written ? StepOrder.WrittenOn(outcomes, record, _live.Positions).Select(w => w.Edit) : []);
     }
 
     // the plugin Edits below by record, worked out as each record is asked for
@@ -151,7 +151,8 @@ internal sealed class LayersBelow
         var again = ReplayedNow();
         List<RecordOutcome> outcomes =
             [.. _live.State.Ordered(_live.Positions).Where(o => !_gone.Contains(o.Record.FormKey)).Select(o => Outcome(o.Record.FormKey, again)).OfType<RecordOutcome>()];
-        return outcomes.SelectMany(o => o.Edits).Concat(outcomes.SelectMany(o => o.Written.Select(w => w.Edit)));
+        bool Shared(FormKey record) => _live.State.Sources.ContainsKey(record) || (again?.Sources.ContainsKey(record) ?? false);
+        return StepOrder.All(outcomes, Shared, _live.Positions).Concat(StepOrder.AllWritten(outcomes, Shared, _live.Positions).Select(w => w.Edit));
     }
 
     /// <summary>The replay as the layers kept leave the records, with the live replay's rules, flags and dismissals; other records' Edits are left
@@ -190,10 +191,13 @@ internal sealed class LayersBelow
             return null;
         }
         var traits = live.TraitLayers.Where(t => Keeps(t.Value)).ToDictionary(t => t.Key, t => t.Value, StringComparer.Ordinal);
+        List<(AppliedEdit Edit, ReplayStep Step)> edits = [.. live.Edits.Zip(live.EditSteps).Where(e => Keeps(e.First.Origin.Own()?.Layer))];
         return new RecordOutcome(
-            live.Record, live.Order, [.. live.Edits.Where(e => Keeps(e.Origin.Own()?.Layer))], traits.ToDictionary(t => t.Key, t => live.Traits[t.Key], StringComparer.Ordinal),
+            live.Record, live.Order, [.. edits.Select(e => e.Edit)], traits.ToDictionary(t => t.Key, t => live.Traits[t.Key], StringComparer.Ordinal),
             [.. live.Written.Where(w => Keeps(w.Layer.Id))], [.. live.Applied.Where(s => Keeps(s.Layer?.Id))], [])
         {
+            EditSteps = [.. edits.Select(e => e.Step)],
+            WrittenSteps = [.. live.Written.Zip(live.WrittenSteps).Where(w => Keeps(w.First.Layer.Id)).Select(w => w.Second)],
             Ops = [.. live.Ops.Where(o => Keeps(o.Layer))],
             TraitLayers = traits,
         };
@@ -234,9 +238,13 @@ internal sealed class LayersBelow
         if (again.Count > 0)
         {
             var replayed = _replay(again, null);
+            // the layers kept are the lowest, so a step replayed stands where the live one does
+            ReplayStep[] steps = [.. _live.Positions.OrderBy(p => p.Value).Select(p => p.Key)];
+            IReadOnlyList<ReplayStep> Live(IReadOnlyList<ReplayStep> made) => [.. made.Select(s => steps[replayed.Positions[s]])];
             foreach (var record in again)
             {
-                var outcome = replayed.State.Outcomes.GetValueOrDefault(record);
+                var outcome = replayed.State.Outcomes.GetValueOrDefault(record) is { } made
+                    ? made with { EditSteps = Live(made.EditSteps), WrittenSteps = Live(made.WrittenSteps) } : null;
                 outcomes = outcomes.SetItem(record, outcome);
                 sources = Reaching(sources, record, outcome, (from, r) => from.Add(r));
             }

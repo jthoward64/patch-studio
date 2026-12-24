@@ -176,6 +176,21 @@ public sealed class ReplayEngineTests
     }
 
     [Fact]
+    public void EditsOnARecordFromSeveralOthersApplyInTheOrderOfTheStepsMakingThem()
+    {
+        var sessions = PatcherSessions.Open(
+            [new FakePatcher("n", [new FakeTrait("low", _ => [new Edit(_list.FormKey, new SetName("Low"))]), new FakeTrait("high", _ => [new Edit(_list.FormKey, new SetName("High"))])])], null!);
+        Rule On(int armor, Change change) => new(new FormIs(_armors[armor].FormKey), [change]);
+
+        var result = new ReplayEngine(Find, null, OfType).Apply(
+            [new AddRule(On(0, new SetName("Mine"))), new AddRule(On(1, new HasTrait("n:low"))), new AddRule(On(0, new HasTrait("n:high")))], sessions, []);
+
+        Change[] steps = [new SetName("Low"), new SetName("High")];
+        result.EditsOn[_list.FormKey].Select(e => e.Edit.Change).ShouldBe(steps);
+        result.Edits.Where(e => e.Edit.Target == _list.FormKey).Select(e => e.Edit.Change).ShouldBe(steps);
+    }
+
+    [Fact]
     public void APatcherFailingOnARecordIsAProblemNamingBothOnceWhileOtherPatchersEditsStay()
     {
         var broken = new FakePatcher("b", [new FakeTrait("tag", _ => [])],

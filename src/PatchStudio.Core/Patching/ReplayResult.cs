@@ -20,8 +20,8 @@ public sealed class ReplayResult
         ReplayState state, IReadOnlyList<Rule> rules, IReadOnlyList<Problem> problems, IReadOnlySet<FormKey>? changed, IReadOnlyDictionary<ReplayStep, int> positions)
     {
         (State, Rules, Problems, Changed, Positions) = (state, rules, problems, changed, positions);
-        _edits = new(() => [.. state.Ordered(positions).SelectMany(o => o.Edits)]);
-        _written = new(() => [.. state.Outcomes.Values.Where(o => o.Written.Count > 0).OrderBy(o => o.Order, RecordOrder.By(positions)).SelectMany(o => o.Written)]);
+        _edits = new(() => StepOrder.All(state.Ordered(positions), state.Sources.ContainsKey, positions));
+        _written = new(() => StepOrder.AllWritten(state.Outcomes.Values.Where(o => o.Written.Count > 0).OrderBy(o => o.Order, RecordOrder.By(positions)), state.Sources.ContainsKey, positions));
         AllOn = state.WrittenOn.IsEmpty ? state.EditsOn : new AllEditsOn(state.EditsOn, state.WrittenOn);
         _byLayer = new(() => All.Where(e => e.Origin.Own()?.Layer is not null).ToLookup(e => e.Origin.Own()!.Layer!, StringComparer.Ordinal));
         _matched = new(() => Matches(state, positions));

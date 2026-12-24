@@ -17,6 +17,12 @@ internal sealed record RecordOutcome(
     IRecordContext Record, RecordOrder Order, IReadOnlyList<AppliedEdit> Edits, IReadOnlyDictionary<string, string?> Traits, IReadOnlyList<(Projects.RuleLayer Layer, AppliedEdit Edit)> Written,
     IReadOnlyList<ReplayStep> Applied, IReadOnlyList<Problem> Problems)
 {
+    /// <summary>The step making each of <see cref="Edits"/>.</summary>
+    public IReadOnlyList<ReplayStep> EditSteps { get; init; } = [];
+
+    /// <summary>The step making each of <see cref="Written"/>.</summary>
+    public IReadOnlyList<ReplayStep> WrittenSteps { get; init; } = [];
+
     /// <summary>What each layer's steps that applied asserted on the record, in order, its mask's parts among them.</summary>
     public IReadOnlyList<LayerOp> Ops { get; init; } = [];
 

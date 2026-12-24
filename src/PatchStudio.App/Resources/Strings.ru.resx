@@ -861,6 +861,12 @@
   <data name="RuleImportReadsNothing" xml:space="preserve">
     <value>{0} не читает из него правил в этом порядке загрузки</value>
   </data>
+  <data name="RuleImportFrameworkDecides" xml:space="preserve">
+    <value>Некоторые строки делают то, что может определить только фреймворк, например зависят от вероятности или фильтра, сохранённого как есть</value>
+  </data>
+  <data name="RuleImportUnreproducible" xml:space="preserve">
+    <value>Некоторые строки невозможно воспроизвести</value>
+  </data>
   <data name="RuleFoldersTitle" xml:space="preserve">
     <value>Выбор папок {0}</value>
   </data>

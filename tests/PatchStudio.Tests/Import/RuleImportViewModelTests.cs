@@ -49,7 +49,7 @@ public sealed class RuleImportViewModelTests
         (vendor.Mod, vendor.Lines, vendor.Edits, vendor.CanPick).ShouldBe(("Tweaks", 1, "1", true));
         var chance = kid.Files.ShouldHaveSingleItem();
         chance.CanPick.ShouldBeFalse();
-        chance.Note.ShouldContain("chance", Case.Sensitive);
+        chance.Note.ShouldBe(Strings.RuleImportFrameworkDecides);
         chance.Picked = true;
         chance.Picked.ShouldBeFalse();
         var canImport = true;

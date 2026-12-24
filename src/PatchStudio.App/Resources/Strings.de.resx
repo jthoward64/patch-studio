@@ -837,6 +837,12 @@
   <data name="RuleImportReadsNothing" xml:space="preserve">
     <value>{0} liest in dieser Ladereihenfolge keine Regeln daraus</value>
   </data>
+  <data name="RuleImportFrameworkDecides" xml:space="preserve">
+    <value>Einige Zeilen tun etwas, das nur das Framework bestimmen kann, etwa eine Zufallschance oder ein unverändert übernommener Filter</value>
+  </data>
+  <data name="RuleImportUnreproducible" xml:space="preserve">
+    <value>Einige Zeilen lassen sich nicht nachbilden</value>
+  </data>
   <data name="RuleFoldersTitle" xml:space="preserve">
     <value>{0}-Ordner wählen</value>
   </data>

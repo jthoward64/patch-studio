@@ -861,6 +861,12 @@
   <data name="RuleImportReadsNothing" xml:space="preserve">
     <value>在此加载顺序中，{0} 不会从中读取任何规则</value>
   </data>
+  <data name="RuleImportFrameworkDecides" xml:space="preserve">
+    <value>部分行的作用只有框架才能确定，例如概率或按原文保留的筛选条件</value>
+  </data>
+  <data name="RuleImportUnreproducible" xml:space="preserve">
+    <value>部分行无法重现</value>
+  </data>
   <data name="RuleFoldersTitle" xml:space="preserve">
     <value>选择 {0} 文件夹</value>
   </data>

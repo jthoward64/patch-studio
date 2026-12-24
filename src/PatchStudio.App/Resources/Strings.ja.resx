@@ -864,6 +864,12 @@
   <data name="RuleImportReadsNothing" xml:space="preserve">
     <value>{0}はこのロード順ではこのファイルからルールを読みません</value>
   </data>
+  <data name="RuleImportFrameworkDecides" xml:space="preserve">
+    <value>確率や、書かれたまま保持されるフィルターなど、フレームワークにしか判断できない行があります</value>
+  </data>
+  <data name="RuleImportUnreproducible" xml:space="preserve">
+    <value>再現できない行があります</value>
+  </data>
   <data name="RuleFoldersTitle" xml:space="preserve">
     <value>{0}のフォルダーを選択</value>
   </data>

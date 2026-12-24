@@ -38,7 +38,7 @@ public sealed class RuleImportTests
         tweaks.Mod.ShouldBe("Tweaks");
         tweaks.Unimportable.ShouldBeNull();
         session.EditsOf(tweaks).ShouldBe(2);
-        files.Single(f => f.Path.EndsWith("Chance_KID.ini", StringComparison.OrdinalIgnoreCase)).Unimportable.ShouldNotBeNull().ShouldContain("chance", Case.Sensitive);
+        files.Single(f => f.Path.EndsWith("Chance_KID.ini", StringComparison.OrdinalIgnoreCase)).Unimportable.ShouldBe(UnimportableReason.FrameworkDecides);
         var ownAdded = new AddKeyword(new KeywordForm(own));
         session.Baseline(context).Select(e => e.Edit.Change).ShouldContain(added);
 

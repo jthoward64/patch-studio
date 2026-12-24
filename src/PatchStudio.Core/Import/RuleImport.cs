@@ -8,6 +8,16 @@ using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Import;
 
+/// <summary>Why a project cannot take a rule file in as it is.</summary>
+public enum UnimportableReason
+{
+    /// <summary>Some of its lines do things only the framework can tell, such as a chance or a filter kept as written.</summary>
+    FrameworkDecides,
+
+    /// <summary>Some of its lines cannot be reproduced.</summary>
+    Unreproducible,
+}
+
 /// <summary>An installed rule file of one framework.</summary>
 /// <param name="Framework">The framework's name.</param>
 /// <param name="Path">The file, as a data folder path.</param>
@@ -15,7 +25,7 @@ namespace PatchStudio.Core.Import;
 /// <param name="Rules">Its rules in the order the framework applies them.</param>
 /// <param name="Unimportable">Why the project cannot take it in as it is; null when it can.</param>
 /// <param name="Unmatched">How many of its rules match no record in this load order, left out of <paramref name="Rules"/>.</param>
-public sealed record RuleFile(string Framework, string Path, string? Mod, IReadOnlyList<Rule> Rules, string? Unimportable, int Unmatched = 0)
+public sealed record RuleFile(string Framework, string Path, string? Mod, IReadOnlyList<Rule> Rules, UnimportableReason? Unimportable, int Unmatched = 0)
 {
     /// <summary>The ID of the writer of the framework's patcher, whose layers the file's rules go into; null for one that writes none.</summary>
     public string? Writer { get; init; }
@@ -40,8 +50,8 @@ public static class RuleImport
                     List<Rule> matching = [.. file.Where(r => !Never(r.Filter))];
                     return new RuleFile(
                         layer.Info.Name, file.Key, modOf(file.Key), matching,
-                        !matching.All(Modelled) ? "some of its lines do things only the framework can tell, such as a chance or a filter kept as written"
-                        : problems.Contains(file.Key) ? "some of its lines cannot be reproduced"
+                        !matching.All(Modelled) ? UnimportableReason.FrameworkDecides
+                        : problems.Contains(file.Key) ? UnimportableReason.Unreproducible
                         : null,
                         file.Count() - matching.Count) { Writer = written.Writer };
                 });

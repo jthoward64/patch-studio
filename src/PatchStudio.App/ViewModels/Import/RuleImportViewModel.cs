@@ -157,7 +157,7 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
                 unplaced.Add(file);
             }
         }
-        List<RuleFile> notes = [];
+        List<RuleFileRowViewModel> notes = [];
         if (unplaced.Count > 0 && places.Folders.Count > 0)
         {
             if (await ChooseFolders.Handle(new RuleFoldersViewModel(_patcher.Name, unplaced, places.Folders)).ConfigureAwait(true) is not { } folders)
@@ -176,7 +176,7 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
         var read = await Task.Run(() => _session.RuleFilesPicked(_patcher.Id, placed)).ConfigureAwait(true);
         notes.AddRange(placed.Where(p => !read.Any(f => string.Equals(f.Path, p.Key, StringComparison.OrdinalIgnoreCase)))
             .Select(p => Noted(p.Key, p.Value, Formats.Format(Formats.RuleImportReadsNothing, _patcher.Name))));
-        var added = read.Concat(notes).Select(f => new RuleFileRowViewModel(f) { Picked = true }).ToList();
+        var added = read.Select(f => new RuleFileRowViewModel(f) { Picked = true }).Concat(notes).ToList();
         _rows.Edit(list =>
         {
             list.RemoveMany([.. list.Where(r => added.Any(a => string.Equals(a.Path, r.Path, StringComparison.OrdinalIgnoreCase)))]);
@@ -210,7 +210,7 @@ internal sealed class RuleImportViewModel : ImportDialogViewModel, IDisposable
         }
     }
 
-    private RuleFile Noted(string path, string file, string note) => new(_patcher.Name, path, Path.GetFileName(Path.GetDirectoryName(file)), [], note);
+    private RuleFileRowViewModel Noted(string path, string file, string note) => new(new RuleFile(_patcher.Name, path, Path.GetFileName(Path.GetDirectoryName(file)), [], null), note);
 
     // a file that cannot be counted is left blank and the rest are still counted
     private async Task CountAsync(IReadOnlyList<RuleFileRowViewModel> rows)

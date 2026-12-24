@@ -879,6 +879,12 @@
   <data name="RuleImportReadsNothing" xml:space="preserve">
     <value>No {0} rules found for this load order</value>
   </data>
+  <data name="RuleImportFrameworkDecides" xml:space="preserve">
+    <value>Some lines do things only the framework can tell, such as a chance or a filter kept as written</value>
+  </data>
+  <data name="RuleImportUnreproducible" xml:space="preserve">
+    <value>Some lines cannot be reproduced</value>
+  </data>
   <data name="RuleFoldersTitle" xml:space="preserve">
     <value>Choose {0} Folders</value>
   </data>

@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Import;
+using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Import;
 
 /// <summary>An installed rule file in the import dialog, ticked to take it in.</summary>
-internal sealed class RuleFileRowViewModel(RuleFile file) : ReactiveObject
+internal sealed class RuleFileRowViewModel(RuleFile file, string? note = null) : ReactiveObject
 {
     public RuleFile File => file;
 
@@ -17,10 +18,16 @@ internal sealed class RuleFileRowViewModel(RuleFile file) : ReactiveObject
 
     public int Lines => file.Rules.Count;
 
-    public bool CanPick => file.Unimportable is null;
+    public bool CanPick => Note.Length == 0;
 
     /// <summary>Why the file cannot be taken in; empty when it can.</summary>
-    public string Note => file.Unimportable ?? "";
+    public string Note { get; } = note ?? file.Unimportable switch
+    {
+        null => "",
+        UnimportableReason.FrameworkDecides => Strings.RuleImportFrameworkDecides,
+        UnimportableReason.Unreproducible => Strings.RuleImportUnreproducible,
+        _ => throw new System.Diagnostics.UnreachableException(),
+    };
 
     public bool Picked
     {

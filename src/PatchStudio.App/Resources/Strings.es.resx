@@ -864,6 +864,12 @@
   <data name="RuleImportReadsNothing" xml:space="preserve">
     <value>{0} no lee ninguna regla de él en este orden de carga</value>
   </data>
+  <data name="RuleImportFrameworkDecides" xml:space="preserve">
+    <value>Algunas líneas hacen cosas que solo el framework puede determinar, como una probabilidad o un filtro conservado tal como está escrito</value>
+  </data>
+  <data name="RuleImportUnreproducible" xml:space="preserve">
+    <value>Algunas líneas no se pueden reproducir</value>
+  </data>
   <data name="RuleFoldersTitle" xml:space="preserve">
     <value>Elegir carpetas de {0}</value>
   </data>

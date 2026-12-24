@@ -13,9 +13,10 @@ public static class OverriddenEdits
         List<AppliedEdit> found = [];
         foreach (var record in replay.ByLayer[layer].Select(e => e.Edit.Target).Distinct())
         {
-            var on = replay.EditsOn[record].ToList();
-            // the parts layers other than this one decide again, from the last Edit back
-            HashSet<ChangePart> decided = [];
+            var on = replay.AllOn[record].ToList();
+            var plugin = replay.EditsOn[record].Count();
+            // the parts layers other than this one decide again, from the last Edit back, each with the change deciding it and whether a framework makes that
+            Dictionary<ChangePart, (Change Change, bool Framework)> decided = [];
             var start = found.Count;
             for (var i = on.Count - 1; i >= 0; i--)
             {
@@ -24,10 +25,11 @@ public static class OverriddenEdits
                 {
                     if (part is { } given && !BuildsOn(on[i].Edit.Change))
                     {
-                        decided.Add(given);
+                        decided[given] = (on[i].Edit.Change, i >= plugin);
                     }
                 }
-                else if (part is { } own && decided.Contains(own))
+                // a framework finds what a plugin already did done, so its same change leaves the plugin's counting
+                else if (part is { } own && decided.TryGetValue(own, out var by) && !(by.Framework && i < plugin && by.Change == on[i].Edit.Change))
                 {
                     found.Add(on[i]);
                 }

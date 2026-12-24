@@ -5,6 +5,8 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using Dock.Avalonia.Controls;
+using Dock.Model.Core;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Resources;
@@ -119,6 +121,36 @@ public sealed class WorkspaceWidthTests
         window.UpdateLayout();
 
         grid.Columns.Where(c => c.IsVisible).Select(c => c.Tag).ShouldBe(["Flag", "Name", "EditorId"], ignoreOrder: true);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData(1024)]
+    [InlineData(1280)]
+    [InlineData(2560)]
+    public Task EveryPanelsTabIsInSightItsTitleCutOnlyForLackOfRoomAndWholeInItsTooltip(double width) => Headless.Run(async () =>
+    {
+        using var game = Armory();
+        using var project = ProjectSetup.Open(game.Write());
+        var window = await Shown(project, width).ConfigureAwait(true);
+        window.UpdateLayout();
+
+        var strips = window.GetVisualDescendants().OfType<ToolTabStrip>().ToArray();
+        strips.Select(s => s.ItemCount).ShouldBe([2, 6], ignoreOrder: true);
+        foreach (var strip in strips)
+        {
+            var tabs = strip.GetVisualDescendants().OfType<ToolTabStripItem>().ToArray();
+            foreach (var tab in tabs)
+            {
+                var title = tab.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == ((IDockable)tab.DataContext!).Title);
+                var right = tab.TranslatePoint(new Point(tab.Bounds.Width, 0), strip)!.Value.X;
+                right.ShouldBeLessThanOrEqualTo(strip.Bounds.Width + 0.5, title.Text);
+                title.TranslatePoint(new Point(title.Bounds.Width, 0), tab)!.Value.X.ShouldBeLessThanOrEqualTo(tab.Bounds.Width, title.Text);
+                ToolTip.GetTip(tab).ShouldBe(title.Text);
+            }
+            var cut = tabs.SelectMany(t => t.GetVisualDescendants().OfType<TextBlock>()).Any(t => t.TextLayout.TextLines.Any(l => l.HasCollapsed));
+            cut.ShouldBe(width < 2560 && strip.ItemCount == 6);
+        }
         window.Close();
     });
 

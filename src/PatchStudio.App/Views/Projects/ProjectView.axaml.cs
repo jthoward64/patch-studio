@@ -29,7 +29,11 @@ internal sealed partial class ProjectView : UserControl
     private Window? _window;
     private readonly HealthWindowHost _health;
 
-    static ProjectView() => PanelExpand.Install();
+    static ProjectView()
+    {
+        PanelExpand.Install();
+        TabTitles.Install();
+    }
 
     public ProjectView()
     {

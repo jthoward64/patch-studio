@@ -4,7 +4,8 @@ SPDX-License-Identifier: GPL-3.0-only
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="using:PatchStudio.Views.Controls">
+        xmlns:c="using:PatchStudio.Views.Controls"
+        xmlns:core="using:Dock.Model.Core">
   <Styles.Resources>
     <ResourceDictionary>
       <!-- surface levels: the ground behind panels, panels raised on it, and Dock's headers a step off the panel -->
@@ -102,6 +103,24 @@ SPDX-License-Identifier: GPL-3.0-only
   </Style>
   <Style Selector="ToolChromeControl /template/ TextBlock#PART_Title">
     <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- a tool dock's tabs all in sight, their titles cut when short of room -->
+  <Style Selector="ToolTabStrip">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <c:ShrinkRow ClipToBounds="False" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToolTabStrip /template/ ScrollViewer#PART_ScrollViewer">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+  <Style Selector="ToolTabStripItem" x:DataType="core:IDockable">
+    <Setter Property="ToolTip.Tip" Value="{Binding Title}" />
+  </Style>
+  <Style Selector="ToolTabStripItem TextBlock">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
 
   <!-- a raised panel -->

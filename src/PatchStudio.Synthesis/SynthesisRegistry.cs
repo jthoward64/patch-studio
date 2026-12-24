@@ -20,7 +20,20 @@ public static class SynthesisRegistry
     public const string ListingUrl = "https://raw.githubusercontent.com/Mutagen-Modding/Synthesis.Registry/release/mutagen-automatic-listing.json";
 
     /// <summary>The listing's patchers, those it marks hidden left out.</summary>
+    /// <exception cref="JsonException">It is no listing.</exception>
     public static IReadOnlyList<RegistryPatcher> Read(string json)
+    {
+        try
+        {
+            return Listed(json);
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException)
+        {
+            throw new JsonException(e.Message, e);
+        }
+    }
+
+    private static List<RegistryPatcher> Listed(string json)
     {
         using var listing = JsonDocument.Parse(json);
         List<RegistryPatcher> found = [];
@@ -46,20 +59,44 @@ public static class SynthesisRegistry
         return [.. found.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
-    /// <summary>The listing, read again from the registry when the kept copy is a day old or missing.</summary>
+    /// <summary>The listing, read again from the registry when the kept copy is a day old, missing or unreadable. An old copy does when the registry gives none.</summary>
     /// <param name="kept">Where the listing is kept.</param>
     /// <param name="http">Fetches the listing.</param>
     /// <param name="cancel">Stops the fetch.</param>
     public static async Task<IReadOnlyList<RegistryPatcher>> LoadAsync(string kept, HttpClient http, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(http);
-        if (!File.Exists(kept) || File.GetLastWriteTimeUtc(kept) < DateTime.UtcNow.AddDays(-1))
+        var before = await KeptAsync(kept, cancel).ConfigureAwait(false);
+        if (before is not null && File.GetLastWriteTimeUtc(kept) >= DateTime.UtcNow.AddDays(-1))
+        {
+            return before;
+        }
+        try
         {
             var json = await http.GetStringAsync(new Uri(ListingUrl), cancel).ConfigureAwait(false);
+            var listed = Read(json);
             Directory.CreateDirectory(Path.GetDirectoryName(kept)!);
-            await File.WriteAllTextAsync(kept, json, cancel).ConfigureAwait(false);
+            var beside = kept + ".new";
+            await File.WriteAllTextAsync(beside, json, cancel).ConfigureAwait(false);
+            File.Move(beside, kept, overwrite: true);
+            return listed;
         }
-        return Read(await File.ReadAllTextAsync(kept, cancel).ConfigureAwait(false));
+        catch (Exception e) when (before is not null && !cancel.IsCancellationRequested && (e is HttpRequestException or IOException or UnauthorizedAccessException or JsonException or TaskCanceledException))
+        {
+            return before;
+        }
+    }
+
+    private static async Task<IReadOnlyList<RegistryPatcher>?> KeptAsync(string kept, CancellationToken cancel)
+    {
+        try
+        {
+            return File.Exists(kept) ? Read(await File.ReadAllTextAsync(kept, cancel).ConfigureAwait(false)) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
     }
 
     private static string? Text(JsonElement custom, string name) =>

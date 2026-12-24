@@ -103,7 +103,7 @@
     <value>Filter mods</value>
   </data>
   <data name="ModsSummary" xml:space="preserve">
-    <value>{0} mods, {1} excluded</value>
+    <value>Mods: {0}, excluded: {1}</value>
   </data>
   <data name="ModsLoading" xml:space="preserve">
     <value>Reading the modlist…</value>
@@ -229,7 +229,7 @@
     <value>Search by name, form ID or plugin</value>
   </data>
   <data name="RecordsSummary" xml:space="preserve">
-    <value>{0} records</value>
+    <value>Records: {0}</value>
   </data>
   <data name="ColumnName" xml:space="preserve">
     <value>Name</value>
@@ -322,7 +322,7 @@
     <value>Edits</value>
   </data>
   <data name="ProjectProblems" xml:space="preserve">
-    <value>{0} problems</value>
+    <value>Problems: {0}</value>
   </data>
   <data name="OpeningPatchers" xml:space="preserve">
     <value>Opening patchers…</value>
@@ -2485,7 +2485,7 @@
     <value>Changes nothing here</value>
   </data>
   <data name="RulesRecords" xml:space="preserve">
-    <value>{0} of {1} records</value>
+    <value>Records: {0} of {1}</value>
   </data>
   <data name="RulesNone" xml:space="preserve">
     <value>No rules affect these records</value>
@@ -2758,16 +2758,16 @@
     <value>{0}: not created; {1} records cannot be created in a plugin</value>
   </data>
   <data name="CarriedField" xml:space="preserve">
-    <value>{0} {1}: {2} records</value>
+    <value>{0} {1} (records: {2})</value>
   </data>
   <data name="CarriedChangedEntries" xml:space="preserve">
-    <value>{0} changed entries: {1} records</value>
+    <value>{0} changed entries (records: {1})</value>
   </data>
   <data name="CarriedRemovedEntries" xml:space="preserve">
-    <value>{0} removed entries: {1} records</value>
+    <value>{0} removed entries (records: {1})</value>
   </data>
   <data name="CarriedRemovedFormListEntries" xml:space="preserve">
-    <value>{0} removed form list entries: {1} records</value>
+    <value>{0} removed form list entries (records: {1})</value>
   </data>
   <data name="ProblemNoSession" xml:space="preserve">
     <value>failed to start: no session returned</value>
@@ -3463,7 +3463,7 @@
     <value>Value</value>
   </data>
   <data name="InspectorEntries" xml:space="preserve">
-    <value>{0} entries</value>
+    <value>Entries: {0}</value>
   </data>
   <data name="InspectorNotSet" xml:space="preserve">
     <value>not set</value>
@@ -4693,7 +4693,7 @@
     <value>Findings in Health Checks: {0}</value>
   </data>
   <data name="LayersRunDetail" xml:space="preserve">
-    <value>Ran {0:g}, {1} records, {2} Edits</value>
+    <value>Ran {0:g}, records: {1}, Edits: {2}</value>
   </data>
   <data name="LayersRunFrom" xml:space="preserve">
     <value>Made by {0} at {1}</value>
@@ -4705,10 +4705,10 @@
     <value>Unused</value>
   </data>
   <data name="LayersOverriddenEdits" xml:space="preserve">
-    <value>{0} Edits overridden by layers above</value>
+    <value>Edits overridden by layers above: {0}</value>
   </data>
   <data name="LayersUnusedMask" xml:space="preserve">
-    <value>{0} excluded Edits no longer produced by the layer</value>
+    <value>Excluded Edits no longer produced by the layer: {0}</value>
   </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>generator changed</value>
@@ -5579,7 +5579,7 @@ The code there can do anything you can do on this computer, already while it is 
     <value>{0}: left out, as PGPatcher does not run with it</value>
   </data>
   <data name="PgPatcherDetail" xml:space="preserve">
-    <value>Ran {0:g}, {1} files, {2} records</value>
+    <value>Ran {0:g}, files: {1}, records: {2}</value>
   </data>
   <data name="ToolOutOfDate" xml:space="preserve">
     <value>Out of date</value>
@@ -5627,7 +5627,7 @@ The code there can do anything you can do on this computer, already while it is 
     <value>Face files in the mod: {0}. Some faces were built otherwise or not at all:</value>
   </data>
   <data name="NpcAppearanceDetail" xml:space="preserve">
-    <value>Built {0:g}, {1} NPCs chosen</value>
+    <value>Built {0:g}, NPCs chosen: {1}</value>
   </data>
   <data name="NpcAppearanceNpcs" xml:space="preserve">
     <value>NPCs</value>
@@ -5642,7 +5642,7 @@ The code there can do anything you can do on this computer, already while it is 
     <value>Filter NPCs</value>
   </data>
   <data name="NpcsSummary" xml:space="preserve">
-    <value>{0} NPCs</value>
+    <value>NPCs: {0}</value>
   </data>
   <data name="NpcColumnFaces" xml:space="preserve">
     <value>Faces</value>
@@ -5837,7 +5837,7 @@ The code there can do anything you can do on this computer, already while it is 
     <value>_Take This Face</value>
   </data>
   <data name="NpcFacesSummary" xml:space="preserve">
-    <value>{0} faces</value>
+    <value>Faces: {0}</value>
   </data>
   <data name="NpcFaceFromRaceTitle" xml:space="preserve">
     <value>Race for the Face of {0}</value>
@@ -5903,7 +5903,7 @@ The code there can do anything you can do on this computer, already while it is 
     <value>Behavior files in the mod: {0}. Pandora reported:</value>
   </data>
   <data name="PandoraDetail" xml:space="preserve">
-    <value>Ran {0:g}, {1} files</value>
+    <value>Ran {0:g}, files: {1}</value>
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>The patches or animations it uses changed since</value>
@@ -6576,7 +6576,7 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>Builds</value>
   </data>
   <data name="OutfitsSummary" xml:space="preserve">
-    <value>{0} outfits</value>
+    <value>Outfits: {0}</value>
   </data>
   <data name="OutfitsFiltersTip" xml:space="preserve">
     <value>Filter outfits</value>
@@ -6819,7 +6819,7 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>Merging lists…</value>
   </data>
   <data name="MergedListsDetail" xml:space="preserve">
-    <value>Built {0:g}, {1} records merged</value>
+    <value>Built {0:g}, records merged: {1}</value>
   </data>
   <data name="RestoredFieldsName" xml:space="preserve">
     <value>Restored Fields</value>
@@ -6834,7 +6834,7 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>Restoring fields…</value>
   </data>
   <data name="RestoredFieldsDetail" xml:space="preserve">
-    <value>Built {0:g}, {1} records restored</value>
+    <value>Built {0:g}, records restored: {1}</value>
   </data>
   <data name="RestoredFieldsTitle" xml:space="preserve">
     <value>Restored Fields</value>
@@ -6852,7 +6852,7 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>No winning plugin puts back a field a lower plugin changed</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>{0} fields in {1} records, {2} given back</value>
+    <value>Fields: {0}, in records: {1}, given back: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Now: {0}</value>
@@ -6864,10 +6864,10 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>{0} ({1})</value>
   </data>
   <data name="RestoredFieldsFieldCount" xml:space="preserve">
-    <value>{0} fields</value>
+    <value>Fields: {0}</value>
   </data>
   <data name="RestoredFieldsRecordCount" xml:space="preserve">
-    <value>{0} records</value>
+    <value>Records: {0}</value>
   </data>
   <data name="RestoredFieldsEmpty" xml:space="preserve">
     <value>none</value>

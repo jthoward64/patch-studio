@@ -56,7 +56,7 @@ public sealed class ImportViewModelTests
             new(plate.FormKey, new SetField(RecordField.Weight, 45)),
         }.Select(Rule.For), ignoreOrder: true);
         import.Result.ShouldNotBeNull();
-        import.Carried.ShouldBe(["Container changed entries: 1 records"]);
+        import.Carried.ShouldBe(["Container changed entries (records: 1)"]);
         import.HasCarried.ShouldBeTrue();
         project.Session!.LayerProblems.Select(p => p.Problem).OfType<LayerSupersedes>().ShouldHaveSingleItem().Items
             .ShouldBe([new Superseded(SupersededKind.Plugin, patch.ModKey.FileName.String, SupersededReason.Imported) { Mod = "Patch" }]);

@@ -85,7 +85,7 @@
     <value>Filtrer les mods</value>
   </data>
   <data name="ModsSummary" xml:space="preserve">
-    <value>{0} mods, {1} exclus</value>
+    <value>Mods : {0}, exclus : {1}</value>
   </data>
   <data name="ModsLoading" xml:space="preserve">
     <value>Lecture de la modlist…</value>
@@ -211,7 +211,7 @@
     <value>Rechercher par nom, form ID ou plugin</value>
   </data>
   <data name="RecordsSummary" xml:space="preserve">
-    <value>{0} enregistrements</value>
+    <value>Enregistrements : {0}</value>
   </data>
   <data name="ColumnName" xml:space="preserve">
     <value>Nom</value>
@@ -295,7 +295,7 @@
     <value>Modifications</value>
   </data>
   <data name="ProjectProblems" xml:space="preserve">
-    <value>{0} problèmes</value>
+    <value>Problèmes : {0}</value>
   </data>
   <data name="OpeningPatchers" xml:space="preserve">
     <value>Ouverture des patchers…</value>
@@ -2395,7 +2395,7 @@
     <value>Ne change rien ici</value>
   </data>
   <data name="RulesRecords" xml:space="preserve">
-    <value>{0} enregistrements sur {1}</value>
+    <value>Enregistrements : {0} sur {1}</value>
   </data>
   <data name="RulesNone" xml:space="preserve">
     <value>Aucune règle ne touche ces enregistrements</value>
@@ -2662,16 +2662,16 @@
     <value>{0} : les enregistrements {1} ne peuvent pas être créés dans un plugin, il n'est donc pas créé</value>
   </data>
   <data name="CarriedField" xml:space="preserve">
-    <value>{0} {1} : {2} enregistrements</value>
+    <value>{0} {1} (enregistrements : {2})</value>
   </data>
   <data name="CarriedChangedEntries" xml:space="preserve">
-    <value>{0} entrées modifiées : {1} enregistrements</value>
+    <value>{0} entrées modifiées (enregistrements : {1})</value>
   </data>
   <data name="CarriedRemovedEntries" xml:space="preserve">
-    <value>{0} entrées retirées : {1} enregistrements</value>
+    <value>{0} entrées retirées (enregistrements : {1})</value>
   </data>
   <data name="CarriedRemovedFormListEntries" xml:space="preserve">
-    <value>{0} entrées de liste de formes retirées : {1} enregistrements</value>
+    <value>{0} entrées de liste de formes retirées (enregistrements : {1})</value>
   </data>
   <data name="ProblemNoSession" xml:space="preserve">
     <value>n'a pas démarré, car il n'a renvoyé aucune session</value>
@@ -3268,7 +3268,7 @@
     <value>Valeur</value>
   </data>
   <data name="InspectorEntries" xml:space="preserve">
-    <value>{0} entrées</value>
+    <value>Entrées : {0}</value>
   </data>
   <data name="InspectorNotSet" xml:space="preserve">
     <value>non défini</value>
@@ -4642,7 +4642,7 @@
     <value>Résultats dans Vérifications de l'état : {0}</value>
   </data>
   <data name="LayersRunDetail" xml:space="preserve">
-    <value>Exécuté le {0:g}, {1} enregistrements, {2} modifications</value>
+    <value>Exécuté le {0:g}, enregistrements : {1}, modifications : {2}</value>
   </data>
   <data name="LayersRunFrom" xml:space="preserve">
     <value>Produit par {0} en version {1}</value>
@@ -4654,10 +4654,10 @@
     <value>Inutilisé</value>
   </data>
   <data name="LayersOverriddenEdits" xml:space="preserve">
-    <value>{0} modifications que les calques au-dessus décident à nouveau</value>
+    <value>Modifications que les calques au-dessus décident à nouveau : {0}</value>
   </data>
   <data name="LayersUnusedMask" xml:space="preserve">
-    <value>{0} modifications retirées du calque qu'il ne fait plus</value>
+    <value>Modifications retirées du calque qu'il ne fait plus : {0}</value>
   </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>ce qui l'a produit a changé</value>
@@ -5519,7 +5519,7 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
     <value>{0} : laissé de côté, car PGPatcher ne fonctionne pas avec</value>
   </data>
   <data name="PgPatcherDetail" xml:space="preserve">
-    <value>Exécuté le {0:g}, {1} fichiers, {2} enregistrements</value>
+    <value>Exécuté le {0:g}, fichiers : {1}, enregistrements : {2}</value>
   </data>
   <data name="ToolOutOfDate" xml:space="preserve">
     <value>Obsolète</value>
@@ -5564,7 +5564,7 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
     <value>Fichiers de visage dans le mod : {0}. Certains visages ont été générés autrement ou pas du tout :</value>
   </data>
   <data name="NpcAppearanceDetail" xml:space="preserve">
-    <value>Généré le {0:g}, {1} PNJ choisis</value>
+    <value>Généré le {0:g}, PNJ choisis : {1}</value>
   </data>
   <data name="NpcAppearanceNpcs" xml:space="preserve">
     <value>PNJ</value>
@@ -5579,7 +5579,7 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
     <value>Filtrer les PNJ</value>
   </data>
   <data name="NpcsSummary" xml:space="preserve">
-    <value>{0} PNJ</value>
+    <value>PNJ : {0}</value>
   </data>
   <data name="NpcColumnFaces" xml:space="preserve">
     <value>Visages</value>
@@ -5774,7 +5774,7 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
     <value>_Prendre ce visage</value>
   </data>
   <data name="NpcFacesSummary" xml:space="preserve">
-    <value>{0} visages</value>
+    <value>Visages : {0}</value>
   </data>
   <data name="NpcFaceFromRaceTitle" xml:space="preserve">
     <value>Race pour le visage de {0}</value>
@@ -5840,7 +5840,7 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
     <value>Fichiers de comportement dans le mod : {0}. Pandora a signalé :</value>
   </data>
   <data name="PandoraDetail" xml:space="preserve">
-    <value>Exécuté le {0:g}, {1} fichiers</value>
+    <value>Exécuté le {0:g}, fichiers : {1}</value>
   </data>
   <data name="PandoraChanged" xml:space="preserve">
     <value>Les patchs ou animations utilisés ont changé depuis</value>
@@ -6507,7 +6507,7 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>Génère</value>
   </data>
   <data name="OutfitsSummary" xml:space="preserve">
-    <value>{0} tenues</value>
+    <value>Tenues : {0}</value>
   </data>
   <data name="OutfitsFiltersTip" xml:space="preserve">
     <value>Filtrer les tenues</value>
@@ -6765,7 +6765,7 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>Fusion des listes…</value>
   </data>
   <data name="MergedListsDetail" xml:space="preserve">
-    <value>Généré le {0:g}, {1} enregistrements fusionnés</value>
+    <value>Généré le {0:g}, enregistrements fusionnés : {1}</value>
   </data>
   <data name="RestoredFieldsName" xml:space="preserve">
     <value>Champs restaurés</value>
@@ -6780,7 +6780,7 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>Restauration des champs…</value>
   </data>
   <data name="RestoredFieldsDetail" xml:space="preserve">
-    <value>Généré le {0:g}, {1} enregistrements restaurés</value>
+    <value>Généré le {0:g}, enregistrements restaurés : {1}</value>
   </data>
   <data name="RestoredFieldsTitle" xml:space="preserve">
     <value>Champs restaurés</value>
@@ -6798,7 +6798,7 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>Aucun plugin gagnant ne rétablit un champ qu'un plugin inférieur a changé</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>{0} champs dans {1} enregistrements, {2} redonnés</value>
+    <value>Champs : {0}, dans enregistrements : {1}, redonnés : {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Actuellement : {0}</value>
@@ -6810,10 +6810,10 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>{0} ({1})</value>
   </data>
   <data name="RestoredFieldsFieldCount" xml:space="preserve">
-    <value>{0} champs</value>
+    <value>Champs : {0}</value>
   </data>
   <data name="RestoredFieldsRecordCount" xml:space="preserve">
-    <value>{0} enregistrements</value>
+    <value>Enregistrements : {0}</value>
   </data>
   <data name="RestoredFieldsEmpty" xml:space="preserve">
     <value>aucun</value>

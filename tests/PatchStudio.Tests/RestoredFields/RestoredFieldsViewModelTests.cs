@@ -40,7 +40,7 @@ public sealed class RestoredFieldsViewModelTests
             ("Public area", false, "ℹ", "Now: off", "Lighting.esp gave: on"),
         ]);
         ((FieldPickNode)((GroupPickNode)winner.Children[0]).Children.Single()).Restored.ShouldBe("Lighting.esp gave: 000901:Skyrim.esm, 000802:Skyrim.esm");
-        (picker.Summary, picker.Picks).ShouldBe(("3 fields in 2 records, 1 given back", FieldPicks.Default));
+        (picker.Summary, picker.Picks).ShouldBe(("Fields: 3, in records: 2, given back: 1", FieldPicks.Default));
     }
 
     [Fact]
@@ -53,10 +53,10 @@ public sealed class RestoredFieldsViewModelTests
 
         hall.IsOn = true;
 
-        (hall.IsOn, winner.IsOn, picker.Summary).ShouldBe((true, null, "3 fields in 2 records, 2 given back"));
+        (hall.IsOn, winner.IsOn, picker.Summary).ShouldBe((true, null, "Fields: 3, in records: 2, given back: 2"));
         (picker.Picks.On.Single(), picker.Picks.Off.Count).ShouldBe((new FieldPick(Hall, "PublicArea"), 0));
         winner.IsOn = false;
-        (picker.Picks.On.Count, picker.Picks.Off.Single(), picker.Summary).ShouldBe((0, new FieldPick(Hall, "Music"), "3 fields in 2 records, 0 given back"));
+        (picker.Picks.On.Count, picker.Picks.Off.Single(), picker.Summary).ShouldBe((0, new FieldPick(Hall, "Music"), "Fields: 3, in records: 2, given back: 0"));
     }
 
     [Fact]

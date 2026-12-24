@@ -31,7 +31,7 @@ public sealed class BehaviorPatcherTests : IDisposable
     [Fact]
     public void PatchesThatAreOnGoIntoTheModAndANewChoiceOrAChangedPatchAsksForAnotherRun()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         var session = Open(new() { Off = ["TWO"] });
 
         var outcome = Run(session);
@@ -58,7 +58,7 @@ public sealed class BehaviorPatcherTests : IDisposable
     [Fact]
     public void ABrokenPatchIsToldWhileTheOthersAreApplied()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/bad/info.ini", "name=Bad\nauthor=A\nsite=s\n");
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/bad/0_master/#0106.txt", "<hkobject name=\"#0106\"></hkparam>");
 
@@ -72,7 +72,7 @@ public sealed class BehaviorPatcherTests : IDisposable
     [Fact]
     public void AnimationsListedForAWholeProjectAreAddedToItsSets()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         Run(Open(BehaviorPatching.Default));
         var before = Sets();
         _tree.File($"{Mods}/Mod/Nemesis_Engine/mod/lists/info.ini", "name=Lists\nauthor=A\nsite=s\n");
@@ -88,7 +88,7 @@ public sealed class BehaviorPatcherTests : IDisposable
     [Fact]
     public void AnAnimationListedForFnisReplacedInTheSameModAsksForAnotherRun()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         const string Animations = $"{Mods}/Mod/meshes/actors/character/animations/Mine";
         _tree.File($"{Animations}/FNIS_Mine_List.txt", "");
         _tree.File($"{Animations}/jump.hkx", "old");
@@ -122,7 +122,7 @@ public sealed class BehaviorPatcherTests : IDisposable
     [Fact]
     public void AnotherOutputInOverwriteOrAModIsWarnedOfAndStillRead()
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         Variable("Theirs", "three", "Three", "bFromThree");
         _tree.File($"{Mods}/Theirs/Pandora_Engine/PreviousOutput.txt", "");
         _tree.File($"{TestAmethyst.Skyrim}/profiles/P/overwrite/Pandora_Engine/ActiveMods.json", """{"one":{"Priority":1,"Active":false}}""");

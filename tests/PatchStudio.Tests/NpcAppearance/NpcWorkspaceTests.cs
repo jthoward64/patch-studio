@@ -29,7 +29,6 @@ public sealed class NpcWorkspaceTests
     [Fact]
     public Task FacesAreListedChosenBuiltChosenForEveryNpcOfAModAndTheirModsSet() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
         using var game = new SkyrimMo2();
         var (lydia, faendal) = Npcs(game);
         using var project = ProjectSetup.Open(game.Write());
@@ -115,7 +114,6 @@ public sealed class NpcWorkspaceTests
     [Fact]
     public Task AnotherNpcsFaceIsPickedWithItsRaceAskedThenListedWarnedAboutAndBuilt() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
         using var game = new SkyrimMo2();
         var (_, faendal) = Npcs(game);
         var preset = game.Master.Npcs.AddNew("Preset");

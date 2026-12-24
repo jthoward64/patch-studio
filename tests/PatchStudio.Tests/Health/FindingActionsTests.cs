@@ -69,7 +69,6 @@ public sealed class FindingActionsTests
     [Fact]
     public Task AddsAToolLayerAndOpensItsSettingsWithTheSettingToHighlight() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
         using var game = new SkyrimMo2();
         PandoraRunnerTests.Patch(game, "one", "One", "bFromOne");
         using var project = ProjectSetup.Open(game.Write());

@@ -13,27 +13,23 @@ namespace PatchStudio.Core.Tests.VirtualFolder;
 public sealed class MountedFolderTests : IDisposable
 {
     private static readonly string Helper = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "PatchStudio.VirtualFolder.Helper.exe" : "PatchStudio.VirtualFolder.Helper");
-    private const string NoMounting = "nothing here mounts folders: fusermount3 and /dev/fuse on Linux, WinFsp on Windows";
 
     private readonly TempTree _tree = new();
     private readonly MountedFolder? _mounted;
 
     public MountedFolderTests()
     {
-        if (CanMount)
+        if (Mounting.Works)
         {
             _mounted = Mount(("Data/Textures/Armor/a.dds", "ModA/a.dds"), ("Data/textures/b.dds", "ModB/b.dds"), ("Data/Plugin.esp", "ModA/plugin"));
         }
     }
 
-    // a container can have fusermount3 and no /dev/fuse
-    private static bool CanMount => MountedFolder.CanMount && (!OperatingSystem.IsLinux() || File.Exists("/dev/fuse"));
-
     private MountedFolder Mounted
     {
         get
         {
-            Assert.SkipUnless(CanMount, NoMounting);
+            Assert.SkipUnless(Mounting.Works, Mounting.Missing);
             return _mounted!;
         }
     }
@@ -111,7 +107,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void NoFileOrFolderIsTheSameAsOneInAnotherMountMadeAtOnce()
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows() && CanMount, NoMounting);
+        Assert.SkipUnless(OperatingSystem.IsWindows() && Mounting.Works, Mounting.Missing);
         _tree.File("ModA/other", "");
         using var other = MountedFolder.Mount(Helper, _tree.Dir("other mount"), _tree.Dir("other copies"), [("Data/Plugin.esp", new FolderFile(_tree.Path("ModA/other")))]);
 
@@ -375,7 +371,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public async Task ARequestThatTookLongIsToldOfByTheHelperWithWhatItWasFor()
     {
-        Assert.SkipUnless(CanMount && OperatingSystem.IsLinux(), "a request is held up by a named pipe, made on Linux");
+        Assert.SkipUnless(Mounting.Works && OperatingSystem.IsLinux(), "a request is held up by a named pipe, made on Linux");
         var pipe = _tree.Path("pipe.esp");
         using (var making = Process.Start("mkfifo", pipe))
         {
@@ -400,7 +396,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void AFileShowsTheTimeGivenForItAndItsChangesCarryTheTimesSetInTheFolder()
     {
-        Assert.SkipUnless(CanMount, NoMounting);
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         var (given, set) = (new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc).AddTicks(1234567), new DateTime(2021, 2, 3, 4, 5, 6, DateTimeKind.Utc).AddTicks(7654321));
         using var mounted = MountedFolder.Mount(
             Helper, _tree.Dir("timed"), _tree.Dir("timed-copies"), [("kept.nif", new FolderFile(_tree.File("a", "a"), given)), ("moved.nif", new FolderFile(_tree.File("b", "b"), given))]);
@@ -419,7 +415,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void AFileThatIsALinkHasTheSizeTimeAndWholeContentOfTheFileItPointsAt()
     {
-        Assert.SkipUnless(CanMount, NoMounting);
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         var (text, time) = (new string('x', 5000), new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc));
         var (real, link) = (_tree.File("real", text), _tree.Path("link"));
         File.SetLastWriteTimeUtc(real, time);
@@ -455,7 +451,7 @@ public sealed class MountedFolderTests : IDisposable
     [Fact]
     public void AFolderThatCannotBeMountedSaysWhy()
     {
-        Assert.SkipUnless(CanMount, NoMounting);
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         var failed = Should.Throw<MountException>(() => MountedFolder.Mount(Helper, _tree.Path("none"), _tree.Dir("copies"), []));
 
         failed.Message.ShouldContain("none");

@@ -23,7 +23,7 @@ public sealed class PandoraRunnerTests
     [Fact]
     public Task ALayerStartsFromTheAuthorsChoiceIsRunAndTellsWhenItsPatchesChange() => Headless.Run(async () =>
     {
-        Assert.SkipWhen(OperatingSystem.IsWindows(), "nothing mounts the data folder yet");
+        Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         using var game = new SkyrimMo2();
         Patch(game, "one", "One", "bFromOne");
         Patch(game, "two", "Two", "bFromTwo");

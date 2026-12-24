@@ -180,9 +180,19 @@ public sealed partial class CustomTool(
         return [.. plugin.MasterReferences.Select(m => m.Master.FileName.String)];
     }
 
-    private static Dictionary<string, PluginUse> Uses(IReadOnlyDictionary<string, object>? settings) =>
-        (settings ?? new Dictionary<string, object>()).Where(s => s.Key.StartsWith(PluginSetting, StringComparison.Ordinal))
-            .ToDictionary(s => s.Key[PluginSetting.Length..], s => Enum.Parse<PluginUse>((string)s.Value), StringComparer.OrdinalIgnoreCase);
+    // one that does not read is asked for again
+    private static Dictionary<string, PluginUse> Uses(IReadOnlyDictionary<string, object>? settings)
+    {
+        var uses = new Dictionary<string, PluginUse>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, value) in settings ?? new Dictionary<string, object>())
+        {
+            if (name.StartsWith(PluginSetting, StringComparison.Ordinal) && Enum.TryParse<PluginUse>(value as string, out var use) && Enum.IsDefined(use))
+            {
+                uses[name[PluginSetting.Length..]] = use;
+            }
+        }
+        return uses;
+    }
 
     private static void CopyInto(string from, string to)
     {

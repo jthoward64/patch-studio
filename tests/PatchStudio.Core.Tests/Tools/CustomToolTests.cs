@@ -26,6 +26,9 @@ public sealed class CustomToolTests : IDisposable
     private readonly TempTree _tree = new();
     private readonly List<string> _asked = [];
 
+    // the settings of a first run, as if a run before had them
+    private Dictionary<string, object>? _before;
+
     public void Dispose() => _tree.Dispose();
 
     [Theory]
@@ -170,6 +173,20 @@ public sealed class CustomToolTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("Sometimes")]
+    [InlineData("7")]
+    public void AnAnswerKeptInTheProjectThatDoesNotReadIsAskedForAgain(string kept)
+    {
+        var session = Open();
+        Plugin("Own.esp", "Other Boots", created: false);
+        _before = new Dictionary<string, object> { ["plugin:Own.esp"] = kept };
+
+        Run(session, $"cp '{_tree.Path("Own.esp")}' .", _ => PluginUse.File).Files.List.Keys.ShouldBe(["Own.esp"]);
+
+        _asked.ShouldBe(["Own.esp"]);
+    }
+
     private int? _error;
 
     private CustomProgram Program(string script)
@@ -194,7 +211,7 @@ public sealed class CustomToolTests : IDisposable
 
     private ToolOutput Run(ProjectSession session, CustomProgram program, bool again, bool last, Func<string, PluginUse?>? answer)
     {
-        using var tool = new CustomTool(program, ToolCache.Hold(_tree.Path("cache"), f => new ShellHost(f)).ShouldNotBeNull(), again ? Layer(session).Run!.Settings : null, last, asked =>
+        using var tool = new CustomTool(program, ToolCache.Hold(_tree.Path("cache"), f => new ShellHost(f)).ShouldNotBeNull(), again ? Layer(session).Run!.Settings : _before, last, asked =>
         {
             _asked.AddRange(asked.Keys);
             var answers = asked.Keys.ToDictionary(k => k, k => answer!(k));

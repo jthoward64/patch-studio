@@ -67,6 +67,10 @@ internal sealed class KidIndex
                 Add(positions, KidKey.Of(keyword));
             }
         }
+        foreach (var keyword in record.Effect?.KeywordRefs.OfType<RuntimeKeyword>() ?? [])
+        {
+            Add(positions, KidKey.Of(KidKeyKind.Runtime, AsciiText.Lower(keyword.EditorId)));
+        }
         Add(positions, _plugins.GetOrAdd(record.FormKey.ModKey, static m => KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(m.FileName.String))));
         if (editorIds && record.LoweredEditorId is { } editorId)
         {

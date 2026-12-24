@@ -94,6 +94,48 @@ public sealed class KidRuntimeLayerTests
     }
 
     [Fact]
+    public void AKeywordAddedToAMagicEffectCountsForWhatCarriesTheEffect()
+    {
+        _master.Keywords.AddNew("Loaded");
+        var given = _master.Keywords.AddNew("Given");
+        var (heal, harm) = (_master.MagicEffects.AddNew("Heal"), _master.MagicEffects.AddNew("Harm"));
+        var (potion, poison) = (_master.Ingestibles.AddNew("Potion"), _master.Ingestibles.AddNew("Poison"));
+        heal.Name = "Heal";
+        potion.Effects.Add(new Effect { BaseEffect = heal.ToNullableLink(), Data = new EffectData { Magnitude = 1 } });
+        poison.Effects.Add(new Effect { BaseEffect = harm.ToNullableLink(), Data = new EffectData { Magnitude = 1 } });
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        const string Lines = """
+            Keyword = PS_Healing|Potion|PS_Made
+            Keyword = PS_Loaded|Potion|Loaded
+            Keyword = PS_Given|Potion|Given
+            Keyword = PS_Lucky|Potion|PS_Rolled
+            """;
+        modlist.Files["A_KID.ini"] = Lines;
+        var before = Layer();
+        modlist.Files["A_KID.ini"] = Lines + """
+
+            Keyword = PS_Made|Magic Effect|Heal
+            Keyword = Loaded|Magic Effect|Heal
+            Keyword = PS_Rolled|Magic Effect|Heal|NONE|50
+            """;
+        var layer = Layer();
+        var (healing, harming) = (modlist.Context(potion), modlist.Context(poison));
+
+        Added(healing).ShouldBe([new RuntimeKeyword("PS_Healing"), new RuntimeKeyword("PS_Loaded"), new RuntimeKeyword("PS_Given")], ignoreOrder: true);
+        Added(harming).ShouldBeEmpty();
+        layer.ExpandsAsBefore(before, healing, before.Outcome(healing)).ShouldBeFalse();
+        layer.Lines(healing).ShouldContain((4, 100));
+
+        IRuntimeLayer Layer()
+        {
+            var opened = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+            opened.Connect(new TestRecords(modlist, heal, harm) { Edits = [new Edit(heal.FormKey, new AddKeyword(new KeywordForm(given.FormKey)))] });
+            return opened;
+        }
+        IEnumerable<KeywordRef> Added(IRecordContext record) => layer.ExpandDeclared(record).Select(e => ((AddKeyword)e.Change).Keyword);
+    }
+
+    [Fact]
     public void WorkingOutWhichLinesChangedFailingOnceIsWorkedOutAgainNextTime()
     {
         var heavy = _master.Keywords.AddNew("ArmorHeavy");

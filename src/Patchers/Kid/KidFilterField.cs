@@ -15,7 +15,7 @@ namespace PatchStudio.Patchers.Kid;
 internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionary<string, string> created, string recordType, bool editorIds)
 {
     // the types KID looks through to an effect for keywords
-    private static readonly HashSet<string> Carriers = ["Armor", "Weapon", "Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book"];
+    public static readonly IReadOnlySet<string> Carriers = new HashSet<string>(StringComparer.Ordinal) { "Armor", "Weapon", "Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book" };
 
     private readonly HashSet<KidKeyword> _references = [];
     private readonly List<string> _partials = [];

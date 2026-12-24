@@ -44,8 +44,8 @@ public sealed class KnownGamesTests
     {
         var effects = new EffectKeywords(_ => null);
 
-        effects.Of(new Skyrim.Armor(Key, Skyrim.SkyrimRelease.SkyrimSE)).ShouldBeEmpty();
-        effects.Of(new Skyrim.Keyword(Key, Skyrim.SkyrimRelease.SkyrimSE)).ShouldBeEmpty();
+        effects.Of(new Skyrim.Armor(Key, Skyrim.SkyrimRelease.SkyrimSE)).ShouldBe(CarriedEffect.None);
+        effects.Of(new Skyrim.Keyword(Key, Skyrim.SkyrimRelease.SkyrimSE)).ShouldBe(CarriedEffect.None);
         effects.Of(new Fallout4.Armor(Key, Fallout4.Fallout4Release.Fallout4)).ShouldBeNull();
     }
 }

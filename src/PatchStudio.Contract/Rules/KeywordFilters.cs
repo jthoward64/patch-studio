@@ -25,15 +25,16 @@ public sealed record HasKeyword(KeywordRef Keyword) : RuleFilter
 public sealed record EffectHasKeyword(KeywordRef Keyword) : RuleFilter
 {
     /// <inheritdoc/>
-    public override RecordMatch Compile(IModlistContext modlist)
+    public override RecordMatch Compile(IModlistContext modlist) => Keyword switch
     {
-        var form = Keyword switch
-        {
-            KeywordForm loaded => loaded.FormKey,
-            RuntimeKeyword runtime => modlist.FindKeyword(runtime.EditorId),
-        };
-        return record => record.EffectKeywords is { } keywords ? form is { } found && keywords.Contains(found) : null;
-    }
+        KeywordForm { FormKey: var form } => record => record.EffectKeywords is { } keywords ? keywords.Contains(form) : null,
+        RuntimeKeyword runtime => Runtime(runtime, modlist.FindKeyword(runtime.EditorId)),
+    };
+
+    private static RecordMatch Runtime(RuntimeKeyword keyword, FormKey? loaded) => record =>
+        record.Effect is { } effect ? effect.HasKeyword(keyword, loaded)
+        : record.EffectKeywords is { } keywords ? loaded is { } found && keywords.Contains(found)
+        : null;
 
     internal override int Cost() => FilterCost.Derived;
 }

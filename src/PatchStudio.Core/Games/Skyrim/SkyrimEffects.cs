@@ -5,19 +5,18 @@ using System.Collections.Concurrent;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Games.Skyrim;
 
-/// <summary>The keywords of the costliest effect a Skyrim record carries, as KID's <c>GetEffectMGEF</c> finds it (ItemData.cpp:43-60).</summary>
+/// <summary>The costliest effect a Skyrim record carries, as KID's <c>GetEffectMGEF</c> finds it (ItemData.cpp:43-60).</summary>
 /// <param name="resolve">A record's winning version by FormKey; null when the load order lacks it.</param>
 internal sealed class SkyrimEffects(Func<FormKey, IMajorRecordGetter?> resolve) : IRecordEffects
 {
-    private static readonly IReadOnlySet<FormKey> None = new HashSet<FormKey>();
-
-    private readonly ConcurrentDictionary<FormKey, IReadOnlySet<FormKey>?> _byHolder = [];
+    private readonly ConcurrentDictionary<FormKey, CarriedEffect?> _byHolder = [];
     private readonly ConcurrentDictionary<FormKey, IMagicEffectGetter?> _effects = [];
 
-    public IReadOnlySet<FormKey>? Of(IMajorRecordGetter record) => record switch
+    public CarriedEffect? Of(IMajorRecordGetter record) => record switch
     {
         IIngestibleGetter item => Costliest(item.Effects),
         IIngredientGetter item => Costliest(item.Effects),
@@ -27,15 +26,15 @@ internal sealed class SkyrimEffects(Func<FormKey, IMajorRecordGetter?> resolve) 
         IArmorGetter armor => Through(armor.ObjectEffect.FormKeyNullable),
         IWeaponGetter weapon => Through(weapon.ObjectEffect.FormKeyNullable),
         IBookGetter { Teaches: IBookSpellGetter taught } => Through(taught.Spell.FormKeyNullable),
-        _ => None,
+        _ => CarriedEffect.None,
     };
 
     // the enchantment or spell another record links to
-    private IReadOnlySet<FormKey>? Through(FormKey? holder) =>
-        holder is not { IsNull: false } key ? None : _byHolder.GetOrAdd(key, k => resolve(k) is { } record ? Of(record) : null);
+    private CarriedEffect? Through(FormKey? holder) =>
+        holder is not { IsNull: false } key ? CarriedEffect.None : _byHolder.GetOrAdd(key, k => resolve(k) is { } record ? Of(record) : null);
 
     // cost as the game computes it: base cost * (magnitude * duration / 10) ^ 1.1, a duration of 0 counting as 10; the first of equal costs wins
-    private IReadOnlySet<FormKey>? Costliest(IReadOnlyList<IEffectGetter> effects)
+    private CarriedEffect? Costliest(IReadOnlyList<IEffectGetter> effects)
     {
         IMagicEffectGetter? costliest = null;
         var highest = double.NegativeInfinity;
@@ -56,6 +55,6 @@ internal sealed class SkyrimEffects(Func<FormKey, IMajorRecordGetter?> resolve) 
                 (costliest, highest) = (magicEffect, cost);
             }
         }
-        return costliest is null ? None : costliest.Keywords?.Select(k => k.FormKey).ToHashSet() ?? None;
+        return costliest is null ? CarriedEffect.None : new CarriedEffect(costliest.FormKey, costliest.Keywords?.Select(k => k.FormKey).ToHashSet() ?? CarriedEffect.None.Keywords);
     }
 }

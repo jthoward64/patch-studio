@@ -89,6 +89,9 @@ public interface IRecordContext
     /// </summary>
     IReadOnlySet<FormKey>? EffectKeywords { get; }
 
+    /// <summary>The effect <see cref="EffectKeywords"/> are of; null when the record carries none or the host cannot tell.</summary>
+    FormKey? CostliestEffect => null;
+
     /// <summary>A fact about the record only its game's record shape holds; null for a record without it.</summary>
     string? Trait(RecordTrait trait);
 

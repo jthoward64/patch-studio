@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -11,6 +13,8 @@ namespace PatchStudio.Patchers.Kid;
 /// <summary>The keywords KID adds to a record: one pass over its type's keywords in dependency order, the first matching line of each adding it.</summary>
 public sealed class KidRuntimeLayer : RuleRunLayer
 {
+    private const string Effect = "MagicEffect";
+
     private readonly IModlistContext _modlist;
     private readonly KidRules _rules;
     private readonly Dictionary<string, KidIndex> _byType;
@@ -19,6 +23,9 @@ public sealed class KidRuntimeLayer : RuleRunLayer
     private readonly Lock _changesGate = new();
     private (KidRuntimeLayer Before, Lazy<Dictionary<string, KidIndex?>> ByType)? _changes;
     private readonly bool _tweaks;
+    // the types whose lines look through to the effect a record carries, and those effects as this layer's own pass over them, KID's first, leaves them
+    private readonly HashSet<string> _seeingEffects;
+    private readonly RuntimeRead<(IRuntimeRecords? Records, ConcurrentDictionary<FormKey, EffectiveContext?> ByForm)> _effects = new(records => (records, new()));
     // held so a layer opened again while this one lives shares it
     private readonly KidEditorIds _editorIds;
 
@@ -33,9 +40,12 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
         _exclusions = [.. _excluding.SelectMany(g => g.Select(o => (g.Key, o)))];
+        _seeingEffects = [.. rules.Lines.Where(l => l.References.Count > 0 && KidFilterField.Carriers.Contains(l.RecordType)).Select(l => l.RecordType)];
+        var effects = _seeingEffects.Count > 0;
         Info = KidFramework.Identity.Layer(
             new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription,
-            types: _byType.Keys.ToHashSet(StringComparer.Ordinal));
+            effects ? new HashSet<string>(StringComparer.Ordinal) { Effect } : null, effects ? _seeingEffects : null,
+            _byType.Keys.ToHashSet(StringComparer.Ordinal));
     }
 
     public override RuntimeLayerInfo Info { get; }
@@ -44,13 +54,31 @@ public sealed class KidRuntimeLayer : RuleRunLayer
 
     public override IReadOnlyList<Rule> Rules => [.. _rules.Lines.Select(l => l.Rule)];
 
+    public override void Connect(IRuntimeRecords records) => _effects.Connect(records);
+
+    // the record with the effect it carries as KID leaves it, and as it may
+    private IRecordContext Seen(IRecordContext record)
+    {
+        if (!_seeingEffects.Contains(record.RecordType) || record.CostliestEffect is not { } form || _effects.Value is not { Records: { } records, ByForm: var byForm }
+            || byForm.GetOrAdd(form, f => records.Record(f, Effect) is { } effect ? Run(effect)?.Current ?? EffectiveContext.From(effect, _modlist) : null) is not { } carried)
+        {
+            return record;
+        }
+        var seen = new EffectiveContext(record, _modlist) { Effect = carried };
+        if ((seen.Possible ?? carried.Possible) is not null)
+        {
+            seen.Possible = new EffectiveContext(seen.Possible ?? record, _modlist) { Effect = carried.Possible ?? carried };
+        }
+        return seen;
+    }
+
     protected override RuleRun? Run(IRecordContext record)
     {
         if (!_byType.TryGetValue(record.RecordType, out var index))
         {
             return null;
         }
-        var run = new RuleRun(record, _modlist);
+        var run = new RuleRun(Seen(record), _modlist);
         // an item's editor ID exists in game only through po3 Tweaks; races keep theirs
         var candidates = index.For(run.Current, _tweaks || record.RecordType == "Race");
         while (candidates.Any)
@@ -83,11 +111,16 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         {
             return false;
         }
-        if (!ChangesFrom(earlier).TryGetValue(record.RecordType, out var changed))
+        var changes = ChangesFrom(earlier);
+        if (changes.ContainsKey(Effect) && (_seeingEffects.Contains(record.RecordType) || earlier._seeingEffects.Contains(record.RecordType)) && record.CostliestEffect is not null)
+        {
+            return false;
+        }
+        if (!changes.TryGetValue(record.RecordType, out var changed))
         {
             return true;
         }
-        if (changed is null || changed.For(EffectiveContext.From(record, _modlist), _tweaks || record.RecordType == "Race").Any)
+        if (changed is null || changed.For(EffectiveContext.From(Seen(record), _modlist), _tweaks || record.RecordType == "Race").Any)
         {
             return false;
         }

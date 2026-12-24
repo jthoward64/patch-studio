@@ -17,7 +17,7 @@ namespace PatchStudio.Core.Records;
 /// <param name="effects">Follows the record to the effect it carries; null where the host cannot.</param>
 public sealed class RecordContext(IMajorRecordGetter record, string recordType, ModKey plugin, Func<string, FormKey?> findKeyword, EffectKeywords? effects = null) : IRecordContext
 {
-    private readonly Lazy<IReadOnlySet<FormKey>?> _effectKeywords = new(() => effects?.Of(record));
+    private readonly Lazy<CarriedEffect?> _effect = new(() => effects?.Of(record));
 
     public FormKey FormKey => record.FormKey;
 
@@ -68,7 +68,9 @@ public sealed class RecordContext(IMajorRecordGetter record, string recordType, 
 
     public string? Text(Contract.Edits.RecordText text, int? index) => RecordReaders.Of(record).Text(record, text, index);
 
-    public IReadOnlySet<FormKey>? EffectKeywords => _effectKeywords.Value;
+    public IReadOnlySet<FormKey>? EffectKeywords => _effect.Value?.Keywords;
+
+    public FormKey? CostliestEffect => _effect.Value?.Effect;
 
     public IMajorRecordGetter Record => record;
 

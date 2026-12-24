@@ -201,7 +201,17 @@ public sealed class EffectiveContext(IRecordContext record, IModlistContext modl
     public bool? Flag(RecordFlagKind flag) => _edits.Flag(flag);
 
     /// <inheritdoc/>
-    public IReadOnlySet<FormKey>? EffectKeywords => record.EffectKeywords;
+    public IReadOnlySet<FormKey>? EffectKeywords => Effect is { } effect ? effect.Keywords : record.EffectKeywords;
+
+    /// <inheritdoc/>
+    public FormKey? CostliestEffect => record.CostliestEffect;
+
+    /// <summary>The <see cref="CostliestEffect"/> as changes leave it, for <see cref="EffectKeywords"/>; null to read it as the load order leaves it.</summary>
+    public EffectiveContext? Effect
+    {
+        get => field ?? Below?.Effect;
+        init;
+    }
 
     /// <inheritdoc/>
     public IReadOnlySet<FormKey>? Entries(RecordList list) => _edits.EntriesOf(list);

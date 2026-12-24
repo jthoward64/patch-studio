@@ -37,7 +37,7 @@ jobs:
             --json databaseId --jq '.[] | "run=\(.databaseId)"' | tee -a "$GITHUB_OUTPUT"
           gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
             --json tagName --jq '.[] | "release=\(.tagName)"' | tee -a "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           run-id: ${{ steps.latest.outputs.run }}
           github-token: ${{ github.token }}
@@ -73,7 +73,7 @@ jobs:
           SuggestRemoteName=patchstudio
           GPGKey=$(gpg --export "$key" | base64 --wrap=0)
           EOF
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
 
@@ -90,4 +90,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

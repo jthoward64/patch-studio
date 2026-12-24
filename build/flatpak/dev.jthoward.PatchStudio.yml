@@ -65,6 +65,8 @@ modules:
         GIT_CONFIG_VALUE_0: https://github.com/microsoft/vcpkg
     build-commands:
       - chmod +x vcpkg/vcpkg && mkdir -p vcpkg-registries
+      # its source mapping refuses the offline folder
+      - rm nuget.config
       - DOTNET_CLI_HOME="$PWD/.dotnet-home" ./dotnet/dotnet publish src/PatchStudio.App -c Release -r linux-x64 --self-contained
         -p:PublishTrimmed=false --source "$PWD/nuget-sources" -o /app/lib/patchstudio
       - install -d /app/bin /app/lib/dotnet-sdk

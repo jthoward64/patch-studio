@@ -34,7 +34,7 @@ jobs:
         run: |
           echo "::error::CI has not passed on main yet"
           exit 1
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.ci.outputs.sha }}
       - name: Read its version
@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
           echo "tag=v$version" | tee -a "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           run-id: ${{ steps.ci.outputs.run }}
           github-token: ${{ github.token }}
@@ -75,7 +75,10 @@ jobs:
         env:
           TAG: ${{ steps.version.outputs.tag }}
           SHA: ${{ steps.ci.outputs.sha }}
-        run: gh release create "$TAG" --target "$SHA" --title "PatchStudio ${TAG#v}" --generate-notes packages/PatchStudio-windows-x64.7z packages/PatchStudio.flatpak
+        run: |
+          cd packages
+          sha256sum PatchStudio-windows-x64.7z PatchStudio.flatpak | tee SHA256SUMS
+          gh release create "$TAG" --target "$SHA" --title "PatchStudio ${TAG#v}" --generate-notes PatchStudio-windows-x64.7z PatchStudio.flatpak SHA256SUMS
 
   pages:
     name: Pages

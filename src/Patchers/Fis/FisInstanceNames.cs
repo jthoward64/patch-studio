@@ -34,7 +34,7 @@ internal sealed class FisInstanceNames(IModlistContext modlist)
 
     private string EditorId(KeywordRef keyword) => keyword switch
     {
-        KeywordForm loaded => modlist.KeywordEditorId(loaded.Form) ?? "",
+        KeywordForm loaded => modlist.KeywordEditorId(loaded.FormKey) ?? "",
         RuntimeKeyword runtime => runtime.EditorId,
     };
 

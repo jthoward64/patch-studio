@@ -211,6 +211,10 @@ internal static class Formats
     public static readonly CompositeFormat ExportUnexpressed = CompositeFormat.Parse(Strings.ExportUnexpressed);
     public static readonly CompositeFormat ExportDone = CompositeFormat.Parse(Strings.ExportDone);
     public static readonly CompositeFormat ExportDoneArchive = CompositeFormat.Parse(Strings.ExportDoneArchive);
+    public static readonly CompositeFormat ExportIncomplete = CompositeFormat.Parse(Strings.ExportIncomplete);
+    public static readonly CompositeFormat ExportIncompleteArchive = CompositeFormat.Parse(Strings.ExportIncompleteArchive);
+    public static readonly CompositeFormat ExportArchiveKept = CompositeFormat.Parse(Strings.ExportArchiveKept);
+    public static readonly CompositeFormat ExportFolderUnreadable = CompositeFormat.Parse(Strings.ExportFolderUnreadable);
     public static readonly CompositeFormat ExportFailed = CompositeFormat.Parse(Strings.ExportFailed);
     public static readonly CompositeFormat ProblemNotWritable = CompositeFormat.Parse(Strings.ProblemNotWritable);
     public static readonly CompositeFormat ProblemNotInDataFolder = CompositeFormat.Parse(Strings.ProblemNotInDataFolder);

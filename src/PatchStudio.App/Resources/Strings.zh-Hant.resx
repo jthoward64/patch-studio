@@ -3633,6 +3633,15 @@
   <data name="ExportFolderForeign" xml:space="preserve">
     <value>此資料夾中有並非 PatchStudio 寫出的檔案。請選擇一個空資料夾，或 PatchStudio 先前匯出過的資料夾。</value>
   </data>
+  <data name="ExportFolderOther" xml:space="preserve">
+    <value>此資料夾上次匯出的是另一個專案。匯出將取代其檔案。</value>
+  </data>
+  <data name="ExportFolderOtherBuilt" xml:space="preserve">
+    <value>此資料夾上次匯出的是另一個專案，其建置檔案的唯一副本也在這裡。匯出將取代其檔案並刪除建置檔案。</value>
+  </data>
+  <data name="ExportFolderUnreadable" xml:space="preserve">
+    <value>無法檢查此資料夾，請選擇其他資料夾：{0}</value>
+  </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}：未匯出任何內容，因為該資料夾中有並非 PatchStudio 寫出的檔案；請選擇一個空資料夾，或 PatchStudio 先前匯出過的資料夾</value>
   </data>
@@ -6497,6 +6506,15 @@
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>已寫出 {0}</value>
+  </data>
+  <data name="ExportIncomplete" xml:space="preserve">
+    <value>匯出不完整：已將 {0} 個檔案寫出至 {1}</value>
+  </data>
+  <data name="ExportIncompleteArchive" xml:space="preserve">
+    <value>匯出不完整：{0} 缺少部分檔案</value>
+  </data>
+  <data name="ExportArchiveKept" xml:space="preserve">
+    <value>匯出不完整：{0} 保持原樣</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>ZIP 壓縮檔</value>

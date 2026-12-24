@@ -3603,6 +3603,15 @@
   <data name="ExportFolderForeign" xml:space="preserve">
     <value>Ce dossier contient des fichiers que PatchStudio n'a pas écrits. Choisissez un dossier vide, ou un dossier où PatchStudio a déjà exporté.</value>
   </data>
+  <data name="ExportFolderOther" xml:space="preserve">
+    <value>Un autre projet a été exporté en dernier dans ce dossier. L'exportation remplace ses fichiers.</value>
+  </data>
+  <data name="ExportFolderOtherBuilt" xml:space="preserve">
+    <value>Un autre projet a été exporté en dernier dans ce dossier et y garde l'unique copie de ses fichiers générés. L'exportation remplace ses fichiers et supprime ceux qui ont été générés.</value>
+  </data>
+  <data name="ExportFolderUnreadable" xml:space="preserve">
+    <value>Impossible de vérifier ce dossier, choisissez-en un autre : {0}</value>
+  </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0} : rien n'a été exporté, car le dossier contient des fichiers que PatchStudio n'a pas écrits ; choisissez un dossier vide ou un dossier où PatchStudio a déjà exporté</value>
   </data>
@@ -6497,6 +6506,15 @@
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>{0} écrit</value>
+  </data>
+  <data name="ExportIncomplete" xml:space="preserve">
+    <value>Exportation incomplète : {0} fichiers écrits dans {1}</value>
+  </data>
+  <data name="ExportIncompleteArchive" xml:space="preserve">
+    <value>Exportation incomplète : il manque des fichiers dans {0}</value>
+  </data>
+  <data name="ExportArchiveKept" xml:space="preserve">
+    <value>Exportation incomplète : {0} a été laissé tel quel</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>Archive ZIP</value>

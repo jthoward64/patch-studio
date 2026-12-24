@@ -3633,6 +3633,15 @@
   <data name="ExportFolderForeign" xml:space="preserve">
     <value>このフォルダーにはPatchStudioが書き込んでいないファイルがあります。空のフォルダー、またはPatchStudioが以前エクスポートしたフォルダーを選択してください。</value>
   </data>
+  <data name="ExportFolderOther" xml:space="preserve">
+    <value>このフォルダーには、最後に別のプロジェクトがエクスポートされています。エクスポートすると、そのファイルは置き換えられます。</value>
+  </data>
+  <data name="ExportFolderOtherBuilt" xml:space="preserve">
+    <value>このフォルダーには、最後に別のプロジェクトがエクスポートされており、そのビルドしたファイルの唯一のコピーがあります。エクスポートすると、そのファイルは置き換えられ、ビルドしたファイルは削除されます。</value>
+  </data>
+  <data name="ExportFolderUnreadable" xml:space="preserve">
+    <value>このフォルダーを確認できませんでした。別のフォルダーを選択してください：{0}</value>
+  </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}：PatchStudioが書き込んでいないファイルがフォルダーにあるため、何もエクスポートしませんでした。空のフォルダー、またはPatchStudioが以前エクスポートしたフォルダーを選択してください</value>
   </data>
@@ -6497,6 +6506,15 @@
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>{0}を書き出しました</value>
+  </data>
+  <data name="ExportIncomplete" xml:space="preserve">
+    <value>エクスポートは不完全です：{0}個のファイルを{1}に書き出しました</value>
+  </data>
+  <data name="ExportIncompleteArchive" xml:space="preserve">
+    <value>エクスポートは不完全です：{0}に一部のファイルがありません</value>
+  </data>
+  <data name="ExportArchiveKept" xml:space="preserve">
+    <value>エクスポートは不完全です：{0}は変更されていません</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>ZIPアーカイブ</value>

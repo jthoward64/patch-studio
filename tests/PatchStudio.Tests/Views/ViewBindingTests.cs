@@ -138,6 +138,7 @@ public sealed class ViewBindingTests
         var message = Formats.Format(Formats.ExportDone, 2, folder); // the plugin and its meta.ini
         await Ui.Until(() => Shows(window, message), "the outcome on screen", () => export.Result ?? "none").ConfigureAwait(true);
 
+        window.FindControl<TextBlock>("ResultText")!.Classes.ShouldContain("success");
         var outcome = window.FindControl<ScrollViewer>("Outcome")!;
         var preview = window.GetVisualDescendants().OfType<ToggleButton>().Single(b => Equals(b.Content, Strings.ExportPreview));
         outcome.Bounds.Height.ShouldBeLessThanOrEqualTo(outcome.MaxHeight);

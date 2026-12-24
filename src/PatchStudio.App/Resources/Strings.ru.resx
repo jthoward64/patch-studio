@@ -3612,6 +3612,15 @@
   <data name="ExportFolderForeign" xml:space="preserve">
     <value>В этой папке есть файлы, записанные не PatchStudio. Выберите пустую папку или папку, в которую PatchStudio уже экспортировал.</value>
   </data>
+  <data name="ExportFolderOther" xml:space="preserve">
+    <value>В эту папку последним был экспортирован другой проект. При экспорте его файлы будут заменены.</value>
+  </data>
+  <data name="ExportFolderOtherBuilt" xml:space="preserve">
+    <value>В эту папку последним был экспортирован другой проект, и единственная копия его собранных файлов хранится здесь. При экспорте его файлы будут заменены, а собранные удалены.</value>
+  </data>
+  <data name="ExportFolderUnreadable" xml:space="preserve">
+    <value>Не удалось проверить эту папку, выберите другую: {0}</value>
+  </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}: ничего не экспортировано, так как в папке есть файлы, записанные не PatchStudio; выберите пустую папку или папку, в которую PatchStudio уже экспортировал</value>
   </data>
@@ -6497,6 +6506,15 @@
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>Записано: {0}</value>
+  </data>
+  <data name="ExportIncomplete" xml:space="preserve">
+    <value>Экспорт неполный: записано файлов в {1}: {0}</value>
+  </data>
+  <data name="ExportIncompleteArchive" xml:space="preserve">
+    <value>Экспорт неполный: в {0} не хватает файлов</value>
+  </data>
+  <data name="ExportArchiveKept" xml:space="preserve">
+    <value>Экспорт неполный: {0} оставлен без изменений</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>ZIP-архив</value>

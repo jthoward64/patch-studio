@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using System.Runtime.Versioning;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -65,13 +67,124 @@ public sealed class ExportViewModelTests
         var export = new ExportViewModel(session, game.Tree.Path("theirs"), "Out");
         var canExport = true;
         using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
-        await Ui.Until(() => export.Plan.CanWrite, "the plan").ConfigureAwait(true);
+        await Ui.Until(() => export.Plan.CanWrite && export.Checked is not null, "the plan and the folder's check").ConfigureAwait(true);
 
         export.Warning.ShouldBe(Strings.ExportFolderForeign);
         canExport.ShouldBeFalse();
         export.Zip = true;
         await Ui.Until(() => canExport, "export to come on for a zip").ConfigureAwait(true);
         export.Warning.ShouldBeNull();
+    });
+
+    // a folder nobody may read fails its check on Linux, where the tests run
+    [Fact]
+    [SupportedOSPlatform("linux")]
+    public Task AFolderThatCannotBeReadSaysSoAndKeepsExportOffUntilAnotherIsChosen() => Headless.Run(async () =>
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "unreadable folders are a Linux test here");
+        Assert.SkipWhen(Environment.IsPrivilegedProcess, "root reads every folder");
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var locked = game.Tree.Dir("mine/locked");
+        File.SetUnixFileMode(locked, UnixFileMode.None);
+        try
+        {
+            var export = new ExportViewModel(session, game.Tree.Path("mine"), "Out");
+            var canExport = true;
+            using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+            await Ui.Until(() => export.Plan.CanWrite && export.Checked is not null, "the plan and the folder's check").ConfigureAwait(true);
+
+            export.Warning.ShouldNotBeNull().ShouldContain(locked);
+            canExport.ShouldBeFalse();
+            export.Folder = game.Tree.Path("out");
+            await Ui.Until(() => canExport, "export to come on for a folder that can be read").ConfigureAwait(true);
+            export.Warning.ShouldBeNull();
+        }
+        finally
+        {
+            File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    });
+
+    [Fact]
+    public Task AnotherProjectsExportFolderIsToldOfMoreStronglyWithBuiltFilesAndCanBeTakenOver() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var (theirs, built) = (game.Tree.Path("theirs"), game.Tree.Path("built"));
+        ExportedFolder.Read(theirs).Record(Guid.NewGuid(), [], complete: true);
+        game.Tree.File("made/meshes/a.nif", "a");
+        new BuiltMod(built).Place(Guid.NewGuid(), game.Tree.Path("made"), new Dictionary<string, BuiltPart?> { ["a"] = BuiltPart.Of("1", game.Tree.Path("made"), ["meshes/a.nif"]) }).ShouldBeEmpty();
+        var export = new ExportViewModel(session, built, "Out");
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
+        export.Notice.ShouldBe(Strings.ExportFolderOtherBuilt);
+        export.Folder = theirs;
+        await Ui.Until(() => canExport && export.Checked?.Folder == theirs, "the other folder's check").ConfigureAwait(true);
+        export.Notice.ShouldBe(Strings.ExportFolderOther);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        export.Incomplete.ShouldBeFalse();
+        export.Notice.ShouldBeNull();
+        ExportedMods.ProjectOf(theirs).ShouldBe(session.Project.Id);
+    });
+
+    [Fact]
+    public Task AFolderExportThatLeavesAFileOutSaysItIsIncomplete() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = Plate(game);
+        var session = Open(game);
+        session.Do([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]);
+        var folder = game.Tree.Path("out");
+        ExportedFolder.Read(folder).Record(session.Project.Id, [], complete: true);
+        var theirs = game.Tree.File("out/Out.esp", "another tool's");
+        var export = new ExportViewModel(session, folder, "Out");
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        export.Incomplete.ShouldBeTrue();
+        // the meta.ini
+        export.Result.ShouldBe(Formats.Format(Formats.ExportIncomplete, 1, folder));
+        export.Problems.ShouldHaveSingleItem().ShouldContain("Out.esp");
+        (await File.ReadAllTextAsync(theirs, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("another tool's");
+    });
+
+    [Fact]
+    public Task AZipExportThatLeavesAFileOutSaysItIsIncompleteAndWhetherTheOldZipStays() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        Plate(game);
+        var session = Open(game);
+        session.Generate("files", RunFiles.Step(RunFiles.Made(game.Tree.Path("layers"), ("a.ini", "a"), ("b.ini", "b"))));
+        File.Delete(Directory.GetFiles(game.Tree.Path("layers"), "b.ini", SearchOption.AllDirectories).Single());
+        var (fresh, old) = (game.Tree.Path("Fresh.zip"), game.Tree.File("Old.zip", "the last good one"));
+        var export = new ExportViewModel(session, game.Tree.Path("out"), "Out") { Zip = true };
+        var picked = fresh;
+        using var pick = export.PickArchive.RegisterHandler(c => c.SetOutput(picked));
+        var canExport = false;
+        using var watch = export.Export.CanExecute.Subscribe(c => canExport = c);
+
+        await Ui.Until(() => canExport, "export to be ready").ConfigureAwait(true);
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+
+        export.Incomplete.ShouldBeTrue();
+        export.Result.ShouldBe(Formats.Format(Formats.ExportIncompleteArchive, fresh));
+        export.Problems.ShouldHaveSingleItem().ShouldContain("b.ini");
+        picked = old;
+        await export.Export.Execute().ToTask().ConfigureAwait(true);
+        export.Incomplete.ShouldBeTrue();
+        export.Result.ShouldBe(Formats.Format(Formats.ExportArchiveKept, old));
+        (await File.ReadAllTextAsync(old, TestContext.Current.CancellationToken).ConfigureAwait(true)).ShouldBe("the last good one");
     });
 
     [Fact]

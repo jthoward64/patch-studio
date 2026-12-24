@@ -64,13 +64,16 @@ internal sealed class ExportViewModel : ReactiveObject
                     Show(r);
                 }
             });
-        this.WhenAnyValue(e => e.Folder, e => e.Zip, ModFolderWarning).Subscribe(w => Warning = w);
+        this.WhenAnyValue(e => e.Folder, e => e.Zip, (f, zip) => (Folder: f, Zip: zip))
+            .Latest((to, cancel) => Task.Run(() => Check(to.Folder, to.Zip), cancel))
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .Subscribe(a => Checked = a.Error is { } unreadable ? new FolderCheck(a.Request.Folder, a.Request.Zip, Formats.Format(Formats.ExportFolderUnreadable, ProblemText.Of(unreadable))) : a.Result);
         var ready = this.WhenAnyValue(
-            e => e.Folder, e => e.Zip, e => e.Plan, e => e.Warning, e => e.AskSpread, e => e.SpreadNew,
-            (f, zip, p, w, ask, spread) => (zip || f.Length > 0) && p.CanWrite && w is null && !(ask && spread is null));
+            e => e.Folder, e => e.Zip, e => e.Plan, e => e.Checked, e => e.AskSpread, e => e.SpreadNew,
+            (f, zip, p, c, ask, spread) => (zip || f.Length > 0) && p.CanWrite && c is { Refusal: null } && c.Folder == f && c.Zip == zip && !(ask && spread is null));
         Export = ReactiveCommand.CreateFromTask(ExportAsync, ready);
         Export.IsExecuting.Subscribe(r => SetWorking(ref _running, r));
-        Export.ThrownExceptions.Subscribe(e => (Result, Problems) = (Formats.Format(Formats.ExportFailed, ProblemText.Of(e)), []));
+        Export.ThrownExceptions.Subscribe(e => (Incomplete, Result, Problems) = (true, Formats.Format(Formats.ExportFailed, ProblemText.Of(e)), []));
         Browse = ReactiveCommand.CreateFromTask(async () =>
         {
             if (await PickFolder.Handle(Folder).ConfigureAwait(true) is { } picked)
@@ -97,10 +100,21 @@ internal sealed class ExportViewModel : ReactiveObject
     public bool HasModsDirectory => ModsDirectory is not null;
 
     /// <summary>Why the export cannot go where it is pointed.</summary>
-    public string? Warning
+    public string? Warning => Checked?.Refusal;
+
+    /// <summary>What the export takes over where it is pointed.</summary>
+    public string? Notice => Checked?.Notice;
+
+    /// <summary>The last folder looked at, off the UI thread as it may be large or slow; null before the first.</summary>
+    public FolderCheck? Checked
     {
         get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(Warning));
+            this.RaisePropertyChanged(nameof(Notice));
+        }
     }
 
     /// <summary>Points the export at a mod of the export's name in the mod manager's folder of mods.</summary>
@@ -235,6 +249,13 @@ internal sealed class ExportViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Whether <see cref="Result"/> tells of an export that failed or left something out.</summary>
+    public bool Incomplete
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     public IReadOnlyList<string> Problems
     {
         get;
@@ -294,17 +315,21 @@ internal sealed class ExportViewModel : ReactiveObject
     }
 
     // a folder of someone else's files is never written into
-    private string? ModFolderWarning(string folder, bool zip)
+    private FolderCheck Check(string folder, bool zip)
     {
         if (zip || folder.Trim().Length == 0)
         {
-            return null;
+            return new FolderCheck(folder, zip);
         }
         var target = Path.GetFullPath(Path.TrimEndingDirectorySeparator(folder));
         var mods = ModsDirectory is null ? null : Path.GetFullPath(Path.TrimEndingDirectorySeparator(ModsDirectory));
-        return string.Equals(target, mods, StringComparison.Ordinal) ? Strings.ExportModsRoot
+        var refusal = string.Equals(target, mods, StringComparison.Ordinal) ? Strings.ExportModsRoot
             : ExportedMods.Foreign(target) ? Strings.ExportFolderForeign
             : null;
+        var notice = ExportedMods.ProjectOf(target) is not { } project || project == _session.Project.Id ? null
+            : new BuiltMod(target).Parts.Count > 0 ? Strings.ExportFolderOtherBuilt
+            : Strings.ExportFolderOther;
+        return new FolderCheck(folder, zip, refusal, notice);
     }
 
     private static PlanSummary Summarize(ProjectSession session)
@@ -343,7 +368,7 @@ internal sealed class ExportViewModel : ReactiveObject
         Problems = preview.Problems;
         if (preview.Failure is not null)
         {
-            Result = preview.Failure;
+            (Incomplete, Result) = (true, preview.Failure);
         }
     }
 
@@ -369,11 +394,22 @@ internal sealed class ExportViewModel : ReactiveObject
             }
             return (result, Words(_session, result.Problems));
         }).ConfigureAwait(true);
-        Result = target is ExportArchive written
-            ? Formats.Format(Formats.ExportDoneArchive, written.Archive)
-            : Formats.Format(Formats.ExportDone, result.Files.Count, Folder);
-        Problems = problems;
+        (Incomplete, Result, Problems) = (!result.Complete, Said(target, result), problems);
+        if (target is ExportFolder && Checked is { } check && check.Folder == settings.Folder)
+        {
+            // it is this project's now
+            Checked = check with { Notice = null };
+        }
     }
+
+    private static string Said(ExportTarget target, ExportResult result) => (target, result.Complete) switch
+    {
+        (ExportArchive zip, true) => Formats.Format(Formats.ExportDoneArchive, zip.Archive),
+        (ExportArchive zip, false) => Formats.Format(result.Files.Count > 0 ? Formats.ExportIncompleteArchive : Formats.ExportArchiveKept, zip.Archive),
+        (ExportFolder folder, true) => Formats.Format(Formats.ExportDone, result.Files.Count, folder.Folder),
+        (ExportFolder folder, false) => Formats.Format(Formats.ExportIncomplete, result.Files.Count, folder.Folder),
+        _ => throw new ArgumentException($"No words for {target}", nameof(target)),
+    };
 
     // beside the folder export, named for the project; no folder leaves where to the picker
     private string SuggestedArchive()
@@ -396,6 +432,12 @@ internal sealed class ExportViewModel : ReactiveObject
 /// <param name="MissingMasters">Says which plugins the load order lacks the written plugin would need as masters; null when none.</param>
 /// <param name="Shape">What the Plugin target needs of its plugins; null when it writes nothing.</param>
 internal sealed record PlanSummary(IReadOnlyList<string> Lines, bool CanWrite, string? MissingMasters = null, PluginShape? Shape = null);
+
+/// <param name="Folder">The folder looked at.</param>
+/// <param name="Zip">Whether it was for a zip, which any folder will do for.</param>
+/// <param name="Refusal">Why the export cannot go there; null when it can.</param>
+/// <param name="Notice">What of another project's the export takes over there; null for nothing.</param>
+internal sealed record FolderCheck(string Folder, bool Zip, string? Refusal = null, string? Notice = null);
 
 /// <param name="Files">What the export would write.</param>
 /// <param name="Problems">What it would not write, worded.</param>

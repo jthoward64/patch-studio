@@ -3573,6 +3573,15 @@
   <data name="ExportFolderForeign" xml:space="preserve">
     <value>Dieser Ordner enthält Dateien, die PatchStudio nicht geschrieben hat. Wählen Sie einen leeren Ordner oder einen, in den PatchStudio schon exportiert hat.</value>
   </data>
+  <data name="ExportFolderOther" xml:space="preserve">
+    <value>In diesen Ordner wurde zuletzt ein anderes Projekt exportiert. Beim Exportieren werden dessen Dateien ersetzt.</value>
+  </data>
+  <data name="ExportFolderOtherBuilt" xml:space="preserve">
+    <value>In diesen Ordner wurde zuletzt ein anderes Projekt exportiert, dessen gebaute Dateien nur hier vorhanden sind. Beim Exportieren werden dessen Dateien ersetzt und die gebauten gelöscht.</value>
+  </data>
+  <data name="ExportFolderUnreadable" xml:space="preserve">
+    <value>Dieser Ordner konnte nicht geprüft werden, wählen Sie einen anderen: {0}</value>
+  </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
     <value>{0}: nichts exportiert, da der Ordner Dateien enthält, die PatchStudio nicht geschrieben hat; wählen Sie einen leeren Ordner oder einen, in den PatchStudio schon exportiert hat</value>
   </data>
@@ -6497,6 +6506,15 @@
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>{0} geschrieben</value>
+  </data>
+  <data name="ExportIncomplete" xml:space="preserve">
+    <value>Export unvollständig: {0} Dateien nach {1} geschrieben</value>
+  </data>
+  <data name="ExportIncompleteArchive" xml:space="preserve">
+    <value>Export unvollständig: In {0} fehlen Dateien</value>
+  </data>
+  <data name="ExportArchiveKept" xml:space="preserve">
+    <value>Export unvollständig: {0} wurde unverändert gelassen</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>ZIP-Archiv</value>

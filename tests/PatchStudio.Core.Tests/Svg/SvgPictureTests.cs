@@ -3,7 +3,6 @@
 
 using System.Diagnostics;
 using System.Text;
-using PatchStudio.Core;
 using PatchStudio.Core.Assets;
 using PatchStudio.Svg;
 using Shouldly;

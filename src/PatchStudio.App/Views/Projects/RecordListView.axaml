@@ -35,9 +35,9 @@ SPDX-License-Identifier: GPL-3.0-only
   </UserControl.Resources>
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
-      <!-- the search and what follows it go to a line of their own when narrow -->
-      <c:SpillRow Spacing="{StaticResource ToolbarSpacing}">
-        <StackPanel Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}">
+      <!-- the search and what follows it go to a line of their own when narrow, then the buttons too -->
+      <c:SpillRow Spacing="{StaticResource ToolbarSpacing}" LeastRest="320">
+        <WrapPanel ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
         <c:SearchComboBox Width="200" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
                           PlaceholderText="{x:Static res:Strings.RecordKind}" AutomationProperties.Name="{x:Static res:Strings.RecordKind}">
           <TextSearch.TextBinding>
@@ -119,9 +119,9 @@ SPDX-License-Identifier: GPL-3.0-only
             </Flyout>
           </Button.Flyout>
         </Button>
-        </StackPanel>
-        <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" MinWidth="320">
-        <TextBlock DockPanel.Dock="Right" Text="{Binding Counted}" Classes="secondary" VerticalAlignment="Center" />
+        </WrapPanel>
+        <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}">
+        <TextBlock Name="Counted" DockPanel.Dock="Right" Text="{Binding Counted}" Classes="secondary" VerticalAlignment="Center" />
         <!-- what changes how rows show rather than which -->
         <DropDownButton Name="ViewOptions" DockPanel.Dock="Right" Content="⋯" ToolTip.Tip="{x:Static res:Strings.RecordsViewOptions}" AutomationProperties.Name="{x:Static res:Strings.RecordsViewOptions}">
           <DropDownButton.Flyout>
@@ -184,13 +184,13 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnName}" Tag="Name" SortMemberPath="Name" Width="2*" MinWidth="220" x:DataType="vm:RecordRowViewModel">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:RecordRowViewModel">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Name}" ToolTip.Tip="{Binding NameBefore}" />
-                <TextBlock Text="{Binding StackCount}" ToolTip.Tip="{Binding StackNames}" Classes="secondary" VerticalAlignment="Center"
+              <DockPanel HorizontalAlignment="Left">
+                <TextBlock DockPanel.Dock="Right" Text="{x:Static res:Strings.RecordsPossible}" ToolTip.Tip="{x:Static res:Strings.RecordsPossibleTip}" Classes="secondary"
+                           VerticalAlignment="Center" IsVisible="{Binding IsPossible}" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StackCount}" ToolTip.Tip="{Binding StackNames}" Classes="secondary" VerticalAlignment="Center"
                            IsVisible="{Binding StackCount, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock Text="{x:Static res:Strings.RecordsPossible}" ToolTip.Tip="{x:Static res:Strings.RecordsPossibleTip}" Classes="secondary" VerticalAlignment="Center"
-                           IsVisible="{Binding IsPossible}" />
-              </StackPanel>
+                <TextBlock Theme="{DynamicResource DataGridCellTextBlockTheme}" Text="{Binding Name}" ToolTip.Tip="{Binding NameTip}" />
+              </DockPanel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>

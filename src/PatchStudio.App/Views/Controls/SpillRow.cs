@@ -8,19 +8,28 @@ namespace PatchStudio.Views.Controls;
 
 /// <summary>
 /// Two children on one line, the first as wide as it asks and the second taking the rest, or the second on a line of its own across the whole width
-/// once less than its <see cref="Avalonia.Layout.Layoutable.MinWidth"/> is left.
+/// once less than <see cref="LeastRest"/> is left.
 /// </summary>
 internal sealed class SpillRow : Panel
 {
     public static readonly StyledProperty<double> SpacingProperty = AvaloniaProperty.Register<SpillRow, double>(nameof(Spacing));
 
-    static SpillRow() => AffectsMeasure<SpillRow>(SpacingProperty);
+    public static readonly StyledProperty<double> LeastRestProperty = AvaloniaProperty.Register<SpillRow, double>(nameof(LeastRest));
+
+    static SpillRow() => AffectsMeasure<SpillRow>(SpacingProperty, LeastRestProperty);
 
     /// <summary>The gap between the two, across or down.</summary>
     public double Spacing
     {
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
+    }
+
+    /// <summary>The least width the second takes beside the first.</summary>
+    public double LeastRest
+    {
+        get => GetValue(LeastRestProperty);
+        set => SetValue(LeastRestProperty, value);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -59,5 +68,5 @@ internal sealed class SpillRow : Panel
         return finalSize;
     }
 
-    private bool Spills(double width) => Children is [var first, var second] && !double.IsInfinity(width) && width - first.DesiredSize.Width - Spacing < second.MinWidth;
+    private bool Spills(double width) => Children is [var first, _] && !double.IsInfinity(width) && width - first.DesiredSize.Width - Spacing < LeastRest;
 }

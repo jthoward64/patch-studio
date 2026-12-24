@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
              x:DataType="vm:NpcListViewModel">
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
-      <c:SpillRow Spacing="{StaticResource ToolbarSpacing}">
+      <c:SpillRow Spacing="{StaticResource ToolbarSpacing}" LeastRest="240">
         <Button Name="FiltersButton" Content="{Binding Filters.ButtonText}" ToolTip.Tip="{x:Static res:Strings.NpcFiltersTip}"
                 AutomationProperties.Name="{Binding Filters.ButtonText}">
           <Button.Flyout>
@@ -21,7 +21,7 @@ SPDX-License-Identifier: GPL-3.0-only
             </Flyout>
           </Button.Flyout>
         </Button>
-        <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}" MinWidth="240">
+        <DockPanel HorizontalSpacing="{StaticResource ToolbarSpacing}">
           <TextBlock Name="Summary" DockPanel.Dock="Right" Text="{Binding Summary}" Classes="secondary" VerticalAlignment="Center" />
           <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.NpcSearch}" AutomationProperties.Name="{x:Static res:Strings.NpcSearch}" />
         </DockPanel>

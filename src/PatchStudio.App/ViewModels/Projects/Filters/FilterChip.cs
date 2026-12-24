@@ -38,6 +38,8 @@ internal sealed class FilterChip : ReactiveObject
             this.RaisePropertyChanged(nameof(Text));
             this.RaisePropertyChanged(nameof(Missing));
             this.RaisePropertyChanged(nameof(Tip));
+            this.RaisePropertyChanged(nameof(FullTip));
+            this.RaisePropertyChanged(nameof(FlipTip));
         }
     }
 
@@ -55,6 +57,8 @@ internal sealed class FilterChip : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value && Kind.Negatable);
             this.RaisePropertyChanged(nameof(Text));
             this.RaisePropertyChanged(nameof(FlipName));
+            this.RaisePropertyChanged(nameof(FullTip));
+            this.RaisePropertyChanged(nameof(FlipTip));
         }
     }
 
@@ -66,6 +70,12 @@ internal sealed class FilterChip : ReactiveObject
 
     /// <summary>What its values' tips say; null when none has one.</summary>
     public string? Tip => Values.Select(v => v.Tip).OfType<string>().ToList() is { Count: > 0 } tips ? string.Join('\n', tips) : null;
+
+    /// <summary>The whole text, which a narrow list cuts, then <see cref="Tip"/>.</summary>
+    public string FullTip => Tip is { } tip ? $"{Text}\n{tip}" : Text;
+
+    /// <summary>The whole text, then <see cref="FlipName"/>.</summary>
+    public string FlipTip => FlipName is { } flip ? $"{Text}\n{flip}" : Text;
 
     /// <summary>Turns it around, for a kind that can be.</summary>
     public ReactiveCommand<Unit, Unit> Flip { get; }

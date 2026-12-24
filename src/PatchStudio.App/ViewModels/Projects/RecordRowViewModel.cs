@@ -33,6 +33,7 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
             {
                 this.RaiseAndSetIfChanged(ref field, value);
                 this.RaisePropertyChanged(nameof(NameBefore));
+                this.RaisePropertyChanged(nameof(NameTip));
             }
         }
     } = record.Name ?? "";
@@ -41,6 +42,9 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
     public string? NameBefore => record.Plugin != ProjectRecords.Plugin && Name != (record.Name ?? "")
         ? Formats.Format(Formats.RecordsNameBefore, record.Name ?? record.EditorId)
         : null;
+
+    /// <summary>The whole name, which the list may cut, with <see cref="NameBefore"/>; null for a record with neither.</summary>
+    public string? NameTip => string.Join('\n', new[] { Name, NameBefore }.Where(n => n is { Length: > 0 })) is { Length: > 0 } tip ? tip : null;
 
     public string? EditorId => record.EditorId;
 

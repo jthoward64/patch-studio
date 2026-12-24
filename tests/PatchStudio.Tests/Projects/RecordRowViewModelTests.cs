@@ -32,8 +32,9 @@ public sealed class RecordRowViewModelTests
         (row.Name, row.BipedSlots, row.Edited) = ("Plate", new HashSet<int> { 32 }, false);
 
         raised.ShouldBe(
-            [nameof(row.Name), nameof(row.NameBefore), nameof(row.BipedSlots), nameof(row.Slots), nameof(row.SlotNames), nameof(row.Edited), nameof(row.Shade)],
+            [nameof(row.Name), nameof(row.NameBefore), nameof(row.NameTip), nameof(row.BipedSlots), nameof(row.Slots), nameof(row.SlotNames), nameof(row.Edited), nameof(row.Shade)],
             ignoreOrder: true);
         (row.Slots, row.SlotNames, row.NameBefore is not null).ShouldBe(("32", "32 Body", true));
+        row.NameTip.ShouldBe($"Plate\n{row.NameBefore}");
     }
 }

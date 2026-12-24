@@ -197,8 +197,8 @@ public sealed class RecordListFilterTests
         records.Rows.Select(r => r.Name).ShouldBe(["Elven Armor", "Elven Boots"], ignoreOrder: true);
         var flip = Chip(view)!.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Flip");
         flip.Content.ShouldBe(Formats.Format(Formats.RecordsSameSetOf, "Elven Boots"));
-        var tipped = flip.FindAncestorOfType<StackPanel>()!;
-        ToolTip.GetTip(tipped).ShouldBe(Formats.Format(Formats.RecordsSameSetBare, Punctuation.List(Strings.SlotGroupHead, Strings.SlotGroupArms)));
+        var tipped = flip.FindAncestorOfType<DockPanel>()!;
+        ToolTip.GetTip(tipped).ShouldBe($"{flip.Content}\n{Formats.Format(Formats.RecordsSameSetBare, Punctuation.List(Strings.SlotGroupHead, Strings.SlotGroupArms))}");
         window.Close();
 
         static void Worn(Mutagen.Bethesda.Skyrim.Armor armor, string name, int slot)

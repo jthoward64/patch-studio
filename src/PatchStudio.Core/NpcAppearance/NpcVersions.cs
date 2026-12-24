@@ -12,8 +12,8 @@ namespace PatchStudio.Core.NpcAppearance;
 
 internal static class NpcVersions
 {
-    /// <summary>Every NPC's versions, in load order then disabled mods' plugins: of one more than one plugin has, the first and each changing its
-    /// face; of one only one has, that one, without a copy of its record.</summary>
+    /// <summary>Every NPC's versions, in load order then disabled mods' plugins: the first, with a copy of its record when
+    /// other plugins have it too, and each override, with one when it changes the face.</summary>
     /// <remarks>Each plugin is opened once per pass: the first versions, then the overrides, compared as they are read.</remarks>
     public static IReadOnlyDictionary<FormKey, IReadOnlyList<NpcVersion>> Read(RecordResolver records, INpcAppearance appearance)
     {
@@ -44,11 +44,10 @@ internal static class NpcVersions
             }
         });
 
-        // an NPC no override changes the face of has its first version alone, as one only one plugin has
         return all
             .Where(r => firsts.ContainsKey(r.FormKey))
             .ToDictionary(
                 r => r.FormKey,
-                IReadOnlyList<NpcVersion> (r) => [firsts[r.FormKey], .. r.Overrides.Skip(1).Select(p => later.GetValueOrDefault((r.FormKey, p))).Where(v => v?.Face is not null).OfType<NpcVersion>()]);
+                IReadOnlyList<NpcVersion> (r) => [firsts[r.FormKey], .. r.Overrides.Skip(1).Select(p => later.GetValueOrDefault((r.FormKey, p))).OfType<NpcVersion>()]);
     }
 }

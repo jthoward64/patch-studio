@@ -21,6 +21,8 @@ public sealed class NpcOptionFinderTests : IDisposable
     private readonly Npc _templated;
     private readonly Npc _robot;
     private readonly Npc _fixed;
+    private readonly Npc _restored;
+    private readonly Npc _following;
     private readonly Race _human;
     private readonly Race _elf;
     private readonly IReadOnlyList<NpcOptions> _found;
@@ -37,6 +39,8 @@ public sealed class NpcOptionFinderTests : IDisposable
         Person(game, "Plain", 1.0f);
         _robot = Person(game, "Robot", 1.0f);
         _fixed = Person(game, "Fixed", 1.0f);
+        _restored = Person(game, "Restored", 1.0f);
+        _following = Person(game, "Following", 1.0f);
         game.WriteToBinary(Path.Combine(_tree.Dir("game/Data"), "Base.esm"));
         var dlc = Plugin("DLC.esm");
         Face(dlc, _robot, 1.3f).Race.SetTo(dlc.Races.AddNew("DlcRace"));
@@ -46,12 +50,18 @@ public sealed class NpcOptionFinderTests : IDisposable
         var faceA = Plugin("FaceA.esp");
         Face(faceA, _piper, 1.1f);
         Face(faceA, _templated, 1.1f).Name = "Templated";
+        Face(faceA, _restored, 1.1f);
+        Face(faceA, _following, 1.1f);
         Write("FaceA", faceA, FaceGen(_piper));
 
         var carry = Plugin("Carry.esp");
         Face(carry, _piper, 1.1f).Name = "Piper Wright";
         carry.Npcs.GetOrAddAsOverride(_nick).Name = "Nick Valentine";
         carry.Npcs.GetOrAddAsOverride(_fixed).HeadParts.Add(carry.HeadParts.AddNew("FixedEyes"));
+        carry.Npcs.GetOrAddAsOverride(_restored);
+        var following = carry.Npcs.GetOrAddAsOverride(_following);
+        following.UseTemplateActors = Npc.TemplateActorType.Traits;
+        following.DefaultTemplate.SetTo(_piper);
         Write("Carry", carry);
 
         var raceMod = Plugin("RaceMod.esp");
@@ -73,7 +83,7 @@ public sealed class NpcOptionFinderTests : IDisposable
     [Fact]
     public void EveryNpcIsListedOneNoOverrideChangesWithItsOwnFaceAlone()
     {
-        _found.Select(n => n.EditorId).ShouldBe(["Piper", "Nick", "Templated", "Plain", "Robot", "Fixed"], ignoreOrder: true);
+        _found.Select(n => n.EditorId).ShouldBe(["Piper", "Nick", "Templated", "Plain", "Robot", "Fixed", "Restored", "Following"], ignoreOrder: true);
         _found.Single(n => n.EditorId == "Plain").Options.Select(o => (o.Plugin, o.ChangesFace)).ShouldBe([(ModKey.FromFileName("Base.esm"), true)]);
     }
 
@@ -127,6 +137,24 @@ public sealed class NpcOptionFinderTests : IDisposable
 
         (templated.Template, templated.WinningFaceGenMod).ShouldBe((_piper.FormKey, null));
         templated.Options.Select(o => o.FaceGen).ShouldBe([FaceGenSource.None, FaceGenSource.None]);
+    }
+
+    [Fact]
+    public void APatchPuttingTheFirstFaceBackIsTheWinnerThoughNotAnOption()
+    {
+        var restored = Found(_restored);
+
+        restored.Winner.ShouldBe(ModKey.FromFileName("Carry.esp"));
+        restored.Options.Select(o => o.Plugin.FileName.String).ShouldBe(["Base.esm", "FaceA.esp"]);
+    }
+
+    [Fact]
+    public void AWinnerOnlyMakingAnNpcFollowATemplateIsWhereItsTemplateComesFrom()
+    {
+        var following = Found(_following);
+
+        (following.Winner, following.Template).ShouldBe((ModKey.FromFileName("Carry.esp"), _piper.FormKey));
+        following.Options.Select(o => o.Plugin.FileName.String).ShouldBe(["Base.esm", "FaceA.esp"]);
     }
 
     public void Dispose() => _tree.Dispose();

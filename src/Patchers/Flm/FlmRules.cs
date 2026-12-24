@@ -13,8 +13,6 @@ namespace PatchStudio.Patchers.Flm;
 /// <summary>FLM's configs as rules, their forms looked up as FLM does at data load (Manipulator.hpp:743-1486).</summary>
 internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IModlistContext modlist)
 {
-    /// <summary>The framework's writer ID, which <see cref="FrameworkAction"/>s carry.</summary>
-
     /// <summary>The <see cref="FrameworkAction.Key"/> of a collection's members, its value the collection's <see cref="FlmCollections.Definition"/>.</summary>
     public const string CollectionKey = "Collection";
 

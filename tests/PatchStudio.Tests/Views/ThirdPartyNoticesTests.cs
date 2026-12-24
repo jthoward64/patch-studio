@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Shouldly;
 
 namespace PatchStudio.Tests.Views;
@@ -38,6 +40,17 @@ public sealed partial class ThirdPartyNoticesTests
             .Where(f => !notices.Contains(File.ReadAllText(f).Trim(), StringComparison.Ordinal))
             .Select(Path.GetFileName)
             .ShouldBeEmpty("kept but unused; a package now carries its own text, or no longer ships");
+    }
+
+    [Fact]
+    public void ThePandoraNoticeNamesTheCommitItsPackageWasBuiltFrom()
+    {
+        var root = Repo.Root();
+        using var package = ZipFile.OpenRead(Directory.GetFiles(Path.Combine(root, "build", "flatpak", "vendor"), "Pandora.Library.*.nupkg").Single());
+        using var spec = package.Entries.Single(e => e.Name == "Pandora.Library.nuspec").Open();
+        var commit = XDocument.Load(spec).Descendants().Single(e => e.Name.LocalName == "repository").Attribute("commit")!.Value;
+
+        File.ReadAllText(Path.Combine(root, "build", "notices", "Pandora.Library.txt")).ShouldContain($"at {commit}");
     }
 
     [Fact]

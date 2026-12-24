@@ -1,4 +1,5 @@
-From https://github.com/Monitor221hz/Pandora-Behaviour-Engine-Plus at 5bdf82115 (pull request 664), with changes by Tag Howard <tag@jthoward.dev>
+From https://github.com/jthoward64/Pandora-Behaviour-Engine-Plus at 68d25088d8e46742702d94b6737a348baa5cfcbc: https://github.com/Monitor221hz/Pandora-Behaviour-Engine-Plus
+at 5bdf82119207c71e7c660863c9ad7a399ba291f2 (pull request 664), with changes by Tag Howard <tag@jthoward.dev>
 
 Pandora Behaviour Engine: Monitor221hz, dem0nd, Min Tun, Screen, zxcvbn, Jonathan Feenstra, SARDONYX-sard, orgi, Bryan Aldrich and other contributors.
 XML.Cake.NET: Monitor221hz (https://github.com/Monitor221hz/XML.Cake.NET), GPL-3.0.

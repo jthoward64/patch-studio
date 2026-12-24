@@ -63,4 +63,16 @@
   <data name="StripsAlways" xml:space="preserve">
     <value>Always</value>
   </data>
+  <data name="SettingBatches" xml:space="preserve">
+    <value>Items made in batches</value>
+  </data>
+  <data name="SettingBatchesDescription" xml:space="preserve">
+    <value>For recipes that make several items at once, such as arrows</value>
+  </data>
+  <data name="BatchesSkip" xml:space="preserve">
+    <value>Leave alone</value>
+  </data>
+  <data name="BatchesWhole" xml:space="preserve">
+    <value>Break down a whole batch</value>
+  </data>
 </root>

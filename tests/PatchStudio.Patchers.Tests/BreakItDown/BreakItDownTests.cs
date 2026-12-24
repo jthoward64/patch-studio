@@ -105,6 +105,24 @@ public sealed class BreakItDownTests
     }
 
     [Fact]
+    public void AnItemMadeInBatchesIsLeftAloneOrBrokenDownAWholeBatchAtATimeAsAsked()
+    {
+        var arrow = _mod.Ammunitions.AddNew("SteelArrow");
+        Recipe(arrow, _forge, ("IngotSteel", 3));
+        _mod.ConstructibleObjects.Single().CreatedObjectCount = 24;
+
+        Run(arrow).ShouldBeEmpty();
+        Run(Settings(("batches", "whole")), arrow)["BreakdownSteelArrow"].ShouldBe(
+        [
+            new SetLink(RecordLink.WorkbenchKeyword, Smelter),
+            new SetIngredient(arrow.FormKey, 24),
+            new SetLink(RecordLink.CreatedObject, Misc("IngotSteel")),
+            new SetField(RecordField.CreatedObjectCount, 2),
+            new AddCondition(new RecordCondition("GetItemCount", arrow.FormKey, "GreaterThanOrEqualTo", 24)),
+        ]);
+    }
+
+    [Fact]
     public void WithCcorLoadedItsProtectionForEquippedAndFavoritedItemsComesUnlessAskedToBreakThemDown()
     {
         var update = new SkyrimMod(ModKey.FromFileName("Update.esm"), SkyrimRelease.SkyrimSE);

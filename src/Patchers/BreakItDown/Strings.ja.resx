@@ -63,4 +63,16 @@
   <data name="StripsAlways" xml:space="preserve">
     <value>常に</value>
   </data>
+  <data name="SettingBatches" xml:space="preserve">
+    <value>まとめて作られるアイテム</value>
+  </data>
+  <data name="SettingBatchesDescription" xml:space="preserve">
+    <value>矢のように、一度に複数のアイテムを作るレシピが対象です</value>
+  </data>
+  <data name="BatchesSkip" xml:space="preserve">
+    <value>分解しない</value>
+  </data>
+  <data name="BatchesWhole" xml:space="preserve">
+    <value>1 回分をまとめて分解</value>
+  </data>
 </root>

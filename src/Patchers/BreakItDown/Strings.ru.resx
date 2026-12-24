@@ -63,4 +63,16 @@
   <data name="StripsAlways" xml:space="preserve">
     <value>Всегда</value>
   </data>
+  <data name="SettingBatches" xml:space="preserve">
+    <value>Предметы, создаваемые партиями</value>
+  </data>
+  <data name="SettingBatchesDescription" xml:space="preserve">
+    <value>Для рецептов, создающих несколько предметов сразу, например стрелы</value>
+  </data>
+  <data name="BatchesSkip" xml:space="preserve">
+    <value>Не разбирать</value>
+  </data>
+  <data name="BatchesWhole" xml:space="preserve">
+    <value>Разбирать целую партию</value>
+  </data>
 </root>

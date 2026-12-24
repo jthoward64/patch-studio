@@ -63,4 +63,16 @@
   <data name="StripsAlways" xml:space="preserve">
     <value>Immer</value>
   </data>
+  <data name="SettingBatches" xml:space="preserve">
+    <value>In Mengen hergestellte Gegenstände</value>
+  </data>
+  <data name="SettingBatchesDescription" xml:space="preserve">
+    <value>Für Rezepte, die mehrere Gegenstände auf einmal herstellen, etwa Pfeile</value>
+  </data>
+  <data name="BatchesSkip" xml:space="preserve">
+    <value>Nicht zerlegen</value>
+  </data>
+  <data name="BatchesWhole" xml:space="preserve">
+    <value>Ganze Menge zerlegen</value>
+  </data>
 </root>

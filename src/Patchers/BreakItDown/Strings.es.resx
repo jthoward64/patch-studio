@@ -63,4 +63,16 @@
   <data name="StripsAlways" xml:space="preserve">
     <value>Siempre</value>
   </data>
+  <data name="SettingBatches" xml:space="preserve">
+    <value>Objetos hechos por lotes</value>
+  </data>
+  <data name="SettingBatchesDescription" xml:space="preserve">
+    <value>Para recetas que crean varios objetos a la vez, como las flechas</value>
+  </data>
+  <data name="BatchesSkip" xml:space="preserve">
+    <value>No desmontar</value>
+  </data>
+  <data name="BatchesWhole" xml:space="preserve">
+    <value>Desmontar un lote entero</value>
+  </data>
 </root>

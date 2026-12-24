@@ -17,6 +17,8 @@ namespace PatchStudio.Patchers.BreakItDown;
 internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
 {
     private const string GetItemCount = "GetItemCount";
+    private const string Skip = "skip";
+    private const string Whole = "whole";
 
     private static readonly FormKey ProtectedChest = new(ModKey.FromFileName("Update.esm"), 0xCC1112);
 
@@ -41,6 +43,14 @@ internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
         ],
         Breakdown.Strips.Always, Strings.SettingStripsDescription);
 
+    private readonly ChoiceSetting _batches = new(
+        "batches", Strings.SettingBatches,
+        [
+            new SettingChoice(Skip, Strings.BatchesSkip),
+            new SettingChoice(Whole, Strings.BatchesWhole),
+        ],
+        Skip, Strings.SettingBatchesDescription);
+
     private readonly Lazy<(FormKey Equipped, FormKey Favorite)?> _protection = new(() =>
         modlist.FormsNamed("PRUFEI_EquippedProtectedAmt") is [var equipped, ..] && modlist.FormsNamed("PRUFEI_FavoriteProtectedAmt") is [var favorite, ..]
             ? (equipped, favorite)
@@ -52,7 +62,7 @@ internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
 
     public IReadOnlySet<string> RecordTypes { get; } = new HashSet<string>(CraftingRecipes.ItemTypes, StringComparer.Ordinal);
 
-    public IReadOnlyList<RecipeSetting> Settings => [_prefix, _suffix, _equipped, _enchanted, _daedric, _chitin, _strips];
+    public IReadOnlyList<RecipeSetting> Settings => [_prefix, _suffix, _equipped, _enchanted, _daedric, _chitin, _strips, _batches];
 
     public IReadOnlySet<string> Traits { get; } = new HashSet<string>(StringComparer.Ordinal);
 
@@ -66,6 +76,7 @@ internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
             || (!ask.Value(_enchanted) && Enchanted(record))
             || (!ask.Value(_daedric) && Uses(recipe, Daedric, ask.Modlist))
             || (!ask.Value(_chitin) && Uses(recipe, Chitin, ask.Modlist))
+            || (Batch(recipe) is var batch && batch > 1 && ask.Value(_batches) != Whole)
             || Breakdown.Of(recipe, ask.Modlist, ask.Value(_strips)) is not { } breakdown)
         {
             return [];
@@ -75,10 +86,10 @@ internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
         List<Change> changes =
         [
             new SetLink(RecordLink.WorkbenchKeyword, breakdown.Bench),
-            new SetIngredient(item, 1),
+            new SetIngredient(item, batch),
             new SetLink(RecordLink.CreatedObject, breakdown.Gives),
             new SetField(RecordField.CreatedObjectCount, breakdown.Count),
-            new AddCondition(new RecordCondition(GetItemCount, item, "GreaterThanOrEqualTo", 1)),
+            new AddCondition(new RecordCondition(GetItemCount, item, "GreaterThanOrEqualTo", batch)),
         ];
         // CCOR's protection for equipped and favorited items: not equipped or more than it keeps, and none in its chest or more than it keeps
         if (!ask.Value(_equipped) && _protection.Value is var (equipped, favorite))
@@ -93,6 +104,9 @@ internal sealed class BreakDownRecipe(IModlistContext modlist) : IRecipe
         }
         return [.. changes.Select(c => new Edit(made, c))];
     }
+
+    // how many of the item the recipe makes at once
+    private static int Batch(IRecordContext recipe) => Math.Max(1, (int)((recipe.Record as IConstructibleObjectGetter)?.CreatedObjectCount ?? 1));
 
     private static bool Uses(IRecordContext recipe, string[] editorIds, IModlistContext seen) =>
         (recipe.Ingredients ?? []).Any(i => CraftingRecipes.ItemOf(i.Item, seen)?.EditorId is { } id && editorIds.Contains(id, StringComparer.Ordinal));

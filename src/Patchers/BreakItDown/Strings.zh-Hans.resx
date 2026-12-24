@@ -63,4 +63,16 @@
   <data name="StripsAlways" xml:space="preserve">
     <value>总是</value>
   </data>
+  <data name="SettingBatches" xml:space="preserve">
+    <value>成批制作的物品</value>
+  </data>
+  <data name="SettingBatchesDescription" xml:space="preserve">
+    <value>适用于一次制作多个物品的配方，例如箭</value>
+  </data>
+  <data name="BatchesSkip" xml:space="preserve">
+    <value>不拆解</value>
+  </data>
+  <data name="BatchesWhole" xml:space="preserve">
+    <value>整批拆解</value>
+  </data>
 </root>

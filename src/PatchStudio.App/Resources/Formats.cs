@@ -27,6 +27,8 @@ internal static class Formats
     public static readonly CompositeFormat PluginMissing = CompositeFormat.Parse(Strings.PluginMissing);
     public static readonly CompositeFormat PluginUnreadable = CompositeFormat.Parse(Strings.PluginUnreadable);
     public static readonly CompositeFormat PluginMasterNotLoaded = CompositeFormat.Parse(Strings.PluginMasterNotLoaded);
+    public static readonly CompositeFormat SuggestionAcceptAll = CompositeFormat.Parse(Strings.SuggestionAcceptAll);
+
     public static readonly CompositeFormat SuggestionRecords = CompositeFormat.Parse(Strings.SuggestionRecords);
     public static readonly CompositeFormat SuggestionClash = CompositeFormat.Parse(Strings.SuggestionClash);
     public static readonly CompositeFormat SuggestionRule = CompositeFormat.Parse(Strings.SuggestionRule);

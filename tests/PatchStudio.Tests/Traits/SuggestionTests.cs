@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Patching;
@@ -10,6 +12,7 @@ using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Traits;
 using PatchStudio.ViewModels.Traits.Layout;
+using PatchStudio.Views.Traits;
 using Shouldly;
 
 namespace PatchStudio.Tests.Traits;
@@ -226,6 +229,60 @@ public sealed class SuggestionTests
 
         ShownByTrait(project).Select(s => s.DisplayName).ShouldBe(["tag"]);
         project.Traits.Suggested.Keys.ShouldBe(["p:tag"]);
+    });
+
+    [Fact]
+    public Task AcceptAllSaysWhatItTakesAndWhileSearchingTakesOnlyTheSuggestionsShown() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass").Name = "Cuirass";
+        var patcher = new FakePatcher("p", [new FakeTrait("tag", _ => []), new FakeTrait("other", _ => []), new FakeTrait("plain", _ => [])], [new FakeRecipe("suggest", _ => ["p:tag", "p:other"])]);
+        using var project = ProjectSetup.Open(game.Write(), patchers: [patcher]);
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows.Single());
+        var traits = project.Traits!;
+        await Ui.Until(() => traits.Suggested.Count == 2 && !traits.Working, "the suggestions").ConfigureAwait(true);
+        traits.AcceptAllText.ShouldBe(Formats.Format(Formats.SuggestionAcceptAll, 2));
+        traits.AcceptAllTip.ShouldNotBeNull().Split('\n').Skip(1).Order().ShouldBe(["other", "tag"]);
+        var window = new Window { Width = 600, Height = 700, Content = new TraitsView { DataContext = traits } };
+        window.Show();
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "AcceptAll");
+        button.IsEffectivelyVisible.ShouldBeTrue();
+
+        traits.Search = "plain";
+        await Ui.Until(() => traits.Searching, "the Trait without a suggestion alone").ConfigureAwait(true);
+        traits.Acceptable.ShouldBeEmpty();
+        button.IsVisible.ShouldBeFalse();
+        button.IsEffectivelyEnabled.ShouldBeFalse();
+
+        traits.Search = "tag";
+        await Ui.Until(() => traits.Acceptable.Count == 1, "the one suggestion shown").ConfigureAwait(true);
+        traits.AcceptAllText.ShouldBe(Formats.Format(Formats.SuggestionAcceptAll, 1));
+        await Ui.Until(() => window.GetVisualDescendants().OfType<Border>().Any(b => b.Classes.Contains("suggested") && b.IsEffectivelyVisible), "the match marked as suggested").ConfigureAwait(true);
+        await traits.AcceptAll.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => traits.Suggested.Count == 1 && !traits.Working, "the accepted suggestion to leave").ConfigureAwait(true);
+
+        project.Session!.Replay.Traits.Values.Single().Keys.ShouldBe(["p:tag"]);
+        window.Close();
+    });
+
+    [Fact]
+    public Task SearchingAFieldsNameShowsTheFieldSetByHand() => Headless.Run(async () =>
+    {
+        using var game = ArmoryProject.Game();
+        using var project = await ArmoryProject.Opened(game).ConfigureAwait(true);
+        ProjectSetup.Select(project, ArmoryProject.Row(project, "Plate Cuirass"));
+        var weight = ArmoryProject.Weight(project.Traits!);
+        await Ui.Until(() => weight.Text == "30", "the armor's weight").ConfigureAwait(true);
+        var window = new Window { Width = 600, Height = 700, Content = new TraitsView { DataContext = project.Traits } };
+        window.Show();
+
+        project.Traits!.Search = Strings.EditWeight;
+        await Ui.Until(() => project.Traits.Fields.Contains(weight), "the search to find the weight").ConfigureAwait(true);
+
+        await Ui.Until(() => window.GetVisualDescendants().OfType<TextBox>().Any(b => b.DataContext == weight && b.IsEffectivelyVisible && b.Text == "30"), "its field shown").ConfigureAwait(true);
+        project.Traits.Fields.ShouldNotContain(project.Traits.Record.Name);
+        window.Close();
     });
 
     private static IEnumerable<TraitRowViewModel> Rows(TraitNodeViewModel node) => node switch

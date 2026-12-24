@@ -73,8 +73,8 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         (RecordFold, DistributeFold, EntriesFold) = (folds.Of("#record"), folds.Of("#distribute"), folds.Of("#entries"));
         _shownLayouts = new(Layouts);
         AcceptAll = ReactiveCommand.Create(
-            () => act(Accepting(Suggested)),
-            this.WhenAnyValue(t => t.Suggested, suggested => Accepting(suggested).Count > 0));
+            () => act(Acceptable),
+            this.WhenAnyValue(t => t.Acceptable, acceptable => acceptable.Count > 0));
         _search = this.WhenAnyValue(t => t.Search).Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => Rebuild());
@@ -131,6 +131,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     /// <summary>The search's matches, grouped; updated in place.</summary>
     public ObservableCollection<TraitGroupViewModel> Groups { get; } = [];
 
+    /// <summary>The fields set by hand the search finds; updated in place.</summary>
+    public ObservableCollection<object> Fields { get; } = [];
+
     /// <summary>What is suggested for the selected records, by the qualified name of the Trait; shown by each Trait.</summary>
     public IReadOnlyDictionary<string, SuggestionViewModel> Suggested
     {
@@ -138,7 +141,28 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = new Dictionary<string, SuggestionViewModel>();
 
-    /// <summary>Accepts every suggestion but those that clash, as one undo step.</summary>
+    /// <summary>What <see cref="AcceptAll"/> applies: every suggestion but those that clash, or only those of the Traits a search finds.</summary>
+    public IReadOnlyList<ApplyTrait> Acceptable
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
+
+    /// <summary>Says how many Traits <see cref="AcceptAll"/> applies.</summary>
+    public string? AcceptAllText
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Names the Traits <see cref="AcceptAll"/> applies.</summary>
+    public string? AcceptAllTip
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Accepts what is <see cref="Acceptable"/> as one undo step.</summary>
     public ReactiveCommand<Unit, Unit> AcceptAll { get; }
 
     public bool Empty
@@ -249,8 +273,14 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private static IReadOnlyList<ApplyTrait> Accepting(IReadOnlyDictionary<string, SuggestionViewModel> suggested) =>
-        SuggestionStates.Accepting(suggested.Values.SelectMany(s => s.States));
+    private void OfferAcceptAll()
+    {
+        var found = Searching ? Groups.SelectMany(g => g.Rows.Concat(g.Fields.Select(f => f.Row))).Select(r => r.State.Trait.QualifiedName).ToHashSet(StringComparer.Ordinal) : null;
+        Acceptable = SuggestionStates.Accepting(Suggested.Where(s => found?.Contains(s.Key) ?? true).SelectMany(s => s.Value.States));
+        List<string> names = [.. Acceptable.Select(a => a.Trait).Distinct().Select(t => Suggested[t].DisplayName)];
+        AcceptAllText = Formats.Format(Formats.SuggestionAcceptAll, names.Count);
+        AcceptAllTip = string.Join('\n', names.Prepend(Strings.SuggestionAcceptAllTip));
+    }
 
     // on every row, select and list kept, as the next selection may reuse them
     private void Mark(Dictionary<string, SuggestionViewModel> suggested)
@@ -269,6 +299,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
                 _ => null,
             })?.Show(suggested);
         }
+        OfferAcceptAll();
     }
 
     /// <summary>Patcher sections to bring into view, as <see cref="Reveal"/> asks.</summary>
@@ -333,7 +364,9 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
             unshown.Fields.Clear();
         }
         CollectionSync.To(Groups, groups);
-        Empty = Searching ? Groups.Count == 0 : Layouts.Count == 0;
+        CollectionSync.To(Fields, Searching ? [.. Record.Matching(search)] : []);
+        OfferAcceptAll();
+        Empty = Searching ? Groups.Count == 0 && Fields.Count == 0 : Layouts.Count == 0;
         EmptyText = SeveralTypes ? Strings.TraitsSeveralTypes : _records.Count == 0 ? Strings.TraitsEmpty : Strings.TraitsNoneApply;
     }
 

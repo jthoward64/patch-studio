@@ -141,6 +141,17 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     /// <summary>The fields typed in.</summary>
     public IEnumerable<ITypedField> TypedFields => [Name, Prefix, Suffix, Description, .. Numbers, .. StatRanges];
 
+    /// <returns>The fields the selected records have whose label holds the text, each drawn on its own.</returns>
+    public IEnumerable<object> Matching(string search)
+    {
+        bool Matches(string label) => label.Contains(search, StringComparison.CurrentCultureIgnoreCase);
+        return
+        [
+            .. new HandEditField[] { Name, Prefix, Suffix, Description }.Concat(Links).Concat(Numbers).Where(f => f.Applies && Matches(f.Label)),
+            .. new RecordChips[] { Slots, AttachSlots }.Where(c => c.Applies && Matches(c.Name)),
+        ];
+    }
+
     /// <summary>Weight, value, armor rating, a weapon's damage and other stats, and a cell's water height.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
 

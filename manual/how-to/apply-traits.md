@@ -57,7 +57,8 @@ to the rest of them.
 
 Some Traits are highlighted as suggestions, based on things like the item's name, keywords or meshes. Click ✓ or
 **Accept** to take one, or ✕ or **Dismiss** to reject it. **Accept All** takes every suggestion for the selected records
-as a single undo step, leaving out any that conflict with each other.
+as a single undo step, leaving out any that conflict with each other. While you filter the Traits, it only takes the
+suggestions of the ones shown. It says how many it takes, and you can hover over it to see which.
 
 ![A suggested slot under the Slot drop-down, with Accept and Dismiss beside it](../images/apply-traits-suggestion.webp)
 

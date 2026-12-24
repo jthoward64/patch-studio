@@ -733,7 +733,7 @@
     <value>却下</value>
   </data>
   <data name="SuggestionAcceptAll" xml:space="preserve">
-    <value>すべて承認</value>
+    <value>すべて承認 ({0})</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
     <value>他の提案から導かれます</value>

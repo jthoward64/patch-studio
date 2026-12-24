@@ -706,7 +706,7 @@
     <value>Verwerfen</value>
   </data>
   <data name="SuggestionAcceptAll" xml:space="preserve">
-    <value>Alle annehmen</value>
+    <value>Alle annehmen ({0})</value>
   </data>
   <data name="SuggestionFollowsOn" xml:space="preserve">
     <value>Ergibt sich aus anderen Vorschlägen</value>

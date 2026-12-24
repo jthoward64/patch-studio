@@ -83,6 +83,21 @@ public sealed class OutfitRunTests : IDisposable
     }
 
     [Fact]
+    public void APresetWithANumberThatIsNoneStillBuildsEveryOutfit()
+    {
+        _mods.File("Mod", "SliderPresets/p.xml", """<SliderPresets><Preset name="P"><SetSlider name="Height" size="small" value="NaN"/><SetSlider name="Height" size="big" value="100"/></Preset></SliderPresets>""");
+        _mods.Sets("Mod", "a.osp", RealSet("Boots", "boots", Slider("Height", "Height.bsd")) + RealSet("Other", "other", ""));
+        var data = _mods.Read();
+        var preset = data.Presets.Single();
+
+        var reasons = new OutfitRun(_mods.Load(), _mods.Tree.Dir("cache"))
+            .Build([.. data.Outfits.Select(o => new OutfitBuild("l", o, preset, false, new Dictionary<string, bool>()))], Output, cancel: TestContext.Current.CancellationToken);
+
+        reasons.Select(r => r.Reason).ShouldBe([null, null]);
+        Moved("meshes/boots_1.nif", Vertices(new MemoryStream(Boots))).ShouldBe(10f, 0.01f);
+    }
+
+    [Fact]
     public void WhenTheHelperCrashesOnlyTheOutfitThatDoesItIsLost()
     {
         var runs = _mods.Tree.Path("runs");

@@ -21,6 +21,14 @@ public sealed class SliderXmlTests
     public void APathWithinAFolderComesBackWithForwardSlashesAndNoEmptyOrRelativePartsAndOneLeavingItIsNull(string path, string? within) =>
         SliderXml.Within(path).ShouldBe(within);
 
+    [Theory]
+    [InlineData("25.5", 25.5f)]
+    [InlineData("NaN", 7f)]
+    [InlineData("-Infinity", 7f)]
+    [InlineData("1e99", 7f)]
+    [InlineData("much", 7f)]
+    public void ANumberThatIsNoneOrWithoutEndIsNotRead(string written, float read) => new XElement("S", new XAttribute("value", written)).Number("value", 7).ShouldBe(read);
+
     [Fact]
     public void ASetHashedAsItIsWrittenIsTheHashOfItsUnformattedXml()
     {

@@ -15,9 +15,10 @@ internal sealed class DfWriter(IModlistContext modlist) : IWriter
 
     public WriterInfo Info { get; } = DfFramework.Identity.Writer(Strings.WriterDescription);
 
-    // a bar or line break would end the description early
+    // a bar or line break would end the description early, and nothing goes above the highest priority
     public bool CanExpress(Edit edit, IRecordContext target) =>
-        edit.Change is SetDescription { Text: { Length: > 0 } text } && text.IndexOfAny(['|', '\n']) < 0;
+        edit.Change is SetDescription { Text: { Length: > 0 } text } && text.IndexOfAny(['|', '\n']) < 0
+        && _installed.Value.Standing.GetValueOrDefault(target.FormKey) is not { Priority: int.MaxValue };
 
     public WriteResult Write(WriteRequest request)
     {

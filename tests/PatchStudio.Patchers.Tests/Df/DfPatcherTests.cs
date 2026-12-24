@@ -110,6 +110,18 @@ public sealed class DfPatcherTests
     }
 
     [Fact]
+    public void ADescriptionOverOneAtTheHighestPriorityCannotBeWritten()
+    {
+        var plate = _master.Armors.AddNew("Plate");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Dll] = [];
+        modlist.Files["A_DESC.ini"] = $"0x{plate.FormKey.ID:X}~Skyrim.esm|Installed|2147483647";
+        var writer = BuiltPatchers.Open("df", modlist).Writers.ShouldHaveSingleItem();
+
+        writer.CanExpress(new Edit(plate.FormKey, new SetDescription("Mine")), modlist.Context(plate)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void WritesDescriptionsAboveThePriorityOfTheLineStandingForTheirFormAndTheLayerReadsThemBack()
     {
         var plate = _master.Armors.AddNew("Plate");

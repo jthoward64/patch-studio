@@ -49,6 +49,26 @@ public sealed class SessionMeshShapeTests
         }
     }
 
+    [Theory]
+    [InlineData("MO2/mods/Meshes/meshes/test/guard/cuirassf_1.nif")]
+    [InlineData("MO2/mods/Bodies/meshes/actors/character/character assets/femalebody_1.nif")]
+    public void AMeshThatCouldNotBeOpenedOnceIsReadWhenAskedAgain(string mesh)
+    {
+        using var game = new SkyrimMo2();
+        var race = SkyrimWearers.Race(game, "cbbe", "3ba");
+        var armor = SkyrimWearers.Outfit(game, game.Mod("Outfits"), race, "guard/cuirassf_1.nif", BipedObjectFlag.Body);
+        var session = SkyrimMo2.Open(game.Write(), Project.Of([]));
+        var meshShape = new SessionMeshShape(session);
+        var record = ListedRecord.Of(session, armor.FormKey);
+        var (path, aside) = (game.Tree.Path(mesh), game.Tree.Path("aside.nif"));
+        File.Move(path, aside);
+        Should.Throw<IOException>(() => Covered.Share(meshShape, record, BodyRegion.Chest));
+
+        File.Move(aside, path);
+
+        Covered.Share(meshShape, record, BodyRegion.Chest).ShouldBe(Covered.Share(new SessionMeshShape(session), record, BodyRegion.Chest));
+    }
+
     [Fact]
     public void ARecordsResultsAreOnlyThoseAskedSinceTheProjectsEditsLastChanged()
     {

@@ -153,7 +153,7 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
     {
         if (_results.TryGet(key, out var cached))
         {
-            return cached.Value;
+            return Made(_results, key, cached);
         }
         var made = new Lazy<Cast>(() =>
         {
@@ -177,16 +177,30 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
         var kept = _results.GetOrAdd(key, made);
         if (ReferenceEquals(kept, made))
         {
-            _results.Charge(Size(made.Value));
+            _results.Charge(Size(Made(_results, key, made)));
         }
-        return kept.Value;
+        return Made(_results, key, kept);
+    }
+
+    // a mesh that does not parse stays failed; any other failure, as of a file held by another program, is let go to be tried again
+    private static T Made<T>(ByteGenerations<string, Lazy<T>> cache, string key, Lazy<T> kept)
+    {
+        try
+        {
+            return kept.Value;
+        }
+        catch (Exception e) when (e is not ProblemException)
+        {
+            cache.Remove(key, kept);
+            throw;
+        }
     }
 
     private NakedBody Body(string key, IReadOnlyList<ModelFile> naked)
     {
         if (_bodies.TryGet(key, out var kept))
         {
-            return kept.Value;
+            return Made(_bodies, key, kept);
         }
         var made = new Lazy<NakedBody>(() => NakedBody.Of(session, naked));
         kept = _bodies.GetOrAdd(key, made);
@@ -194,7 +208,7 @@ public sealed class SessionMeshShape(ProjectSession session, long generation = S
         {
             _bodies.Charge(1);
         }
-        return kept.Value;
+        return Made(_bodies, key, kept);
     }
 
     /// <summary>Builds the naked bodies of the game's default player race, which most armors are measured over, and their skin's samples, ahead of the first armor.</summary>

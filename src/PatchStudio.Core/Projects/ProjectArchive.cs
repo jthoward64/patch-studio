@@ -46,22 +46,56 @@ public static class ProjectArchive
     }
 
     /// <summary>Unpacks the zip into the folder, which must be new or empty, and opens the project there.</summary>
-    /// <returns>A problem when the zip holds no project this version can read; <see cref="NotEmpty"/> when the folder holds anything.</returns>
+    /// <returns>A problem when the zip holds no project this version can read; <see cref="NotEmpty"/> when the folder holds anything. The folder is
+    /// then as it was, as it is when this throws.</returns>
     public static Result<LoadedProject> Import(string zip, string folder)
     {
         if (!ProjectFolder.Fresh(folder))
         {
             return new NotEmpty(folder);
         }
+        var existed = Directory.Exists(folder);
+        var opened = false;
         try
         {
             ZipFile.ExtractToDirectory(zip, folder);
+            var loaded = ProjectFolder.Load(folder);
+            opened = loaded.Problem is null;
+            return loaded;
         }
         catch (InvalidDataException e)
         {
             return new NotWellFormed(zip, e.Message);
         }
-        return ProjectFolder.Load(folder);
+        finally
+        {
+            if (!opened)
+            {
+                Empty(folder, existed);
+            }
+        }
+    }
+
+    // the folder's parent may not be writable, so the zip is not unpacked beside it and moved in
+    private static void Empty(string folder, bool existed)
+    {
+        if (!Directory.Exists(folder))
+        {
+            return;
+        }
+        if (!existed)
+        {
+            Directory.Delete(folder, recursive: true);
+            return;
+        }
+        foreach (var file in Directory.EnumerateFiles(folder))
+        {
+            File.Delete(file);
+        }
+        foreach (var inner in Directory.EnumerateDirectories(folder))
+        {
+            Directory.Delete(inner, recursive: true);
+        }
     }
 
     /// <summary>The project a zip holds, read without keeping it anywhere, such as to bring some of its layers into another.</summary>

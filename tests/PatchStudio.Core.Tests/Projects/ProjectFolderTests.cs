@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.IO.Compression;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -344,6 +345,54 @@ public sealed class ProjectFolderTests
         ProjectFolder.IsProject(tree.Path("unpacked")).ShouldBeTrue();
         ProjectArchive.Import(zip, tree.Path("busy")).Problem.ShouldBe(new NotEmpty(tree.Path("busy")));
         ProjectArchive.Import(tree.File("notazip" + ProjectArchive.Extension, "plain text"), tree.Path("fresh")).Problem.ShouldBeOfType<NotWellFormed>();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AZipThatDoesNotUnpackWholeLeavesTheFolderAsItWasForAnotherTry(bool folderExists)
+    {
+        using var tree = new TempTree();
+        var good = tree.Path("Good.zip");
+        ProjectArchive.Export(new Project("Zipped", null, [new RulesLayer("a", "A", "kid")], [new LayerItem("a")]), good);
+        var broken = tree.Path("Broken.zip");
+        Zipped(broken, "first.txt", "layers/a.xml");
+        var folder = tree.Path("project");
+        if (folderExists)
+        {
+            Directory.CreateDirectory(folder);
+        }
+        // the second file's own header, read only once the first is unpacked
+        var bytes = File.ReadAllBytes(broken);
+        bytes[bytes.AsSpan().LastIndexOf("PK\x03\x04"u8)] = 0;
+        File.WriteAllBytes(broken, bytes);
+
+        ProjectArchive.Import(broken, folder).Problem.ShouldBeOfType<NotWellFormed>();
+
+        Directory.Exists(folder).ShouldBe(folderExists);
+        ProjectFolder.Fresh(folder).ShouldBeTrue();
+        ProjectArchive.Import(good, folder).Problem.ShouldBeNull();
+    }
+
+    [Fact]
+    public void AZipHoldingNoProjectLeavesNothingInTheFolder()
+    {
+        using var tree = new TempTree();
+        Zipped(tree.Path("Mod.zip"), "readme.txt", "meshes/a.nif");
+
+        ProjectArchive.Import(tree.Path("Mod.zip"), tree.Path("project")).Problem.ShouldBeOfType<NotAProject>();
+
+        Directory.Exists(tree.Path("project")).ShouldBeFalse();
+    }
+
+    private static void Zipped(string zip, params string[] files)
+    {
+        using var archive = ZipFile.Open(zip, ZipArchiveMode.Create);
+        foreach (var file in files)
+        {
+            using var writer = new StreamWriter(archive.CreateEntry(file, CompressionLevel.NoCompression).Open());
+            writer.Write($"text of {file}");
+        }
     }
 
     [Fact]

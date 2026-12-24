@@ -168,12 +168,16 @@ public sealed class FrameworkLayerTests
             "P", null,
             [new RulesLayer("p", "Plugin", EspWriter.Id), new RulesLayer("fa", "A", "a"), new RulesLayer("fb", "B", "b", [Rule.For(new Edit(game.Boots, tag))], [])],
             [new LayerItem("p"), new LayerItem("fb"), new LayerItem("fa")]);
-        var session = game.Open(project, new LineFramework("a", game.Keyword), new LineFramework("b", game.Keyword));
-
-        var through = session.ThroughActive([Game.Context(session, game.Boots)]);
+        var seen = new FakePatcher(
+            "t", [new FakeTrait("holds", r => [new Edit(r.FormKey, new SetName("Holds"))]), new FakeTrait("lacks", r => [new Edit(r.FormKey, new SetName("Lacks"))])],
+            [new FakeRecipe("seen", r => [r.Keywords.Contains(game.Keyword) ? "t:holds" : "t:lacks"])]);
+        var session = game.Open(project, new LineFramework("a", game.Keyword), new LineFramework("b", game.Keyword), seen);
+        string Suggested() => session.Suggest([Game.Context(session, game.Boots)], TestContext.Current.CancellationToken).ShouldHaveSingleItem().Trait.QualifiedName;
 
         session.Replay.Written.Select(w => w.Layer.Id).ShouldBe(["fb"]);
-        through.Written.ShouldBeEmpty();
+        Suggested().ShouldBe("t:lacks");
+        session.Activate("fb");
+        Suggested().ShouldBe("t:holds");
     }
 
     [Fact]

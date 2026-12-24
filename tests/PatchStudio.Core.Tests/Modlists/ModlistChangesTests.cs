@@ -26,7 +26,7 @@ public sealed class ModlistChangesTests
         session.Modlist.FileExists("meshes/a.nif").ShouldBeTrue();
         InputFingerprints.Listing(session.Modlist, "").ShouldNotBeEmpty();
 
-        session.ChangesIn(TestAmethyst.Profile(tree, Order)).Any.ShouldBeFalse();
+        session.ReadAgain(TestAmethyst.Profile(tree, Order)).Changes.Any.ShouldBeFalse();
     }
 
     [Fact]
@@ -35,12 +35,12 @@ public sealed class ModlistChangesTests
         using var tree = new TempTree();
         var session = Open(tree);
 
-        var moved = session.ChangesIn(TestAmethyst.Profile(tree, "+Base\n+Extra\n"));
+        var moved = session.ReadAgain(TestAmethyst.Profile(tree, "+Base\n+Extra\n")).Changes;
         (moved.ModsMoved, moved.Mods.Count, moved.Plugins.Count, moved.PluginsMoved).ShouldBe((true, 0, 0, false));
         moved.Files.ShouldBe(["meshes/a.nif"]);
 
         tree.File($"{Mods}/New/textures/n.dds", "n");
-        var switched = session.ChangesIn(TestAmethyst.Profile(tree, "+New\n-Extra\n+Base\n"));
+        var switched = session.ReadAgain(TestAmethyst.Profile(tree, "+New\n-Extra\n+Base\n")).Changes;
         switched.Mods.ShouldBe(["Extra", "New"], ignoreOrder: true);
         switched.ModsMoved.ShouldBeFalse();
         switched.Files.ShouldBe(["meshes/a.nif", "textures/n.dds"]);
@@ -51,7 +51,7 @@ public sealed class ModlistChangesTests
     {
         using var tree = new TempTree();
         var session = Open(tree);
-        ModlistChanges Changes() => session.ChangesIn(TestAmethyst.Profile(tree, Order));
+        ModlistChanges Changes() => session.ReadAgain(TestAmethyst.Profile(tree, Order)).Changes;
 
         Loads(tree, "*Base.esm\n*B.esp\n*A.esp\n");
         var moved = Changes();
@@ -80,10 +80,10 @@ public sealed class ModlistChangesTests
         session.Generate("files", RunFiles.Step(RunFiles.Made(session.LayerRoot, ("meshes/a.nif", "made"), ("textures/b.dds", "made"))));
 
         ExportRun.Write(session, ExportFormat.Plugin, new ExportFolder(tree.Path($"{Mods}/Out"))).Problems.ShouldBeEmpty();
-        session.ChangesIn(TestAmethyst.Profile(tree, "+Out\n" + Order)).Any.ShouldBeFalse();
+        session.ReadAgain(TestAmethyst.Profile(tree, "+Out\n" + Order)).Changes.Any.ShouldBeFalse();
 
         tree.File($"{Mods}/Extra/meshes/a.nif", "written since");
-        session.ChangesIn(TestAmethyst.Profile(tree, "+Out\n" + Order)).Files.ShouldBe(["meshes/a.nif"]);
+        session.ReadAgain(TestAmethyst.Profile(tree, "+Out\n" + Order)).Changes.Files.ShouldBe(["meshes/a.nif"]);
     }
 
     private static ProjectSession Open(TempTree tree)

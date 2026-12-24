@@ -57,10 +57,6 @@ public sealed class ProjectSession
         return session;
     }
 
-    /// <summary>Reads the modlist again and says how it differs from what the project was opened on, the project's own export aside.</summary>
-    /// <param name="now">Where the modlist's files are now.</param>
-    public ModlistChanges ChangesIn(DataSource now) => ReadAgain(now).Changes;
-
     /// <summary>Whether an active plugin's file is no longer as the session read it.</summary>
     public bool PluginsChanged => InputFingerprints.PluginsNow(Modlist.Data) != InputFingerprints.PluginsRead(Modlist.Data);
 
@@ -795,9 +791,6 @@ public sealed class ProjectSession
 
     /// <summary>Puts what runs gave into new generated layers as one undo step, as <see cref="SessionHistory.Generate"/> does.</summary>
     public ReplayResult Generate(IReadOnlyList<(string Id, GeneratedStep Step)> steps, IProgress<ChangeProgress>? progress = null) => _history.Generate(steps, progress);
-
-    /// <summary>The project through its active layer for some records, the layers above it left out, as suggestions and a new run read it.</summary>
-    public ReplayResult ThroughActive(IReadOnlyList<IRecordContext> records) => Counting(_history.State, null).Of(records.Select(r => r.FormKey));
 
     /// <summary>What the always-on Recipes suggest for the records and the user has neither accepted nor dismissed, as <see cref="SuggestionStates.Shared"/>
     /// keeps them, read as a new run reads them: through the active layer.</summary>

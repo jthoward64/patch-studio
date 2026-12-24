@@ -794,7 +794,7 @@ public sealed class ProjectSessionTests
 
         first.IsAlive.ShouldBeFalse();
         session.Undo();
-        session.ThroughActive([session.Resolved([cuirass.FormKey])[0]]).EditsOn[cuirass.FormKey].Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Name 4"));
+        session.Replay.EditsOn[cuirass.FormKey].Select(e => e.Edit.Change).Last().ShouldBe(new SetName("Name 4"));
     }
 
     // the replay an edit in the active layer leaves, after the layers below it are read as suggestions read them
@@ -802,7 +802,7 @@ public sealed class ProjectSessionTests
     private static WeakReference Edited(ProjectSession session, FormKey record, string name)
     {
         var replay = session.Do([new AddRule(new Edit(record, new SetName(name)))]);
-        session.ThroughActive(session.Resolved([record]));
+        session.Suggest(session.Resolved([record]), TestContext.Current.CancellationToken);
         return new WeakReference(replay);
     }
 
@@ -1448,6 +1448,9 @@ public sealed class ProjectSessionTests
         using var tree = new TempTree();
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
+        var patcher = new FakePatcher(
+            "p", [new FakeKeywordTrait("low", master.Keywords.AddNew("SawLow").FormKey), new FakeKeywordTrait("other", master.Keywords.AddNew("SawOther").FormKey)],
+            [new FakeRecipe("seen", r => [r.Name == "Low" ? "p:low" : "p:other"])]);
         var project = new Project(
             "P", null,
             [
@@ -1456,11 +1459,11 @@ public sealed class ProjectSessionTests
                 new RulesLayer("high", "High", EspWriter.Id, [Rule.For(new Edit(hood.FormKey, new SetName("High")))], []),
             ],
             [new LayerItem("low"), new LayerItem("off", Enabled: false), new LayerItem("high")]);
-        var session = Open(tree, master, project, new FakePatcher("p", []));
+        var session = Open(tree, master, project, patcher);
         session.Activate("off");
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
 
-        session.ThroughActive([context]).EditsOn[hood.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Low")]);
+        session.Suggest([context], TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName).ShouldBe(["p:low"]);
     }
 
     [Fact]
@@ -1530,7 +1533,10 @@ public sealed class ProjectSessionTests
         var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
         var hood = master.Armors.AddNew("Hood");
         var tag = new FakeTrait("tag", r => [new Edit(r.FormKey, new AddNameTag(NameTagPosition.Suffix, "[X]"))]);
-        var session = Open(tree, master, Project.Of([new AddRule(new Edit(hood.FormKey, new SetName("Low")))]), new FakePatcher("p", [tag]));
+        var patcher = new FakePatcher(
+            "p", [tag, new FakeKeywordTrait("low", master.Keywords.AddNew("SawLow").FormKey), new FakeKeywordTrait("other", master.Keywords.AddNew("SawOther").FormKey)],
+            [new FakeRecipe("seen", r => [r.Name == "Low" ? "p:low" : "p:other"])]);
+        var session = Open(tree, master, Project.Of([new AddRule(new Edit(hood.FormKey, new SetName("Low")))]), patcher);
         var context = session.Contexts(session.Records.Kind("Armor"), session.Records.Catalog(session.Records.Kind("Armor")).Records).Single();
         string? Name() => EffectiveContext.Of(context, [.. session.Replay.EditsOn[hood.FormKey].Select(e => e.Edit)], session.Modlist).Name;
 
@@ -1539,10 +1545,8 @@ public sealed class ProjectSessionTests
         Name().ShouldBe("High [X]");
         session.Activate(Project.FirstLayer);
 
-        var through = session.ThroughActive([context]);
-        through.Traits.GetValueOrDefault(hood.FormKey).ShouldBeNull();
-        session.ThroughActive([context]).EditsOn[hood.FormKey].Select(e => e.Edit.Change).ShouldBe([new SetName("Low")]);
-        session.Edit(p => LayerOperations.MoveToBottom(p, "top"));
+        session.Suggest([context], TestContext.Current.CancellationToken).Select(s => s.Trait.QualifiedName).ShouldBe(["p:low"]);
+        session.Edit(p => LayerOperations.MoveAbove(p, Project.FirstLayer, "top"));
         Name().ShouldBe("Low [X]");
         session.Edit(p => LayerOperations.SetEnabled(p, Project.FirstLayer, false));
         Name().ShouldBe("High [X]");

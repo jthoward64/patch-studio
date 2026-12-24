@@ -106,6 +106,7 @@ internal static class Credits
         new("half by Christian Rau", "MIT", []),
         new("Xoshiro-cpp by Ryo Suzuki", "MIT", []),
         new("TinyXML-2 by Lee Thomason", "Zlib", []),
+        new("OpenGL Mathematics (GLM) by G-Truc Creation", "MIT", []),
         new("all-MiniLM-L6-v2 by sentence-transformers", "Apache-2.0", []),
         new("Miniball", "Apache-2.0", ["miniball-devel0"]),
         new("ILGPU", "NCSA", ["ILGPU"]),

@@ -63,7 +63,7 @@ public sealed partial class ThirdPartyNoticesTests
             .ShouldBeEmpty();
     }
 
-    // of what is under lib/, gli/ is there for GLM, whose licence text BodySlide's source does not hold; nifly and BodySlide are under the app's own licence
+    // of what is under lib/, gli/ is there for GLM, whose licence is under LICENSES/ as BodySlide's source does not hold it; nifly and BodySlide are under the app's own licence
     [Fact]
     public void TheNoticesHoldTheLicencesOfWhatIsCompiledIntoTheBodySlideLibrary()
     {
@@ -80,6 +80,7 @@ public sealed partial class ThirdPartyNoticesTests
         {
             notices.ShouldContain(Lines(File.ReadAllText(Path.Combine(root, "external", "wxWidgets", "docs", text))).Trim());
         }
+        notices.ShouldContain("OpenGL Mathematics (GLM)\n\nCopyright (c) 2005 - G-Truc Creation\n\nPermission is hereby granted");
     }
 
     private static string Lines(string text) => text.ReplaceLineEndings("\n");

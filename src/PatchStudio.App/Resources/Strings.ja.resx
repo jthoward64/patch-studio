@@ -7759,4 +7759,22 @@
   <data name="ModlistsAdd" xml:space="preserve">
     <value>モッドリストを追加(_A)…</value>
   </data>
+  <data name="MenuSelectNext" xml:space="preserve">
+    <value>次を選択(_N)</value>
+  </data>
+  <data name="MenuSelectPrevious" xml:space="preserve">
+    <value>前を選択(_P)</value>
+  </data>
+  <data name="MenuDoneAndNext" xml:space="preserve">
+    <value>完了にして次を選択(_D)</value>
+  </data>
+  <data name="MenuDoneAndPrevious" xml:space="preserve">
+    <value>完了にして前を選択(_S)</value>
+  </data>
+  <data name="MenuApplyPreset" xml:space="preserve">
+    <value>プリセットを適用(_A)…</value>
+  </data>
+  <data name="MenuManual" xml:space="preserve">
+    <value>マニュアル(_M)</value>
+  </data>
 </root>

@@ -7759,4 +7759,22 @@
   <data name="ModlistsAdd" xml:space="preserve">
     <value>_Добавить модлист…</value>
   </data>
+  <data name="MenuSelectNext" xml:space="preserve">
+    <value>Выбрать с_ледующую</value>
+  </data>
+  <data name="MenuSelectPrevious" xml:space="preserve">
+    <value>Выбрать пр_едыдущую</value>
+  </data>
+  <data name="MenuDoneAndNext" xml:space="preserve">
+    <value>Отметить «_Готово» и выбрать следующую</value>
+  </data>
+  <data name="MenuDoneAndPrevious" xml:space="preserve">
+    <value>Отметить «Готово» _и выбрать предыдущую</value>
+  </data>
+  <data name="MenuApplyPreset" xml:space="preserve">
+    <value>Применить _набор…</value>
+  </data>
+  <data name="MenuManual" xml:space="preserve">
+    <value>_Руководство</value>
+  </data>
 </root>

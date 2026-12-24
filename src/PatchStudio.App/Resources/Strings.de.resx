@@ -7759,4 +7759,22 @@
   <data name="ModlistsAdd" xml:space="preserve">
     <value>_Modlist hinzufügen…</value>
   </data>
+  <data name="MenuSelectNext" xml:space="preserve">
+    <value>_Nächsten auswählen</value>
+  </data>
+  <data name="MenuSelectPrevious" xml:space="preserve">
+    <value>_Vorherigen auswählen</value>
+  </data>
+  <data name="MenuDoneAndNext" xml:space="preserve">
+    <value>Als _erledigt markieren und nächsten auswählen</value>
+  </data>
+  <data name="MenuDoneAndPrevious" xml:space="preserve">
+    <value>A_ls erledigt markieren und vorherigen auswählen</value>
+  </data>
+  <data name="MenuApplyPreset" xml:space="preserve">
+    <value>Vorla_ge anwenden…</value>
+  </data>
+  <data name="MenuManual" xml:space="preserve">
+    <value>_Handbuch</value>
+  </data>
 </root>

@@ -63,6 +63,17 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuItem Header="{x:Static res:Strings.MenuUndo}" Command="{Binding Project.Undo, FallbackValue={x:Null}}" InputGesture="Ctrl+Z" />
         <MenuItem Header="{x:Static res:Strings.MenuRedo}" Command="{Binding Project.Redo, FallbackValue={x:Null}}" InputGesture="Ctrl+Shift+Z" />
         <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuSelectNext}" Command="{Binding Project.Workspaces.Current.List.SelectNext, FallbackValue={x:Null}}" InputGesture="Ctrl+E"
+                  IsEnabled="{Binding Project.Workspaces.Current.List.SelectNext, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+        <MenuItem Header="{x:Static res:Strings.MenuSelectPrevious}" Command="{Binding Project.Workspaces.Current.List.SelectPrevious, FallbackValue={x:Null}}" InputGesture="Ctrl+Q"
+                  IsEnabled="{Binding Project.Workspaces.Current.List.SelectPrevious, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+        <MenuItem Header="{x:Static res:Strings.MenuDoneAndNext}" Command="{Binding Project.Workspaces.Current.List.DoneAndNext, FallbackValue={x:Null}}" InputGesture="Ctrl+Shift+E"
+                  IsEnabled="{Binding Project.Workspaces.Current.List.DoneAndNext, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+        <MenuItem Header="{x:Static res:Strings.MenuDoneAndPrevious}" Command="{Binding Project.Workspaces.Current.List.DoneAndPrevious, FallbackValue={x:Null}}" InputGesture="Ctrl+Shift+Q"
+                  IsEnabled="{Binding Project.Workspaces.Current.List.DoneAndPrevious, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.MenuApplyPreset}" Command="{Binding Project.OpenPresets, FallbackValue={x:Null}}" InputGesture="Ctrl+K"
+                  IsEnabled="{Binding Project.OpenPresets, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
         <MenuItem Header="{x:Static res:Strings.MenuRunRecipes}" Command="{Binding Project.RunRecipes, FallbackValue={x:Null}}" />
         <MenuItem Header="{x:Static res:Strings.MenuBuildAll}" Command="{Binding Project.BuildAll, FallbackValue={x:Null}}" />
       </MenuItem>
@@ -99,6 +110,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <MenuItem Header="{x:Static res:Strings.MenuConfigure}" Command="{Binding OpenSettings}" />
       </MenuItem>
       <MenuItem Header="{x:Static res:Strings.MenuHelp}">
+        <MenuItem Header="{x:Static res:Strings.MenuManual}" Click="OpenManual" />
         <MenuItem Header="{x:Static res:Strings.MenuAbout}" Command="{Binding About}" />
       </MenuItem>
     </Menu>

@@ -71,3 +71,5 @@ created.
 | --- | --- |
 | Ctrl+E, Ctrl+Q | select the next or previous record |
 | Ctrl+Shift+E, Ctrl+Shift+Q | flag as **Done** and move to the next or previous record |
+
+These are in the **Edit** menu too.

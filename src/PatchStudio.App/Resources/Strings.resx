@@ -7813,4 +7813,22 @@
   <data name="ModlistsAdd" xml:space="preserve">
     <value>_Add Modlist…</value>
   </data>
+  <data name="MenuSelectNext" xml:space="preserve">
+    <value>Select _Next</value>
+  </data>
+  <data name="MenuSelectPrevious" xml:space="preserve">
+    <value>Select _Previous</value>
+  </data>
+  <data name="MenuDoneAndNext" xml:space="preserve">
+    <value>Flag _Done and Select Next</value>
+  </data>
+  <data name="MenuDoneAndPrevious" xml:space="preserve">
+    <value>Flag Done and _Select Previous</value>
+  </data>
+  <data name="MenuApplyPreset" xml:space="preserve">
+    <value>_Apply Preset…</value>
+  </data>
+  <data name="MenuManual" xml:space="preserve">
+    <value>_Manual</value>
+  </data>
 </root>

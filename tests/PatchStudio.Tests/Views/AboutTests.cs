@@ -94,8 +94,7 @@ public sealed class AboutTests
         window.Show();
 
         var help = window.GetVisualDescendants().OfType<MenuItem>().Single(m => (string?)m.Header == Strings.MenuHelp);
-        var about = help.Items.OfType<MenuItem>().Single();
-        about.Header.ShouldBe(Strings.MenuAbout);
+        var about = help.Items.OfType<MenuItem>().Single(m => (string?)m.Header == Strings.MenuAbout);
         about.Command.ShouldBeSameAs(main.About);
         await main.About.Execute().ToTask().ConfigureAwait(true);
         shown.ShouldBe(1);

@@ -7759,4 +7759,22 @@
   <data name="ModlistsAdd" xml:space="preserve">
     <value>新增 modlist(_A)…</value>
   </data>
+  <data name="MenuSelectNext" xml:space="preserve">
+    <value>選取下一個(_N)</value>
+  </data>
+  <data name="MenuSelectPrevious" xml:space="preserve">
+    <value>選取上一個(_P)</value>
+  </data>
+  <data name="MenuDoneAndNext" xml:space="preserve">
+    <value>標記為完成並選取下一個(_D)</value>
+  </data>
+  <data name="MenuDoneAndPrevious" xml:space="preserve">
+    <value>標記為完成並選取上一個(_S)</value>
+  </data>
+  <data name="MenuApplyPreset" xml:space="preserve">
+    <value>套用預設(_A)…</value>
+  </data>
+  <data name="MenuManual" xml:space="preserve">
+    <value>手冊(_M)</value>
+  </data>
 </root>

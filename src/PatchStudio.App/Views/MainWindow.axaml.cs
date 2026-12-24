@@ -5,6 +5,7 @@ using System.Reactive;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -25,6 +26,8 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     private static readonly FilePickerFileType NpcChoiceFiles = new(Strings.NpcChoicesFilter) { Patterns = ["*.txt", "*.log", "*.json"] };
 
     private static readonly FilePickerFileType ProjectZips = new(Strings.ProjectZipType) { Patterns = ["*" + ProjectArchive.Extension] };
+
+    private static readonly Uri Manual = new("https://jthoward64.github.io/patch-studio/");
 
     private readonly Size _defaultSize;
 
@@ -152,6 +155,8 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             }));
         });
     }
+
+    private async void OpenManual(object? sender, RoutedEventArgs e) => await Launcher.LaunchUriAsync(Manual).ConfigureAwait(true);
 
     // Documents/PatchStudio once it exists, else Documents
     private static string ProjectsStart()

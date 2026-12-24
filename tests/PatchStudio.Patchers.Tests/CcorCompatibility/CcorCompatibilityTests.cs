@@ -23,6 +23,7 @@ public sealed class CcorCompatibilityTests
         {
             "CraftingSmithingForge", "CraftingSmithingSkyForge", "CraftingSmelter", "CraftingTanningRack", "ArmorCuirass", "ArmorHelmet", "ArmorHeavy", "ArmorLight",
             "ArmorMaterialSteel", "ArmorMaterialFalmer", "WeapTypeSword", "WeapMaterialDaedric",
+            "DLC2WeaponMaterialNordic", "DLC2WeaponMaterialStalhrim",
         })
         {
             _game.Keywords.AddNew(id);
@@ -35,7 +36,7 @@ public sealed class CcorCompatibilityTests
             "CCO_CategoryForgeStyle_Falmer", "CCO_CategoryForgeStyle_Daedra", "CCO_CategoryForgeMaterial_Steel", "CCO_CategoryForgeMaterial_Chitin", "CCO_CategoryForgeMaterial_Daedric",
             "CCO_LearningEnabled", "CCO_LearningRequiredtoSmith", "CCO_LearningFalmer", "CCO_WeapSwordRecipes", "CCO_OptionCraftDaedricOnlyAtNight",
             "CCO_CategoryForgeMaterialOR_Skyforge", "CCO_OptionBreakdownEquipmentatSmelter", "CCO_CategorySmelter_Iron", "CCO_MiscSuppliesRecipes",
-            "CCO_CategoryTanRack_Leather", "CCO_VanillaRecipe",
+            "CCO_CategoryTanRack_Leather", "CCO_VanillaRecipe", "CCO_CategoryForgeStyle_Nord", "CCO_CategoryForgeMaterial_Stalhrim",
         })
         {
             _ccor.Globals.Add(new GlobalShort(_ccor) { EditorID = id });
@@ -82,6 +83,13 @@ public sealed class CcorCompatibilityTests
             ("CCO_WeapSwordRecipes", true), ("CCO_CategoryForgeStyle_Daedra", true), ("CCO_OptionCraftDaedricOnlyAtNight", false), ("GetCurrentTime", false),
             ("GetCurrentTime", false), ("CCO_CategoryForgeMaterial_Daedric", true), ("CCO_CategoryForgeMaterialOR_Skyforge", true), ("CCO_MODSupported", true),
         ]);
+    }
+
+    [Fact]
+    public void DragonbornWeaponsTakeTheirMaterialsGlobalsByKeywordWhateverTheirNames()
+    {
+        Added(Recipe(Weapon("Fang", "Fang", "WeapTypeSword", "DLC2WeaponMaterialNordic"), "CraftingSmithingForge")).ShouldContain(("CCO_CategoryForgeStyle_Nord", true));
+        Added(Recipe(Weapon("Rime", "Rime", "WeapTypeSword", "DLC2WeaponMaterialStalhrim"), "CraftingSmithingForge")).ShouldContain(("CCO_CategoryForgeMaterial_Stalhrim", true));
     }
 
     [Fact]

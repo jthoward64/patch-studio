@@ -72,4 +72,5 @@ created.
 | Ctrl+E, Ctrl+Q | select the next or previous record |
 | Ctrl+Shift+E, Ctrl+Shift+Q | flag as **Done** and move to the next or previous record |
 
-These are in the **Edit** menu too.
+These are in the **Edit** menu too. When an edit takes the selected record out of a filtered list, the next one is selected
+in its place, and the first Ctrl+E stays on it so you do not skip it.

@@ -9,10 +9,14 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.ViewModels.Projects.Filters;
 using PatchStudio.ViewModels.Workspaces;
 using PatchStudio.Views;
 using PatchStudio.Views.Projects;
@@ -141,6 +145,68 @@ public sealed class RecordStepTests
 
         await Ui.Until(() => first.Flag == FlagKind.Done, "the first flagged done").ConfigureAwait(true);
         await Ui.Until(() => list.Selected == list.Rows[1], "the next selected").ConfigureAwait(true);
+        window.Close();
+    });
+
+    [Fact]
+    public Task ARowThatTookThePlaceOfOneThatLeftTheListIsNotSteppedOver() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        foreach (var letter in "ABCDEFG")
+        {
+            var name = letter.ToString();
+            armory.Armors.AddNew(name).Name = name;
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 7, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var view = new RecordListView { DataContext = list };
+        var window = new Window { Width = 1000, Height = 600, Content = view };
+        window.Show();
+        var grid = view.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        // shown from G to A
+        grid.Columns.Single(c => (string?)c.Tag == "EditorId").Sort(ListSortDirection.Descending);
+        await Chips.Add(list, FilterKinds.Flag, Strings.FlagUnflagged).ConfigureAwait(true);
+        async Task Pick(string name)
+        {
+            ProjectSetup.Select(project, list.Rows.Single(r => r.Name == name));
+            await Ui.Until(() => grid.SelectedItem == list.Selected, name).ConfigureAwait(true);
+        }
+        async Task Leaves(string expected)
+        {
+            var gone = list.Selected!;
+            list.Flag(FlagKind.Done, [gone]);
+            await Ui.Until(() => !list.Rows.Contains(gone) && list.Selected?.Name == expected, expected, () => list.Selected?.Name ?? "none").ConfigureAwait(true);
+        }
+        async Task Step(ReactiveCommand<Unit, int> step, string expected)
+        {
+            await step.Execute().ToTask().ConfigureAwait(true);
+            Dispatcher.UIThread.RunJobs();
+            list.Selected?.Name.ShouldBe(expected);
+        }
+
+        await Pick("F").ConfigureAwait(true);
+        await Leaves("E").ConfigureAwait(true);
+        await Step(list.SelectNext, "E").ConfigureAwait(true);
+        await Step(list.SelectNext, "D").ConfigureAwait(true);
+
+        // back goes to the row before the one that left
+        await Leaves("C").ConfigureAwait(true);
+        await Step(list.SelectPrevious, "E").ConfigureAwait(true);
+
+        // at the end the row before takes the place
+        await Pick("A").ConfigureAwait(true);
+        await Leaves("B").ConfigureAwait(true);
+        await Step(list.SelectPrevious, "B").ConfigureAwait(true);
+        await Step(list.SelectPrevious, "C").ConfigureAwait(true);
+
+        // one changed since is done with
+        await Pick("E").ConfigureAwait(true);
+        await Leaves("C").ConfigureAwait(true);
+        await project.Act.Execute([new AddRule(new Edit(list.Selected!.Record.FormKey, new SetName("Changed")))]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => list.Selected?.Name == "Changed", "the change shown").ConfigureAwait(true);
+        await Step(list.SelectNext, "B").ConfigureAwait(true);
         window.Close();
     });
 

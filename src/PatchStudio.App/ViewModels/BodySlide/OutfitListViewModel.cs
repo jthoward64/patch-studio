@@ -90,6 +90,8 @@ internal sealed class OutfitListViewModel : ReactiveObject, IWorkspaceList, IRow
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    public int StaysOn { get; set; }
+
     public ReactiveCommand<Unit, int> SelectNext { get; } = ReactiveCommand.Create(() => 1);
 
     public ReactiveCommand<Unit, int> SelectPrevious { get; } = ReactiveCommand.Create(() => -1);
@@ -156,6 +158,10 @@ internal sealed class OutfitListViewModel : ReactiveObject, IWorkspaceList, IRow
         var tied = layer.Ties.SelectMany(t => t.Outfits).Select(o => o.Id).ToHashSet();
         foreach (var row in _rows.Items)
         {
+            if (row == Selected && row.InLayer != layer.Chosen.Contains(row.Outfit.Id))
+            {
+                StaysOn = 0;
+            }
             (row.InLayer, row.IsTied) = (layer.Chosen.Contains(row.Outfit.Id), tied.Contains(row.Outfit.Id));
         }
         Filters.Refresh();

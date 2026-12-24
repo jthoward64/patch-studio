@@ -18,4 +18,8 @@ internal interface IRowList<TRow> : INotifyPropertyChanged
 
     /// <summary>The selected row in focus.</summary>
     TRow? Selected { get; set; }
+
+    /// <summary>The step, 1 forward or -1 back, that stays on the row in focus, as that row took the place of one that left the list and nothing
+    /// was done to it yet; 0 for none. Set by the view.</summary>
+    int StaysOn { get; set; }
 }

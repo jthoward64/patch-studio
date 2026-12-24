@@ -89,6 +89,8 @@ internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowLis
     /// <summary>Whether NPCs a face mod gives no face of its own are left out, and fixes to head parts and tints with them.</summary>
     public bool ShowsFacesOnly => Filters.Chips.Any(c => c.Kind == NpcFilterKinds.Faces && !c.IsNegated);
 
+    public int StaysOn { get; set; }
+
     public ReactiveCommand<Unit, int> SelectNext { get; } = ReactiveCommand.Create(() => 1);
 
     public ReactiveCommand<Unit, int> SelectPrevious { get; } = ReactiveCommand.Create(() => -1);
@@ -124,7 +126,12 @@ internal sealed class NpcListViewModel : ReactiveObject, IWorkspaceList, IRowLis
     {
         foreach (var row in _rows.Items)
         {
-            row.Choice = faces.Chosen.GetValueOrDefault(row.Npc.Npc);
+            var choice = faces.Chosen.GetValueOrDefault(row.Npc.Npc);
+            if (row == Selected && !Equals(row.Choice, choice))
+            {
+                StaysOn = 0;
+            }
+            row.Choice = choice;
             row.Donor = row.Choice?.Donor is { } donor ? nameOf(donor) : null;
         }
         Filters.Refresh();

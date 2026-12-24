@@ -20,6 +20,9 @@ internal sealed class GridSelection<TRow>
     // the grid's selection being written to the list
     private bool _picking;
     private bool _reselecting;
+    private INotifyCollectionChanged? _view;
+    // the row that last left the grid from its end
+    private object? _leftEnd;
 
     /// <param name="grid">The grid, its DataContext the list.</param>
     public GridSelection(DataGrid grid)
@@ -33,7 +36,26 @@ internal sealed class GridSelection<TRow>
                 Picked(list);
             }
         };
+        grid.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == DataGrid.ItemsSourceProperty)
+            {
+                FollowView();
+            }
+        };
+        FollowView();
     }
+
+    private void FollowView()
+    {
+        _view?.CollectionChanged -= Left;
+        _view = _grid.CollectionView;
+        _view?.CollectionChanged += Left;
+    }
+
+    // told in the order shown, before the grid selects another row
+    private void Left(object? sender, NotifyCollectionChangedEventArgs e) =>
+        _leftEnd = e is { Action: NotifyCollectionChangedAction.Remove, OldItems: [.., var last] } && e.OldStartingIndex == _grid.CollectionView?.Cast<object>().Count() ? last : null;
 
     /// <summary>Shows the list's selection from now on; none when null.</summary>
     public void Follow(IRowList<TRow>? list)
@@ -54,13 +76,23 @@ internal sealed class GridSelection<TRow>
         }
     }
 
-    /// <summary>Selects the row that many on as the grid sorts them; with none selected, forward starts at the top and back at the bottom.</summary>
+    /// <summary>Selects the row that many on as the grid sorts them; with none selected, forward starts at the top and back at the bottom.
+    /// The first step towards a row that took the place of one that left stays on it, so none is skipped.</summary>
     public void Step(int by)
     {
         List<object> rows = [.. _grid.CollectionView?.Cast<object>() ?? []];
         if (rows.Count == 0)
         {
             return;
+        }
+        if (_list is { StaysOn: not 0 } list)
+        {
+            var stays = list.StaysOn == by;
+            list.StaysOn = 0;
+            if (stays)
+            {
+                return;
+            }
         }
         var at = _grid.SelectedItem is { } selected ? rows.IndexOf(selected) : -1;
         _grid.SelectedItem = rows[at < 0 ? (by > 0 ? 0 : rows.Count - 1) : Math.Clamp(at + by, 0, rows.Count - 1)];
@@ -97,6 +129,10 @@ internal sealed class GridSelection<TRow>
         }
         if (e.PropertyName is nameof(IRowList<>.Selected) && _list is not null)
         {
+            if (!_picking)
+            {
+                _list.StaysOn = 0;
+            }
             ShowSelected(_list.Selected);
             if (_list.Selected is { } selected)
             {
@@ -202,6 +238,7 @@ internal sealed class GridSelection<TRow>
         _picking = true;
         try
         {
+            list.StaysOn = StaysOn(list);
             list.SelectedRows = [.. _grid.SelectedItems.OfType<TRow>()];
             list.Selected = _grid.SelectedItem as TRow;
         }
@@ -210,4 +247,9 @@ internal sealed class GridSelection<TRow>
             _picking = false;
         }
     }
+
+    // the grid selected another row itself when the one in focus left; one selected along with it is no replacement
+    private int StaysOn(IRowList<TRow> list) =>
+        list.Selected is not { } gone || _grid.SelectedItem is not TRow now || list.SelectedRows.Contains(now) || _grid.CollectionView?.Contains(gone) != false ? 0
+        : ReferenceEquals(gone, _leftEnd) ? -1 : 1;
 }

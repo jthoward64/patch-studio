@@ -290,6 +290,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         }
     }
 
+    public int StaysOn { get; set; }
+
     /// <summary>Every selected row, with the records stacked under any of them; <see cref="Selected"/> is the one focused.</summary>
     public IReadOnlyList<RecordRowViewModel> SelectedRows
     {
@@ -600,6 +602,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
     {
         (_edited, _flags) = (edited, flags);
         _changes++;
+        if (records is not null && Selected is { } selected && records.Contains(selected.Record.FormKey))
+        {
+            StaysOn = 0;
+        }
         foreach (var row in _rows.Items.Where(r => records?.Contains(r.Record.FormKey) ?? true))
         {
             var (now, flag) = (edited(row.Record.FormKey), flags(row.Record.FormKey));
@@ -641,6 +647,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
     {
         if (SelectedRows.Count > 0)
         {
+            StaysOn = 0;
             Flag(FlagKind.Done, SelectedRows);
         }
         return by;

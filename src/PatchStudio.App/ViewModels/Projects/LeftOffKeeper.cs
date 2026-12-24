@@ -6,7 +6,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Patching;
+using PatchStudio.Logging;
 using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects.Filters;
 using PatchStudio.ViewModels.Traits;
@@ -51,8 +53,12 @@ internal sealed class LeftOffKeeper : IDisposable
                 await LeftOffRestore.RunAsync(_project, session, state, _subscriptions, _closing.Token).ConfigureAwait(true);
             }
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            if (!_closing.IsCancellationRequested)
+            {
+                Log.For(ProjectLog.Category).NotRestored(_project.Path, e);
+            }
         }
         finally
         {

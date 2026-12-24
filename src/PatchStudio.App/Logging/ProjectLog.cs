@@ -35,6 +35,9 @@ internal static partial class ProjectLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Taking in {Groups} of {Offered} groups of rules")]
     public static partial void TakingIn(this ILogger logger, int groups, int offered);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not restore where the user left off in {Path}")]
+    public static partial void NotRestored(this ILogger logger, string path, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Status: {Status}")]
     public static partial void Status(this ILogger logger, string status);
 

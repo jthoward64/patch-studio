@@ -229,7 +229,7 @@ internal sealed partial class ProjectView : UserControl
             {
                 if (project.Layouts.PathOf(context.Input) is { } path && Panels.Layout is IRootDock current)
                 {
-                    LayoutStore.Save(current, path);
+                    LayoutStore.Write(current, path);
                 }
                 context.SetOutput(Unit.Default);
             }));

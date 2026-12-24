@@ -82,7 +82,11 @@ internal static class LayoutStore
     }
 
     /// <returns>Whether the layout was saved.</returns>
-    public static bool Save(IRootDock layout, string path) => Safely(() =>
+    public static bool Save(IRootDock layout, string path) => Safely(() => Write(layout, path));
+
+    /// <summary>Saves the layout, or throws why it cannot be written.</summary>
+    /// <returns>False for a layout with nothing in it, which is not written.</returns>
+    public static bool Write(IRootDock layout, string path)
     {
         if (layout.VisibleDockables is not [var main])
         {
@@ -95,7 +99,7 @@ internal static class LayoutStore
             .SelectMany(s => (s.Item2 ?? []).Select(p => new XElement("pinned", new XAttribute("side", s.Item1), new XAttribute("panel", p.Id))));
         new XDocument(new XElement("layout", new XAttribute("version", Version), Describe(main), closed, pinned)).Save(path);
         return true;
-    });
+    }
 
     private static XElement Describe(IDockable dockable) => dockable switch
     {

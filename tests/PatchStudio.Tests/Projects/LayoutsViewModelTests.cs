@@ -3,8 +3,11 @@
 
 using System.Reactive;
 using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Settings;
+using PatchStudio.Views.Projects;
 using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
@@ -13,6 +16,25 @@ namespace PatchStudio.Tests.Projects;
 public sealed class LayoutsViewModelTests
 {
     private static readonly LayoutChoice Standard = new(true, LayoutLibrary.StandardPreset);
+
+    [Fact]
+    public Task ALayoutThatCannotBeWrittenSaysWhyAndKeepsTheNameTyped() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        // where the folder of saved layouts would go
+        game.Tree.File("layouts/layouts", "a file");
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        var window = new Window { Width = 1200, Height = 800, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        var dialog = new LayoutsViewModel(project) { NewName = "Tall" };
+
+        dialog.Save.Run();
+        await Ui.Until(() => dialog.Error is not null, "the failure to show").ConfigureAwait(true);
+
+        dialog.NewName.ShouldBe("Tall");
+        dialog.Layouts.ShouldAllBe(l => l.Choice.Preset);
+        window.Close();
+    });
 
     [Fact]
     public Task SavedLayoutsListAfterThePresetsAndOneMadeTheDefaultIsKept() => Headless.Run(async () =>

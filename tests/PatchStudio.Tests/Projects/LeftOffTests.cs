@@ -21,6 +21,25 @@ public sealed class LeftOffTests
     private static readonly SessionOptions Offering = SessionOptions.Default with { OffersMissing = true };
 
     [Fact]
+    public Task WhereTheUserLeftOffThatCannotBeRestoredIsLoggedAndTheProjectStillOpens() => Headless.Run(async () =>
+    {
+        using var game = Armory(out _, out _);
+        using var log = LogCapture.Start();
+        var files = Files();
+        var path = game.Tree.Path("Armory.patchstudio");
+        var file = files.PathOf(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        // as a newer version may write it, without what this one reads
+        await File.WriteAllTextAsync(file, """<leftOff xmlns="urn:patchstudio:leftoff" version="1000" />""", TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        using var project = ProjectSetup.Open(game.Write(), path: path, leftOff: files);
+
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 4, "the armors listed").ConfigureAwait(true);
+        await Ui.Until(() => log.Text.Contains("Could not restore where the user left off", StringComparison.Ordinal), "the failure logged").ConfigureAwait(true);
+        project.Problems.ShouldBeEmpty();
+    });
+
+    [Fact]
     public Task ReopenedAProjectComesBackWithItsRecordListTraitsTabsAndOutfitAsLeft() => Headless.Run(async () =>
     {
         using var game = Armory(out _, out var helmet);

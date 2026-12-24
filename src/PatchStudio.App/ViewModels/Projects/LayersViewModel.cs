@@ -9,6 +9,7 @@ using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.Health;
 using ReactiveUI.Reactive;
@@ -639,6 +640,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     public void Dispose()
     {
+        _refreshes++;
         _refresh.Dispose();
         _stale.Dispose();
         _staleRequests.Dispose();
@@ -655,9 +657,10 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         _staleWanted = !IsShown;
         if (IsShown && _session() is { } session)
         {
-            _ = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)], Restart(ref _stalePass));
-            _ = UnusedAsync(session, [.. Sections.SelectMany(Rows)], Restart(ref _unusedPass));
-            _ = BuildsAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.IsBuilt)], Restart(ref _buildPass));
+            var (stale, unused, builds) = (Restart(ref _stalePass), Restart(ref _unusedPass), Restart(ref _buildPass));
+            StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)], stale).Watched(stale);
+            UnusedAsync(session, [.. Sections.SelectMany(Rows)], unused).Watched(unused);
+            BuildsAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.IsBuilt)], builds).Watched(builds);
         }
     }
 
@@ -696,7 +699,11 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        var found = await Task.Run(() => rows.Select(r => (Row: r, Staleness: session.StalenessOf(r.Id))).ToList(), CancellationToken.None).ConfigureAwait(true);
+        var found = await Task.Run(() => rows.Select(r =>
+        {
+            cancel.ThrowIfCancellationRequested();
+            return (Row: r, Staleness: session.StalenessOf(r.Id));
+        }).ToList(), cancel).ConfigureAwait(true);
         if (cancel.IsCancellationRequested)
         {
             return;
@@ -781,7 +788,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        var found = await Task.Run(() => builders.States(session), CancellationToken.None).ConfigureAwait(true);
+        var found = await Task.Run(() => builders.States(session), cancel).ConfigureAwait(true);
         if (cancel.IsCancellationRequested)
         {
             return;
@@ -873,7 +880,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         LayerTreeRow Row(StackItem item) => item switch
         {
             LayerItem l when byId.TryGetValue(l.Layer, out var layer) =>
-                new LayerRow(layer.Id, layer.Name, layer.Target, session?.ActiveLayer == layer.Id, l.Enabled, (id, on) => _ = Edit(p => LayerOperations.SetEnabled(p, id, on)))
+                new LayerRow(layer.Id, layer.Name, layer.Target, session?.ActiveLayer == layer.Id, l.Enabled, (id, on) => Edit(p => LayerOperations.SetEnabled(p, id, on)).Watched())
                 {
                     Run = layer.Run,
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
@@ -930,8 +937,15 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         _ = Task.Run(() => sections.Select(s => (s.Target, Found: session.InstalledAround(s))).ToList()).ContinueWith(
             t =>
             {
-                if (t.IsCompletedSuccessfully && refresh == _refreshes && ReferenceEquals(_installedFor, session)
-                    && t.Result.Any(f => !Same(_installed.GetValueOrDefault(f.Target)?.Files, f.Found)))
+                if (refresh != _refreshes || !ReferenceEquals(_installedFor, session))
+                {
+                    return;
+                }
+                if (t.Exception is { } failed)
+                {
+                    UnwatchedFailures.Handler.OnNext(failed.GetBaseException());
+                }
+                else if (t.Result.Any(f => !Same(_installed.GetValueOrDefault(f.Target)?.Files, f.Found)))
                 {
                     var byTarget = sections.ToDictionary(s => s.Target, StringComparer.Ordinal);
                     foreach (var (target, found) in t.Result)

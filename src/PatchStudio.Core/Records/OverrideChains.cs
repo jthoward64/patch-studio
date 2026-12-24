@@ -38,26 +38,46 @@ internal static class OverrideChains
         }
         var reader = new PluginReader(data);
         var active = data.LoadOrder.Active.ToList();
-        var wanted = active.Select((p, i) => (p, i)).AsParallel()
-            .SelectMany(x => Untrusted.Run(() => Keys(reader, x.p, kinds, getter)).TryGet(out var keys, out _) ? keys.Select(k => (Key: k, Order: x.i)) : [])
-            .GroupBy(k => k.Key)
-            .Where(g => g.Count() >= least && holders?.Invoke([.. g.OrderBy(h => h.Order).Select(h => active[h.Order].ModKey)]) is not false)
-            .Select(g => g.Key).ToHashSet();
+        // read into an array and counted on one thread: a parallel GroupBy holds pool threads until every partition has one
+        var keys = new List<(TKind Kind, FormKey Record)>[active.Count];
+        Parallel.For(0, active.Count, i => keys[i] = Untrusted.Run(() => Keys(reader, active[i], kinds, getter)).TryGet(out var read, out _) ? read : []);
+        var wanted = Wanted(keys, least, holders is null ? null : h => holders([.. h.Select(i => active[i].ModKey)]));
         if (wanted.Count == 0)
         {
             return [];
         }
-        var reads = active.Select((p, i) => (p, i)).AsParallel()
-            .Select(x => Untrusted.Run(() => Versions(reader, x.p, x.i, kinds, getter, wanted, plugin, read)).TryGet(out var versions, out _) ? versions : null)
-            .OfType<(int Order, List<(TKind Kind, FormKey Record, TPlugin Plugin, TValue Value)> Records)>()
-            .OrderBy(r => r.Order).ToList();
+        var reads = new List<(TKind Kind, FormKey Record, TPlugin Plugin, TValue Value)>[active.Count];
+        Parallel.For(0, active.Count, i => reads[i] = Untrusted.Run(() => Versions(reader, active[i], kinds, getter, wanted, plugin, read)).TryGet(out var versions, out _) ? versions : []);
         return
         [
-            .. reads.SelectMany(r => r.Records)
+            .. reads.SelectMany(r => r)
                 .GroupBy(v => (v.Kind, v.Record))
                 .Where(c => c.Count() >= least)
                 .Select(c => new OverrideChain<TKind, TPlugin, TValue>(c.Key.Kind, c.Key.Record, [.. c.Select(v => (v.Plugin, v.Value))])),
         ];
+    }
+
+    // the records enough plugins hold, given what each holds in load order
+    private static HashSet<(TKind, FormKey)> Wanted<TKind>(List<(TKind Kind, FormKey Record)>[] keys, int least, Func<List<int>, bool>? holders)
+        where TKind : notnull
+    {
+        var counts = new Dictionary<(TKind, FormKey), int>();
+        foreach (var key in keys.SelectMany(k => k))
+        {
+            counts[key] = counts.GetValueOrDefault(key) + 1;
+        }
+        var enough = counts.Where(c => c.Value >= least).ToDictionary(c => c.Key, c => new List<int>(c.Value));
+        if (holders is not null)
+        {
+            for (var i = 0; i < keys.Length; i++)
+            {
+                foreach (var key in keys[i])
+                {
+                    enough.GetValueOrDefault(key)?.Add(i);
+                }
+            }
+        }
+        return [.. enough.Where(e => holders?.Invoke(e.Value) is not false).Select(e => e.Key)];
     }
 
     private static List<(TKind, FormKey)> Keys<TKind>(PluginReader reader, Plugin plugin, IReadOnlyList<TKind> kinds, Func<TKind, Type> getter)
@@ -66,17 +86,17 @@ internal static class OverrideChains
         return [.. reader.Headers(plugin.ModKey).SelectMany(r => bySignature[r.Type].Select(k => (k, r.FormKey))).Distinct()];
     }
 
-    private static (int Order, List<(TKind Kind, FormKey Record, TPlugin Plugin, TValue Value)> Records)? Versions<TKind, TPlugin, TValue>(
-        PluginReader reader, Plugin plugin, int order, IReadOnlyList<TKind> kinds, Func<TKind, Type> getter, HashSet<(TKind, FormKey)> wanted,
+    private static List<(TKind Kind, FormKey Record, TPlugin Plugin, TValue Value)> Versions<TKind, TPlugin, TValue>(
+        PluginReader reader, Plugin plugin, IReadOnlyList<TKind> kinds, Func<TKind, Type> getter, HashSet<(TKind, FormKey)> wanted,
         Func<IModGetter, TPlugin> readPlugin, Func<TKind, IMajorRecordGetter, TValue> read)
     {
         using var mod = reader.Open(plugin.ModKey);
         var found = kinds.SelectMany(k => mod.EnumerateMajorRecords(getter(k)).Where(r => wanted.Contains((k, r.FormKey))).Select(r => (Kind: k, Record: r))).ToList();
         if (found.Count == 0)
         {
-            return null;
+            return [];
         }
         var of = readPlugin(mod);
-        return (order, [.. found.Select(f => (f.Kind, f.Record.FormKey, of, read(f.Kind, f.Record)))]);
+        return [.. found.Select(f => (f.Kind, f.Record.FormKey, of, read(f.Kind, f.Record)))];
     }
 }

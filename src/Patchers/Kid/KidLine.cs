@@ -21,6 +21,7 @@ internal sealed record KidKeyword(FormKey? Form, string? EditorId)
 /// <param name="References">The keywords its filters name, which KID distributes first.</param>
 /// <param name="Partials">Its partial strings, lowercased, each of which KID also orders after one keyword whose editor ID holds it.</param>
 /// <param name="Needles">When <paramref name="Required"/> is null, partial strings one of which a record's editor ID, name or keyword editor IDs must hold to match; null when the line must be tried on every record.</param>
+/// <param name="SeesEffects">Whether its filters look through to the effect a record carries.</param>
 internal sealed record KidLine(
     Rule Rule, KidKeyword Keyword, string RecordType, IReadOnlyList<KidKey>? Required, IReadOnlySet<KidKeyword> References, IReadOnlyList<string> Partials,
-    IReadOnlyList<string>? Needles);
+    IReadOnlyList<string>? Needles, bool SeesEffects);

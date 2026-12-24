@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Rules;
 using PatchStudio.Patchers.Kit;
@@ -15,14 +16,18 @@ namespace PatchStudio.Patchers.Kid;
 internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionary<string, string> created, string recordType, bool editorIds)
 {
     // the types KID looks through to an effect for keywords
-    public static readonly IReadOnlySet<string> Carriers = new HashSet<string>(StringComparer.Ordinal) { "Armor", "Weapon", "Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book" };
+    private static readonly HashSet<string> Carriers = ["Armor", "Weapon", "Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book"];
 
     private readonly HashSet<KidKeyword> _references = [];
     private readonly List<string> _partials = [];
+    private KidRelatedForms? _related;
 
     public IReadOnlySet<KidKeyword> References => _references;
 
     public IReadOnlyList<string> Partials => _partials;
+
+    /// <summary>Whether a filter looks through to the effect a record carries.</summary>
+    public bool SeesEffects { get; private set; }
 
     /// <summary>The field's filter; null for none.</summary>
     public RuleFilter? Filter { get; private set; }
@@ -184,9 +189,9 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             case KidReference.Form { Key: null }:
                 return null;
             case KidReference.Form { Key: { } form }:
-                return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), KidKey.Of(form)) : (new FormIs(form), KidKey.Of(form));
+                return Form(form);
             case KidReference.RuntimeId runtime when runtime.Resolve(modlist) is { } form:
-                return modlist.KeywordEditorId(form) is not null ? Keyword(new KidKeyword(form, null), KidKey.Of(form)) : (new FormIs(form), KidKey.Of(form));
+                return Form(form);
             case KidReference.RuntimeId runtime:
                 return (new FrameworkFilter(KidFramework.Id, "runtimeFormId", runtime.Text), null);
             case KidReference.Name { IsPlugin: true } plugin:
@@ -195,6 +200,8 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                     : null;
             case KidReference.Name name when modlist.FindKeyword(name.Text) is { } keyword:
                 return Keyword(new KidKeyword(keyword, null), KidKey.Of(keyword));
+            case KidReference.Name name when GameEditorIds.For(modlist).Find(name.Text) is { } form:
+                return Form(form);
             case KidReference.Name name when created.TryGetValue(AsciiText.Lower(name.Text), out var spelling):
                 return Keyword(new KidKeyword(null, spelling), KidKey.Of(KidKeyKind.Runtime, AsciiText.Lower(spelling)));
             case KidReference.Name name:
@@ -209,11 +216,38 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         }
     }
 
-    // the record holds the keyword, else the effect it carries does (ItemData.cpp:62-79)
+    // null for a form of a type KID does not filter by
+    private (RuleFilter Filter, KidKey? Key)? Form(FormKey form)
+    {
+        if (modlist.KeywordEditorId(form) is not null)
+        {
+            return Keyword(new KidKeyword(form, null), KidKey.Of(form));
+        }
+        _related ??= new KidRelatedForms(modlist, recordType, k => Holding(new KidKeyword(k, null)));
+        return _related.TypeOf(form) switch
+        {
+            (true, null) => null,
+            (_, KidRelatedForms.Keyword) => Keyword(new KidKeyword(form, null), KidKey.Of(form)),
+            (_, { } type) when _related.Of(form, type) is { } related => (new AnyOf([new FormIs(form), related]), null),
+            _ => (new FormIs(form), KidKey.Of(form)),
+        };
+    }
+
     private (RuleFilter Filter, KidKey? Key) Keyword(KidKeyword keyword, KidKey key)
     {
         _references.Add(keyword);
-        RuleFilter holds = new HasKeyword(keyword.Ref);
-        return (Carriers.Contains(recordType) ? new AnyOf([holds, new EffectHasKeyword(keyword.Ref)]) : holds, key);
+        return (Holding(keyword), key);
+    }
+
+    // the record holds the keyword, else the effect it carries does (ItemData.cpp:62-79)
+    private RuleFilter Holding(KidKeyword keyword)
+    {
+        var holds = new HasKeyword(keyword.Ref);
+        if (!Carriers.Contains(recordType))
+        {
+            return holds;
+        }
+        SeesEffects = true;
+        return new AnyOf([holds, new EffectHasKeyword(keyword.Ref)]);
     }
 }

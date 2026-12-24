@@ -120,7 +120,7 @@ internal sealed class KidRules
                 new AllOf([new RecordTypeIs(recordType), .. Chance(Field(fields, 4)), .. traits, .. filters.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>()]),
                 [new AddKeyword(keyword.Ref)],
                 source);
-            return new Parsed(new KidLine(rule, keyword, recordType, filters.Required, filters.References, filters.Partials, filters.Needles), [.. RuleProblems.Of(rule)]);
+            return new Parsed(new KidLine(rule, keyword, recordType, filters.Required, filters.References, filters.Partials, filters.Needles, filters.SeesEffects), [.. RuleProblems.Of(rule)]);
         }
         catch (FormatException)
         {

@@ -40,7 +40,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))
             .Distinct().ToLookup(p => p.Keyword, p => p.Other);
         _exclusions = [.. _excluding.SelectMany(g => g.Select(o => (g.Key, o)))];
-        _seeingEffects = [.. rules.Lines.Where(l => l.References.Count > 0 && KidFilterField.Carriers.Contains(l.RecordType)).Select(l => l.RecordType)];
+        _seeingEffects = [.. rules.Lines.Where(l => l.SeesEffects).Select(l => l.RecordType)];
         var effects = _seeingEffects.Count > 0;
         Info = KidFramework.Identity.Layer(
             new HashSet<Type> { typeof(AddKeyword) }, new RuntimeStage(ExtenderMessage.SkseDataLoaded, "po3_KeywordItemDistributor.dll"), Strings.LayerDescription,

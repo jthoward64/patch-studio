@@ -136,6 +136,72 @@ public sealed class KidRuntimeLayerTests
     }
 
     [Fact]
+    public void AFormFilterAlsoFindsWhatIsRelatedToTheFormAndIsUndecidedWhereThatCannotBeRead()
+    {
+        var flames = _master.Spells.AddNew("Flames");
+        var tome = _master.Books.AddNew("Tome");
+        tome.Teaches = new BookSpell { Spell = flames.ToLink() };
+        var orc = _master.Races.AddNew("OrcRace");
+        orc.ActorEffect = [flames.ToLink<ISpellRecordGetter>()];
+        var elf = _master.Races.AddNew("ElfRace");
+        var heal = _master.MagicEffects.AddNew("Heal");
+        var potion = _master.Ingestibles.AddNew("Potion");
+        potion.Effects.Add(new Effect { BaseEffect = heal.ToNullableLink(), Data = new EffectData { Magnitude = 1 } });
+        var bread = _master.Ingestibles.AddNew("Bread");
+        var bolt = _master.Projectiles.AddNew("BoltProjectile");
+        var arrow = _master.Ammunitions.AddNew("Arrow");
+        arrow.Projectile.SetTo(bolt);
+        var (hold, town, inn) = (_master.Locations.AddNew("Hold"), _master.Locations.AddNew("Town"), _master.Locations.AddNew("Inn"));
+        town.ParentLocation.SetTo(hold);
+        inn.ParentLocation.SetTo(town);
+        var list = _master.FormLists.AddNew("List");
+        list.Items.Add(heal.ToLink<ISkyrimMajorRecordGetter>());
+        list.Items.Add(bread.ToLink<ISkyrimMajorRecordGetter>());
+        var setting = _master.Statics.AddNew("Static");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        static string Id(IMajorRecordGetter record) => $"0x{record.FormKey.ID:X}~Skyrim.esm";
+        modlist.Files["A_KID.ini"] = $"""
+            Keyword = PS_Teaches|Book|{Id(flames)}
+            Keyword = PS_Casts|Race|{Id(flames)}
+            Keyword = PS_Heals|Potion|{Id(heal)}
+            Keyword = PS_Bolt|Ammo|{Id(bolt)}
+            Keyword = PS_InHold|Location|{Id(hold)}
+            Keyword = PS_Listed|Potion|{Id(list)}
+            Keyword = PS_Static|Potion|{Id(setting)}
+            """;
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        IEnumerable<string> Added(IMajorRecordGetter record) =>
+            layer.ExpandDeclared(modlist.Context(record)).Select(e => ((RuntimeKeyword)((AddKeyword)e.Change).Keyword).EditorId);
+
+        Added(tome).ShouldBeEmpty();
+        Added(orc).ShouldBe(["PS_Casts"]);
+        Added(elf).ShouldBeEmpty();
+        Added(potion).ShouldBe(["PS_Heals", "PS_Listed"], ignoreOrder: true);
+        Added(bread).ShouldBe(["PS_Listed"]);
+        Added(arrow).ShouldBe(["PS_Bolt"]);
+        Added(hold).ShouldBe(["PS_InHold"]);
+        Added(town).ShouldBe(["PS_InHold"]);
+        Added(inn).ShouldBe(["PS_InHold"]);
+        layer.Problems.Count.ShouldBe(2);
+        layer.Problems.ShouldContain(p => p.Text.Contains("relatedForm", StringComparison.Ordinal) && p.Text.Contains("A_KID.ini:1", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.Kind == UnreadKind.Skipped && p.Text.Contains("A_KID.ini:7", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AnEditorIdTheGameKnowsNamesItsFormRatherThanAText()
+    {
+        var orc = _master.Races.AddNew("OrcRace");
+        var tusks = _master.Races.AddNew("TuskRace");
+        tusks.Name = "OrcRace";
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Files["A_KID.ini"] = "Keyword = PS_Orc|Race|OrcRace";
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.ExpandDeclared(modlist.Context(orc)).ShouldHaveSingleItem();
+        layer.ExpandDeclared(modlist.Context(tusks)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void WorkingOutWhichLinesChangedFailingOnceIsWorkedOutAgainNextTime()
     {
         var heavy = _master.Keywords.AddNew("ArmorHeavy");

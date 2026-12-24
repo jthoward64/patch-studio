@@ -10,11 +10,16 @@ namespace PatchStudio.Tests.Views;
 public sealed partial class ThirdPartyNoticesTests
 {
     // the app's own build output, which the build writes the notices into; the test's is laid out the same way under its own project
-    private static string Notices()
+    private static string Shipped(string file)
     {
         var target = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar));
-        return File.ReadAllText(Path.Combine(Repo.Root(), "src", "PatchStudio.App", "bin", target.Parent!.Name, target.Name, "THIRD-PARTY-NOTICES.txt"));
+        return File.ReadAllText(Path.Combine(Repo.Root(), "src", "PatchStudio.App", "bin", target.Parent!.Name, target.Name, file));
     }
+
+    private static string Notices() => Shipped("THIRD-PARTY-NOTICES.txt");
+
+    [Fact]
+    public void TheAppShipsItsOwnLicence() => Shipped("LICENSE").ShouldBe(File.ReadAllText(Path.Combine(Repo.Root(), "LICENSE")));
 
     [Fact]
     public void TheNoticesNameEveryPackageThatShipsAtItsVersion()
@@ -58,6 +63,27 @@ public sealed partial class ThirdPartyNoticesTests
             .ShouldBeEmpty();
     }
 
+    // of what is under lib/, gli/ is there for GLM, whose licence text BodySlide's source does not hold; nifly and BodySlide are under the app's own licence
+    [Fact]
+    public void TheNoticesHoldTheLicencesOfWhatIsCompiledIntoTheBodySlideLibrary()
+    {
+        var root = Repo.Root();
+        var build = File.ReadAllText(Path.Combine(root, "src", "PatchStudio.BodySlide.Native", "CMakeLists.txt"));
+        var notices = Lines(Notices());
+
+        BodySlidePartRegex().Matches(build).Select(m => m.Groups[1].Value).Distinct().ShouldBe(["nifly", "TinyXML-2", "gli"], ignoreOrder: true);
+        SubmoduleRegex().Matches(build).Select(m => m.Groups[1].Value).Distinct().ShouldBe(["BodySlide", "wxWidgets"], ignoreOrder: true);
+
+        var tinyXml = Lines(File.ReadAllText(Path.Combine(root, "external", "BodySlide", "lib", "TinyXML-2", "tinyxml2.h")));
+        notices.ShouldContain(tinyXml[(tinyXml.IndexOf("/*", StringComparison.Ordinal) + 2)..tinyXml.IndexOf("*/", StringComparison.Ordinal)].Trim());
+        foreach (var text in new[] { "licence.txt", "lgpl.txt" })
+        {
+            notices.ShouldContain(Lines(File.ReadAllText(Path.Combine(root, "external", "wxWidgets", "docs", text))).Trim());
+        }
+    }
+
+    private static string Lines(string text) => text.ReplaceLineEndings("\n");
+
     [Fact]
     public void EveryPackagesTextHoldsALicenceNotJustNotices()
     {
@@ -96,6 +122,12 @@ public sealed partial class ThirdPartyNoticesTests
             return false;
         }
     }
+
+    [GeneratedRegex(@"\$\{BODYSLIDE\}/lib/([\w-]+)")]
+    private static partial Regex BodySlidePartRegex();
+
+    [GeneratedRegex(@"/external/(\w+)\)")]
+    private static partial Regex SubmoduleRegex();
 
     // the opening words of each licence the shipped packages come under
     [GeneratedRegex(

@@ -12,9 +12,9 @@ namespace PatchStudio.Core.Export;
 /// <param name="mutator">Changes records of the game.</param>
 /// <param name="keywords">Resolves keywords to forms.</param>
 /// <param name="modlist">The modlist.</param>
-/// <param name="stored">The stored record a carried field of a record is copied from, by the record and the field; null when none is.</param>
+/// <param name="stored">The stored record a carried field of a record is copied from, by the record and the change carrying it; null when none is.</param>
 internal sealed class RecordPatcher(
-    IRecordMutator mutator, KeywordResolver keywords, IModlistContext modlist, Func<Mutagen.Bethesda.Plugins.FormKey, string, IMajorRecordGetter?>? stored = null)
+    IRecordMutator mutator, KeywordResolver keywords, IModlistContext modlist, Func<Mutagen.Bethesda.Plugins.FormKey, CarryField, IMajorRecordGetter?>? stored = null)
 {
     /// <summary>Whether a plugin overriding the record can carry the Edit.</summary>
     public static bool CanCarry(IRecordMutator mutator, Edit edit, IRecordContext target) => edit.Change switch
@@ -51,8 +51,23 @@ internal sealed class RecordPatcher(
     /// <summary>The biped slots the Edits give a record and take off it, which its addons follow.</summary>
     public (IReadOnlySet<int> Added, IReadOnlySet<int> Removed) SlotChange(IRecordContext target, IReadOnlyList<Edit> edits)
     {
-        var before = target.BipedSlots ?? new HashSet<int>();
-        var after = EffectiveContext.Of(target, edits, modlist).BipedSlots ?? new HashSet<int>();
+        if (target.BipedSlots is not { } before)
+        {
+            return (new HashSet<int>(), new HashSet<int>());
+        }
+        IReadOnlySet<int>? after;
+        if (Carried(target, edits) is { Count: > 0 } carried)
+        {
+            var start = (IMajorRecord)target.Record.DeepCopy();
+            CopyIn(start, carried);
+            before = BipedSlotMask.Of(start) ?? new HashSet<int>();
+            after = BipedSlotMask.Of(Patch(target, edits));
+        }
+        else
+        {
+            after = EffectiveContext.Of(target, edits, modlist).BipedSlots;
+        }
+        after ??= new HashSet<int>();
         return (after.Except(before).ToHashSet(), before.Except(after).ToHashSet());
     }
 
@@ -70,16 +85,70 @@ internal sealed class RecordPatcher(
     /// <param name="record">The override, as the load order's version left it.</param>
     /// <param name="target">The record as the load order leaves it.</param>
     /// <param name="edits">Edits targeting the record, in order.</param>
-    /// <remarks>Carried fields go first, so the Edits after them change them as they change any field.</remarks>
+    /// <remarks>A carried field replaces what the Edits before it made of the field, and those after it change it as they change any field.</remarks>
     public void Apply(IMajorRecord record, IRecordContext target, IReadOnlyList<Edit> edits)
     {
-        foreach (var field in edits.Select(e => e.Change).OfType<CarryField>().Select(c => c.Field).Distinct(StringComparer.Ordinal))
+        var carried = Carried(target, edits);
+        if (carried.Count == 0)
         {
-            if (stored?.Invoke(target.FormKey, field) is { } source)
+            Change(record, target, edits);
+            return;
+        }
+        CopyIn(record, carried);
+        List<Edit> others = [.. edits.Where(e => e.Change is not CarryField)];
+        if (others.Count == 0)
+        {
+            return;
+        }
+        var start = (IMajorRecord)record.DeepCopy();
+        var from = new RecordContext(start, target.RecordType, target.Plugin, modlist.FindKeyword);
+        Change(record, from, others);
+        // the fields carried above some Edit, as only the Edits above them leave them
+        foreach (var above in carried.Where(c => c.Below > 0).GroupBy(c => c.Below))
+        {
+            var after = start;
+            if (above.Key < others.Count)
             {
-                FieldCopy.CopyIn(record, source, [field]);
+                after = start.DeepCopy();
+                Change(after, from, [.. others.Skip(above.Key)]);
+            }
+            foreach (var (field, _, _) in above)
+            {
+                FieldCopy.CopyIn(record, after, [field]);
             }
         }
+    }
+
+    // each field a stored record gives, by the last Edit carrying it, with how many Edits of other kinds are below that one
+    private List<(string Field, int Below, IMajorRecordGetter Source)> Carried(IRecordContext target, IReadOnlyList<Edit> edits)
+    {
+        var last = new Dictionary<string, (int Below, CarryField Carry)>(StringComparer.Ordinal);
+        var below = 0;
+        foreach (var edit in edits)
+        {
+            if (edit.Change is CarryField carry)
+            {
+                last[carry.Field] = (below, carry);
+            }
+            else
+            {
+                below++;
+            }
+        }
+        return [.. last.Values.Select(c => (c.Carry.Field, c.Below, Source: stored?.Invoke(target.FormKey, c.Carry))).Where(c => c.Source is not null).Select(c => (c.Field, c.Below, c.Source!))];
+    }
+
+    private static void CopyIn(IMajorRecord record, List<(string Field, int Below, IMajorRecordGetter Source)> carried)
+    {
+        foreach (var (field, _, source) in carried)
+        {
+            FieldCopy.CopyIn(record, source, [field]);
+        }
+    }
+
+    // changes the record, which stands as the context gives it, as Edits carrying no field do
+    private void Change(IMajorRecord record, IRecordContext target, IReadOnlyList<Edit> edits)
+    {
         var effective = EffectiveContext.Of(target, edits, modlist);
         if (KeywordLists.IsKeyworded(record))
         {

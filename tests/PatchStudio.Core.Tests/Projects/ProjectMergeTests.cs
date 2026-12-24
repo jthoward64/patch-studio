@@ -43,7 +43,7 @@ public sealed class ProjectMergeTests
         var makes = merged.Layers.Single(l => l.Name == "Makes");
         makes.Created.ShouldHaveSingleItem().Record.ShouldBe(moved);
         makes.Rules.Select(r => r.Filter).ShouldAllBe(f => f == new FormIs(moved));
-        makes.Rules[1].Changes.ShouldBe([new CarryField("EditorID")]);
+        makes.Rules[1].Changes.ShouldHaveSingleItem().ShouldBeOfType<CarryField>().Field.ShouldBe("EditorID");
         (makes.Mask.Single().Record, makes.Carried.Single().FormKey).ShouldBe((moved, moved));
         merged.Layers.Single(l => l.Name == "Uses").Rules.ShouldBe([Rule.For(new Edit(Cuirass, new AddKeyword(new KeywordForm(moved)))), Linking(moved)]);
         var folders = merged.Stack.OfType<FolderItem>().ToList();

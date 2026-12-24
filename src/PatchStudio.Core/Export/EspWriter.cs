@@ -25,7 +25,7 @@ namespace PatchStudio.Core.Export;
 /// <param name="ids">Where the project's own forms stand; null gives each the lowest free ID.</param>
 /// <param name="layout">How the records are laid out over plugins; null for one full plugin.</param>
 /// <param name="project">The ID stamped into each plugin's header as <see cref="ProjectStamp"/> words it; null stamps nothing.</param>
-/// <param name="stored">The stored record a carried field of a record is copied from, by the record and the field.</param>
+/// <param name="stored">The stored record a carried field of a record is copied from, by the record and the change carrying it.</param>
 public sealed class EspWriter(
     GameRelease release,
     PluginLoadOrder loadOrder,
@@ -35,7 +35,7 @@ public sealed class EspWriter(
     PluginIds? ids = null,
     PluginLayout? layout = null,
     Func<Guid>? project = null,
-    Func<FormKey, string, IMajorRecordGetter?>? stored = null)
+    Func<FormKey, CarryField, IMajorRecordGetter?>? stored = null)
     : IPlacingWriter
 {
     public const string Id = "esp";

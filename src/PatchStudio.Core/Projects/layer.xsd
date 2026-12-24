@@ -868,10 +868,11 @@ SPDX-License-Identifier: GPL-3.0-only
         </xs:complexType>
       </xs:element>
       <xs:element name="notTrait" type="p:TraitChange"/>
-      <!-- a field the layer's stored record carries, in runs/<content>/ -->
+      <!-- a field the layer's stored record carries, in runs/<content>/, and a name for its value -->
       <xs:element name="carryField">
         <xs:complexType>
           <xs:attribute name="field" type="xs:string" use="required"/>
+          <xs:attribute name="value" type="xs:string"/>
         </xs:complexType>
       </xs:element>
     </xs:choice>

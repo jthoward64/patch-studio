@@ -183,7 +183,7 @@ internal sealed class SessionHistory
                     var resolved = TraitGestures.Resolve(
                         step.Actions, [], (soFar, only) => Trial(With(soFar), only), ChangeStages.Of(progress, ChangeStage.Resolving), (trait, records, soFar) => Given(trait, records, With(soFar)));
                     var filled = LayerEdits.Apply(into, id, resolved);
-                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Run = LayerSettings.Stamped(l, step.Run), Carried = step.Carried, Files = step.Files, State = step.State } : l)] };
+                    project = filled with { Layers = [.. filled.Layers.Select(l => l.Id == id ? Filled(l with { Run = LayerSettings.Stamped(l, step.Run) }, step) : l)] };
                 }
                 _history.Do(project);
                 if (active is not null)
@@ -230,7 +230,7 @@ internal sealed class SessionHistory
                 var was = _history.Current.Layers.First(l => l.Id == id).Rules;
                 _history.Do(filled with
                 {
-                    Layers = [.. filled.Layers.Select(l => l.Id == id ? l with { Rules = Reused(was, l.Rules), Carried = step.Carried, Files = step.Files, State = step.State } : l)],
+                    Layers = [.. filled.Layers.Select(l => l.Id == id && Filled(l, step) is var made ? made with { Rules = Reused(was, made.Rules) } : l)],
                 });
             },
             progress,
@@ -248,6 +248,10 @@ internal sealed class SessionHistory
                 }
             });
     }
+
+    // the layer holding what the run gave besides rules
+    private static RulesLayer Filled(RulesLayer layer, GeneratedStep step) =>
+        CarriedValues.Named(layer with { Carried = step.Carried, Files = step.Files, State = step.State });
 
     // the rules, each holding what one of the old held taking that one's place, so a record whose rules are unchanged keeps its replay
     private static List<Contract.Rules.Rule> Reused(IReadOnlyList<Contract.Rules.Rule> old, IReadOnlyList<Contract.Rules.Rule> rules)

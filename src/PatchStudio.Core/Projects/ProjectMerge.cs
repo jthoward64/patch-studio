@@ -102,13 +102,13 @@ public static class ProjectMerge
             copy.RemapLinks(forms);
             carried.Add(copy);
         }
-        return FormRemap.Layer(layer, f => forms.GetValueOrDefault(f, f)) with
+        return CarriedValues.Named(FormRemap.Layer(layer, f => forms.GetValueOrDefault(f, f)) with
         {
             Id = id,
             Carried = carried,
             Run = layer.Run is { } run
                 ? run with { Inputs = run.Inputs with { Asked = run.Inputs.Asked.Where(a => !left.Contains(a)).Select(a => forms.GetValueOrDefault(a, a)).ToHashSet() } }
                 : null,
-        };
+        });
     }
 }

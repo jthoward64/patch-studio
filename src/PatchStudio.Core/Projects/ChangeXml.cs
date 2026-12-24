@@ -85,7 +85,7 @@ internal static class ChangeXml
                 .. Optional(("number", c.Value is NumberValue number ? number.Value.ToString("R", CultureInfo.InvariantCulture) : null)), .. Optional(("text", c.Value is TextValue text ? text.Value : null)),
             ]),
         NotTrait c => Element("notTrait", ("trait", c.Trait)),
-        CarryField c => Element("carryField", ("field", c.Field)),
+        CarryField c => Element("carryField", [("field", c.Field), .. Optional(("value", c.Value))]),
     };
 
     /// <returns>Null when the element is no change this version knows, or is incomplete.</returns>
@@ -154,7 +154,7 @@ internal static class ChangeXml
         "hasTrait" when Text(e, "trait") is { } trait => new HasTrait(
             trait, Text(e, "recipe"), Because(e), ValueOf(e)),
         "notTrait" when Text(e, "trait") is { } trait => new NotTrait(trait),
-        "carryField" when Text(e, "field") is { } field => new CarryField(field),
+        "carryField" when Text(e, "field") is { } field => new CarryField(field, Text(e, "value")),
         _ => null,
     };
 

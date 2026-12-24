@@ -34,7 +34,7 @@ public sealed class CarriedFieldsTests
 
         var layer = session.Project.Layers.Single(l => l.Id == "i");
         layer.Carried.ShouldHaveSingleItem().FormKey.ShouldBe(cuirass.FormKey);
-        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).ShouldBe([new CarryField("EnchantmentAmount"), new CarryField("RagdollConstraintTemplate")], ignoreOrder: true);
+        session.Replay.AllOn[cuirass.FormKey].Select(e => e.Edit.Change).Cast<CarryField>().Select(c => c.Field).ShouldBe(["EnchantmentAmount", "RagdollConstraintTemplate"], ignoreOrder: true);
         IArmorGetter Exported(ProjectSession from, string name)
         {
             from.ExportAs(ExportFormat.Plugin, tree.Path("out"), name);

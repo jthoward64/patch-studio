@@ -72,6 +72,11 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         }
     }
 
+    /// <param name="arguments">The helper's arguments.</param>
+    /// <param name="folder">The folder it starts in.</param>
+    internal static ToolCommand Command(IReadOnlyList<string> arguments, string folder) =>
+        new(Helper, arguments, folder) { Environment = new Dictionary<string, string?> { [AppRuntime.Variable] = AppRuntime.Root } };
+
     private List<string> Applied(Core.Modlists.GameData data, IReadOnlyList<BehaviorPatch> applied, string layer, string run, string output, ToolLog? log, CancellationToken cancel)
     {
         using var pinned = new LayerPins(session.FilesBelow(layer));
@@ -88,10 +93,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         File.WriteAllLines(
             list, [.. applied.Select(p => Path.Combine(shown.Folder, p.Folder, Path.GetFileName(p.Info))), Path.Combine(AppContext.BaseDirectory, "pandora", BehaviorPatches.PandoraFolder, BehaviorPatches.Own, "info.xml")]);
         var (exit, printed) = ToolProcess.Run(
-            new ToolCommand(Helper, [shown.Folder, output, list, problems], run)
-            {
-                Environment = new Dictionary<string, string?> { [AppRuntime.Variable] = AppRuntime.Root },
-            },
+            Command([shown.Folder, output, list, problems], run),
             log: log,
             cancel: cancel);
         List<string> errors = File.Exists(problems) ? [.. File.ReadLines(problems).Where(l => l.Length > 0).Select(l => l.Replace(shown.Folder + Path.DirectorySeparatorChar, "", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal)] : [];

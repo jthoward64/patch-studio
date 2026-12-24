@@ -40,20 +40,20 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      # mounts the data folder programs run on, as on Linux FUSE does
-      - name: Install WinFsp
+      - uses: ./.github/actions/winfsp
         if: runner.os == 'Windows'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Install FUSE
+        if: runner.os == 'Linux'
         run: |
-          gh release download v2.2 --repo winfsp/winfsp --pattern winfsp-2.2.26323.msi
-          $installed = Start-Process msiexec -ArgumentList '/i', 'winfsp-2.2.26323.msi', '/qn' -Wait -PassThru
-          if ($installed.ExitCode -ne 0) { exit $installed.ExitCode }
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y fuse3
       # PGPatcher is built with the runner's vcpkg
       - run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
         shell: bash
       - run: dotnet build PatchStudio.slnx -c Release
       - run: dotnet test --solution PatchStudio.slnx -c Release --no-build
+        env:
+          PATCHSTUDIO_MUST_MOUNT: '1'
 
   manual:
     name: Manual
@@ -102,6 +102,25 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ env.KEEP }}
 
+  windows-check:
+    name: Windows package starts
+    needs: windows
+    # a computer that did not build it, so that nothing is found where it was built
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/winfsp
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: PatchStudio-windows*
+          merge-multiple: true
+      - run: 7z x PatchStudio-windows-x64.7z
+      - run: |
+          $check = Start-Process PatchStudio/PatchStudio.exe -ArgumentList '--self-check' -Wait -PassThru -RedirectStandardOutput check.txt -RedirectStandardError errors.txt
+          Get-Content check.txt, errors.txt
+          exit $check.ExitCode
+
   flatpak:
     name: Flatpak
     # flatpak-builder takes LFS files from 1.4.6, which 24.04 does not have
@@ -113,7 +132,7 @@ jobs:
       - name: Install flatpak-builder
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak flatpak-builder
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak flatpak-builder fuse3 dbus-daemon
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
       - name: Build
         run: |
@@ -124,6 +143,11 @@ jobs:
         run: >-
           flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
           artifacts/flatpak/repo PatchStudio.flatpak dev.jthoward.PatchStudio stable
+      - name: Start it
+        run: |
+          flatpak install --user --noninteractive ./PatchStudio.flatpak
+          # it mounts through the host's session
+          dbus-run-session -- flatpak run dev.jthoward.PatchStudio --self-check
       - uses: actions/upload-artifact@v7
         with:
           path: PatchStudio.flatpak

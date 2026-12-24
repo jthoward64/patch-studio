@@ -12,6 +12,8 @@ each test project loads them from.
 Shared test project setup (xunit.v3, Shouldly, coverlet) lives in `Directory.Build.props` here and applies to every
 project whose name ends in `.Tests`.
 
+Tests that mount a folder are skipped where nothing mounts one; `PATCHSTUDIO_MUST_MOUNT=1` makes that a failure, as in CI.
+
 ## Projects
 
 - `PatchStudio.Core.Tests`: Core, mostly against fake patchers. `SPRIGGIT_CLI` names an installed Spriggit command line

@@ -13,5 +13,10 @@ public static class Mounting
 
     // a container can have fusermount3 and no /dev/fuse
     /// <summary>Whether a folder can be mounted here.</summary>
-    public static bool Works => MountedFolder.CanMount && (!OperatingSystem.IsLinux() || File.Exists("/dev/fuse"));
+    /// <exception cref="InvalidOperationException">It cannot, and <c>PATCHSTUDIO_MUST_MOUNT</c> says that it has to.</exception>
+    public static bool Works => Checked(MountedFolder.CanMount && (!OperatingSystem.IsLinux() || File.Exists("/dev/fuse")), Environment.GetEnvironmentVariable("PATCHSTUDIO_MUST_MOUNT") is "1");
+
+    /// <param name="works">Whether a folder can be mounted.</param>
+    /// <param name="must">Whether one has to be.</param>
+    public static bool Checked(bool works, bool must) => works || (must ? throw new InvalidOperationException(Missing) : false);
 }

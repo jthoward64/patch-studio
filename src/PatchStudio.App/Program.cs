@@ -14,14 +14,18 @@ namespace PatchStudio;
 internal static partial class Program
 {
     [STAThread]
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
+        if (args is [SelfCheck.Argument])
+        {
+            return SelfCheck.Run(Path.Combine(AppContext.BaseDirectory, "patchers"), Console.Out);
+        }
         Languages.Apply(GuiSettings.Load(UserData.Default.Gui).Language);
         using var logging = LogSetup.Start(Console.Out, DebugBuild);
         var version = typeof(Program).Assembly.GetName().Version;
         var log = Log.For("PatchStudio");
         Starting(log, version);
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
 #if DEBUG

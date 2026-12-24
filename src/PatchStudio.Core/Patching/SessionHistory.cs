@@ -53,7 +53,8 @@ internal sealed class SessionHistory
         _history = new ProjectHistory(from.Current, undoLimit);
         _history.Restore(from);
         _files.Keep(_history.Layers);
-        (_records, _replay, _modlist) = (records, new ReplayEngine(records.Known, modlist, records.Of, f => records.Resolved(f)?.RecordType), modlist);
+        (_records, _modlist) = (records, modlist);
+        _replay = NewEngine();
         State = new SessionState(ReplayResult.None, 0, frameworks(() => State.Replay.EditsOn), from.Current, _history.ActiveLayer, [], CanUndo: false, CanRedo: false);
     }
 
@@ -419,7 +420,7 @@ internal sealed class SessionHistory
     {
         var project = _history.Current;
         var writers = _writers();
-        var retyped = LayerRetype.Retype(project, layers, target, State.Replay.ByLayer, writers, Holds);
+        var retyped = LayerRetype.Retype(project, layers, target, EditsOf(State, layers), writers, Holds);
         var moved = retyped.Layers.Count > project.Layers.Count;
         if (moved && project.Layers.FirstOrDefault(l => layers.Contains(l.Id) && l.Run is not null) is { } generated)
         {
@@ -434,10 +435,29 @@ internal sealed class SessionHistory
     {
         var state = State;
         var project = state.Project;
-        var retyped = LayerRetype.Retype(project, layers, target, state.Replay.ByLayer, _writers(), Holds);
+        var retyped = LayerRetype.Retype(project, layers, target, EditsOf(state, layers), _writers(), Holds);
         var made = retyped.Layers.Where(l => !project.Layers.Any(o => o.Id == l.Id)).ToList();
         return (made.Sum(l => l.Rules.Count), made.Sum(l => l.Created.Count), made.FirstOrDefault()?.Target);
     }
+
+    // the Edits by layer, those switched off among the layers replayed as if enabled
+    private ILookup<string, AppliedEdit> EditsOf(SessionState state, IReadOnlyCollection<string> layers)
+    {
+        var order = state.Frameworks.Order;
+        var enabled = state.Project.Enabled(order).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        if (layers.All(enabled.Contains))
+        {
+            return state.Replay.ByLayer;
+        }
+        var project = layers.Aggregate(state.Project, (p, l) => LayerOperations.SetEnabled(p, l, enabled: true));
+        var actions = project.Actions(order);
+        _records.Resolve(actions.SelectMany(ActionTargets.Of));
+        var replay = NewEngine().Apply(actions, state.Frameworks.Patchers, [], masks: LayerMasks.Of(project));
+        _records.Resolve(replay.All.Select(e => e.Edit.Target));
+        return replay.ByLayer;
+    }
+
+    private ReplayEngine NewEngine() => new(_records.Known, _modlist, _records.Of, f => _records.Resolved(f)?.RecordType);
 
     /// <summary>What is wrong with the enabled layers in the state, each with its layer's ID.</summary>
     public IReadOnlyList<(string Layer, Contract.Problem Problem)> LayerProblems(SessionState state) => _layerProblems.GetValue(state, s =>

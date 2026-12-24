@@ -263,6 +263,28 @@ public sealed class FrameworkLayerTests
     }
 
     [Fact]
+    public void RetypingALayerSwitchedOffMovesOutWhatTheNewTargetCannotExpressIntoALayerAlsoSwitchedOff()
+    {
+        using var game = new Game();
+        var keyword = new AddKeyword(new KeywordForm(game.Keyword));
+        var project = Layered with
+        {
+            Layers = [new RulesLayer("p", "Plugin", EspWriter.Id, [new Rule(new FormIs(game.Hood), [keyword, new SetName("Cowl")])], []), new RulesLayer("f", "Lines", Framework)],
+            Stack = [new LayerItem("p", Enabled: false), new LayerItem("f")],
+        };
+        var session = game.Open(project);
+
+        session.RetypeMoves(["p"], Framework).ShouldBe((1, 0, EspWriter.Id));
+        session.Retype(["p"], Framework);
+
+        session.Project.Layers.Single(l => l.Id == "p").Rules.ShouldHaveSingleItem().Changes.ShouldBe([keyword]);
+        var rest = session.Project.Layers.Single(l => l.Id is not ("p" or "f"));
+        rest.Rules.ShouldHaveSingleItem().Changes.ShouldBe([new SetName("Cowl")]);
+        session.Project.Stack.ShouldBe([new LayerItem("p", Enabled: false), new LayerItem(rest.Id, Enabled: false), new LayerItem("f")]);
+        session.Replay.All.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AnEditTheActiveLayersWriterCannotExpressIsRefusedThoughAnotherLayerMakesTheSame()
     {
         using var game = new Game();

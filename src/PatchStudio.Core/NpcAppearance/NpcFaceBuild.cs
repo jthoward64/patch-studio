@@ -134,20 +134,36 @@ public sealed class NpcFaceBuild(ProjectSession session)
             StringComparer.OrdinalIgnoreCase);
         cancel.ThrowIfCancellationRequested();
 
+        // each merged mod's records the faces that can be built reach
+        var reached = merged.ToDictionary(m => m, _ => new HashSet<FormKey>(), StringComparer.OrdinalIgnoreCase);
+        var whole = new List<Chosen>();
+        foreach (var c in chosen)
+        {
+            var walk = walks[c.Option.Mod];
+            var through = walk.Through(Linked(c, faceOf[(c.Option.Plugin, c.Face)])).ToList();
+            if (through.FirstOrDefault(walk.Missing.Contains) is { IsNull: false } missing)
+            {
+                problems.Add(new FaceLinkMissing(c.Npc, missing));
+                continue;
+            }
+            whole.Add(c);
+            reached.GetValueOrDefault(c.Option.Mod)?.UnionWith(through);
+        }
+
         var allocator = StableAllocator.For(project, release, layer);
         var made = merged.Order(StringComparer.OrdinalIgnoreCase).ToDictionary(
             m => m,
-            IReadOnlyDictionary<FormKey, FormKey> (m) => walks[m].Versions.OrderBy(v => v.Key.ToString(), StringComparer.Ordinal)
+            IReadOnlyDictionary<FormKey, FormKey> (m) => walks[m].Versions.Where(v => reached[m].Contains(v.Key)).OrderBy(v => v.Key.ToString(), StringComparer.Ordinal)
                 .ToDictionary(v => v.Key, v => allocator.GetNextFormKey(v.Value.EditorID)),
             StringComparer.OrdinalIgnoreCase);
 
         var content = new PluginContent(release);
         var files = new Dictionary<string, GameFile>(StringComparer.OrdinalIgnoreCase);
-        foreach (var name in made.Keys)
+        foreach (var (name, copies) in made)
         {
-            foreach (var (key, version) in walks[name].Versions.OrderBy(v => v.Key.ToString(), StringComparer.Ordinal))
+            foreach (var (key, version) in walks[name].Versions.Where(v => copies.ContainsKey(v.Key)).OrderBy(v => v.Key.ToString(), StringComparer.Ordinal))
             {
-                var copy = version.Duplicate(made[name][key]);
+                var copy = version.Duplicate(copies[key]);
                 Remap(copy, key, name);
                 content.Add(copy, null);
                 foreach (var path in appearance.Files(copy))
@@ -165,16 +181,10 @@ public sealed class NpcFaceBuild(ProjectSession session)
         var edits = new List<Edit>();
         var looked = new List<string>();
         var retargets = new List<(string Nif, IReadOnlyDictionary<string, string> Textures)>();
-        foreach (var c in chosen)
+        foreach (var c in whole)
         {
             var source = faceOf[(c.Option.Plugin, c.Face)];
             var walk = walks[c.Option.Mod];
-            var through = walk.Through(Linked(c, source)).ToList();
-            if (through.FirstOrDefault(walk.Missing.Contains) is { IsNull: false } missing)
-            {
-                problems.Add(new FaceLinkMissing(c.Npc, missing));
-                continue;
-            }
             var fields = c.Fields;
             var race = appearance.Race(source);
             if (c.Merged && fields.Any(f => f.Name == "Race") && Takes(race.ModKey, c.Option.Mod))

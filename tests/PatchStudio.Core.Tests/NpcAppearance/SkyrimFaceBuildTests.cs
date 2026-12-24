@@ -44,6 +44,9 @@ public sealed class SkyrimFaceBuildTests : IDisposable
 
         var faceA = new SkyrimMod(FaceA, SkyrimRelease.SkyrimSE);
         var races = faceA.FormLists.AddNew("FaceA_HairRaces");
+        var braid = faceA.HeadParts.AddNew("FaceA_Braid");
+        braid.Model = new Model { File = "FaceA\\Braid.nif" };
+        braid.ValidRaces.SetTo(races);
         var hair = faceA.HeadParts.AddNew("FaceA_Hair");
         hair.Model = new Model { File = "FaceA\\Hair.nif" };
         hair.ValidRaces.SetTo(races);
@@ -53,10 +56,11 @@ public sealed class SkyrimFaceBuildTests : IDisposable
         lydia.HeadParts.Add(hair);
         var camilla = faceA.Npcs.GetOrAddAsOverride(_camilla);
         camilla.Height = 0.95f;
+        camilla.HeadParts.Add(braid);
         camilla.HeadParts.Add(new FormKey(FaceA, 0xABC));
         faceA.Npcs.GetOrAddAsOverride(_faendal).Height = 1.1f;
         faceA.Npcs.GetOrAddAsOverride(_hulda).Height = 1.2f;
-        Write("FaceA", faceA, FaceGen(_lydia), Tint(_lydia), "meshes/FaceA/Hair.nif");
+        Write("FaceA", faceA, FaceGen(_lydia), Tint(_lydia), "meshes/FaceA/Hair.nif", "meshes/FaceA/Braid.nif");
         var carry = new SkyrimMod(Carry, SkyrimRelease.SkyrimSE);
         carry.Npcs.GetOrAddAsOverride(_plain).Name = "Plain Jane";
         carry.Npcs.GetOrAddAsOverride(_hulda).Name = "Hulda";
@@ -121,6 +125,15 @@ public sealed class SkyrimFaceBuildTests : IDisposable
         written.Npcs.Select(n => n.FormKey).ShouldBe([_lydia.FormKey, _hulda.FormKey], ignoreOrder: true);
         _built.Problems.OfType<FaceChoiceGone>().ShouldBe([new FaceChoiceGone(_faendal.FormKey, ModKey.FromFileName("Gone.esp"))]);
         _built.Problems.OfType<FaceLinkMissing>().ShouldBe([new FaceLinkMissing(_camilla.FormKey, new FormKey(FaceA, 0xABC))]);
+    }
+
+    [Fact]
+    public void AFaceThatCannotBeBuiltGivesTheModNoneOfItsRecordsAndFiles()
+    {
+        using var written = Written();
+
+        written.HeadParts.Select(h => h.EditorID).ShouldBe(["FaceA_Hair"]);
+        File.Exists(Path.Combine(Mod, "meshes/FaceA/Braid.nif")).ShouldBeFalse();
     }
 
     [Fact]

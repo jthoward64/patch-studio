@@ -53,8 +53,9 @@ internal sealed record FaceWalk(
             {
                 versions[key] = version;
                 List<FormKey> onward = raceLists.Contains(key) ? [] : [.. appearance.Links(version).Where(l => !l.IsNull)];
-                if (appearance.RaceList(version) is { } list && raceLists.Add(list))
+                if (appearance.RaceList(version) is { } list)
                 {
+                    raceLists.Add(list);
                     onward.Add(list);
                 }
                 links[key] = onward;

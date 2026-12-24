@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Projects;
+
 namespace PatchStudio.Tools;
 
 /// <summary>A display of its own, which nobody sees, for one program with windows; without a compositor that can make one it opens them on the user's.</summary>
@@ -69,9 +71,9 @@ public sealed class HiddenDisplay : IDisposable
 
     public void Dispose()
     {
-        if (_runtime is not null && Directory.Exists(_runtime))
+        if (_runtime is not null)
         {
-            Directory.Delete(_runtime, recursive: true);
+            StagingFolder.Remove(_runtime);
         }
     }
 

@@ -1,43 +1,74 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Projects;
+
 namespace PatchStudio.Tools;
 
 /// <summary>The folder a program is run in and keeps things in between runs, held by one PatchStudio at a time.</summary>
 public sealed class ToolCache : IDisposable
 {
+    private const string Runs = "run";
+
     private readonly FileStream _held;
 
-    private ToolCache(string root, Func<string, IWindowsHost>? host)
+    private string _run;
+
+    private ToolCache(string root)
     {
-        Root = Directory.CreateDirectory(root).FullName;
-        _held = new FileStream(Path.Combine(Root, "lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        (Root, _run) = (root, Path.Combine(root, Runs));
+        _held = new FileStream(Path.Combine(root, "lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    private void Start(Func<string, IWindowsHost>? host)
+    {
         // what a run that was killed left
         Clean();
-        Host = host?.Invoke(Root);
+        if (Directory.Exists(_run))
+        {
+            _run += $"-{Guid.NewGuid():N}"[..9];
+        }
+        if (host is not null)
+        {
+            Host = host(Root);
+        }
     }
 
     public string Root { get; }
 
-    public IWindowsHost Host => field ?? throw new InvalidOperationException("No Windows program runs in it");
+    public IWindowsHost Host { get => field ?? throw new InvalidOperationException("No Windows program runs in it"); private set; }
 
     /// <param name="root">The folder.</param>
     /// <param name="host">Makes what Windows programs run on, given a folder for what it keeps, the only one they see; null when none runs in it.</param>
     /// <returns>Null while another PatchStudio uses it.</returns>
+    /// <exception cref="IOException">It cannot be made.</exception>
     public static ToolCache? Hold(string root, Func<string, IWindowsHost>? host)
     {
+        var folder = Directory.CreateDirectory(root).FullName;
+        ToolCache? starting = null;
         try
         {
-            return new(root, host);
+            try
+            {
+                starting = new(folder);
+            }
+            catch (IOException)
+            {
+                return null;
+            }
+            starting.Start(host);
+            var started = starting;
+            starting = null;
+            return started;
         }
-        catch (IOException)
+        finally
         {
-            return null;
+            starting?.Dispose();
         }
     }
 
-    /// <summary>An empty folder that goes with this run.</summary>
-    public string Run(string name) => Directory.CreateDirectory(Path.Combine(Root, "run", name)).FullName;
+    /// <summary>A folder that goes with this run, empty when it is first asked for.</summary>
+    public string Run(string name) => Directory.CreateDirectory(Path.Combine(_run, name)).FullName;
 
     public void Dispose()
     {
@@ -47,10 +78,9 @@ public sealed class ToolCache : IDisposable
 
     private void Clean()
     {
-        var run = Path.Combine(Root, "run");
-        if (Directory.Exists(run))
+        foreach (var run in Directory.GetDirectories(Root, Runs + "-*").Append(Path.Combine(Root, Runs)))
         {
-            Directory.Delete(run, recursive: true);
+            StagingFolder.Remove(run);
         }
     }
 }

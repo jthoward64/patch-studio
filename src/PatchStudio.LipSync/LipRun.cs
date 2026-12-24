@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using PatchStudio.Core;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 using PatchStudio.Core.Voice;
 using PatchStudio.Tools;
 
@@ -75,7 +76,7 @@ internal sealed class LipRun(GameData data, LipProgram program, ToolCache kept)
         }
         finally
         {
-            Directory.Delete(run, recursive: true);
+            StagingFolder.Remove(run);
         }
     }
 

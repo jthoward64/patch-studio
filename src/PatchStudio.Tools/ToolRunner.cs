@@ -28,7 +28,8 @@ public sealed class ToolRunner(ProjectSession session, string cache)
     {
         ArgumentNullException.ThrowIfNull(tool);
         var records = session.NewLayerInputs(again);
-        var folder = Directory.CreateDirectory(Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"))).FullName;
+        using var staging = StagingFolder.In(Path.Combine(cache, "runs"));
+        var folder = staging.Path;
         var (files, state) = (LayerFolder.In(session.LayerRoot), LayerFolder.In(session.LayerRoot));
         var (written, kept) = (LayerFiles.None, LayerFiles.None);
         try
@@ -80,7 +81,6 @@ public sealed class ToolRunner(ProjectSession session, string cache)
         {
             Discard(files, written);
             Discard(state, kept);
-            Directory.Delete(folder, recursive: true);
         }
     }
 

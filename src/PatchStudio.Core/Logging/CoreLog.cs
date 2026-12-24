@@ -116,6 +116,9 @@ internal static partial class CoreLog
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read {Path}: {Problem}")]
     public static partial void DocumentUnreadable(this ILogger logger, string path, Contract.Problem problem);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not remove all of {Folder}")]
+    public static partial void FolderLeft(this ILogger logger, string folder, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Wrote {Path}")]
     public static partial void DocumentWritten(this ILogger logger, string path);
 }

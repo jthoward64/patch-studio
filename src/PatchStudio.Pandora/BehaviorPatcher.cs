@@ -50,7 +50,8 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         var (data, patches) = known;
         var applied = BehaviorPatches.Applied(patches, patching);
         var print = BehaviorInputs.Print(known, applied, session.FilesBelow(layer));
-        var run = Directory.CreateDirectory(Path.Combine(cache, "pandora", Guid.NewGuid().ToString("N"))).FullName;
+        using var staging = StagingFolder.In(Path.Combine(cache, "pandora"));
+        var run = staging.Path;
         var made = LayerFolder.In(session.LayerRoot);
         try
         {
@@ -70,7 +71,6 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         finally
         {
             made.Discard();
-            Directory.Delete(run, recursive: true);
         }
     }
 

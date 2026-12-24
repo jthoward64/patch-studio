@@ -3,6 +3,7 @@
 
 using System.IO.Compression;
 using System.Security.Cryptography;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Tools;
 
@@ -31,35 +32,28 @@ public sealed class ToolDownloads(HttpClient http, string folder)
             return there;
         }
         // beside where it ends up, so that it can be moved there whole
-        var work = Path.Combine(folder, tool.Name, $".{Guid.NewGuid():N}");
-        Directory.CreateDirectory(work);
-        try
+        using var staging = StagingFolder.In(Path.Combine(folder, tool.Name));
+        var work = staging.Path;
+        var archive = Path.Combine(work, "archive");
+        await FetchAsync(tool, archive, progress, cancel).ConfigureAwait(false);
+        var unpacked = Path.Combine(work, "files");
+        Directory.CreateDirectory(unpacked);
+        await ZipFile.ExtractToDirectoryAsync(archive, unpacked, cancel).ConfigureAwait(false);
+        if (Find(unpacked, tool) is not { } program)
         {
-            var archive = Path.Combine(work, "archive");
-            await FetchAsync(tool, archive, progress, cancel).ConfigureAwait(false);
-            var unpacked = Path.Combine(work, "files");
-            Directory.CreateDirectory(unpacked);
-            await ZipFile.ExtractToDirectoryAsync(archive, unpacked, cancel).ConfigureAwait(false);
-            if (Find(unpacked, tool) is not { } program)
-            {
-                throw new InvalidDataException($"{tool.Program} is not in {tool.File}");
-            }
-            if (Directory.Exists(kept))
-            {
-                Directory.Delete(kept, recursive: true);
-            }
-            if (!OperatingSystem.IsWindows())
-            {
-                // a .zip made on Windows does not say it is a program
-                File.SetUnixFileMode(program, File.GetUnixFileMode(program) | UnixFileMode.UserExecute);
-            }
-            Directory.Move(unpacked, kept);
-            return Find(kept, tool)!;
+            throw new InvalidDataException($"{tool.Program} is not in {tool.File}");
         }
-        finally
+        if (Directory.Exists(kept))
         {
-            Directory.Delete(work, recursive: true);
+            Directory.Delete(kept, recursive: true);
         }
+        if (!OperatingSystem.IsWindows())
+        {
+            // a .zip made on Windows does not say it is a program
+            File.SetUnixFileMode(program, File.GetUnixFileMode(program) | UnixFileMode.UserExecute);
+        }
+        Directory.Move(unpacked, kept);
+        return Find(kept, tool)!;
     }
 
     private async Task FetchAsync(ToolDownload tool, string archive, IProgress<double>? progress, CancellationToken cancel)

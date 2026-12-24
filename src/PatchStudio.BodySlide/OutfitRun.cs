@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using PatchStudio.BodySlide.Helper;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
 
 namespace PatchStudio.BodySlide;
@@ -67,43 +68,37 @@ public sealed class OutfitRun(GameData data, string cache, string? helper = null
 
     private (Dictionary<OutfitBuild, string?> Ended, HashSet<OutfitBuild> Underway) Once(IReadOnlyList<OutfitBuild> builds, string output, Action<int> started, ToolLog? log, CancellationToken cancel)
     {
-        var run = Directory.CreateDirectory(Path.Combine(cache, "runs", Guid.NewGuid().ToString("N"))).FullName;
+        using var staging = StagingFolder.In(Path.Combine(cache, "runs"));
+        var run = staging.Path;
         log?.Name(output, ToolFolder.Output);
         log?.Name(run, ToolFolder.Temp);
-        try
+        var (request, record) = (Path.Combine(run, "request"), Path.Combine(run, "log"));
+        using (var file = File.Create(request))
         {
-            var (request, record) = (Path.Combine(run, "request"), Path.Combine(run, "log"));
-            using (var file = File.Create(request))
-            {
-                JsonSerializer.Serialize(file, BuildRequests.Of(data, output, [.. builds.Select(b => BuildRequests.Of(data, b)!)]), BuildRequestJson.Default.BuildRequest);
-            }
-            var (exit, printed) = ToolProcess.Run(
-                BuildRequests.Helper(helper, [request, record], run),
-                _ =>
-                {
-                    started(Read(record).Count(l => l[0] == "start"));
-                    return null;
-                },
-                log: log,
-                cancel: cancel);
-            var (ended, underway) = (new Dictionary<OutfitBuild, string?>(), new HashSet<OutfitBuild>());
-            foreach (var line in Read(record))
-            {
-                var build = builds[int.Parse(line[1], CultureInfo.InvariantCulture)];
-                if (line[0] == "start")
-                {
-                    underway.Add(build);
-                    continue;
-                }
-                underway.Remove(build);
-                ended[build] = line[0] == "built" ? null : line.ElementAtOrDefault(2) ?? "";
-            }
-            return exit == 0 || ended.Count > 0 || underway.Count > 0 ? (ended, underway) : throw new ToolFailedException(printed, printed);
+            JsonSerializer.Serialize(file, BuildRequests.Of(data, output, [.. builds.Select(b => BuildRequests.Of(data, b)!)]), BuildRequestJson.Default.BuildRequest);
         }
-        finally
+        var (exit, printed) = ToolProcess.Run(
+            BuildRequests.Helper(helper, [request, record], run),
+            _ =>
+            {
+                started(Read(record).Count(l => l[0] == "start"));
+                return null;
+            },
+            log: log,
+            cancel: cancel);
+        var (ended, underway) = (new Dictionary<OutfitBuild, string?>(), new HashSet<OutfitBuild>());
+        foreach (var line in Read(record))
         {
-            Directory.Delete(run, recursive: true);
+            var build = builds[int.Parse(line[1], CultureInfo.InvariantCulture)];
+            if (line[0] == "start")
+            {
+                underway.Add(build);
+                continue;
+            }
+            underway.Remove(build);
+            ended[build] = line[0] == "built" ? null : line.ElementAtOrDefault(2) ?? "";
         }
+        return exit == 0 || ended.Count > 0 || underway.Count > 0 ? (ended, underway) : throw new ToolFailedException(printed, printed);
     }
 
     // whole lines only

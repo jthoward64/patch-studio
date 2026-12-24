@@ -28,8 +28,7 @@ public sealed class LayerFolder : ILayerContent
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the folder owns it until released")]
     public static LayerFolder In(string root)
     {
-        StagingFolder.Sweep(root);
-        var staging = new StagingFolder(root);
+        var staging = StagingFolder.In(root);
         return new LayerFolder(Directory.CreateDirectory(Path.Combine(staging.Path, "files")).FullName, staging);
     }
 

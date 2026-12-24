@@ -156,6 +156,32 @@ public sealed class CustomToolTests : IDisposable
         texts["ini.txt"].ShouldContain("Skyrim.ini");
     }
 
+    // the tests that set it are skipped on Windows
+    private static void Mode(string path, UnixFileMode mode)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(path, mode);
+        }
+    }
+
+    [Fact]
+    public void ARunFolderThatCannotBeRemovedKeepsWhatWasMadeAndGoesWithALaterRun()
+    {
+        if (OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess)
+        {
+            Assert.Skip("It takes a folder its owner cannot empty.");
+        }
+        var session = Open();
+
+        Run(session, """echo made > made.txt; mkdir "$4/held"; echo x > "$4/held/a"; chmod 500 "$4/held" """).Files.List.Keys.ShouldBe(["made.txt"]);
+
+        var left = Directory.EnumerateDirectories(_tree.Path("cache/runs")).ShouldHaveSingleItem();
+        Mode(Path.Combine(left, "ini", "held"), UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Run(session, "echo again > again.txt").Files.List.Keys.ShouldBe(["again.txt"]);
+        Directory.EnumerateFileSystemEntries(_tree.Path("cache/runs")).ShouldBeEmpty();
+    }
+
     [Fact]
     public void AReadOnlySettingsFileOfTheGameIsHandedOverAsOneThatCanBeWrittenEveryTime()
     {

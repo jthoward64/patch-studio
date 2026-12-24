@@ -41,6 +41,7 @@
   </Target>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
+    <InternalsVisibleTo Include="PatchStudio.BodySlide" />
     <InternalsVisibleTo Include="PatchStudio.DynDolod" />
     <InternalsVisibleTo Include="PatchStudio.LipSync" />
     <InternalsVisibleTo Include="PatchStudio.Pandora" />

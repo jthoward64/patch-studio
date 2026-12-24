@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.Concurrent;
+using PatchStudio.Core.Caching;
+using PatchStudio.Core.Logging;
 
 namespace PatchStudio.Core.Projects;
 
@@ -19,16 +21,10 @@ internal sealed class StagingFolder : IDisposable
 
     static StagingFolder() => AppDomain.CurrentDomain.ProcessExit += (_, _) =>
     {
-        foreach (var folder in Open.Keys)
+        // one with a folder still mounted in it is left to the next sweep
+        foreach (var folder in Open.Keys.Where(f => !Directory.Exists(System.IO.Path.Combine(f.Path, CacheFolder.Mounted))))
         {
-            try
-            {
-                folder.Dispose();
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // the next sweep takes it
-            }
+            folder.Dispose();
         }
     };
 
@@ -50,13 +46,30 @@ internal sealed class StagingFolder : IDisposable
         {
             return;
         }
+        using (_held)
+        {
+            Remove(Path);
+        }
+    }
+
+    /// <summary>A new one, after those that processes that ended left beside it are gone.</summary>
+    /// <param name="root">As the constructor takes it.</param>
+    public static StagingFolder In(string root)
+    {
+        Sweep(root);
+        return new(root);
+    }
+
+    /// <summary>Removes a folder, or what of it nothing holds open; what is left is for a later sweep.</summary>
+    public static void Remove(string path)
+    {
         try
         {
-            Delete(Path);
+            Delete(path);
         }
-        finally
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _held.Dispose();
+            Log.For<StagingFolder>().FolderLeft(path, e);
         }
     }
 

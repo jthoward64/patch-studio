@@ -3,6 +3,7 @@
 
 using PatchStudio.Core;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
 
 namespace PatchStudio.BodySlide;
@@ -31,7 +32,8 @@ public sealed class OutfitPreview(Func<string> cache, string? helper = null) : I
         var outfit = BuildRequests.Of(data, shown) ?? throw new ProblemException($"{build.Outfit.Id.File} is gone");
         lock (_turn)
         {
-            var folder = Directory.CreateDirectory(Path.Combine(cache(), "previews", Guid.NewGuid().ToString("N"))).FullName;
+            using var staging = StagingFolder.In(Path.Combine(cache(), "previews"));
+            var folder = staging.Path;
             try
             {
                 var reason = Ask(BuildRequests.Of(data, folder, [outfit]));
@@ -42,10 +44,6 @@ public sealed class OutfitPreview(Func<string> cache, string? helper = null) : I
             catch (ToolFailedException stopped)
             {
                 throw new ProblemException(stopped.Message, stopped);
-            }
-            finally
-            {
-                Directory.Delete(folder, recursive: true);
             }
         }
     }

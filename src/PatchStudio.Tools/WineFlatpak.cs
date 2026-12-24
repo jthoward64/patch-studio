@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Globalization;
+using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Tools;
 
@@ -125,31 +126,24 @@ public sealed class WineFlatpak(string folder) : IWindowsHost
     public void RunAll(IReadOnlyList<IReadOnlyList<WindowsRun>> queues, Action<WindowsRun, int> ended, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(queues);
-        var lists = Directory.CreateDirectory(Path.Combine(folder, "queues", Guid.NewGuid().ToString("N"))).FullName;
-        try
+        using var staging = StagingFolder.In(Path.Combine(folder, "queues"));
+        List<string> files = [];
+        foreach (var queue in queues)
         {
-            List<string> files = [];
-            foreach (var queue in queues)
+            files.Add(Path.Combine(staging.Path, $"{files.Count}"));
+            File.WriteAllText(files[^1], QueueOf(queue));
+        }
+        ToolProcess.Run(
+            Flatpak(["--command=bash"], ["-c", Queues, "bash", .. files]),
+            answer: line =>
             {
-                files.Add(Path.Combine(lists, $"{files.Count}"));
-                File.WriteAllText(files[^1], QueueOf(queue));
-            }
-            ToolProcess.Run(
-                Flatpak(["--command=bash"], ["-c", Queues, "bash", .. files]),
-                answer: line =>
+                if (line.Split(' ') is [var queue, var run, var exit])
                 {
-                    if (line.Split(' ') is [var queue, var run, var exit])
-                    {
-                        ended(queues[int.Parse(queue, CultureInfo.InvariantCulture)][int.Parse(run, CultureInfo.InvariantCulture)], int.Parse(exit, CultureInfo.InvariantCulture));
-                    }
-                    return null;
-                },
-                cancel: cancel);
-        }
-        finally
-        {
-            Directory.Delete(lists, recursive: true);
-        }
+                    ended(queues[int.Parse(queue, CultureInfo.InvariantCulture)][int.Parse(run, CultureInfo.InvariantCulture)], int.Parse(exit, CultureInfo.InvariantCulture));
+                }
+                return null;
+            },
+            cancel: cancel);
     }
 
     /// <inheritdoc/>

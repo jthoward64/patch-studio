@@ -100,10 +100,6 @@ public static class LayerOperations
     public static Project Choose(Project project, string layer, FieldPicks picks) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Derived is DerivedLayer.RestoredFields ? l with { Picks = picks } : l)] };
 
-    /// <summary>Moves the layer to the bottom of the stack, keeping whether it is enabled.</summary>
-    public static Project MoveToBottom(Project project, string layer) =>
-        StackOrder.Layers(project.Stack).FirstOrDefault(l => l.Layer == layer) is { } item ? project with { Stack = [item, .. Without(project.Stack, layer)] } : project;
-
     public static Project SetEnabled(Project project, string layer, bool enabled) => project with { Stack = Map(project.Stack, layer, l => l with { Enabled = enabled }) };
 
     public static Project Rename(Project project, string layer, string name) =>

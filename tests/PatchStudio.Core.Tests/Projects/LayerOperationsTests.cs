@@ -70,7 +70,6 @@ public sealed class LayerOperationsTests
         Order(LayerOperations.MoveAbove(Stacked, "d", "a")).ShouldBe("a,d,b,(c)");
         Order(LayerOperations.MoveAbove(Stacked, "a", "b")).ShouldBe("b,a,(c),d");
         ((FolderItem)LayerOperations.MoveAbove(Stacked, "a", "b").Stack[0]).Items.Count.ShouldBe(3);
-        Order(LayerOperations.MoveToBottom(Stacked, "d")).ShouldBe("d,a,b,(c)");
         LayerOperations.MoveAbove(Stacked, "b", "b").ShouldBeSameAs(Stacked);
     }
 

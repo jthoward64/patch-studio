@@ -24,15 +24,10 @@ internal static class MetaIni
         string? Text(string key) => ini.Get("General/" + key) is { Length: > 0 } value ? value : null;
         int? Id(string key) => int.TryParse(ini.Get(key), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
-        var customUrl = string.Equals(ini.Get("General/hasCustomURL"), "true", StringComparison.OrdinalIgnoreCase)
-            && Uri.TryCreate(Text("url"), UriKind.Absolute, out var url)
-                ? url
-                : null;
         return new ModMetadata(name)
         {
             NexusId = Id("General/modid"),
             Version = Text("version"),
-            CustomUrl = customUrl,
         };
     }
 }

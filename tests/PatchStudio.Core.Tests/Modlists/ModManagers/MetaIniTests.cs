@@ -44,15 +44,4 @@ public sealed class MetaIniTests
         using var tree = new TempTree();
         MetaIni.Read("Plain", tree.Dir("Mod")).ShouldBe(new ModMetadata("Plain"));
     }
-
-    [Fact]
-    public void CustomUrlOnlyWhenFlagged()
-    {
-        using var tree = new TempTree();
-        tree.File("A/meta.ini", "[General]\nurl=https://example.org/a\nhasCustomURL=true\n");
-        tree.File("B/meta.ini", "[General]\nurl=https://example.org/b\nhasCustomURL=false\n");
-
-        MetaIni.Read("A", tree.Path("A")).CustomUrl.ShouldBe(new Uri("https://example.org/a"));
-        MetaIni.Read("B", tree.Path("B")).CustomUrl.ShouldBeNull();
-    }
 }

@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
-
 namespace PatchStudio.Core.Modlists;
 
 /// <summary>What a mod manager recorded about a mod. Everything but the name is optional.</summary>
@@ -12,13 +10,4 @@ public sealed record ModMetadata(string Name)
     public int? NexusId { get; init; }
 
     public string? Version { get; init; }
-
-    /// <summary>A URL the user set in place of the Nexus page.</summary>
-    public Uri? CustomUrl { get; init; }
-
-    /// <param name="nexusGameDomain">The game's Nexus Mods domain, such as <c>skyrimspecialedition</c>.</param>
-    public Uri? Url(string nexusGameDomain) =>
-        CustomUrl ?? (NexusId is { } id
-            ? new Uri($"https://www.nexusmods.com/{nexusGameDomain}/mods/{id.ToString(CultureInfo.InvariantCulture)}")
-            : null);
 }

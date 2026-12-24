@@ -13,9 +13,6 @@ internal static class DataPath
     /// <summary>The folder holding a path, or <c>""</c> at the root.</summary>
     public static string Parent(string path) => path.LastIndexOf('/', StringComparison.Ordinal) is var slash and > 0 ? path[..slash] : "";
 
-    /// <summary>The first folder of a path, or null for a file at the root.</summary>
-    public static string? TopFolder(string path) => path.IndexOf('/', StringComparison.Ordinal) is var slash and > 0 ? path[..slash] : null;
-
     /// <summary>The data path of a file a record names relative to a folder of the data folder; null for none.</summary>
     /// <param name="folder">Such as <c>Meshes</c>.</param>
     /// <param name="file">Either separator; may name the folder too, or be a full path on its author's machine.</param>

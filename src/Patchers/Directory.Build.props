@@ -5,7 +5,8 @@
   <PropertyGroup>
     <PatcherLibrary>$(MSBuildProjectName.StartsWith('PatchStudio.Patchers.'))</PatcherLibrary>
     <RootNamespace>PatchStudio.Patchers.$(MSBuildProjectName)</RootNamespace>
-    <PatcherOutput>$(MSBuildThisFileDirectory)../../artifacts/patchers/</PatcherOutput>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <PatcherOutput>$(MSBuildThisFileDirectory)../../artifacts/patchers/$(Configuration)/</PatcherOutput>
   </PropertyGroup>
   <PropertyGroup Condition="'$(PatcherLibrary)' != 'true'">
     <EnableDynamicLoading>true</EnableDynamicLoading>

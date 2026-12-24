@@ -1,19 +1,35 @@
 <Project>
   <!-- builds every patcher and copies it to patchers/<Name>/ beside the output, and the Kit they share beside the host -->
   <ItemGroup>
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Patchers/*/*.csproj" Exclude="$(MSBuildThisFileDirectory)../src/Patchers/*/PatchStudio.Patchers.*.csproj" ReferenceOutputAssembly="false" />
+    <Patcher Include="$(MSBuildThisFileDirectory)../src/Patchers/*/*.csproj" Exclude="$(MSBuildThisFileDirectory)../src/Patchers/*/PatchStudio.Patchers.*.csproj" />
+    <ProjectReference Include="@(Patcher)" ReferenceOutputAssembly="false" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../src/Patchers/Kit/PatchStudio.Patchers.Kit.csproj" />
   </ItemGroup>
-  <Target Name="CopyPatchers" AfterTargets="Build">
+  <!-- what is there of patchers and files no longer built goes -->
+  <Target Name="FindPatchers">
     <ItemGroup>
-      <_PatcherFiles Include="$(MSBuildThisFileDirectory)../artifacts/patchers/**/*" />
+      <_PatcherFiles Include="$(MSBuildThisFileDirectory)../artifacts/patchers/$(Configuration)/%(Patcher.Filename)/**/*">
+        <Place>%(Patcher.Filename)</Place>
+      </_PatcherFiles>
+      <_PatcherFiles Update="@(_PatcherFiles)" To="patchers/%(Place)/%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
-    <Copy SourceFiles="@(_PatcherFiles)" DestinationFiles="@(_PatcherFiles->'$(OutDir)patchers/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
-  <Target Name="PublishPatchers" AfterTargets="Publish">
+  <Target Name="CopyPatchers" AfterTargets="Build" DependsOnTargets="FindPatchers">
     <ItemGroup>
-      <_PublishedPatcherFiles Include="$(MSBuildThisFileDirectory)../artifacts/patchers/**/*" />
+      <_StalePatcherFiles Include="$(OutDir)patchers/**/*" Exclude="@(_PatcherFiles->'$(OutDir)%(To)')" />
+      <_StalePatchers Include="$([System.IO.Directory]::GetDirectories('$(OutDir)patchers'))" Exclude="@(Patcher->'$(OutDir)patchers/%(Filename)')" Condition="Exists('$(OutDir)patchers')" />
     </ItemGroup>
-    <Copy SourceFiles="@(_PublishedPatcherFiles)" DestinationFiles="@(_PublishedPatcherFiles->'$(PublishDir)patchers/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Delete Files="@(_StalePatcherFiles)" />
+    <RemoveDir Directories="@(_StalePatchers)" />
+    <Copy SourceFiles="@(_PatcherFiles)" DestinationFiles="@(_PatcherFiles->'$(OutDir)%(To)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishPatchers" AfterTargets="Publish" DependsOnTargets="FindPatchers">
+    <ItemGroup>
+      <_StalePublishedPatcherFiles Include="$(PublishDir)patchers/**/*" Exclude="@(_PatcherFiles->'$(PublishDir)%(To)')" />
+      <_StalePublishedPatchers Include="$([System.IO.Directory]::GetDirectories('$(PublishDir)patchers'))" Exclude="@(Patcher->'$(PublishDir)patchers/%(Filename)')" Condition="Exists('$(PublishDir)patchers')" />
+    </ItemGroup>
+    <Delete Files="@(_StalePublishedPatcherFiles)" />
+    <RemoveDir Directories="@(_StalePublishedPatchers)" />
+    <Copy SourceFiles="@(_PatcherFiles)" DestinationFiles="@(_PatcherFiles->'$(PublishDir)%(To)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

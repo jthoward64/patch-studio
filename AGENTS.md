@@ -8,7 +8,7 @@ An interactive studio for hand-authoring patches to records of any type in Skyri
 - `src/PatchStudio.Contract`: the patcher API, the only published one (XML docs required, CS1591 on).
 - `src/PatchStudio.Core`: modlists, records, projects, patching, export, mesh shape.
 - `src/PatchStudio.App`: the Avalonia app.
-- `src/Patchers/<Name>`: one project per patcher, built to `artifacts/patchers/<Name>/` and loaded at runtime in its own
+- `src/Patchers/<Name>`: one project per patcher, built to `artifacts/patchers/<Configuration>/<Name>/` and loaded at runtime in its own
   context; the host supplies the contract, Mutagen and `Kit` (`PatchStudio.Patchers.Kit`), the library every
   patcher shares. Each patcher words its own text from its own `Strings.resx`.
 - `tests/`: see `tests/README.md` for what each test project covers and the env vars that switch on the heavy ones.

@@ -32,7 +32,8 @@ public sealed class OutfitResetTests
         var armor = session.Records.Kind("Armor");
         Present(session, top.FormKey).ShouldBe(["outfit:AND_Bra"]);
 
-        session.Do(OutfitReset.Of(session, session.Contexts(armor, [.. session.Records.Catalog(armor).Records.Where(r => r.FormKey == top.FormKey)]), new HashSet<string> { "outfit:AND_Bra", "outfit:AND_ArmorTop" }));
+        var records = session.Contexts(armor, [.. session.Records.Catalog(armor).Records.Where(r => r.FormKey == top.FormKey)]);
+        session.Edit(p => OutfitReset.Of(session, p, records, new HashSet<string> { "outfit:AND_Bra", "outfit:AND_ArmorTop" }).Apply(p));
 
         Present(session, top.FormKey).ShouldBe(["outfit:AND_ArmorTop"]);
         Present(session, other.FormKey).ShouldBe(["outfit:AND_Bra"]);

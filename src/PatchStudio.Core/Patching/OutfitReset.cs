@@ -3,7 +3,6 @@
 
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Contract.Rules;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
@@ -12,13 +11,14 @@ namespace PatchStudio.Core.Patching;
 public static class OutfitReset
 {
     /// <returns>
-    /// The records taken out of the project's rules naming few records that apply or take off any of the Traits, or add or remove any keyword they
-    /// add, the rules' other changes kept; rules over a filter or many records stay.
+    /// The records taken out of each enabled hand-made layer's rules naming few records that apply or take off any of the Traits, or add or remove any
+    /// keyword they add, the rules' other changes kept, and the generated layers with such rules; rules over a filter or many records stay.
     /// </returns>
-    /// <param name="session">The project.</param>
+    /// <param name="session">The project's session.</param>
+    /// <param name="project">The project as it stands.</param>
     /// <param name="records">The records.</param>
     /// <param name="traits">The Traits saying facts of outfits, by qualified name.</param>
-    public static IReadOnlyList<ProjectAction> Of(ProjectSession session, IReadOnlyList<IRecordContext> records, IReadOnlySet<string> traits)
+    public static ClearedEdits Of(ProjectSession session, Project project, IReadOnlyList<IRecordContext> records, IReadOnlySet<string> traits)
     {
         var found = traits.Select(session.Patchers.FindTrait).OfType<SessionTrait>().ToList();
         var keywords = records.SelectMany(r => found.SelectMany(t => TraitKeywords.Added(t, r))).ToHashSet();
@@ -30,7 +30,7 @@ public static class OutfitReset
             RemoveKeyword remove => keywords.Contains(remove.Keyword),
             _ => false,
         };
-        IReadOnlyList<Rule> few = [.. session.Replay.Rules.Where(r => FormSets.Named(r.Filter)?.Forms is { Count: <= TraitGestures.Few })];
-        return [.. TraitGestures.TakeBack(few, [.. records.Select(r => r.FormKey)], Outfit)];
+        return ProjectEdits.Clear(
+            project, session.LayerOrder, [.. records.Select(r => r.FormKey)], Outfit, r => FormSets.Named(r.Filter)?.Forms is { Count: <= TraitGestures.Few });
     }
 }

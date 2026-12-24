@@ -30,6 +30,7 @@ internal sealed class TraitsTab : IDisposable
     private readonly Func<Task<ProjectSession>> _session;
     private readonly ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> _act;
     private readonly ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> _plan;
+    private readonly ReactiveCommand<Func<ProjectSession, Project, ClearedEdits>, Unit>? _clear;
     private readonly CompositeDisposable _subscriptions = [];
     private readonly ShownRequests<TraitsTarget> _requests = new() { IsShown = true };
     private readonly Action<string[]> _problems;
@@ -56,14 +57,16 @@ internal sealed class TraitsTab : IDisposable
     /// <param name="folds">What is folded away, shared with the project's other Traits tabs.</param>
     /// <param name="presets">The user's presets.</param>
     /// <param name="syncsOn">Whether the Outfit view's Sync may turn itself on where women's and men's keywords match; on when null.</param>
+    /// <param name="clear">Takes back as one undo step what is worked out from the project; null for a tab that resets no outfits.</param>
     public TraitsTab(string title, Func<Task<ProjectSession>> session, IObservable<TraitsTarget> targets, ReactiveCommand<IReadOnlyList<ProjectAction>, Unit> act,
         ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems, Folds folds, UserPresets presets,
-        Func<bool>? syncsOn = null)
+        Func<bool>? syncsOn = null, ReactiveCommand<Func<ProjectSession, Project, ClearedEdits>, Unit>? clear = null)
     {
+        _clear = clear;
         (Title, _session, _act, _plan, _problems) = (title, session, act, plan, problems);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, SuggestedPlacesAsync, DistributeAsync, JoinOutfitAsync);
-        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync, SlotPieceAsync));
+        Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, clear is null ? null : ResetOutfit, MenWearNothingAsync, SlotPieceAsync));
         Document = new TraitsDocumentViewModel(
             Traits, shown => new EditsViewModel(session, _shownTargets.Select(EditsSource.Of), shown, act, problems), shown => new RulesViewModel(session, _shownTargets, shown, act, problems),
             new FlagStripViewModel(actions => act.Run(actions)));
@@ -408,7 +411,7 @@ internal sealed class TraitsTab : IDisposable
     {
         if (_shown is { Kind: { } kind } shown)
         {
-            _plan.Run(session => OutfitReset.Of(session, session.Contexts(kind, shown.Rows.Select(r => r.Record)), traits));
+            _clear!.Run((session, project) => OutfitReset.Of(session, project, session.Contexts(kind, shown.Rows.Select(r => r.Record)), traits));
         }
     }
 

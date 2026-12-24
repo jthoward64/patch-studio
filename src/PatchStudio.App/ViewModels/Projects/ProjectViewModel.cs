@@ -157,10 +157,11 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Links = new LinkReplacer(() => Session, async step => await Act.Execute(step), _notices);
         ReplaceLinksIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(Links.InRowsAsync, canStart);
         ReplaceEverywhere = ReactiveCommand.CreateFromTask<RecordRowViewModel?>(Links.EverywhereAsync, canStart);
+        Clear = ReactiveCommand.CreateFromTask<Func<ProjectSession, Project, ClearedEdits>>(ClearAsync, canAct);
         ClearEditsIn = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(ClearEditsAsync, canStart);
         EditLayers = ReactiveCommand.CreateFromTask<Func<Project, Project>>(EditAsync, canAct);
         _subscriptions.Add(Observable.Merge(Act.ThrownExceptions, EditLayers.ThrownExceptions, Plan.ThrownExceptions, Undo.ThrownExceptions, Redo.ThrownExceptions, CreateRecord.ThrownExceptions,
-                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, BuildAll.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions)
+                RunRecipesFor.ThrownExceptions, RunRecipes.ThrownExceptions, BuildAll.ThrownExceptions, ReplaceLinksIn.ThrownExceptions, ReplaceEverywhere.ThrownExceptions, ClearEditsIn.ThrownExceptions, Clear.ThrownExceptions)
             .Subscribe(e => ShowProblems([ProblemText.Of(e)])));
 
         Layers = new LayersViewModel(() => Session, () => Session?.Project ?? Project, ChangeAsync, ActivateAsync, _changed.Select(_ => Unit.Default), _builders, records => Records?.Choose(records),
@@ -220,7 +221,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Merge(_rebuilt.Where(t => Holds(t, Records.SelectedRows)).Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(TraitsTarget.Of), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn);
+                .Select(TraitsTarget.Of), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn, Clear);
             // at once, as the tab hears of the records only once they settle
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => SelectionTraits.Leave(TraitsTarget.Of(rows))));
             _presets = presets;
@@ -656,6 +657,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <see cref="AskClearEdits"/> agrees when layers made by a run keep their Edits.</summary>
     public ReactiveCommand<IReadOnlyList<RecordRowViewModel>, Unit> ClearEditsIn { get; }
 
+    /// <summary>Takes back what is worked out from the project, as one undo step, asking as <see cref="ClearEditsIn"/> does.</summary>
+    private ReactiveCommand<Func<ProjectSession, Project, ClearedEdits>, Unit> Clear { get; }
+
     /// <summary>Asks whether to clear the Edits that can be while layers made by a run keep theirs: true to go on.</summary>
     internal Interaction<Confirmation, bool> AskClearEdits { get; } = new();
 
@@ -934,20 +938,30 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
     }
 
+    private Task ClearEditsAsync(IReadOnlyList<RecordRowViewModel> rows)
+    {
+        IReadOnlyList<FormKey> records = [.. rows.Select(r => r.Record.FormKey)];
+        return ClearAsync((session, project) => ProjectEdits.Clear(project, session.LayerOrder, records));
+    }
+
     // Execute runs a command whatever its canExecute says
-    private async Task ClearEditsAsync(IReadOnlyList<RecordRowViewModel> rows)
+    private async Task ClearAsync(Func<ProjectSession, Project, ClearedEdits> clear)
     {
         if (Session is not { } open)
         {
             return;
         }
-        IReadOnlyList<FormKey> records = [.. rows.Select(r => r.Record.FormKey)];
-        var cleared = ProjectEdits.Clear(open.Project, open.LayerOrder, records);
+        var cleared = await Task.Run(() => clear(open, open.Project)).ConfigureAwait(true);
+        if (cleared is { Taken.Count: 0, Kept.Count: > 0 } && ClearEditsText.Nothing(cleared) is { } nothing)
+        {
+            ShowProblems([nothing]);
+            return;
+        }
         if (cleared.Taken.Count == 0 || (ClearEditsText.Keeping(cleared) is { } keeping && !await AskClearEdits.AskAsync(keeping).ConfigureAwait(true)))
         {
             return;
         }
-        await ChangeAsync((s, p) => s.Edit(project => ProjectEdits.Clear(project, s.LayerOrder, records).Apply(project), p)).ConfigureAwait(true);
+        await ChangeAsync((s, p) => s.Edit(project => clear(s, project).Apply(project), p)).ConfigureAwait(true);
     }
 
     private Task ChangeAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
@@ -1185,7 +1199,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             : Formats.Format(Formats.TraitsSelection, target.Rows.Count);
         TraitsTab? tab = null;
         TraitsTarget Now() => tab?.Asked ?? target;
-        tab = new TraitsTab(title, Open, _changed.Select(_ => Now()).Merge(_rebuilt.Where(t => Holds(t, Now().Rows)).Select(_ => Now())).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!, _syncsOn)
+        tab = new TraitsTab(title, Open, _changed.Select(_ => Now()).Merge(_rebuilt.Where(t => Holds(t, Now().Rows)).Select(_ => Now())).StartWith(target), Act, Plan, _icons!, ShowProblems, _folds, _presets!, _syncsOn, Clear)
         {
             Kept = target.Kind is { } kind ? (kind.Name, [.. target.Rows.Select(r => r.Record.FormKey)]) : null,
         };

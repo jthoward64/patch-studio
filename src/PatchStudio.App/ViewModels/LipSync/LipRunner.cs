@@ -26,7 +26,7 @@ internal sealed class LipRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     LayerBuilds builds,
-    IObserver<BusyWork?> working,
+    ProjectWork working,
     Action<string[]> problems,
     Interaction<LipViewModel, bool> settings,
     Interaction<ToolProgramViewModel, string?> programs,
@@ -115,6 +115,7 @@ internal sealed class LipRunner(
     {
         var data = open.Records.Data;
         LipViewModel asked;
+        using var run = working.Begin();
         working.OnNext(new BusyWork(Strings.LipsReading, null));
         try
         {
@@ -124,7 +125,7 @@ internal sealed class LipRunner(
         {
             working.OnNext(null);
         }
-        return await settings.Handle(asked).ConfigureAwait(true) ? asked.Choices : null;
+        return !run.IsCancellationRequested && await settings.Handle(asked).ConfigureAwait(true) ? asked.Choices : null;
     }
 
     private async Task<LipProgram?> ProgramAsync(ProjectSession open)

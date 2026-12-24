@@ -25,7 +25,7 @@ namespace PatchStudio.ViewModels.Tools;
 internal sealed class ToolLayers(
     Func<GeneratedStep, Task> generate,
     Func<string, GeneratedStep, bool, Task<bool>> rerun,
-    IObserver<BusyWork?> working,
+    ProjectWork working,
     Notices notice,
     Action<string[]> problems,
     ModlistWatch watch,
@@ -44,7 +44,7 @@ internal sealed class ToolLayers(
         {
             return;
         }
-        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
+        using var cancel = working.Begin(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var log = new ToolLog();
         var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true, Log: log)), cancel.Token, log, UntilDone);

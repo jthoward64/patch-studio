@@ -696,6 +696,15 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>保存しない(_D)</value>
   </data>
+  <data name="StopWorkTitle" xml:space="preserve">
+    <value>作業の停止</value>
+  </data>
+  <data name="StopWorkIntro" xml:space="preserve">
+    <value>{0} ではまだ作業が実行中です。完了する前に停止しますか？</value>
+  </data>
+  <data name="StopWorkConfirm" xml:space="preserve">
+    <value>停止(_S)</value>
+  </data>
   <data name="SettingsUnread" xml:space="preserve">
     <value>{0}を読み取れなかったため、既定値を使用しています。保存時に、元のファイルは{1}として残されます。</value>
   </data>

@@ -31,7 +31,7 @@ internal sealed class RecipeRunner(
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     Func<GeneratedStep, Task> generate,
     Func<string, GeneratedStep, Task<bool>> rerun,
-    IObserver<BusyWork?> working,
+    ProjectWork working,
     Func<bool> disposed,
     Interaction<RunRecipesViewModel, bool> askRunRecipes,
     Interaction<FollowOnsViewModel, bool> askFollowOns,
@@ -275,7 +275,7 @@ internal sealed class RecipeRunner(
     private async Task<RecipeRun?> RunOnceAsync(
         ProjectSession open, int count, Func<IReadOnlyList<IRecordContext>> records, SuggestionAsk ask, string? again, CancellationToken batch)
     {
-        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
+        using var cancel = working.Begin(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var (shown, finished) = (-1, false);
         // shown about once a percent; records finish on many threads, so a count can arrive after a larger one or after the run
@@ -293,7 +293,7 @@ internal sealed class RecipeRunner(
         try
         {
             var run = await Task.Run(() => open.RunRecipes(records(), ask, progress, again, cancel.Token), cancel.Token).ConfigureAwait(true);
-            return disposed() ? null : run;
+            return disposed() || cancel.IsCancellationRequested ? null : run;
         }
         catch (OperationCanceledException)
         {

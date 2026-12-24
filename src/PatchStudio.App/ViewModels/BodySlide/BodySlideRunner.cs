@@ -28,7 +28,7 @@ namespace PatchStudio.ViewModels.BodySlide;
 internal sealed class BodySlideRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
-    IObserver<BusyWork?> working,
+    ProjectWork working,
     Action<string[]> problems,
     ModlistWatch watch,
     Notices notice,
@@ -55,6 +55,7 @@ internal sealed class BodySlideRunner(
             return;
         }
         bool any;
+        using var run = working.Begin();
         working.OnNext(new BusyWork(Strings.BodySlideReading, null));
         try
         {
@@ -63,6 +64,10 @@ internal sealed class BodySlideRunner(
         finally
         {
             working.OnNext(null);
+        }
+        if (run.IsCancellationRequested)
+        {
+            return;
         }
         if (!any)
         {
@@ -123,7 +128,7 @@ internal sealed class BodySlideRunner(
         {
             return;
         }
-        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
+        using var cancel = working.Begin(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var log = new ToolLog();
         var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true, Log: log)), cancel.Token, log);

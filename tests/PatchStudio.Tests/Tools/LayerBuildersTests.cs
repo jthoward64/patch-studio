@@ -73,6 +73,24 @@ public sealed class LayerBuildersTests
     });
 
     [Fact]
+    public Task ClosingTheProjectInAStepOfBuildAllStopsTheRunQuietly() => Headless.Run(async () =>
+    {
+        using var lab = await Lab.OpenAsync().ConfigureAwait(true);
+        await lab.Project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
+        await lab.Project.Layers.AddTerrain.Execute().ToTask().ConfigureAwait(true);
+
+        var building = lab.Project.BuildAll.Execute().ToTask();
+        await Ui.Until(() => lab.Project.Busy!.Shown is { } shown && shown.Text != Strings.BuildingLayers, "the grass step").ConfigureAwait(true);
+        lab.Project.IsWorking.ShouldBeTrue();
+        lab.Project.Dispose();
+        await building.ConfigureAwait(true);
+
+        lab.Project.IsWorking.ShouldBeFalse();
+        Directory.Exists(lab.Game.Tree.Path("MO2/mods/Test/meshes/terrain")).ShouldBeFalse();
+        File.Exists(lab.Game.Tree.Path("MO2/mods/Test/Grass/Tamrielx0000y0000.cgid")).ShouldBeFalse();
+    });
+
+    [Fact]
     public Task BuildAllShowsWhatEveryStepLeftInOneWindowOnceTheLastIsBuilt() => Headless.Run(async () =>
     {
         using var lab = await Lab.OpenAsync().ConfigureAwait(true);

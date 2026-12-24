@@ -73,6 +73,7 @@ internal static class Formats
     public static readonly CompositeFormat UnsavedMessage = CompositeFormat.Parse(Strings.UnsavedMessage);
     public static readonly CompositeFormat SettingsUnread = CompositeFormat.Parse(Strings.SettingsUnread);
     public static readonly CompositeFormat OverwriteMessage = CompositeFormat.Parse(Strings.OverwriteMessage);
+    public static readonly CompositeFormat StopWorkIntro = CompositeFormat.Parse(Strings.StopWorkIntro);
     public static readonly CompositeFormat WindowTitle = CompositeFormat.Parse(Strings.WindowTitle);
     public static readonly CompositeFormat ImportDone = CompositeFormat.Parse(Strings.ImportDone);
     public static readonly CompositeFormat ImportRules = CompositeFormat.Parse(Strings.ImportRules);

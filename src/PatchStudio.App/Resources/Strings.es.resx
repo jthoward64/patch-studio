@@ -696,6 +696,15 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>_No guardar</value>
   </data>
+  <data name="StopWorkTitle" xml:space="preserve">
+    <value>Detener el trabajo</value>
+  </data>
+  <data name="StopWorkIntro" xml:space="preserve">
+    <value>Todavía hay un trabajo en curso en {0}. ¿Detenerlo antes de que termine?</value>
+  </data>
+  <data name="StopWorkConfirm" xml:space="preserve">
+    <value>_Detener</value>
+  </data>
   <data name="SettingsUnread" xml:space="preserve">
     <value>No se pudo leer {0}, así que se usan sus valores predeterminados. Al guardar, el archivo antiguo se conserva como {1}.</value>
   </data>

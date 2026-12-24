@@ -56,8 +56,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     // the frameworks' problems as last shown
     private readonly BehaviorSubject<BusyWork?> _runtimeWork = new(null);
     private readonly ChangeQueue _changes = new();
-    private readonly BehaviorSubject<BusyWork?> _working = new(null);
-    private readonly BehaviorSubject<BusyWork?> _running = new(null);
+    private readonly ProjectWork _working = new();
+    private readonly ProjectWork _running = new();
     private readonly Notices _notices;
     private readonly Func<MaleFemaleGender> _previewSex;
     private readonly ProjectQueries? _queries;
@@ -137,8 +137,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         BuiltMod = new(ShowProblems);
         AskDynDolod = new(AskProgram);
         _bodySlide = new BodySlide.BodySlideRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, _notices, BuiltMod, () => BodySlideCache, () => Layers!.Refresh(), ActivateAsync);
-        var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, _notices, _watch, BuiltMod, () => Layers!.Refresh());
+            () => Session, ChangeAsync, _working, ShowProblems, _watch, _notices, BuiltMod, () => BodySlideCache, RefreshLayers, ActivateAsync);
+        var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, _notices, _watch, BuiltMod, RefreshLayers);
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         _lips = new LipSync.LipRunner(() => Session, ChangeAsync, builds, _working, ShowProblems, AskLips, AskProgram, () => Lips, () => Downloads);
@@ -200,7 +200,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then a run of builds between its
             // steps, then the record list reading its records; within a run of builds its steps stop the whole run
             Busy = new BusyOverlay(Observable.CombineLatest(
-                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working, _changes.Changing, _running, Records.WhenAnyValue(r => r.Status),
+                this.WhenAnyValue(p => p.OpenWork), _runtimeWork, _working.Shown, _changes.Changing, _running.Shown, Records.WhenAnyValue(r => r.Status),
                 (opening, runtime, suggesting, changing, running, reading) =>
                     opening ?? runtime ?? Within(running, suggesting ?? changing) ?? (reading is null ? null : new BusyWork(reading, null))));
             _subscriptions.Add(Busy);
@@ -358,6 +358,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         return refused;
     }
+
+    /// <summary>Whether work goes on that closing the project stops.</summary>
+    public bool IsWorking => _working.IsGoing || _running.IsGoing;
+
+    /// <summary>Whether a change asked for is not in the project yet.</summary>
+    public bool IsChanging => _changes.IsChanging;
+
+    /// <summary>Stops the work going on, and waits until it has ended.</summary>
+    public Task StopWorkAsync() => Task.WhenAll(_running.StopAsync(), _working.StopAsync());
+
+    /// <summary>Waits until every change asked for is in the project or has failed.</summary>
+    public Task ChangedAsync() => _changes.EmptyAsync();
 
     private IEnumerable<TraitsTab> TraitsTabs => SelectionTraits is { } selection ? _kept.Prepend(selection) : _kept;
 
@@ -764,6 +776,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _rebuilt.Dispose();
         _runtimeWork.Dispose();
         _changes.Dispose();
+        var stopped = StopWorkAsync();
         _working.Dispose();
         _running.Dispose();
         SelectionTraits?.Dispose();
@@ -780,8 +793,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Layers.Dispose();
         var session = Session;
         // gigabytes may go
-        _ = Task.Run(() =>
+        _ = Task.Run(async () =>
         {
+            // a run stopping still reads the layers' files
+            await stopped.ConfigureAwait(false);
             session?.Close();
             _files.Dispose();
         });
@@ -822,6 +837,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
 
     private Task<ProjectSession> Open() => _session!;
 
+    private void RefreshLayers()
+    {
+        if (!_disposed)
+        {
+            Layers.Refresh();
+        }
+    }
+
     // makes the session the one open
     private void Hear(ProjectSession session)
     {
@@ -839,18 +862,12 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     // a run of Recipes reads records alone
     private async Task<bool> FollowPluginsAsync()
     {
-        using var cancel = new CancellationTokenSource();
+        using var cancel = _working.Begin();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
-        void Say(string? text)
-        {
-            if (!_disposed)
-            {
-                _working.OnNext(text is null ? null : new BusyWork(text, null, stop));
-            }
-        }
+        void Say(string? text) => _working.OnNext(text is null ? null : new BusyWork(text, null, stop));
         try
         {
-            return await _watch.FollowPluginsAsync(new Tools.ToolWork(Say, cancel.Token)).ConfigureAwait(true) && !_disposed;
+            return await _watch.FollowPluginsAsync(new Tools.ToolWork(Say, cancel.Token)).ConfigureAwait(true) && !cancel.IsCancellationRequested;
         }
         catch (OperationCanceledException)
         {
@@ -1245,7 +1262,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         var session = Session!;
         var (armors, outfits, lists) = (session.Records.Kind("Armor"), session.Records.Kind("Outfit"), session.Records.Kind("LeveledItem"));
         (IReadOnlyDictionary<FormKey, IReadOnlyList<OutfitProposal>> Proposals, Dictionary<FormKey, RecordSummary> Pieces, IReadOnlyList<string> Taken)? read = null;
-        await WorkAsync(Strings.CreateOutfitsProposing, async _ => read = await Task.Run(() =>
+        var whole = await WorkAsync(Strings.CreateOutfitsProposing, async _ => read = await Task.Run(() =>
         {
             var proposals = OutfitProposals.Of(session.Records, session.Modlist.ModOf, [.. rows.Select(r => r.Record)]);
             var listed = session.Catalog(armors);
@@ -1255,7 +1272,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             IReadOnlyList<string> taken = [.. session.Catalog(outfits).Records.Concat(session.Catalog(lists).Records).Select(r => r.EditorId).OfType<string>()];
             return (proposals, pieces, taken);
         }).ConfigureAwait(true)).ConfigureAwait(true);
-        if (read is not { } got)
+        if (!whole || read is not { } got)
         {
             return;
         }
@@ -1290,9 +1307,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         var lists = session.Records.Kind("LeveledItem");
         (IReadOnlyList<LootList> Broad, IReadOnlyList<RecordSummary> All)? read = null;
-        await WorkAsync(Strings.AddToLootListsReading, async _ => read = await Task.Run(() => (LootLists.Of(session.Records, kind), session.Catalog(lists).Records)).ConfigureAwait(true))
+        var whole = await WorkAsync(Strings.AddToLootListsReading, async _ => read = await Task.Run(() => (LootLists.Of(session.Records, kind), session.Catalog(lists).Records)).ConfigureAwait(true))
             .ConfigureAwait(true);
-        if (read is not { } got)
+        if (!whole || read is not { } got)
         {
             return;
         }
@@ -1352,12 +1369,14 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>Does work with the project shaded until it ends, saying what it does, how much of it is done and how long it has left.</summary>
     /// <param name="text">What the work does.</param>
     /// <param name="work">The work, given where to report the share of it done.</param>
-    public async Task WorkAsync(string text, Func<IProgress<double>, Task> work)
+    /// <returns>False when the project is closing, so nothing is to follow the work.</returns>
+    public async Task<bool> WorkAsync(string text, Func<IProgress<double>, Task> work)
     {
+        using var run = _working.Begin();
         var running = true;
         var progress = new Progress<double>(done =>
         {
-            if (running && !_disposed)
+            if (running)
             {
                 _working.OnNext(new BusyWork(text, done, Timed: true));
             }
@@ -1370,11 +1389,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         finally
         {
             running = false;
-            if (!_disposed)
-            {
-                _working.OnNext(null);
-            }
+            _working.OnNext(null);
         }
+        return !run.IsCancellationRequested;
     }
 
     private static BusyWork? Within(BusyWork? run, BusyWork? step) => run is null ? step : step is null ? run : step with { Cancel = run.Cancel };

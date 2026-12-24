@@ -16,7 +16,7 @@ namespace PatchStudio.ViewModels.Tools;
 /// <param name="below">Asks about the layers below a run that need building.</param>
 /// <param name="running">Told of a run of builds, with the way to stop it; null once it is over.</param>
 /// <param name="notices">Holds what the builds of a run tell until it is over.</param>
-internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, VoiceSynth.SynthRunner synth, Interaction<BuildBelow, bool?> below, IObserver<BusyWork?> running,
+internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList<ILayerBuilder> builders, VoiceSynth.SynthRunner synth, Interaction<BuildBelow, bool?> below, ProjectWork running,
     Notices notices)
 {
     /// <summary>How the files of each enabled layer a program builds into the project's mod stand, by ID.</summary>
@@ -108,7 +108,7 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
     /// <returns>Whether every one was built.</returns>
     public async Task<bool> BuildAllAsync(string? upTo = null, bool including = false)
     {
-        using var cancel = new CancellationTokenSource();
+        using var cancel = running.Begin();
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         await using var run = notices.Hold().ConfigureAwait(true);
         running.OnNext(new BusyWork(Strings.BuildingLayers, null, stop));

@@ -693,6 +693,15 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>不保存(_D)</value>
   </data>
+  <data name="StopWorkTitle" xml:space="preserve">
+    <value>停止工作</value>
+  </data>
+  <data name="StopWorkIntro" xml:space="preserve">
+    <value>{0} 中仍有工作正在进行。要在完成之前停止吗？</value>
+  </data>
+  <data name="StopWorkConfirm" xml:space="preserve">
+    <value>停止(_S)</value>
+  </data>
   <data name="SettingsUnread" xml:space="preserve">
     <value>无法读取 {0}，因此使用其默认值。保存时，旧文件会保留为 {1}。</value>
   </data>

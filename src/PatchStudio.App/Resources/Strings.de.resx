@@ -669,6 +669,15 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>_Nicht speichern</value>
   </data>
+  <data name="StopWorkTitle" xml:space="preserve">
+    <value>Arbeit abbrechen</value>
+  </data>
+  <data name="StopWorkIntro" xml:space="preserve">
+    <value>In {0} läuft noch eine Arbeit. Soll sie gestoppt werden, bevor sie fertig ist?</value>
+  </data>
+  <data name="StopWorkConfirm" xml:space="preserve">
+    <value>_Stoppen</value>
+  </data>
   <data name="SettingsUnread" xml:space="preserve">
     <value>{0} konnte nicht gelesen werden, daher gelten die Standardwerte. Beim Speichern bleibt die alte Datei als {1} erhalten.</value>
   </data>

@@ -23,7 +23,7 @@ namespace PatchStudio.ViewModels.Tools;
 internal sealed class LayerBuilds(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
-    IObserver<BusyWork?> working,
+    ProjectWork working,
     Action<string[]> problems,
     Notices notice,
     ModlistWatch watch,
@@ -55,7 +55,7 @@ internal sealed class LayerBuilds(
     /// <param name="batch">Stops the run of builds it is part of.</param>
     public async Task RunAsync(string layer, LayerProgram run, Func<Exception, string?> said, CancellationToken batch)
     {
-        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(batch);
+        using var cancel = working.Begin(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
         var log = new ToolLog();
         var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Log: log)), cancel.Token, log);

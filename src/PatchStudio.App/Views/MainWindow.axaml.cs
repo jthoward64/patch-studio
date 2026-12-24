@@ -30,7 +30,7 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     {
         InitializeComponent();
         _defaultSize = new Size(Width, Height);
-        CloseGuard.Attach(this, () => ViewModel?.Project is { HasUnsaved: true }, () => ViewModel!.ResolveUnsavedAsync());
+        CloseGuard.Attach(this, () => ViewModel is { HoldsClosing: true }, () => ViewModel!.ResolveUnsavedAsync());
         MouseSteps.Attach(this, () => ViewModel?.Project?.Workspaces?.Current.List);
         LoadLayoutMenu.SubmenuOpened += (_, _) => ViewModel?.Project?.ReadLayoutMenu();
         Closed += (_, _) => ViewModel?.KeepWindowSize(SizeLeft());
@@ -39,6 +39,8 @@ internal sealed partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             disposables(ViewModel!.AskToSave.RegisterHandler(async context =>
                 context.SetOutput(await new SaveChangesWindow(context.Input).ShowDialog<bool?>(this).ConfigureAwait(true))));
             disposables(ViewModel.AskOverwrite.RegisterHandler(async context =>
+                context.SetOutput(await new ConfirmWindow(context.Input).ShowDialog<bool>(this).ConfigureAwait(true))));
+            disposables(ViewModel.AskStopWork.RegisterHandler(async context =>
                 context.SetOutput(await new ConfirmWindow(context.Input).ShowDialog<bool>(this).ConfigureAwait(true))));
             disposables(ViewModel.AskRepair.RegisterHandler(async context =>
                 context.SetOutput(await new RepairProjectWindow().ShowDialog<bool>(this).ConfigureAwait(true))));

@@ -681,6 +681,15 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>Ne _pas enregistrer</value>
   </data>
+  <data name="StopWorkTitle" xml:space="preserve">
+    <value>Arrêter le travail</value>
+  </data>
+  <data name="StopWorkIntro" xml:space="preserve">
+    <value>Un travail est encore en cours dans {0}. L'arrêter avant la fin ?</value>
+  </data>
+  <data name="StopWorkConfirm" xml:space="preserve">
+    <value>A_rrêter</value>
+  </data>
   <data name="SettingsUnread" xml:space="preserve">
     <value>Impossible de lire {0} ; ses valeurs par défaut sont utilisées. À l'enregistrement, l'ancien fichier est conservé sous {1}.</value>
   </data>

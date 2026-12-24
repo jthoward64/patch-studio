@@ -25,7 +25,7 @@ internal sealed class SynthRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
     LayerBuilds builds,
-    IObserver<BusyWork?> working,
+    ProjectWork working,
     Action<string[]> problems,
     Interaction<SynthViewModel, bool> settings,
     Interaction<ToolProgramViewModel, string?> programs,
@@ -119,6 +119,7 @@ internal sealed class SynthRunner(
     {
         var release = open.Records.Data.Source.Release;
         SynthViewModel asked;
+        using var run = working.Begin();
         working.OnNext(new BusyWork(Strings.SynthReading, null));
         try
         {
@@ -128,7 +129,7 @@ internal sealed class SynthRunner(
         {
             working.OnNext(null);
         }
-        return await settings.Handle(asked).ConfigureAwait(true) ? asked.Choices : null;
+        return !run.IsCancellationRequested && await settings.Handle(asked).ConfigureAwait(true) ? asked.Choices : null;
     }
 
     private IReadOnlyList<SynthVoice> Installed(ProjectSession open)

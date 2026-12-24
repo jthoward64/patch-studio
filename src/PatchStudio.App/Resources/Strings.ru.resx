@@ -693,6 +693,15 @@
   <data name="UnsavedDiscard" xml:space="preserve">
     <value>_Не сохранять</value>
   </data>
+  <data name="StopWorkTitle" xml:space="preserve">
+    <value>Остановка работы</value>
+  </data>
+  <data name="StopWorkIntro" xml:space="preserve">
+    <value>В {0} ещё идёт работа. Остановить её до завершения?</value>
+  </data>
+  <data name="StopWorkConfirm" xml:space="preserve">
+    <value>_Остановить</value>
+  </data>
   <data name="SettingsUnread" xml:space="preserve">
     <value>Не удалось прочитать {0}, поэтому используются значения по умолчанию. При сохранении старый файл останется как {1}.</value>
   </data>

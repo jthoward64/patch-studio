@@ -19,6 +19,18 @@ internal sealed class ChangeQueue : IDisposable
     /// <summary>What the change running is doing; null while none is asked.</summary>
     public IObservable<BusyWork?> Changing => _changing;
 
+    /// <summary>Whether a change asked for is not in the project yet.</summary>
+    public bool IsChanging => _asked > 0;
+
+    /// <summary>Waits until every change asked for is in the project or has failed, those asked meanwhile too.</summary>
+    public async Task EmptyAsync()
+    {
+        while (_asked > 0)
+        {
+            await _last.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+        }
+    }
+
     /// <param name="session">The project as it is open once the change's turn comes.</param>
     /// <param name="change">The change.</param>
     /// <param name="shown">
@@ -32,6 +44,10 @@ internal sealed class ChangeQueue : IDisposable
     /// <param name="work">The work, started on the UI thread; not once the queue is disposed.</param>
     public Task InTurnAsync(Func<Task> work)
     {
+        if (_disposed)
+        {
+            return Task.CompletedTask;
+        }
         _asked++;
         _changing.OnNext(new BusyWork(Strings.UpdatingProject, null));
         return _last = AfterAsync(_last);

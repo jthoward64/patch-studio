@@ -231,12 +231,57 @@ internal sealed class MainWindowViewModel : ReactiveObject
 
     private IDisposable? _title;
 
-    /// <summary>Saves or discards unsaved changes as the user chooses.</summary>
-    /// <returns>False when the user cancels.</returns>
-    [SuppressMessage("Design", "CA1031", Justification = "Closing the window waits on this and nothing would show a failure it threw; any failure to save is shown and the window stays open")]
+    /// <summary>Asks whether to stop the work going on in a project so it can close: false to leave both as they are.</summary>
+    public Interaction<Confirmation, bool> AskStopWork { get; } = new();
+
+    /// <summary>Whether closing the project asks or waits first: for changes not saved, or not in the project yet, or for work going on.</summary>
+    public bool HoldsClosing => Project is { HasUnsaved: true } or { IsChanging: true } or { IsWorking: true };
+
+    // whether a project is being closed, asking or waiting
+    private bool _resolving;
+
+    /// <summary>Stops the work going on, and saves or discards unsaved changes, as the user chooses.</summary>
+    /// <returns>False when the user cancels, or is being asked already.</returns>
     public async Task<bool> ResolveUnsavedAsync()
     {
+        if (_resolving)
+        {
+            return false;
+        }
+        _resolving = true;
+        try
+        {
+            return await StopWorkAsync().ConfigureAwait(true) && await SaveOrDiscardAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            _resolving = false;
+        }
+    }
+
+    // once every change asked for is in the project; false when the user leaves the work going
+    private async Task<bool> StopWorkAsync()
+    {
         await _saving.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (Project is not { } project)
+        {
+            return true;
+        }
+        if (project.IsWorking)
+        {
+            if (!await AskStopWork.AskAsync(new Confirmation(Strings.StopWorkTitle, Formats.Format(Formats.StopWorkIntro, project.DisplayName), Strings.StopWorkConfirm)).ConfigureAwait(true))
+            {
+                return false;
+            }
+            await project.StopWorkAsync().ConfigureAwait(true);
+        }
+        await project.ChangedAsync().ConfigureAwait(true);
+        return true;
+    }
+
+    [SuppressMessage("Design", "CA1031", Justification = "Closing the window waits on this and nothing would show a failure it threw; any failure to save is shown and the window stays open")]
+    private async Task<bool> SaveOrDiscardAsync()
+    {
         if (Project is not { HasUnsaved: true } project)
         {
             return true;
@@ -466,12 +511,22 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private async Task RebindAsync()
     {
         var open = Project!;
-        var library = await LoadLibraryAsync().ConfigureAwait(true);
-        var current = open.Session?.Project ?? open.Project;
-        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists, current.Modlist)).ConfigureAwait(true) is not { } modlist)
+        if (!await StopWorkAsync().ConfigureAwait(true))
         {
             return;
         }
+        var library = await LoadLibraryAsync().ConfigureAwait(true);
+        if (await ChooseModlist.Handle(new ModlistPickerViewModel(library, _data.Modlists, open.Project.Modlist)).ConfigureAwait(true) is not { } modlist)
+        {
+            return;
+        }
+        await SetTypedAsync(open).ConfigureAwait(true);
+        await open.ChangedAsync().ConfigureAwait(true);
+        if (Project != open)
+        {
+            return;
+        }
+        var current = open.Project;
         var rebound = Project = ProjectFor(open.Path, current with { Modlist = Identity(modlist) ?? current.Modlist }, open.NewerVersion, modlist, saved: open.Saved);
         _gui.Bind(open.Path, modlist.Id);
         _gui.Save();
@@ -602,13 +657,13 @@ internal sealed class MainWindowViewModel : ReactiveObject
         ProjectViewModel project, ProjectSession session, string reading, string generator, Func<IReadOnlyList<RuleFile>> read, Func<TakenIn, string> said)
     {
         IReadOnlyList<RuleFile> files = [], promoted = [];
-        await project.WorkAsync(reading, async progress =>
+        var goesOn = await project.WorkAsync(reading, async progress =>
             (files, promoted) = await Task.Run(() =>
             {
                 var files = read();
                 return (files, session.Promote([.. files.Where(f => f.Unimportable is null)], progress));
             }).ConfigureAwait(true)).ConfigureAwait(true);
-        if (Project != project)
+        if (!goesOn || Project != project)
         {
             return;
         }

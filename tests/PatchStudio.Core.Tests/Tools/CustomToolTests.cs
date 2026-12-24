@@ -153,6 +153,23 @@ public sealed class CustomToolTests : IDisposable
         texts["ini.txt"].ShouldContain("Skyrim.ini");
     }
 
+    [Fact]
+    public void AReadOnlySettingsFileOfTheGameIsHandedOverAsOneThatCanBeWrittenEveryTime()
+    {
+        new FileInfo(_tree.File("game/Skyrim_Default.ini", "[General]")).IsReadOnly = true;
+        var session = Open();
+        var program = new CustomProgram("W", Script("W.exe", """echo "[Mine]" >> "$2/Skyrim.ini" && cp "$3/My Games/Skyrim Special Edition/Skyrim.ini" "$1/told.ini" && cp "$2/Skyrim.ini" "$1/own.ini" """),
+            $$"""{data} {ini} "{{_tree.Path("cache/documents")}}" """);
+
+        for (var run = 0; run < 2; run++)
+        {
+            var texts = Run(session, program, false, false, null).Files.Texts();
+
+            texts["told.ini"].ShouldBe("[General]");
+            texts["own.ini"].ShouldBe("[General][Mine]\n");
+        }
+    }
+
     private int? _error;
 
     private CustomProgram Program(string script)

@@ -189,7 +189,7 @@ public sealed partial class CustomTool(
         Directory.CreateDirectory(to);
         foreach (var file in Directory.EnumerateFiles(from, "*.ini"))
         {
-            File.Copy(file, Path.Combine(to, Path.GetFileName(file)), overwrite: true);
+            ProgramIni.Copy(file, Path.Combine(to, Path.GetFileName(file)));
         }
     }
 }

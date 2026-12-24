@@ -34,13 +34,16 @@ public static class PatcherBuild
         var work = Path.Combine(cache, Key(source, project));
         var output = Path.Combine(work, "out");
         var assembly = Path.Combine(output, AssemblyName(Path.Combine(source, project)) + ".dll");
-        if (File.Exists(assembly))
+        // there once the build ended well
+        var whole = Path.Combine(work, "built");
+        if (File.Exists(whole) && File.Exists(assembly))
         {
             return assembly;
         }
         var copy = Path.Combine(work, "src");
         if (Directory.Exists(work))
         {
+            File.Delete(whole);
             Directory.Delete(work, recursive: true);
         }
         Copy(source, copy);
@@ -74,7 +77,12 @@ public static class PatcherBuild
         {
             throw new PatcherBuildException("The .NET SDK did not start", failed.Output);
         }
-        return exit == 0 && File.Exists(assembly) ? assembly : throw new PatcherBuildException($"Building {project} failed", printed);
+        if (exit != 0 || !File.Exists(assembly))
+        {
+            throw new PatcherBuildException($"Building {project} failed", printed);
+        }
+        File.WriteAllText(whole, "");
+        return assembly;
     }
 
     /// <summary>The patcher's project in its source: the only project, else the only one referencing Synthesis.</summary>

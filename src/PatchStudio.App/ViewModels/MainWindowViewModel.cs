@@ -225,7 +225,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     public async Task<bool> ResolveUnsavedAsync()
     {
         await _saving.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
-        if (Project is not { IsDirty: true } project)
+        if (Project is not { HasUnsaved: true } project)
         {
             return true;
         }
@@ -245,7 +245,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
                     Status = new(ProblemText.Of(e), StatusTone.Error);
                     return false;
                 }
-                return !project.IsDirty;
+                return !project.HasUnsaved;
             default:
                 return true;
         }
@@ -472,6 +472,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
     private async Task ExportAsync()
     {
         var project = Project!;
+        await SetTypedAsync(project).ConfigureAwait(true);
         var name = Core.Export.FileNames.Safe(project.Project.Name);
         var folder = Path.Combine(Path.GetDirectoryName(project.Path)!, name + " Export");
         // beside the built outfits, which are in the mod already
@@ -647,6 +648,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             return;
         }
+        await SetTypedAsync(project).ConfigureAwait(true);
         var path = project.Path;
         var saving = project.Project;
         var session = project.Session;
@@ -659,9 +661,19 @@ internal sealed class MainWindowViewModel : ReactiveObject
         Log.For(ProjectLog.Category).Saved(path);
     }
 
+    // what is refused stays in its field, and the status says why
+    private async Task SetTypedAsync(ProjectViewModel project)
+    {
+        if (await project.SetTypedAsync().ConfigureAwait(true) is [var refused, ..])
+        {
+            Status = new(ProblemText.Of(refused), StatusTone.Error);
+        }
+    }
+
     private async Task ExportProjectZipAsync()
     {
         var project = Project!;
+        await SetTypedAsync(project).ConfigureAwait(true);
         if (await PickProjectZipToSave.Handle(project.Project.Name + ProjectArchive.Extension).ConfigureAwait(true) is { } zip)
         {
             await Task.Run(() => ProjectArchive.Export(project.Project, zip)).ConfigureAwait(true);

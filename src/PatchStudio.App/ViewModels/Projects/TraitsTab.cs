@@ -32,10 +32,15 @@ internal sealed class TraitsTab : IDisposable
     private readonly ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> _plan;
     private readonly CompositeDisposable _subscriptions = [];
     private readonly ShownRequests<TraitsTarget> _requests = new() { IsShown = true };
+    private readonly Action<string[]> _problems;
     private readonly BehaviorSubject<TraitsTarget> _shownTargets = new(new TraitsTarget([]));
     private readonly RecordFieldsViewModel _record;
     private readonly DistributeViewModel _distribute;
     private TraitsTarget _shown = new([]);
+    // whether the user has moved on from the records shown, so nothing typed since is for them
+    private bool _left;
+    // what was typed for records shown before and is still being set on them
+    private Task _leaving = Task.CompletedTask;
     // how many targets have been asked for, and which of them the Traits and the suggestions shown are for
     private int _asked;
     private int _traitsFor;
@@ -55,7 +60,7 @@ internal sealed class TraitsTab : IDisposable
         ReactiveCommand<Func<ProjectSession, IReadOnlyList<ProjectAction>>, Unit> plan, IconFiles icons, Action<string[]> problems, Folds folds, UserPresets presets,
         Func<bool>? syncsOn = null)
     {
-        (Title, _session, _act, _plan) = (title, session, act, plan);
+        (Title, _session, _act, _plan, _problems) = (title, session, act, plan, problems);
         _record = new RecordFieldsViewModel(ManualAsync, ClearEditsAsync, PropertyUseAsync, RecordsAsync, Named);
         _distribute = new DistributeViewModel(DistributeChoicesAsync, SuggestedPlacesAsync, DistributeAsync, JoinOutfitAsync);
         Traits = new TraitsViewModel(step => act.Run(step), PlanFromStates, icons, _record, new NpcEntriesViewModel(ChangeAsync, Named), _distribute, folds, presets, new OutfitLookups(SuggestedFactsAsync, SexesDifferAsync, syncsOn, ResetOutfit, MenWearNothingAsync, SlotPieceAsync));
@@ -74,12 +79,17 @@ internal sealed class TraitsTab : IDisposable
             .Subscribe(a =>
             {
                 _traitsFor = a.Request.Number;
+                _left = false;
                 if (a.Error is { } error)
                 {
                     problems([ProblemText.Of(error)]);
                 }
                 else
                 {
+                    if (!_shown.SameRecords(a.Request.Target))
+                    {
+                        Traits.ForgetTyped();
+                    }
                     _shown = a.Request.Target;
                     _shownTargets.OnNext(a.Request.Target);
                     Document.OffersOutfit = a.Request.Target.Kind?.Signature == "ARMO";
@@ -116,6 +126,7 @@ internal sealed class TraitsTab : IDisposable
     /// <summary>The records as the modlist read again has them, shown at once so nothing read of the modlist before stays.</summary>
     public void Move(TraitsTarget target)
     {
+        Leave(target);
         Asked = target;
         _requests.Again(target);
     }
@@ -143,6 +154,18 @@ internal sealed class TraitsTab : IDisposable
     /// <summary>The records the tab shows, each time they change.</summary>
     public IObservable<TraitsTarget> ShownTargets => _shownTargets;
 
+    /// <summary>Whether anything typed is not set on its records yet.</summary>
+    public bool HasTyped => !_leaving.IsCompleted || (!_left && Traits.HasTyped);
+
+    /// <summary>Sets what is typed, and waits for what was typed for records shown before.</summary>
+    /// <returns>Why any of what is typed was refused, which stays in its field.</returns>
+    public async Task<IReadOnlyList<Exception>> SetTypedAsync()
+    {
+        var refused = _left ? [] : await Traits.SetTypedAsync().ConfigureAwait(true);
+        await _leaving.ConfigureAwait(true);
+        return refused;
+    }
+
     public void Dispose()
     {
         _subscriptions.Dispose();
@@ -153,6 +176,31 @@ internal sealed class TraitsTab : IDisposable
         Traits.Dispose();
         _record.Dispose();
         _distribute.Dispose();
+    }
+
+    /// <summary>Sets what is typed on the records shown, as the user moves on to others.</summary>
+    /// <param name="next">The records picked, which show later.</param>
+    public void Leave(TraitsTarget next)
+    {
+        if (_left || next.SameRecords(_shown))
+        {
+            return;
+        }
+        _left = true;
+        if (Traits.HasTyped)
+        {
+            _leaving = SetLeavingAsync(_leaving, _shown.Rows is [var row] ? row.Name : Formats.Format(Formats.TraitsSelection, _shown.Rows.Count));
+        }
+    }
+
+    private async Task SetLeavingAsync(Task before, string records)
+    {
+        var refused = await Traits.SetTypedAsync().ConfigureAwait(true);
+        if (refused.Count > 0)
+        {
+            _problems([.. refused.Select(e => Punctuation.Labeled(records, ProblemText.Of(e)))]);
+        }
+        await before.ConfigureAwait(true);
     }
 
     private void ShowWorking() => Traits.Working = _traitsFor != _asked || _suggestionsFor != _asked;

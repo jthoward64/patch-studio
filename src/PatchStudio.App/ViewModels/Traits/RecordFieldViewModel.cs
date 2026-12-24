@@ -1,25 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>A field the user sets by hand on the selected records, showing what they hold.</summary>
-internal sealed class RecordFieldViewModel : HandEditField
+/// <param name="label">What it is.</param>
+/// <param name="commit">Sets the text on the records, null taking back what was set by hand; false when none took it; throws to keep text it refuses for correcting.</param>
+internal sealed class RecordFieldViewModel(string label, Func<string?, Task<bool>> commit) : TypedField<string>(label)
 {
-    private readonly Func<string?, Task<bool>> _commit;
     private string? _shown;
-
-    /// <param name="label">What it is.</param>
-    /// <param name="commit">Sets the text on the records, null taking back what was set by hand; false when none took it; throws to keep text it refuses for correcting.</param>
-    public RecordFieldViewModel(string label, Func<string?, Task<bool>> commit)
-        : base(label)
-    {
-        _commit = commit;
-        Commit = ReactiveCommand.CreateFromTask(CommitAsync);
-    }
 
     public string Text
     {
@@ -27,8 +18,11 @@ internal sealed class RecordFieldViewModel : HandEditField
         set => this.RaiseAndSetIfChanged(ref field, value);
     } = "";
 
-    /// <summary>Sets what the user typed, if it differs from what the records hold.</summary>
-    public ReactiveCommand<Unit, Unit> Commit { get; }
+    // spaces around what the records hold are theirs, not typed
+    /// <inheritdoc />
+    public override bool HasTyped => Text != (_shown ?? "") && Typed != (_shown ?? "");
+
+    protected override string Typed => Text.Trim();
 
     /// <param name="applies">Whether any selected record has it.</param>
     /// <param name="shown">The value they all hold; null when they differ or hold none.</param>
@@ -36,27 +30,16 @@ internal sealed class RecordFieldViewModel : HandEditField
     public void Show(bool applies, string? shown, bool mixed)
     {
         // what the user is typing stays until it is set
-        if (Text == (_shown ?? ""))
+        if (!HasTyped)
         {
             Text = shown ?? "";
         }
         (_shown, Applies, Mixed) = (shown, applies, mixed);
     }
 
-    private async Task CommitAsync()
-    {
-        var text = Text.Trim();
-        if (text == (_shown ?? ""))
-        {
-            return;
-        }
-        if (await _commit(text.Length == 0 ? null : text).ConfigureAwait(true))
-        {
-            _shown = Text;
-        }
-        else
-        {
-            Text = _shown ?? "";
-        }
-    }
+    protected override Task<bool> SetAsync(string typed) => commit(typed.Length == 0 ? null : typed);
+
+    protected override void Hold(string typed) => _shown = typed;
+
+    protected override void ShowHeld() => Text = _shown ?? "";
 }

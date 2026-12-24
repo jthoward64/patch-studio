@@ -221,6 +221,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 .Merge(_rebuilt.Where(t => Holds(t, Records.SelectedRows)).Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
                 .Select(TraitsTarget.Of), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn);
+            // at once, as the tab hears of the records only once they settle
+            _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => SelectionTraits.Leave(TraitsTarget.Of(rows))));
             _presets = presets;
             _icons = icons;
             CurrentTraits = SelectionTraits;
@@ -332,6 +334,31 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
+
+    /// <summary>Whether closing the project loses anything: changes not saved, or typed and not set yet.</summary>
+    public bool HasUnsaved => IsDirty || (!ReadOnly && TraitsTabs.Any(t => t.HasTyped));
+
+    /// <summary>Sets what is typed in every Traits tab, and waits for the changes asked for.</summary>
+    /// <returns>Why any of it was refused, which stays in its field.</returns>
+    public async Task<IReadOnlyList<Exception>> SetTypedAsync()
+    {
+        if (_disposed || ReadOnly)
+        {
+            return [];
+        }
+        List<Exception> refused = [];
+        foreach (var tab in TraitsTabs.Where(t => t.HasTyped).ToList())
+        {
+            refused.AddRange(await tab.SetTypedAsync().ConfigureAwait(true));
+        }
+        if (!_disposed)
+        {
+            await _changes.InTurnAsync(() => Task.CompletedTask).ConfigureAwait(true);
+        }
+        return refused;
+    }
+
+    private IEnumerable<TraitsTab> TraitsTabs => SelectionTraits is { } selection ? _kept.Prepend(selection) : _kept;
 
     /// <summary>What the window and prompts call the project.</summary>
     public string DisplayName => Project.Name;

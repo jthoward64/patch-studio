@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Reactive;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
@@ -10,7 +9,7 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Traits;
 
 /// <summary>The range one stat of the selected NPCs is rolled from, set by hand.</summary>
-internal sealed class StatRangeViewModel : HandEditField
+internal sealed class StatRangeViewModel : TypedField<(string Min, string Max, string Bias, string Mult, bool Rolled)>
 {
     private readonly Func<StatRange?, Task<bool>> _commit;
     private StatRange? _shown;
@@ -18,11 +17,7 @@ internal sealed class StatRangeViewModel : HandEditField
     /// <param name="stat">The stat.</param>
     /// <param name="commit">Sets the range on the records, null taking back what was set by hand; false when none took it.</param>
     public StatRangeViewModel(NpcStat stat, Func<StatRange?, Task<bool>> commit)
-        : base(RecordLabels.Stat(stat))
-    {
-        (Stat, _commit) = (stat, commit);
-        Commit = ReactiveCommand.CreateFromTask(CommitAsync);
-    }
+        : base(RecordLabels.Stat(stat)) => (Stat, _commit) = (stat, commit);
 
     public NpcStat Stat { get; }
 
@@ -70,8 +65,10 @@ internal sealed class StatRangeViewModel : HandEditField
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Sets what the user typed, if it differs from what the records hold.</summary>
-    public ReactiveCommand<Unit, Unit> Commit { get; }
+    /// <inheritdoc />
+    public override bool HasTyped => Typed != Texts(_shown);
+
+    protected override (string Min, string Max, string Bias, string Mult, bool Rolled) Typed => (Min.Trim(), Max.Trim(), Bias.Trim(), Mult.Trim(), Rolled);
 
     /// <param name="applies">Whether an installed writer can give any selected record a range.</param>
     /// <param name="shown">The range they all hold; null when they differ or hold none.</param>
@@ -79,7 +76,7 @@ internal sealed class StatRangeViewModel : HandEditField
     public void Show(bool applies, StatRange? shown, bool mixed)
     {
         // what the user is typing stays until it is set
-        if (Typed == Texts(_shown))
+        if (!HasTyped)
         {
             Fill(shown);
         }
@@ -101,36 +98,22 @@ internal sealed class StatRangeViewModel : HandEditField
         InGameTip = one is { Range.Enabled: true } ? Formats.Format(Formats.StatRollTip, RecordLabels.Number(one.Range.Mult), RecordLabels.Number(one.Scale)) : null;
     }
 
-    private (string, string, string, string, bool) Typed => (Min.Trim(), Max.Trim(), Bias.Trim(), Mult.Trim(), Rolled);
-
     private static (string, string, string, string, bool) Texts(StatRange? range) => range is null
         ? ("", "", "", "", true)
         : (RecordLabels.Number(range.Min), RecordLabels.Number(range.Max), RecordLabels.Number(range.Bias), RecordLabels.Number(range.Mult), range.Enabled);
 
     private void Fill(StatRange? range) => (Min, Max, Bias, Mult, Rolled) = Texts(range);
 
-    private async Task CommitAsync()
-    {
-        if (Typed == Texts(_shown))
-        {
-            return;
-        }
-        var range = Read();
-        if (await _commit(range).ConfigureAwait(true))
-        {
-            _shown = range;
-            Fill(range);
-        }
-        else
-        {
-            Fill(_shown);
-        }
-    }
+    protected override Task<bool> SetAsync((string Min, string Max, string Bias, string Mult, bool Rolled) typed) => _commit(Read(typed));
+
+    protected override void Hold((string Min, string Max, string Bias, string Mult, bool Rolled) typed) => _shown = Read(typed);
+
+    protected override void ShowHeld() => Fill(_shown);
 
     // no numbers typed takes the range back; a bias or multiplier left out is the framework's own
-    private StatRange? Read()
+    private static StatRange? Read((string Min, string Max, string Bias, string Mult, bool Rolled) typed)
     {
-        var (min, max, bias, mult, rolled) = Typed;
+        var (min, max, bias, mult, rolled) = typed;
         if (min.Length == 0 && max.Length == 0 && bias.Length == 0 && mult.Length == 0)
         {
             return null;

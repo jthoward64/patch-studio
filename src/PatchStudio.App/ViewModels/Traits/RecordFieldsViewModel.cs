@@ -138,6 +138,9 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
     /// <summary>The properties of Fallout 4 object mods.</summary>
     public ObjectModPropertiesViewModel Properties { get; }
 
+    /// <summary>The fields typed in.</summary>
+    public IEnumerable<ITypedField> TypedFields => [Name, Prefix, Suffix, Description, .. Numbers, .. StatRanges];
+
     /// <summary>Weight, value, armor rating, a weapon's damage and other stats, and a cell's water height.</summary>
     public IReadOnlyList<RecordFieldViewModel> Numbers { get; }
 

@@ -157,6 +157,29 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = Strings.TraitsEmpty;
 
+    /// <summary>Whether anything typed is not set on the records shown.</summary>
+    public bool HasTyped => TypedFields.Any(f => f.HasTyped);
+
+    /// <summary>Sets what is typed on the records shown when it is called.</summary>
+    /// <returns>Why any of it was refused.</returns>
+    public async Task<IReadOnlyList<Exception>> SetTypedAsync()
+    {
+        List<Task> setting = [.. TypedFields.Where(f => f.HasTyped).Select(f => f.SetTypedAsync())];
+        await Task.WhenAll(setting).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        return [.. setting.Select(t => t.Exception?.InnerException).OfType<Exception>()];
+    }
+
+    /// <summary>Drops what is typed, before other records are shown.</summary>
+    public void ForgetTyped()
+    {
+        foreach (var field in TypedFields)
+        {
+            field.Forget();
+        }
+    }
+
+    private IEnumerable<ITypedField> TypedFields => Record.TypedFields.Concat(_layouts.Values.SelectMany(l => l.Nodes).OfType<TraitFieldViewModel>().Select(f => f.Field));
+
     /// <param name="selection">The Traits and layouts for the selection.</param>
     /// <param name="selected">How many records are selected.</param>
     public void Show(TraitSelection selection, int selected)

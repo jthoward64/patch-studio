@@ -73,6 +73,35 @@ public sealed class StatRangeCardTests
     });
 
     [Fact]
+    public Task ARangeTypedAndNotEnteredIsSetOnItsNpcOnceTheSelectionMovesOnAndTheRowIsEmptied() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        var raider = Game(tree);
+        var modlist = Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", "*SCOURGE.esp\n*Raiders.esp\n")));
+        using var project = ProjectSetup.Open(modlist);
+        await Ui.Until(() => project.Session is not null && project.Records?.Kinds.Any(k => k.Name == "Npc") == true, "the project to open").ConfigureAwait(true);
+        project.Records!.Kind = project.Records.Kinds.Single(k => k.Name == "Npc");
+        await Ui.Until(() => project.Records.Rows is [{ Record.FormKey: var listed }] && listed == raider, "the raider to be listed").ConfigureAwait(true);
+        ProjectSetup.Select(project, [.. project.Records.Rows]);
+        using var handler = project.AskLayer.RegisterHandler(context =>
+        {
+            context.Input.Selected = context.Input.Options.Single(o => o.Target?.Id == "scourge");
+            context.SetOutput(true);
+        });
+        var card = project.Traits!.Record;
+        await Ui.Until(() => card.HasStatRanges, "the stat ranges").ConfigureAwait(true);
+        var health = card.StatRanges.Single(s => s.Stat == NpcStat.Health);
+        (health.Min, health.Max) = ("10", "20");
+
+        project.Records.SelectedRows = [];
+
+        await Ui.Until(() => project.Session!.Replay.Written.Count > 0, "the range to be set").ConfigureAwait(true);
+        await Ui.Until(() => !card.HasSelection, "nothing selected").ConfigureAwait(true);
+        project.Session!.Replay.Written.Select(w => w.Edit.Edit).ShouldBe([new Edit(raider, new SetStatRange(NpcStat.Health, new StatRange(10, 20)))]);
+        (health.Min, health.Max).ShouldBe(("", ""));
+    });
+
+    [Fact]
     public void RecordsRolledFromDifferentRangesShowAsMixedAndAStatKeptFromRollingSaysSoWithItsFilter()
     {
         var stat = new StatRangeViewModel(NpcStat.Health, _ => Task.FromResult(true));

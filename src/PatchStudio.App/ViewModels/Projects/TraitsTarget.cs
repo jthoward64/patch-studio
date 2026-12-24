@@ -15,6 +15,10 @@ internal sealed record TraitsTarget(IReadOnlyList<RecordRowViewModel> Rows)
     /// <summary>Whether records of several types were picked, which no Traits are shown for.</summary>
     public bool SeveralTypes { get; private init; }
 
+    /// <summary>Whether it is of the same records, whatever they hold.</summary>
+    public bool SameRecords(TraitsTarget other) =>
+        Kind?.Name == other.Kind?.Name && Rows.Select(r => r.Record.FormKey).SequenceEqual(other.Rows.Select(r => r.Record.FormKey));
+
     /// <summary>The records picked, none when they are of several types.</summary>
     public static TraitsTarget Of(IReadOnlyList<RecordRowViewModel> rows) =>
         rows.Select(r => r.Kind.Name).Distinct(StringComparer.Ordinal).Skip(1).Any() ? new([]) { SeveralTypes = true } : new(rows);

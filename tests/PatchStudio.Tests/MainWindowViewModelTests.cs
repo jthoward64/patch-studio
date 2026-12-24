@@ -476,6 +476,21 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task ARecentProjectWhoseFolderIsGoneSaysWhyAndOpensNothing() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
+        var gone = game.Tree.Path("Moved");
+
+        ((ICommand)main.OpenRecent).Execute(gone);
+        await Ui.Until(() => main.Status is not null, "the failure to show").ConfigureAwait(true);
+
+        main.Project.ShouldBeNull();
+        main.Status!.Text.ShouldContain(gone);
+        main.Status.Tone.ShouldBe(StatusTone.Error);
+    });
+
+    [Fact]
     public Task TheProjectLastSavedReopensAtStartupUnlessTheUserTurnedThatOff() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

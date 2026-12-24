@@ -3,6 +3,7 @@
 
 using System.Reactive;
 using Avalonia.Threading;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels;
 using ReactiveUI.Reactive;
@@ -37,16 +38,26 @@ public sealed class FailureTraceTests
     });
 
     [Fact]
-    public Task ACommandFailureNothingSubscribesToIsLogged() => Headless.Run(async () =>
+    public Task ACommandFailureNothingSubscribesToIsLoggedAndShown() => Headless.Run(async () =>
     {
         using var log = LogCapture.Start();
-        using var handled = Handled();
-        var command = ReactiveCommand.Create(() => throw new InvalidOperationException("unwatched"));
+        List<string> shown = [];
+        UnwatchedFailures.Handler.Show = shown.Add;
+        try
+        {
+            using var command = ReactiveCommand.Create(() => throw new InvalidOperationException("unwatched"));
 
-        command.Run(Unit.Default);
+            command.Run(Unit.Default);
 
-        await Ui.Until(() => log.Text.Contains("unwatched", StringComparison.Ordinal), "the failure logged").ConfigureAwait(true);
-        log.Text.ShouldContain("crit Failures: Unhandled on the UI thread");
+            await Ui.Until(() => shown.Count > 0, "the failure shown").ConfigureAwait(true);
+        }
+        finally
+        {
+            UnwatchedFailures.Handler.Show = null;
+        }
+        shown.ShouldBe(["unwatched"]);
+        log.Text.ShouldContain("warn Failures: Showing a failure: unwatched");
+        log.Text.ShouldNotContain("crit Failures");
     });
 
     private static InvalidOperationException Thrown(InvalidOperationException e)

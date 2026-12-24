@@ -26,6 +26,7 @@ internal sealed partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), UserData.Default);
+            UnwatchedFailures.Handler.Show = main.ShowFailure;
             // Needs the xdg-session-management fork of Avalonia.Wayland
             // using (WaylandSession.Name(WindowSession.MainWindow))
             desktop.MainWindow = new MainWindow { ViewModel = main };

@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Headless;
+using PatchStudio.Logging;
 using ReactiveUI.Avalonia.Reactive;
 
 [assembly: AvaloniaTestApplication(typeof(PatchStudio.Screenshot.Tests.TestApp))]
@@ -19,5 +20,5 @@ internal static class TestApp
         .Configure<App>()
         .UseSkia()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
-        .UseReactiveUI(_ => { });
+        .UseReactiveUI(b => b.WithExceptionHandler(UnwatchedFailures.Handler));
 }

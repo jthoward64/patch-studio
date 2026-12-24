@@ -94,7 +94,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
             }
         });
         Observable.Merge(
-                NewProject.ThrownExceptions, OpenProject.ThrownExceptions,
+                NewProject.ThrownExceptions, OpenProject.ThrownExceptions, OpenRecent.ThrownExceptions, Rebind.ThrownExceptions,
                 SaveProject.ThrownExceptions, CloseProject.ThrownExceptions, ExportProjectZip.ThrownExceptions, ImportProjectZip.ThrownExceptions, ImportLayersZip.ThrownExceptions, Export.ThrownExceptions, Import.ThrownExceptions, ImportRuleFolder.ThrownExceptions, ImportNpcChoices.ThrownExceptions, ReviewProblems.ThrownExceptions, OpenSettings.ThrownExceptions, ReopenLast.ThrownExceptions, About.ThrownExceptions)
             .Subscribe(e => Status = new(ProblemText.Of(e), StatusTone.Error));
         // a finished job's tone lasts until it reads as plain or another status replaces it
@@ -194,6 +194,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
             }
         }
     }
+
+    /// <summary>Says a failure nothing else shows.</summary>
+    public void ShowFailure(string text) => Status = new(text, StatusTone.Error);
 
     public ProjectViewModel? Project
     {

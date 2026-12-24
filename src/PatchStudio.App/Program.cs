@@ -37,7 +37,7 @@ internal static partial class Program
         .UseWaylandWithFallback()
         .With(WaylandOptions())
         .With(X11Options())
-        .UseReactiveUI(_ => { });
+        .UseReactiveUI(b => b.WithExceptionHandler(UnwatchedFailures.Handler));
 
     // Needs the xdg-session-management fork of Avalonia.Wayland: start from WindowSession.WaylandOptions()
     internal static WaylandPlatformOptions WaylandOptions() => new() { AppId = DesktopEntry.Id };

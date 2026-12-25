@@ -51,7 +51,8 @@ public sealed class SpidWriter : IWriter
     private (string Head, string Tail)? Given(Change change, IRecordContext? target) => change switch
     {
         AddKeyword add when Writable(add.Keyword) => ($"Keyword = {FormRefs.KeywordText(_modlist, add.Keyword, ReadsAsWritten)}", ""),
-        DistributeItem item when Writable(item.Item) => ($"Item = {FormRefs.Tilde(item.Item)}", string.Create(CultureInfo.InvariantCulture, $"|NONE|{item.Count}")),
+        // SPID splits a count at '-' and skips the line of a negative one (LookupConfigs.h:559-571)
+        DistributeItem { Count: >= 0 } item when Writable(item.Item) => ($"Item = {FormRefs.Tilde(item.Item)}", string.Create(CultureInfo.InvariantCulture, $"|NONE|{item.Count}")),
         AddEntry add when Key(add, target) is { } type => ($"{type} = {FormRefs.Tilde(add.Form)}", ""),
         SetLink set when Key(set, target) is { } type => ($"{type} = {FormRefs.Tilde(set.Value!.Value)}", ""),
         _ => null,

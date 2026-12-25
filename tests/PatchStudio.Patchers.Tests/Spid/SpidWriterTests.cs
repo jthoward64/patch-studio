@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Rules;
 using Shouldly;
 
 namespace PatchStudio.Patchers.Tests.Spid;
@@ -123,6 +124,23 @@ public sealed class SpidWriterTests
         layer.Connect(new TestRecords(reread));
         layer.ExpandDeclared(reread.Context(npc)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
         layer.Problems.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(0, true)]
+    [InlineData(2, true)]
+    public void AnItemCountSpidSkipsTheLineForCannotBeWrittenAsAnEditOrARule(int count, bool writable)
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var npc = master.Npcs.AddNew("Guard");
+        var give = new DistributeItem(master.Weapons.AddNew("Sword").FormKey, Count: count);
+        var rule = new WrittenRule(new AllOf([new RecordTypeIs("Npc"), new HasKeyword(new KeywordForm(master.Keywords.AddNew("GuardKw").FormKey))]), "Npc", [give]);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = BuiltPatchers.Open("spid", modlist).Writers.ShouldHaveSingleItem();
+
+        writer.CanExpress(new Edit(npc.FormKey, give), modlist.Context(npc)).ShouldBe(writable);
+        (writer.AsRead(rule) is not null).ShouldBe(writable);
     }
 
     [Fact]

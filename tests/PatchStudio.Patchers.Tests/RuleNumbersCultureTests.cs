@@ -76,25 +76,6 @@ public sealed class RuleNumbersCultureTests
         output.Lines($"{Root}/npc/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(guard.FormKey)}:factionsToAdd={Pipe(guild.FormKey)}=-1"]);
     });
 
-    [Fact]
-    public void SpidWritesANegativeItemCountWithAnAsciiMinus() => InSwedish(() =>
-    {
-        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
-        var a = master.Npcs.AddNew("A");
-        var sword = master.Weapons.AddNew("Sword");
-        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
-        var writer = BuiltPatchers.Open("spid", modlist).Writers.ShouldHaveSingleItem();
-        Edit[] edits = [new Edit(a.FormKey, new DistributeItem(sword.FormKey, Count: -2))];
-        var records = new IRecordContext[] { modlist.Context(a) }.ToDictionary(r => r.FormKey);
-        using var output = new TempTree();
-        static string Tilde(FormKey k) => $"0x{k.ID:X}~Skyrim.esm";
-
-        writer.CanExpress(edits[0], records[a.FormKey]).ShouldBeTrue();
-        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "Out"));
-
-        output.Lines("Out_DISTR.ini").Skip(1).ShouldBe([$"Item = {Tilde(sword.FormKey)}|NONE|{Tilde(a.FormKey)}|NONE|NONE|-2"]);
-    });
-
     // Swedish writes its minus as U+2212
     private static void InSwedish(Action test)
     {

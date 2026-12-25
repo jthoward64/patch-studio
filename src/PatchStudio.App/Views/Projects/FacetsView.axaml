@@ -6,67 +6,125 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
              xmlns:res="using:PatchStudio.Resources"
+             xmlns:c="using:PatchStudio.Views.Controls"
+             xmlns:local="using:PatchStudio.Views.Projects"
              x:Class="PatchStudio.Views.Projects.FacetsView"
-             x:DataType="f:ChipFilters">
+             x:DataType="f:FilterFlyout"
+             Width="520" Height="440">
   <UserControl.Styles>
-    <!-- a filter value's mark: + where it keeps the records with it, − where it keeps those without -->
     <!-- a filter value reads as text, not a link -->
     <Style Selector="Button.facet">
       <Setter Property="Foreground" Value="{DynamicResource SemiColorText0}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="MinHeight" Value="0" />
     </Style>
     <Style Selector="Button.facet TextBlock.secondary">
       <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
     </Style>
-    <Style Selector="Button.facet TextBlock.mark">
+    <Style Selector="Button.facet.included TextBlock.value, Button.facet.excluded TextBlock.value">
       <Setter Property="FontWeight" Value="Bold" />
-    </Style>
-    <Style Selector="Button.facet.included TextBlock.mark">
-      <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
-    </Style>
-    <Style Selector="Button.facet.excluded TextBlock.mark">
-      <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
     </Style>
     <Style Selector="Button.facet.excluded TextBlock.value">
       <Setter Property="TextDecorations" Value="Strikethrough" />
     </Style>
-    <Style Selector="Button.facet.empty TextBlock.value">
+    <Style Selector="Button.facet.empty TextBlock.value, ListBoxItem TextBlock.empty">
       <Setter Property="Foreground" Value="{DynamicResource TextHint}" />
     </Style>
+    <!-- the check keeps the records with a value, the crossed circle those without, as on its chip -->
+    <Style Selector="ToggleButton.mark">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.mark:checked">
+      <Setter Property="Background" Value="{DynamicResource SemiColorSuccessLight}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextSuccess}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
+    </Style>
+    <Style Selector="ToggleButton.mark.exclude:checked">
+      <Setter Property="Background" Value="{DynamicResource SemiColorDangerLight}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextDanger}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
+    </Style>
+    <Style Selector="ItemsControl.entries ListBoxItem">
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
   </UserControl.Styles>
-  <ScrollViewer Name="FacetScroll" MaxHeight="560" Width="340" HorizontalScrollBarVisibility="Disabled">
-    <ItemsControl Name="Facets" ItemsSource="{Binding Sections}">
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="f:FacetSection">
-          <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" IsVisible="{Binding HasValues}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="secondary" Text="{Binding PendingText}" IsVisible="{Binding Pending}" />
-              <TextBox Text="{Binding Search}" IsVisible="{Binding Searchable}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
-                       AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" />
-              <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding Kind.Several}" IsEnabled="{Binding CanNeedAll}">
-                <RadioButton Name="AnyOf" Content="{x:Static res:Strings.FacetAnyOf}" IsChecked="{Binding !NeedsAll}" />
-                <RadioButton Name="AllOf" Content="{x:Static res:Strings.FacetAllOf}" IsChecked="{Binding NeedsAll}" />
-              </StackPanel>
-              <ItemsControl ItemsSource="{Binding Values}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="f:FacetValue">
-                    <Button Theme="{DynamicResource BorderlessButton}" Classes="facet" Classes.included="{Binding IsIncluded}" Classes.excluded="{Binding IsExcluded}"
-                            Classes.empty="{Binding IsEmpty}" Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                            Padding="4,2" MinHeight="0" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
-                      <DockPanel>
-                        <TextBlock DockPanel.Dock="Left" Classes="mark" Width="16" Text="{Binding Mark}" />
-                        <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding CountText}" Margin="8,0,0,0" />
-                        <TextBlock Classes="value" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                      </DockPanel>
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <Button Theme="{DynamicResource BorderlessButton}" Content="{Binding MoreText}" Command="{Binding ToggleMore}" HorizontalAlignment="Left"
-                      IsVisible="{Binding MoreText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            </StackPanel>
-          </Expander>
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="f:FacetValue">
+      <DockPanel>
+        <!-- its room is kept where there is none, so the checks of every value line up -->
+        <Panel DockPanel.Dock="Right" Width="24">
+          <ToggleButton Name="Exclude" Classes="mark exclude" IsChecked="{Binding IsExcluded, Mode=OneWay}" Command="{Binding Exclude}"
+                        IsVisible="{Binding CanExclude}" ToolTip.Tip="{Binding ExcludeName}" AutomationProperties.Name="{Binding ExcludeName}">
+            <Viewbox Width="14" Height="14"><Path Classes="glyph" Data="{StaticResource NegatedIcon}" /></Viewbox>
+          </ToggleButton>
+        </Panel>
+        <ToggleButton Name="Include" DockPanel.Dock="Right" Classes="mark" IsChecked="{Binding IsIncluded, Mode=OneWay}" Command="{Binding Include}"
+                      ToolTip.Tip="{Binding IncludeName}" AutomationProperties.Name="{Binding IncludeName}" Margin="4,0,2,0">
+          <Viewbox Width="14" Height="14"><Path Classes="glyph" Data="{StaticResource InLayerIcon}" /></Viewbox>
+        </ToggleButton>
+        <Button Name="Value" Theme="{DynamicResource BorderlessButton}" Classes="facet" Classes.included="{Binding IsIncluded}" Classes.excluded="{Binding IsExcluded}"
+                Classes.empty="{Binding IsEmpty}" Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding CountText}" Margin="8,0,0,0" />
+            <TextBlock Classes="value" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Button>
+      </DockPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="f:FacetSection">
+      <StackPanel Margin="4,4,0,4" Spacing="2">
+        <TextBlock Classes="secondary" FontWeight="Bold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" IsVisible="{Binding Titled}" />
+        <TextBlock Classes="hint" Text="{Binding PendingText}" IsVisible="{Binding Pending}" />
+        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding OffersAll}" IsEnabled="{Binding CanNeedAll}">
+          <RadioButton Name="AnyOf" Content="{x:Static res:Strings.FacetAnyOf}" IsChecked="{Binding !NeedsAll}" />
+          <RadioButton Name="AllOf" Content="{x:Static res:Strings.FacetAllOf}" IsChecked="{Binding NeedsAll}" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="f:FacetMore">
+      <Button Theme="{DynamicResource BorderlessButton}" Content="{Binding Section.MoreText}" Command="{Binding Section.ToggleMore}" HorizontalAlignment="Left" />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <DockPanel>
+    <TextBox Name="FacetSearch" DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
+             AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" Margin="0,0,0,6" />
+    <ListBox Name="Entries" DockPanel.Dock="Left" Classes="entries" Width="180" ItemsSource="{Binding Entries}" SelectedItem="{Binding Selected}"
+             AutomationProperties.Name="{x:Static res:Strings.RecordsFilters}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="f:FacetEntry">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ActiveText}" FontWeight="Bold" Margin="8,0,0,0" />
+            <TextBlock Classes.empty="{Binding IsEmpty}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+          </DockPanel>
         </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-  </ScrollViewer>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Border DockPanel.Dock="Left" Width="1" Background="{DynamicResource SemiColorBorder}" Margin="8,0" />
+    <Panel>
+      <local:SavedFiltersView DataContext="{Binding Saved}" IsVisible="{Binding $parent[local:FacetsView].((f:FilterFlyout)DataContext).SavedShown, FallbackValue=False}" />
+      <DockPanel IsVisible="{Binding !SavedShown}">
+        <c:SegmentedSwitch Name="Which" DockPanel.Dock="Top" SelectedValue="{Binding Selected.ShowsSecond, FallbackValue=False}" IsVisible="{Binding Selected.OneAtATime, FallbackValue=False}"
+                           Margin="4,0,0,4">
+          <c:Segment Content="{Binding Selected.FirstTitle}" Value="{x:False}" />
+          <c:Segment Content="{Binding Selected.SecondTitle}" Value="{x:True}" />
+        </c:SegmentedSwitch>
+        <TextBlock Name="None" DockPanel.Dock="Top" Classes="hint" Text="{Binding NoneText}" TextWrapping="Wrap" Margin="4" IsVisible="{Binding NoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ScrollViewer Name="FacetScroll" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl Name="Facets" ItemsSource="{Binding Rows}" Margin="0,0,10,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
 </UserControl>

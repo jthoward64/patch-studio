@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 AutomationProperties.Name="{Binding Filters.ButtonText}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
-              <pv:FacetsView DataContext="{Binding Filters}" />
+              <pv:FacetsView DataContext="{Binding Filters.Flyout}" />
             </Flyout>
           </Button.Flyout>
         </Button>

@@ -99,8 +99,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         _subscriptions.Add(Filters);
         Saved = new SavedFiltersViewModel(saved, Filters, this);
         _subscriptions.Add(Saved);
-        _subscriptions.Add(this.WhenAnyValue(l => l.SavedFiltersOpen, l => l.Search, (saved, search) => saved || FilterQuery.Prefixed(search))
-            .Subscribe(w => Filters.Wanted = w));
+        Filters.Flyout.Saved = Saved;
+        _subscriptions.Add(this.WhenAnyValue(l => l.Search).Subscribe(search => Filters.Wanted = FilterQuery.Prefixed(search)));
         _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen).Subscribe(open => Filters.Open = open));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ =>
         {
@@ -409,13 +409,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
 
     /// <summary>Whether the Filters flyout is open.</summary>
     public bool FiltersOpen
-    {
-        get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    /// <summary>Whether the Saved Filters flyout is open, the values its filters name read as for the Filters flyout.</summary>
-    public bool SavedFiltersOpen
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);

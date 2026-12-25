@@ -11,11 +11,11 @@ internal static class NpcFilterKinds
 {
     /// <summary>A face mod gives it a face of its own, or it takes another NPC's; on until taken off, so neither every NPC of the game nor fixes to head parts
     /// and tints by gameplay mods are listed.</summary>
-    public static FilterKind Faces { get; } = new("NpcFaces", [], () => Strings.NpcFilterFaces, () => Strings.NpcFilterNoFaces, _ => false);
+    public static FilterKind Faces { get; } = new("NpcFaces", [], () => Strings.NpcFilterFaces, () => Strings.NpcFilterNoFaces, _ => false, heading: FilterHeading.Status);
 
-    public static FilterKind Chosen { get; } = new("NpcChosen", [], () => Strings.NpcFilterChosen, () => Strings.NpcFilterNotChosen, _ => false);
+    public static FilterKind Chosen { get; } = new("NpcChosen", [], () => Strings.NpcFilterChosen, () => Strings.NpcFilterNotChosen, _ => false, heading: FilterHeading.Status);
 
-    public static FilterKind Templated { get; } = new("NpcTemplated", [], () => Strings.NpcFilterTemplated, () => Strings.NpcFilterOwnFace, _ => false);
+    public static FilterKind Templated { get; } = new("NpcTemplated", [], () => Strings.NpcFilterTemplated, () => Strings.NpcFilterOwnFace, _ => false, heading: FilterHeading.Status);
 
     public static FilterKind Mod { get; } = new("NpcMod", [], () => Strings.NpcFilterMod, () => Strings.NpcFilterNotMod, _ => false, several: true, title: () => Strings.NpcFilterMods);
 

@@ -81,9 +81,9 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
         {
             await Hunter(stage).ConfigureAwait(true);
             stage.OpenRecordsFlyout("FiltersButton");
-            await stage.Unfold(Strings.ChipRace).ConfigureAwait(true);
+            await stage.ChooseFilter(Strings.ChipRace).ConfigureAwait(true);
             stage.Marks.Outline(stage.Records.FindControl<Button>("FiltersButton")!);
-            stage.Marks.Crop(stage.Records, stage.Shown<ScrollViewer>(v => v.Name == "FacetScroll"));
+            stage.Marks.Crop(stage.Records, stage.Shown<FacetsView>(_ => true));
         }),
         new("record-list", SkyrimSample.Create, [], async stage =>
         {

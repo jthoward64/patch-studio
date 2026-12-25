@@ -1,55 +1,101 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using System.Reactive;
 using PatchStudio.Resources;
 using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects.Filters;
 
-/// <summary>One value in a section of the Filters flyout, with how many records have it and whether it filters.</summary>
-/// <param name="offer">The value.</param>
-/// <param name="count">How many listed records have it.</param>
-/// <param name="state">Whether it filters, and which way.</param>
-/// <param name="cycle">Steps it to its next state.</param>
-internal sealed class FacetValue(FilterOffer offer, FacetCount count, FacetState state, Action<FilterOffer> cycle)
+/// <summary>One value in the Filters flyout, with how many records have it and whether it filters; the same one is kept as they change.</summary>
+internal sealed class FacetValue : ReactiveObject
 {
-    public FilterOffer Offer => offer;
+    private readonly ChipFilters _filters;
 
-    public string Label => offer.Label;
+    public FacetValue(FilterOffer offer, ChipFilters filters)
+    {
+        (Offer, _filters) = (offer, filters);
+        Toggle = Setting(FacetState.Include, FacetState.Exclude);
+        Include = Setting(FacetState.Include);
+        Exclude = Setting(FacetState.Exclude);
+        Refresh(offer);
+    }
 
-    public FacetCount Count => count;
+    public FilterOffer Offer { get; private set; }
+
+    public string Label => Offer.Label;
+
+    public FacetCount Count { get; private set; }
 
     /// <summary>The count as shown; null for a value not counted.</summary>
-    public string? CountText => offer.Counted ? count.Left.ToString(System.Globalization.CultureInfo.CurrentCulture) : null;
+    public string? CountText => Offer.Counted ? Count.Left.ToString(CultureInfo.CurrentCulture) : null;
 
     /// <summary>Whether no record left has it, so it is shown faint.</summary>
-    public bool IsEmpty => offer.Counted && count.Left == 0;
+    public bool IsEmpty => Offer.Counted && Count.Left == 0;
 
-    public FacetState State => state;
+    public FacetState State { get; private set; }
 
-    /// <summary><c>+</c> where it keeps the records with it, <c>−</c> where it keeps those without.</summary>
-    public string Mark => state switch
-    {
-        FacetState.Include => "+",
-        FacetState.Exclude => "\u2212",
-        _ => "",
-    };
+    public bool IsIncluded => State == FacetState.Include;
 
-    public bool IsIncluded => state == FacetState.Include;
+    public bool IsExcluded => State == FacetState.Exclude;
 
-    public bool IsExcluded => state == FacetState.Exclude;
+    public bool CanExclude => Offer.Kind.Negatable;
 
     /// <summary>What screen readers say: the value and whether it takes the records with it or without it.</summary>
-    public string AccessibleName => state switch
+    public string AccessibleName => State switch
     {
         FacetState.Include => Formats.Format(Formats.FacetIncluded, Label),
         FacetState.Exclude => Formats.Format(Formats.FacetExcluded, Label),
         _ => Label,
     };
 
-    /// <summary>What clicking it does next, or what a value not counted is.</summary>
-    public string Tip => !offer.Counted && offer.Tip is { } tip ? tip : offer.Kind.Negatable ? Strings.FacetCycleTip : Strings.FacetToggleTip;
+    public string IncludeName => Formats.Format(Formats.FacetInclude, Label);
 
-    public ReactiveCommand<Unit, Unit> Toggle { get; } = ReactiveCommand.Create(() => cycle(offer));
+    public string ExcludeName => Formats.Format(Formats.FacetExclude, Label);
+
+    /// <summary>What clicking it does, or what a value not counted is.</summary>
+    public string Tip => !Offer.Counted && Offer.Tip is { } tip ? tip : Strings.FacetToggleTip;
+
+    /// <summary>Takes the records with it, or stops filtering by it.</summary>
+    public ReactiveCommand<Unit, Unit> Toggle { get; }
+
+    /// <summary>Takes the records with it, or stops doing so.</summary>
+    public ReactiveCommand<Unit, Unit> Include { get; }
+
+    /// <summary>Takes the records without it, or stops doing so.</summary>
+    public ReactiveCommand<Unit, Unit> Exclude { get; }
+
+    /// <summary>Takes in its count and whether it filters as they are now.</summary>
+    /// <param name="offer">The value as now on offer.</param>
+    public void Refresh(FilterOffer offer)
+    {
+        var (count, state, label) = (_filters.CountOf(offer), _filters.StateOf(offer), Label);
+        var (counted, stated) = (count != Count || offer.Counted != Offer.Counted, state != State);
+        (Offer, Count, State) = (offer, count, state);
+        if (counted)
+        {
+            this.RaisePropertyChanged(nameof(CountText));
+            this.RaisePropertyChanged(nameof(IsEmpty));
+        }
+        if (stated)
+        {
+            this.RaisePropertyChanged(nameof(IsIncluded));
+            this.RaisePropertyChanged(nameof(IsExcluded));
+        }
+        if (label != Label)
+        {
+            this.RaisePropertyChanged(nameof(Label));
+            this.RaisePropertyChanged(nameof(IncludeName));
+            this.RaisePropertyChanged(nameof(ExcludeName));
+        }
+        if (stated || label != Label)
+        {
+            this.RaisePropertyChanged(nameof(AccessibleName));
+        }
+    }
+
+    // the state clicking sets, or off from any state it takes off
+    private ReactiveCommand<Unit, Unit> Setting(FacetState state, FacetState? alsoOff = null) =>
+        ReactiveCommand.Create(() => _filters.Set(Offer, State == state || State == alsoOff ? FacetState.Off : state));
 }

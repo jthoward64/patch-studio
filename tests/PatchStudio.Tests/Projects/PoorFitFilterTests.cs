@@ -26,8 +26,7 @@ public sealed class PoorFitFilterTests
         using var bench = new Bench(armory: 3, wardrobe: 3);
         (bench.Filters.Wanted, bench.Filters.Open) = (true, true);
         await Ui.Until(() => bench.Filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword), "every kind read").ConfigureAwait(true);
-        var section = bench.Filters.Sections.Single(s => s.Kind == FilterKinds.PoorFit);
-        section.IsExpanded = true;
+        var section = Chips.Choose(bench.Filters, FilterKinds.PoorFit);
 
         (section.Title, section.Pending, section.HasValues).ShouldBe((Strings.ChipPoorFit, false, true));
         section.Values.Select(v => (v.Label, v.CountText, v.IsEmpty, v.Tip)).ShouldBe([(Strings.OutfitMen, null, false, Strings.ChipPoorFitTip), (Strings.OutfitWomen, null, false, Strings.ChipPoorFitTip)]);
@@ -86,7 +85,7 @@ public sealed class PoorFitFilterTests
     {
         using var bench = new Bench(armory: 2, wardrobe: 0, meshShape: false);
         await bench.Plugin("Armory.esp").ConfigureAwait(true);
-        bench.Filters.Sections.ShouldNotContain(s => s.Kind == FilterKinds.PoorFit);
+        bench.Filters.Flyout.Sections.ShouldNotContain(s => s.Kind == FilterKinds.PoorFit);
 
         var typed = await bench.Filters.AddTypedAsync("poorfit:women", TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken).ConfigureAwait(true);
         typed.ShouldNotBeNull().Problem.ShouldNotBeNull();

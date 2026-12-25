@@ -1545,9 +1545,6 @@
   <data name="SavedFilters" xml:space="preserve">
     <value>已保存的筛选器</value>
   </data>
-  <data name="SavedFiltersTip" xml:space="preserve">
-    <value>以名称保存当前筛选器，或应用已保存的筛选器</value>
-  </data>
   <data name="SavedFilterName" xml:space="preserve">
     <value>当前筛选器的名称</value>
   </data>
@@ -3681,9 +3678,6 @@
   <data name="FacetExcluded" xml:space="preserve">
     <value>{0}，排除</value>
   </data>
-  <data name="FacetCycleTip" xml:space="preserve">
-    <value>单击保留具有它的记录，再次单击保留不具有它的记录，第三次单击停止</value>
-  </data>
   <data name="FacetToggleTip" xml:space="preserve">
     <value>单击保留具有它的记录，再次单击停止</value>
   </data>
@@ -3695,9 +3689,6 @@
   </data>
   <data name="ChipNotTrait" xml:space="preserve">
     <value>缺少特性</value>
-  </data>
-  <data name="FacetName" xml:space="preserve">
-    <value>名称</value>
   </data>
   <data name="ChipNamed" xml:space="preserve">
     <value>有名称</value>
@@ -7889,5 +7880,17 @@
   </data>
   <data name="FacetAllOf" xml:space="preserve">
     <value>全部</value>
+  </data>
+  <data name="FacetInclude" xml:space="preserve">
+    <value>包含 {0}</value>
+  </data>
+  <data name="FacetExclude" xml:space="preserve">
+    <value>排除 {0}</value>
+  </data>
+  <data name="FacetNone" xml:space="preserve">
+    <value>没有可筛选的值</value>
+  </data>
+  <data name="FacetStatus" xml:space="preserve">
+    <value>状态</value>
   </data>
 </root>

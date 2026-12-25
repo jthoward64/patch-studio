@@ -3,6 +3,7 @@
 
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using PatchStudio.Resources;
 using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Projects.Filters;
@@ -172,18 +173,21 @@ public sealed class SavedFilterTests
     });
 
     [Fact]
-    public Task OpeningTheSavedFiltersReadsTheFilterValuesAsOpeningTheFiltersDoes() => Headless.Run(async () =>
+    public Task ShowingTheSavedFiltersInTheFlyoutReadsEveryKindTheyCanName() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
         game.Mod("Armory").Armors.AddNew("Plate").Name = "Plate";
         using var project = await Listed(game, 1, TestFilters.New()).ConfigureAwait(true);
         var records = project.Records!;
-        records.Filters.Wanted.ShouldBeFalse();
+        records.FiltersOpen = true;
+        var flyout = records.Filters.Flyout;
+        (records.Filters.CostlyOpen, flyout.SavedShown).ShouldBe((false, false));
 
-        records.SavedFiltersOpen = true;
-        await Ui.Until(() => records.Filters.Wanted, "the values wanted").ConfigureAwait(true);
-        records.SavedFiltersOpen = false;
-        await Ui.Until(() => !records.Filters.Wanted, "no longer wanted").ConfigureAwait(true);
+        flyout.Selected = flyout.Entries[^1];
+        (flyout.Selected.Title, flyout.SavedShown, records.Filters.CostlyOpen).ShouldBe((Strings.SavedFilters, true, true));
+        await Ui.Until(() => records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword), "the keywords read").ConfigureAwait(true);
+        records.FiltersOpen = false;
+        records.Filters.CostlyOpen.ShouldBeFalse();
     });
 
     private static async Task<ProjectViewModel> Listed(SkyrimMo2 game, int armors, SavedFilters store)

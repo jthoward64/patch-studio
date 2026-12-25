@@ -1545,9 +1545,6 @@
   <data name="SavedFilters" xml:space="preserve">
     <value>Сохранённые фильтры</value>
   </data>
-  <data name="SavedFiltersTip" xml:space="preserve">
-    <value>Сохранить текущие фильтры под именем или применить сохранённые</value>
-  </data>
   <data name="SavedFilterName" xml:space="preserve">
     <value>Имя для текущих фильтров</value>
   </data>
@@ -3675,9 +3672,6 @@
   <data name="FacetExcluded" xml:space="preserve">
     <value>{0}, исключено</value>
   </data>
-  <data name="FacetCycleTip" xml:space="preserve">
-    <value>Щёлкните, чтобы оставить записи с ним; ещё раз, чтобы оставить записи без него; и ещё раз, чтобы перестать</value>
-  </data>
   <data name="FacetToggleTip" xml:space="preserve">
     <value>Щёлкните, чтобы оставить записи с ним, и ещё раз, чтобы перестать</value>
   </data>
@@ -3689,9 +3683,6 @@
   </data>
   <data name="ChipNotTrait" xml:space="preserve">
     <value>Нет особенности</value>
-  </data>
-  <data name="FacetName" xml:space="preserve">
-    <value>Название</value>
   </data>
   <data name="ChipNamed" xml:space="preserve">
     <value>Есть название</value>
@@ -7889,5 +7880,17 @@
   </data>
   <data name="FacetAllOf" xml:space="preserve">
     <value>Все</value>
+  </data>
+  <data name="FacetInclude" xml:space="preserve">
+    <value>Включить {0}</value>
+  </data>
+  <data name="FacetExclude" xml:space="preserve">
+    <value>Исключить {0}</value>
+  </data>
+  <data name="FacetNone" xml:space="preserve">
+    <value>Нет значений для фильтра</value>
+  </data>
+  <data name="FacetStatus" xml:space="preserve">
+    <value>Состояние</value>
   </data>
 </root>

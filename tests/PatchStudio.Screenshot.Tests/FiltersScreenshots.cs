@@ -10,7 +10,7 @@ using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Screenshot.Tests;
 
-/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, written as PNGs.</summary>
+/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, then a search, the slots and the saved filters, written as PNGs.</summary>
 /// <remarks>Runs when <c>PATCHSTUDIO_SCREENSHOTS</c> names a folder to write them to.</remarks>
 public sealed class FiltersScreenshots
 {
@@ -35,15 +35,30 @@ public sealed class FiltersScreenshots
         records.Filters.Set(await Chips.Offered(records, FilterKinds.Uses, "33 Hands").ConfigureAwait(true), FacetState.Exclude);
         await Ui.Until(() => records.Rows.Count == 1, "the boots left").ConfigureAwait(true);
         var content = (FacetsView)flyout.Content!;
-        await Ui.Until(() => content.GetVisualDescendants().OfType<Expander>().Count(e => e.IsExpanded) >= 2, "the active sections open").ConfigureAwait(true);
-        for (var i = 0; i < 20; i++)
-        {
-            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-            await Task.Delay(20, TestContext.Current.CancellationToken).ConfigureAwait(true);
-        }
-
+        await Ui.Until(() => content.GetVisualDescendants().OfType<Button>().Any(b => b.DataContext is FacetValue { State: not FacetState.Off }), "an active value shown").ConfigureAwait(true);
+        await Settled().ConfigureAwait(true);
         Shots.Save(window, $"filters-list-{theme}");
-        Shots.Save(TopLevel.GetTopLevel(content)!, $"filters-flyout-{theme}");
+        records.Filters.Flyout.Selected = records.Filters.Flyout.Entries[0];
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-status-{theme}");
+        records.Filters.Flyout.Search = "a";
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-search-{theme}");
+        records.Filters.Flyout.Selected = records.Filters.Flyout.Entries.Single(e => e.OneAtATime);
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-slots-{theme}");
+        records.Filters.Flyout.Selected = records.Filters.Flyout.Entries[^1];
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-saved-{theme}");
         window.Close();
+
+        static async Task Settled()
+        {
+            for (var i = 0; i < 20; i++)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                await Task.Delay(20, TestContext.Current.CancellationToken).ConfigureAwait(true);
+            }
+        }
     });
 }

@@ -123,12 +123,13 @@ internal sealed class Stage : IDisposable
         await Until(() => records.ListSettled && records.Filters.Chips.Count > chips && records.Rows.Count > 0, $"the filter {text}").ConfigureAwait(true);
     }
 
-    /// <summary>Opens a section of the open Filters menu, once it has its values.</summary>
-    public async Task Unfold(string title)
+    /// <summary>Chooses a kind in the open Filters menu, once it has its values.</summary>
+    public async Task ChooseFilter(string title)
     {
-        var section = Project.Records!.Filters.Sections.Single(s => s.Title == title);
+        var flyout = Project.Records!.Filters.Flyout;
+        var section = flyout.Sections.Single(s => s.Title == title);
         await Until(() => section.HasValues, $"the values of {title}").ConfigureAwait(true);
-        section.IsExpanded = true;
+        flyout.Selected = flyout.Entries.Single(e => e.Kinds.Contains(section.Kind));
         await Until(() => !section.Pending, $"the counts of {title}").ConfigureAwait(true);
     }
 

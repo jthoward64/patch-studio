@@ -342,9 +342,9 @@ public sealed class RecordListViewModelTests
         await Ui.Until(() => records.Filters.CountOf(named).Left == 2, "both armors counted with a name").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Shows("the armor without a name again", "Plain").ConfigureAwait(true);
-        records.Filters.Cycle(named);
+        records.Filters.Set(named, FacetState.Off);
         records.Filters.Chips.ShouldBeEmpty();
-        records.Filters.Cycle(named);
+        records.Filters.Set(named, FacetState.Include);
         await Shows("the armor with a name", "Named").ConfigureAwait(true);
     });
 
@@ -369,9 +369,9 @@ public sealed class RecordListViewModelTests
         await Shows("the armors flagged non-playable", "Hidden", "Skin").ConfigureAwait(true);
         await Ui.Until(() => records.Filters.CountOf(playable).Left == 1, "one armor counted playable").ConfigureAwait(true);
 
-        records.Filters.Cycle(playable);
+        records.Filters.Set(playable, FacetState.Off);
         records.Filters.Chips.ShouldBeEmpty();
-        records.Filters.Cycle(playable);
+        records.Filters.Set(playable, FacetState.Include);
         await Shows("the playable armor", "Plain").ConfigureAwait(true);
     });
 

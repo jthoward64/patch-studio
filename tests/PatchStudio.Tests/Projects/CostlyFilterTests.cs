@@ -10,7 +10,7 @@ namespace PatchStudio.Tests.Projects;
 public sealed class CostlyFilterTests
 {
     [Fact]
-    public Task OpeningFiltersOffersTheCheapKindsAtOnceAndReadsKeywordsOnlyOnceTheirSectionOpens() => Headless.Run(async () =>
+    public Task OpeningFiltersOffersTheCheapKindsAtOnceAndReadsKeywordsOnlyOnceTheyAreChosen() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2(["Mark01"]);
         var cuirass = game.Mod("Armory").Armors.AddNew("Cuirass");
@@ -21,15 +21,34 @@ public sealed class CostlyFilterTests
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 1, "the armor").ConfigureAwait(true);
 
         records.FiltersOpen = true;
-        await Ui.Until(() => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues), "the plugins offered").ConfigureAwait(true);
-        var keywords = records.Filters.Sections.Single(s => s.Kind == FilterKinds.Keyword);
+        await Ui.Until(() => records.Filters.Flyout.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues), "the plugins offered").ConfigureAwait(true);
+        var keywords = Chips.Section(records.Filters, FilterKinds.Keyword);
         (keywords.Pending, keywords.HasValues, keywords.Values.Count).ShouldBe((true, true, 0));
         records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword).ShouldBeFalse();
 
-        keywords.IsExpanded = true;
+        Chips.Choose(records.Filters, FilterKinds.Keyword);
+        records.Filters.Flyout.Rows.ShouldBe([keywords]);
         await Ui.Until(() => !keywords.Pending && keywords.Values.Count == 1, "the keywords read").ConfigureAwait(true);
         keywords.Values.Single().Label.ShouldBe("Mark01");
-        records.Filters.Sections.Single(s => s.Kind == FilterKinds.Keyword).ShouldBeSameAs(keywords);
+        Chips.Section(records.Filters, FilterKinds.Keyword).ShouldBeSameAs(keywords);
+        records.Filters.Flyout.Rows.ShouldBe([keywords, keywords.Values.Single()]);
+
+        // once read they stay so while the flyout is open, so coming back to them waits for nothing
+        Chips.Choose(records.Filters, FilterKinds.Plugin);
+        records.Filters.CostlyOpen.ShouldBeTrue();
+        Chips.Choose(records.Filters, FilterKinds.Keyword).Values.Single().Label.ShouldBe("Mark01");
+        records.FiltersOpen = false;
+        records.Filters.CostlyOpen.ShouldBeFalse();
+
+        // a search asks for every kind
+        Chips.Choose(records.Filters, FilterKinds.Plugin);
+        records.FiltersOpen = true;
+        records.Filters.CostlyOpen.ShouldBeFalse();
+        records.Filters.Flyout.Search = "mark";
+        records.Filters.CostlyOpen.ShouldBeTrue();
+        await Ui.Until(() => records.Filters.Flyout.Rows.OfType<FacetValue>().Any(v => v.Label == "Mark01"), "the keyword found").ConfigureAwait(true);
+        records.FiltersOpen = false;
+        records.Filters.CostlyOpen.ShouldBeFalse();
     });
 
     [Fact]
@@ -46,15 +65,15 @@ public sealed class CostlyFilterTests
         var records = project.Records!;
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 1, "the armor").ConfigureAwait(true);
         records.FiltersOpen = true;
-        await Ui.Until(() => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Keyword), "the keyword section").ConfigureAwait(true);
+        await Ui.Until(() => records.Filters.Flyout.Sections.Any(s => s.Kind == FilterKinds.Keyword), "the keyword section").ConfigureAwait(true);
         records.FiltersOpen = false;
         Volatile.Write(ref holding, true);
-        records.Filters.Sections.Single(s => s.Kind == FilterKinds.Keyword).IsExpanded = true;
+        Chips.Choose(records.Filters, FilterKinds.Keyword);
 
         records.FiltersOpen = true;
-        await Ui.Until(() => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues), "the plugins while the keywords are read").ConfigureAwait(true);
-        records.Filters.Sections.Single(s => s.Kind == FilterKinds.Keyword).Pending.ShouldBeTrue();
+        await Ui.Until(() => records.Filters.Flyout.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues), "the plugins while the keywords are read").ConfigureAwait(true);
+        Chips.Section(records.Filters, FilterKinds.Keyword).Pending.ShouldBeTrue();
         held.Set();
-        await Ui.Until(() => records.Filters.Sections.Single(s => s.Kind == FilterKinds.Keyword) is { Pending: false, Values.Count: 1 }, "the keywords read").ConfigureAwait(true);
+        await Ui.Until(() => Chips.Section(records.Filters, FilterKinds.Keyword) is { Pending: false, Values.Count: 1 }, "the keywords read").ConfigureAwait(true);
     });
 }

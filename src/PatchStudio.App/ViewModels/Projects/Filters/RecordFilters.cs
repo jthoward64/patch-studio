@@ -13,8 +13,8 @@ using ReactiveUI.Reactive;
 namespace PatchStudio.ViewModels.Projects.Filters;
 
 /// <summary>
-/// The record list's filters: the chips every row shown passes, which are the one record of what filters, and the Filters flyout's sections, each value
-/// counted with every other kind's chips applied.
+/// The record list's filters: the chips every row shown passes, which are the one record of what filters, and the Filters flyout, each value counted with
+/// every other kind's chips applied.
 /// </summary>
 internal sealed class RecordFilters : ChipFilters
 {
@@ -22,13 +22,17 @@ internal sealed class RecordFilters : ChipFilters
     private readonly FilterLookups _lookups;
     private readonly Action<string> _fail;
     private readonly CompositeDisposable _subscriptions = [];
+    private IReadOnlyList<FilterKind> _kinds = [];
 
     /// <param name="lookups">What the filters ask of the session.</param>
     /// <param name="slotNames">What the game's biped slots are for.</param>
     /// <param name="slotGroups">The game's slots grouped by the part of the body they cover.</param>
     /// <param name="fail">Says why values could not be read or a filter could not be worked out.</param>
-    public RecordFilters(FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<string> fail) =>
+    public RecordFilters(FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<string> fail)
+    {
         (_facets, _lookups, _fail) = (FilterFacets.For(lookups, slotNames, slotGroups, Measured), lookups, fail);
+        _subscriptions.Add(Flyout.WhenAnyValue(f => f.KindsShown).Subscribe(_ => AskCostly()));
+    }
 
     /// <summary>Every value on offer for the type listed, in order of kind.</summary>
     public IReadOnlyList<FilterOffer> Offers
@@ -38,8 +42,8 @@ internal sealed class RecordFilters : ChipFilters
     } = [];
 
     /// <summary>
-    /// Whether every kind's values are wanted now, as while a filter is typed or saved filters are shown; until they are, the kinds costly to read offer
-    /// none, unless a chip filters by them or the open flyout shows one of their sections open.
+    /// Whether every kind's values are wanted now, as while a filter is typed; until they are, the kinds costly to read offer none, unless a chip filters by
+    /// them or the open flyout has shown them.
     /// </summary>
     public bool Wanted
     {
@@ -47,22 +51,23 @@ internal sealed class RecordFilters : ChipFilters
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    /// <summary>Whether the Filters flyout is open, so a costly kind's values are read while its section is open.</summary>
+    /// <summary>Whether the Filters flyout is open, so a costly kind's values are read once they show.</summary>
     public bool Open
     {
         get;
         set
         {
             this.RaiseAndSetIfChanged(ref field, value);
-            SectionToggled();
+            AskCostly();
         }
     }
 
-    /// <summary>Whether the flyout shows a section of a kind costly to read open.</summary>
-    internal bool CostlyOpen => Open && Sections.Any(s => s.IsExpanded && IsCostly(s.Kind));
-
-    /// <summary>Called when a section opens or closes.</summary>
-    internal override void SectionToggled() => this.RaisePropertyChanged(nameof(CostlyOpen));
+    /// <summary>Whether the flyout has shown values costly to read since it opened, or the saved filters, which can name any.</summary>
+    internal bool CostlyOpen
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
 
     /// <summary>What has been read of the values for the records listed.</summary>
     internal FilterReads Reads
@@ -335,6 +340,7 @@ internal sealed class RecordFilters : ChipFilters
             Settle();
             return;
         }
+        var first = Reads.Kinds.Count == 0;
         foreach (var failed in counted.Errors)
         {
             _fail(failed);
@@ -343,19 +349,24 @@ internal sealed class RecordFilters : ChipFilters
         Counts = counted.Counts;
         Reads = new(counted.Listed, counted.Read);
         ShowSections();
+        if (first)
+        {
+            Flyout.Reorder();
+        }
         Settle();
     }
 
-    // a costly kind not read yet shows its section to open, Traits standing for Trait, whose sections are known only once read
+    // while no records are listed the kinds of those before stay
     protected override void ShowSections()
     {
-        HashSet<FilterKind> waiting = Reads.Listed is { } listed
-            ? [.. FilterKinds.All.Where(k => k != FilterKinds.Trait && IsCostly(k) && k.AppliesTo(listed) && !Reads.Kinds.ContainsKey(k) && !Offers.Any(o => o.Kind == k))]
-            : [];
-        ShowSections(
-            Offers.Select(o => (o.Kind, o.Section)).Concat(waiting.Select(k => (Kind: k, Section: (string?)null))).Distinct().OrderBy(k => FilterKinds.All.ToList().IndexOf(k.Kind)),
-            Offers, waiting);
+        if (Reads.Listed is { } listed)
+        {
+            _kinds = [.. FilterKinds.All.Where(k => _facets.ContainsKey(k) && k.AppliesTo(listed))];
+        }
+        Flyout.Show(_kinds, Offers, _kinds.Where(k => IsCostly(k) && !Reads.Kinds.ContainsKey(k) && !Offers.Any(o => o.Kind == k)).ToHashSet());
     }
+
+    private void AskCostly() => CostlyOpen = Open && (CostlyOpen || Flyout.SavedShown || Flyout.KindsShown.Any(IsCostly));
 
     private bool IsCostly(FilterKind kind) => _facets.TryGetValue(kind, out var facet) && facet.Costly;
 

@@ -33,17 +33,33 @@ internal static class Chips
         return Offer(records, kind, name)!;
     }
 
-    /// <returns>The value on offer, the Filters flyout opened with the section its kind shows in open, so a kind costly to read is read.</returns>
+    /// <returns>The value on offer, the Filters flyout opened at its kind while that waits to be read.</returns>
     public static FilterOffer? Offer(RecordListViewModel records, FilterKind kind, string name)
     {
         records.FiltersOpen = true;
         var shownIn = kind == FilterKinds.Trait ? FilterKinds.Traits : kind;
-        foreach (var section in records.Filters.Sections.Where(s => s.Kind == shownIn && s.Pending))
+        if (records.Filters.Flyout.Sections.Any(s => s.Kind == shownIn && s.Pending))
         {
-            section.IsExpanded = true;
+            Choose(records.Filters, kind);
         }
         return records.Filters.Offers.FirstOrDefault(o => o.Kind == kind && o.Name == name);
     }
+
+    /// <summary>Shows the kind's values in the Filters flyout, as clicking it at the left does.</summary>
+    /// <returns>Its first section.</returns>
+    public static FacetSection Choose(ChipFilters filters, FilterKind kind)
+    {
+        var entry = filters.Flyout.Entries.Single(e => e.Kinds.Contains(kind));
+        filters.Flyout.Selected = entry;
+        if (entry.OneAtATime)
+        {
+            entry.ShowsSecond = entry.Kinds[1] == kind;
+        }
+        return Section(filters, kind);
+    }
+
+    /// <returns>The kind's first section.</returns>
+    public static FacetSection Section(ChipFilters filters, FilterKind kind) => filters.Flyout.Sections.First(s => s.Kind == kind);
 
     /// <summary>Waits for the list to show just these names, in any order.</summary>
     public static Task Shows(ProjectViewModel project, string what, params string[] names) =>

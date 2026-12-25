@@ -112,8 +112,8 @@ public sealed class NewerPanelsResponsivenessTests
                 () => burst is { IsCompleted: true } && Settled() && readings > before && HealthQuiet()).ConfigureAwait(true);
             notes.Add($"health readings after five edits: {readings - before}");
 
-            await steps.Run("open the Filters flyout", () => records.FiltersOpen = true, () => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues)).ConfigureAwait(true);
-            var plugin = records.Filters.OffersOf(FilterKinds.Plugin).MaxBy(records.Filters.CountOf)!;
+            await steps.Run("open the Filters flyout", () => records.FiltersOpen = true, () => records.Filters.Flyout.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues)).ConfigureAwait(true);
+            var plugin = records.Filters.OffersOf(FilterKinds.Plugin).MaxBy(o => records.Filters.CountOf(o).Left)!;
             await steps.Run("include the biggest plugin", () => records.Filters.Set(plugin, FacetState.Include), () => Settled() && records.Rows.Count < all).ConfigureAwait(true);
             var listed = records.Rows.Count;
             notes.Add($"biggest plugin lists {listed} armors");

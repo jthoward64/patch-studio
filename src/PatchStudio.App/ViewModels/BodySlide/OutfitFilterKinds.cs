@@ -10,9 +10,9 @@ namespace PatchStudio.ViewModels.BodySlide;
 /// <summary>What the outfit list can be narrowed by.</summary>
 internal static class OutfitFilterKinds
 {
-    public static FilterKind InLayer { get; } = new("OutfitInLayer", [], () => Strings.OutfitInLayer, () => Strings.OutfitNotInLayer, _ => false);
+    public static FilterKind InLayer { get; } = new("OutfitInLayer", [], () => Strings.OutfitInLayer, () => Strings.OutfitNotInLayer, _ => false, heading: FilterHeading.Status);
 
-    public static FilterKind Tied { get; } = new("OutfitTied", [], () => Strings.OutfitTied, () => Strings.OutfitNotTied, _ => false);
+    public static FilterKind Tied { get; } = new("OutfitTied", [], () => Strings.OutfitTied, () => Strings.OutfitNotTied, _ => false, heading: FilterHeading.Status);
 
     public static FilterKind Group { get; } = new("OutfitGroup", [], () => Strings.OutfitInGroup, () => Strings.OutfitNotInGroup, _ => false, several: true, title: () => Strings.BodySlideGroups);
 

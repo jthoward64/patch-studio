@@ -14,10 +14,12 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <param name="together">Makes one test of a chip's values taken together; null for a chip taking any of its values.</param>
 /// <param name="several">Whether a record can have more than one of its values, so a chip can ask for all of them.</param>
 /// <param name="title">What its section of the Filters flyout is called, a section's name in place of <c>{0}</c> where values come in sections; its name when null.</param>
+/// <param name="heading">What it shows under with other kinds in the Filters flyout; null for a kind on its own.</param>
+/// <param name="inSections">Whether its values come in sections.</param>
 internal sealed class FilterKind(
     string id,
     IReadOnlyList<string> prefixes, Func<string> name, Func<string>? negatedName, Func<RecordKind, bool> appliesTo, Func<IReadOnlyList<IRowTest>, IRowTest>? together = null,
-    bool several = false, Func<string>? title = null)
+    bool several = false, Func<string>? title = null, FilterHeading? heading = null, bool inSections = false)
 {
     public string Id => id;
 
@@ -31,6 +33,14 @@ internal sealed class FilterKind(
 
     /// <summary>Whether a chip can ask for all of its values.</summary>
     public bool Several => several;
+
+    public FilterHeading? Heading => heading;
+
+    /// <summary>Whether its one value is that a record has it.</summary>
+    public bool YesNo => heading == FilterHeading.Status;
+
+    /// <summary>Whether its values come in sections, such as a Trait's group.</summary>
+    public bool InSections => inSections;
 
     /// <returns>What its section of the Filters flyout is called, for values of the named section or of none.</returns>
     public string TitleOf(string? section) => section is null ? title?.Invoke() ?? Name : string.Format(System.Globalization.CultureInfo.CurrentCulture, title?.Invoke() ?? Name, section);

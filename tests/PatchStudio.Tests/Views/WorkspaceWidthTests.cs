@@ -24,7 +24,7 @@ namespace PatchStudio.Tests.Views;
 [Collection("Culture")]
 public sealed class WorkspaceWidthTests
 {
-    private static readonly string[] Toolbar = ["NewRecord", "FiltersButton", "SavedFiltersButton", "Search", "ViewOptions", "Counted", "ClearFilters", "PART_Remove"];
+    private static readonly string[] Toolbar = ["NewRecord", "FiltersButton", "Search", "ViewOptions", "Counted", "ClearFilters", "PART_Remove"];
 
     private const string LongName = "Ancient Nordic Honored Guard's Reinforced Ceremonial Plate Cuirass of the Northern Reaches";
 

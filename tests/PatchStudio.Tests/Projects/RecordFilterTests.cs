@@ -89,7 +89,7 @@ public sealed class RecordFilterTests
         bench.Filters.Set(khajiit, FacetState.Exclude);
         bench.Filters.Chips.Select(c => c.Text).ShouldBe(["Uses Slot: 50 Neck", "Doesn't Fit Race: Khajiit (KhajiitRace)"]);
         await Ui.Until(() => (bench.Filters.CountOf(neck).Left, bench.Filters.CountOf(body).Left) == (0, 2), "slots counted among the records not for Khajiit").ConfigureAwait(true);
-        bench.Filters.Cycle(khajiit);
+        bench.Filters.Set(khajiit, FacetState.Off);
         bench.Filters.StateOf(khajiit).ShouldBe(FacetState.Off);
         bench.Filters.Chips.ShouldHaveSingleItem();
         await bench.Filters.ClearAll.Execute().ToTask().ConfigureAwait(true);

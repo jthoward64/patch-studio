@@ -1533,9 +1533,6 @@
   <data name="SavedFilters" xml:space="preserve">
     <value>Filtres enregistrés</value>
   </data>
-  <data name="SavedFiltersTip" xml:space="preserve">
-    <value>Enregistrer les filtres actuels sous un nom ou appliquer des filtres enregistrés</value>
-  </data>
   <data name="SavedFilterName" xml:space="preserve">
     <value>Nom des filtres actuels</value>
   </data>
@@ -3666,9 +3663,6 @@
   <data name="FacetExcluded" xml:space="preserve">
     <value>{0}, exclu</value>
   </data>
-  <data name="FacetCycleTip" xml:space="preserve">
-    <value>Cliquez pour garder les enregistrements qui l'ont, encore pour ceux qui ne l'ont pas, et encore pour arrêter</value>
-  </data>
   <data name="FacetToggleTip" xml:space="preserve">
     <value>Cliquez pour garder les enregistrements qui l'ont, et encore pour arrêter</value>
   </data>
@@ -3680,9 +3674,6 @@
   </data>
   <data name="ChipNotTrait" xml:space="preserve">
     <value>Sans le trait</value>
-  </data>
-  <data name="FacetName" xml:space="preserve">
-    <value>Nom</value>
   </data>
   <data name="ChipNamed" xml:space="preserve">
     <value>A un nom</value>
@@ -7889,5 +7880,17 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   </data>
   <data name="FacetAllOf" xml:space="preserve">
     <value>Tous</value>
+  </data>
+  <data name="FacetInclude" xml:space="preserve">
+    <value>Inclure {0}</value>
+  </data>
+  <data name="FacetExclude" xml:space="preserve">
+    <value>Exclure {0}</value>
+  </data>
+  <data name="FacetNone" xml:space="preserve">
+    <value>Aucune valeur à filtrer</value>
+  </data>
+  <data name="FacetStatus" xml:space="preserve">
+    <value>État</value>
   </data>
 </root>

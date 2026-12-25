@@ -1575,9 +1575,6 @@
   <data name="SavedFilters" xml:space="preserve">
     <value>Saved Filters</value>
   </data>
-  <data name="SavedFiltersTip" xml:space="preserve">
-    <value>Save or apply named filters</value>
-  </data>
   <data name="SavedFilterName" xml:space="preserve">
     <value>Filter name</value>
   </data>
@@ -3834,9 +3831,6 @@
   <data name="FacetExcluded" xml:space="preserve">
     <value>{0}, excluded</value>
   </data>
-  <data name="FacetCycleTip" xml:space="preserve">
-    <value>Click to include, again to exclude, again to clear</value>
-  </data>
   <data name="FacetToggleTip" xml:space="preserve">
     <value>Click to filter, again to clear</value>
   </data>
@@ -3848,9 +3842,6 @@
   </data>
   <data name="ChipNotTrait" xml:space="preserve">
     <value>Lacks Trait</value>
-  </data>
-  <data name="FacetName" xml:space="preserve">
-    <value>Name</value>
   </data>
   <data name="ChipNamed" xml:space="preserve">
     <value>Has Name</value>
@@ -7943,5 +7934,17 @@ The program can do anything you can do on this computer. Run it only if you trus
   </data>
   <data name="FacetAllOf" xml:space="preserve">
     <value>All of these</value>
+  </data>
+  <data name="FacetInclude" xml:space="preserve">
+    <value>Include {0}</value>
+  </data>
+  <data name="FacetExclude" xml:space="preserve">
+    <value>Exclude {0}</value>
+  </data>
+  <data name="FacetNone" xml:space="preserve">
+    <value>No values to filter by</value>
+  </data>
+  <data name="FacetStatus" xml:space="preserve">
+    <value>Status</value>
   </data>
 </root>

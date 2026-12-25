@@ -73,7 +73,7 @@ internal abstract class RowFilters<TRow> : ChipFilters
 
     protected abstract bool Holds(TRow row, string search);
 
-    protected override void ShowSections() => ShowSections(Kinds.Select(k => (k, (string?)null)), _offers, new HashSet<FilterKind>());
+    protected override void ShowSections() => Flyout.Show(Kinds, _offers, new HashSet<FilterKind>());
 
     protected override void Dispose(bool disposing)
     {

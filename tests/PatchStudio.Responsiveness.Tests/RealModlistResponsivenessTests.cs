@@ -135,10 +135,7 @@ public sealed class RealModlistResponsivenessTests
             TestContext.Current.SendDiagnosticMessage($"full path: {full}");
             await Until(() => records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword), "open keywords", () =>
             {
-                foreach (var section in records.Filters.Sections.Where(s => s.Kind == FilterKinds.Keyword))
-                {
-                    section.IsExpanded = true;
-                }
+                records.Filters.Flyout.Selected = records.Filters.Flyout.Entries.FirstOrDefault(e => e.Kinds.Contains(FilterKinds.Keyword));
             }).ConfigureAwait(true);
             window.Close();
             main.Project.Dispose();
@@ -245,14 +242,14 @@ public sealed class RealModlistResponsivenessTests
             await steps.Run("read every filter's facets", () => read = Task.WhenAll(facets.Where(f => f.Key.AppliesTo(catalog)).Select(f => f.Value.Read(scope))), () => read!.IsCompleted)
                 .ConfigureAwait(true);
             var kinds = facets.Keys.Where(k => k.AppliesTo(catalog)).ToList();
-            Task<IReadOnlyDictionary<(FilterKind Kind, object Key), int>>? counting = null;
+            Task<IReadOnlyDictionary<(FilterKind Kind, object Key), FacetCount>>? counting = null;
             await steps.Run("count every filter value", () => counting = Task.Run(() => FacetCounts.Of(scope.Rows, kinds.Zip(read!.Result).ToDictionary(p => p.First, p => p.Second), [])),
                 () => counting!.IsCompleted).ConfigureAwait(true);
-            await steps.Run("show the Filters flyout's sections", () => records.FiltersOpen = true, () => records.Filters.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues))
+            await steps.Run("show the Filters flyout's sections", () => records.FiltersOpen = true, () => records.Filters.Flyout.Sections.Any(s => s.Kind == FilterKinds.Plugin && s.HasValues))
                 .ConfigureAwait(true);
             await steps.Run("open the Filters flyout's keywords", () => OpenKeywords(records), () => KeywordsRead(records)).ConfigureAwait(true);
             var plugin = records.Filters.OffersOf(FilterKinds.Plugin).Single(p => Equals(p.Key, biggest));
-            var keyword = records.Filters.OffersOf(FilterKinds.Keyword).MaxBy(records.Filters.CountOf)!;
+            var keyword = records.Filters.OffersOf(FilterKinds.Keyword).MaxBy(o => records.Filters.CountOf(o).Left)!;
             await steps.Run("include one plugin from Filters", () => records.Filters.Set(plugin, FacetState.Include), () => records.Rows.Count < all).ConfigureAwait(true);
             await steps.Run("exclude the most held keyword from Filters", () => records.Filters.Set(keyword, FacetState.Exclude), () => records.Filters.Chips.Count == 2 && records.Rows.Count < all)
                 .ConfigureAwait(true);
@@ -346,7 +343,7 @@ public sealed class RealModlistResponsivenessTests
         await steps.Run(
             $"all types: Filters clicked {when}", () => records.FiltersOpen = true,
             () => records.Filters.Reads is { Listed.Kind.IsAll: true } reads && reads.Kinds.ContainsKey(FilterKinds.Named)).ConfigureAwait(true);
-        await note($"filters ready: {when}, {clock.ElapsedMilliseconds} ms, {(DiskRead() - disk) >> 20} MB from disk, sections {string.Join(",", records.Filters.Sections.Select(s => s.Kind.Id).Distinct())}")
+        await note($"filters ready: {when}, {clock.ElapsedMilliseconds} ms, {(DiskRead() - disk) >> 20} MB from disk, sections {string.Join(",", records.Filters.Flyout.Sections.Select(s => s.Kind.Id).Distinct())}")
             .ConfigureAwait(true);
         await note($"keywords opened: {when}").ConfigureAwait(true);
         (clock, disk) = (System.Diagnostics.Stopwatch.StartNew(), DiskRead());
@@ -355,13 +352,8 @@ public sealed class RealModlistResponsivenessTests
         records.FiltersOpen = false;
     }
 
-    private static void OpenKeywords(RecordListViewModel records)
-    {
-        foreach (var section in records.Filters.Sections.Where(s => s.Kind == FilterKinds.Keyword))
-        {
-            section.IsExpanded = true;
-        }
-    }
+    private static void OpenKeywords(RecordListViewModel records) =>
+        records.Filters.Flyout.Selected = records.Filters.Flyout.Entries.FirstOrDefault(e => e.Kinds.Contains(FilterKinds.Keyword));
 
     private static bool KeywordsRead(RecordListViewModel records) =>
         records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword) && records.Filters.Reads.Kinds.ContainsKey(FilterKinds.Trait);

@@ -179,6 +179,10 @@ internal static class Formats
     public static readonly CompositeFormat ChipValuesOr = CompositeFormat.Parse(Strings.ChipValuesOr);
     public static readonly CompositeFormat RecordsFiltersActive = CompositeFormat.Parse(Strings.RecordsFiltersActive);
     public static readonly CompositeFormat FacetShowMore = CompositeFormat.Parse(Strings.FacetShowMore);
+    public static readonly CompositeFormat FacetInclude = CompositeFormat.Parse(Strings.FacetInclude);
+
+    public static readonly CompositeFormat FacetExclude = CompositeFormat.Parse(Strings.FacetExclude);
+
     public static readonly CompositeFormat FacetIncluded = CompositeFormat.Parse(Strings.FacetIncluded);
     public static readonly CompositeFormat FacetExcluded = CompositeFormat.Parse(Strings.FacetExcluded);
     public static readonly CompositeFormat ChipValuesAll = CompositeFormat.Parse(Strings.ChipValuesAll);

@@ -5,7 +5,6 @@ SPDX-License-Identifier: GPL-3.0-only
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PatchStudio.ViewModels.Projects"
-             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
              xmlns:rec="using:PatchStudio.Core.Records"
              xmlns:res="using:PatchStudio.Resources"
              xmlns:pv="using:PatchStudio.Views.Projects"
@@ -80,43 +79,12 @@ SPDX-License-Identifier: GPL-3.0-only
         </c:SearchComboBox>
         <Button Name="NewRecord" Content="+" Command="{Binding NewRecord}" MinWidth="32"
                 ToolTip.Tip="{Binding NewRecordName}" AutomationProperties.Name="{Binding NewRecordName}" />
-        <!-- one section a kind, each value counted with the other kinds' filters applied -->
+        <!-- each value counted with the other kinds' filters applied -->
         <Button Name="FiltersButton" Content="{Binding Filters.ButtonText}" ToolTip.Tip="{x:Static res:Strings.RecordsFiltersTip}"
                 AutomationProperties.Name="{Binding Filters.ButtonText}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft" Opened="FiltersOpened" Closed="FiltersClosed">
-              <pv:FacetsView DataContext="{Binding Filters}" />
-            </Flyout>
-          </Button.Flyout>
-        </Button>
-        <!-- the chips saved by name, for every project -->
-        <Button Name="SavedFiltersButton" Content="{x:Static res:Strings.SavedFilters}" ToolTip.Tip="{x:Static res:Strings.SavedFiltersTip}">
-          <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedLeft" Opened="SavedFiltersOpened" Closed="SavedFiltersClosed">
-              <StackPanel Width="300" Spacing="6">
-                <DockPanel>
-                  <Button Name="SaveFilter" DockPanel.Dock="Right" Content="{x:Static res:Strings.SavedFilterSave}" IsVisible="{Binding !Saved.Replaces}" Command="{Binding Saved.Save}" Margin="4,0,0,0" />
-                  <Button Name="ReplaceFilter" DockPanel.Dock="Right" Content="{x:Static res:Strings.RunRecipesReplace}" IsVisible="{Binding Saved.Replaces}" Command="{Binding Saved.Save}" Margin="4,0,0,0" />
-                  <TextBox Text="{Binding Saved.Name}" PlaceholderText="{x:Static res:Strings.SavedFilterName}" AutomationProperties.Name="{x:Static res:Strings.SavedFilterName}">
-                    <TextBox.KeyBindings>
-                      <KeyBinding Gesture="Enter" Command="{Binding Saved.Save}" />
-                    </TextBox.KeyBindings>
-                  </TextBox>
-                </DockPanel>
-                <TextBlock Classes="hint" Text="{x:Static res:Strings.SavedFiltersNone}" IsVisible="{Binding Saved.None}" />
-                <ItemsControl Name="SavedFilterRows" ItemsSource="{Binding Saved.Rows}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="f:SavedFilterRow">
-                      <DockPanel>
-                        <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Content="×" Padding="4,0" Command="{Binding Delete}"
-                                ToolTip.Tip="{Binding DeleteName}" AutomationProperties.Name="{Binding DeleteName}" />
-                        <Button Theme="{DynamicResource BorderlessButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding Name}"
-                                Command="{Binding Apply}" ToolTip.Tip="{Binding ApplyName}" AutomationProperties.Name="{Binding ApplyName}" />
-                      </DockPanel>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
+              <pv:FacetsView DataContext="{Binding Filters.Flyout}" />
             </Flyout>
           </Button.Flyout>
         </Button>

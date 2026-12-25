@@ -1,0 +1,37 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Projects.SavedFiltersView"
+             x:DataType="f:SavedFiltersViewModel">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+      <Button Name="SaveFilter" DockPanel.Dock="Right" Content="{x:Static res:Strings.SavedFilterSave}" IsVisible="{Binding !Replaces}" Command="{Binding Save}" Margin="4,0,0,0" />
+      <Button Name="ReplaceFilter" DockPanel.Dock="Right" Content="{x:Static res:Strings.RunRecipesReplace}" IsVisible="{Binding Replaces}" Command="{Binding Save}" Margin="4,0,0,0" />
+      <TextBox Name="FilterName" Text="{Binding Name}" PlaceholderText="{x:Static res:Strings.SavedFilterName}" AutomationProperties.Name="{x:Static res:Strings.SavedFilterName}">
+        <TextBox.KeyBindings>
+          <KeyBinding Gesture="Enter" Command="{Binding Save}" />
+        </TextBox.KeyBindings>
+      </TextBox>
+    </DockPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="hint" Text="{x:Static res:Strings.SavedFiltersNone}" IsVisible="{Binding None}" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl Name="SavedFilterRows" ItemsSource="{Binding Rows}" Margin="0,0,10,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="f:SavedFilterRow">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Content="×" Padding="4,0" Command="{Binding Delete}"
+                      ToolTip.Tip="{Binding DeleteName}" AutomationProperties.Name="{Binding DeleteName}" />
+              <Button Theme="{DynamicResource BorderlessButton}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding Name}"
+                      Command="{Binding Apply}" ToolTip.Tip="{Binding ApplyName}" AutomationProperties.Name="{Binding ApplyName}" />
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

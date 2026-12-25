@@ -1551,9 +1551,6 @@
   <data name="SavedFilters" xml:space="preserve">
     <value>保存したフィルター</value>
   </data>
-  <data name="SavedFiltersTip" xml:space="preserve">
-    <value>現在のフィルターを名前を付けて保存するか、保存したフィルターを適用します</value>
-  </data>
   <data name="SavedFilterName" xml:space="preserve">
     <value>現在のフィルターの名前</value>
   </data>
@@ -3696,9 +3693,6 @@
   <data name="FacetExcluded" xml:space="preserve">
     <value>{0}、除外</value>
   </data>
-  <data name="FacetCycleTip" xml:space="preserve">
-    <value>クリックでこれを持つレコードのみ、もう一度で持たないレコードのみ、さらにもう一度で解除</value>
-  </data>
   <data name="FacetToggleTip" xml:space="preserve">
     <value>クリックでこれを持つレコードのみ、もう一度で解除</value>
   </data>
@@ -3710,9 +3704,6 @@
   </data>
   <data name="ChipNotTrait" xml:space="preserve">
     <value>特性なし</value>
-  </data>
-  <data name="FacetName" xml:space="preserve">
-    <value>名前</value>
   </data>
   <data name="ChipNamed" xml:space="preserve">
     <value>名前あり</value>
@@ -7889,5 +7880,17 @@
   </data>
   <data name="FacetAllOf" xml:space="preserve">
     <value>すべて</value>
+  </data>
+  <data name="FacetInclude" xml:space="preserve">
+    <value>{0}を含める</value>
+  </data>
+  <data name="FacetExclude" xml:space="preserve">
+    <value>{0}を除外</value>
+  </data>
+  <data name="FacetNone" xml:space="preserve">
+    <value>絞り込める値はありません</value>
+  </data>
+  <data name="FacetStatus" xml:space="preserve">
+    <value>状態</value>
   </data>
 </root>

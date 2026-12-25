@@ -58,10 +58,10 @@ public sealed class OutfitWorkspaceTests
         using var game = BodySlideGame.Make();
         using var project = ProjectSetup.Open(game.Write());
         var (list, editor) = await Added(project).ConfigureAwait(true);
-        FacetSection Section(FilterKind kind) => list.Filters.Sections.Single(s => s.Kind == kind);
+        FacetSection Section(FilterKind kind) => list.Filters.Flyout.Sections.Single(s => s.Kind == kind);
         FilterOffer Offer(FilterKind kind, string name)
         {
-            Section(kind).IsExpanded = true;
+            Chips.Choose(list.Filters, kind);
             return Section(kind).Values.Single(v => v.Offer.Name == name).Offer;
         }
         IEnumerable<string> Files() => list.Rows.Select(r => r.File).Order(StringComparer.Ordinal);
@@ -80,6 +80,9 @@ public sealed class OutfitWorkspaceTests
         Files().ShouldBe(["earlier.osp", "later.osp"]);
         await list.Filters.ClearAll.Execute().ToTask().ConfigureAwait(true);
         Section(OutfitFilterKinds.Tied).HasValues.ShouldBeFalse();
+        Chips.Choose(list.Filters, OutfitFilterKinds.Tied);
+        list.Filters.Flyout.Rows.Cast<FacetValue>().Select(v => (v.Label, v.IsEmpty)).ShouldBe([(Strings.OutfitInLayer, true), (Strings.OutfitTied, true)]);
+        list.Filters.Flyout.Entries.Select(e => (e.Title, e.IsEmpty)).ShouldBe([(Strings.FacetStatus, true), (Strings.BodySlideGroups, false), (Strings.OutfitPresets, false)]);
 
         editor.Groups.Single(g => g.Name == "All").IsChosen = true;
         await Ui.Until(() => editor.HasConflicts, "the conflict").ConfigureAwait(true);

@@ -18,6 +18,9 @@ internal sealed class RecordOffer(
 {
     public IRowTest Test => test;
 
+    /// <returns>The same value, its rows picked by another test.</returns>
+    public RecordOffer With(IRowTest other) => new(Kind, Name, Key, other, Tip, Terms, Section, Counted);
+
     /// <summary>A saved value standing in for one not on offer, matching no record.</summary>
     /// <param name="kind">The kind the saved filter named it under.</param>
     /// <param name="saved">What the saved filter kept of it.</param>

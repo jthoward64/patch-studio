@@ -7914,4 +7914,10 @@
   <data name="SuggestedFilters" xml:space="preserve">
     <value>建议的筛选条件</value>
   </data>
+  <data name="RecordsFilterBy" xml:space="preserve">
+    <value>筛选依据</value>
+  </data>
+  <data name="RowFilterExclude" xml:space="preserve">
+    <value>排除</value>
+  </data>
 </root>

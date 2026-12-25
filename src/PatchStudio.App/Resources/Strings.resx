@@ -7968,4 +7968,10 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="SuggestedFilters" xml:space="preserve">
     <value>Suggested filters</value>
   </data>
+  <data name="RecordsFilterBy" xml:space="preserve">
+    <value>Filter By</value>
+  </data>
+  <data name="RowFilterExclude" xml:space="preserve">
+    <value>Exclude</value>
+  </data>
 </root>

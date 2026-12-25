@@ -12,7 +12,7 @@ using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Screenshot.Tests;
 
-/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, then a search, the slots, the saved filters, a chip's editor the chips that do not fit and the filters suggested for a search, written as PNGs.</summary>
+/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, then a search, the slots, the saved filters, a chip's editor the chips that do not fit the filters suggested for a search and those of a row, written as PNGs.</summary>
 /// <remarks>Runs when <c>PATCHSTUDIO_SCREENSHOTS</c> names a folder to write them to.</remarks>
 public sealed class FiltersScreenshots
 {
@@ -78,6 +78,18 @@ public sealed class FiltersScreenshots
         window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.None, null);
         await Settled().ConfigureAwait(true);
         Shots.Save(window, $"filters-suggested-{theme}");
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.None, null);
+        var grid = view.FindControl<DataGrid>("Records")!;
+        var menu = (MenuFlyout)grid.ContextFlyout!;
+        records.Selected = records.Rows[0];
+        menu.ShowAt(grid.GetVisualDescendants().OfType<DataGridRow>().First());
+        await Settled().ConfigureAwait(true);
+        var by = menu.Items.OfType<MenuItem>().Single(i => i.Name == "FilterByMenu");
+        by.Open();
+        await Settled().ConfigureAwait(true);
+        by.Items.OfType<MenuItem>().First(i => i.Header is TextBlock { Text: var text } && text == PatchStudio.Resources.Strings.ChipKeyword).Open();
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-by-row-{theme}");
         window.Close();
 
         static async Task Settled()

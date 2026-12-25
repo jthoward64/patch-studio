@@ -7914,4 +7914,10 @@
   <data name="SuggestedFilters" xml:space="preserve">
     <value>Предлагаемые фильтры</value>
   </data>
+  <data name="RecordsFilterBy" xml:space="preserve">
+    <value>Фильтровать по</value>
+  </data>
+  <data name="RowFilterExclude" xml:space="preserve">
+    <value>Исключить</value>
+  </data>
 </root>

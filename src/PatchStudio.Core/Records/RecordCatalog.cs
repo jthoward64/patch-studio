@@ -66,6 +66,10 @@ public sealed class RecordCatalog
     /// <summary>The catalog with records of the project's own after the load order's.</summary>
     public RecordCatalog With(IReadOnlyList<RecordSummary> created) => created.Count == 0 ? this : new(Kind, [.. Records, .. created], Unreadable, _kinds);
 
+    /// <summary>The catalog with one of its records alone.</summary>
+    public RecordCatalog Only(RecordSummary record) =>
+        new(Kind, [record], [], _kinds is null ? null : new Dictionary<FormKey, RecordKind> { [record.FormKey] = KindOf(record) });
+
     /// <summary>Active plugins whose records could not be read; their records are missing.</summary>
     public IReadOnlyList<UnreadablePlugin> Unreadable { get; }
 

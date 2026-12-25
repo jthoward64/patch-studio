@@ -76,8 +76,13 @@ internal sealed partial class RecordListView : UserControl
         var addToLootLists = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "AddToLootListsMenu");
         var deleteRecords = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "DeleteRecordsMenu");
         var clearEdits = rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "ClearEditsMenu");
+        var filterBy = new RowFilterMenu(rowMenu.Items.OfType<MenuItem>().Single(i => i.Name == "FilterByMenu"));
         rowMenu.Opening += (_, _) =>
         {
+            if (_list is not null)
+            {
+                _ = filterBy.Fill(_list.Filters, _menuRow ?? _list.Selected);
+            }
             (newLocation.IsVisible, deleteRecords.IsVisible) = (_list?.ShowsCells ?? false, _list?.ActsOnCreated(_menuRow) ?? false);
             createOutfits.IsVisible = _list?.ActsOnArmors(_menuRow) ?? false;
             addToLootLists.IsVisible = _list?.ActsOnItems(_menuRow) ?? false;

@@ -21,6 +21,9 @@ internal sealed class RecordFilters : ChipFilters
     private readonly IReadOnlyDictionary<FilterKind, IFacet> _facets;
     private readonly FilterLookups _lookups;
     private readonly Action<string> _fail;
+    // makes facets apart from the list's, so that reading one record does not displace what was read of them all
+    private readonly Func<IReadOnlyDictionary<FilterKind, IFacet>> _apart;
+    private FilterScope? _scope;
     private readonly CompositeDisposable _subscriptions = [];
     private IReadOnlyList<FilterKind> _kinds = [];
 
@@ -31,6 +34,7 @@ internal sealed class RecordFilters : ChipFilters
     public RecordFilters(FilterLookups lookups, IReadOnlyDictionary<int, string> slotNames, IReadOnlyList<BipedSlotGroup> slotGroups, Action<string> fail)
     {
         (_facets, _lookups, _fail) = (FilterFacets.For(lookups, slotNames, slotGroups, Measured), lookups, fail);
+        _apart = () => FilterFacets.For(lookups, slotNames, slotGroups);
         _subscriptions.Add(Flyout.WhenAnyValue(f => f.KindsShown).Subscribe(_ => AskCostly()));
     }
 
@@ -225,6 +229,37 @@ internal sealed class RecordFilters : ChipFilters
     /// <returns>The values on offer for a kind.</returns>
     public IReadOnlyList<FilterOffer> OffersOf(FilterKind kind) => [.. Offers.Where(o => o.Kind == kind)];
 
+    /// <returns>The kinds a record's own values can be filtered by, those costly to read over many records or the rest.</returns>
+    public IReadOnlyList<FilterKind> KindsOf(RecordRowViewModel row, bool costly) => _scope is not { Listed: var listed } ? [] :
+    [
+        // yes or no is told by the row itself, and the slots alone by the slots
+        .. FilterKinds.All.Where(k => _facets.ContainsKey(k) && IsCostly(k) == costly && !k.YesNo && !k.TakesAll && k.AppliesTo(listed.KindOf(row.Record))),
+    ];
+
+    /// <returns>The values the record has of the kinds, as the project leaves it now; kinds it has none of left out.</returns>
+    public async Task<IReadOnlyList<RowFilterGroup>> ValuesOf(RecordRowViewModel row, IReadOnlyList<FilterKind> kinds)
+    {
+        if (_scope is not { } scope)
+        {
+            return [];
+        }
+        var alone = scope with { Listed = scope.Listed.Only(row.Record), Rows = [row] };
+        return await Task.Run(async () =>
+        {
+            var facets = _apart();
+            var read = await Task.WhenAll(kinds.Select(k => facets[k].Read(alone))).ConfigureAwait(false);
+            return (IReadOnlyList<RowFilterGroup>)
+            [
+                .. kinds.Zip(read).SelectMany(r =>
+                {
+                    var held = r.Second.Of(row.Record.FormKey).ToHashSet();
+                    return r.Second.Offers.Where(o => held.Contains(o.Key)).GroupBy(o => o.Section)
+                        .Select(g => new RowFilterGroup(r.First.TitleOf(g.Key), [.. g.Cast<RecordOffer>().Select(o => o.With(new FacetTest(_facets[r.First], o.Key)))]));
+                }),
+            ];
+        }).ConfigureAwait(true);
+    }
+
     /// <summary>Takes in the records listed; chips and values of kinds that no longer apply, and chips for the same meshes or sets, go.</summary>
     public void Show(RecordCatalog? catalog)
     {
@@ -292,6 +327,7 @@ internal sealed class RecordFilters : ChipFilters
     {
         var asked = scopes.CombineLatest(Changes, this.WhenAnyValue(f => f.Wanted, f => f.CostlyOpen, (wanted, open) => wanted || open).DistinctUntilChanged(),
                 (scope, _, wanted) => new Ask(scope, [.. Chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.NeedsAll && !c.IsNegated, c.Text))], wanted))
+            .Do(a => _scope = a.Scope)
             .Replay(1)
             .RefCount();
         // the rows are marked on the UI thread, and reading the facets that read the rows takes long on a large list

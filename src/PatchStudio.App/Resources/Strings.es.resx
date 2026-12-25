@@ -7914,4 +7914,10 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="SuggestedFilters" xml:space="preserve">
     <value>Filtros sugeridos</value>
   </data>
+  <data name="RecordsFilterBy" xml:space="preserve">
+    <value>Filtrar por</value>
+  </data>
+  <data name="RowFilterExclude" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
 </root>

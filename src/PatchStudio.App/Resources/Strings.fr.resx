@@ -7914,4 +7914,10 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="SuggestedFilters" xml:space="preserve">
     <value>Filtres suggérés</value>
   </data>
+  <data name="RecordsFilterBy" xml:space="preserve">
+    <value>Filtrer par</value>
+  </data>
+  <data name="RowFilterExclude" xml:space="preserve">
+    <value>Exclure</value>
+  </data>
 </root>

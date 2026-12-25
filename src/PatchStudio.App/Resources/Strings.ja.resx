@@ -7914,4 +7914,10 @@
   <data name="SuggestedFilters" xml:space="preserve">
     <value>フィルターの候補</value>
   </data>
+  <data name="RecordsFilterBy" xml:space="preserve">
+    <value>次で絞り込む</value>
+  </data>
+  <data name="RowFilterExclude" xml:space="preserve">
+    <value>除外</value>
+  </data>
 </root>

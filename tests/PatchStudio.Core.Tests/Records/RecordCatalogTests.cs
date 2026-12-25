@@ -43,6 +43,30 @@ public sealed class RecordCatalogTests
     }
 
     [Fact]
+    public void OneRecordAloneKeepsItsTypeInACatalogOfSeveral()
+    {
+        using var tree = new TempTree();
+        var mods = $"{TestAmethyst.Skyrim}/profiles/P/mods";
+        var master = new SkyrimMod(ModKey.FromFileName("Base.esm"), SkyrimRelease.SkyrimSE);
+        master.Armors.AddNew("IronCuirass");
+        master.Weapons.AddNew("IronSword");
+        tree.Dir($"{mods}/Base");
+        master.WriteToBinary(tree.Path($"{mods}/Base/Base.esm"));
+        tree.File($"{TestAmethyst.Skyrim}/profiles/P/plugins.txt", "*Base.esm\n");
+        List<RecordKind> kinds = [.. RecordKinds.For(GameRelease.SkyrimSE).Where(k => k.Name is "Armor" or "Weapon")];
+        var read = RecordCatalog.ReadAll(GameData.Load(TestAmethyst.Profile(tree, "+Base\n")), kinds);
+        var all = RecordCatalog.Of(RecordKinds.All("All"), read.Values);
+        var sword = all.Records.Single(r => r.EditorId == "IronSword");
+
+        var alone = all.Only(sword);
+
+        alone.Records.ShouldBe([sword]);
+        alone.KindOf(sword).Name.ShouldBe("Weapon");
+        alone.Kinds.Select(k => k.Name).ShouldBe(["Weapon"]);
+        read[kinds.Single(k => k.Name == "Weapon")].Only(sword).KindOf(sword).Name.ShouldBe("Weapon");
+    }
+
+    [Fact]
     public void ReadsSeveralTypesTogetherAsEachAlone()
     {
         using var tree = new TempTree();

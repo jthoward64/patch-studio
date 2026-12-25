@@ -87,14 +87,14 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
         }),
         new("record-list", SkyrimSample.Create, [], async stage =>
         {
-            await stage.Filter("kw:ArmorLight").ConfigureAwait(true);
+            await stage.Filter("playable:").ConfigureAwait(true);
             await stage.Filter("-slot:37").ConfigureAwait(true);
             await stage.Select(SkyrimSample.Tunic).ConfigureAwait(true);
             var records = stage.Records;
             stage.Marks.Crop([
                 records.GetVisualDescendants().OfType<SearchComboBox>().First(),
                 records.FindControl<DropDownButton>("ViewOptions")!,
-                records.FindControl<ItemsControl>("FilterChips")!,
+                stage.Shown<FilterChipsView>(_ => true),
                 .. records.GetVisualDescendants().OfType<DataGridRow>().Where(r => r.IsVisible),
             ]);
         }),

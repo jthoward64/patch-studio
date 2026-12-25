@@ -14,8 +14,8 @@ what the plugins call it.
 
 ## Searching and Filtering
 
-The search box matches names, form IDs and plugins. Press Enter to turn what you typed into a filter, or pick values
-from the **Filters** menu. A `-` in front of a typed filter excludes instead.
+The search box matches names, form IDs and plugins, and suggests filters as you type. You can also type a filter out as
+below and press Enter, or pick values from the **Filters** menu. A `-` in front of a typed filter excludes instead.
 
 | Type | Keeps records |
 | --- | --- |
@@ -37,8 +37,8 @@ Some framework rules only have a chance of applying, such as a SPID line which g
 bandits. A record which matches your filters only if such a rule applies is still listed, with "(possible)" after its
 name. This goes for excluding filters as well, since the rule might not apply.
 
-Not every filter applies to every type. **Saved Filters** keeps a set of filters under a name, for use in any project,
-and **Clear All** removes the ones in effect.
+Not every filter applies to every type. **Saved Filters**, in the **Filters** menu, keeps a set of filters under a name,
+for use in any project, and **Clear All** removes the ones in effect.
 
 ## Shared Meshes
 
@@ -55,6 +55,7 @@ narrows the list to the matches of your selection.
 | **Clear Edits** | removes your individual changes to these records |
 | **Replace Links…** | swaps one record these link to for another |
 | **Replace Everywhere With…** | replaces links to this record with another record |
+| **Filter By** | filters the list by something this record has, such as its plugin or a keyword |
 | **Flag** | marks the records as **Done**, **Suspect** or **Important**, or clears the flag |
 | **Copy Name**, **Copy Editor ID**, **Copy Form ID and Plugin** | copies to the clipboard |
 | **Invert Selection** | selects everything else in the list |

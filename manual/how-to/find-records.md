@@ -7,30 +7,42 @@ type in to search.
 
 Type in the search box to narrow the list by name, form ID or plugin.
 
-You can also press Enter to turn what you typed into a filter, which stays while you search for something else. For
-example, `kw:ArmorHeavy` keeps the records with that keyword, `slot:32` those using slot 32 and `in:Skyrim.esm` those
-defined there. A `-` in front excludes instead, as in `-kw:ArmorHeavy`. Hover over the search box to see more.
+As you type, filters which match are suggested under the box, such as the keywords and plugins with those letters in
+their name. Click one to use it, or reach it with the arrow keys and press Enter. A filter stays while you search for
+something else. If you only wanted to search for the text, carry on typing or press Escape to close the suggestions.
+
+If you know what you are after, you can also type a filter out and press Enter. For example, `kw:ArmorHeavy` keeps the
+records with that keyword, `slot:32` those using slot 32 and `in:Skyrim.esm` those defined there. A `-` in front
+excludes instead, as in `-kw:ArmorHeavy`. Hover over the search box to see more.
 
 ## Filter
 
-Click **Filters** to see what you can filter by, along with how many records each value would keep. Click a value once
-to include it, again to exclude it and once more to clear it.
+Click **Filters** to see what you can filter by. Choose a kind of filter on the left, and its values show on the right
+along with how many records each would keep. Click a value or its check mark to include it, or the crossed circle beside
+it to exclude it. Clicking the same mark again clears it. The box at the top searches the values of every kind at once,
+which helps when you know the name of something but not where to look for it.
 
 > [!TIP]
 > Many lists are cluttered with records no player will ever see, such as creature skins and weapons. Turning on the
-> **Playable** filter hides what the game marks as non-playable, in armor, weapons, ammunition and more. For armor,
-> **Fits Race** also narrows the list to what is built for a particular race. You can type these as `playable:`, and as
-> `race:nord` in Skyrim or `race:human` in Fallout 4.
+> **Playable** filter, under **Status**, hides what the game marks as non-playable, in armor, weapons, ammunition and
+> more. For armor, **Fits Race** also narrows the list to what is built for a particular race. You can type these as
+> `playable:`, and as `race:nord` in Skyrim or `race:human` in Fallout 4.
 
-![The Filters menu with Fits Race unfolded, showing how many records fit each race](../images/record-filters.webp)
+![The Filters menu with Fits Race chosen, showing how many records fit each race](../images/record-filters.webp)
 
 Each filter shows above the list, and a record has to pass all of them. Click a filter to reverse it where it can be,
-remove it with its ×, or use **Clear All**.
+remove it with its ×, or use **Clear All**. Several values of one kind share a filter, and the arrow on it opens a list
+where you can add or remove values, and for some kinds choose whether a record needs any of them or all of them. When
+there are more filters than fit on the line, the rest are under a link at its end, such as "+2 More".
 
-![The record list narrowed by two filters, one keeping light armor and one excluding slot 37](../images/record-list.webp)
+![The record list narrowed by two filters, one keeping playable armor and one excluding slot 37](../images/record-list.webp)
 
-If you find yourself setting up the same filters often, save them under **Saved Filters**. They are available in every
-project.
+When you come across a record and want to see others like it, right-click it and open **Filter By**. It lists what that
+record has, such as its plugin, slots and keywords, and picking one filters the list by it. To hide the records with it
+instead, pick it under **Exclude**.
+
+If you find yourself setting up the same filters often, save them under **Saved Filters**, at the bottom of the
+**Filters** menu. They are available in every project.
 
 ### Armor That Fits Poorly
 

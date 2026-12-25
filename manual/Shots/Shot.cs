@@ -34,6 +34,8 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
             await Show3D(stage).ConfigureAwait(true);
             await stage.ScrollTo("FallUI Item Sorter (FIS)").ConfigureAwait(true);
             await stage.OpenDropDown("FallUI Item Sorter (FIS)").ConfigureAwait(true);
+            // its selected item asks to be brought into view, which scrolls the panel too
+            await stage.ScrollTo("FallUI Item Sorter (FIS)").ConfigureAwait(true);
         }),
         new("first-patch-modlist", SkyrimSample.Create, [], async stage =>
         {

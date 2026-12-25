@@ -537,8 +537,8 @@ public sealed class ProjectSession
 
     // PGPatcher takes over files of outfits below and has missing ones built, so whether those are in the mod tells nothing
     private IReadOnlyList<LayerFiles> InputsBelow(SessionState state, string? again) =>
-        state.Project.Layers.FirstOrDefault(l => l.Id == again) is { Patching: not null }
-            ? [.. LayerOperations.ReadBy(state.Project, again, state.ActiveLayer, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Outfits is null).Select(FilesOf).Where(f => f.Count > 0)]
+        state.Project.Layers.FirstOrDefault(l => l.Id == again) is { Settings: MeshPatching }
+            ? [.. LayerOperations.ReadBy(state.Project, again, state.ActiveLayer, state.Frameworks.Order).Enabled(state.Frameworks.Order).Where(l => l.Settings is not OutfitChoices).Select(FilesOf).Where(f => f.Count > 0)]
             : FilesBelow(state, again);
 
     /// <summary>Inputs of reading these files and folders as the modlist and the layers below leave them.</summary>

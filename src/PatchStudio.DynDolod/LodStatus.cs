@@ -30,8 +30,8 @@ public sealed record LodStatus(WholeBuild? Built, bool Settings, bool Changed)
         var run = layer.Run!.Settings;
         var sources = layer switch
         {
-            { Terrain: not null } => LodSources.Terrain,
-            { Grass: not null } => LodSources.Grass,
+            { Settings: TerrainSettings } => LodSources.Terrain,
+            { Settings: GrassSettings } => LodSources.Grass,
             _ => LodSources.Detail,
         };
         return new(built, session.StalenessOf(layer.Id).Reasons.Contains(StaleReason.Settings), (run.GetValueOrDefault(Read) as string) != LodInputs.Print(session, layer.Id, sources));

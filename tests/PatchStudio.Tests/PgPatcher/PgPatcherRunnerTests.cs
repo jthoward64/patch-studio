@@ -117,7 +117,7 @@ public sealed class PgPatcherRunnerTests
         Row().HasBuiltFiles.ShouldBeTrue();
 
         Row().IsEnabled = false;
-        await Ui.Until(() => project.Session!.Project.Enabled(project.Session.LayerOrder).All(l => l.Patching is null), "the layer off").ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Enabled(project.Session.LayerOrder).All(l => l.Settings is not MeshPatching), "the layer off").ConfigureAwait(true);
         Export();
         File.Exists(mesh).ShouldBeFalse();
         await project.Undo.Execute().ToTask().ConfigureAwait(true);

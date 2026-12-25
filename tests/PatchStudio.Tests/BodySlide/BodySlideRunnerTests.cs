@@ -55,7 +55,7 @@ public sealed class BodySlideRunnerTests
         await Ui.Until(() => Row()?.Build?.Tag == Strings.BodySlideIncomplete, "the conflict left", () => Row()?.Build?.ToString() ?? "").ConfigureAwait(true);
         await editor.SettleTies.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !editor.HasConflicts, "the conflict settled").ConfigureAwait(true);
-        project.Session!.Project.Layers.Single(l => l.Outfits is not null).Outfits!.Outfits.ShouldBe([new OutfitId("later.osp", "Dress")]);
+        ((OutfitChoices)project.Session!.Project.Layers.Single(l => l.Settings is OutfitChoices).Settings!).Outfits.ShouldBe([new OutfitId("later.osp", "Dress")]);
         await Ui.Until(() => Row()?.Build?.Tag == Strings.BodySlideOutOfDate, "the layer out of date", () => Row()?.Build?.ToString() ?? "").ConfigureAwait(true);
 
         await project.Layers.BuildOutfits.Execute().ToTask().ConfigureAwait(true);

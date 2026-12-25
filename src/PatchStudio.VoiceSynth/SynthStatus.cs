@@ -38,7 +38,7 @@ public sealed record SynthStatus(int Files, int Nothing, IReadOnlyList<string> G
     {
         ArgumentNullException.ThrowIfNull(open);
         ArgumentNullException.ThrowIfNull(installed);
-        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Voices is not null)];
+        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is VoiceChoices)];
         if (layers.Count == 0)
         {
             return new Dictionary<string, SynthStatus>();
@@ -50,7 +50,7 @@ public sealed record SynthStatus(int Files, int Nothing, IReadOnlyList<string> G
         var (asked, found) = (new HashSet<string>(StringComparer.OrdinalIgnoreCase), new Dictionary<string, SynthStatus>(StringComparer.Ordinal));
         foreach (var layer in layers)
         {
-            var choices = layer.Voices!;
+            var choices = (VoiceChoices)layer.Settings!;
             var plan = SynthPlan.Of(modlist, choices);
             var files = plan.Files.Where(f => asked.Add(f.Path)).ToLookup(f => stamps.ContainsKey(f.Voice));
             var pace = choices.Pace.ToString(CultureInfo.InvariantCulture);

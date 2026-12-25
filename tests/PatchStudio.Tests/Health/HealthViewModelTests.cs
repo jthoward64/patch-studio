@@ -373,13 +373,13 @@ public sealed class HealthViewModelTests
         FindingActionText.Of(new ChooseOutfits([])).ShouldBe("Build with BodySlide");
 
         await project.CarryOut.Execute(new ChooseOutfits([new("boots.osp", "Boots")])).ToTask().ConfigureAwait(true);
-        var layer = project.Session!.Project.Layers.Where(l => l.Outfits is not null).ShouldHaveSingleItem();
-        layer.Outfits!.Outfits.ShouldBe([new OutfitId("boots.osp", "Boots")]);
+        var layer = project.Session!.Project.Layers.Where(l => l.Settings is OutfitChoices).ShouldHaveSingleItem();
+        ((OutfitChoices)layer.Settings!).Outfits.ShouldBe([new OutfitId("boots.osp", "Boots")]);
 
         await project.CarryOut.Execute(new ChooseOutfits([new("later.osp", "Dress")])).ToTask().ConfigureAwait(true);
-        var chosen = project.Session!.Project.Layers.Where(l => l.Outfits is not null).ShouldHaveSingleItem();
+        var chosen = project.Session!.Project.Layers.Where(l => l.Settings is OutfitChoices).ShouldHaveSingleItem();
         (chosen.Id, project.Session.ActiveLayer).ShouldBe((layer.Id, layer.Id));
-        chosen.Outfits!.Outfits.ShouldBe([new OutfitId("boots.osp", "Boots"), new OutfitId("later.osp", "Dress")], ignoreOrder: true);
+        ((OutfitChoices)chosen.Settings!).Outfits.ShouldBe([new OutfitId("boots.osp", "Boots"), new OutfitId("later.osp", "Dress")], ignoreOrder: true);
     });
 
     [Fact]
@@ -398,7 +398,7 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Stale()?.Findings.Any(f => f.Finding.Code == "LayerUnbuilt") == true, "the unbuilt layer", () => health.Message ?? "").ConfigureAwait(true);
 
         var finding = Stale()!.Findings.Single(f => f.Finding.Code == "LayerUnbuilt");
-        var layer = project.Session!.Project.Layers.Single(l => l.Outfits is not null);
+        var layer = project.Session!.Project.Layers.Single(l => l.Settings is OutfitChoices);
         finding.Finding.Action.ShouldBe(new RerunLayer(layer.Id));
         finding.Text.ShouldStartWith($"{layer.Name} needs building: ");
         finding.Text.ShouldContain(Formats.Format(Formats.BodySlideTied, "meshes/dress", 2));
@@ -431,7 +431,7 @@ public sealed class HealthViewModelTests
         var modlist = game.Write();
         var run = new LayerRun(ToolGenerator.Of(Contract.Projects.ToolKind.DynDolod), "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
         var layered = new Project("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test"),
-            [new RulesLayer("d", "Detail", EspWriter.Id) { Lod = Contract.Projects.LodSettings.Default, Run = run }], [new LayerItem("d")]);
+            [new RulesLayer("d", "Detail", EspWriter.Id) { Settings = Contract.Projects.LodSettings.Default, Run = run }], [new LayerItem("d")]);
         using var project = ProjectSetup.Open(modlist, project: layered);
         project.DynDolod = new([]) { Programs = new(() => program, _ => { }) };
         var health = project.Health;
@@ -481,7 +481,7 @@ public sealed class HealthViewModelTests
         (finding.Code, finding.Action).ShouldBe(("ListsUnmerged", new AddGeneratedLayer(Contract.Projects.GeneratorKind.MergedLists)));
         finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(list.FormKey, "LeveledItem")]);
         await health.CarryOut.Execute(Merges()!.Findings.Single()).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Derived == DerivedLayer.MergedLists && l.Run is not null), "the Merged Lists layer built", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Settings is DerivedSettings { Kind: DerivedLayer.MergedLists } && l.Run is not null), "the Merged Lists layer built", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
 
         await health.Run.Execute(Merges()!).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Merges()!.Findings.Count == 0, "the check quiet over the layer", () => health.Message ?? "").ConfigureAwait(true);
@@ -532,11 +532,11 @@ public sealed class HealthViewModelTests
             context.SetOutput(true);
         });
         await health.CarryOut.Execute(Regressions()!.Findings.Single()).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Derived == DerivedLayer.RestoredFields && l.Run is not null), "the Restored Fields layer built",
+        await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Settings is DerivedSettings { Kind: DerivedLayer.RestoredFields } && l.Run is not null), "the Restored Fields layer built",
             () => string.Join("; ", project.Problems)).ConfigureAwait(true);
         offered.ShouldBe([(false, "ℹ", "Now: none", $"Lower.esp gave: {tune.FormKey}")]);
-        var layer = project.Session!.Project.Layers.Single(l => l.Derived == DerivedLayer.RestoredFields);
-        (layer.Picks.On.Single(), layer.Picks.Off.Count).ShouldBe((new FieldPick(hall.FormKey, "Music"), 0));
+        var layer = project.Session!.Project.Layers.Single(l => l.Settings is DerivedSettings { Kind: DerivedLayer.RestoredFields });
+        (((DerivedSettings)layer.Settings!).Picks.On.Single(), ((DerivedSettings)layer.Settings!).Picks.Off.Count).ShouldBe((new FieldPick(hall.FormKey, "Music"), 0));
 
         await health.Run.Execute(Regressions()!).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Regressions()!.Findings.Count == 0, "the check quiet over the layer", () => health.Message ?? "").ConfigureAwait(true);
@@ -553,7 +553,7 @@ public sealed class HealthViewModelTests
             context.SetOutput(true);
         });
         await project.Layers.PickFields.Execute(project.Layers.Row(layer.Id)!).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => project.Session!.Project.Layers.Single(l => l.Id == layer.Id).Picks.Equals(Core.Projects.FieldPicks.Default), "the field left out").ConfigureAwait(true);
+        await Ui.Until(() => project.Session!.Project.Layers.Single(l => l.Id == layer.Id).Settings is DerivedSettings { Picks: var left } && left.Equals(Core.Projects.FieldPicks.Default), "the field left out").ConfigureAwait(true);
         project.Session!.StalenessOf(layer.Id).ShouldNotBe(Contract.Projects.Staleness.Fresh);
     });
 

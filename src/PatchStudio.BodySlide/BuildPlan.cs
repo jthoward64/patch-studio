@@ -24,12 +24,12 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
         List<RulesLayer> all = [.. layers];
         foreach (var (at, layer) in all.Index())
         {
-            if (layer.Outfits is not { } choices)
+            if (layer.Settings is not OutfitChoices choices)
             {
                 continue;
             }
             Tell(data, layer.Id, choices, problems);
-            var above = all.Skip(at + 1).Where(l => l.Outfits is null).SelectMany(l => (files?.Invoke(l) ?? l.Files).List.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var above = all.Skip(at + 1).Where(l => l.Settings is not OutfitChoices).SelectMany(l => (files?.Invoke(l) ?? l.Files).List.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var (output, outfit) in Chosen(data, layer.Id, choices, problems))
             {
                 builds[output] = outfit is null ? null : BuildOf(data, layer.Id, choices, outfit) is { } build ? build with { Above = above } : null;

@@ -30,7 +30,7 @@ public sealed record LipStatus(int Files, int Nothing, IReadOnlyList<string> Gon
     public static IReadOnlyDictionary<string, LipStatus> Of(ProjectSession open)
     {
         ArgumentNullException.ThrowIfNull(open);
-        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Lips is not null)];
+        List<(string Id, LipChoices Choices)> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is LipChoices).Select(l => (l.Id, (LipChoices)l.Settings!))];
         if (layers.Count == 0)
         {
             return new Dictionary<string, LipStatus>();
@@ -38,8 +38,8 @@ public sealed record LipStatus(int Files, int Nothing, IReadOnlyList<string> Gon
         var built = new BuiltMod(open.BuiltFolder ?? "");
         var (parts, states) = (built.Parts, built.States());
         var modlist = ModlistLips.Of(open.Records.Data);
-        var lines = layers.Exists(l => l.Lips!.Own) ? modlist.Lines.Concat(modlist.Own(open, parts)) : modlist.Lines;
-        var asked = lines.Select(l => (Line: l, Layer: layers.Find(a => l.IsOwn ? a.Lips!.Own : a.Lips!.Mods.Contains(l.Mod))?.Id))
+        var lines = layers.Exists(l => l.Choices.Own) ? modlist.Lines.Concat(modlist.Own(open, parts)) : modlist.Lines;
+        var asked = lines.Select(l => (Line: l, Layer: layers.Find(a => l.IsOwn ? a.Choices.Own : a.Choices.Mods.Contains(l.Mod)).Id))
             .Where(l => l.Layer is not null).ToLookup(l => l.Layer!, l => l.Line, StringComparer.Ordinal);
         var stamps = new ConcurrentDictionary<string, FileStamp?>(StringComparer.Ordinal);
         return layers.ToDictionary(l => l.Id, l => Of(l.Id, [.. asked[l.Id]], parts, states, stamps), StringComparer.Ordinal);
@@ -50,7 +50,7 @@ public sealed record LipStatus(int Files, int Nothing, IReadOnlyList<string> Gon
     public static int? OwnFiles(ProjectSession open)
     {
         ArgumentNullException.ThrowIfNull(open);
-        return open.Project.Enabled(open.LayerOrder).Any(l => l.Voices is not null) ? ModlistLips.Of(open.Records.Data).Own(open, new BuiltMod(open.BuiltFolder ?? "").Parts).Count : null;
+        return open.Project.Enabled(open.LayerOrder).Any(l => l.Settings is VoiceChoices) ? ModlistLips.Of(open.Records.Data).Own(open, new BuiltMod(open.BuiltFolder ?? "").Parts).Count : null;
     }
 
     private static LipStatus Of(

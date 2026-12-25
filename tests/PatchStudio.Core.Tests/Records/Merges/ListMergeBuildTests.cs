@@ -62,5 +62,5 @@ public sealed class ListMergeBuildTests
 
     private static ContainerEntry Item(MiscItem item) => new() { Item = new ContainerItem { Item = item.ToLink<IItemGetter>(), Count = 1 } };
 
-    private static Project With() => new("P", null, [new RulesLayer("m", "Merged Lists", EspWriter.Id) { Derived = DerivedLayer.MergedLists }], [new LayerItem("m")]);
+    private static Project With() => new("P", null, [new RulesLayer("m", "Merged Lists", EspWriter.Id) { Settings = new DerivedSettings(DerivedLayer.MergedLists) }], [new LayerItem("m")]);
 }

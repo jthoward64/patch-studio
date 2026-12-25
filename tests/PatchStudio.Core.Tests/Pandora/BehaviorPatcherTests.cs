@@ -130,7 +130,7 @@ public sealed class BehaviorPatcherTests : IDisposable
 
         PandoraOutputs.Enabled(data.Source).ShouldBe(["Theirs", "overwrite"]);
         PandoraOutputs.Choose(data.Source, BehaviorPatches.Of(data)).ShouldBe((new BehaviorPatching { Off = ["one"] }, "overwrite"));
-        var session = new ProjectSession(data, new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Behaviors = BehaviorPatching.Default }], [new LayerItem("m")]), _tree.Path("project"), []);
+        var session = new ProjectSession(data, new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Settings = BehaviorPatching.Default }], [new LayerItem("m")]), _tree.Path("project"), []);
         Run(session);
         Has("bFromThree").ShouldBeTrue();
     }
@@ -173,7 +173,7 @@ public sealed class BehaviorPatcherTests : IDisposable
     private GameData Load(string modList) => GameData.Load(TestAmethyst.Profile(_tree, modList));
 
     private ProjectSession Open(BehaviorPatching patching, Project? project = null) => new(
-        Load("+Mod\n"), project ?? new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Behaviors = patching }], [new LayerItem("m")]), _tree.Path("project"), [])
+        Load("+Mod\n"), project ?? new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Settings = patching }], [new LayerItem("m")]), _tree.Path("project"), [])
     { BuiltFolder = Directory.Exists(Mod) ? Mod : null };
 
     private BehaviorOutcome Run(ProjectSession session)

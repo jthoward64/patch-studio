@@ -4,6 +4,7 @@
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -25,7 +26,7 @@ internal static class LodRunner
     /// <summary>How each enabled one stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        open.Project.Enabled(open.LayerOrder).Where(l => l.Lod is not null || l.Terrain is not null || l.Grass is not null).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is LodSettings or TerrainSettings or GrassSettings).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
 
     private static LayerBuild StateOf(RulesLayer layer, LodStatus status) => LayerBuild.Of(
         status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
@@ -33,7 +34,7 @@ internal static class LodRunner
             (status.Built is null, Strings.LayerNotBuilt, null),
             (status.Settings, Strings.ToolOutOfDate, Strings.PgPatcherSettingsChanged),
             (status.Changed, Strings.ToolOutOfDate, Strings.LodChanged),
-            (status.Built?.Broken ?? false, Strings.ToolOutOfDate, layer.Grass is null ? Strings.LodBroken : Strings.GrassBroken),
+            (status.Built?.Broken ?? false, Strings.ToolOutOfDate, layer.Settings is GrassSettings ? Strings.GrassBroken : Strings.LodBroken),
             (status.Built?.Edited is not null, Strings.ToolEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
         ]);
 }
@@ -54,7 +55,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     LodQuestions questions,
     Func<LodSetup> setup,
     Func<PatchStudio.Tools.ToolDownloads> downloads) : ILodRunner
-    where TSettings : class
+    where TSettings : class, ILayerSettings
     where TProgram : class
 {
     /// <summary>The program's name, which a new layer gets.</summary>
@@ -78,16 +79,16 @@ internal abstract class LodRunner<TSettings, TProgram>(
             return null;
         }
         string? added = null;
-        await change((s, p) => s.AddLayer(id => Set(new RulesLayer(added = id, Name, EspWriter.Id), settings), p)).ConfigureAwait(true);
+        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, Name, EspWriter.Id) { Settings = settings }, p)).ConfigureAwait(true);
         return saving.Build ? added : null;
     }
 
     /// <inheritdoc/>
     public async Task ChooseAsync(string layer, string? highlight = null)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } found && Of(found) is { } before && await ChosenAsync(layer, before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } settings && !settings.Equals(before))
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { Settings: TSettings before } && await ChosenAsync(layer, before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } settings && !settings.Equals(before))
         {
-            await change((s, p) => s.Edit(project => Choose(project, layer, settings), p)).ConfigureAwait(true);
+            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, settings), p)).ConfigureAwait(true);
         }
     }
 
@@ -98,15 +99,8 @@ internal abstract class LodRunner<TSettings, TProgram>(
     public Task SetUpAsync(string layer) => RunAsync(layer, (run, mod, progress, log, cancel) =>
     {
         var (settings, outcome) = SetUp(run, layer, mod, progress, log, cancel);
-        return (outcome is null ? new LayerMade(null) : Made(outcome)) with { Edit = project => Choose(project, layer, settings) };
+        return (outcome is null ? new LayerMade(null) : Made(outcome)) with { Edit = project => LayerOperations.Choose(project, layer, settings) };
     }, CancellationToken.None);
-
-    /// <summary>What a layer sets; null when it is of another kind.</summary>
-    protected abstract TSettings? Of(RulesLayer layer);
-
-    protected abstract RulesLayer Set(RulesLayer layer, TSettings settings);
-
-    protected abstract Project Choose(Project project, string layer, TSettings settings);
 
     protected abstract TProgram? Find(LodSetup setup);
 

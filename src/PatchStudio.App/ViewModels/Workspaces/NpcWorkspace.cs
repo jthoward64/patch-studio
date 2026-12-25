@@ -53,7 +53,7 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
         _subscriptions.Add(_editor.WhenAnyValue(e => e.EditsOfLayer).Skip(1).Subscribe(_ => ShowEdits()));
     }
 
-    public bool Takes(RulesLayer? layer) => layer?.Faces is not null;
+    public bool Takes(RulesLayer? layer) => layer?.Settings is NpcFaceChoices;
 
     public IWorkspaceList List => _list;
 
@@ -163,7 +163,7 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
 
     private void Show()
     {
-        if (_npcs is null || _layer is not { Faces: { } faces })
+        if (_npcs is null || _layer is not { Settings: NpcFaceChoices faces })
         {
             return;
         }
@@ -191,7 +191,7 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
         {
             await Task.Delay(TimeSpan.FromMilliseconds(300), checking.Token).ConfigureAwait(true);
             var warnings = await _queries.NpcWarningsAsync(layer.Id, checking.Token).ConfigureAwait(true);
-            if (checking.IsCancellationRequested || _layer?.Faces is not { } faces)
+            if (checking.IsCancellationRequested || _layer?.Settings is not NpcFaceChoices faces)
             {
                 return;
             }
@@ -210,7 +210,7 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
 
     private void ShowFocused()
     {
-        if (_npcs is { } npcs && _layer is { Faces: { } faces })
+        if (_npcs is { } npcs && _layer is { Settings: NpcFaceChoices faces })
         {
             _editor.Options.Show(_list.Selected, faces, _list.ShowsFacesOnly, npcs);
             ShowEdits();
@@ -236,14 +236,14 @@ internal sealed class NpcWorkspace : IWorkspace, IDisposable
             return Task.CompletedTask;
         }
         // worked out from the choices as they are once its turn comes, so changes made in quick succession add up
-        return _edit(project => project.Layers.FirstOrDefault(l => l.Id == layer.Id)?.Faces is { } before && change(before) is var after && after != before
+        return _edit(project => project.Layers.FirstOrDefault(l => l.Id == layer.Id)?.Settings is NpcFaceChoices before && change(before) is var after && after != before
             ? LayerOperations.Choose(project, layer.Id, after)
             : project);
     }
 
     private async Task ChooseForAllAsync(NpcOptionRow row)
     {
-        if (_npcs is not { } npcs || _layer is not { Faces: { } faces })
+        if (_npcs is not { } npcs || _layer is not { Settings: NpcFaceChoices faces })
         {
             return;
         }

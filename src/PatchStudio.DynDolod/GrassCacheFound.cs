@@ -18,10 +18,10 @@ public sealed record GrassCacheFound(bool Found, string? Above)
         ArgumentNullException.ThrowIfNull(session);
         var order = session.LayerOrder;
         var read = LayerOperations.ReadBy(session.Project, layer, session.ActiveLayer, order).Enabled(order);
-        if (session.Records.Data.FilesUnder("grass").Any(p => p.EndsWith(".cgid", StringComparison.OrdinalIgnoreCase)) || read.Any(l => l.Grass is not null))
+        if (session.Records.Data.FilesUnder("grass").Any(p => p.EndsWith(".cgid", StringComparison.OrdinalIgnoreCase)) || read.Any(l => l.Settings is GrassSettings))
         {
             return new(true, null);
         }
-        return new(false, session.Project.Enabled(order).FirstOrDefault(l => l.Grass is not null && l.Id != layer)?.Name);
+        return new(false, session.Project.Enabled(order).FirstOrDefault(l => l.Settings is GrassSettings && l.Id != layer)?.Name);
     }
 }

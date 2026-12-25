@@ -97,7 +97,7 @@ public sealed class LayerBuildersTests
         await lab.Project.Layers.AddTerrain.Execute().ToTask().ConfigureAwait(true);
         await lab.Project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
         var layers = lab.Project.Session!.Project.Layers;
-        string[] names = [layers.Single(l => l.Terrain is not null).Name, layers.Single(l => l.Grass is not null).Name];
+        string[] names = [layers.Single(l => l.Settings is TerrainSettings).Name, layers.Single(l => l.Settings is GrassSettings).Name];
         List<(NoticeList Notice, bool Built)> told = [];
         using var telling = lab.Project.ShowNotice.RegisterHandler(context =>
         {

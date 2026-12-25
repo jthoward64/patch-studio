@@ -779,7 +779,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private string? LowestOutfits() => _session() is { } open ? open.Project.Enabled(open.LayerOrder).FirstOrDefault(l => l.Outfits is not null)?.Id : null;
+    private string? LowestOutfits() => _session() is { } open ? open.Project.Enabled(open.LayerOrder).FirstOrDefault(l => l.Settings is OutfitChoices)?.Id : null;
 
     /// <summary>The row of a layer, wherever it is in the tree; null when the project has no such layer.</summary>
     public LayerRow? Row(string id) => Sections.SelectMany(Rows).FirstOrDefault(r => r.Id == id);
@@ -796,11 +796,11 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         }
         var opening = found switch
         {
-            { Patching: not null } => _pgPatcher?.ChooseAsync(layer, highlight),
-            { Behaviors: not null } => _pandora?.ChooseAsync(layer, highlight),
-            { Lips: not null } => _lips?.ChooseAsync(layer, highlight),
-            { Voices: not null } => _synth?.ChooseAsync(layer, highlight),
-            { Derived: DerivedLayer.RestoredFields } => _derived?.ChooseAsync(layer, highlight),
+            { Settings: MeshPatching } => _pgPatcher?.ChooseAsync(layer, highlight),
+            { Settings: BehaviorPatching } => _pandora?.ChooseAsync(layer, highlight),
+            { Settings: LipChoices } => _lips?.ChooseAsync(layer, highlight),
+            { Settings: VoiceChoices } => _synth?.ChooseAsync(layer, highlight),
+            { Settings: DerivedSettings { Kind: DerivedLayer.RestoredFields } } => _derived?.ChooseAsync(layer, highlight),
             _ => _lod?.Of(found)?.ChooseAsync(layer, highlight),
         };
         if (opening is null)
@@ -945,16 +945,16 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                     Stale = layer.Run is null ? null : _staleness.GetValueOrDefault(layer.Id),
                     Health = _health.GetValueOrDefault(layer.Id),
                     Builds = _builders?.Builds(layer) ?? false,
-                    IsBodySlide = layer.Outfits is not null,
-                    IsPgPatcher = layer.Patching is not null,
-                    IsPandora = layer.Behaviors is not null,
-                    IsLips = layer.Lips is not null,
-                    IsSynth = layer.Voices is not null,
-                    IsRestoredFields = layer.Derived is DerivedLayer.RestoredFields,
-                    IsNpcAppearance = layer.Faces is not null,
-                    IsDynDolod = layer.Lod is not null,
-                    IsTerrain = layer.Terrain is not null,
-                    IsGrass = layer.Grass is not null,
+                    IsBodySlide = layer.Settings is OutfitChoices,
+                    IsPgPatcher = layer.Settings is MeshPatching,
+                    IsPandora = layer.Settings is BehaviorPatching,
+                    IsLips = layer.Settings is LipChoices,
+                    IsSynth = layer.Settings is VoiceChoices,
+                    IsRestoredFields = layer.Settings is DerivedSettings { Kind: DerivedLayer.RestoredFields },
+                    IsNpcAppearance = layer.Settings is NpcFaceChoices,
+                    IsDynDolod = layer.Settings is LodSettings,
+                    IsTerrain = layer.Settings is TerrainSettings,
+                    IsGrass = layer.Settings is GrassSettings,
                     Build = !layer.Builds ? null : _builds.GetValueOrDefault(layer.Id),
                     HasBuiltFiles = _built.Contains(layer.Id),
                     Unused = _unused.GetValueOrDefault(layer.Id),

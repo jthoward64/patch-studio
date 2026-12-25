@@ -27,7 +27,7 @@ public sealed record PatchStatus(bool Built, int Files, string? Edited, bool Bro
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(layer);
-        var hidden = session.Project.Enabled(session.LayerOrder).SkipWhile(l => l.Id != layer.Id).Any(l => l.Outfits is not null);
+        var hidden = session.Project.Enabled(session.LayerOrder).SkipWhile(l => l.Id != layer.Id).Any(l => l.Settings is OutfitChoices);
         if (WholeBuild.Of(session, layer) is not { } whole)
         {
             return new(false, 0, null, false, false, false, hidden);

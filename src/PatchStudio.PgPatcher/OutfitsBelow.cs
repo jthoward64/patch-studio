@@ -20,7 +20,7 @@ internal sealed record OutfitsBelow(IReadOnlyList<OutfitBuild> Builds, string Pr
     public static OutfitsBelow Of(ProjectSession session, string layer)
     {
         List<RulesLayer> below = [.. session.Project.Enabled(session.LayerOrder).TakeWhile(l => l.Id != layer)];
-        if (!below.Exists(l => l.Outfits is not null))
+        if (!below.Exists(l => l.Settings is OutfitChoices))
         {
             return new([], "");
         }

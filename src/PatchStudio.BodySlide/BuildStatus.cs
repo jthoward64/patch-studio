@@ -32,7 +32,7 @@ public sealed record BuildStatus(BuildPlan Plan, IReadOnlyList<(OutfitBuild Buil
             .Where(b => StateOf(b.Build) != BuiltState.Whole || !Current(parts[b.Build.Outfit.Output], b.Build, b.Recipe)).ToList();
         // what cannot be built now is kept as it was built last
         var wanted = plan.Builds.Select(b => b.Outfit.Output).Concat(plan.Stopped).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var others = all.Where(l => l.Outfits is null).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        var others = all.Where(l => l.Settings is not OutfitChoices).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
         return new(plan, todo, [.. parts.Where(p => !wanted.Contains(p.Key) && !others.Contains(p.Value.Layer)).Select(p => p.Key)], edited);
     }
 

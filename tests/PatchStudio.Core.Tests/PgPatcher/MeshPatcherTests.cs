@@ -231,7 +231,7 @@ public sealed class MeshPatcherTests : IDisposable
         Status(session).Settings.ShouldBeTrue();
         session.Undo();
         Status(session).Settings.ShouldBeFalse();
-        session.Edit(p => LayerOperations.Choose(p, "b", p.Layers.Single(l => l.Id == "b").Outfits! with { Morphs = true, Outfits = new HashSet<OutfitId>() }));
+        session.Edit(p => LayerOperations.Choose(p, "b", (OutfitChoices)p.Layers.Single(l => l.Id == "b").Settings! with { Morphs = true, Outfits = new HashSet<OutfitId>() }));
         Status(session).Outfits.ShouldBeTrue();
         session.Undo();
         File.Delete(MeshPath("rock"));
@@ -288,8 +288,8 @@ public sealed class MeshPatcherTests : IDisposable
                 "P", null,
                 [
                     new RulesLayer("r", "Records", EspWriter.Id) { Rules = [.. below.OfType<AddRule>().Select(a => a.Rule)] },
-                    new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = new() { Preset = new("Slim.xml", "Slim"), Outfits = new HashSet<OutfitId> { Dress } } },
-                    new RulesLayer("m", "Meshes", EspWriter.Id) { Patching = patching },
+                    new RulesLayer("b", "Bodies", EspWriter.Id) { Settings = new OutfitChoices { Preset = new("Slim.xml", "Slim"), Outfits = new HashSet<OutfitId> { Dress } } },
+                    new RulesLayer("m", "Meshes", EspWriter.Id) { Settings = patching },
                 ],
                 [new LayerItem("r"), new LayerItem("b"), new LayerItem("m")]), Tree.Path("project"),
             []);

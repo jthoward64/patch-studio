@@ -44,7 +44,7 @@ public sealed class TerrainMaker(ProjectSession session, TerrainProgram program,
 
     private (TerrainSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, IProgress<LodProgress>? progress, ToolLog? log, CancellationToken cancel)
     {
-        var settings = session.Project.Layers.First(l => l.Id == layer).Terrain ?? TerrainSettings.Default;
+        var settings = session.Project.Layers.First(l => l.Id == layer).Settings as TerrainSettings ?? TerrainSettings.Default;
         using var kept = LodRun.Hold(cache, host);
         progress?.Report(new(LodStage.Preparing));
         using var run = new LodRun(session, layer, mod, kept, LodSources.Terrain, shown ? ProgramWindows.Drawn : ProgramWindows.Undrawn, log, cancel);

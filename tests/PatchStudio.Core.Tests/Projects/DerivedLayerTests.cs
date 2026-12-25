@@ -16,9 +16,9 @@ public sealed class DerivedLayerTests
     public void ADerivedLayerIsSavedAndReadBackAsTheSameKind(DerivedLayer kind)
     {
         using var tree = new TempTree();
-        ProjectFolder.Create(tree.Path("P"), new("P", null, [new RulesLayer("d", "Derived", EspWriter.Id) { Derived = kind }], [new LayerItem("d")]));
+        ProjectFolder.Create(tree.Path("P"), new("P", null, [new RulesLayer("d", "Derived", EspWriter.Id) { Settings = new DerivedSettings(kind) }], [new LayerItem("d")]));
 
-        ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Derived.ShouldBe(kind);
+        ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Settings.ShouldBe(new DerivedSettings(kind));
     }
 
     [Fact]
@@ -30,9 +30,9 @@ public sealed class DerivedLayerTests
         (picks.Picked(music, true), picks.Picked(regions, false), picks.Picked(new(music.Record, "Lighting"), true), picks.Picked(new(music.Record, "Water"), false)).ShouldBe((false, true, true, false));
         FieldPicks.Default.With(music, tagged: true, picked: true).ShouldBe(FieldPicks.Default);
 
-        ProjectFolder.Create(tree.Path("P"), new("P", null, [new RulesLayer("d", "Restored Fields", EspWriter.Id) { Derived = DerivedLayer.RestoredFields, Picks = picks }], [new LayerItem("d")]));
+        ProjectFolder.Create(tree.Path("P"), new("P", null, [new RulesLayer("d", "Restored Fields", EspWriter.Id) { Settings = new DerivedSettings(DerivedLayer.RestoredFields) { Picks = picks } }], [new LayerItem("d")]));
 
-        var read = ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single();
+        var read = (DerivedSettings)ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.Single().Settings!;
         (read.Picks, read.Picks.On.Single(), read.Picks.Off.Single()).ShouldBe((picks, regions, music));
     }
 }

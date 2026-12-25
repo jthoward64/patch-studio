@@ -83,7 +83,7 @@ public sealed class SkyrimFaceBuildTests : IDisposable
             GameRelease.SkyrimSE, [DataSource.GameLayer(_tree.Path("game"), IdentityMap.Instance), Layer("FaceA"), Layer("Carry")], _tree.Path("plugins.txt"), [], []);
         var session = _session = new ProjectSession(
             GameData.Load(source),
-            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = faces }], [new LayerItem("f")]),
+            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Settings = faces }], [new LayerItem("f")]),
             _tree.Path("project"),
             []);
         session.Activate("f");
@@ -150,7 +150,7 @@ public sealed class SkyrimFaceBuildTests : IDisposable
     {
         _session.StalenessOf("f").Reasons.ShouldBeEmpty();
 
-        var faces = _session.Project.Layers.Single(l => l.Id == "f").Faces!;
+        var faces = (NpcFaceChoices)_session.Project.Layers.Single(l => l.Id == "f").Settings!;
         _session.Edit(p => LayerOperations.Choose(p, "f", faces with { Chosen = faces.Chosen.Where(c => c.Key != _lydia.FormKey).ToDictionary() }));
         _session.StalenessOf("f").Reasons.ShouldBe([StaleReason.Settings]);
 
@@ -166,7 +166,7 @@ public sealed class SkyrimFaceBuildTests : IDisposable
 
         var again = new ProjectSession(GameData.Load(_source), ProjectFolder.Load(folder).Unwrap().Project, folder, []);
 
-        again.Project.Layers.Single(l => l.Id == "f").Faces!.Chosen.ShouldBe(_session.Project.Layers.Single(l => l.Id == "f").Faces!.Chosen, ignoreOrder: true);
+        again.Project.Layers.Single(l => l.Id == "f").Settings.ShouldBe(_session.Project.Layers.Single(l => l.Id == "f").Settings);
         again.StalenessOf("f").Reasons.ShouldBeEmpty();
     }
 

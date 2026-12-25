@@ -64,7 +64,7 @@ public sealed class SkyrimDisabledFaceTests : IDisposable
         };
         _session = new ProjectSession(
             GameData.Load(source),
-            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = choices }], [new LayerItem("f")]),
+            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Settings = choices }], [new LayerItem("f")]),
             _tree.Path("project"),
             []);
         _session.Activate("f");

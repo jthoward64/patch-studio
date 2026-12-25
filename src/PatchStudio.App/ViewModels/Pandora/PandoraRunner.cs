@@ -26,7 +26,7 @@ internal sealed class PandoraRunner(
 {
     bool ILayerBuilder.Unattended => true;
 
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Behaviors is not null;
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is BehaviorPatching;
 
     Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
@@ -43,7 +43,7 @@ internal sealed class PandoraRunner(
             return null;
         }
         string? added = null;
-        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, "Pandora", EspWriter.Id) { Behaviors = patching }, p)).ConfigureAwait(true);
+        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, "Pandora", EspWriter.Id) { Settings = patching }, p)).ConfigureAwait(true);
         return saving.Build ? added : null;
     }
 
@@ -52,7 +52,7 @@ internal sealed class PandoraRunner(
     /// <param name="highlight">The anchor key of the setting to focus.</param>
     public async Task ChooseAsync(string layer, string? highlight = null)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Behaviors is { } before && await ChosenAsync(before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } patching && patching != before)
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Settings is BehaviorPatching before && await ChosenAsync(before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } patching && patching != before)
         {
             await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, patching), p)).ConfigureAwait(true);
         }
@@ -77,7 +77,7 @@ internal sealed class PandoraRunner(
     /// <remarks>Reads the files it built and the modlist's patches; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
     {
-        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Behaviors is not null)];
+        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is BehaviorPatching)];
         var others = layers.Count == 0 ? [] : PandoraOutputs.Enabled(open.Records.Data.Source);
         return layers.ToDictionary(l => l.Id, l => StateOf(l, BehaviorStatus.Of(open, l), others), StringComparer.Ordinal);
     }

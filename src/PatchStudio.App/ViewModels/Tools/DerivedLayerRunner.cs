@@ -23,7 +23,7 @@ internal sealed class DerivedLayerRunner(
 {
     bool ILayerBuilder.Unattended => true;
 
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Derived is not null;
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is DerivedSettings;
 
     Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
@@ -43,7 +43,7 @@ internal sealed class DerivedLayerRunner(
             (picks, build) = (picked, saving.Build);
         }
         string? added = null;
-        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, DerivedLayerTexts.For(kind).Name, EspWriter.Id) { Derived = kind, Picks = picks }, p)).ConfigureAwait(true);
+        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, DerivedLayerTexts.For(kind).Name, EspWriter.Id) { Settings = new DerivedSettings(kind) { Picks = picks } }, p)).ConfigureAwait(true);
         return build ? added : null;
     }
 
@@ -52,10 +52,10 @@ internal sealed class DerivedLayerRunner(
     /// <param name="highlight">The anchor key of the setting to focus.</param>
     public async Task ChooseAsync(string layer, string? highlight = null)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { Derived: DerivedLayer.RestoredFields } held
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { Settings: DerivedSettings { Kind: DerivedLayer.RestoredFields } held }
             && await PickedAsync(held.Picks, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } picks && !picks.Equals(held.Picks))
         {
-            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, picks), p)).ConfigureAwait(true);
+            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, held with { Picks = picks }), p)).ConfigureAwait(true);
         }
     }
 
@@ -67,7 +67,7 @@ internal sealed class DerivedLayerRunner(
         (open, progress, _, _) =>
         {
             var held = open.Project.Layers.First(l => l.Id == layer);
-            progress.Report((DerivedLayerTexts.For(held.Derived!.Value).Building, null));
+            progress.Report((DerivedLayerTexts.For(((DerivedSettings)held.Settings!).Kind).Building, null));
             return new LayerMade(DerivedBuilds.Run(open, held).Step);
         },
         _ => null,
@@ -86,10 +86,10 @@ internal sealed class DerivedLayerRunner(
 
     /// <summary>How each enabled derived layer stands, by ID.</summary>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        open.Project.Enabled(open.LayerOrder).Where(l => l.Derived is not null).ToDictionary(
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is DerivedSettings).ToDictionary(
             l => l.Id,
             l => LayerBuild.Of(
-                l.Run is { } run ? Formats.Format(DerivedLayerTexts.For(l.Derived!.Value).Detail, run.Ran.LocalDateTime, l.Rules.Count) : null,
+                l.Run is { } run ? Formats.Format(DerivedLayerTexts.For(((DerivedSettings)l.Settings!).Kind).Detail, run.Ran.LocalDateTime, l.Rules.Count) : null,
                 [(l.Run is null, Strings.LayerNotBuilt, null)]),
             StringComparer.Ordinal);
 }

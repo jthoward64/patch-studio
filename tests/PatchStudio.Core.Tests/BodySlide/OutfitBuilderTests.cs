@@ -64,7 +64,7 @@ public sealed class OutfitBuilderTests : IDisposable
     public void BuildingEveryOutfitLeavesWhatOtherLayersHaveBuilt()
     {
         var session = Open(Choices("Slim", Dress));
-        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("m", "Moves", EspWriter.Id) { Behaviors = BehaviorPatching.Default }], Stack = [.. p.Stack, new LayerItem("m")] });
+        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("m", "Moves", EspWriter.Id) { Settings = BehaviorPatching.Default }], Stack = [.. p.Stack, new LayerItem("m")] });
         _mods.Tree.File("made/meshes/moves.hkx", "moves");
         var part = BuiltPart.Of("1", _mods.Tree.Path("made"), ["meshes/moves.hkx"]) with { Layer = "m" };
         new BuiltMod(Mod).Place(session.Project.Id, _mods.Tree.Path("made"), new Dictionary<string, BuiltPart?> { [BuiltPart.KeyOf("m")] = part }).ShouldBeEmpty();
@@ -106,7 +106,7 @@ public sealed class OutfitBuilderTests : IDisposable
     public void OneLayerCanBeBuiltWithoutTheOthers()
     {
         var session = Open(Choices("Slim", Dress));
-        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("c", "Custom", EspWriter.Id) { Outfits = new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Boots] = new() } } }], Stack = [.. p.Stack, new LayerItem("c")] });
+        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("c", "Custom", EspWriter.Id) { Settings = new OutfitChoices { Custom = new Dictionary<OutfitId, OutfitSettings> { [Boots] = new() } } }], Stack = [.. p.Stack, new LayerItem("c")] });
         var builder = Builder(session);
 
         builder.Build(builder.Status(Mod, "c"), Mod, cancel: TestContext.Current.CancellationToken).Built.ShouldBe(1);
@@ -361,7 +361,7 @@ public sealed class OutfitBuilderTests : IDisposable
         var session = Open(Choices("Slim", Dress));
         session.Edit(p => p with
         {
-            Layers = [.. p.Layers, new RulesLayer("c", "Custom", EspWriter.Id) { Outfits = new() { Custom = new Dictionary<OutfitId, OutfitSettings> { [Boots] = new() } } }],
+            Layers = [.. p.Layers, new RulesLayer("c", "Custom", EspWriter.Id) { Settings = new OutfitChoices { Custom = new Dictionary<OutfitId, OutfitSettings> { [Boots] = new() } } }],
             Stack = [.. p.Stack, new LayerItem("c")],
         });
         Build(session).ShouldBe((2, 0));
@@ -413,7 +413,7 @@ public sealed class OutfitBuilderTests : IDisposable
     private static void Choose(ProjectSession session, OutfitChoices choices) => session.Edit(p => LayerOperations.Choose(p, "b", choices));
 
     private ProjectSession Open(OutfitChoices choices, string mods = "+Mod\n") =>
-        new(_mods.Load(mods), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("b")]), _mods.Tree.Path("project"), []);
+        new(_mods.Load(mods), new Project("P", null, [new RulesLayer("b", "Bodies", EspWriter.Id) { Settings = choices }], [new LayerItem("b")]), _mods.Tree.Path("project"), []);
 
     private OutfitBuilder Builder(ProjectSession session) => new(session, _mods.Tree.Path("cache"));
 

@@ -33,9 +33,10 @@ public sealed class SessionProjectViewTests
             [
                 .. ran.Layers.Select(l => l.Id == Project.FirstLayer ? l with { Rules = [rule] } : l),
                 new RulesLayer("off", "Off", EspWriter.Id),
-                new RulesLayer("b", "BodySlide", EspWriter.Id) { Outfits = OutfitChoices.None },
+                new RulesLayer("b", "BodySlide", EspWriter.Id) { Settings = OutfitChoices.None },
+                new RulesLayer("p", "Pandora", EspWriter.Id) { Settings = BehaviorPatching.Default },
             ],
-            Stack = [.. ran.Stack, new LayerItem("off", Enabled: false), new LayerItem("b")],
+            Stack = [.. ran.Stack, new LayerItem("off", Enabled: false), new LayerItem("b"), new LayerItem("p")],
         };
         var session = ToolProjects.Open(tree, project);
         var view = new SessionProjectView(session);
@@ -46,6 +47,7 @@ public sealed class SessionProjectViewTests
             new ProjectLayer("t", ran.Layers.Single(l => l.Id == "t").Name, EspWriter.Id, Enabled: true, GeneratorKind.Tool, ToolKind.Custom),
             new ProjectLayer("off", "Off", EspWriter.Id, Enabled: false),
             new ProjectLayer("b", "BodySlide", EspWriter.Id, Enabled: true, GeneratorKind.Tool, ToolKind.BodySlide),
+            new ProjectLayer("p", "Pandora", EspWriter.Id, Enabled: true, GeneratorKind.Tool, ToolKind.Pandora),
         ]);
         view.Problems.ShouldBe([new ProjectProblem(ProblemArea.Rules, new Finding(HealthLevel.Warning, nameof(RecordGone), new RecordGone(Gone) { Rule = rule }, [], new Contract.Health.RemoveRule(rule)))]);
         view.Layers.Select(l => view.StalenessOf(l.Id).Stale).ShouldAllBe(stale => !stale);

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Projects;
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -65,7 +66,7 @@ public sealed class LodRunnerTests
         });
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsDynDolod);
         Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems)}");
-        LodSettings Settings() => project.Session!.Project.Layers.Single(l => l.Lod is not null).Lod!;
+        LodSettings Settings() => (LodSettings)project.Session!.Project.Layers.Single(l => l.Settings is LodSettings).Settings!;
 
         await project.Layers.AddDynDolod.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
@@ -204,7 +205,7 @@ public sealed class LodRunnerTests
 
         await project.Layers.AddGrass.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Any(r => r.IsGrass), "the grass layer").ConfigureAwait(true);
-        var grassName = project.Session!.Project.Layers.Single(l => l.Grass is not null).Name;
+        var grassName = project.Session!.Project.Layers.Single(l => l.Settings is GrassSettings).Name;
         await project.Layers.SetLod.Execute(Row(r => r.IsDynDolod)).ToTask().ConfigureAwait(true);
         hint.ShouldBe(new SwitchHint(false, Formats.Format(Formats.LodGrassAbove, grassName)));
 

@@ -45,12 +45,12 @@ public sealed class NpcFaceChoicesTests
         var read = ProjectFolder.Load(path).Unwrap().Project;
 
         read.SameAs(project).ShouldBeTrue();
-        read.Layers.First(l => l.Id == "f").Faces.ShouldBe(Choices);
+        read.Layers.First(l => l.Id == "f").Settings.ShouldBe(Choices);
         var manifest = File.GetLastWriteTimeUtc(Path.Combine(path, "project.xml"));
         var fewer = Choices with { Chosen = new Dictionary<FormKey, NpcFaceChoice> { [Nick] = new(ModKey.FromFileName("Fallout4.esm")) } };
         ProjectFolder.Save(path, LayerOperations.Choose(read, "f", fewer));
 
-        ProjectFolder.Load(path).Unwrap().Project.Layers.First(l => l.Id == "f").Faces.ShouldBe(fewer);
+        ProjectFolder.Load(path).Unwrap().Project.Layers.First(l => l.Id == "f").Settings.ShouldBe(fewer);
         File.GetLastWriteTimeUtc(Path.Combine(path, "project.xml")).ShouldBe(manifest);
     }
 
@@ -92,7 +92,7 @@ public sealed class NpcFaceChoicesTests
         using var tree = new TempTree();
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "")), With(NpcFaceChoices.None), tree.Path("project"), []);
         session.Activate("f");
-        NpcFaceChoices? Now() => session.Project.Layers.First(l => l.Id == "f").Faces;
+        NpcFaceChoices? Now() => session.Project.Layers.First(l => l.Id == "f").Settings as NpcFaceChoices;
 
         session.Edit(p => LayerOperations.Choose(p, "f", Choices));
         Now().ShouldBe(Choices);
@@ -109,9 +109,9 @@ public sealed class NpcFaceChoicesTests
     {
         using var tree = new TempTree();
         ProjectFolder.Create(tree.Path("P"), With(choices));
-        return ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.First(l => l.Id == "f").Faces;
+        return ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.First(l => l.Id == "f").Settings as NpcFaceChoices;
     }
 
     private static Project With(NpcFaceChoices choices) =>
-        new("P", null, [new RulesLayer("hand", "Hand", EspWriter.Id), new RulesLayer("f", "NPC Appearance", EspWriter.Id) { Faces = choices }], [new LayerItem("hand"), new LayerItem("f")]);
+        new("P", null, [new RulesLayer("hand", "Hand", EspWriter.Id), new RulesLayer("f", "NPC Appearance", EspWriter.Id) { Settings = choices }], [new LayerItem("hand"), new LayerItem("f")]);
 }

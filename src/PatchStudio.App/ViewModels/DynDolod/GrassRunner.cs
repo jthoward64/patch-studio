@@ -31,12 +31,6 @@ internal sealed class GrassRunner(
 
     protected override (string Title, CompositeFormat Intro) Notice => (Strings.GrassNoticeTitle, Formats.GrassNoticeIntro);
 
-    protected override GrassSettings? Of(RulesLayer layer) => layer.Grass;
-
-    protected override RulesLayer Set(RulesLayer layer, GrassSettings settings) => layer with { Grass = settings };
-
-    protected override Project Choose(Project project, string layer, GrassSettings settings) => LayerOperations.Choose(project, layer, settings);
-
     protected override GrassProgram? Find(LodSetup setup) => setup.FindGrass();
 
     protected override GrassProgram Keep(LodSetup setup, string path)

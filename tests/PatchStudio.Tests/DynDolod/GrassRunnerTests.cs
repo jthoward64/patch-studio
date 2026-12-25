@@ -62,7 +62,7 @@ public sealed class GrassRunnerTests
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
         (kept, downloads, Found()!.IsLod, Found()!.IsBuilt, Found()!.CanBuild).ShouldBe((program, true, false, true, true));
         told.ShouldBe(["City", "Tamriel"]);
-        project.Session!.Project.Layers.Single(l => l.Grass is not null).Grass.ShouldBe(GrassSettings.Default);
+        project.Session!.Project.Layers.Single(l => l.Settings is GrassSettings).Settings.ShouldBe(GrassSettings.Default);
 
         await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
@@ -72,7 +72,7 @@ public sealed class GrassRunnerTests
         custom = true;
         await project.Layers.SetLod.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(Strings.ToolOutOfDate).ConfigureAwait(true);
-        project.Session!.Project.Layers.Single(l => l.Grass is not null).Grass.ShouldBe(new GrassSettings { Worlds = ["City", "Tamriel"] });
+        project.Session!.Project.Layers.Single(l => l.Settings is GrassSettings).Settings.ShouldBe(new GrassSettings { Worlds = ["City", "Tamriel"] });
         project.Problems.ShouldBeEmpty();
     });
 

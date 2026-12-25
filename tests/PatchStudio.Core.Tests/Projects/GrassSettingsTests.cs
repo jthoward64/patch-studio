@@ -20,13 +20,13 @@ public sealed class GrassSettingsTests
         foreach (var (settings, ran) in new (GrassSettings, LayerRun?)[] { (set, run), (set, null), (GrassSettings.Default, null), (new() { Worlds = [] }, run) })
         {
             var folder = tree.Path(Guid.NewGuid().ToString("N"));
-            var project = new Project("P", null, [new RulesLayer("g", "Grass", EspWriter.Id) { Grass = settings, Run = ran }], [new LayerItem("g")]);
+            var project = new Project("P", null, [new RulesLayer("g", "Grass", EspWriter.Id) { Settings = settings, Run = ran }], [new LayerItem("g")]);
             ProjectFolder.Create(folder, project);
 
             var read = ProjectFolder.Load(folder).Unwrap().Project;
 
             read.SameAs(project).ShouldBeTrue();
-            (read.Layers[0].Grass, read.Layers[0].Terrain, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((settings, null, ran?.Built, false));
+            (read.Layers[0].Settings, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((settings, ran?.Built, false));
         }
         set.ShouldBe(set with { Worlds = ["other", "tamriel"] });
         set.ShouldNotBe(set with { Worlds = null });

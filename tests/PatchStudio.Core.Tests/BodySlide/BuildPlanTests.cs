@@ -60,7 +60,7 @@ public sealed class BuildPlanTests : IDisposable
     [Fact]
     public void AnOutfitPickedWinsWhereItAloneIsPickedAndAnotherCanBePickedLater()
     {
-        var (data, all) = (_mods.Read(), Layer("l", "Slim", ["All"], []).Outfits!);
+        var (data, all) = (_mods.Read(), (OutfitChoices)Layer("l", "Slim", ["All"], []).Settings!);
 
         Ties.Pick(data, all, new HashSet<OutfitId> { Dress, DressMen }).ShouldBeSameAs(all);
         Ties.Pick(data, all, new HashSet<OutfitId> { Boots }).ShouldBeSameAs(all);
@@ -76,8 +76,8 @@ public sealed class BuildPlanTests : IDisposable
     {
         var data = _mods.Read();
 
-        Ties.Grouped(data, Layer("l", "Slim", ["Women"], [Dress, Boots]).Outfits!).Outfits.ShouldBe([Boots]);
-        var kept = Layer("l", "Slim", ["All"], [Dress]).Outfits!;
+        Ties.Grouped(data, (OutfitChoices)Layer("l", "Slim", ["Women"], [Dress, Boots]).Settings!).Outfits.ShouldBe([Boots]);
+        var kept = (OutfitChoices)Layer("l", "Slim", ["All"], [Dress]).Settings!;
         Ties.Grouped(data, kept).ShouldBeSameAs(kept);
     }
 
@@ -152,7 +152,7 @@ public sealed class BuildPlanTests : IDisposable
         RulesLayer[] layers = [Layer("low", "Slim", ["All"], []), Layer("mid", "Curvy", ["Women"], [], morphs: true), Custom("other", (Dress, set)), Custom("off", (Boots, set)), Custom("new", (DressMen, set))];
         var project = new Project("P", null, [.. layers], [.. layers.Select(l => new LayerItem(l.Id) { Enabled = l.Id != "off" })]);
 
-        var custom = CustomOutfits.Add(project, _mods.Read(), "new", [Dress, Boots, DressMen, new("a.osp", "Hat")]).Layers.Single(l => l.Id == "new").Outfits!.Custom!;
+        var custom = ((OutfitChoices)CustomOutfits.Add(project, _mods.Read(), "new", [Dress, Boots, DressMen, new("a.osp", "Hat")]).Layers.Single(l => l.Id == "new").Settings!).Custom!;
 
         custom[Dress].ShouldBe(set);
         custom[Boots].ShouldBe(new OutfitSettings { Preset = new("Curvy.xml", "Curvy"), Morphs = true });
@@ -174,11 +174,11 @@ public sealed class BuildPlanTests : IDisposable
 
     private static RulesLayer Layer(string id, string? preset, string[] groups, OutfitId[] outfits, bool morphs = false) => new(id, id, EspWriter.Id)
     {
-        Outfits = new OutfitChoices { Groups = groups.ToHashSet(), Outfits = outfits.ToHashSet(), Preset = preset is null ? null : new PresetId($"{preset}.xml", preset), Morphs = morphs },
+        Settings = new OutfitChoices { Groups = groups.ToHashSet(), Outfits = outfits.ToHashSet(), Preset = preset is null ? null : new PresetId($"{preset}.xml", preset), Morphs = morphs },
     };
 
     private static RulesLayer Custom(string id, params (OutfitId Outfit, OutfitSettings Settings)[] outfits) =>
-        new(id, id, EspWriter.Id) { Outfits = new OutfitChoices { Custom = outfits.ToDictionary(o => o.Outfit, o => o.Settings) } };
+        new(id, id, EspWriter.Id) { Settings = new OutfitChoices { Custom = outfits.ToDictionary(o => o.Outfit, o => o.Settings) } };
 
     private static string Zap(string name) => $"""<Slider name="{name}" zap="true"><Data target="S" local="true">shape.nif\{name}</Data></Slider>""";
 }

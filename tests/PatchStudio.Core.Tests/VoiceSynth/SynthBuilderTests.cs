@@ -115,8 +115,8 @@ public sealed class SynthBuilderTests : IDisposable
         var sound = 3;
         _synth.Makes = (_, _) => SpokenModlist.Sound(sound);
         var session = Open(Everyone);
-        _ = session.AddLayer(id => new RulesLayer(id, "Lips", EspWriter.Id) { Lips = new() { Own = true } });
-        var lips = session.Project.Layers.Single(l => l.Lips is not null).Id;
+        _ = session.AddLayer(id => new RulesLayer(id, "Lips", EspWriter.Id) { Settings = new LipChoices { Own = true } });
+        var lips = session.Project.Layers.Single(l => l.Settings is LipChoices).Id;
         var generator = new LipProgram(FakeLipGenerator.Write(_modlist.Tree));
         int Speak() => new LipBuilder(session, generator, _modlist.Tree.Path("lips"), f => new ShellHost(f)).Build(lips, Mod, cancel: TestContext.Current.CancellationToken).Made;
         byte[] Lip(string voice, string line) => File.ReadAllBytes(Path.ChangeExtension(Path.Combine(Mod, SilentModlist.PathOf(Talk, voice, line)), ".lip"));
@@ -256,13 +256,13 @@ public sealed class SynthBuilderTests : IDisposable
         })
         {
             var folder = _modlist.Tree.Path(Guid.NewGuid().ToString("N"));
-            var project = new Project("P", null, [new RulesLayer("l", "Voices", EspWriter.Id) { Voices = choices }], [new LayerItem("l")]);
+            var project = new Project("P", null, [new RulesLayer("l", "Voices", EspWriter.Id) { Settings = choices }], [new LayerItem("l")]);
             ProjectFolder.Create(folder, project);
 
             var read = ProjectFolder.Load(folder).Unwrap().Project;
 
             read.SameAs(project).ShouldBeTrue();
-            (read.Layers[0].Voices, read.Layers[0].Tool, read.Layers[0].Builds, read.Layers[0].TakesEdits).ShouldBe((choices, Contract.Projects.ToolKind.XVaSynth, true, false));
+            (read.Layers[0].Settings, read.Layers[0].Tool, read.Layers[0].Builds, read.Layers[0].TakesEdits).ShouldBe((choices, Contract.Projects.ToolKind.XVaSynth, true, false));
         }
         (Everyone with { Many = 3 }).ShouldNotBe(Everyone);
         (Everyone with { Plugins = new HashSet<string> { "TALK.ESP" } }).ShouldBe(Everyone);
@@ -274,7 +274,7 @@ public sealed class SynthBuilderTests : IDisposable
     private static void Choose(ProjectSession session, VoiceChoices choices) => session.Edit(p => LayerOperations.Choose(p, "l", choices));
 
     private ProjectSession Open(VoiceChoices choices) => new(
-        GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Voices", EspWriter.Id) { Voices = choices }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
+        GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Voices", EspWriter.Id) { Settings = choices }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
 
     private (int Made, int Nothing) Build(ProjectSession session, CancellationToken? cancel = null)
     {

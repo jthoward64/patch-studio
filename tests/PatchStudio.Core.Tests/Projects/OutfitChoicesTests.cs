@@ -46,11 +46,11 @@ public sealed class OutfitChoicesTests
         var read = ProjectFolder.Load(path).Unwrap().Project;
 
         read.SameAs(project).ShouldBeTrue();
-        read.Layers.First(l => l.Id == "b").Outfits.ShouldBe(Choices);
+        read.Layers.First(l => l.Id == "b").Settings.ShouldBe(Choices);
         var manifest = File.GetLastWriteTimeUtc(Path.Combine(path, "project.xml"));
         ProjectFolder.Save(path, LayerOperations.Choose(read, "b", Choices with { Morphs = false }));
 
-        ProjectFolder.Load(path).Unwrap().Project.Layers.First(l => l.Id == "b").Outfits.ShouldBe(Choices with { Morphs = false });
+        ProjectFolder.Load(path).Unwrap().Project.Layers.First(l => l.Id == "b").Settings.ShouldBe(Choices with { Morphs = false });
         File.GetLastWriteTimeUtc(Path.Combine(path, "project.xml")).ShouldBe(manifest);
     }
 
@@ -68,7 +68,7 @@ public sealed class OutfitChoicesTests
     {
         using var tree = new TempTree();
         ProjectFolder.Create(tree.Path("P"), With(choices));
-        return ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.First(l => l.Id == "b").Outfits;
+        return ProjectFolder.Load(tree.Path("P")).Unwrap().Project.Layers.First(l => l.Id == "b").Settings as OutfitChoices;
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class OutfitChoicesTests
         using var tree = new TempTree();
         var session = new ProjectSession(GameData.Load(TestAmethyst.Profile(tree, "")), With(OutfitChoices.None), tree.Path("project"), []);
         session.Activate("b");
-        OutfitChoices? Now() => session.Project.Layers.First(l => l.Id == "b").Outfits;
+        OutfitChoices? Now() => session.Project.Layers.First(l => l.Id == "b").Settings as OutfitChoices;
 
         session.Edit(p => LayerOperations.Choose(p, "b", Choices));
         Now().ShouldBe(Choices);
@@ -115,5 +115,5 @@ public sealed class OutfitChoicesTests
     }
 
     private static Project With(OutfitChoices choices) =>
-        new("P", null, [new RulesLayer("hand", "Hand", EspWriter.Id), new RulesLayer("b", "Bodies", EspWriter.Id) { Outfits = choices }], [new LayerItem("hand"), new LayerItem("b")]);
+        new("P", null, [new RulesLayer("hand", "Hand", EspWriter.Id), new RulesLayer("b", "Bodies", EspWriter.Id) { Settings = choices }], [new LayerItem("hand"), new LayerItem("b")]);
 }

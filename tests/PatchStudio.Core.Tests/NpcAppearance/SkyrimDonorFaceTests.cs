@@ -91,7 +91,7 @@ public sealed class SkyrimDonorFaceTests : IDisposable
     {
         var session = new ProjectSession(
             GameData.Load(_source),
-            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = new NpcFaceChoices { Chosen = new Dictionary<FormKey, NpcFaceChoice> { [_preset.FormKey] = choice } } }], [new LayerItem("f")]),
+            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Settings = new NpcFaceChoices { Chosen = new Dictionary<FormKey, NpcFaceChoice> { [_preset.FormKey] = choice } } }], [new LayerItem("f")]),
             _tree.Path("project"),
             []);
         session.Activate("f");

@@ -45,7 +45,7 @@ public sealed class NpcWorkspaceTests
         var list = project.Workspaces!.Current.List.ShouldBeOfType<NpcListViewModel>();
         var editor = project.Workspaces.Current.Editor.ShouldBeOfType<NpcAppearanceEditorViewModel>();
         await Ui.Until(() => list.Rows.Count > 0, "the NPCs read").ConfigureAwait(true);
-        NpcFaceChoices Faces() => project.Session!.Project.Layers.Single(l => l.Faces is not null).Faces!;
+        NpcFaceChoices Faces() => (NpcFaceChoices)project.Session!.Project.Layers.Single(l => l.Settings is NpcFaceChoices).Settings!;
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsNpcAppearance);
         Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems)}");
         NpcOptionRow Option(string plugin) => editor.Options.Rows.Single(r => r.Plugins == plugin);
@@ -138,7 +138,7 @@ public sealed class NpcWorkspaceTests
         var list = project.Workspaces!.Current.List.ShouldBeOfType<NpcListViewModel>();
         var editor = project.Workspaces.Current.Editor.ShouldBeOfType<NpcAppearanceEditorViewModel>();
         await Ui.Until(() => list.Rows.Count > 0, "the NPCs read").ConfigureAwait(true);
-        NpcFaceChoices Faces() => project.Session!.Project.Layers.Single(l => l.Faces is not null).Faces!;
+        NpcFaceChoices Faces() => (NpcFaceChoices)project.Session!.Project.Layers.Single(l => l.Settings is NpcFaceChoices).Settings!;
         LayerRow Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().Single(r => r.IsNpcAppearance);
 
         list.Rows.ShouldNotContain(r => r.EditorId == "Preset");

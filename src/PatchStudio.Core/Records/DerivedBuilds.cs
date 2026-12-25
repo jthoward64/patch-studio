@@ -17,10 +17,10 @@ public static class DerivedBuilds
     public static (GeneratedStep Step, int Records) Run(ProjectSession session, RulesLayer layer)
     {
         ArgumentNullException.ThrowIfNull(layer);
-        return layer.Derived switch
+        return layer.Settings switch
         {
-            DerivedLayer.MergedLists => ListMergeBuild.Run(session, layer.Name),
-            DerivedLayer.RestoredFields => RestoreBuild.Run(session, layer.Name, layer.Picks),
+            DerivedSettings { Kind: DerivedLayer.MergedLists } => ListMergeBuild.Run(session, layer.Name),
+            DerivedSettings { Kind: DerivedLayer.RestoredFields } derived => RestoreBuild.Run(session, layer.Name, derived.Picks),
             _ => throw new ArgumentException($"{layer.Id} is not a derived layer", nameof(layer)),
         };
     }

@@ -85,7 +85,7 @@ public sealed class SynthRunnerTests
         project.Synth = new() { Chosen = () => synth.Program, Cache = modlist.Tree.Path("cache"), Host = synth.Host };
         var runner = new SynthRunner(null!, null!, null!, null!, null!, null!, null!, () => project.Synth, null!);
         var session = project.Session!;
-        _ = session.AddLayer(id => new RulesLayer(id, "Voices", Core.Export.EspWriter.Id) { Voices = new() { Plugins = new HashSet<string> { Talk }, Voices = new Dictionary<string, string> { ["NPCFPiper"] = "f4_gone" } } });
+        _ = session.AddLayer(id => new RulesLayer(id, "Voices", Core.Export.EspWriter.Id) { Settings = new VoiceChoices { Plugins = new HashSet<string> { Talk }, Voices = new Dictionary<string, string> { ["NPCFPiper"] = "f4_gone" } } });
 
         var state = runner.States(session).Values.ShouldHaveSingleItem();
 

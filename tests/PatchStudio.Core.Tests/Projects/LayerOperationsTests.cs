@@ -56,7 +56,7 @@ public sealed class LayerOperationsTests
     [Fact]
     public void AProjectOpensWithItsTopmostLayerMadeByHandActiveElseItsTopmost()
     {
-        static RulesLayer Built(RulesLayer layer) => layer with { Outfits = OutfitChoices.None };
+        static RulesLayer Built(RulesLayer layer) => layer with { Settings = OutfitChoices.None };
 
         LayerOperations.FirstActive(Stacked).ShouldBe("d");
         LayerOperations.FirstActive(Stacked with { Layers = [.. Stacked.Layers.Select(l => l.Id == "d" ? Built(l) : l)] }).ShouldBe("c");

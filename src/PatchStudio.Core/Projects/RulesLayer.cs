@@ -35,48 +35,17 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <summary>The files what made a generated layer keeps from one run to the next, such as its own settings or cache, which no export writes.</summary>
     public LayerFiles State { get; init; } = LayerFiles.None;
 
-    /// <summary>What a BodySlide layer has built; null for any other layer.</summary>
-    public OutfitChoices? Outfits { get; init; }
+    /// <summary>What a layer of one of the kinds PatchStudio or another program makes is set to; null for any other layer.</summary>
+    public ILayerSettings? Settings { get; init; }
 
-    /// <summary>The faces an NPC Appearance layer gives; null for any other layer.</summary>
-    public NpcFaceChoices? Faces { get; init; }
-
-    /// <summary>How a PGPatcher layer patches meshes; null for any other layer.</summary>
-    public MeshPatching? Patching { get; init; }
-
-    /// <summary>Which behavior patches a Pandora layer applies; null for any other layer.</summary>
-    public BehaviorPatching? Behaviors { get; init; }
-
-    /// <summary>How a DynDOLOD layer makes distant detail; null for any other layer.</summary>
-    public LodSettings? Lod { get; init; }
-
-    /// <summary>Which derived layer it is; null for other layers.</summary>
-    public DerivedLayer? Derived { get; init; }
-
-    /// <summary>Which fields a Restored Fields layer gives back, as changes from the default; the default with none.</summary>
-    public FieldPicks Picks { get; init; } = FieldPicks.Default;
-
-    /// <summary>How an xLODGen layer makes distant terrain; null for any other layer.</summary>
-    public TerrainSettings? Terrain { get; init; }
-
-    /// <summary>How a grass cache layer makes the cache; null for any other layer.</summary>
-    public GrassSettings? Grass { get; init; }
-
-    /// <summary>Which mods' voice files a LipGenerator layer makes lip data for; null for any other layer.</summary>
-    public LipChoices? Lips { get; init; }
-
-    /// <summary>Which silent lines an xVASynth layer makes voice files for; null for any other layer.</summary>
-    public VoiceChoices? Voices { get; init; }
-
-    /// <summary>The program that made it; null for a layer no tool made.</summary>
-    public Contract.Projects.ToolKind? Tool => Outfits is not null ? Contract.Projects.ToolKind.BodySlide : Lips is not null ? Contract.Projects.ToolKind.LipGenerator
-        : Voices is not null ? Contract.Projects.ToolKind.XVaSynth : Run is { } run ? ToolGenerator.ToolOf(run.Generator) : null;
+    /// <summary>The program that makes it; null for a layer no tool makes.</summary>
+    public ToolKind? Tool => Settings?.Tool ?? (Run is { } run ? ToolGenerator.ToolOf(run.Generator) : null);
 
     /// <summary>Whether a run builds all its files at once, so they count only together.</summary>
-    public bool BuildsWhole => Patching is not null || Behaviors is not null || Lod is not null || Terrain is not null || Grass is not null || Faces is not null;
+    public bool BuildsWhole => Settings?.Built is FileBuild.Together;
 
     /// <summary>Whether its files are built into the exported mod, which holds the only copy of them.</summary>
-    public bool Builds => Outfits is not null || Lips is not null || Voices is not null || BuildsWhole;
+    public bool Builds => Settings?.Built is FileBuild.Apart or FileBuild.Together;
 
     /// <summary>Whether it is made by hand, and Edits go into it.</summary>
     public bool TakesEdits => Run is null && !Builds;
@@ -97,7 +66,7 @@ public sealed record RulesLayer(string Id, string Name, string Target, IReadOnly
     /// <inheritdoc/>
     public bool Equals(RulesLayer? other) =>
         other is not null && Id == other.Id && Name == other.Name && Target == other.Target && Rules.SequenceEqual(other.Rules) && Created.SequenceEqual(other.Created)
-        && Equals(Run, other.Run) && Equals(Outfits, other.Outfits) && Equals(Faces, other.Faces) && Equals(Patching, other.Patching) && Equals(Behaviors, other.Behaviors) && Equals(Lod, other.Lod) && Derived == other.Derived && Picks.Equals(other.Picks) && Equals(Terrain, other.Terrain) && Equals(Grass, other.Grass) && Equals(Lips, other.Lips) && Equals(Voices, other.Voices)
+        && Equals(Run, other.Run) && Equals(Settings, other.Settings)
         && Mask.SequenceEqual(other.Mask)
         && Carried.Count == other.Carried.Count && Carried.Zip(other.Carried).All(p => ReferenceEquals(p.First, p.Second) || p.First.Equals(p.Second))
         && Files.Equals(other.Files) && State.Equals(other.State);

@@ -28,13 +28,13 @@ public sealed class MeshPatchingTests
         foreach (var (patching, ran) in new (MeshPatching, LayerRun?)[] { (Patching, run), (Patching, null), (MeshPatching.Default, null), (MeshPatching.Default, run) })
         {
             var folder = tree.Path(Guid.NewGuid().ToString("N"));
-            var project = new Project("P", null, [new RulesLayer("m", "Meshes", EspWriter.Id) { Patching = patching, Run = ran }], [new LayerItem("m")]);
+            var project = new Project("P", null, [new RulesLayer("m", "Meshes", EspWriter.Id) { Settings = patching, Run = ran }], [new LayerItem("m")]);
             ProjectFolder.Create(folder, project);
 
             var read = ProjectFolder.Load(folder).Unwrap().Project;
 
             read.SameAs(project).ShouldBeTrue();
-            (read.Layers[0].Patching, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((patching, ran?.Built, false));
+            (read.Layers[0].Settings, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((patching, ran?.Built, false));
         }
     }
 

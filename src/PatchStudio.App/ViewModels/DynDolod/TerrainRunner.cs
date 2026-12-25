@@ -30,12 +30,6 @@ internal sealed class TerrainRunner(
 
     protected override (string Title, CompositeFormat Intro) Notice => (Strings.LodNoticeTitle, Formats.TerrainNoticeIntro);
 
-    protected override TerrainSettings? Of(RulesLayer layer) => layer.Terrain;
-
-    protected override RulesLayer Set(RulesLayer layer, TerrainSettings settings) => layer with { Terrain = settings };
-
-    protected override Project Choose(Project project, string layer, TerrainSettings settings) => LayerOperations.Choose(project, layer, settings);
-
     protected override TerrainProgram? Find(LodSetup setup) => setup.FindTerrain();
 
     protected override TerrainProgram Keep(LodSetup setup, string path)

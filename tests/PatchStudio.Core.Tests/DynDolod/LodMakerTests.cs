@@ -322,7 +322,7 @@ public sealed class LodMakerTests : IDisposable
 
     private ProjectSession Open(LodSettings settings, params ProjectAction[] below)
     {
-        var session = Open(new Project("P", null, [new RulesLayer("r", "Edits", EspWriter.Id), new RulesLayer("d", "Detail", EspWriter.Id) { Lod = settings }], [new LayerItem("r"), new LayerItem("d")]));
+        var session = Open(new Project("P", null, [new RulesLayer("r", "Edits", EspWriter.Id), new RulesLayer("d", "Detail", EspWriter.Id) { Settings = settings }], [new LayerItem("r"), new LayerItem("d")]));
         if (below.Length > 0)
         {
             session.Do(below);

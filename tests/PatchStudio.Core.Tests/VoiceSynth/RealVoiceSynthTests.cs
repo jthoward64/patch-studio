@@ -43,7 +43,7 @@ public sealed class RealVoiceSynthTests : IDisposable
         }
         var choices = new VoiceChoices { Plugins = new HashSet<string> { Talk }, Voices = voices.Zip(types).ToDictionary(v => v.Second, v => v.First.Id) };
         var session = new ProjectSession(
-            GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Voices", EspWriter.Id) { Voices = choices }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
+            GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Voices", EspWriter.Id) { Settings = choices }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
         var mod = _modlist.Tree.Path("out");
 
         var outcome = new SynthBuilder(session, program, _modlist.Tree.Path("cache"), WindowsHosts.For).Build("l", mod, cancel: TestContext.Current.CancellationToken);

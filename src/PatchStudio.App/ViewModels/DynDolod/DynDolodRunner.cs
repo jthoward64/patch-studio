@@ -4,7 +4,6 @@
 using System.Text;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Patching;
-using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
 using PatchStudio.Tools;
@@ -30,12 +29,6 @@ internal sealed class DynDolodRunner(
     protected override (string Title, string File, Uri Page) Wanted => (Strings.LodPickProgram, LodProgram.FileName, ToolCredit.DynDolod.Page);
 
     protected override (string Title, CompositeFormat Intro) Notice => (Strings.LodNoticeTitle, Formats.LodNoticeIntro);
-
-    protected override LodSettings? Of(RulesLayer layer) => layer.Lod;
-
-    protected override RulesLayer Set(RulesLayer layer, LodSettings settings) => layer with { Lod = settings };
-
-    protected override Project Choose(Project project, string layer, LodSettings settings) => LayerOperations.Choose(project, layer, settings);
 
     protected override LodProgram? Find(LodSetup setup) => setup.Find();
 

@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
+
 namespace PatchStudio.Core.Projects;
 
 /// <summary>What a BodySlide layer has built, and how; the files it comes to are worked out with the layers around it.</summary>
-public sealed record OutfitChoices
+public sealed record OutfitChoices : ILayerSettings
 {
     /// <summary>Nothing chosen.</summary>
     public static OutfitChoices None { get; } = new();
@@ -26,6 +28,10 @@ public sealed record OutfitChoices
 
     /// <summary>The outfits of a custom layer, each with settings of its own, in place of all of the above; null for a layer that builds groups in one shape.</summary>
     public IReadOnlyDictionary<OutfitId, OutfitSettings>? Custom { get; init; }
+
+    ToolKind? ILayerSettings.Tool => ToolKind.BodySlide;
+
+    FileBuild ILayerSettings.Built => FileBuild.Apart;
 
     /// <inheritdoc/>
     public bool Equals(OutfitChoices? other) =>

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Projects;
 using PatchStudio.ViewModels.Tools;
 
@@ -21,9 +22,9 @@ internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRun
     /// <summary>The one for a layer; null when it is of none of their kinds.</summary>
     public ILodRunner? Of(RulesLayer? layer) => layer switch
     {
-        { Lod: not null } => Detail,
-        { Terrain: not null } => Terrain,
-        { Grass: not null } => Grass,
+        { Settings: LodSettings } => Detail,
+        { Settings: TerrainSettings } => Terrain,
+        { Settings: GrassSettings } => Grass,
         _ => null,
     };
 }

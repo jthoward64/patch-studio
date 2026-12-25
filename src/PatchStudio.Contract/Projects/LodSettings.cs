@@ -4,7 +4,7 @@
 namespace PatchStudio.Contract.Projects;
 
 /// <summary>How a DynDOLOD layer makes distant detail; only what differs from the presets DynDOLOD has.</summary>
-public sealed record LodSettings
+public sealed record LodSettings : ILayerSettings
 {
     /// <summary>Everything as the presets have it.</summary>
     public static LodSettings Default { get; } = new();
@@ -23,6 +23,10 @@ public sealed record LodSettings
 
     /// <summary>The mesh rules, as its presets have them; null for those of the preset or the quality.</summary>
     public IReadOnlyList<string>? Rules { get; init; }
+
+    ToolKind? ILayerSettings.Tool => ToolKind.DynDolod;
+
+    FileBuild ILayerSettings.Built => FileBuild.Together;
 
     /// <inheritdoc/>
     public bool Equals(LodSettings? other) =>

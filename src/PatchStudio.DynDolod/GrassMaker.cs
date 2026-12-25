@@ -47,7 +47,7 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
     public LodOutcome Run(string layer, string mod, IProgress<LodProgress>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
-        var settings = session.Project.Layers.First(l => l.Id == layer).Grass ?? GrassSettings.Default;
+        var settings = session.Project.Layers.First(l => l.Id == layer).Settings as GrassSettings ?? GrassSettings.Default;
         var worlds = GrassWorlds.Of(session);
         // told none, it makes it for every world
         if (settings.Worlds is { } only && !worlds.All.Intersect(only, StringComparer.OrdinalIgnoreCase).Any())

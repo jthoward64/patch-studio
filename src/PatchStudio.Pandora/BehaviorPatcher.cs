@@ -40,7 +40,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
     public BehaviorOutcome Run(string layer, string mod, ToolLog? log = null, CancellationToken cancel = default)
     {
-        var patching = session.Project.Layers.First(l => l.Id == layer).Behaviors ?? BehaviorPatching.Default;
+        var patching = session.Project.Layers.First(l => l.Id == layer).Settings as BehaviorPatching ?? BehaviorPatching.Default;
         var built = session.BuildInto(mod);
         WholeBuilds.ThrowIfEdited(built, layer);
 

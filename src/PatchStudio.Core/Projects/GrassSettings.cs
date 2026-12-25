@@ -6,7 +6,7 @@ using PatchStudio.Contract.Projects;
 namespace PatchStudio.Core.Projects;
 
 /// <summary>How a grass cache layer makes the cache.</summary>
-public sealed record GrassSettings
+public sealed record GrassSettings : ILayerSettings
 {
     /// <summary>Smooth, for the worlds <c>GrassControl.ini</c> tells, with no graphics card needed.</summary>
     public static GrassSettings Default { get; } = new();
@@ -19,6 +19,10 @@ public sealed record GrassSettings
 
     /// <summary>Whether the graphics card finds the grass inside objects, when it can.</summary>
     public bool OnGraphicsCard { get; init; }
+
+    ToolKind? ILayerSettings.Tool => ToolKind.GrassCache;
+
+    FileBuild ILayerSettings.Built => FileBuild.Together;
 
     /// <inheritdoc/>
     public bool Equals(GrassSettings? other) =>

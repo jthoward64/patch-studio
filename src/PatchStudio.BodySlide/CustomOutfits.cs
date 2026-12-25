@@ -16,7 +16,7 @@ public static class CustomOutfits
     public static Project Add(Project project, BodySlideData data, string layer, IEnumerable<OutfitId> outfits)
     {
         ArgumentNullException.ThrowIfNull(project);
-        if (project.Layers.FirstOrDefault(l => l.Id == layer)?.Outfits is not { Custom: { } custom } choices)
+        if (project.Layers.FirstOrDefault(l => l.Id == layer)?.Settings is not OutfitChoices { Custom: { } custom } choices)
         {
             return project;
         }
@@ -33,11 +33,11 @@ public static class CustomOutfits
         var layers = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
         foreach (var item in StackOrder.Layers(project.Stack).Where(l => l.Enabled).Reverse())
         {
-            switch (layers.GetValueOrDefault(item.Layer)?.Outfits)
+            switch (layers.GetValueOrDefault(item.Layer)?.Settings)
             {
-                case { Custom: { } custom } when custom.TryGetValue(outfit, out var settings):
+                case OutfitChoices { Custom: { } custom } when custom.TryGetValue(outfit, out var settings):
                     return settings;
-                case { Custom: null } batch when batch.Outfits.Contains(outfit) || batch.Groups.SelectMany(data.In).Any(o => o.Id == outfit):
+                case OutfitChoices { Custom: null } batch when batch.Outfits.Contains(outfit) || batch.Groups.SelectMany(data.In).Any(o => o.Id == outfit):
                     return new() { Preset = batch.Preset, Morphs = batch.Morphs };
                 default:
                     break;

@@ -363,7 +363,7 @@ public sealed class CustomOutfitsTests
         editor.Summary.ShouldBe(Formats.Format(Formats.BodySlideSummary, 1));
     });
 
-    private static IReadOnlyDictionary<OutfitId, OutfitSettings> Custom(ProjectViewModel project) => project.Session!.Project.Layers.Single(l => l.Outfits?.Custom is not null).Outfits!.Custom!;
+    private static IReadOnlyDictionary<OutfitId, OutfitSettings> Custom(ProjectViewModel project) => ((OutfitChoices)project.Session!.Project.Layers.Single(l => l.Settings is OutfitChoices { Custom: not null }).Settings!).Custom!;
 
     private static OutfitSettings Of(ProjectViewModel project, OutfitId outfit) => Custom(project)[outfit];
 

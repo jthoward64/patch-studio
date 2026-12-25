@@ -164,7 +164,7 @@ public sealed class GrassMakerTests : IDisposable
         return (status.Built is { Broken: false, Edited: null }, status.Settings, status.Changed || session.StalenessOf("g").Reasons.Contains(StaleReason.Files));
     }
 
-    private ProjectSession Open(GrassSettings settings) => Open(new Project("P", null, [new RulesLayer("g", "Grass", EspWriter.Id) { Grass = settings }], [new LayerItem("g")]));
+    private ProjectSession Open(GrassSettings settings) => Open(new Project("P", null, [new RulesLayer("g", "Grass", EspWriter.Id) { Settings = settings }], [new LayerItem("g")]));
 
     private ProjectSession Open(Project project) =>
         new(GameData.Load((_modlist ??= _game.Write()).Open().Source), project, Tree.Dir("project"), BuiltPatchers.All) { BuiltFolder = Mod };

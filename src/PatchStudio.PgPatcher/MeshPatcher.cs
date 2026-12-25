@@ -55,7 +55,7 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
     /// <exception cref="MountException">The data folder cannot be mounted, or what serves it stopped.</exception>
     public PatchOutcome Run(string layer, string mod, bool fresh = false, IProgress<(PatchStage Stage, double? Share)>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
-        var patching = session.Project.Layers.First(l => l.Id == layer).Patching ?? MeshPatching.Default;
+        var patching = session.Project.Layers.First(l => l.Id == layer).Settings as MeshPatching ?? MeshPatching.Default;
         var built = session.BuildInto(mod);
         var key = BuiltPart.KeyOf(layer);
         WholeBuilds.ThrowIfEdited(built, layer);

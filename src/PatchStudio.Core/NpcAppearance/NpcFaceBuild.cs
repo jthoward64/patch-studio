@@ -69,7 +69,7 @@ public sealed class NpcFaceBuild(ProjectSession session)
     public NpcFacePlan Plan(string layer, CancellationToken cancel = default)
     {
         var project = session.Project;
-        var faces = project.Layers.First(l => l.Id == layer).Faces ?? NpcFaceChoices.None;
+        var faces = project.Layers.First(l => l.Id == layer).Settings as NpcFaceChoices ?? NpcFaceChoices.None;
         var records = session.Records;
         var data = records.Data;
         var release = data.Source.Release;

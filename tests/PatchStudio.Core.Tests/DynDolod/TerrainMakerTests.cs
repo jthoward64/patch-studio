@@ -121,7 +121,7 @@ public sealed class TerrainMakerTests : IDisposable
     private ProjectSession Open(TerrainSettings settings)
     {
         var session = Open(new Project(
-            "P", null, [new RulesLayer("t", "Terrain", EspWriter.Id) { Terrain = settings }, new RulesLayer("d", "Detail", EspWriter.Id) { Lod = LodSettings.Default }], [new LayerItem("t"), new LayerItem("d")]));
+            "P", null, [new RulesLayer("t", "Terrain", EspWriter.Id) { Settings = settings }, new RulesLayer("d", "Detail", EspWriter.Id) { Settings = LodSettings.Default }], [new LayerItem("t"), new LayerItem("d")]));
         session.Activate("t");
         return session;
     }

@@ -39,7 +39,7 @@ internal sealed class BodySlideRunner(
 {
     bool ILayerBuilder.Unattended => true;
 
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Outfits is not null;
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is OutfitChoices;
 
     Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
@@ -87,7 +87,7 @@ internal sealed class BodySlideRunner(
             return;
         }
         var (data, project) = (BodySlideData.Of(open.Records.Data), open.Project);
-        var custom = project.Layers.Where(l => l.Outfits?.Custom is not null).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
+        var custom = project.Layers.Where(l => l.Settings is OutfitChoices { Custom: not null }).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
         if (StackOrder.Layers(project.Stack).Select(l => l.Layer).SkipWhile(l => l != layer).LastOrDefault(custom.Contains) is { } above)
         {
             await change((s, p) => s.Edit(now => CustomOutfits.Add(now, data, above, outfits), p)).ConfigureAwait(true);
@@ -106,7 +106,7 @@ internal sealed class BodySlideRunner(
         {
             return;
         }
-        if (open.Project.Enabled(open.LayerOrder).FirstOrDefault(l => l.Outfits is { Custom: null }) is { Outfits: { } choices } layer)
+        if (open.Project.Enabled(open.LayerOrder).FirstOrDefault(l => l.Settings is OutfitChoices { Custom: null }) is { Settings: OutfitChoices choices } layer)
         {
             await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer.Id, choices with { Outfits = choices.Outfits.Union(outfits).ToHashSet() }), p))
                 .ConfigureAwait(true);
@@ -117,7 +117,7 @@ internal sealed class BodySlideRunner(
     }
 
     private Task AddLayerAsync(OutfitChoices choices) => change((s, p) =>
-        s.AddLayer(id => new RulesLayer(id, choices.Custom is null ? "BodySlide" : Strings.BodySlideCustomName, EspWriter.Id) { Outfits = choices }, p));
+        s.AddLayer(id => new RulesLayer(id, choices.Custom is null ? "BodySlide" : Strings.BodySlideCustomName, EspWriter.Id) { Settings = choices }, p));
 
     /// <summary>Builds what the project's BodySlide layers are missing.</summary>
     /// <param name="layer">The ID of the only layer to build; null for all.</param>
@@ -191,7 +191,7 @@ internal sealed class BodySlideRunner(
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
     {
         var enabled = open.Project.Enabled(open.LayerOrder);
-        List<RulesLayer> layers = [.. enabled.Where(l => l.Outfits is not null)];
+        List<RulesLayer> layers = [.. enabled.Where(l => l.Settings is OutfitChoices)];
         if (layers.Count == 0)
         {
             return new Dictionary<string, LayerBuild>();

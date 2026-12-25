@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Core.Projects;
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -82,7 +83,7 @@ public sealed class FindingActionsTests
         });
 
         await project.CarryOut.Execute(new AddToolLayer(ToolKind.Pandora)).ToTask().ConfigureAwait(true);
-        var layer = project.Session!.Project.Layers.Single(l => l.Behaviors is not null).Id;
+        var layer = project.Session!.Project.Layers.Single(l => l.Settings is BehaviorPatching).Id;
         await project.CarryOut.Execute(new OpenLayerSettings(layer, "patches")).ToTask().ConfigureAwait(true);
 
         opened.Select(s => (s.Adding, s.Highlight)).ShouldBe([(true, null), (false, "patches")]);

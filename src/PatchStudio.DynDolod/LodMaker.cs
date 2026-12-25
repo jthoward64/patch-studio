@@ -52,7 +52,7 @@ public sealed class LodMaker(ProjectSession session, LodProgram program, string 
 
     private (LodSettings Settings, LodOutcome? Outcome) Go(string layer, string mod, bool shown, bool fresh, IProgress<LodProgress>? progress, ToolLog? log, CancellationToken cancel)
     {
-        var settings = session.Project.Layers.First(l => l.Id == layer).Lod ?? LodSettings.Default;
+        var settings = session.Project.Layers.First(l => l.Id == layer).Settings as LodSettings ?? LodSettings.Default;
         if (!program.IsWhole)
         {
             throw new LodFailedException(LodFailure.NoTexGen);

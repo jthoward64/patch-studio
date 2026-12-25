@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
+
 namespace PatchStudio.Core.Projects;
 
 /// <summary>Which silent lines an xVASynth layer makes voice files for, and with which voices.</summary>
-public sealed record VoiceChoices
+public sealed record VoiceChoices : ILayerSettings
 {
     /// <summary>The slowest and fastest <see cref="Pace"/>.</summary>
     public const double Slowest = 0.5;
@@ -46,6 +48,10 @@ public sealed record VoiceChoices
 
     /// <summary>How long a line takes to say, 1 for as xVASynth has it.</summary>
     public double Pace { get; init; } = 1;
+
+    ToolKind? ILayerSettings.Tool => ToolKind.XVaSynth;
+
+    FileBuild ILayerSettings.Built => FileBuild.Apart;
 
     /// <inheritdoc/>
     public bool Equals(VoiceChoices? other) =>

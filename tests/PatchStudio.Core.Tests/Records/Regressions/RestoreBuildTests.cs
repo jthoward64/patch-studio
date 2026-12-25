@@ -51,14 +51,14 @@ public sealed class RestoreBuildTests
         (flag.Now, flag.Restored).ShouldBe((false, true));
 
         var picks = FieldPicks.Default.With(music.Pick, tagged: true, picked: false);
-        var (step, records) = DerivedBuilds.Run(session, session.Project.Layers[0] with { Picks = picks });
+        var (step, records) = DerivedBuilds.Run(session, session.Project.Layers[0] with { Settings = new DerivedSettings(DerivedLayer.RestoredFields) { Picks = picks } });
         session.Rerun("r", step);
         session.ExportAs(ExportFormat.Plugin, tree.Path("out"), "Out").Problems.ShouldBeEmpty();
         using var esp = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("out/Out.esp"), Fallout4Release.Fallout4);
         var written = esp.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
         (records, written.Music.IsNull, written.Flags.HasFlag(Cell.Flag.PublicArea)).ShouldBe((1, true, true));
         var none = candidates.Aggregate(FieldPicks.Default, (p, c) => p.With(c.Pick, c.Tagged, picked: false));
-        DerivedBuilds.Run(session, session.Project.Layers[0] with { Picks = none }).Records.ShouldBe(0);
+        DerivedBuilds.Run(session, session.Project.Layers[0] with { Settings = new DerivedSettings(DerivedLayer.RestoredFields) { Picks = none } }).Records.ShouldBe(0);
     }
 
     private static (ProjectSession Session, FormKey Hall, FormKey Tune) Open(TempTree tree, FieldPicks picks)
@@ -80,7 +80,7 @@ public sealed class RestoreBuildTests
             mod.WriteToBinary(tree.Path($"game/Data/{mod.ModKey.FileName}"));
         }
         tree.File("plugins.txt", "*Base.esm\n*Lower.esp\n*Winner.esp\n");
-        var project = new Project("P", null, [new RulesLayer("r", "Restored Fields", EspWriter.Id) { Derived = DerivedLayer.RestoredFields, Picks = picks }], [new LayerItem("r")]);
+        var project = new Project("P", null, [new RulesLayer("r", "Restored Fields", EspWriter.Id) { Settings = new DerivedSettings(DerivedLayer.RestoredFields) { Picks = picks } }], [new LayerItem("r")]);
         return (new ProjectSession(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), project, tree.Path("project"), []), hall.FormKey, tune.FormKey);
     }
 

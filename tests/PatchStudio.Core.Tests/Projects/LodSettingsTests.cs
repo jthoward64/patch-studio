@@ -28,13 +28,13 @@ public sealed class LodSettingsTests
         foreach (var (settings, ran) in new (LodSettings, LayerRun?)[] { (set, run), (set, null), (LodSettings.Default, null), (new() { Worlds = [], Rules = [] }, run) })
         {
             var folder = tree.Path(Guid.NewGuid().ToString("N"));
-            var project = new Project("P", null, [new RulesLayer("m", "Detail", EspWriter.Id) { Lod = settings, Run = ran }], [new LayerItem("m")]);
+            var project = new Project("P", null, [new RulesLayer("m", "Detail", EspWriter.Id) { Settings = settings, Run = ran }], [new LayerItem("m")]);
             ProjectFolder.Create(folder, project);
 
             var read = ProjectFolder.Load(folder).Unwrap().Project;
 
             read.SameAs(project).ShouldBeTrue();
-            (read.Layers[0].Lod, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((settings, ran?.Built, false));
+            (read.Layers[0].Settings, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((settings, ran?.Built, false));
         }
     }
 

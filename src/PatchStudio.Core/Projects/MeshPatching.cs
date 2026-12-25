@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract.Projects;
+
 namespace PatchStudio.Core.Projects;
 
 /// <summary>How a PGPatcher layer patches meshes; anything it does not say is as PGPatcher has it.</summary>
-public sealed record MeshPatching
+public sealed record MeshPatching : ILayerSettings
 {
     /// <summary>PGPatcher as it comes.</summary>
     public static MeshPatching Default { get; } = new();
@@ -20,6 +22,10 @@ public sealed record MeshPatching
 
     /// <summary>The mods not taken in mod order, each once, applied in turn.</summary>
     public IReadOnlyList<PlacedMod> Mods { get; init; } = [];
+
+    ToolKind? ILayerSettings.Tool => ToolKind.PgPatcher;
+
+    FileBuild ILayerSettings.Built => FileBuild.Together;
 
     /// <inheritdoc/>
     public bool Equals(MeshPatching? other) =>

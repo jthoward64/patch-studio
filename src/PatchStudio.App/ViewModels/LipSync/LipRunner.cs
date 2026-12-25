@@ -35,7 +35,7 @@ internal sealed class LipRunner(
 {
     bool ILayerBuilder.Unattended => true;
 
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Lips is not null;
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is LipChoices;
 
     Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
@@ -52,7 +52,7 @@ internal sealed class LipRunner(
             return null;
         }
         string? added = null;
-        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, ToolCredit.LipGenerator.Name, EspWriter.Id) { Lips = choices }, p)).ConfigureAwait(true);
+        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, ToolCredit.LipGenerator.Name, EspWriter.Id) { Settings = choices }, p)).ConfigureAwait(true);
         return saving.Build ? added : null;
     }
 
@@ -61,7 +61,7 @@ internal sealed class LipRunner(
     /// <param name="highlight">The anchor key of the setting to focus.</param>
     public async Task ChooseAsync(string layer, string? highlight = null)
     {
-        if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Lips is { } before
+        if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Settings is LipChoices before
             && await ChosenAsync(open, before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } choices && choices != before)
         {
             await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, choices), p)).ConfigureAwait(true);

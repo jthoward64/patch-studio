@@ -9,16 +9,16 @@ namespace PatchStudio.Core.Projects;
 
 internal static class LayerXml
 {
-    /// <summary>The layer's file: for a generated layer its run and the name of its content, which must have one, for a BodySlide layer its choices, else its content too; the settings of a layer another program builds come first.</summary>
+    /// <summary>The layer's file: for a generated layer its run and the name of its content, which must have one, for a BodySlide layer only its settings, else its content too; the settings come first.</summary>
     public static XElement ToXml(RulesLayer layer) => new(
         Name("layer"),
         new XAttribute("id", layer.Id),
         new XAttribute("name", layer.Name),
         new XAttribute("target", layer.Target),
-        LayerSettings.Elements(layer),
+        layer.Settings is { } settings ? LayerSettingsXml.ToXml(settings) : null,
         layer.Run is { } run
             ? RunElement(run, ContentHash(layer) ?? throw new InvalidOperationException($"Layer {layer.Id}'s content has no name yet"))
-            : layer.Outfits is { } outfits ? OutfitChoicesXml.ToXml(outfits)
+            : layer.Settings is OutfitChoices ? null
             : Content(layer),
         layer.Mask.Count == 0
             ? null
@@ -102,17 +102,7 @@ internal static class LayerXml
             return null;
         }
         var mask = element.Element(Name("mask"))?.Elements(Name("entry")).Select(Masked).ToList() ?? [];
-        var patching = element.Element(Name(MeshPatchingXml.Element)) is { } patched ? MeshPatchingXml.FromXml(patched) : null;
-        var behaviors = element.Element(Name(BehaviorPatchingXml.Element)) is { } applied ? BehaviorPatchingXml.FromXml(applied) : null;
-        var mark = element.Element(Name(DerivedLayerXml.Element));
-        var derived = mark is null ? null : DerivedLayerXml.FromXml(mark);
-        var picks = mark is null ? FieldPicks.Default : FieldPicksXml.FromXml(mark);
-        var lod = element.Element(Name(LodSettingsXml.Element)) is { } distant ? LodSettingsXml.FromXml(distant) : null;
-        var terrain = element.Element(Name(TerrainSettingsXml.Element)) is { } land ? TerrainSettingsXml.FromXml(land) : null;
-        var grass = element.Element(Name(GrassSettingsXml.Element)) is { } grown ? GrassSettingsXml.FromXml(grown) : null;
-        var lips = element.Element(Name(LipChoicesXml.Element)) is { } spoken ? LipChoicesXml.FromXml(spoken) : null;
-        var voices = element.Element(Name(VoiceChoicesXml.Element)) is { } voiced ? VoiceChoicesXml.FromXml(voiced) : null;
-        var faces = element.Element(Name(NpcFaceChoicesXml.Element)) is { } chosen ? NpcFaceChoicesXml.FromXml(chosen) : null;
+        var settings = LayerSettingsXml.FromXml(element);
         LayerRun? run = null;
         if (element.Element(Name("run")) is { } ran)
         {
@@ -123,12 +113,11 @@ internal static class LayerXml
             run = run with { Inputs = content.Element(Name("inputs")) is { } inputs ? RunInputsXml.FromXml(inputs) : RunInputs.None };
             element = content;
         }
-        var outfits = element.Element(Name(OutfitChoicesXml.Element)) is { } choices ? OutfitChoicesXml.FromXml(choices) : null;
         var rules = element.Element(Name("rules"))?.Elements(Name("rule")).Select(RuleXml.FromXml).ToList() ?? [];
         var created = element.Element(Name("created"))?.Elements(Name("createRecord")).Select(Created).ToList() ?? [];
         return !lenient && (rules.Contains(null) || created.Contains(null) || mask.Contains(null))
             ? null
-            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Outfits = outfits, Faces = faces, Patching = patching, Behaviors = behaviors, Derived = derived, Picks = picks, Lod = lod, Terrain = terrain, Grass = grass, Lips = lips, Voices = voices, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
+            : new RulesLayer(id, name, target, [.. rules.OfType<Contract.Rules.Rule>()], [.. created.OfType<CreateRecord>()]) { Run = run, Settings = settings, Mask = [.. mask.OfType<MaskEntry>()], Carried = carried ?? [] };
     }
 
     private static MaskEntry? Masked(XElement e)

@@ -21,13 +21,13 @@ public sealed class TerrainSettingsTests
         foreach (var (settings, ran) in new (TerrainSettings, LayerRun?)[] { (set, run), (set, null), (TerrainSettings.Default, null), (new() { Worlds = [] }, run) })
         {
             var folder = tree.Path(Guid.NewGuid().ToString("N"));
-            var project = new Project("P", null, [new RulesLayer("m", "Terrain", EspWriter.Id) { Terrain = settings, Run = ran }], [new LayerItem("m")]);
+            var project = new Project("P", null, [new RulesLayer("m", "Terrain", EspWriter.Id) { Settings = settings, Run = ran }], [new LayerItem("m")]);
             ProjectFolder.Create(folder, project);
 
             var read = ProjectFolder.Load(folder).Unwrap().Project;
 
             read.SameAs(project).ShouldBeTrue();
-            (read.Layers[0].Terrain, read.Layers[0].Lod, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((settings, null, ran?.Built, false));
+            (read.Layers[0].Settings, read.Layers[0].Run?.Built, read.Layers[0].TakesEdits).ShouldBe((settings, ran?.Built, false));
         }
     }
 

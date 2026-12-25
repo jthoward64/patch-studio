@@ -41,7 +41,7 @@ public sealed class Fallout4DisabledFaceTests : IDisposable
         var choices = new NpcFaceChoices { Chosen = new Dictionary<FormKey, NpcFaceChoice> { [piper.FormKey] = new(Faces) } };
         var session = new ProjectSession(
             GameData.Load(source),
-            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = choices }], [new LayerItem("f")]),
+            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Settings = choices }], [new LayerItem("f")]),
             _tree.Path("project"),
             []);
         session.Activate("f");

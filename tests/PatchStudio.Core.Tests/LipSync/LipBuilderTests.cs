@@ -145,7 +145,7 @@ public sealed class LipBuilderTests : IDisposable
         var session = Open("Talk");
         ModlistLips.Of(session.Records.Data).Mods.Select(m => (m.Name, m.IsGame)).ShouldBe([("Talk", false), ("Data", true)]);
 
-        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("m", "More", EspWriter.Id) { Lips = Choices("talk", "Data") }], Stack = [.. p.Stack, new LayerItem("m")] });
+        session.Edit(p => p with { Layers = [.. p.Layers, new RulesLayer("m", "More", EspWriter.Id) { Settings = Choices("talk", "Data") }], Stack = [.. p.Stack, new LayerItem("m")] });
 
         LipStatus.Of(session).ToDictionary(s => s.Key, s => s.Value.Files).ShouldBe(new Dictionary<string, int> { ["l"] = 1, ["m"] = 1 }, ignoreOrder: true);
         Build(session).ShouldBe((1, 0));
@@ -173,13 +173,13 @@ public sealed class LipBuilderTests : IDisposable
         foreach (var choices in new[] { LipChoices.None, Choices("Odd & <name>", "Data"), Choices("A") with { Own = true } })
         {
             var folder = _modlist.Tree.Path(Guid.NewGuid().ToString("N"));
-            var project = new Project("P", null, [new RulesLayer("l", "Lips", EspWriter.Id) { Lips = choices }], [new LayerItem("l")]);
+            var project = new Project("P", null, [new RulesLayer("l", "Lips", EspWriter.Id) { Settings = choices }], [new LayerItem("l")]);
             ProjectFolder.Create(folder, project);
 
             var read = ProjectFolder.Load(folder).Unwrap().Project;
 
             read.SameAs(project).ShouldBeTrue();
-            (read.Layers[0].Lips, read.Layers[0].Tool, read.Layers[0].Builds, read.Layers[0].TakesEdits).ShouldBe((choices, Contract.Projects.ToolKind.LipGenerator, true, false));
+            (read.Layers[0].Settings, read.Layers[0].Tool, read.Layers[0].Builds, read.Layers[0].TakesEdits).ShouldBe((choices, Contract.Projects.ToolKind.LipGenerator, true, false));
         }
         Choices("A", "b").ShouldBe(Choices("B", "a"));
         Choices("A").ShouldNotBe(Choices("B"));
@@ -192,7 +192,7 @@ public sealed class LipBuilderTests : IDisposable
     private static void Choose(ProjectSession session, params string[] mods) => session.Edit(p => LayerOperations.Choose(p, "l", Choices(mods)));
 
     private ProjectSession Open(params string[] mods) => new(
-        GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Lips", EspWriter.Id) { Lips = Choices(mods) }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
+        GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Lips", EspWriter.Id) { Settings = Choices(mods) }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
 
     /// <returns>How many files got lip data, and how many gave none.</returns>
     private (int Made, int Nothing) Build(ProjectSession session, string layer = "l", Func<string, IWindowsHost>? host = null)

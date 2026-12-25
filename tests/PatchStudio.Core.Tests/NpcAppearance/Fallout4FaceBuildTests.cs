@@ -100,7 +100,7 @@ public sealed class Fallout4FaceBuildTests : IDisposable
         };
         _session = new ProjectSession(
             GameData.Load(Source("plugins.txt")),
-            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = faces }], [new LayerItem("f")]),
+            new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Settings = faces }], [new LayerItem("f")]),
             _tree.Path("project"),
             []);
         _session.Activate("f");

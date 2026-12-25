@@ -23,7 +23,7 @@ public sealed class SessionProjectView(ProjectSession session, Func<IReadOnlyDic
         {
             var (project, order) = (session.Project, session.LayerOrder);
             var enabled = project.Enabled(order).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
-            return [.. project.InGameOrder(order).Select(l => new ProjectLayer(l.Id, l.Name, l.Target, enabled.Contains(l.Id), MadeBy(l), l.Tool, l.Lod is { } lod ? session.LodAsRun(lod) : null))];
+            return [.. project.InGameOrder(order).Select(l => new ProjectLayer(l.Id, l.Name, l.Target, enabled.Contains(l.Id), MadeBy(l), l.Tool, l.Settings is LodSettings lod ? session.LodAsRun(lod) : null))];
         }
     }
 

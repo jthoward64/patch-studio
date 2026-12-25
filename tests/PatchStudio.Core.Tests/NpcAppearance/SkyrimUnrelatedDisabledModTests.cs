@@ -52,7 +52,7 @@ public sealed class SkyrimUnrelatedDisabledModTests : IDisposable
         var old = new SkyrimMod(ModKey.FromFileName("Old.esp"), SkyrimRelease.SkyrimSE);
         old.HeadParts.GetOrAddAsOverride(hair).Name = "Old";
         old.HeadParts.GetOrAddAsOverride(_brows).Name = "Old";
-        _project = new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Faces = new() { Chosen = new Dictionary<FormKey, NpcFaceChoice> { [_lydia.FormKey] = new(Faces) } } }], [new LayerItem("f")]);
+        _project = new Project("P", null, [new RulesLayer("f", "Faces", EspWriter.Id) { Settings = new NpcFaceChoices { Chosen = new Dictionary<FormKey, NpcFaceChoice> { [_lydia.FormKey] = new(Faces) } } }], [new LayerItem("f")]);
         Write("Old", old, "textures/shared/Hair_d.dds", "textures/shared/Hair_n.dds", "meshes/Faces/Hair.nif", "meshes/Game/Brows.nif");
     }
 

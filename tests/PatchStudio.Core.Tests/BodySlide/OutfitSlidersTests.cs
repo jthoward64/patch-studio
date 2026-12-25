@@ -159,7 +159,7 @@ public sealed class OutfitSlidersTests : IDisposable
         return BodySlideMods.Vertices(new MemoryStream(preview.Build(data, build)["meshes/dress_1.nif"])).Count;
     }
 
-    private static RulesLayer Layer(OutfitSettings settings) => new("b", "b", EspWriter.Id) { Outfits = new OutfitChoices { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = settings } } };
+    private static RulesLayer Layer(OutfitSettings settings) => new("b", "b", EspWriter.Id) { Settings = new OutfitChoices { Custom = new Dictionary<OutfitId, OutfitSettings> { [Dress] = settings } } };
 
     private static List<string> Told(OutfitSliders sliders) =>
     [

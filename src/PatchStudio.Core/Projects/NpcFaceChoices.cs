@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract.Projects;
 
 namespace PatchStudio.Core.Projects;
 
 /// <summary>What an NPC Appearance layer gives: the face chosen per NPC and how each face mod is taken; what it comes to is worked out with the
 /// modlist.</summary>
-public sealed record NpcFaceChoices
+public sealed record NpcFaceChoices : ILayerSettings
 {
     /// <summary>Nothing chosen.</summary>
     public static NpcFaceChoices None { get; } = new();
@@ -20,6 +21,10 @@ public sealed record NpcFaceChoices
 
     /// <summary>How the mod's faces are taken.</summary>
     public FaceModSettings SettingsOf(string mod) => Mods.GetValueOrDefault(mod) ?? FaceModSettings.Default;
+
+    ToolKind? ILayerSettings.Tool => null;
+
+    FileBuild ILayerSettings.Built => FileBuild.Together;
 
     /// <inheritdoc/>
     public bool Equals(NpcFaceChoices? other) =>

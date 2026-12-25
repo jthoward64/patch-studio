@@ -70,45 +70,9 @@ public static class LayerOperations
     public static Project Rerun(Project project, string layer, IReadOnlyList<Contract.Rules.Rule> rules, IReadOnlyList<CreateRecord> created, LayerRun run) =>
         project with { Layers = [.. project.Layers.Select(l => l.Id == layer ? l with { Rules = rules, Created = created, Run = LayerSettings.Stamped(l, run) } : l)] };
 
-    /// <summary>The project with what a BodySlide layer has built replaced.</summary>
-    public static Project Choose(Project project, string layer, OutfitChoices outfits) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Outfits is not null ? l with { Outfits = outfits } : l)] };
-
-    /// <summary>The project with the faces an NPC Appearance layer gives replaced.</summary>
-    public static Project Choose(Project project, string layer, NpcFaceChoices faces) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Faces is not null ? l with { Faces = faces } : l)] };
-
-    /// <summary>The project with how a PGPatcher layer patches meshes replaced.</summary>
-    public static Project Choose(Project project, string layer, MeshPatching patching) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Patching is not null ? l with { Patching = patching } : l)] };
-
-    /// <summary>The project with which patches a Pandora layer applies replaced.</summary>
-    public static Project Choose(Project project, string layer, BehaviorPatching patching) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Behaviors is not null ? l with { Behaviors = patching } : l)] };
-
-    /// <summary>The project with how a DynDOLOD layer makes distant detail replaced.</summary>
-    public static Project Choose(Project project, string layer, LodSettings settings) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Lod is not null ? l with { Lod = settings } : l)] };
-
-    /// <summary>The project with how an xLODGen layer makes distant terrain replaced.</summary>
-    public static Project Choose(Project project, string layer, TerrainSettings settings) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Terrain is not null ? l with { Terrain = settings } : l)] };
-
-    /// <summary>The project with how a grass cache layer makes the cache replaced.</summary>
-    public static Project Choose(Project project, string layer, GrassSettings settings) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Grass is not null ? l with { Grass = settings } : l)] };
-
-    /// <summary>The project with which mods' voice files a LipGenerator layer makes lip data for replaced.</summary>
-    public static Project Choose(Project project, string layer, LipChoices choices) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Lips is not null ? l with { Lips = choices } : l)] };
-
-    /// <summary>The project with what an xVASynth layer makes voice files for replaced.</summary>
-    public static Project Choose(Project project, string layer, VoiceChoices choices) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Voices is not null ? l with { Voices = choices } : l)] };
-
-    /// <summary>The project with which fields a Restored Fields layer gives back replaced.</summary>
-    public static Project Choose(Project project, string layer, FieldPicks picks) =>
-        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Derived is DerivedLayer.RestoredFields ? l with { Picks = picks } : l)] };
+    /// <summary>The project with a layer's settings replaced by others of the same kind.</summary>
+    public static Project Choose(Project project, string layer, ILayerSettings settings) =>
+        project with { Layers = [.. project.Layers.Select(l => l.Id == layer && l.Settings?.GetType() == settings.GetType() ? l with { Settings = settings } : l)] };
 
     public static Project SetEnabled(Project project, string layer, bool enabled) => project with { Stack = Map(project.Stack, layer, l => l with { Enabled = enabled }) };
 

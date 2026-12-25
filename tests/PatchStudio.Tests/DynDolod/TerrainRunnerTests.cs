@@ -41,7 +41,7 @@ public sealed class TerrainRunnerTests
         using var telling = project.ShowNotice.RegisterHandler(context => context.SetOutput(System.Reactive.Unit.Default));
         LayerRow? Found() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsTerrain);
         Task Tagged(string? tag) => Ui.Until(() => Found()?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found()?.Build}; {string.Join("; ", project.Problems)}");
-        TerrainSettings Settings() => project.Session!.Project.Layers.Single(l => l.Terrain is not null).Terrain!;
+        TerrainSettings Settings() => (TerrainSettings)project.Session!.Project.Layers.Single(l => l.Settings is TerrainSettings).Settings!;
 
         await project.Layers.AddTerrain.Execute().ToTask().ConfigureAwait(true);
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);

@@ -29,7 +29,7 @@ internal sealed class PgPatcherRunner(
 {
     bool ILayerBuilder.Unattended => true;
 
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Patching is not null;
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is MeshPatching;
 
     Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, fresh: false, batch);
 
@@ -46,7 +46,7 @@ internal sealed class PgPatcherRunner(
             return null;
         }
         string? added = null;
-        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, "PGPatcher", EspWriter.Id) { Patching = patching }, p)).ConfigureAwait(true);
+        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, "PGPatcher", EspWriter.Id) { Settings = patching }, p)).ConfigureAwait(true);
         return saving.Build ? added : null;
     }
 
@@ -55,7 +55,7 @@ internal sealed class PgPatcherRunner(
     /// <param name="highlight">The anchor key of the setting to focus.</param>
     public async Task ChooseAsync(string layer, string? highlight = null)
     {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Patching is { } before && await ChosenAsync(before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } patching && patching != before)
+        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Settings is MeshPatching before && await ChosenAsync(before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } patching && patching != before)
         {
             await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, patching), p)).ConfigureAwait(true);
         }
@@ -90,7 +90,7 @@ internal sealed class PgPatcherRunner(
     /// <remarks>Reads the files it built; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)
     {
-        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Patching is not null)];
+        List<RulesLayer> layers = [.. open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is MeshPatching)];
         return layers.ToDictionary(l => l.Id, l => StateOf(open, l, PatchStatus.Of(open, l)), StringComparer.Ordinal);
     }
 

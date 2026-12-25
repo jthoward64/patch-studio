@@ -17,7 +17,7 @@ internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<Ch
 {
     bool ILayerBuilder.Unattended => true;
 
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Faces is not null;
+    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is NpcFaceChoices;
 
     Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
@@ -25,7 +25,7 @@ internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<Ch
     /// <param name="name">Its name; NPC Appearance when null.</param>
     /// <param name="faces">The faces it chooses; none when null.</param>
     public Task AddAsync(string? name = null, NpcFaceChoices? faces = null) =>
-        change((s, p) => s.AddLayer(id => new RulesLayer(id, name ?? Strings.NpcAppearanceName, EspWriter.Id) { Faces = faces ?? NpcFaceChoices.None }, p));
+        change((s, p) => s.AddLayer(id => new RulesLayer(id, name ?? Strings.NpcAppearanceName, EspWriter.Id) { Settings = faces ?? NpcFaceChoices.None }, p));
 
     /// <summary>Builds the faces a layer chose.</summary>
     /// <param name="layer">The layer's ID.</param>
@@ -48,10 +48,10 @@ internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<Ch
 
     /// <summary>How each enabled NPC Appearance layer stands, by ID.</summary>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        open.Project.Enabled(open.LayerOrder).Where(l => l.Faces is not null).ToDictionary(
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is NpcFaceChoices).ToDictionary(
             l => l.Id,
             l => LayerBuild.Of(
-                l.Run is { } run ? Formats.Format(Formats.NpcAppearanceDetail, run.Ran.LocalDateTime, l.Faces!.Chosen.Count) : null,
+                l.Run is { } run ? Formats.Format(Formats.NpcAppearanceDetail, run.Ran.LocalDateTime, ((NpcFaceChoices)l.Settings!).Chosen.Count) : null,
                 [(l.Run is null, Strings.LayerNotBuilt, null)]),
             StringComparer.Ordinal);
 }

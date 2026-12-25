@@ -159,7 +159,7 @@ public sealed class DisabledBuildsTests : IDisposable
 
     private Project Project(params string[] off) => new("Out", null, [Layer("1"), Layer("2")], [new LayerItem("1", !off.Contains("1")), new LayerItem("2", !off.Contains("2"))]) { Id = _id };
 
-    private static RulesLayer Layer(string id) => new(id, id, EspWriter.Id) { Outfits = new() };
+    private static RulesLayer Layer(string id) => new(id, id, EspWriter.Id) { Settings = new OutfitChoices() };
 
     private void Place(string layer, params string[] files)
     {

@@ -914,11 +914,11 @@ public sealed class MainWindowViewModelTests
         dialog.Defaults.ShouldBe(Formats.Format(Formats.NpcChoicesOtherDefaults, Strings.NpcChoiceToolEasyNpc, 1));
         dialog.Result.ShouldBe(Formats.Format(Formats.NpcChoicesImported, layer, 1));
         dialog.Import.CanExecute.FirstAsync().Wait().ShouldBeFalse();
-        var added = main.Project!.Session!.Project.Layers.Single(l => l.Faces is not null);
+        var added = main.Project!.Session!.Project.Layers.Single(l => l.Settings is NpcFaceChoices);
         (added.Name, main.Project.Session.ActiveLayer).ShouldBe((layer, added.Id));
-        added.Faces!.Chosen.ShouldBe(new Dictionary<FormKey, NpcFaceChoice> { [lydia] = new(ModKey.FromFileName("FaceA.esp")) });
+        ((NpcFaceChoices)added.Settings!).Chosen.ShouldBe(new Dictionary<FormKey, NpcFaceChoice> { [lydia] = new(ModKey.FromFileName("FaceA.esp")) });
         await main.Project.Undo.Execute().ToTask().ConfigureAwait(true);
-        main.Project.Session.Project.Layers.Any(l => l.Faces is not null).ShouldBeFalse();
+        main.Project.Session.Project.Layers.Any(l => l.Settings is NpcFaceChoices).ShouldBeFalse();
 
         (picked, import) = (game.Tree.File("notes.txt", "nothing here\n"), false);
         await main.ImportSources.Single(s => s.Label == Strings.ImportNpcChoices).Open.Execute().ToTask().ConfigureAwait(true);

@@ -150,7 +150,7 @@ public sealed class OutfitWorkspaceTests
         editor.Groups.Where(g => g.IsChosen).Select(g => g.Name).ShouldBe(["All"]);
         list.Rows.Count(r => r.InLayer).ShouldBe(3);
 
-        await project.ActivateAsync(project.Session!.Project.Layers.First(l => l.Outfits is null).Id).ConfigureAwait(true);
+        await project.ActivateAsync(project.Session!.Project.Layers.First(l => l.Settings is not OutfitChoices).Id).ConfigureAwait(true);
         project.Workspaces!.Current.List.ShouldBeSameAs(project.Records);
     });
 
@@ -185,7 +185,7 @@ public sealed class OutfitWorkspaceTests
     {
         using var game = BodySlideGame.Make();
         var modlist = game.Write();
-        var layer = new RulesLayer("outfits", "Outfits", Core.Export.EspWriter.Id) { Outfits = OutfitChoices.None with { Groups = new HashSet<string> { "All" } } };
+        var layer = new RulesLayer("outfits", "Outfits", Core.Export.EspWriter.Id) { Settings = OutfitChoices.None with { Groups = new HashSet<string> { "All" } } };
         var plain = Project.New("Test", ModlistIdentity.Of(modlist, modlist.Source.ReadGame()!.Value, "Test"));
         using var project = ProjectSetup.Open(modlist, readOnly: true, project: LayerOperations.Add(plain, layer, plain.Layers[0].Id));
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
@@ -239,7 +239,7 @@ public sealed class OutfitWorkspaceTests
         window.Close();
     });
 
-    private static OutfitChoices Choices(ProjectViewModel project) => project.Session!.Project.Layers.Single(l => l.Outfits is not null).Outfits!;
+    private static OutfitChoices Choices(ProjectViewModel project) => (OutfitChoices)project.Session!.Project.Layers.Single(l => l.Settings is OutfitChoices).Settings!;
 
     // a new BodySlide layer, its outfits read
     private static async Task<(OutfitListViewModel List, LayerOutfitsViewModel Editor)> Added(ProjectViewModel project)

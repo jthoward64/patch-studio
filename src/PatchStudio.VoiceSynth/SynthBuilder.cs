@@ -40,7 +40,7 @@ public sealed class SynthBuilder(ProjectSession session, SynthProgram program, s
         var built = session.BuildInto(mod);
         var installed = program.Voices(session.Records.Data.Source.Release).ToDictionary(v => v.Id, StringComparer.Ordinal);
         var status = SynthStatus.Of(session, [.. installed.Values]).GetValueOrDefault(layer) ?? throw new ArgumentException($"No enabled layer {layer} makes voice files", nameof(layer));
-        var pace = session.Project.Layers.First(l => l.Id == layer).Voices!.Pace;
+        var pace = ((VoiceChoices)session.Project.Layers.First(l => l.Id == layer).Settings!).Pace;
         var speeches = status.Todo.GroupBy(t => t.Recipe, StringComparer.Ordinal)
             .Select(g => new Speech(g.First().File.Text, installed[g.First().File.Voice], pace, g.Key, [.. g.Select(t => t.File.Path)])).ToList();
         var result = new Placed(session, built, layer);

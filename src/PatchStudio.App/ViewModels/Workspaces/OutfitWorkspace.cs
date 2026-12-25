@@ -57,7 +57,7 @@ internal sealed class OutfitWorkspace : IWorkspace, IDisposable
         _subscriptions.Add(_editor.Settings.Looks.Subscribe(async _ => await LookAsync().ConfigureAwait(true)));
     }
 
-    public bool Takes(RulesLayer? layer) => layer?.Outfits is not null;
+    public bool Takes(RulesLayer? layer) => layer?.Settings is OutfitChoices;
 
     public IWorkspaceList List => _list;
 
@@ -136,7 +136,7 @@ internal sealed class OutfitWorkspace : IWorkspace, IDisposable
 
     private void Show()
     {
-        if (_outfits is not { } outfits || _layer is not { Outfits: { } choices } layer
+        if (_outfits is not { } outfits || _layer is not { Settings: OutfitChoices choices } layer
             || (_shown is { } shown && shown.Layer == layer.Id && shown.Name == layer.Name && shown.Choices == choices))
         {
             return;
@@ -149,7 +149,7 @@ internal sealed class OutfitWorkspace : IWorkspace, IDisposable
 
     // worked out from the choices as they are once its turn comes, so changes made in quick succession add up
     private Task ChangeAsync(Func<OutfitChoices, OutfitChoices> change) => EditAsync((project, layer, outfits) =>
-        project.Layers.FirstOrDefault(l => l.Id == layer)?.Outfits is { } before && Ties.Grouped(outfits.Outfits, change(before)) is var after && after != before
+        project.Layers.FirstOrDefault(l => l.Id == layer)?.Settings is OutfitChoices before && Ties.Grouped(outfits.Outfits, change(before)) is var after && after != before
             ? LayerOperations.Choose(project, layer, after)
             : project);
 

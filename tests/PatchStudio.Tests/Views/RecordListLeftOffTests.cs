@@ -220,6 +220,30 @@ public sealed class RecordListLeftOffTests
         window.Close();
     });
 
+    [Fact]
+    public Task ARowScrolledToBeforeTheGridIsLaidOutLandsAtTheTopOnceItIs() => Headless.Run(async () =>
+    {
+        using var game = Filtered();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 40, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var view = new RecordListView { DataContext = list };
+        // hidden, it is in the window but not laid out
+        var host = new Border { IsVisible = false, Child = view };
+        var window = new Window { Width = 1000, Height = 400, Content = host };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var wanted = list.Rows[20];
+        list.ScrollTo(wanted.Record.FormKey);
+        Dispatcher.UIThread.RunJobs();
+
+        host.IsVisible = true;
+
+        await Ui.Until(() => window.GetVisualDescendants().OfType<DataGrid>().Any(g => TopRow(g) == wanted.Name), "the row at the top once shown",
+            () => $"top {window.GetVisualDescendants().OfType<DataGrid>().Select(TopRow).FirstOrDefault()}, waiting {list.ScrollWaiting}").ConfigureAwait(true);
+        window.Close();
+    });
+
     // the even armors in one plugin with a keyword, the odd in another without
     private static SkyrimMo2 Filtered()
     {

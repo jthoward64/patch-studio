@@ -93,6 +93,13 @@ internal sealed partial class RecordListView : UserControl
             _rows = e.NameScope.Find<DataGridRowsPresenter>("PART_RowsPresenter");
             _scrolled = e.NameScope.Find<ScrollBar>("PART_VerticalScrollbar")?.GetObservable(RangeBase.ValueProperty).Subscribe(_ => KeepTopSoon());
         };
+        Records.LayoutUpdated += (_, _) =>
+        {
+            if (_list?.ScrollPending is { } row)
+            {
+                Dispatcher.UIThread.Post(() => ScrollPending(row), DispatcherPriority.Background);
+            }
+        };
         AttachedToVisualTree += (_, _) =>
         {
             _panel.PropertyChanged += PanelChanged;
@@ -211,9 +218,10 @@ internal sealed partial class RecordListView : UserControl
             .OfType<RecordRowViewModel>()
             .FirstOrDefault();
 
+    // the grid ignores a scroll until it has laid out rows
     private void ScrollPending(RecordRowViewModel? row)
     {
-        if (row is not null && _list is { } list && ReferenceEquals(list.ScrollPending, row))
+        if (row is not null && _list is { } list && ReferenceEquals(list.ScrollPending, row) && TopRow() is not null)
         {
             ScrollToTop(row);
             list.Scrolled();

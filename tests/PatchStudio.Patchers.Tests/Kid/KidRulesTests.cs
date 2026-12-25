@@ -280,6 +280,18 @@ public sealed class KidRulesTests
     }
 
     [Fact]
+    public void AFilterEntryOfOnlyAPlusAlwaysHolds()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_A|Armor|+
+            Keyword = PS_B|Armor|NoSuchKeyword_A+ArmorHeavy,+
+            Keyword = PS_C|Armor|+,-ArmorHeavy
+            """;
+
+        Added().ShouldBe(["PS_A", "PS_B"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void AFractionInARangeIsTheFloatTheRecordHolds()
     {
         _helmet.Weight = 0.1f;

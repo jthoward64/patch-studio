@@ -60,6 +60,22 @@ public sealed class KidTraitsTests
     }
 
     [Theory]
+    [InlineData("4294967296", true)]
+    [InlineData("4294967295", false)]
+    public void AnArmorLineWithASlotThatFitsNo32BitsIsSkippedAndOnePastTheSlotsIsLeftUndecided(string slot, bool skipped)
+    {
+        var mod = Mod();
+        var helmet = mod.Armors.AddNew("Helmet");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, mod);
+        modlist.Files["A_KID.ini"] = $"Keyword = PS_Tested|Armor|NONE|{slot}";
+
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.Expand(modlist.Context(helmet)).ShouldBeEmpty();
+        layer.Problems.ShouldHaveSingleItem().Text.StartsWith("value cannot be parsed by KID", StringComparison.Ordinal).ShouldBe(skipped);
+    }
+
+    [Theory]
     [InlineData("S,")]
     [InlineData("99999999999")]
     public void ABookLineWithASkillThatIsNoNumberIsSkipped(string traits)

@@ -70,9 +70,8 @@ internal static partial class KidTraitField
         ("Armor", "CLOTHING") => ("type", new TraitIs(RecordTrait.ArmorType, "Clothing")),
         ("Armor", _) when token.Contains("AR(", StringComparison.Ordinal) => Range("AR", token, RecordField.ArmorRating),
         ("Armor" or "Weapon", _) when token.Contains("W(", StringComparison.Ordinal) => Range("W", token, RecordField.Weight),
-        ("Armor", _) when token.Length == 0 => throw new FormatException("an empty slot token"),
-        ("Armor", _) when token.All(char.IsAsciiDigit) && CNumbers.Stoi(token).Value is { } slot =>
-            ("slot", slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? new HasBipedSlot((int)slot) : new FrameworkFilter(KidFramework.Id, "slot", token)),
+        ("Armor", _) when token.All(char.IsAsciiDigit) => CNumbers.Stoul(token).Value is not { } slot ? throw new FormatException($"slot {token}")
+            : ("slot", slot is >= BipedSlotFlags.First and <= BipedSlotFlags.Last ? new HasBipedSlot((int)slot) : new FrameworkFilter(KidFramework.Id, "slot", token)),
         ("Weapon" or "Ammunition", _) when token.Contains("D(", StringComparison.Ordinal) => Range("D", token, RecordField.Damage),
         ("Weapon", _) when WeaponTypes.TryGetValue(token, out var animation) => ("animation", new TraitIs(RecordTrait.WeaponAnimation, animation)),
         ("Ammunition", "B") => ("B", new TraitIs(RecordTrait.Bolt, "true")),
@@ -87,7 +86,7 @@ internal static partial class KidTraitField
         ("Book", "-AV") => ("AV", new Negated(new TraitIs(RecordTrait.BookTeaches, "Skill"))),
         // only a spell book is held to the skill, through its spell's associated skill, which is not read here
         ("Book", _) when token.All(char.IsAsciiDigit) =>
-            CNumbers.Stoi(token).Value is null ? throw new FormatException($"skill {token}") : ("skill", new AnyOf([new Negated(new TraitIs(RecordTrait.BookTeaches, "Spell")), Undecided(token)])),
+            CNumbers.Stoul(token).Value is null ? throw new FormatException($"skill {token}") : ("skill", new AnyOf([new Negated(new TraitIs(RecordTrait.BookTeaches, "Spell")), Undecided(token)])),
         ("SoulGem", "BLACK") => ("BLACK", new TraitIs(RecordTrait.HoldsNpcSoul, "true")),
         ("SoulGem", "-BLACK") => ("BLACK", new TraitIs(RecordTrait.HoldsNpcSoul, "false")),
         ("SoulGem", _) when token.Contains("SOUL(", StringComparison.Ordinal) => Single("SOUL", token, RecordTrait.ContainedSoul),

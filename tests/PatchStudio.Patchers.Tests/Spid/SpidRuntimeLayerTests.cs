@@ -346,6 +346,38 @@ public sealed class SpidRuntimeLayerTests
     }
 
     [Fact]
+    public void AKeywordFilteredOnCountsForTheOrderThoughNoLineGivesItOut() =>
+        Picked("""
+            Keyword = PS_A|ActorTypeNPC
+            Keyword = PS_B|NONE
+            ExclusiveGroup = Pick|PS_A,PS_B
+            """).ShouldBe(["PS_B"]);
+
+    [Fact]
+    public void APartialStringCountsAsTheFirstLoadedKeywordHoldingItNotALaterOneALineGivesOut() =>
+        // both PS_A and PS_B then have one dependency, PS_A's not on PS_TypeNpc, so PS_A stays first
+        Picked("""
+            Keyword = PS_A|*typenpc
+            Keyword = PS_B|ActorTypeNPC
+            Keyword = PS_TypeNpc|PS_B
+            ExclusiveGroup = Pick|PS_A,PS_B
+            """).ShouldBe(["PS_A"]);
+
+    // the keywords a guard gets from the lines, whose race has ActorTypeNPC
+    private IReadOnlyList<string> Picked(string lines)
+    {
+        var race = _master.Races.AddNew("NordRace");
+        race.Keywords = [_master.Keywords.AddNew("ActorTypeNPC").ToLink()];
+        var guard = Npc("Guard", "Guard", race, 10, female: false);
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_DISTR.ini"] = lines;
+        var layer = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, race));
+        return [.. Keywords(layer, modlist, guard)];
+    }
+
+    [Fact]
     public void ALineSpidCannotReadIsNamedAsSkipped()
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, _master);

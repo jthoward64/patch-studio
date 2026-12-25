@@ -16,7 +16,7 @@ namespace PatchStudio.Patchers.Tests;
 public sealed class RuleNumbersCultureTests
 {
     [Fact]
-    public void RobCoWritesNegativeLevelsAndCountsWithAnAsciiMinus() => InSwedish(() =>
+    public void RobCoWritesANegativeNpcItemCountWithAnAsciiMinusAndRefusesWhatItsListsSkip() => InSwedish(() =>
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
         var gun = master.Weapons.AddNew("Gun");
@@ -26,53 +26,53 @@ public sealed class RuleNumbersCultureTests
         var modlist = new TestModlist(GameRelease.Fallout4, master);
         modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] = "[Patcher]\niEnableLeveledListPatching=1\niEnableNPCPatching=1\n";
         var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
-        Edit[] edits =
+        Edit[] edits = [new Edit(raider.FormKey, new DistributeItem(gun.FormKey, Count: -4))];
+        Edit[] refused =
         [
-            new Edit(list.FormKey, new DistributeItem(gun.FormKey, -5, -2)),
+            new Edit(list.FormKey, new DistributeItem(gun.FormKey, -5)),
+            new Edit(list.FormKey, new DistributeItem(gun.FormKey, Count: -2)),
             new Edit(chest.FormKey, new DistributeItem(gun.FormKey, Count: -3)),
-            new Edit(raider.FormKey, new DistributeItem(gun.FormKey, Count: -4)),
         ];
         var records = new Fallout4MajorRecord[] { list, chest, raider }.Select(modlist.Context).ToDictionary(r => r.FormKey);
         using var output = new TempTree();
         static string Pipe(FormKey key) => $"Fallout4.esm|{key.ID:X}";
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        refused.ShouldAllBe(e => !writer.CanExpress(e, records[e.Target]));
         writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "SAKR"));
 
         const string Root = "F4SE/Plugins/RobCo_Patcher";
-        output.Lines($"{Root}/leveledList/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe(
-        [
-            $"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(gun.FormKey)}~-5~-2~0",
-            $"filterByContainers={Pipe(chest.FormKey)}:addToContainers={Pipe(gun.FormKey)}~-3",
-        ]);
         output.Lines($"{Root}/npc/SAKR/Fallout4.esm.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(raider.FormKey)}:objectsToAdd={Pipe(gun.FormKey)}=-4"]);
     });
 
     [Fact]
-    public void SkyPatcherWritesANegativeLevelCountAndFactionRankWithAnAsciiMinus() => InSwedish(() =>
+    public void SkyPatcherWritesANegativeFactionRankWithAnAsciiMinusAndRefusesWhatItsListsSkip() => InSwedish(() =>
     {
         var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
         var helmet = master.Armors.AddNew("Helmet");
         var list = master.LeveledItems.AddNew("LL");
+        var chest = master.Containers.AddNew("Chest");
         var guard = master.Npcs.AddNew("Guard");
         var guild = master.Factions.AddNew("Guild");
         var modlist = new TestModlist(GameRelease.SkyrimSE, master);
         modlist.Files["SKSE/Plugins/SkyPatcher.ini"] = "[Patcher]\niEnableLeveledListPatching=1\niEnableNPCPatching=1\n";
         var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
-        Edit[] edits =
+        Edit[] edits = [new Edit(guard.FormKey, new AddEntry(RecordList.Factions, guild.FormKey, -1))];
+        Edit[] refused =
         [
-            new Edit(list.FormKey, new DistributeItem(helmet.FormKey, -3, -1)),
-            new Edit(guard.FormKey, new AddEntry(RecordList.Factions, guild.FormKey, -1)),
+            new Edit(list.FormKey, new DistributeItem(helmet.FormKey, -3)),
+            new Edit(list.FormKey, new DistributeItem(helmet.FormKey, Count: -1)),
+            new Edit(chest.FormKey, new DistributeItem(helmet.FormKey, Count: 0)),
         ];
-        var records = new IRecordContext[] { modlist.Context(list), modlist.Context(guard) }.ToDictionary(r => r.FormKey);
+        var records = new IRecordContext[] { modlist.Context(list), modlist.Context(chest), modlist.Context(guard) }.ToDictionary(r => r.FormKey);
         using var output = new TempTree();
         static string Pipe(FormKey k) => $"Skyrim.esm|{k.ID:X}";
 
         edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        refused.ShouldAllBe(e => !writer.CanExpress(e, records[e.Target]));
         writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "SLA"));
 
         const string Root = "SKSE/Plugins/SkyPatcher";
-        output.Lines($"{Root}/leveledList/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByLLs={Pipe(list.FormKey)}:addToLLs={Pipe(helmet.FormKey)}~-3~-1"]);
         output.Lines($"{Root}/npc/SLA/Skyrim.esm.ini").Skip(1).ShouldBe([$"filterByNpcs={Pipe(guard.FormKey)}:factionsToAdd={Pipe(guild.FormKey)}=-1"]);
     });
 

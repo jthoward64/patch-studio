@@ -83,8 +83,8 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                     // a record the group matches has every member it does not negate
                     groupKey ??= negated ? null : entry.Key;
                 }
-                // an AND group with an entry KID drops is dropped whole
-                if (valid && members.Count > 0)
+                // an AND group with an entry KID drops is dropped whole; one of no entries, only a '+', always holds (BaseFilters.cpp:30-41, 113)
+                if (valid)
                 {
                     groups.Add(new AllOf(members));
                     _mentions.AddRange(mentions);

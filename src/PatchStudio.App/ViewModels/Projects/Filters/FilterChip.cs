@@ -11,19 +11,20 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 /// <summary>A filter on the record list: the records with any of its values, or with all of them, or turned around, those with none.</summary>
 internal sealed class FilterChip : ReactiveObject
 {
-    private readonly Action<FilterChip> _remove;
+    private readonly ChipFilters _filters;
 
     /// <param name="first">Its first value.</param>
     /// <param name="negated">Whether it starts turned around; ignored for a kind that cannot be.</param>
-    /// <param name="remove">Takes it off the list.</param>
-    public FilterChip(FilterOffer first, bool negated, Action<FilterChip> remove)
+    /// <param name="filters">The filters it is one of.</param>
+    public FilterChip(FilterOffer first, bool negated, ChipFilters filters)
     {
+        _filters = filters;
         Kind = first.Kind;
         Values = [first];
         IsNegated = negated && Kind.Negatable;
-        _remove = remove;
         Flip = ReactiveCommand.Create(() => { IsNegated = !IsNegated; }, Observable.Return(Kind.Negatable));
-        Remove = ReactiveCommand.Create(() => _remove(this));
+        Editor = new ChipEditor(this, filters);
+        Remove = ReactiveCommand.Create(() => filters.Remove(this));
     }
 
     public FilterKind Kind { get; }
@@ -36,6 +37,7 @@ internal sealed class FilterChip : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(Text));
+            this.RaisePropertyChanged(nameof(ShortText));
             this.RaisePropertyChanged(nameof(Missing));
             this.RaisePropertyChanged(nameof(Tip));
             this.RaisePropertyChanged(nameof(FullTip));
@@ -56,6 +58,7 @@ internal sealed class FilterChip : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref field, value && Kind.Negatable);
             this.RaisePropertyChanged(nameof(Text));
+            this.RaisePropertyChanged(nameof(ShortText));
             this.RaisePropertyChanged(nameof(FlipName));
             this.RaisePropertyChanged(nameof(FullTip));
             this.RaisePropertyChanged(nameof(FlipTip));
@@ -80,6 +83,9 @@ internal sealed class FilterChip : ReactiveObject
         IsNegated ? Kind.NegatedName! : Kind.Name, [.. Values.Select(v => v.Name)],
         Kind.TakesAll ? Formats.ChipValuesAnd : NeedsAll && !IsNegated ? Formats.ChipValuesAll : Formats.ChipValuesOr);
 
+    /// <summary>As <see cref="Text"/>, but the first value alone and how many more, such as "Fits Race: Nord +2".</summary>
+    public string ShortText => ChipText.Short(IsNegated ? Kind.NegatedName! : Kind.Name, [.. Values.Select(v => v.Name)]);
+
     /// <summary>What <see cref="Flip"/> does; null when it cannot.</summary>
     public string? FlipName => !Kind.Negatable ? null : IsNegated ? Strings.ChipFlipToWith : Strings.ChipFlipToWithout;
 
@@ -97,6 +103,8 @@ internal sealed class FilterChip : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> Remove { get; }
 
+    public ChipEditor Editor { get; }
+
     /// <summary>Takes the value too, if it is of its kind and not taken already.</summary>
     public void Include(FilterOffer value)
     {
@@ -109,13 +117,13 @@ internal sealed class FilterChip : ReactiveObject
     /// <summary>Puts one value in the place of another it takes, as a saved value is found or found missing.</summary>
     public void Replace(FilterOffer old, FilterOffer value) => Values = [.. Values.Select(v => v.Equals(old) ? value : v)];
 
-    /// <summary>Takes the value off; the last takes the chip off.</summary>
+    /// <summary>Takes the value off, or the chip with its last.</summary>
     public void Drop(FilterOffer value)
     {
         Values = [.. Values.Where(v => !v.Equals(value))];
         if (Values.Count == 0)
         {
-            _remove(this);
+            _filters.Remove(this);
         }
     }
 }

@@ -7893,4 +7893,19 @@
   <data name="FacetStatus" xml:space="preserve">
     <value>Состояние</value>
   </data>
+  <data name="FacetNoneOf" xml:space="preserve">
+    <value>Ни одного из них</value>
+  </data>
+  <data name="ChipEdit" xml:space="preserve">
+    <value>Изменить значения</value>
+  </data>
+  <data name="ChipLastValue" xml:space="preserve">
+    <value>Фильтру нужно значение; чтобы убрать фильтр, нажмите ×</value>
+  </data>
+  <data name="ChipFirstOf" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="ChipsMore" xml:space="preserve">
+    <value>Ещё {0}</value>
+  </data>
 </root>

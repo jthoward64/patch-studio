@@ -3,6 +3,7 @@
 
 using System.Collections.ObjectModel;
 using System.Reactive;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using PatchStudio.Resources;
@@ -55,8 +56,10 @@ internal abstract class ChipFilters : ReactiveObject, IDisposable
     /// <returns>A new chip for the value, which every row shown then passes too.</returns>
     public FilterChip Add(FilterOffer value, bool negated = false)
     {
-        var chip = new FilterChip(value, negated, Remove);
-        _following[chip] = chip.WhenAnyValue(c => c.Values, c => c.IsNegated, c => c.NeedsAll).Skip(1).Subscribe(_ => ChipsChanged());
+        var chip = new FilterChip(value, negated, this);
+        _following[chip] = new CompositeDisposable(
+            chip.WhenAnyValue(c => c.Values, c => c.IsNegated, c => c.NeedsAll).Skip(1).Subscribe(_ => ChipsChanged()),
+            Flyout.WhenAnyValue(f => f.Sections).Subscribe(_ => chip.Editor.Refresh()));
         _chips.Add(chip);
         ChipsChanged();
         return chip;
@@ -99,6 +102,16 @@ internal abstract class ChipFilters : ReactiveObject, IDisposable
         {
             Add(value, negated);
         }
+    }
+
+    /// <summary>Has the chip take the value, off any other that did.</summary>
+    public void Take(FilterChip chip, FilterOffer value)
+    {
+        foreach (var other in _chips.Where(c => c != chip && c.Values.Contains(value)).ToList())
+        {
+            other.Drop(value);
+        }
+        chip.Include(value);
     }
 
     /// <returns>The kind's chip of rows with any or all of its values, or turned around, of those with none; null without one.</returns>

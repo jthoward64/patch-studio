@@ -7893,4 +7893,19 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="FacetStatus" xml:space="preserve">
     <value>État</value>
   </data>
+  <data name="FacetNoneOf" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="ChipEdit" xml:space="preserve">
+    <value>Modifier ses valeurs</value>
+  </data>
+  <data name="ChipLastValue" xml:space="preserve">
+    <value>Un filtre a besoin d'une valeur ; utilisez × pour retirer le filtre</value>
+  </data>
+  <data name="ChipFirstOf" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="ChipsMore" xml:space="preserve">
+    <value>+{0} de plus</value>
+  </data>
 </root>

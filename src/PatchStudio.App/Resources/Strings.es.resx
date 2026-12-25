@@ -7893,4 +7893,19 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="FacetStatus" xml:space="preserve">
     <value>Estado</value>
   </data>
+  <data name="FacetNoneOf" xml:space="preserve">
+    <value>Ninguno de estos</value>
+  </data>
+  <data name="ChipEdit" xml:space="preserve">
+    <value>Cambiar sus valores</value>
+  </data>
+  <data name="ChipLastValue" xml:space="preserve">
+    <value>Un filtro necesita un valor; usa × para quitar el filtro</value>
+  </data>
+  <data name="ChipFirstOf" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="ChipsMore" xml:space="preserve">
+    <value>+{0} más</value>
+  </data>
 </root>

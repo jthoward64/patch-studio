@@ -7947,4 +7947,19 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="FacetStatus" xml:space="preserve">
     <value>Status</value>
   </data>
+  <data name="FacetNoneOf" xml:space="preserve">
+    <value>None of these</value>
+  </data>
+  <data name="ChipEdit" xml:space="preserve">
+    <value>Change its values</value>
+  </data>
+  <data name="ChipLastValue" xml:space="preserve">
+    <value>A filter needs a value; use × to remove the filter</value>
+  </data>
+  <data name="ChipFirstOf" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="ChipsMore" xml:space="preserve">
+    <value>+{0} More</value>
+  </data>
 </root>

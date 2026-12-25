@@ -1,0 +1,44 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
+             xmlns:res="using:PatchStudio.Resources"
+             x:Class="PatchStudio.Views.Projects.ChipEditorView"
+             x:DataType="f:ChipEditor"
+             Width="380" Height="340">
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="f:ChipHeading">
+      <TextBlock Classes="secondary" FontWeight="Bold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" Margin="0,4" />
+    </DataTemplate>
+    <DataTemplate x:DataType="f:ChipValue">
+      <DockPanel Background="Transparent" ToolTip.Tip="{Binding Tip}">
+        <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding CountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+        <CheckBox Name="Taken" IsChecked="{Binding IsTaken, Mode=OneWay}" Command="{Binding Toggle}" IsEnabled="{Binding CanChange}"
+                  AutomationProperties.Name="{Binding Label}">
+          <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        </CheckBox>
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="12" Margin="0,0,0,6" IsVisible="{Binding HasWays}">
+      <RadioButton Name="With" Content="{Binding WithName}" IsChecked="{Binding TakesAny}" />
+      <RadioButton Name="All" Content="{x:Static res:Strings.FacetAllOf}" IsChecked="{Binding TakesAll}" IsVisible="{Binding CanNeedAll}" />
+      <RadioButton Name="Without" Content="{Binding WithoutName}" IsChecked="{Binding TakesNone}" IsVisible="{Binding CanNegate}" />
+    </WrapPanel>
+    <TextBox Name="ValueSearch" DockPanel.Dock="Top" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
+             AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" Margin="0,0,0,6" />
+    <TextBlock Name="None" DockPanel.Dock="Top" Classes="hint" Text="{Binding NoneText}" TextWrapping="Wrap" Margin="4"
+               IsVisible="{Binding NoneText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl Name="Values" ItemsSource="{Binding Rows}" Margin="4,0,10,0">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

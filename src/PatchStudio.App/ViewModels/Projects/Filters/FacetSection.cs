@@ -36,6 +36,9 @@ internal sealed class FacetSection : ReactiveObject
 
     public string? Section { get; }
 
+    /// <summary>Its values some record left holds, that are not counted or that filter.</summary>
+    public IEnumerable<FilterOffer> Offers => _offers.Where(Matters);
+
     public string Title => Kind.YesNo ? Kind.Heading!.Title : Kind.TitleOf(Section);
 
     /// <summary>Whether its kind's values are costly to read and not read yet; they are read once it shows.</summary>
@@ -155,7 +158,7 @@ internal sealed class FacetSection : ReactiveObject
                 .OrderByDescending(v => v.Count.Held)
                 .ThenBy(v => v.Label, StringComparer.CurrentCultureIgnoreCase),
         ];
-        var matching = search.Length == 0 ? _ordered : [.. _ordered.Where(v => Holds(v.Offer, search))];
+        var matching = search.Length == 0 ? _ordered : [.. _ordered.Where(v => v.Offer.Holds(search))];
         Values = ShowAll || !amongOthers ? matching : [.. matching.Take(Shown), .. matching.Skip(Shown).Where(v => v.State != FacetState.Off)];
         MoreText = !amongOthers || matching.Count <= Shown ? null
             : ShowAll ? Strings.FacetShowFewer
@@ -163,6 +166,4 @@ internal sealed class FacetSection : ReactiveObject
     }
 
     private bool Matters(FilterOffer offer) => !offer.Counted || _filters.CountOf(offer).Held > 0 || _filters.StateOf(offer) != FacetState.Off;
-
-    private static bool Holds(FilterOffer offer, string search) => offer.Terms.Append(offer.Label).Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase));
 }

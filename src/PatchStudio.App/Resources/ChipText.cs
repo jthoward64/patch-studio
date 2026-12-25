@@ -16,6 +16,15 @@ internal static class ChipText
     {
         var shown = values.Where(v => v.Length > 0).ToList();
         var joined = shown.Count == 0 ? "" : shown.Skip(1).Aggregate(shown[0], (all, next) => Formats.Format(join ?? Formats.ChipValuesOr, all, next));
-        return kind.Length == 0 ? joined : joined.Length == 0 ? kind : Punctuation.Labeled(kind, joined);
+        return Labeled(kind, joined);
     }
+
+    /// <returns>As <see cref="Of"/>, but the first value and how many more there are, such as "Race: Nord +2".</returns>
+    public static string Short(string kind, IReadOnlyList<string> values)
+    {
+        var shown = values.Where(v => v.Length > 0).ToList();
+        return Labeled(kind, shown.Count == 0 ? "" : shown.Count == 1 ? shown[0] : Formats.Format(Formats.ChipFirstOf, shown[0], shown.Count - 1));
+    }
+
+    private static string Labeled(string kind, string values) => kind.Length == 0 ? values : values.Length == 0 ? kind : Punctuation.Labeled(kind, values);
 }

@@ -21,7 +21,11 @@ internal sealed class FilterFlyout(ChipFilters filters) : ReactiveObject
     public ReadOnlyObservableCollection<FacetEntry> Entries => field ??= new(_entries);
 
     /// <summary>Every section, a kind each, or a section of one such as a Trait group.</summary>
-    public IReadOnlyList<FacetSection> Sections { get; private set; } = [];
+    public IReadOnlyList<FacetSection> Sections
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
 
     /// <summary>What shows at the right: each section's heading, values and Show More.</summary>
     public IReadOnlyList<object> Rows
@@ -100,15 +104,16 @@ internal sealed class FilterFlyout(ChipFilters filters) : ReactiveObject
         var kept = Sections.ToDictionary(s => (s.Kind, s.Section));
         var offered = offers.ToLookup(o => (o.Kind, o.Section));
         var parts = offered.Select(o => o.Key).ToLookup(k => k.Kind, k => k.Section);
-        Sections =
+        List<FacetSection> sections =
         [
             .. kinds.SelectMany(k => k.InSections ? parts[k] : [null], (kind, section) => (Kind: kind, Section: section))
                 .Select(k => kept.GetValueOrDefault(k) ?? new FacetSection(k.Kind, k.Section, filters)),
         ];
-        foreach (var section in Sections)
+        foreach (var section in sections)
         {
             section.Take([.. offered[(section.Kind, section.Section)]], waiting.Contains(section.Kind));
         }
+        Sections = sections;
         ShowEntries();
         Lay();
     }

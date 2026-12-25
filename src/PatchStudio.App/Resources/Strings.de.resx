@@ -7893,4 +7893,19 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="FacetStatus" xml:space="preserve">
     <value>Status</value>
   </data>
+  <data name="FacetNoneOf" xml:space="preserve">
+    <value>Keines davon</value>
+  </data>
+  <data name="ChipEdit" xml:space="preserve">
+    <value>Werte ändern</value>
+  </data>
+  <data name="ChipLastValue" xml:space="preserve">
+    <value>Ein Filter braucht einen Wert; mit × den Filter entfernen</value>
+  </data>
+  <data name="ChipFirstOf" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="ChipsMore" xml:space="preserve">
+    <value>+{0} weitere</value>
+  </data>
 </root>

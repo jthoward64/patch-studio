@@ -10,7 +10,7 @@ using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Screenshot.Tests;
 
-/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, then a search, the slots and the saved filters, written as PNGs.</summary>
+/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, then a search, the slots, the saved filters, a chip's editor and the chips that do not fit, written as PNGs.</summary>
 /// <remarks>Runs when <c>PATCHSTUDIO_SCREENSHOTS</c> names a folder to write them to.</remarks>
 public sealed class FiltersScreenshots
 {
@@ -50,6 +50,24 @@ public sealed class FiltersScreenshots
         records.Filters.Flyout.Selected = records.Filters.Flyout.Entries[^1];
         await Settled().ConfigureAwait(true);
         Shots.Save(window, $"filters-saved-{theme}");
+        flyout.Hide();
+
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Keyword, "ArmorBoots").ConfigureAwait(true), FacetState.Include);
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Plugin, "Armory.esp").ConfigureAwait(true), FacetState.Include);
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Named, "").ConfigureAwait(true), FacetState.Include);
+        records.Filters.Set(await Chips.Offered(records, FilterKinds.Playable, "").ConfigureAwait(true), FacetState.Include);
+        await Settled().ConfigureAwait(true);
+        var strip = view.FindControl<FilterChipsView>("Chips")!;
+        var edit = strip.GetVisualDescendants().OfType<Button>().First(b => b.Name == "Edit");
+        edit.Flyout!.ShowAt(edit);
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-chip-editor-{theme}");
+        edit.Flyout.Hide();
+        window.Width = 560;
+        await Settled().ConfigureAwait(true);
+        strip.More.Flyout!.ShowAt(strip.More);
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-chips-more-{theme}");
         window.Close();
 
         static async Task Settled()

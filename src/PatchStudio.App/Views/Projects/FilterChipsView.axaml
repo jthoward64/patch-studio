@@ -7,34 +7,56 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
              xmlns:res="using:PatchStudio.Resources"
              xmlns:c="using:PatchStudio.Views.Controls"
+             xmlns:local="using:PatchStudio.Views.Projects"
              x:Class="PatchStudio.Views.Projects.FilterChipsView"
              x:DataType="f:ChipFilters">
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="f:FilterChip">
+      <c:Chip Classes="filter" IsNegated="{Binding IsNegated}" RemoveCommand="{Binding Remove}" RemoveName="{x:Static res:Strings.ChipRemove}">
+        <DockPanel Background="Transparent" ToolTip.Tip="{Binding FullTip}">
+          <Button Name="Edit" DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" Content="▾" Padding="4,0" MinHeight="0" IsVisible="{Binding Editor.CanOpen}"
+                  ToolTip.Tip="{x:Static res:Strings.ChipEdit}" AutomationProperties.Name="{x:Static res:Strings.ChipEdit}">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <local:ChipEditorView DataContext="{Binding Editor}" />
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <!-- clicking turns a chip that can be around -->
+          <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding ShortText}" Command="{Binding Flip}"
+                  IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipTip}" AutomationProperties.Name="{Binding Text}">
+            <Button.ContentTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </Button.ContentTemplate>
+          </Button>
+        </DockPanel>
+      </c:Chip>
+    </DataTemplate>
+  </UserControl.DataTemplates>
   <!-- every row shown passes every chip -->
   <DockPanel IsVisible="{Binding HasChips}">
     <Button Name="ClearFilters" DockPanel.Dock="Right" VerticalAlignment="Top" Theme="{DynamicResource BorderlessButton}" Content="{x:Static res:Strings.RecordsClearFilters}"
             Command="{Binding ClearAll}" />
+    <Button Name="More" DockPanel.Dock="Right" VerticalAlignment="Top" Theme="{DynamicResource BorderlessButton}" IsVisible="False">
+      <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedRight">
+          <ItemsControl Name="HiddenChips" MaxWidth="480">
+            <ItemsControl.Styles>
+              <Style Selector="c|Chip"><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+            </ItemsControl.Styles>
+          </ItemsControl>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
     <ItemsControl Name="FilterChips" ItemsSource="{Binding Chips}">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        <ItemsPanelTemplate>
+          <c:OverflowRow Hidden="{Binding $parent[local:FilterChipsView].Hidden, Mode=OneWayToSource}" />
+        </ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="f:FilterChip">
-          <c:Chip Classes="filter" IsNegated="{Binding IsNegated}" RemoveCommand="{Binding Remove}" RemoveName="{x:Static res:Strings.ChipRemove}">
-            <DockPanel Background="Transparent" ToolTip.Tip="{Binding FullTip}">
-              <TextBlock Classes="caution" DockPanel.Dock="Right" ToolTip.Tip="{Binding Missing}" IsVisible="{Binding Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <!-- clicking turns a chip that can be around -->
-              <Button Name="Flip" Theme="{DynamicResource BorderlessButton}" Padding="2,0" MinHeight="0" Content="{Binding Text}" Command="{Binding Flip}"
-                      IsHitTestVisible="{Binding Kind.Negatable}" ToolTip.Tip="{Binding FlipTip}" AutomationProperties.Name="{Binding Text}">
-                <Button.ContentTemplate>
-                  <DataTemplate x:DataType="x:String">
-                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
-                  </DataTemplate>
-                </Button.ContentTemplate>
-              </Button>
-            </DockPanel>
-          </c:Chip>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
     </ItemsControl>
   </DockPanel>
 </UserControl>

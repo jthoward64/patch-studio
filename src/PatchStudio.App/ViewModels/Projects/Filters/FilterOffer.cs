@@ -52,6 +52,9 @@ internal class FilterOffer(
     /// <summary>What it says among the values of its kind: its name, or its kind's when it has none.</summary>
     public string Label => name.Length > 0 ? name : kind.Name;
 
+    /// <returns>Whether what it is called holds the text, as any does an empty one.</returns>
+    public bool Holds(string text) => Terms.Append(Label).Any(t => t.Contains(text, StringComparison.CurrentCultureIgnoreCase));
+
     public bool Equals(FilterOffer? other) => other is not null && other.Kind == kind && Equals(other.Key, key);
 
     public override bool Equals(object? obj) => Equals(obj as FilterOffer);

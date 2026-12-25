@@ -7893,4 +7893,19 @@
   <data name="FacetStatus" xml:space="preserve">
     <value>狀態</value>
   </data>
+  <data name="FacetNoneOf" xml:space="preserve">
+    <value>全部排除</value>
+  </data>
+  <data name="ChipEdit" xml:space="preserve">
+    <value>變更其值</value>
+  </data>
+  <data name="ChipLastValue" xml:space="preserve">
+    <value>篩選條件需要一個值；使用 × 移除該篩選條件</value>
+  </data>
+  <data name="ChipFirstOf" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="ChipsMore" xml:space="preserve">
+    <value>另外 {0} 項</value>
+  </data>
 </root>

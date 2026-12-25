@@ -7893,4 +7893,19 @@
   <data name="FacetStatus" xml:space="preserve">
     <value>状態</value>
   </data>
+  <data name="FacetNoneOf" xml:space="preserve">
+    <value>いずれも除外</value>
+  </data>
+  <data name="ChipEdit" xml:space="preserve">
+    <value>値を変更</value>
+  </data>
+  <data name="ChipLastValue" xml:space="preserve">
+    <value>フィルターには値が必要です。×でフィルターを削除します</value>
+  </data>
+  <data name="ChipFirstOf" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="ChipsMore" xml:space="preserve">
+    <value>他{0}件</value>
+  </data>
 </root>

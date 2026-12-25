@@ -66,7 +66,6 @@ internal sealed class ExportViewModel : ReactiveObject
             });
         this.WhenAnyValue(e => e.Folder, e => e.Zip, (f, zip) => (Folder: f, Zip: zip))
             .Latest((to, cancel) => Task.Run(() => Check(to.Folder, to.Zip), cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Checked = a.Error is { } unreadable ? new FolderCheck(a.Request.Folder, a.Request.Zip, Formats.Format(Formats.ExportFolderUnreadable, ProblemText.Of(unreadable))) : a.Result);
         var ready = this.WhenAnyValue(
             e => e.Folder, e => e.Zip, e => e.Plan, e => e.Checked, e => e.AskSpread, e => e.SpreadNew,

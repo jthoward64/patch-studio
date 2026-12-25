@@ -78,7 +78,6 @@ internal sealed class TraitsTab : IDisposable
         }));
         // suggestions can take seconds on records not seen before, so the Traits show without waiting for them
         _subscriptions.Add(shared.Latest((t, cancel) => SelectionAsync(t.Target, cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 _traitsFor = a.Request.Number;
@@ -99,7 +98,6 @@ internal sealed class TraitsTab : IDisposable
                 ShowWorking();
             }));
         _subscriptions.Add(shared.Latest((t, cancel) => SuggestionsAsync(t.Target, cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 _suggestionsFor = a.Request.Number;

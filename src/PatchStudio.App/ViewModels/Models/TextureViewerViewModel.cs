@@ -25,7 +25,7 @@ internal sealed class TextureViewerViewModel : ReactiveObject, ISubjectPanel
     /// <param name="texture">A texture at full size; null when the data folder lacks it.</param>
     public TextureViewerViewModel(Func<string, Task<DdsImage?>> texture)
     {
-        _subscriptions.Add(_requests.Requests.Latest(async (r, _) => r is null ? null : await r.ModelsAsync().ConfigureAwait(false)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Latest(async (r, _) => r is null ? null : await r.ModelsAsync().ConfigureAwait(false)).Subscribe(a =>
         {
             _listError = ProblemText.Optional(a.Error) ?? (a.Request is null ? Strings.InspectorEmpty : null);
             Paths = a.Result is { } found ? TexturesOf(found) : [];
@@ -38,7 +38,7 @@ internal sealed class TextureViewerViewModel : ReactiveObject, ISubjectPanel
             }
         }));
         _subscriptions.Add(this.WhenAnyValue(t => t.Selected).Skip(1).Subscribe(_loads.OnNext));
-        _subscriptions.Add(_loads.Latest((path, _) => path is null ? Task.FromResult<DdsImage?>(null) : texture(path)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_loads.Latest((path, _) => path is null ? Task.FromResult<DdsImage?>(null) : texture(path)).Subscribe(a =>
             (Image, Message) = (a.Result, ProblemText.Optional(a.Error) ?? (a.Result is not null ? null : a.Request is null ? _listError ?? Strings.TextureNone : Strings.ModelTextureMissing))));
     }
 

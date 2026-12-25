@@ -52,7 +52,6 @@ internal sealed class RuleEditorViewModel : ReactiveObject, IDisposable
             .Select(_ => Build());
         _counting = built.Throttle(TimeSpan.FromMilliseconds(250))
             .Latest((b, cancel) => Task.Run(() => b.Rule is { } rule ? Formats.Format(Formats.RuleEditorMatches, matching(rule)) : b.Problem, cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(counted => Said = ProblemText.Optional(counted.Error) ?? counted.Result);
         Save = ReactiveCommand.Create(() => Built = Build().Rule, built.Select(b => b.Rule is not null));
         AddNewKeyword = ReactiveCommand.Create(

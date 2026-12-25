@@ -53,7 +53,6 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
         // a source being typed is read once typing stops
         _subscriptions.Add(source.Sources.Skip(1).Throttle(Settling.Delay, settle)
             .Latest((s, _) => Task.Run(() => GameOf(s)))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => GameName = a.Result ?? Strings.UnknownGame));
         _subscriptions.Add(_mods.Connect()
             .Filter(this.WhenAnyValue(i => i.Filter).Throttle(Settling.Delay, settle).Select(Matching))
@@ -70,12 +69,10 @@ internal sealed class ModlistItemViewModel : ReactiveObject, IDisposable
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(_ => IsLoading = true);
         _subscriptions.Add(sources.Latest((source, _) => source is null ? Task.FromResult<ModlistContents?>(null) : Task.Run(() => (ModlistContents?)ModlistContents.Load(source)))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Loaded(a.Result, a.Error is { } error ? Formats.Format(Formats.ModsLoadFailed, ProblemText.Of(error)) : null)));
         var dropped = _contents.CombineLatest(_exclusions.Throttle(Settling.Delay, settle), (contents, exclusions) => (Contents: contents, Exclusions: exclusions))
             .Latest((d, _) => d.Contents is null ? Task.FromResult<IReadOnlyList<Plugin>>([]) : Task.Run(() => d.Contents.DroppedBy(d.Exclusions)));
         _subscriptions.Add(dropped
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 DroppedPlugins = [.. (a.Result ?? []).Select(PluginText.Of)];

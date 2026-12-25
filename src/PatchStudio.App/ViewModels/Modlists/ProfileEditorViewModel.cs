@@ -24,7 +24,6 @@ internal abstract class ProfileEditorViewModel : SourceEditorViewModel
         // a path being typed is read once typing stops; a path that cannot be read offers no profiles
         profiled.WhenAnyValue(f => f.OrNull).Skip(1).Throttle(Settling.Delay, settle)
             .Latest((path, _) => Task.Run(() => Read(path, profiles)))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Profiles = a.Result ?? []);
     }
 

@@ -112,7 +112,6 @@ internal sealed class MainWindowViewModel : ReactiveObject
             .Latest((s, cancel) => s is null
                 ? Task.FromResult<(IReadOnlyList<PatcherManifest> Rules, IReadOnlyList<IImporter> Importers)>(([], []))
                 : Task.Run(() => (s.RuleSources, (IReadOnlyList<IImporter>)[.. s.Patchers.Importers]), cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(found =>
             {
                 if (found.Error is { } error)

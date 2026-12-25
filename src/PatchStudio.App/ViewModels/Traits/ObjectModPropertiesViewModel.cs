@@ -43,11 +43,9 @@ internal sealed class ObjectModPropertiesViewModel : ReactiveObject, ISkippable,
         _subscriptions = new System.Reactive.Disposables.CompositeDisposable(
             this.WhenAnyValue(p => p.Name).Where(n => n is not null && !_loading)
                 .Latest((n, _) => use(n!))
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(a => Default(Reported(a) ?? ObjectModPropertyUse.None)),
             this.WhenAnyValue(p => p.FormKind)
                 .Latest((k, _) => k is null ? Task.FromResult<IReadOnlyList<RecordSummary>>([]) : forms(k.Kind))
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(a => ShowForms(Reported(a) ?? [])));
     }
 

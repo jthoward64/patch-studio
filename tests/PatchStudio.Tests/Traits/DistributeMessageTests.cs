@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Avalonia.Threading;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -39,5 +40,31 @@ public sealed class DistributeMessageTests
         await Ui.Until(() => distribute.Given.Choices.Count == 2, "the place's targets asked again").ConfigureAwait(true);
 
         distribute.Message.ShouldBe(Formats.Format(Formats.DistributeBadNumber, Strings.DistributeLevel, short.MaxValue));
+    });
+
+    [Fact]
+    public Task APlacesTargetsArrivingAsAnotherPlaceIsPickedAreNotOfferedThere() => Headless.Run(() =>
+    {
+        // completed inline, so the answer is on its way to the UI thread once SetResult returns
+        List<TaskCompletionSource<IReadOnlyList<(DistributePick, string)>>> asked = [];
+        using var distribute = new DistributeViewModel(
+            (_, _) =>
+            {
+                asked.Add(new());
+                return asked[^1].Task;
+            },
+            (_, _) => Task.FromResult<IReadOnlyList<DistributeSuggestion>>([]),
+            _ => Task.CompletedTask,
+            (_, _) => Task.CompletedTask);
+        distribute.Show(new DistributeState("Armor", [FormKey.Factory("000800:Armory.esp")], [DistributionPlace.LeveledList, DistributionPlace.Container], [], target => target.ToString()));
+        var answer = new Thread(() => asked[0].SetResult([(new DistributePick(null, Into: FormKey.Factory("000801:Skyrim.esm"), IntoType: "LeveledItem"), "LItemHelmets")]));
+        answer.Start();
+        answer.Join();
+
+        distribute.Place = distribute.Places[1];
+        Dispatcher.UIThread.RunJobs();
+
+        distribute.Given.Choices.ShouldBeEmpty();
+        return Task.CompletedTask;
     });
 }

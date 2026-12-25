@@ -50,7 +50,6 @@ internal sealed class RulesViewModel : ReactiveObject, IDisposable
         var wanted = targets.CombineLatest(shown, this.WhenAnyValue(r => r.ShowsAll)).Where(t => t.Second).Select(t => (Target: t.First, All: t.Third));
         _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.RulesWorking));
         _subscriptions.Add(wanted.Latest((w, cancel) => w.All ? Installed() : RowsAsync(session(), w.Target, cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 _unfiltered = a.Result ?? [];

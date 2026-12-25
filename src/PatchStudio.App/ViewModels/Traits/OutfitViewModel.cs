@@ -316,7 +316,6 @@ internal sealed class OutfitViewModel : ReactiveObject, IDisposable
         var last = 0;
         _subscriptions.Add(reads.Select((request, index) => (Request: request, Number: last = index + 1))
             .Latest((r, cancel) => read(r.Request, cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             // cancelling does not call back an answer already on its way to the UI thread
             .Where(a => a.Request.Number == last)
             .Subscribe(a =>

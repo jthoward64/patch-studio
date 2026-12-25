@@ -43,7 +43,6 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
         Given = new RecordChips<DistributePick>(Strings.DistributeGiven, Strings.DistributeTakeBackNamed, Strings.DistributeGiveRestNamed, SetAsync);
         _choosing = _wanted
             .Latest((p, _) => p.Place is { } place ? choices(p.Type, place) : Task.FromResult<IReadOnlyList<(DistributePick, string)>>([]))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 _choices = a.Result ?? [];
@@ -55,7 +54,6 @@ internal sealed class DistributeViewModel : ReactiveObject, IDisposable
             });
         _suggesting = _placing
             .Latest((p, _) => p.Records.Count > 0 ? suggested(p.Type, p.Records) : Task.FromResult<IReadOnlyList<DistributeSuggestion>>([]))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 _suggestions = a.Result ?? [];

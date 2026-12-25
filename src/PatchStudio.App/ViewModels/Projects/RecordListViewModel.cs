@@ -140,12 +140,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
             .Do(k => (Reading, Error, Unreadable) = (Formats.Format(Formats.Reading, k!.Name), null, null))
             .Latest((k, _) => read(k!));
         _subscriptions.Add(loads
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => Show(a.Result, ProblemText.Optional(a.Error))));
         _subscriptions.Add(this.WhenAnyValue(l => l.StackSameMeshes, l => l.MatchTextures).Skip(1).Subscribe(_ => _stackRequests.OnNext(Unit.Default)));
         _subscriptions.Add(_stackRequests.Select(_ => ++_stacksAsked).Do(_ => Stacking = true)
             .Latest((_, _) => StacksOf(stacks))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 Error = ProblemText.Optional(a.Error) ?? Error;
@@ -153,7 +151,6 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
                 Stacking = a.Request != _stacksAsked;
             }));
         _subscriptions.Add(_listRequests.Latest((request, _) => ListedOf(listed, request.Records))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => ShowListed(a.Request, a.Result, ProblemText.Optional(a.Error))));
     }
 

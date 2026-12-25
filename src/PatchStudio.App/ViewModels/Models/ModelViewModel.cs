@@ -24,7 +24,7 @@ internal sealed class ModelViewModel : ReactiveObject, ISubjectPanel
     public ModelViewModel(Func<string, int, Task<DdsImage?>> texture, Action<string> open)
     {
         OpenTexture = ReactiveCommand.Create(open);
-        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is null ? null : await r.ModelsAsync().ConfigureAwait(false)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is null ? null : await r.ModelsAsync().ConfigureAwait(false)).Subscribe(a =>
         {
             Working = false;
             var models = a.Result ?? [];

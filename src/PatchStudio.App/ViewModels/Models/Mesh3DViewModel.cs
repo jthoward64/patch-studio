@@ -46,7 +46,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
             .Latest(async (r, _) => r is not null
                 ? (Files: await r.MeshesAsync().ConfigureAwait(false), Body: await r.BodyAsync().ConfigureAwait(false))
                 : (Files: [], Body: []));
-        _subscriptions.Add(lists.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(lists.Subscribe(a =>
         {
             _listError = ProblemText.Optional(a.Error) ?? (a.Request is null ? Strings.InspectorEmpty : null);
             _body = a.Result.Body ?? [];
@@ -106,7 +106,7 @@ internal sealed class Mesh3DViewModel : ReactiveObject, ISubjectPanel
             ]).ConfigureAwait(false);
             return (IReadOnlyList<WeightedPart>)[.. parts.SelectMany(p => p)];
         });
-        _subscriptions.Add(drawings.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(drawings.Subscribe(a =>
         {
             var framed = a.Result is { Count: > 0 } && a.Request is { } group && _shown is { Look: not null, Key: var key } ? (key, group.Kind) : default((object, MeshChoice)?);
             (KeepsView, _framed) = (framed is not null && framed.Equals(_framed), framed);

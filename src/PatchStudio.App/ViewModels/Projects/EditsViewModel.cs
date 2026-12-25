@@ -44,7 +44,6 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             .DistinctUntilChanged(t => t.Given).Select(t => t.Target);
         _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.EditsWorking));
         _subscriptions.Add(wanted.Latest((source, cancel) => RowsAsync(session(), source, cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a =>
             {
                 (Rows, SelectedRows) = (a.Result ?? [], []);

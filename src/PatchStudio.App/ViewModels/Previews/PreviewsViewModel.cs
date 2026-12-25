@@ -19,7 +19,7 @@ internal sealed class PreviewsViewModel : ReactiveObject, IDisposable
     /// <param name="files">Reads icons.</param>
     public PreviewsViewModel(IconFiles files)
     {
-        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is null ? null : await r.PreviewAsync().ConfigureAwait(false)).ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(a =>
+        _subscriptions.Add(_requests.Requests.Do(_ => Working = true).Latest(async (r, _) => r is null ? null : await r.PreviewAsync().ConfigureAwait(false)).Subscribe(a =>
         {
             Working = false;
             var shown = a.Result?.Shown ?? [];

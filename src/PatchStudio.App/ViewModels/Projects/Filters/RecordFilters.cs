@@ -291,12 +291,10 @@ internal sealed class RecordFilters : ChipFilters
         // the rows are marked on the UI thread, and reading the facets that read the rows takes long on a large list
         _subscriptions.Add(asked
             .Latest((ask, cancel) => Task.Run(() => Count(ask, cancel), cancel))
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(a => ShowCounts(a.Request.Scope?.Listed, a.Result, ProblemText.Optional(a.Error))));
         return asked
             .Do(a => (Preparing, Finding) = (true, Unready(a) is { } chip ? Formats.Format(Formats.ChipFinding, chip.Text) : null))
             .Latest<Ask, Prepared>(Prepare)
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Select(a =>
             {
                 (Preparing, Finding, Measuring) = (false, null, null);

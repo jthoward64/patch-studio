@@ -87,15 +87,16 @@ public sealed class LayersPanelTests
         session.AddLayer(_ => new RulesLayer("spid", "spid", "spid"));
         layers.Refresh();
         await Ui.Until(() => layers.Sections.Any(s => s.Target == "spid"), "the SPID section").ConfigureAwait(true);
-        await Task.Delay(300, CancellationToken.None).ConfigureAwait(true);
+        await layers.InstalledFound.ConfigureAwait(true);
         session.Edit(p => LayerOperations.Delete(p, "spid"));
         session.Edit(p => p with { PluginsOnly = true });
         await session.Settled().ConfigureAwait(true);
 
         layers.Refresh();
+        var earlier = layers.InstalledFound;
         session.AddLayer(_ => new RulesLayer("spid", "spid", "spid"));
         layers.Refresh();
-        await Task.Delay(500, CancellationToken.None).ConfigureAwait(true);
+        await Task.WhenAll(earlier, layers.InstalledFound).ConfigureAwait(true);
         await Ui.Until(() => InstalledOf("kid").Count == 0, "KID's installed file hidden").ConfigureAwait(true);
 
         InstalledOf("spid").ShouldBeEmpty();

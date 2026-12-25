@@ -50,6 +50,7 @@ public sealed class CachesViewModelTests
         try
         {
             var caches = new CachesViewModel(root, () => { });
+            await caches.Measured.ConfigureAwait(true);
             await caches.Clear.Execute().ToTask().ConfigureAwait(true);
             caches.Left.ShouldNotBeNull().ShouldContain("1");
         }
@@ -96,7 +97,7 @@ public sealed class CachesViewModelTests
     });
 
     [Fact]
-    public Task AFolderThatCannotBeReadShowsNoSize() => Headless.Run(async () =>
+    public Task AFolderThatCanNoLongerBeReadShowsNoSize() => Headless.Run(async () =>
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "a folder's mode keeps it from being read");
         using var tree = new TempTree();
@@ -104,11 +105,13 @@ public sealed class CachesViewModelTests
         tree.File("cache/locked/mesh-shape.bin", "x");
         var locked = tree.Path("cache/locked");
 
+        var caches = new CachesViewModel(root, () => { });
+        await caches.Measured.ConfigureAwait(true);
+        caches.Summary.ShouldContain(root);
         Mode(locked, UnixFileMode.None);
         try
         {
-            var caches = new CachesViewModel(root, () => { });
-            await caches.Measured.ConfigureAwait(true);
+            await caches.Clear.Execute().ToTask().ConfigureAwait(true);
             caches.Summary.ShouldBeEmpty();
         }
         finally

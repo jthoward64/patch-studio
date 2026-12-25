@@ -474,7 +474,6 @@ public sealed class RecordListViewModelTests
         (records.Search, records.Resolving, records.Filters.Chips.Count).ShouldBe(("kw:gate", false, 0));
 
         var submitting = records.SubmitSearch();
-        await Task.Delay(200, TestContext.Current.CancellationToken).ConfigureAwait(true);
         Dispatcher.UIThread.RunJobs();
         (submitting.IsCompleted, records.Resolving, records.Filters.Chips.Count).ShouldBe((false, true, 0));
         read.SetResult();

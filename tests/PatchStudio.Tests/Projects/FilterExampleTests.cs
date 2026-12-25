@@ -47,9 +47,11 @@ public sealed class FilterExampleTests
         }
         await Chips.Shows(project, "every armor with no chips", "[Armor] Field Coat", "[Armor] Sakr Coat", "Plain Coat", "[Armor] Mutant Coat", "[Armor] Ring", "[Armor] Belted Coat")
             .ConfigureAwait(true);
+        var filtered = 0;
+        records.PropertyChanged += (_, e) => filtered += e.PropertyName == nameof(records.NoneListed) ? 1 : 0;
         records.Search = "-only:acc";
-        await Task.Delay(400, TestContext.Current.CancellationToken).ConfigureAwait(true);
-        await Ui.Until(() => records.Rows.Count == 6, "a filter being typed to leave the list as it is").ConfigureAwait(true);
+        await Ui.Until(() => filtered > 0, "the list filtered again once typing pauses").ConfigureAwait(true);
+        records.Rows.Count.ShouldBe(6);
         foreach (var typed in Typed)
         {
             records.Search = typed;

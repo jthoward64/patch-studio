@@ -78,7 +78,7 @@ public sealed class RecordStepTests
         }
 
         Forward();
-        await Task.Delay(200, TestContext.Current.CancellationToken).ConfigureAwait(true);
+        Dispatcher.UIThread.RunJobs();
         list.Selected!.Record.EditorId.ShouldBe("Amulet");
 
         gated.Release();

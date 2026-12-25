@@ -678,10 +678,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     private void Stale()
     {
         _staleWanted = !IsShown;
+        StaleFound = Task.CompletedTask;
         if (IsShown && _session() is { } session)
         {
             var (stale, unused, builds) = (Restart(ref _stalePass), Restart(ref _unusedPass), Restart(ref _buildPass));
-            StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)], stale).Watched(stale);
+            StaleFound = StaleAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.Run is not null)], stale);
+            StaleFound.Watched(stale);
             UnusedAsync(session, [.. Sections.SelectMany(Rows)], unused).Watched(unused);
             BuildsAsync(session, [.. Sections.SelectMany(Rows).Where(r => r.IsBuilt)], builds).Watched(builds);
         }
@@ -992,7 +994,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             }, session, s)),
         ];
         var refresh = ++_refreshes;
-        _ = Task.Run(() => sections.Select(s => (s.Target, Found: session.InstalledAround(s))).ToList()).ContinueWith(
+        InstalledFound = Task.Run(() => sections.Select(s => (s.Target, Found: session.InstalledAround(s))).ToList()).ContinueWith(
             t =>
             {
                 if (refresh != _refreshes || !ReferenceEquals(_installedFor, session))
@@ -1016,6 +1018,12 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             TaskScheduler.FromCurrentSynchronizationContext());
         _staleRequests.OnNext(Unit.Default);
     }
+
+    /// <summary>Ends once the installed files are found for the layers as last read.</summary>
+    public Task InstalledFound { get; private set; } = Task.CompletedTask;
+
+    /// <summary>Ends once the staleness last asked for is worked out; at once when it waits for the panel to be in view.</summary>
+    public Task StaleFound { get; private set; } = Task.CompletedTask;
 
     /// <summary>Whether the panel is in view; which generated layers are stale is worked out only then.</summary>
     public bool IsShown

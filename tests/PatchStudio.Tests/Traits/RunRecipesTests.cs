@@ -379,11 +379,14 @@ public sealed class RunRecipesTests
         Row().Made.ShouldBe(Formats.Format(Formats.LayersRunFrom, "r:marks", made.Run.Version));
         Row().IsStale.ShouldBeFalse();
         // out of view, staleness is left until the panel shows
+        await Ui.Until(() => project.Layers.StaleFound != Task.CompletedTask, "the staleness worked out in view").ConfigureAwait(true);
         project.Layers.IsShown = false;
+        var inView = project.Layers.StaleFound;
         session.Activate(hand);
         await project.Act.Execute([new AddRule(new Edit(fixture.Armor, new SetName("Changed")))]).ToTask().ConfigureAwait(true);
         project.Layers.Refresh();
-        await Task.Delay(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken).ConfigureAwait(true);
+        await Ui.Until(() => project.Layers.StaleFound != inView, "the staleness asked for").ConfigureAwait(true);
+        await project.Layers.StaleFound.ConfigureAwait(true);
         Row().IsStale.ShouldBeFalse();
         project.Layers.IsShown = true;
         await Ui.Until(() => Row().IsStale, "the run's layer stale").ConfigureAwait(true);

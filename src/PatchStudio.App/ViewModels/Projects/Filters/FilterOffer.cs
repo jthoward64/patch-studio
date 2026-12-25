@@ -37,6 +37,9 @@ internal class FilterOffer(
     /// <summary>Whether it is a saved value the records listed were read for and found without, so it matches none of them.</summary>
     public bool IsMissing { get; protected init; }
 
+    /// <summary>Whether it is a saved value still to be looked for, so which records it matches is not known.</summary>
+    public bool IsUnread => Saved is not null && !IsMissing;
+
     /// <summary>What a saved filter keeps of it.</summary>
     public SavedValue ToSaved() => Saved ?? new(KeyText(key), Label);
 

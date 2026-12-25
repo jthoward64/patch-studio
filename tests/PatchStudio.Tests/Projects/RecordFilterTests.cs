@@ -6,7 +6,9 @@ using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Records;
+using PatchStudio.Core.Records.Sets;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Projects.Filters;
 using Shouldly;
@@ -164,6 +166,53 @@ public sealed class RecordFilterTests
         scopes.OnNext(new FilterScope(weapons, 0, 0, true, [sword]));
         (await typed.ConfigureAwait(true)).ShouldNotBeNull().Problem.ShouldBeNull();
         filters.Chips.Count(c => c.Kind == FilterKinds.Plugin).ShouldBe(2);
+    });
+
+    [Theory]
+    [InlineData("its values")]
+    [InlineData("its sets")]
+    [InlineData("the counts")]
+    public Task ASavedValueNothingIsFoundOutAboutIsMarkedMissingAndTheListWaitsOnItNoLonger(string failing) => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        var armors = RecordCatalog.Read(GameData.Load(game.Write().Open().Source), Armor);
+        var cuirass = new RecordRowViewModel(Armor, armors.Records.Single(), new Dictionary<int, string>());
+        var asked = new TaskCompletionSource();
+        async Task<T> Fail<T>()
+        {
+            await asked.Task.ConfigureAwait(false);
+            throw new InvalidOperationException("nothing could be read");
+        }
+        var failures = new List<string>();
+        using var filters = new RecordFilters(
+            StubLookups.With(facts: failing == "its values" ? (_, _, _) => Fail<RecordFacts>() : null, sameSet: failing == "its sets" ? _ => Fail<IReadOnlyList<ArmorSet>>() : null),
+            new Dictionary<int, string>(), [], failures.Add);
+        filters.Show(armors);
+        using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(armors, 0, 0, true, [cuirass]));
+        var answers = 0;
+        using var tests = filters.Tests(scopes).Subscribe(_ => answers++);
+        await Ui.Until(() => answers == 1, "the list with no filter").ConfigureAwait(true);
+
+        filters.Apply(new SavedFilter("", [failing == "its sets"
+            ? new SavedChip("sameSet", false, [new SavedValue(cuirass.Record.FormKey.ToString(), "Same set")])
+            : new SavedChip("keyword", false, [new SavedValue("ArmorHeavy", "ArmorHeavy")])]));
+        if (failing == "the counts")
+        {
+            filters.Add(new RecordOffer(FilterKinds.Plugin, "Failing", "Failing", new GatedTest(_ =>
+            {
+                asked.Task.Wait(TestContext.Current.CancellationToken);
+                throw new InvalidOperationException("nothing could be read");
+            })));
+        }
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        (answers, filters.Preparing).ShouldBe((1, true));
+
+        asked.SetResult();
+
+        await Ui.Until(() => answers > 1 && !filters.Preparing, "the list filtered", () => $"{answers} answers, {string.Join("; ", failures)}").ConfigureAwait(true);
+        filters.Chips[0].Missing.ShouldNotBeNull();
+        failures.ShouldContain(f => f.Contains("nothing could be read", StringComparison.Ordinal));
     });
 
     // a value whose test is the one given

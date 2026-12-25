@@ -23,6 +23,8 @@ internal sealed class GridSelection<TRow>
     private INotifyCollectionChanged? _view;
     // the row that last left the grid from its end
     private object? _leftEnd;
+    // rows leaving the grid, which then selects one row itself, dropping others still listed
+    private bool _leaving;
 
     /// <param name="grid">The grid, its DataContext the list.</param>
     public GridSelection(DataGrid grid)
@@ -54,8 +56,11 @@ internal sealed class GridSelection<TRow>
     }
 
     // told in the order shown, before the grid selects another row
-    private void Left(object? sender, NotifyCollectionChangedEventArgs e) =>
+    private void Left(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _leaving = e.Action == NotifyCollectionChangedAction.Remove;
         _leftEnd = e is { Action: NotifyCollectionChangedAction.Remove, OldItems: [.., var last] } && e.OldStartingIndex == _grid.CollectionView?.Cast<object>().Count() ? last : null;
+    }
 
     /// <summary>Shows the list's selection from now on; none when null.</summary>
     public void Follow(IRowList<TRow>? list)
@@ -144,6 +149,7 @@ internal sealed class GridSelection<TRow>
     // once for a run of changes
     private void Relisted(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        _leaving = false;
         if (!_reselecting)
         {
             _reselecting = true;
@@ -238,6 +244,14 @@ internal sealed class GridSelection<TRow>
         _picking = true;
         try
         {
+            // shown in the grid again once the rows have left
+            if (_leaving && list.SelectedRows.Where(r => _grid.CollectionView?.Contains(r) == true).ToList() is { Count: > 0 } left)
+            {
+                list.StaysOn = 0;
+                list.SelectedRows = left;
+                list.Selected = list.Selected is { } focused && left.Contains(focused) ? focused : left[0];
+                return;
+            }
             list.StaysOn = StaysOn(list);
             list.SelectedRows = [.. _grid.SelectedItems.OfType<TRow>()];
             list.Selected = _grid.SelectedItem as TRow;

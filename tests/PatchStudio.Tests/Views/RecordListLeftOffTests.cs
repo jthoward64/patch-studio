@@ -8,6 +8,8 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
+using PatchStudio.Settings;
 using PatchStudio.ViewModels.Projects.Filters;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.Projects;
@@ -114,7 +116,6 @@ public sealed class RecordListLeftOffTests
         var window = new Window { Width = 1000, Height = 400, Content = new RecordListView { DataContext = list } };
         window.Show();
         var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
-        // as a restored chip whose values are still being read lists nothing
         list.Search = "nothing matches this";
         await Ui.Until(() => list.Rows.Count == 0, "nothing listed").ConfigureAwait(true);
 
@@ -127,6 +128,115 @@ public sealed class RecordListLeftOffTests
         list.SelectedRows.ShouldBe(picked, ignoreOrder: true);
         window.Close();
     });
+
+    [Theory]
+    [InlineData("plugin", "Armory.esp")]
+    [InlineData("keyword", "ArmorHeavy")]
+    public Task RecordsReadAgainKeepTheSelectionTheFilterLeavesListed(string kind, string value) => Headless.Run(async () =>
+    {
+        using var game = Filtered();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 40, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var window = new Window { Width = 1000, Height = 400, Content = new RecordListView { DataContext = list } };
+        window.Show();
+        list.Filters.Apply(new SavedFilter("", [new SavedChip(kind, false, [new SavedValue(value, value)])]));
+        await Ui.Until(() => list.Rows.Count == 20, "the list filtered", () => $"{list.Rows.Count} rows").ConfigureAwait(true);
+        var picked = list.Rows.Where(r => r.Name is "Armor 04" or "Armor 06").ToList();
+        (list.Selected, list.SelectedRows) = (picked[0], picked);
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        await Ui.Until(() => grid.SelectedItems.Count == 2, "the two selected").ConfigureAwait(true);
+
+        // as a modlist changed on disk reads them
+        await list.MoveAsync().ConfigureAwait(true);
+
+        await Ui.Until(() => list.Rows.Count == 20 && !list.Rows.Contains(picked[0]) && !list.Working && grid.SelectedItems.Count == 2, "the two selected still",
+            () => $"{list.Rows.Count} rows, {grid.SelectedItems.Count} in the grid, {list.SelectedRows.Count} in the list").ConfigureAwait(true);
+        list.SelectedRows.Select(r => r.Name).Order().ShouldBe(["Armor 04", "Armor 06"]);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("plugin", "Armory.esp")]
+    [InlineData("keyword", "ArmorHeavy")]
+    public Task AReopenedProjectKeepsTheSelectionItsFilterLeavesListed(string kind, string value) => Headless.Run(async () =>
+    {
+        using var game = Filtered();
+        var modlist = game.Write();
+        var files = new LeftOffFiles(TestTemp.Path("leftoff"));
+        var path = game.Tree.Path("Filtered.patchstudio");
+        List<FormKey> picked;
+        using (var first = ProjectSetup.Open(modlist, path: path, leftOff: files))
+        {
+            await Ui.Until(() => first.Session is not null && first.Records!.Rows.Count == 40, "the armors listed").ConfigureAwait(true);
+            picked = [.. first.Records!.Rows.Where(r => r.Name is "Armor 04" or "Armor 06").Select(r => r.Record.FormKey)];
+        }
+        var none = new TabLeftOff(PatchStudio.ViewModels.Projects.TraitsDocumentView.Traits, false, false);
+        files.Save(path, new LeftOff(new RecordsLeftOff("Armor", new SavedFilter("", [new SavedChip(kind, false, [new SavedValue(value, value)])]), "", picked, picked[0], null, null), none, [], null, null));
+
+        using var project = ProjectSetup.Open(modlist, kind: null, path: path, leftOff: files);
+        await Ui.Until(() => project.Records is not null, "the list").ConfigureAwait(true);
+        var list = project.Records!;
+        var window = new Window { Width = 1000, Height = 400, Content = new RecordListView { DataContext = list } };
+        window.Show();
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+
+        await Ui.Until(() => list.Filters.Chips.Count == 1 && list.Rows.Count == 20 && !list.Working && grid.SelectedItems.Count == 2, "the two selected as left",
+            () => $"{list.Rows.Count} rows, {grid.SelectedItems.Count} in the grid, {list.SelectedRows.Count} in the list").ConfigureAwait(true);
+        list.SelectedRows.Select(r => r.Record.FormKey).ShouldBe(picked, ignoreOrder: true);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(150)]
+    public Task ASearchThatLeavesTheSelectedRowsListedKeepsThemSelected(int others) => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        for (var i = 0; i < others; i++)
+        {
+            armory.Armors.AddNew("Boots" + i.ToString("000", CultureInfo.InvariantCulture)).Name = "Boots " + i.ToString("000", CultureInfo.InvariantCulture);
+            armory.Armors.AddNew("Helmet" + i.ToString("000", CultureInfo.InvariantCulture)).Name = "Helmet " + i.ToString("000", CultureInfo.InvariantCulture);
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 2 * others, "the armors listed").ConfigureAwait(true);
+        var list = project.Records!;
+        var window = new Window { Width = 1000, Height = 400, Content = new RecordListView { DataContext = list } };
+        window.Show();
+        var grid = window.GetVisualDescendants().OfType<DataGrid>().Single(g => g.Name == "Records");
+        Dispatcher.UIThread.RunJobs();
+        // as clicked in the grid
+        var picked = list.Rows.Where(r => r.Name is "Helmet 004" or "Helmet 006").ToList();
+        grid.SelectedItem = picked[0];
+        grid.SelectedItems.Add(picked[1]);
+        await Ui.Until(() => list.SelectedRows.Count == 2, "the two picked").ConfigureAwait(true);
+
+        list.Search = "Helmet";
+        await Ui.Until(() => list.Rows.Count == others, "narrowed").ConfigureAwait(true);
+        Dispatcher.UIThread.RunJobs();
+
+        (grid.SelectedItems.Count, list.SelectedRows.Count).ShouldBe((2, 2));
+        window.Close();
+    });
+
+    // the even armors in one plugin with a keyword, the odd in another without
+    private static SkyrimMo2 Filtered()
+    {
+        var game = new SkyrimMo2();
+        var (smithy, armory) = (game.Mod("Smithy"), game.Mod("Armory"));
+        var heavy = armory.Keywords.AddNew("ArmorHeavy");
+        for (var i = 0; i < 40; i++)
+        {
+            var armor = (i % 2 == 0 ? armory : smithy).Armors.AddNew("Armor" + i.ToString("00", CultureInfo.InvariantCulture));
+            armor.Name = "Armor " + i.ToString("00", CultureInfo.InvariantCulture);
+            if (i % 2 == 0)
+            {
+                (armor.Keywords ??= []).Add(heavy);
+            }
+        }
+        return game;
+    }
 
     private static string? TopRow(DataGrid grid) =>
         grid.GetVisualDescendants().OfType<DataGridRow>().Where(r => r.IsVisible && r.Bounds.Bottom > r.Bounds.Height / 2).OrderBy(r => r.Bounds.Top)

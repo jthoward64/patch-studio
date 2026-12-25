@@ -151,6 +151,7 @@ internal sealed class RecordFilters : ChipFilters
         catch (Exception e) when (e is not OperationCanceledException)
         {
             _fail(Formats.Format(Formats.ChipFailed, chip.Text, ProblemText.Of(e)));
+            chip.Replace(standing, RecordOffer.Placeholder(FilterKinds.SameSet, saved, missing: true));
         }
     }
 
@@ -162,13 +163,13 @@ internal sealed class RecordFilters : ChipFilters
     {
         foreach (var chip in Chips.ToList())
         {
-            foreach (var value in chip.Values.Where(v => v is { Saved: not null, IsMissing: false }).ToList())
+            foreach (var value in chip.Values.Where(v => v.IsUnread).ToList())
             {
                 if (Found(chip.Kind, value.Saved!) is { } found)
                 {
                     chip.Replace(value, found);
                 }
-                else if (Reads.Kinds.ContainsKey(chip.Kind))
+                else if (Reads.Failure is not null || Reads.Kinds.ContainsKey(chip.Kind))
                 {
                     chip.Replace(value, RecordOffer.Placeholder(chip.Kind, value.Saved!, missing: true));
                 }
@@ -331,6 +332,7 @@ internal sealed class RecordFilters : ChipFilters
         if (counted is null)
         {
             Reads = Reads with { Failure = error };
+            Settle();
             return;
         }
         foreach (var failed in counted.Errors)
@@ -365,6 +367,11 @@ internal sealed class RecordFilters : ChipFilters
         if (ask.Scope is not { } scope || ask.Chips.Count == 0)
         {
             return new Prepared(_ => true, []);
+        }
+        // the rows stay as they are until its value is read or marked missing, either of which asks again
+        if (ask.Chips.Any(c => c.Values.Any(v => v.IsUnread)))
+        {
+            await Task.Delay(Timeout.Infinite, cancel).ConfigureAwait(false);
         }
         var prepared = await PrepareAll(scope, ask.Chips, cancel).ConfigureAwait(false);
         List<Func<RecordRowViewModel, bool?>> tests = [.. prepared.Select(p => p.Test).OfType<Func<RecordRowViewModel, bool?>>()];

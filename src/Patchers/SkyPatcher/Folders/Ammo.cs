@@ -43,7 +43,7 @@ internal sealed class Ammo : ScanFolder
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),
         .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
-        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stof),
+        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stod, SkyPatcherValues.Value),
         .. line.ValueActions("model", "alternateTexturesClear"),
         .. line.ListActions(Bounds.AlternateTextures),
         .. line.ValueActions("speed", "speedMult", "range", "rangeMult", "gravity", "gravityMult"),

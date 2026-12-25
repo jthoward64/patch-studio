@@ -15,12 +15,19 @@ internal static class SkyPatcherFormat
     public const string Root = "SKSE/Plugins/SkyPatcher";
     public const string Settings = "SKSE/Plugins/SkyPatcher.ini";
 
+    private static readonly RecordField[] Whole =
+        [RecordField.Value, RecordField.ArmorRating, RecordField.CritDamage, RecordField.BaseCost, RecordField.EnchantmentAmount, RecordField.ChanceNone];
+
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
         ["Armor"] = Scanned(Item<Armor>("Armor", ("damageResist", RecordField.ArmorRating)) with { BipedSlots = true, SlotKey = "restrictToBipedSlots" }),
-        ["Weapon"] = Scanned(Item<Weapon>("Weapon", ("attackDamage", RecordField.Damage), ("critDamage", RecordField.CritDamage), ("speed", RecordField.Speed),
+        ["Weapon"] = Scanned(Item<Weapon>(
+            "Weapon", ("attackDamage", RecordField.Damage), ("critDamage", RecordField.CritDamage), ("speed", RecordField.Speed),
             ("reach", RecordField.Reach), ("rangeMin", RecordField.RangeMin), ("rangeMax", RecordField.RangeMax), ("stagger", RecordField.Stagger),
-            ("critPercentMult", RecordField.CritChanceMult))),
+            ("critPercentMult", RecordField.CritChanceMult)) with
+        {
+            WholeFields = [.. Whole, RecordField.Damage],
+        }),
         ["Ammunition"] = Of<Ammo>("Ammunition") with
         {
             AddsKeywords = true,
@@ -136,7 +143,7 @@ internal static class SkyPatcherFormat
     };
 
     // a record type as the folder SkyPatcher reads it from names and switches it
-    private static RuleType Of<TFolder>(string recordType) where TFolder : SkyPatcherFolder => SkyPatcherRules.Folders.OfType<TFolder>().Single().Type(recordType);
+    private static RuleType Of<TFolder>(string recordType) where TFolder : SkyPatcherFolder => SkyPatcherRules.Folders.OfType<TFolder>().Single().Type(recordType) with { WholeFields = Whole };
 
     // an inventory item with keywords both ways, a name, weight and value
     private static RuleType Item<TFolder>(string recordType, params (string Key, RecordField Field)[] extra) where TFolder : SkyPatcherFolder =>

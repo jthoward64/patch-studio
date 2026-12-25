@@ -23,7 +23,7 @@ internal sealed class RobCoRules
 
     /// <summary>One line's filter as its folder reads it; null for a line that is not one rule, or that stops RobCo Patcher.</summary>
     public static RuleFilter? ReadFilter(string folderName, string line, IModlistContext modlist) =>
-        Folders.FirstOrDefault(f => f.Name == folderName) is { } folder && new RobCoText(line) is var text && !folder.Aborts(text)
+        Folders.FirstOrDefault(f => f.Name == folderName) is { } folder && new RobCoText(line) is var text && !folder.AbortsReading(text) && !folder.AbortsApplying(text)
         && folder.Read(new RobCoLineReader(text, modlist)).ToList() is [var rule]
             ? rule.Filter
             : null;
@@ -57,21 +57,26 @@ internal sealed class RobCoRules
         return rules;
     }
 
-    // false when a line throws in RobCo, which ends its run (main.cpp:552-556)
+    // false when a line throws in RobCo, which ends its run (main.cpp:552-556); it reads the whole file before it applies a line (object_armors.cpp:590-603)
     private bool ReadFile(IModlistContext modlist, RobCoFolder folder, string path, List<Rule> read)
     {
         // text mode turns CRLF into LF; a lone CR stays in the line
-        var lines = RuleText.Read(modlist, path).Split('\n');
-        for (var i = 0; i < lines.Length; i++)
+        var lines = RuleText.Read(modlist, path).Split('\n')
+            .Select((l, i) => (Line: l is [.., '\r'] ? l[..^1] : l, Source: new RuleSource(path, i + 1)))
+            .Where(l => l.Line.Length > 0 && l.Line[0] != '/')
+            .Select(l => (Text: new RobCoText(l.Line), l.Source))
+            .ToList();
+        foreach (var (text, source) in lines)
         {
-            var line = lines[i] is [.., '\r'] ? lines[i][..^1] : lines[i];
-            var source = new RuleSource(path, i + 1);
-            if (line.Length == 0 || line[0] == '/')
+            if (folder.AbortsReading(text))
             {
-                continue;
+                _problems.Add(UnreadReason.Failing(Strings.UnreadableNumberInFile), source.ToString());
+                return false;
             }
-            var text = new RobCoText(line);
-            if (folder.Aborts(text))
+        }
+        foreach (var (text, source) in lines)
+        {
+            if (folder.AbortsApplying(text))
             {
                 _problems.Add(UnreadReason.Failing(Strings.UnreadableNumber), source.ToString());
                 return false;

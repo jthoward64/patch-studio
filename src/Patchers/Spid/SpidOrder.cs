@@ -21,14 +21,11 @@ internal static class SpidOrder
         // an exact string names a keyword in exact case; a partial one the first whose editor ID holds it in any case
         var byId = nodes.GroupBy(n => n.EditorId, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         SpidKeywordNode? Holding(string part) => nodes.FirstOrDefault(n => n.EditorId.Contains(part, StringComparison.OrdinalIgnoreCase));
-        var dependencies = nodes.ToDictionary(
-            n => n,
-            n => n.Lines.SelectMany(l => l.Entry.Strings.All.Concat(l.Entry.Strings.Not).Concat(l.Entry.Strings.Match).Select(s => byId.GetValueOrDefault(s))
-                    .Concat(l.Entry.Strings.Any.Select(Holding)))
-                .OfType<SpidKeywordNode>()
-                .Where(d => d != n)
-                .ToHashSet());
-        return DependencyOrder.Of(nodes, n => dependencies[n]);
+        var dependencies = nodes.SelectMany(n => n.Lines
+            .SelectMany(l => l.Entry.Strings.All.Concat(l.Entry.Strings.Not).Concat(l.Entry.Strings.Match).Select(s => byId.GetValueOrDefault(s)).Concat(l.Entry.Strings.Any.Select(Holding)))
+            .OfType<SpidKeywordNode>()
+            .Select(on => (Item: n, On: on)));
+        return DependencyOrder.Of(nodes, dependencies);
     }
 
     /// <summary>A keyword's editor ID: a loaded one's own, a created one's as written.</summary>

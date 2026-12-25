@@ -23,7 +23,7 @@ internal sealed class Ingestible : ScanFolder
 
     protected override IEnumerable<RuleFilter?> OwnExclusions(SkyPatcherLineReader line) => [MagicItem.Excluded(line)];
 
-    // value sets costOverride without the flag that makes the game use it (alch.cpp:690)
+    // value is the record's own, costOverride, whose flag it leaves as it is (alch.cpp:690)
     protected override IEnumerable<Change> Actions(SkyPatcherLineReader line) =>
     [
         .. line.AddKeywords(),
@@ -31,7 +31,7 @@ internal sealed class Ingestible : ScanFolder
         .. MagicItem.Changes(line, EffectKeys.Ingestible),
         .. MagicItem.Carried(line, EffectKeys.Ingestible),
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
-        .. line.ValueActions("value"),
+        .. line.Set("value", RecordField.Value, CNumbers.Stoi),
         .. line.Name(),
         .. line.ValueActions("model", "alternateTexturesClear"),
         .. line.ListActions(Bounds.AlternateTextures),

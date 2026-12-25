@@ -12,8 +12,11 @@ internal abstract class RobCoFolder : RuleFolder<RobCoLineReader>
     /// <summary>Whether a file named for a plugin is read only while that plugin is loaded.</summary>
     public virtual bool GatedByPlugin => true;
 
-    /// <summary>Whether RobCo throws reading the line, which ends its whole run.</summary>
-    public virtual bool Aborts(RobCoText text) => false;
+    /// <summary>Whether RobCo throws reading the line, which ends its whole run before it applies any line of the file.</summary>
+    public virtual bool AbortsReading(RobCoText text) => false;
+
+    /// <summary>Whether RobCo throws applying the line, which ends its whole run after the lines before it.</summary>
+    public virtual bool AbortsApplying(RobCoText text) => false;
 
     /// <summary>Whether a <c>form=number[~number]</c> list has a number <c>std::stof</c> cannot read.</summary>
     protected static bool BadNumbers(RobCoText text, string key, string pattern) =>

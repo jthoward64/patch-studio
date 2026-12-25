@@ -68,6 +68,31 @@ public sealed class FlmRuntimeLayerTests
     }
 
     [Fact]
+    public void ACopiedListIsCopiedWithWhatTheProjectPutInItButNotWhatFlmAdds()
+    {
+        var iron = _master.Armors.AddNew("IronHelmet");
+        var steel = _master.Armors.AddNew("SteelArmor");
+        var gloves = _master.Armors.AddNew("LeatherGloves");
+        var source = List("PS_Source", iron);
+        var target = List("PS_Target");
+        var grouped = List("PS_Grouped");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, _master);
+        modlist.Binary[Po3Tweaks.Path] = [];
+        modlist.Files["A_FLM.ini"] = """
+            Group = Copied|*PS_Source
+            FormList = PS_Source|LeatherGloves
+            FormList = PS_Target|*PS_Source
+            FormList = PS_Grouped|#Copied
+            """;
+        var layer = BuiltPatchers.Open("flm", modlist).RuntimeLayers.ShouldHaveSingleItem();
+        layer.Connect(new TestRecords(modlist, source, target, grouped) { Edits = [new Edit(source.FormKey, new AddToFormList(steel.FormKey))] });
+
+        Added(layer, modlist, source).ShouldBe([gloves.FormKey]);
+        Added(layer, modlist, target).ShouldBe([iron.FormKey, steel.FormKey]);
+        Added(layer, modlist, grouped).ShouldBe([iron.FormKey, steel.FormKey]);
+    }
+
+    [Fact]
     public void ReadsLooseDataFolderConfigsInByteOrderThenTheFlmFolderAndAnAliasOnlyFromItsOwnAndLaterFiles()
     {
         var list = List("PS_List");

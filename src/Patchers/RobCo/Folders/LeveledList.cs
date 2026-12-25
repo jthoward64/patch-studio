@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using System.Text.RegularExpressions;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
@@ -124,8 +123,7 @@ internal sealed class LeveledList : RobCoFolder
                 .Select(m => RobCoForms.Resolve(CText.Trim(m.Value), line.Modlist)).OfType<FormKey>().Select(f => new RemoveItem(f, First: true))
             : [];
 
+    // form~count, a strict integer of 0 or more (object_leveledLists.cpp:1023-1036)
     private static IEnumerable<Change> ContainerEntry(RobCoLineReader line, string[] entry) =>
-        RobCoForms.Resolve(entry[0], line.Modlist) is { } item && Strict(entry[1]) is { } count ? [new DistributeItem(item, Count: count)] : [];
-
-    private static short? Strict(string text) => short.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) ? value : null;
+        RobCoForms.Resolve(entry[0], line.Modlist) is { } item && StrictInt(entry[1]) is { } count and >= 0 ? [new DistributeItem(item, Count: count)] : [];
 }

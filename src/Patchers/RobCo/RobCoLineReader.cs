@@ -133,17 +133,22 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
     /// <param name="key">The key.</param>
     /// <param name="field">The field it sets.</param>
     /// <param name="parse">The <c>std::sto*</c> the key uses.</param>
-    /// <param name="range">Truncation and range of the field it writes; null to keep the value as parsed.</param>
+    /// <param name="range">Range the value must lie in before it is cut to a whole number; null to keep the value as parsed.</param>
     public IEnumerable<Change> Set(string key, RecordField field, Func<string, CNumber> parse, (double Min, double Max)? range = null) =>
         Number(key, parse, range) is { } value ? [new SetField(field, value)] : [];
 
     /// <summary>An amount added to a field.</summary>
-    public IEnumerable<Change> Add(string key, RecordField field, Func<string, CNumber> parse) =>
-        Number(key, parse, null) is { } value ? [new AddToField(field, value)] : [];
+    /// <param name="key">The key.</param>
+    /// <param name="field">The field it adds to.</param>
+    /// <param name="parse">The <c>std::sto*</c> the key uses.</param>
+    /// <param name="range">Range of the whole number the sum is cut to, one out of it changing nothing; null for a field that keeps fractions.</param>
+    public IEnumerable<Change> Add(string key, RecordField field, Func<string, CNumber> parse, (double Min, double Max)? range = null) =>
+        Number(key, parse) is { } value ? [new AddToField(field, value, Cut(range))] : [];
 
     /// <summary>A factor a field is multiplied by.</summary>
-    public IEnumerable<Change> Multiply(string key, RecordField field, Func<string, CNumber> parse) =>
-        Number(key, parse, null) is { } value ? [new MultiplyField(field, value)] : [];
+    /// <inheritdoc cref="Add"/>
+    public IEnumerable<Change> Multiply(string key, RecordField field, Func<string, CNumber> parse, (double Min, double Max)? range = null) =>
+        Number(key, parse) is { } value ? [new MultiplyField(field, value, Cut(range))] : [];
 
     /// <summary>Biped slots from a list of bit numbers.</summary>
     public IEnumerable<int> Slots(string key) => text.List(key).Select(RuleSlots.Read).OfType<int>();
@@ -163,7 +168,10 @@ internal sealed class RobCoLineReader(RobCoText text, IModlistContext modlist)
         {
             return value;
         }
-        var truncated = Math.Truncate(value);
-        return truncated >= bounds.Min && truncated <= bounds.Max ? truncated : null;
+        return value >= bounds.Min && value <= bounds.Max ? Math.Truncate(value) : null;
     }
+
+    // checkedInt32 and checkedUnsignedValue (object_ammos.cpp:8-14, object_armors.cpp:10-16)
+    private static WholeResult? Cut((double Min, double Max)? range) =>
+        range is { } bounds ? new WholeResult(MidpointRounding.ToZero, bounds.Min, bounds.Max, Rejects: true) : null;
 }

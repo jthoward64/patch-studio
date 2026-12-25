@@ -18,13 +18,11 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
     // the types KID looks through to an effect for keywords
     private static readonly HashSet<string> Carriers = ["Armor", "Weapon", "Ingestible", "Scroll", "Spell", "ObjectEffect", "Ingredient", "Book"];
 
-    private readonly HashSet<KidKeyword> _references = [];
-    private readonly List<string> _partials = [];
+    private readonly List<KidMention> _mentions = [];
     private KidRelatedForms? _related;
 
-    public IReadOnlySet<KidKeyword> References => _references;
-
-    public IReadOnlyList<string> Partials => _partials;
+    /// <summary>The keywords and partial strings of the entries KID keeps.</summary>
+    public IReadOnlyList<KidMention> Mentions => _mentions;
 
     /// <summary>Whether a filter looks through to the effect a record carries.</summary>
     public bool SeesEffects { get; private set; }
@@ -37,6 +35,12 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
 
     /// <summary>Lowercase partial strings one of which a record's texts must hold, when there are no exact entries; null when there are none to index by.</summary>
     public IReadOnlyList<string>? Needles { get; private set; }
+
+    // an entry read: the filter, the index key it can be found by, and the keyword or partial string it names
+    private readonly record struct Found(RuleFilter Filter, KidKey? Key = null, KidKeyword? Keyword = null, string? Partial = null)
+    {
+        public IEnumerable<KidMention> Mentions(bool negated, int group) => Keyword is null && Partial is null ? [] : [new KidMention(Keyword, Partial, negated, group)];
+    }
 
     /// <summary>Reads the field.</summary>
     /// <returns>Why KID skips the line; null when it does not.</returns>
@@ -63,6 +67,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             {
                 hadGroups = true;
                 List<RuleFilter> members = [];
+                List<KidMention> mentions = [];
                 KidKey? groupKey = null;
                 var valid = true;
                 foreach (var member in piece.Split('+').Select(m => m.Trim()).Where(m => m.Length > 0))
@@ -74,6 +79,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                         continue;
                     }
                     members.Add(negated ? new Negated(entry.Filter) : entry.Filter);
+                    mentions.AddRange(entry.Mentions(negated, groups.Count + 1));
                     // a record the group matches has every member it does not negate
                     groupKey ??= negated ? null : entry.Key;
                 }
@@ -81,6 +87,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                 if (valid && members.Count > 0)
                 {
                     groups.Add(new AllOf(members));
+                    _mentions.AddRange(mentions);
                     if (groupKey is { } key)
                     {
                         groupKeys?.Add(key);
@@ -94,6 +101,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             }
             var (exclusion, partialEntry, rest) = Prefixes(piece);
             var read = Entry(rest, partialEntry);
+            _mentions.AddRange(read?.Mentions(exclusion, 0) ?? []);
             if (exclusion)
             {
                 hadExcluded = true;
@@ -162,7 +170,7 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
     }
 
     // null for an entry KID drops; throws for one KID cannot parse
-    private (RuleFilter Filter, KidKey? Key)? Entry(string text, bool partial)
+    private Found? Entry(string text, bool partial)
     {
         // an entry holding .nif is sanitized as a path and, ending in .nif, compared with the lowered model (BaseFilters.cpp:18-20, BaseFilters.h:35,
         // ItemData.cpp:32-40, 240-262); one that does not end in it is left undecided
@@ -170,19 +178,18 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         {
             var path = KidModelPath.Sanitize(text);
             return path.EndsWith(".nif", StringComparison.Ordinal)
-                ? (new TextMatches(TextSource.Model, partial ? TextMatch.Contains : TextMatch.Equals, path, TextCase.AsciiInsensitive), null)
-                : (new FrameworkFilter(KidFramework.Id, "model", text), null);
+                ? new Found(new TextMatches(TextSource.Model, partial ? TextMatch.Contains : TextMatch.Equals, path, TextCase.AsciiInsensitive))
+                : new Found(new FrameworkFilter(KidFramework.Id, "model", text));
         }
         if (partial)
         {
             var needle = AsciiText.Lower(text);
-            _partials.Add(needle);
-            return (new AnyOf(
+            return new Found(new AnyOf(
             [
                 .. editorIds ? [new TextMatches(TextSource.EditorId, TextMatch.Contains, needle, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),
                 new TextMatches(TextSource.Name, TextMatch.Contains, needle, TextCase.AsciiInsensitive),
                 new TextMatches(TextSource.KeywordEditorIds, TextMatch.Contains, needle, TextCase.AsciiInsensitive),
-            ]), null);
+            ]), Partial: needle);
         }
         switch (KidReference.Parse(text, modlist) ?? throw new FormatException($"no form ID in {text}"))
         {
@@ -193,10 +200,10 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
             case KidReference.RuntimeId runtime when runtime.Resolve(modlist) is { } form:
                 return Form(form);
             case KidReference.RuntimeId runtime:
-                return (new FrameworkFilter(KidFramework.Id, "runtimeFormId", runtime.Text), null);
+                return new Found(new FrameworkFilter(KidFramework.Id, "runtimeFormId", runtime.Text));
             case KidReference.Name { IsPlugin: true } plugin:
                 return modlist.ActivePlugin(plugin.Text) is not null
-                    ? (new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(plugin.Text)))
+                    ? new Found(new DefinedIn(plugin.Text, TextCase.AsciiInsensitive), KidKey.Of(KidKeyKind.Plugin, AsciiText.Lower(plugin.Text)))
                     : null;
             case KidReference.Name name when modlist.FindKeyword(name.Text) is { } keyword:
                 return Keyword(new KidKeyword(keyword, null), KidKey.Of(keyword));
@@ -206,18 +213,20 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
                 return Keyword(new KidKeyword(null, spelling), KidKey.Of(KidKeyKind.Runtime, AsciiText.Lower(spelling)));
             case KidReference.Name name:
                 var lower = AsciiText.Lower(name.Text);
-                return (new AnyOf(
+                var effect = KidEffectNames.Read(name.Text, recordType);
+                return new Found(new AnyOf(
                 [
                     .. editorIds ? [new TextMatches(TextSource.EditorId, TextMatch.Equals, lower, TextCase.AsciiInsensitive)] : Array.Empty<RuleFilter>(),
                     new TextMatches(TextSource.Name, TextMatch.Equals, lower, TextCase.AsciiInsensitive),
-                ]), KidKey.Of(KidKeyKind.Text, lower));
+                    .. effect is null ? Array.Empty<RuleFilter>() : [effect],
+                ]), effect is null ? KidKey.Of(KidKeyKind.Text, lower) : null);
             default:
                 return null;
         }
     }
 
     // null for a form of a type KID does not filter by
-    private (RuleFilter Filter, KidKey? Key)? Form(FormKey form)
+    private Found? Form(FormKey form)
     {
         if (modlist.KeywordEditorId(form) is not null)
         {
@@ -228,16 +237,12 @@ internal sealed class KidFilterField(IModlistContext modlist, IReadOnlyDictionar
         {
             (true, null) => null,
             (_, KidRelatedForms.Keyword) => Keyword(new KidKeyword(form, null), KidKey.Of(form)),
-            (_, { } type) when _related.Of(form, type) is { } related => (new AnyOf([new FormIs(form), related]), null),
-            _ => (new FormIs(form), KidKey.Of(form)),
+            (_, { } type) when _related.Of(form, type) is { } related => new Found(new AnyOf([new FormIs(form), related])),
+            _ => new Found(new FormIs(form), KidKey.Of(form)),
         };
     }
 
-    private (RuleFilter Filter, KidKey? Key) Keyword(KidKeyword keyword, KidKey key)
-    {
-        _references.Add(keyword);
-        return (Holding(keyword), key);
-    }
+    private Found Keyword(KidKeyword keyword, KidKey key) => new(Holding(keyword), key, keyword);
 
     // the record holds the keyword, else the effect it carries does (ItemData.cpp:62-79)
     private RuleFilter Holding(KidKeyword keyword)

@@ -21,4 +21,7 @@
   <data name="UnreadableNumber" xml:space="preserve">
     <value>RobCo Patcher 无法读取的数字，会使其在此停止：之后的行和文件夹均不再应用</value>
   </data>
+  <data name="UnreadableNumberInFile" xml:space="preserve">
+    <value>RobCo Patcher 无法读取的数字，会使其在此停止：该文件的所有行以及之后的文件和文件夹均不再应用</value>
+  </data>
 </root>

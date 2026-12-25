@@ -26,6 +26,18 @@ public sealed class FolderWalkTests
     }
 
     [Fact]
+    public void AFolderComesBeforeOneWhoseNameGoesOnFromItsOwn()
+    {
+        var modlist = new TestModlist(GameRelease.SkyrimSE);
+        foreach (var file in new[] { "Rules/Foo - Patch/a.ini", "Rules/Foo/b.ini", "Rules/foo.d/a.ini", "Rules/Foo/A/z.ini", "Rules/Foo!/B/a.ini" })
+        {
+            modlist.Files[file] = "";
+        }
+
+        FolderWalk.BreadthFirst(modlist, "Rules").ShouldBe(["Rules/Foo/b.ini", "Rules/Foo - Patch/a.ini", "Rules/foo.d/a.ini", "Rules/Foo/A/z.ini", "Rules/Foo!/B/a.ini"]);
+    }
+
+    [Fact]
     public void ASkyPatcherFileInAnArchiveDoesNothing()
     {
         const string Rules = "SKSE/Plugins/SkyPatcher/armor/Mine.ini";

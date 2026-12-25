@@ -34,7 +34,7 @@ public sealed class KidRuntimeLayer : RuleRunLayer
         _modlist = modlist;
         _rules = rules;
         _tweaks = modlist.FileExists(Po3Tweaks.Path);
-        _editorIds = rules.Lines.Any(l => l.Partials.Count > 0) ? KidEditorIds.Of(modlist, rules.Created) : KidEditorIds.None;
+        _editorIds = rules.Lines.Any(l => l.Mentions.Any(m => m.Partial is not null)) ? KidEditorIds.Of(modlist, rules.Created) : KidEditorIds.None;
         _byType = rules.Lines.GroupBy(l => l.RecordType, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => new KidIndex(KidOrder.Of([.. g], _editorIds), modlist), StringComparer.Ordinal);
         _excluding = rules.ExclusiveGroups.SelectMany(g => g.SelectMany(k => g.Where(o => o != k).Select(o => (Keyword: k, Other: o))))

@@ -431,6 +431,8 @@ public sealed class ProjectFolderTests
                 new SetField(RecordField.Weight, 1.5),
                 new AddToField(RecordField.Value, -3),
                 new MultiplyField(RecordField.ArmorRating, 1.25),
+                new AddToField(RecordField.Damage, 1.5, new WholeResult(MidpointRounding.ToZero, 0, 65535, Rejects: true)),
+                new MultiplyField(RecordField.ArmorRating, 1.1, new WholeResult(MidpointRounding.ToNegativeInfinity, 0, 4294967295, Snaps: true, PerOne: 100)),
                 new SetLink(RecordLink.Location, Boots),
                 new SetLink(RecordLink.Location, null),
                 new SetLink(RecordLink.ParentLocation, Boots),

@@ -41,11 +41,14 @@ internal sealed partial class Npc : RobCoFolder
 
     public override string Filter => "filterByNpcs";
 
-    public override bool Aborts(RobCoText text) =>
+    public override bool AbortsReading(RobCoText text) =>
         BadNumbers(text, "changeAVIFS", @"([^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8})\s*=\s*(-?[\d.]+)(?:\s*~\s*(-?[\d.]+))?")
         || BadNumbers(text, "factionsToAdd", FormNumbers)
-        || BadNumbers(text, "setPcLevelMult", @"(\w+)\s*=\s*([\d.]+)(?:\s*~\s*([\d.]+))?")
-        || Levels.Any(k => text.Value(k) is { } v && CNumbers.Stof(v).Error == CNumberError.OutOfRange);
+        || BadNumbers(text, "setPcLevelMult", @"(\w+)\s*=\s*([\d.]+)(?:\s*~\s*([\d.]+))?");
+
+    // each catches only invalid_argument (object_npcs.cpp:860-887)
+    public override bool AbortsApplying(RobCoText text) =>
+        Levels.Any(k => text.Value(k) is { } v && CNumbers.Stof(v).Error == CNumberError.OutOfRange);
 
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {

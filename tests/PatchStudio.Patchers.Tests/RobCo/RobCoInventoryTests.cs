@@ -38,6 +38,18 @@ public sealed class RobCoInventoryTests
     }
 
     [Fact]
+    public void AContainerTakesACountAboveAShortsAndRefusesANegativeOne()
+    {
+        var ammo = _master.Ammunitions.AddNew("Ammo10mm");
+        var other = _master.Ammunitions.AddNew("Ammo9mm");
+        var crate = _master.Containers.AddNew("Crate");
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher/leveledList/a.ini"] = $"filterByContainers={Pipe(crate)}:addToContainers={Pipe(ammo)}~40000,{Pipe(other)}~-1,{Pipe(other)}~5x";
+
+        Changes(crate).ShouldBe([new DistributeItem(ammo.FormKey, Count: 40000)]);
+        Items(crate).ShouldBe([(ammo.FormKey, 40000)]);
+    }
+
+    [Fact]
     public void AnNpcTakesOutTheFirstEntryOfEachObjectToRemove()
     {
         var gun = _master.Weapons.AddNew("Gun");

@@ -86,8 +86,8 @@ internal static partial class KidTraitField
         ("Book", "AV") => ("AV", new TraitIs(RecordTrait.BookTeaches, "Skill")),
         ("Book", "-AV") => ("AV", new Negated(new TraitIs(RecordTrait.BookTeaches, "Skill"))),
         // only a spell book is held to the skill, through its spell's associated skill, which is not read here
-        ("Book", _) when token.Length > 0 && token.All(char.IsAsciiDigit) =>
-            ("skill", new AnyOf([new Negated(new TraitIs(RecordTrait.BookTeaches, "Spell")), Undecided(token)])),
+        ("Book", _) when token.All(char.IsAsciiDigit) =>
+            CNumbers.Stoi(token).Value is null ? throw new FormatException($"skill {token}") : ("skill", new AnyOf([new Negated(new TraitIs(RecordTrait.BookTeaches, "Spell")), Undecided(token)])),
         ("SoulGem", "BLACK") => ("BLACK", new TraitIs(RecordTrait.HoldsNpcSoul, "true")),
         ("SoulGem", "-BLACK") => ("BLACK", new TraitIs(RecordTrait.HoldsNpcSoul, "false")),
         ("SoulGem", _) when token.Contains("SOUL(", StringComparison.Ordinal) => Single("SOUL", token, RecordTrait.ContainedSoul),

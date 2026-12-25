@@ -131,6 +131,16 @@ public sealed class SkyPatcherMagicItemTests
     }
 
     [Fact]
+    public void AnIngestiblesValueIsSetOnItsRecord()
+    {
+        var potion = _master.Ingestibles.AddNew("Potion");
+        _modlist.Files[$"{Root}/ingestible/a.ini"] = $"filterByAlchs={Pipe(potion)}:value=40";
+
+        Changes(potion).ShouldBe([new SetField(RecordField.Value, 40)]);
+        Layer().Problems.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AnIngestiblesClearIsReadFromTheTokenNamedClearWhileASpellsTakesTheFirstKeyEndingInIt()
     {
         var fire = _master.MagicEffects.AddNew("Fire");

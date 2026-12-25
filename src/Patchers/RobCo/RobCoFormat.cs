@@ -14,6 +14,8 @@ internal static class RobCoFormat
     public const string Root = "F4SE/Plugins/RobCo_Patcher";
     public const string Settings = "F4SE/Plugins/RobCo_Patcher.ini";
 
+    private static readonly RecordField[] Whole = [RecordField.Value, RecordField.ArmorRating];
+
     private static readonly Dictionary<string, RuleType> Types = new(StringComparer.Ordinal)
     {
         ["Armor"] = Of<Armor>("Armor") with
@@ -37,6 +39,7 @@ internal static class RobCoFormat
             Names = true,
             Fields = RuleType.FieldKeys(("weight", RecordField.Weight), ("value", RecordField.Value), ("attackDamage", RecordField.Damage), ("minRange", RecordField.RangeMin),
                 ("maxRange", RecordField.RangeMax), ("attackActionPointCost", RecordField.ActionPointCost), ("bashDamage", RecordField.BashDamage)),
+            WholeFields = [.. Whole, RecordField.Damage],
             Excluded = "filterByWeaponsExcluded",
             AttachParentSlots = true,
             Links = new Dictionary<RecordLink, LinkKey> { [RecordLink.Ammo] = new("setNewAmmo", Empties: false), [RecordLink.InstanceNamingRule] = new("instanceNamingRule") },
@@ -84,7 +87,7 @@ internal static class RobCoFormat
         (type, line, modlist) => RobCoRules.ReadFilter(Types[type].Folder, line, modlist));
 
     // a record type as the folder RobCo Patcher reads it from names and switches it
-    private static RuleType Of<TFolder>(string recordType) where TFolder : RobCoFolder => RobCoRules.Folders.OfType<TFolder>().Single().Type(recordType);
+    private static RuleType Of<TFolder>(string recordType) where TFolder : RobCoFolder => RobCoRules.Folders.OfType<TFolder>().Single().Type(recordType) with { WholeFields = Whole };
 
     // an NPC's object mods have no keywords property (utility.cpp:136-138)
     private static RuleType ObjectMod(string recordType) => Of<ObjectModification>(recordType) with

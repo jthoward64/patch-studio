@@ -25,7 +25,7 @@ internal sealed class Armor : ScanFolder
     protected override IEnumerable<(bool Given, RuleFilter? Group)> OwnGroups(SkyPatcherLineReader line) =>
     [
         Given(line.ListFilter("filterByArmorTypes")),
-        Given(SlotGroup(line)),
+        Given(line.Group("filterByBipedSlots", "filterByBipedSlotsOr", Slot)),
         Given(line.Listed("filterByArmorAddons") || line.Listed("filterByArmorAddonsOr")
             ? RuleFilters.All(line.ListFilter("filterByArmorAddons"), line.ListFilter("filterByArmorAddonsOr"))
             : null),
@@ -49,7 +49,7 @@ internal sealed class Armor : ScanFolder
         .. line.ValueActions("mirrorArmor"),
         .. line.ListActions("reCalcArmorRating", "reCalcArmorRatingv2"),
         .. line.Set("damageResist", RecordField.ArmorRating, CNumbers.Stoi, v => Math.Max(v, 0)),
-        .. line.Multiply("damageResistMultiply", RecordField.ArmorRating, CNumbers.Stof),
+        .. line.Multiply("damageResistMultiply", RecordField.ArmorRating, CNumbers.Stod, SkyPatcherValues.Rating),
         .. line.ValueActions("damageResistMatch", "objectEffect"),
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
@@ -59,7 +59,7 @@ internal sealed class Armor : ScanFolder
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),
         .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
-        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stof),
+        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stod, SkyPatcherValues.Value),
         .. line.ValueActions(
             "armorType", "pickUpSound", "putDownSound", "modelFemale", "modelMale", "altBlockMaterialType", "blockBashImpactDataSet", "equipSlot",
             "enchantAmount", "clearArmorAddons"),
@@ -68,25 +68,7 @@ internal sealed class Armor : ScanFolder
         .. line.ListActions("armaRaceToAdd", "setFlags", "removeFlags"),
     ];
 
-    // an entry naming no slot never matches, so it fails the AND list
-    private static AllOf? SlotGroup(SkyPatcherLineReader line)
-    {
-        var all = line.Text.List("filterByBipedSlots");
-        var any = line.Text.List("filterByBipedSlotsOr");
-        if (all.Count == 0 && any.Count == 0)
-        {
-            return null;
-        }
-        List<RuleFilter> parts = [];
-        if (all.Count > 0)
-        {
-            var slots = all.Select(RuleSlots.Read).ToList();
-            parts.Add(slots.Any(s => s is null) ? RuleFilters.Nothing : new AllOf([.. slots.Select(s => new HasBipedSlot(s!.Value))]));
-        }
-        if (any.Count > 0)
-        {
-            parts.Add(new AnyOf([.. line.Slots("filterByBipedSlotsOr").Select(s => new HasBipedSlot(s))]));
-        }
-        return new AllOf(parts);
-    }
+    // an entry stoi cannot read is dropped, and a number that is no slot never holds (armor.cpp:41-53, utility.cpp:56-125)
+    private static RuleFilter? Slot(string entry) =>
+        RuleSlots.Read(entry) is { } slot ? new HasBipedSlot(slot) : CNumbers.Stoi(entry).Value is null ? null : RuleFilters.Nothing;
 }

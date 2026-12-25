@@ -25,7 +25,7 @@ internal sealed class Ingestible : RobCoFolder
     public override string Filter => "filterByAlchs";
 
     // weight and value catch only invalid_argument (object_alch.cpp:408-421)
-    public override bool Aborts(RobCoText text) =>
+    public override bool AbortsApplying(RobCoText text) =>
         Throwing.Any(k => text.Value(k) is { } value && (k == "weight" ? CNumbers.Stof(value) : CNumbers.Stoi(value)).Error == CNumberError.OutOfRange);
 
     public override IEnumerable<Rule> Read(RobCoLineReader line)

@@ -34,25 +34,25 @@ internal sealed partial class ObjectModification : RobCoFolder
         {
             return [];
         }
-        var nameAll = text.List("filterByNameContainsAnd");
-        var nameAny = text.List("filterByNameContainsOr");
+        var nameAll = text.Pieces("filterByNameContainsAnd");
+        var nameAny = text.Pieces("filterByNameContainsOr");
         var positive = new[]
         {
             line.Listed(Filter) ? line.Named(Filter) : null,
             nameAll.Count > 0 ? new AllOf([.. nameAll.Select(Contains)]) : null,
             nameAny.Count > 0 ? new AnyOf([.. nameAny.Select(Contains)]) : null,
-            line.UnmodelledFilter("filterByPropertiesAnd"),
-            line.UnmodelledFilter("filterByPropertiesOr"),
-            line.UnmodelledFilter("filterByForms"),
+            Undecided(line, "filterByPropertiesAnd", names => names.All(RobCoObjectModProperties.Known)),
+            Undecided(line, "filterByPropertiesOr", names => names.Any(RobCoObjectModProperties.Known)),
+            Undecided(line, "filterByForms", forms => forms.All(f => RobCoForms.Resolve(f, line.Modlist) is not null)),
             line.Listed("filterByAttachPoint") ? line.LinksTo("filterByAttachPoint", RecordLink.AttachPoint) : null,
         }.OfType<RuleFilter>().ToList();
         // the last comma-separated item of filterConnection decides
-        var and = text.Value("filterConnection")?.Split(',')[^1].Trim().Equals("and", StringComparison.OrdinalIgnoreCase) == true;
+        var and = text.Pieces("filterConnection") is [.., var connection] && connection.Equals("and", StringComparison.OrdinalIgnoreCase);
         RuleFilter found = positive.Count == 0 ? new AllOf([]) : and ? new AllOf(positive) : new AnyOf(positive);
         var excluded = new[]
         {
             line.Named("filterByOModExcluded"),
-            new AnyOf([.. text.List("filterByNameContainsExclude").Select(Contains)]),
+            new AnyOf([.. text.Pieces("filterByNameContainsExclude").Select(Contains)]),
             line.UnmodelledFilter("filterByPropertiesExclude"),
         };
         var scan = line.Scan(types, [found], false, excluded);
@@ -91,5 +91,12 @@ internal sealed partial class ObjectModification : RobCoFolder
     [GeneratedRegex(@"([^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8})\s*=\s*([^,]+[ ]*[|][ ]*[a-zA-Z0-9]{1,8})", RegexOptions.IgnoreCase)]
     private static partial Regex FormSwaps();
 
-    private static RuleFilter Contains(string text) => new TextMatches(TextSource.Name, TextMatch.Contains, text, TextCase.AsciiInsensitive);
+    // a filter that can hold is left undecided, and one that cannot matches no mod: a name no target has, a form that does not resolve (object_omod.cpp:586-675)
+    private static RuleFilter? Undecided(RobCoLineReader line, string key, Func<IReadOnlyList<string>, bool> canHold) =>
+        line.Text.Pieces(key) is not { Count: > 0 } entries ? null
+        : canHold(entries) ? new FrameworkFilter(RobCoFramework.Id, key, string.Join(',', entries))
+        : RuleFilters.Nothing;
+
+    // a blank entry is found in every name, and in no name at all
+    private static RuleFilter Contains(string text) => text.Length == 0 ? RuleFilters.Everything : new TextMatches(TextSource.Name, TextMatch.Contains, text, TextCase.AsciiInsensitive);
 }

@@ -40,7 +40,7 @@ internal abstract record FlmReference
     }
 
     /// <summary>The form; null for none, for an unreadable ID, and for a runtime ID past the game's own masters.</summary>
-    /// <remarks>An editor ID finds any winning record that has it; which ones the game's lookup finds is not known from FLM's source.</remarks>
+    /// <remarks>An editor ID finds the first form in load order given it, of the types whose editor IDs the game or po3 Tweaks keeps (<see cref="GameEditorIds"/>).</remarks>
     public FormKey? Resolve(IModlistContext modlist) => this switch
     {
         Local local => FormRefs.Local(local.Plugin, local.Id, modlist),

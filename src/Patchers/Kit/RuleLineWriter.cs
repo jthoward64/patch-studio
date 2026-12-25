@@ -151,7 +151,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         AddList(parts, keywordKeys.Remove, rule.Changes.OfType<RemoveKeyword>().Select(r => FormRefs.Pipe(FormRefs.Resolve(modlist, r.Keyword)!.Value)));
         foreach (var field in rule.Changes.OfType<SetField>().GroupBy(f => f.Field))
         {
-            parts.Add($"{type.Fields![field.Key]}={field.Last().Value.ToString(CultureInfo.InvariantCulture)}");
+            parts.Add(type.Setting(field.Key, field.Last().Value));
         }
         return string.Join(':', parts);
     }
@@ -172,7 +172,7 @@ public sealed class RuleLineWriter(WriterInfo info, RuleFormat format, IModlistC
         AddList(parts, "bipedSlotsToRemove", slots.Except(wanted).Order().Select(RuleSlots.Write));
         foreach (var (field, value) in effective.ChangedFields)
         {
-            parts.Add($"{type.Fields![field]}={value.ToString(CultureInfo.InvariantCulture)}");
+            parts.Add(type.Setting(field, value));
         }
         foreach (var (link, value) in effective.ChangedLinks)
         {

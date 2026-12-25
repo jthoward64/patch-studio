@@ -190,6 +190,63 @@ public sealed class SkyPatcherRulesTests
     }
 
     [Fact]
+    public void WhatALineComputesForAWholeNumberIsRoundedAndHeldAsSkyPatcherDoes()
+    {
+        var helmet = _master.Armors.AddNew("Helmet");
+        helmet.Value = 5;
+        helmet.ArmorRating = 25.5f;
+        var boots = _master.Armors.AddNew("Boots");
+        boots.Value = 50;
+        var sword = _master.Weapons.AddNew("Sword");
+        sword.BasicStats = new WeaponBasicStats { Damage = 10 };
+        sword.Critical = new CriticalData { Damage = 7 };
+        var mace = _master.Weapons.AddNew("Mace");
+        mace.BasicStats = new WeaponBasicStats { Damage = 10 };
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"""
+            filterByArmors={Pipe(helmet)}:valueMult=1.1:damageResistMultiply=1.005
+            filterByArmors={Pipe(boots)}:valueMult=1.1
+            """;
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"""
+            filterByWeapons={Pipe(sword)}:attackDamageMult=1.25:critDamageMult=1.5
+            filterByWeapons={Pipe(mace)}:attackDamageToAdd=-20
+            """;
+
+        Changes(helmet).ShouldBe([new SetField(RecordField.Value, 6), new SetField(RecordField.ArmorRating, 25.62)], ignoreOrder: true);
+        // 50 times 1.1 comes out a hair above 55
+        Changes(boots).ShouldBe([new SetField(RecordField.Value, 55)]);
+        Changes(sword).ShouldBe([new SetField(RecordField.Damage, 12), new SetField(RecordField.CritDamage, 10)], ignoreOrder: true);
+        Changes(mace).ShouldBe([new SetField(RecordField.Damage, 0)]);
+    }
+
+    [Fact]
+    public void ABipedSlotThatIsNoNumberIsDroppedAndANumberThatIsNoSlotIsNeverWorn()
+    {
+        var cuirass = _master.Armors.AddNew("Cuirass");
+        cuirass.BodyTemplate = new BodyTemplate { FirstPersonFlags = BipedObjectFlag.Body };
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"""
+            filterByBipedSlots=2,body:keywordsToAdd={Pipe(_a)}
+            filterByBipedSlots=2,99:keywordsToAdd={Pipe(_b)}
+            filterByBipedSlots=body:keywordsToAdd={Pipe(_b)}
+            """;
+
+        Changes(cuirass).ShouldBe([Adds(_a)]);
+    }
+
+    [Fact]
+    public void AmmoIsLighterThanItsLimitAsFloatsCompare()
+    {
+        var arrow = _master.Ammunitions.AddNew("Arrow");
+        arrow.Weight = 0.7f;
+        _modlist.Files["SKSE/Plugins/SkyPatcher.ini"] += "\niEnableAmmoPatching=1\n";
+        _modlist.Files[$"{Root}/ammo/a.ini"] = $"""
+            filterByWeightLessThan=0.7:keywordsToAdd={Pipe(_a)}
+            filterByWeightLessThan=0.71:keywordsToAdd={Pipe(_b)}
+            """;
+
+        Changes(arrow).ShouldBe([Adds(_b)]);
+    }
+
+    [Fact]
     public void ListsFormListsAndContainersAreReadAndUndecidedSelectionsSaySo()
     {
         var ring = _master.Armors.AddNew("Ring");

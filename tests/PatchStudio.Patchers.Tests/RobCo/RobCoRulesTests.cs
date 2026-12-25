@@ -145,6 +145,43 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
+    public void WhatALineComputesForAWholeNumberIsCutShortAndChangesNothingOutOfRange()
+    {
+        var vest = _master.Armors.AddNew("Vest");
+        vest.ArmorRating = 10;
+        var coat = _master.Armors.AddNew("Coat");
+        coat.ArmorRating = 10;
+        var gun = _master.Weapons.AddNew("Gun");
+        gun.BaseDamage = 7;
+        var round = _master.Ammunitions.AddNew("Round");
+        round.Value = 5;
+        _modlist.Files[$"{Root}/armor/a.ini"] = $"""
+            filterByArmors={Pipe(vest)}:damageResistMult=1.29
+            filterByArmors={Pipe(coat)}:damageResist=-0.5:damageResistToAdd=-20:damageResistMult=7000
+            """;
+        _modlist.Files[$"{Root}/weapon/a.ini"] = $"filterByWeapons={Pipe(gun)}:attackDamageToAdd=1.9:attackDamageMult=1.1";
+        _modlist.Files[$"{Root}/ammo/a.ini"] = $"filterByAmmos={Pipe(round)}:valueMult=1.5";
+
+        Changes(vest).ShouldBe([new SetField(RecordField.ArmorRating, 12)]);
+        Changes(coat).ShouldBeEmpty();
+        Changes(gun).ShouldBe([new SetField(RecordField.Damage, 8)]);
+        Changes(round).ShouldBe([new SetField(RecordField.Value, 7)]);
+    }
+
+    [Fact]
+    public void AmmoIsLighterThanItsLimitAsFloatsCompare()
+    {
+        var round = _master.Ammunitions.AddNew("Round");
+        round.Weight = 0.7f;
+        _modlist.Files[$"{Root}/ammo/a.ini"] = $"""
+            filterByWeightLessThan=0.7:keywordsToAdd={Pipe(_a)}
+            filterByWeightLessThan=0.71:keywordsToAdd={Pipe(_b)}
+            """;
+
+        Changes(round).ShouldBe([Adds(_b)]);
+    }
+
+    [Fact]
     public void WeaponRangesActionPointCostAndTheLastAmmunitionOfSetNewAmmoAreRead()
     {
         var shells = _master.Ammunitions.AddNew("Shells");
@@ -490,10 +527,11 @@ public sealed class RobCoRulesTests
     }
 
     [Fact]
-    public void ANumberRobCoCannotReadStopsEverythingAfterIt()
+    public void ANumberRobCoCannotReadStopsItBeforeAnyLineOfItsFileAndEverythingAfter()
     {
         var vest = _master.Armors.AddNew("Vest");
         var gun = _master.Weapons.AddNew("Gun");
+        _modlist.Files[$"{Root}/weapon/0.ini"] = $"filterByWeapons={Pipe(gun)}:weight=3";
         _modlist.Files[$"{Root}/weapon/a.ini"] = $"""
             filterByWeapons={Pipe(gun)}:keywordsToAdd={Pipe(_a)}
             filterByWeapons={Pipe(gun)}:changeDamageTypes=Fallout4.esm|60A87=.
@@ -503,9 +541,51 @@ public sealed class RobCoRulesTests
 
         var layer = Layer();
 
-        layer.ExpandDeclared(_modlist.Context(gun)).Select(e => e.Change).ShouldBe([Adds(_a)]);
+        layer.ExpandDeclared(_modlist.Context(gun)).Select(e => e.Change).ShouldBe([new SetField(RecordField.Weight, 3)]);
         layer.ExpandDeclared(_modlist.Context(vest)).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("no later line or folder applies", StringComparison.Ordinal));
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("no line of its file", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ANumberTooLargeToApplyStopsRobCoAfterTheLinesBeforeIt()
+    {
+        var gun = _master.Weapons.AddNew("Gun");
+        var raider = _master.Npcs.AddNew("Raider");
+        _modlist.Files[$"{Root}/npc/a.ini"] = $"""
+            filterByNpcs={Pipe(raider)}:keywordsToAdd={Pipe(_a)}
+            filterByNpcs={Pipe(raider)}:level=1e99
+            filterByNpcs={Pipe(raider)}:objectsToAdd={Pipe(gun)}=1
+            """;
+
+        var layer = Layer();
+
+        layer.ExpandDeclared(_modlist.Context(raider)).Select(e => e.Change).ShouldBe([Adds(_a)]);
+        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("npc/a.ini:2", StringComparison.Ordinal) && p.Contains("no later line or folder applies", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ObjectModFiltersKeepBlankEntriesAndNoneSoABlankNameIsInEveryNameAndNoneIsAFormNoModHolds()
+    {
+        var mod = new WeaponModification(_master) { EditorID = "Receiver", Name = "Heavy Receiver" };
+        _master.ObjectModifications.Add(mod);
+        _modlist.Files["F4SE/Plugins/RobCo_Patcher.ini"] += "\niEnableObjectModificationPatching=1\n";
+
+        IReadOnlyList<Change> With(string filters)
+        {
+            _modlist.Files[$"{Root}/objectModification/a.ini"] = $"{filters}:attachParentSlotKeywordsToAdd={Pipe(_a)}";
+            return Changes(mod);
+        }
+
+        Change added = new AddAttachParentSlot(_a.FormKey);
+        With("filterByForms=none").ShouldBeEmpty();
+        With($"filterByForms={Pipe(_a)},none").ShouldBeEmpty();
+        With("filterByPropertiesAnd=weight,none").ShouldBeEmpty();
+        With("filterByPropertiesOr=none").ShouldBeEmpty();
+        With("filterByForms=none:filterByNameContainsOr=heavy").ShouldBe([added]);
+        With("filterByForms=none:filterByNameContainsOr=heavy:filterConnection=and,").ShouldBeEmpty();
+        With("filterByNameContainsOr=barrel,,stock").ShouldBe([added]);
+        With("filterByNameContainsOr=barrel,stock,").ShouldBeEmpty();
+        With("filterByNameContainsExclude=barrel,,stock").ShouldBeEmpty();
     }
 
     [Fact]

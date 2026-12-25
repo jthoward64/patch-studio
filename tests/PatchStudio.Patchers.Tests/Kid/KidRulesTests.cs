@@ -251,4 +251,80 @@ public sealed class KidRulesTests
 
         Added().ShouldBe(["PS_C", "PS_A"], ignoreOrder: true);
     }
+
+    [Fact]
+    public void AKeywordFilteredOnCountsForTheOrderThoughNoLineGivesItOut()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            ExclusiveGroup = Pick|PS_A,PS_B
+            Keyword = PS_A|Armor|ArmorHeavy
+            Keyword = PS_B|Armor
+            """;
+
+        Added().ShouldBe(["PS_B"]);
+    }
+
+    [Fact]
+    public void AFilterOnWhatAKeywordAlreadyComesAfterDoesNotCountForTheOrder()
+    {
+        // PS_A comes after PS_C through PS_D, so naming PS_C too leaves it one dependency, as PS_B has
+        _modlist.Files["A_KID.ini"] = """
+            ExclusiveGroup = Pick|PS_A,PS_B
+            Keyword = PS_C|Armor
+            Keyword = PS_D|Armor|PS_C
+            Keyword = PS_A|Armor|PS_D,PS_C
+            Keyword = PS_B|Armor|ArmorHeavy
+            """;
+
+        Added().ShouldBe(["PS_C", "PS_D", "PS_A"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void AFractionInARangeIsTheFloatTheRecordHolds()
+    {
+        _helmet.Weight = 0.1f;
+        _modlist.Files["A_KID.ini"] = "Keyword = MagicDamageFire|Armor|NONE|W(0.1)\nKeyword = MagicDamageFrost|Armor|NONE|W(0.2)";
+
+        Added().ShouldBe(["MagicDamageFire"]);
+    }
+
+    [Fact]
+    public void AnExclusiveGroupWithAnIdThatCannotBeReadIsSkippedWhole()
+    {
+        _modlist.Files["A_KID.ini"] = """
+            ExclusiveGroup = Pick|PS_A,PS_B,zz~Skyrim.esm
+            ExclusiveGroup = Other|PS_C,PS_D,-zz~Skyrim.esm
+            ExclusiveGroup = Kept|PS_E,PS_F,0x800~Missing.esp
+            Keyword = PS_A|Armor
+            Keyword = PS_B|Armor
+            Keyword = PS_C|Armor
+            Keyword = PS_D|Armor
+            Keyword = PS_E|Armor
+            Keyword = PS_F|Armor
+            """;
+
+        Added().ShouldBe(["PS_A", "PS_B", "PS_C", "PS_D", "PS_E"], ignoreOrder: true);
+        Layer().Problems.ShouldHaveSingleItem().Text.ShouldStartWith("value cannot be parsed by KID");
+    }
+
+    [Fact]
+    public void AnActorValueOrArchetypeNameIsListedWhereKidComparesTheRecordsEffect()
+    {
+        _helmet.Name = "Destruction";
+        var ward = _master.Spells.AddNew("Ward");
+        ward.Name = "Ward";
+        _modlist.Files["A_KID.ini"] = """
+            Keyword = PS_Armor|Armor|Destruction
+            Keyword = PS_Skill|Spell|Destruction
+            Keyword = PS_Archetype|Spell|Cloak
+            Keyword = PS_OtherCase|Spell|cloak
+            """;
+        var layer = Layer();
+
+        Added().ShouldBe(["PS_Armor"]);
+        layer.ExpandDeclared(_modlist.Context(ward)).ShouldBeEmpty();
+        layer.Problems.Count.ShouldBe(2);
+        layer.Problems.ShouldContain(p => p.Text.Contains("(actorValue)", StringComparison.Ordinal) && p.Text.Contains("A_KID.ini:2", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.Text.Contains("(archetype)", StringComparison.Ordinal) && p.Text.Contains("A_KID.ini:3", StringComparison.Ordinal));
+    }
 }

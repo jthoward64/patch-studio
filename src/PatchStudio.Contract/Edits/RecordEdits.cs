@@ -221,8 +221,8 @@ internal sealed partial class RecordEdits(IRecordContext record)
         AddNameTag tag => Tag(_suffixes ??= [], tag.Text),
         SetField { Field: RecordField.Level or RecordField.LevelMult } set when Flag(RecordFlagKind.PcLevelMult) is not null => Level(set.Field, set.Value),
         SetField set => Put(WrittenFields, set.Field, set.Value, RecordPart.Field),
-        AddToField add when Field(add.Field) is { } value => Put(WrittenFields, add.Field, value + add.Amount, RecordPart.Field),
-        MultiplyField multiply when Field(multiply.Field) is { } value => Put(WrittenFields, multiply.Field, value * multiply.Factor, RecordPart.Field),
+        AddToField add when Field(add.Field) is { } value && Sum(value, add) is { } sum => Put(WrittenFields, add.Field, sum, RecordPart.Field),
+        MultiplyField multiply when Field(multiply.Field) is { } value && Product(value, multiply) is { } product => Put(WrittenFields, multiply.Field, product, RecordPart.Field),
         AddToField or MultiplyField => RecordPart.None,
         SetLink set => Put(WrittenLinks, set.Link, set.Value, RecordPart.Link),
         SetRecordFlag { Flag: RecordFlagKind.PcLevelMult } set when Flag(set.Flag) is not null => FollowPlayer(set.On),
@@ -432,6 +432,11 @@ internal sealed partial class RecordEdits(IRecordContext record)
         tags.Add(text);
         return RecordPart.Name;
     }
+
+    // null when the framework would reject it
+    private static double? Sum(double held, AddToField add) => add.Whole is { } whole ? whole.Of(held, 1, add.Amount) : held + add.Amount;
+
+    private static double? Product(double held, MultiplyField multiply) => multiply.Whole is { } whole ? whole.Of(held, multiply.Factor, 0) : held * multiply.Factor;
 
     private static RecordPart Put<TKey, TValue>(Dictionary<TKey, TValue> values, TKey key, TValue value, RecordPart part)
         where TKey : notnull

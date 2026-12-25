@@ -45,7 +45,7 @@ internal sealed class Scroll : ScanFolder
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),
         .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
-        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stof),
+        .. line.Multiply("valueMult", RecordField.Value, SkyPatcherValues.Stof, SkyPatcherValues.Value),
         .. line.ValueActions("model", "alternateTexturesClear"),
         .. line.ListActions(Bounds.AlternateTextures),
     ];

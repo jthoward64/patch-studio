@@ -21,4 +21,7 @@
   <data name="UnreadableNumber" xml:space="preserve">
     <value>un número que RobCo Patcher no puede leer, lo que lo detiene aquí: no se aplica ninguna línea ni carpeta posterior</value>
   </data>
+  <data name="UnreadableNumberInFile" xml:space="preserve">
+    <value>un número que RobCo Patcher no puede leer, lo que lo detiene aquí: no se aplica ninguna línea de su archivo ni ningún archivo o carpeta posterior</value>
+  </data>
 </root>

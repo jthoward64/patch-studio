@@ -20,7 +20,7 @@ internal sealed class Armor : RobCoFolder
 
     public override string Filter => "filterByArmors";
 
-    public override bool Aborts(RobCoText text) => BadNumbers(text, "changeDamageTypes", FormNumbers) || BadNumbers(text, "changeDamageTypesByMult", FormNumbers);
+    public override bool AbortsReading(RobCoText text) => BadNumbers(text, "changeDamageTypes", FormNumbers) || BadNumbers(text, "changeDamageTypesByMult", FormNumbers);
 
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
@@ -41,8 +41,8 @@ internal sealed class Armor : RobCoFolder
         return One(line.Scan(RecordTypes, positive, everything, excluded),
         [
             .. line.Set("damageResist", RecordField.ArmorRating, CNumbers.Stod, (0, ushort.MaxValue)),
-            .. line.Add("damageResistToAdd", RecordField.ArmorRating, CNumbers.Stod),
-            .. line.Multiply("damageResistMult", RecordField.ArmorRating, CNumbers.Stod),
+            .. line.Add("damageResistToAdd", RecordField.ArmorRating, CNumbers.Stod, (0, ushort.MaxValue)),
+            .. line.Multiply("damageResistMult", RecordField.ArmorRating, CNumbers.Stod, (0, ushort.MaxValue)),
             .. line.UnmodelledActions("objectEffect", "health", "healthMult"),
             .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
             .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),

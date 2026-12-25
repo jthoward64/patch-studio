@@ -59,6 +59,26 @@ public sealed class KidTraitsTests
         layer.Problems.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("S,")]
+    [InlineData("99999999999")]
+    public void ABookLineWithASkillThatIsNoNumberIsSkipped(string traits)
+    {
+        var mod = Mod();
+        var spell = mod.Spells.AddNew("Flames");
+        var tome = mod.Books.AddNew("Tome");
+        tome.Teaches = new BookSpell { Spell = spell.ToNullableLink() };
+        var novel = mod.Books.AddNew("Novel");
+        var modlist = new TestModlist(GameRelease.SkyrimSE, mod);
+        modlist.Files["A_KID.ini"] = $"Keyword = PS_Tested|Book|NONE|{traits}";
+
+        var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
+
+        layer.Expand(modlist.Context(tome)).ShouldBeEmpty();
+        layer.Expand(modlist.Context(novel)).ShouldBeEmpty();
+        layer.Problems.ShouldHaveSingleItem().Text.ShouldStartWith("value cannot be parsed by KID");
+    }
+
     private static bool Matches(string type, string traits, (SkyrimMod Mod, SkyrimMajorRecord Record) target)
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, target.Mod);

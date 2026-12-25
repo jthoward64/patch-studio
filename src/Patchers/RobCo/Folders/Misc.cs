@@ -31,7 +31,7 @@ internal sealed class Misc : RobCoFolder
             .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
             .. line.Multiply("weightMultiply", RecordField.Weight, CNumbers.Stof),
             .. line.Set("value", RecordField.Value, CNumbers.Stod, (int.MinValue, int.MaxValue)),
-            .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stod),
+            .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stod, (int.MinValue, int.MaxValue)),
             .. line.Name(),
             .. line.AddKeywords("keywordsToAdd"),
             .. line.RemoveKeywords("keywordsToRemove"),

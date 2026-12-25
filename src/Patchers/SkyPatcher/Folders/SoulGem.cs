@@ -29,7 +29,7 @@ internal sealed class SoulGem : ScanFolder
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),
         .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
-        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stof),
+        .. line.Multiply("valueMult", RecordField.Value, SkyPatcherValues.Stof, SkyPatcherValues.Value),
         .. line.ValueActions("pickUpSound", "putDownSound"),
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),

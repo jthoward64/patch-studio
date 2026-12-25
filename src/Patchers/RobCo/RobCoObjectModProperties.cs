@@ -40,6 +40,9 @@ internal static partial class RobCoObjectModProperties
         return (byTarget, unread.Count > 0 ? [new FrameworkAction(RobCoFramework.Id, Add, string.Join(',', unread))] : []);
     }
 
+    /// <summary>Whether a mod of any target has a property RobCo knows by the name.</summary>
+    public static bool Known(string name) => Targets.Any(t => Ids(t).ContainsKey(name));
+
     // a name the target does not take is skipped (1498-1505)
     private static IEnumerable<Change> Named(RobCoLineReader line, string target) =>
         line.Text.List("removeOModProperties").Select(n => Ids(target).TryGetValue(n, out var id) ? line.Modlist.ObjectModPropertyName(target, id) : null)

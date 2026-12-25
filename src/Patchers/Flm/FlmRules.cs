@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Rules;
@@ -11,7 +10,11 @@ using PatchStudio.Patchers.Kit;
 namespace PatchStudio.Patchers.Flm;
 
 /// <summary>FLM's configs as rules, their forms looked up as FLM does at data load (Manipulator.hpp:743-1486).</summary>
-internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IModlistContext modlist)
+/// <param name="config">The configs.</param>
+/// <param name="collections">Their collections.</param>
+/// <param name="modlist">Finds the forms.</param>
+/// <param name="records">The lists copied, as the plugins, the project's Edits and the frameworks before FLM leave them; <paramref name="modlist"/>'s when null.</param>
+internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IModlistContext modlist, IRuntimeRecords? records)
 {
     /// <summary>The <see cref="FrameworkAction.Key"/> of a collection's members, its value the collection's <see cref="FlmCollections.Definition"/>.</summary>
     public const string CollectionKey = "Collection";
@@ -28,7 +31,19 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     /// <summary>Each line's rules in the order FLM applies them: pair and vanilla list keys first, then FormList lines.</summary>
     /// <remarks>A pair is two rules, one per list, each addition naming the other half; a collection's members are a
     /// <see cref="FrameworkAction"/> naming it, its members worked out by <see cref="FlmMembership.Members"/>.</remarks>
-    public static IReadOnlyList<Rule> Resolve(FlmConfig config, FlmCollections collections, IModlistContext modlist) => new FlmRules(config, collections, modlist).Resolve();
+    public static IReadOnlyList<Rule> Resolve(FlmConfig config, FlmCollections collections, IModlistContext modlist, IRuntimeRecords? records = null) =>
+        new FlmRules(config, collections, modlist, records).Resolve();
+
+    /// <summary>Whether any line copies a list, so its rule depends on what that list holds.</summary>
+    public static bool CopiesLists(FlmConfig config) => config.Entries.SelectMany(Items).OfType<FlmItem.ListCopy>().Any();
+
+    private static IReadOnlyList<FlmItem> Items(FlmEntry entry) => entry switch
+    {
+        FlmEntry.Group group => group.Items,
+        FlmEntry.Add add => add.Items,
+        FlmEntry.ModEvent modEvent => modEvent.Items,
+        _ => [],
+    };
 
     private List<Rule> Resolve()
     {
@@ -108,7 +123,7 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
         {
             FlmItem.Form { Reference: FlmReference.RuntimeId runtime } when runtime.Resolve(modlist) is null => [new FrameworkAction(FlmFramework.Id, RuntimeIdKey, runtime.Text)],
             FlmItem.Form form => form.Reference.Resolve(modlist) is { } found ? [new AddToFormList(found)] : [],
-            FlmItem.ListCopy copy => List(copy.List) is { } list ? Contents(list).Select(f => (Change)new AddToFormList(f)) : [],
+            FlmItem.ListCopy copy => List(copy.List) is { } list ? Contents(list, modlist, records).Select(f => (Change)new AddToFormList(f)) : [],
             FlmItem.Named named => _groups.GetValueOrDefault(named.Name, []).Concat(Collection(named.Name)),
             _ => [],
         }),
@@ -120,8 +135,9 @@ internal sealed class FlmRules(FlmConfig config, FlmCollections collections, IMo
     private FormKey? List(FlmReference reference) =>
         reference.Resolve(modlist) is { } form && modlist.Record(form, "FormList") is not null ? form : null;
 
-    private IEnumerable<FormKey> Contents(FormKey list) =>
-        modlist.Record(list, "FormList")?.Record is IFormListGetter found ? found.Items.Select(i => i.FormKey) : [];
+    /// <summary>A form list's items as FLM finds them at data load.</summary>
+    public static IEnumerable<FormKey> Contents(FormKey list, IModlistContext modlist, IRuntimeRecords? records) =>
+        (records?.Record(list, "FormList") ?? modlist.Record(list, "FormList"))?.FormListItems ?? [];
 
     private static RuleFilter Lists(List<FormKey> lists) =>
         lists.Distinct().ToList() is [var one] ? new FormIs(one) : new AnyOf([.. lists.Distinct().Select(l => new FormIs(l))]);

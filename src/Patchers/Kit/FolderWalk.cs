@@ -16,5 +16,9 @@ public static class FolderWalk
     /// <param name="modlist">The data folder.</param>
     /// <param name="folder">The folder, relative to the data folder.</param>
     public static IEnumerable<string> BreadthFirst(IModlistContext modlist, string folder) =>
-        modlist.FilesUnder(folder).Where(modlist.IsLoose).OrderBy(p => p.Count(c => c == '/')).ThenBy(p => p, Order);
+        modlist.FilesUnder(folder).Where(modlist.IsLoose).Select(p => (Path: p, Names: p.Split('/')))
+            .OrderBy(p => p.Names.Length).ThenBy(p => p.Names, Folded).ThenBy(p => p.Path, StringComparer.Ordinal).Select(p => p.Path);
+
+    // name by name, so a folder comes before one whose name goes on from its own
+    private static readonly IComparer<string[]> Folded = Comparer<string[]>.Create((a, b) => a.Zip(b, StringComparer.OrdinalIgnoreCase.Compare).FirstOrDefault(c => c != 0));
 }

@@ -9,7 +9,7 @@ namespace PatchStudio.Patchers.Tests.Kit;
 public sealed class DependencyOrderTests
 {
     private static IReadOnlyList<string> Order(string[] items, Dictionary<string, string[]> dependencies) =>
-        DependencyOrder.Of(items, i => dependencies.GetValueOrDefault(i, []).ToHashSet());
+        DependencyOrder.Of(items, items.SelectMany(i => dependencies.GetValueOrDefault(i, []).Select(on => (i, on))));
 
     [Fact]
     public void FewerDependenciesGoFirstThenFirstAppearance() =>
@@ -20,6 +20,14 @@ public sealed class DependencyOrderTests
         Order(["a", "b", "c"], new() { ["a"] = ["b"], ["b"] = ["c"] }).ShouldBe(["c", "b", "a"]);
 
     [Fact]
-    public void ACycleIsBrokenWhereTheWalkComesBackToAnItemOnItsPath() =>
-        Order(["p", "q", "r"], new() { ["p"] = ["q"], ["q"] = ["p"] }).ShouldBe(["r", "q", "p"]);
+    public void ADependencyThatWouldCloseACycleIsDropped() =>
+        Order(["p", "q", "r"], new() { ["p"] = ["q"], ["q"] = ["p"] }).ShouldBe(["q", "r", "p"]);
+
+    [Fact]
+    public void ADependencyOnSomethingElseThanAnItemCountsButIsNotOrdered() =>
+        Order(["a", "b"], new() { ["a"] = ["other"] }).ShouldBe(["b", "a"]);
+
+    [Fact]
+    public void ADependencyAlreadyImpliedOrOnTheItemItselfDoesNotCount() =>
+        Order(["b", "a", "c", "d"], new() { ["b"] = ["c"], ["a"] = ["b", "c", "a"], ["d"] = ["other"] }).ShouldBe(["c", "b", "a", "d"]);
 }

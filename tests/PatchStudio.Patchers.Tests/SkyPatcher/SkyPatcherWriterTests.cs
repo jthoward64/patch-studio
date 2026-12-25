@@ -3,6 +3,7 @@
 
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
@@ -77,6 +78,31 @@ public sealed class SkyPatcherWriterTests
         var layer = BuiltPatchers.Open("skypatcher", modlist).RuntimeLayers.ShouldHaveSingleItem();
         layer.ExpandDeclared(modlist.Context(lydia)).Select(e => e.Change).ShouldBe(changes, ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(hermit)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void WritesAFractionRoundedForAKeyReadAsAWholeNumberAndAsGivenForOneThatKeepsIt()
+    {
+        var master = new SkyrimMod(ModKey.FromFileName("Skyrim.esm"), SkyrimRelease.SkyrimSE);
+        var (helmet, sword, arrow) = (master.Armors.AddNew("Helmet"), master.Weapons.AddNew("Sword"), master.Ammunitions.AddNew("Arrow"));
+        var modlist = new TestModlist(GameRelease.SkyrimSE, master);
+        var writer = BuiltPatchers.Open("skypatcher", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits =
+        [
+            new Edit(helmet.FormKey, new SetField(RecordField.ArmorRating, 24.5)),
+            new Edit(sword.FormKey, new SetField(RecordField.Damage, 5.4)),
+            new Edit(arrow.FormKey, new SetField(RecordField.Damage, 5.5)),
+        ];
+        var records = new IMajorRecordGetter[] { helmet, sword, arrow }.Select(modlist.Context).ToDictionary(r => r.FormKey);
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "SLA"));
+
+        string Line(string folder) => output.Lines($"SKSE/Plugins/SkyPatcher/{folder}/SLA/Skyrim.esm.ini")[1];
+        Line("armor").ShouldEndWith(":damageResist=25");
+        Line("weapon").ShouldEndWith(":attackDamage=5");
+        Line("ammo").ShouldEndWith("=5.5");
     }
 
     [Fact]

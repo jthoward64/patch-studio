@@ -24,7 +24,7 @@ internal static class FlmSimulation
         {
             if (!contents.TryGetValue(list, out var forms))
             {
-                contents[list] = forms = [.. (records?.Record(list, "FormList") ?? modlist.Record(list, "FormList"))?.FormListItems ?? []];
+                contents[list] = forms = [.. FlmRules.Contents(list, modlist, records)];
             }
             return forms;
         }

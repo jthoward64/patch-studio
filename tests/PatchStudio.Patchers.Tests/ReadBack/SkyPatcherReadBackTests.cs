@@ -77,6 +77,7 @@ public sealed class SkyPatcherReadBackTests
             (arrow, new AddKeyword(new KeywordForm(_marked.FormKey))),
             (tome, new AddKeyword(new KeywordForm(_marked.FormKey))),
             (potion, new AddKeyword(new KeywordForm(_marked.FormKey))),
+            (potion, new SetField(RecordField.Value, 40)),
             (npc, new AddKeyword(new KeywordForm(_marked.FormKey))),
             (npc, new RemoveKeyword(new KeywordForm(_heavy.FormKey))),
             (npc, new SetField(RecordField.Height, 1.1)),

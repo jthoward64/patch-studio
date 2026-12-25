@@ -36,6 +36,18 @@ internal sealed partial class RobCoText(string line)
     public IReadOnlyList<string> List(string key) =>
         Raw(key) is { } raw ? [.. Entries().Matches(raw).Select(m => CText.Trim(m.Value)).Where(e => e != "none")] : [];
 
+    /// <summary>A list as the object mod filters split it, with <c>std::getline</c>: each entry trimmed, blank ones and <c>none</c> kept (object_omod.cpp:74-201).</summary>
+    public IReadOnlyList<string> Pieces(string key)
+    {
+        if (Raw(key) is not { } raw)
+        {
+            return [];
+        }
+        // getline gives nothing after a comma that ends the text
+        var list = raw[^1] == ',' ? raw[..^1] : raw;
+        return [.. list.Split(',').Select(CText.Trim)];
+    }
+
     /// <summary>The name in <c>fullName=~...~</c>, trimmed; null when absent or <c>none</c>.</summary>
     /// <param name="caseSensitive">Whether the key's case must match.</param>
     public string? Name(bool caseSensitive)

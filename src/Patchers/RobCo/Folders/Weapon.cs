@@ -18,7 +18,7 @@ internal sealed class Weapon : RobCoFolder
 
     public override string Filter => "filterByWeapons";
 
-    public override bool Aborts(RobCoText text) => BadNumbers(text, "changeDamageTypes", FormNumbers) || BadNumbers(text, "damageTypesToChange", FormNumbers);
+    public override bool AbortsReading(RobCoText text) => BadNumbers(text, "changeDamageTypes", FormNumbers) || BadNumbers(text, "damageTypesToChange", FormNumbers);
 
     public override IEnumerable<Rule> Read(RobCoLineReader line)
     {
@@ -41,8 +41,8 @@ internal sealed class Weapon : RobCoFolder
             .. line.Set("minRange", RecordField.RangeMin, CNumbers.Stof),
             .. line.Set("maxRange", RecordField.RangeMax, CNumbers.Stof),
             .. line.Set("attackDamage", RecordField.Damage, CNumbers.Stod, (0, ushort.MaxValue)),
-            .. line.Add("attackDamageToAdd", RecordField.Damage, CNumbers.Stod),
-            .. line.Multiply("attackDamageMult", RecordField.Damage, CNumbers.Stod),
+            .. line.Add("attackDamageToAdd", RecordField.Damage, CNumbers.Stod, (0, ushort.MaxValue)),
+            .. line.Multiply("attackDamageMult", RecordField.Damage, CNumbers.Stod, (0, ushort.MaxValue)),
             .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
             .. line.Set("value", RecordField.Value, CNumbers.Stod, (0, uint.MaxValue)),
             .. line.Set("attackActionPointCost", RecordField.ActionPointCost, CNumbers.Stof),

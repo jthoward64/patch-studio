@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Globalization;
 using PatchStudio.Contract.Edits;
 
 namespace PatchStudio.Patchers.Kit;
@@ -42,6 +43,7 @@ public enum RuleDistribution
 /// <param name="SlotKeyIsGroup">
 /// Whether <paramref name="SlotKey"/> is a filter group of its own, which a record passes by passing it or the keyword group, rather than a test on top of the keywords.
 /// </param>
+/// <param name="WholeFields">The fields whose keys are read as whole numbers, cutting a fraction off, and so are written rounded.</param>
 public sealed record RuleType(
     string Folder,
     string Filter,
@@ -65,8 +67,13 @@ public sealed record RuleType(
     IReadOnlyDictionary<Contract.RecordList, EntryKeys>? Entries = null,
     bool KeywordFilters = false,
     string? SlotKey = null,
-    bool SlotKeyIsGroup = false)
+    bool SlotKeyIsGroup = false,
+    IReadOnlyList<RecordField>? WholeFields = null)
 {
+    /// <summary>The key setting a field in <see cref="Fields"/> to the value, rounded as a plugin stores it where the key takes a whole number.</summary>
+    public string Setting(RecordField field, double value) =>
+        $"{Fields![field]}={(WholeFields?.Contains(field) == true ? Math.Round(value, MidpointRounding.AwayFromZero) : value).ToString(CultureInfo.InvariantCulture)}";
+
     /// <summary>Field keys by field, for <see cref="Fields"/>.</summary>
     public static IReadOnlyDictionary<RecordField, string> FieldKeys(params (string Key, RecordField Field)[] fields) => fields.ToDictionary(f => f.Field, f => f.Key);
 }

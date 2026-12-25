@@ -120,7 +120,7 @@ internal sealed class KidRules
                 new AllOf([new RecordTypeIs(recordType), .. Chance(Field(fields, 4)), .. traits, .. filters.Filter is { } filter ? [filter] : Array.Empty<RuleFilter>()]),
                 [new AddKeyword(keyword.Ref)],
                 source);
-            return new Parsed(new KidLine(rule, keyword, recordType, filters.Required, filters.References, filters.Partials, filters.Needles, filters.SeesEffects), [.. RuleProblems.Of(rule)]);
+            return new Parsed(new KidLine(rule, keyword, recordType, filters.Required, filters.Mentions, filters.Needles, filters.SeesEffects), [.. RuleProblems.Of(rule)]);
         }
         catch (FormatException)
         {
@@ -140,6 +140,12 @@ internal sealed class KidRules
         if (tokens.Any(t => t.Length == 0))
         {
             _problems.Add(UnreadReason.Skipped(Strings.EmptyExclusiveGroup), source.ToString());
+            return;
+        }
+        // an ID that cannot be read throws, and the line with it (FormData.cpp:6-17)
+        if (tokens.Any(t => KidReference.Parse(t[0] == '-' ? t[1..] : t, modlist) is null))
+        {
+            _problems.Add(UnreadReason.Skipped(Strings.UnparsableValue), source.ToString());
             return;
         }
         if (!_groups.TryGetValue(parts[0], out var group))

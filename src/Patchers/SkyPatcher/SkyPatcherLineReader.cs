@@ -129,12 +129,16 @@ internal sealed class SkyPatcherLineReader(SkyPatcherText text, IModlistContext 
         Number(key, parse) is { } value ? [new SetField(field, adjust?.Invoke(value) ?? value)] : [];
 
     /// <summary>An amount added to a field.</summary>
-    public IEnumerable<Change> Add(string key, RecordField field, Func<string, CNumber> parse) =>
-        Number(key, parse) is { } value ? [new AddToField(field, value)] : [];
+    public IEnumerable<Change> Add(string key, RecordField field, Func<string, CNumber> parse, WholeResult? whole = null) =>
+        Number(key, parse) is { } value ? [new AddToField(field, value, whole)] : [];
 
     /// <summary>A factor a field is multiplied by.</summary>
-    public IEnumerable<Change> Multiply(string key, RecordField field, Func<string, CNumber> parse) =>
-        Number(key, parse) is { } value ? [new MultiplyField(field, value)] : [];
+    /// <param name="key">The key.</param>
+    /// <param name="field">The field it multiplies.</param>
+    /// <param name="parse">The <c>std::sto*</c> the key uses.</param>
+    /// <param name="whole">How the product is kept; null for a field that keeps fractions.</param>
+    public IEnumerable<Change> Multiply(string key, RecordField field, Func<string, CNumber> parse, WholeResult? whole = null) =>
+        Number(key, parse) is { } value ? [new MultiplyField(field, whole is null ? value : SkyPatcherValues.CleanFactor(value), whole)] : [];
 
     /// <summary>Biped slots from a list of bit numbers.</summary>
     public IEnumerable<int> Slots(string key) => text.List(key).Select(RuleSlots.Read).OfType<int>();

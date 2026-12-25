@@ -31,7 +31,7 @@ internal sealed class Book : ScanFolder
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),
         .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
-        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stof),
+        .. line.Multiply("valueMult", RecordField.Value, SkyPatcherValues.Stof, SkyPatcherValues.Value),
         .. line.AddKeywords(),
         .. line.RemoveKeywords(),
         .. line.ValueActions("inventoryArt"),

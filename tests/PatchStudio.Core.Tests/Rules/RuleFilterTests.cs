@@ -187,6 +187,13 @@ public sealed class RuleFilterTests
         On(new InRange(RecordField.Weight, null, 34.9)).ShouldBe(false);
         On(new InRange(RecordField.Weight, 30, null)).ShouldBe(true);
         On(new InRange(RecordField.Damage, null, null)).ShouldBe(false);
+        _cuirass.Weight = 0.7f;
+        On(new InRange(RecordField.Weight, 0.7, 0.7)).ShouldBe(true);
+        On(new InRange(RecordField.Weight, null, 0.69999)).ShouldBe(false);
+        // two whole numbers a float cannot tell apart
+        _cuirass.Value = 16_777_217;
+        On(new InRange(RecordField.Value, null, 16_777_216)).ShouldBe(false);
+        On(new InRange(RecordField.Value, 16_777_217, 16_777_217)).ShouldBe(true);
         On(new HasBipedSlot(32)).ShouldBe(true);
         On(new HasBipedSlot(33)).ShouldBe(true);
         On(new HasBipedSlot(34)).ShouldBe(false);

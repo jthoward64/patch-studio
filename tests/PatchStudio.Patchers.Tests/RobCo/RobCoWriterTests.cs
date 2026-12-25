@@ -34,6 +34,28 @@ public sealed class RobCoWriterTests
     }
 
     [Fact]
+    public void WritesAFractionRoundedForAKeyReadAsAWholeNumberAndAsGivenForOneThatKeepsIt()
+    {
+        var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);
+        var gun = master.Weapons.AddNew("Gun");
+        var modlist = new TestModlist(GameRelease.Fallout4, master);
+        var writer = BuiltPatchers.Open("robco", modlist).Writers.ShouldHaveSingleItem();
+        Edit[] edits =
+        [
+            new Edit(gun.FormKey, new SetField(RecordField.Weight, 2.5)),
+            new Edit(gun.FormKey, new SetField(RecordField.Value, 12.5)),
+            new Edit(gun.FormKey, new SetField(RecordField.Damage, 5.4)),
+        ];
+        var records = new[] { modlist.Context(gun) }.ToDictionary(r => r.FormKey);
+        using var output = new TempTree();
+
+        edits.ShouldAllBe(e => writer.CanExpress(e, records[e.Target]));
+        writer.Write(new WriteRequest(edits, records, modlist, new FolderFiles(output.Root), "SAKR"));
+
+        output.Lines("F4SE/Plugins/RobCo_Patcher/weapon/SAKR/Fallout4.esm.ini")[1].Split(':').Skip(1).ShouldBe(["weight=2.5", "value=13", "attackDamage=5"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void WritesOneLinePerRecordInItsTypesFolderUnderTheGroupInAFileNamedForThePatchedPlugin()
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Fallout4.esm"), Fallout4Release.Fallout4);

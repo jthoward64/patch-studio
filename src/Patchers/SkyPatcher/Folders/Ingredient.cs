@@ -33,7 +33,7 @@ internal sealed class Ingredient : ScanFolder
         .. line.Set("weight", RecordField.Weight, CNumbers.Stof),
         .. line.Multiply("weightMult", RecordField.Weight, CNumbers.Stof),
         .. line.Set("value", RecordField.Value, CNumbers.Stoi),
-        .. line.Multiply("valueMult", RecordField.Value, CNumbers.Stof),
+        .. line.Multiply("valueMult", RecordField.Value, SkyPatcherValues.Stof, SkyPatcherValues.Value),
         .. line.Name(),
         .. line.ValueActions("model", "alternateTexturesClear"),
         .. line.ListActions(Bounds.AlternateTextures),

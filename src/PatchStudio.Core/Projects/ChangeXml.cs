@@ -46,8 +46,8 @@ internal static class ChangeXml
         RemoveFromFormList c => Element("removeFromFormList", ("item", c.Item.ToString())),
         AddBipedSlot c => Element("addBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
         RemoveBipedSlot c => Element("removeBipedSlot", ("slot", c.Slot.ToString(CultureInfo.InvariantCulture))),
-        AddToField c => Element("addToField", ("field", c.Field.ToString()), ("amount", c.Amount.ToString("R", CultureInfo.InvariantCulture))),
-        MultiplyField c => Element("multiplyField", ("field", c.Field.ToString()), ("factor", c.Factor.ToString("R", CultureInfo.InvariantCulture))),
+        AddToField c => Element("addToField", [("field", c.Field.ToString()), ("amount", Exact(c.Amount)), .. Kept(c.Whole)]),
+        MultiplyField c => Element("multiplyField", [("field", c.Field.ToString()), ("factor", Exact(c.Factor)), .. Kept(c.Whole)]),
         SetLink c => Element("setLink", [("link", c.Link.ToString()), .. c.Value is { } form ? [("form", form.ToString())] : Array.Empty<(string, string)>()]),
         AddAttachParentSlot c => Element("addAttachParentSlot", ("slot", c.Slot.ToString())),
         RemoveAttachParentSlot c => Element("removeAttachParentSlot", ("slot", c.Slot.ToString())),
@@ -117,12 +117,10 @@ internal static class ChangeXml
         "removeFromFormList" when Form(e, "item") is { } item => new RemoveFromFormList(item),
         "addBipedSlot" when Slot(e) is { } slot => new AddBipedSlot(slot),
         "removeBipedSlot" when Slot(e) is { } slot => new RemoveBipedSlot(slot),
-        "addToField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)
-            && double.TryParse(Text(e, "amount"), NumberStyles.Float, CultureInfo.InvariantCulture, out var amount) =>
-            new AddToField(field, amount),
-        "multiplyField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field)
-            && double.TryParse(Text(e, "factor"), NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) =>
-            new MultiplyField(field, factor),
+        "addToField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field) && ExactOf(e, "amount") is { } amount && KeptOf(e, out var whole) =>
+            new AddToField(field, amount, whole),
+        "multiplyField" when Enum.TryParse<RecordField>(Text(e, "field"), out var field) && ExactOf(e, "factor") is { } factor && KeptOf(e, out var whole) =>
+            new MultiplyField(field, factor, whole),
         "setLink" when Enum.TryParse<RecordLink>(Text(e, "link"), out var link) => new SetLink(link, Form(e, "form")),
         "addAttachParentSlot" when Form(e, "slot") is { } slot => new AddAttachParentSlot(slot),
         "removeAttachParentSlot" when Form(e, "slot") is { } slot => new RemoveAttachParentSlot(slot),
@@ -201,6 +199,31 @@ internal static class ChangeXml
     private static string Exact(double value) => value.ToString("R", CultureInfo.InvariantCulture);
 
     private static double? ExactOf(XElement e, string attribute) => double.TryParse(Text(e, attribute), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
+
+    private static IEnumerable<(string Name, string Value)> Kept(WholeResult? whole) => whole is null
+        ? []
+        :
+        [
+            ("rounding", whole.Rounding.ToString()), ("min", Exact(whole.Min)), ("max", Exact(whole.Max)),
+            .. whole.Rejects ? [("rejects", "true")] : Array.Empty<(string, string)>(),
+            .. whole.Snaps ? [("snaps", "true")] : Array.Empty<(string, string)>(),
+            .. whole.PerOne != 1 ? [("perOne", Exact(whole.PerOne))] : Array.Empty<(string, string)>(),
+        ];
+
+    // false when it is there but incomplete
+    private static bool KeptOf(XElement e, out WholeResult? whole)
+    {
+        whole = null;
+        if (Text(e, "rounding") is not { } name)
+        {
+            return true;
+        }
+        if (Enum.TryParse<MidpointRounding>(name, out var rounding) && ExactOf(e, "min") is { } min && ExactOf(e, "max") is { } max && min <= max)
+        {
+            whole = new WholeResult(rounding, min, max, Text(e, "rejects") == "true", Text(e, "snaps") == "true", ExactOf(e, "perOne") ?? 1);
+        }
+        return whole is not null;
+    }
 
     private static SetText? TextOf(XElement e, RecordText text, string value) => Text(e, "index") switch
     {

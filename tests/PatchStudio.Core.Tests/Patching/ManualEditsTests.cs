@@ -40,6 +40,18 @@ public sealed class ManualEditsTests
         damage.Skipped.ShouldBe([armor.FormKey]);
     }
 
+    [Theory]
+    [InlineData(RecordField.Value, 12.5, 13)]
+    [InlineData(RecordField.Value, 12.4, 12)]
+    [InlineData(RecordField.Value, -3, 0)]
+    [InlineData(RecordField.Weight, 0.1, 0.1)]
+    public void AFieldHoldingAWholeNumberIsSetToTheNearestAndOneHoldingDecimalsToTheNumberGiven(RecordField field, double given, double set)
+    {
+        var armor = FakeRecords.Armor("ManualWhole", "Cuirass");
+
+        ManualEdits.SetField([armor], new(Replay(armor)), field, given, [Writer]).Actions.ShouldBe([new AddRule(new Edit(armor.FormKey, new SetField(field, set)))]);
+    }
+
     [Fact]
     public void ClearingANameOrTagTakesBackOnlyThatManualEdit()
     {

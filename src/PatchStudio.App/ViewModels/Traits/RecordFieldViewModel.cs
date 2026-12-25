@@ -11,6 +11,8 @@ namespace PatchStudio.ViewModels.Traits;
 internal sealed class RecordFieldViewModel(string label, Func<string?, Task<bool>> commit) : TypedField<string>(label)
 {
     private string? _shown;
+    // whether the records were shown since setting began, which may not hold the text as typed
+    private bool _shownSince;
 
     public string Text
     {
@@ -34,12 +36,16 @@ internal sealed class RecordFieldViewModel(string label, Func<string?, Task<bool
         {
             Text = shown ?? "";
         }
-        (_shown, Applies, Mixed) = (shown, applies, mixed);
+        (_shown, _shownSince, Applies, Mixed) = (shown, true, applies, mixed);
     }
 
-    protected override Task<bool> SetAsync(string typed) => commit(typed.Length == 0 ? null : typed);
+    protected override Task<bool> SetAsync(string typed)
+    {
+        _shownSince = false;
+        return commit(typed.Length == 0 ? null : typed);
+    }
 
-    protected override void Hold(string typed) => _shown = typed;
+    protected override void Hold(string typed) => _shown = _shownSince ? _shown : typed;
 
     protected override void ShowHeld() => Text = _shown ?? "";
 }

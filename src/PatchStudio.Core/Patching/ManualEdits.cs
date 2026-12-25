@@ -76,10 +76,18 @@ public static class ManualEdits
         IReadOnlyList<IRecordContext> records, HandEdits hand, NameTagPosition position, string? text, IReadOnlyList<IWriter> writers) =>
         Replace(records, hand, e => e.Change is AddNameTag tag && tag.Position == position, r => text is null ? null : new Edit(r.FormKey, new AddNameTag(position, text)), writers);
 
-    /// <summary>Sets a field on the records in place of their manual value; null takes the manual value back.</summary>
+    /// <summary>Sets a field on the records in place of their manual value, rounded where it holds a whole number; null takes the manual value back.</summary>
     public static ManualEditStep SetField(
         IReadOnlyList<IRecordContext> records, HandEdits hand, RecordField field, double? value, IReadOnlyList<IWriter> writers) =>
-        Replace(records, hand, e => e.Change is SetField set && set.Field == field, r => value is { } v ? new Edit(r.FormKey, new SetField(field, v)) : null, writers);
+        Replace(records, hand, e => e.Change is SetField set && set.Field == field, r => value is { } v ? new Edit(r.FormKey, new SetField(field, Whole(r.Record, field, v))) : null, writers);
+
+    // a field holding decimals keeps the number as given, not the float nearest it
+    private static double Whole(IMajorRecordGetter record, RecordField field, double value)
+    {
+        const double Half = 0.5;
+        var reader = RecordReaders.Of(record);
+        return reader.Stored(record, field, Half) == Half ? value : reader.Stored(record, field, value);
+    }
 
     /// <summary>Sets a link on the records in place of their manual one; a null form empties it.</summary>
     public static ManualEditStep SetLink(IReadOnlyList<IRecordContext> records, HandEdits hand, RecordLink link, FormKey? value, IReadOnlyList<IWriter> writers) =>

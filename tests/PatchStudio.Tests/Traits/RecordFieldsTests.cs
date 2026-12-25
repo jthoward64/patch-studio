@@ -75,6 +75,26 @@ public sealed class RecordFieldsTests
     });
 
     [Fact]
+    public Task ADecimalTypedForAWholeNumberIsRoundedInTheFieldAndTheProjectEachTime() => Headless.Run(async () =>
+    {
+        using var game = Armory();
+        using var project = await Opened(game).ConfigureAwait(true);
+        ProjectSetup.Select(project, project.Records!.Rows[0]);
+        var numbers = project.Traits!.Record.Numbers;
+        await Ui.Until(() => numbers.Any(n => n is { Applies: true, Text: "30" }), "the plate's numbers").ConfigureAwait(true);
+        var value = numbers.Single(n => n.Applies && n.Label == Resources.Strings.EditValue);
+
+        foreach (var typed in (string[])["12.5", "13.4"])
+        {
+            value.Text = typed;
+            await value.Commit.Execute().ToTask().ConfigureAwait(true);
+
+            await Ui.Until(() => value.Text == "13", $"{typed} to show rounded").ConfigureAwait(true);
+            project.Session!.Replay.Edits.Select(e => e.Edit.Change).ShouldBe([new SetField(RecordField.Value, 13)]);
+        }
+    });
+
+    [Fact]
     public Task AStaticNoWriterCanNameShowsNoNameFieldsAndSaysNoTraitsApply() => Headless.Run(async () =>
     {
         using var game = Armory();
@@ -124,6 +144,23 @@ public sealed class RecordFieldsTests
         field.Text.ShouldBe("Tent");
         field.Show(true, "Tent", false);
         field.Text.ShouldBe("Tent");
+    });
+
+    [Fact]
+    public Task WhatTheRecordsAreShownToHoldWhileTextIsSetStandsOverTheText() => Headless.Run(async () =>
+    {
+        RecordFieldViewModel field = null!;
+        field = new RecordFieldViewModel("Value", _ =>
+        {
+            field.Show(true, "13", false);
+            return Task.FromResult(true);
+        });
+        field.Show(true, "0", false);
+        field.Text = "12.5";
+
+        await field.Commit.Execute().ToTask().ConfigureAwait(true);
+
+        (field.Text, field.HasTyped).ShouldBe(("13", false));
     });
 
     [Fact]

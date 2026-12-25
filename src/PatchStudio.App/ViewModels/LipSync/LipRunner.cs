@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Games;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.LipSync;
 using PatchStudio.Resources;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Tools;
 
@@ -19,7 +21,7 @@ namespace PatchStudio.ViewModels.LipSync;
 /// <param name="working">Told what is being done; null once it is over.</param>
 /// <param name="problems">Shows what went wrong.</param>
 /// <param name="settings">Asks for which mods: true to use them.</param>
-/// <param name="programs">Asks for LipGenerator; null when the user does not go on.</param>
+/// <param name="programs">Asks for the program; null when the user does not go on.</param>
 /// <param name="setup">What it runs with.</param>
 /// <param name="downloads">As <see cref="ToolProgramViewModel"/> takes it.</param>
 internal sealed class LipRunner(
@@ -31,63 +33,17 @@ internal sealed class LipRunner(
     Interaction<LipViewModel, bool> settings,
     Interaction<ToolProgramViewModel, string?> programs,
     Func<LipSetup> setup,
-    Func<PatchStudio.Tools.ToolDownloads> downloads) : ILayerBuilder
+    Func<ToolDownloads> downloads)
+    : ToolProgramRunner<LipChoices, LipSetup, LipProgram>(session, change, builds, programs, setup, downloads)
 {
-    bool ILayerBuilder.Unattended => true;
-
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is LipChoices;
-
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
-
     /// <summary>Whether lip data can be made for the project's game.</summary>
     public static bool Makes(ProjectSession open) => ModlistLips.Makes(open.Records.Data.Source.Release);
 
-    /// <summary>Asks for which mods to make lip data, starting from every one, then adds a layer for them.</summary>
-    /// <returns>The new layer's ID when the user asked for it to be built as well; null otherwise.</returns>
-    public async Task<string?> AddAsync()
-    {
-        var saving = new SaveChoice(adding: true);
-        if (session() is not { } open || await ProgramAsync(open).ConfigureAwait(true) is null || await ChosenAsync(open, null, saving).ConfigureAwait(true) is not { } choices)
-        {
-            return null;
-        }
-        string? added = null;
-        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, ToolCredit.LipGenerator.Name, EspWriter.Id) { Settings = choices }, p)).ConfigureAwait(true);
-        return saving.Build ? added : null;
-    }
+    protected override string Name => ToolCredit.LipGenerator.Name;
 
-    /// <summary>Asks again for which mods a layer makes lip data.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    /// <param name="highlight">The anchor key of the setting to focus.</param>
-    public async Task ChooseAsync(string layer, string? highlight = null)
-    {
-        if (session() is { } open && open.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Settings is LipChoices before
-            && await ChosenAsync(open, before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } choices && choices != before)
-        {
-            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, choices), p)).ConfigureAwait(true);
-        }
-    }
+    protected override string ProgramName => LipText.Program;
 
-    /// <summary>Makes the lip data a layer is missing.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task BuildAsync(string layer, CancellationToken batch = default)
-    {
-        if (session() is not { } asked || await ProgramAsync(asked).ConfigureAwait(true) is not { } program)
-        {
-            return;
-        }
-        var with = setup();
-        await builds.RunAsync(
-            layer,
-            (open, mod, progress, _, cancel) =>
-            {
-                progress.Report((Strings.LipsReading, null));
-                return Told(new LipBuilder(open, program, with.Cache, with.Host).Build(layer, mod, new Stages(progress), cancel));
-            },
-            failed => failed is LipFailedException making ? LipText.Of(making) : null,
-            batch).ConfigureAwait(true);
-    }
+    protected override (string Title, string File, Uri Page) Wanted => (Strings.LipsPickProgram, LipProgram.FileName, ToolCredit.LipGenerator.Page);
 
     /// <summary>How each enabled one stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's voice files; not for the UI thread.</remarks>
@@ -111,8 +67,13 @@ internal sealed class LipRunner(
         return new(null, lines.Length == 0 ? null : new(Strings.LipsFailedTitle, Formats.Format(Formats.LipsFailedIntro, lines.Length, outcome.Made), lines));
     }
 
-    private async Task<LipChoices?> ChosenAsync(ProjectSession open, LipChoices? before, SaveChoice saving)
+    protected override async Task<LipChoices?> AskAsync(ProjectSession open, string? layer, LipChoices? before, SaveChoice saving)
     {
+        // the program is not needed to change a layer's mods
+        if (layer is null && await ProgramAsync(open).ConfigureAwait(true) is null)
+        {
+            return null;
+        }
         var data = open.Records.Data;
         LipViewModel asked;
         using var run = working.Begin();
@@ -128,30 +89,29 @@ internal sealed class LipRunner(
         return !run.IsCancellationRequested && await settings.Handle(asked).ConfigureAwait(true) ? asked.Choices : null;
     }
 
-    private async Task<LipProgram?> ProgramAsync(ProjectSession open)
+    protected override LipProgram? Find(LipSetup setup, DataSource source) => setup.Find(source);
+
+    protected override LipProgram? Keep(LipSetup setup, string path)
     {
-        var known = setup();
-        if (await Task.Run(() => known.Find(open.Records.Data.Source)).ConfigureAwait(true) is { } found)
-        {
-            return found;
-        }
-        using var asked = new ToolProgramViewModel(LipText.Program, Strings.LipsPickProgram, LipProgram.FileName, ToolCredit.LipGenerator.Page, null, downloads());
-        if (await programs.Handle(asked).ConfigureAwait(true) is not { } path)
-        {
-            return null;
-        }
         var chosen = new LipProgram(path);
         if (!chosen.IsWhole)
         {
             problems([Formats.Format(Formats.LipsNotWhole, path)]);
             return null;
         }
-        known.Keep(path);
+        setup.Keep(path);
         return chosen;
     }
 
-    private sealed class Stages(IProgress<(string, double?)> progress) : IProgress<(int Done, int Total)>
-    {
-        public void Report((int Done, int Total) value) => progress.Report((Formats.Format(Formats.LipsBuilding, value.Done, value.Total), (double)value.Done / value.Total));
-    }
+    protected override Task BuildAsync(string layer, CancellationToken batch) => RunAsync(
+        layer,
+        (program, with) => (open, mod, progress, _, cancel) =>
+        {
+            progress.Report((Strings.LipsReading, null));
+            var stages = new StageProgress<(int Done, int Total)>(progress, at => (Formats.Format(Formats.LipsBuilding, at.Done, at.Total), (double)at.Done / at.Total));
+            return Told(new LipBuilder(open, program, with.Cache, with.Host).Build(layer, mod, stages, cancel));
+        },
+        batch);
+
+    protected override string? Said(Exception failed) => failed is LipFailedException making ? LipText.Of(making) : null;
 }

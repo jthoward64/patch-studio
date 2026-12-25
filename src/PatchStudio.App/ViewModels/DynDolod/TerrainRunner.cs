@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
@@ -19,7 +20,7 @@ internal sealed class TerrainRunner(
     LayerBuilds builds,
     LodQuestions questions,
     Func<LodSetup> setup,
-    Func<PatchStudio.Tools.ToolDownloads> downloads)
+    Func<ToolDownloads> downloads)
     : LodRunner<TerrainSettings, TerrainProgram>(session, change, builds, questions, setup, downloads)
 {
     private readonly LodQuestions _questions = questions;
@@ -30,9 +31,9 @@ internal sealed class TerrainRunner(
 
     protected override (string Title, CompositeFormat Intro) Notice => (Strings.LodNoticeTitle, Formats.TerrainNoticeIntro);
 
-    protected override TerrainProgram? Find(LodSetup setup) => setup.FindTerrain();
+    protected override TerrainProgram? Find(LodSetup setup, DataSource source) => setup.FindTerrain();
 
-    protected override TerrainProgram Keep(LodSetup setup, string path)
+    protected override TerrainProgram? Keep(LodSetup setup, string path)
     {
         setup.Terrain.Keep(path);
         return new(path);

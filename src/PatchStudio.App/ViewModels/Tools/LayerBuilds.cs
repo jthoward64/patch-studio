@@ -36,11 +36,11 @@ internal sealed class LayerBuilds(
     /// <summary>What a run writing only into its layer is told: the project, where to say what it is at and how much of that is done, and when to stop.</summary>
     internal delegate LayerMade LayerProgram(ProjectSession open, IProgress<(string Text, double? Share)> progress, ToolLog log, CancellationToken cancel);
 
-    /// <param name="layer">The layer's ID.</param>
+    /// <param name="layer">The layer's ID; null for several at once, whose run gives no step.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
     /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task RunAsync(string layer, Program run, Func<Exception, string?> said, CancellationToken batch)
+    public async Task RunAsync(string? layer, Program run, Func<Exception, string?> said, CancellationToken batch)
     {
         if (session() is { } asked && await folder.FindAsync(asked).ConfigureAwait(true) is { } mod)
         {
@@ -49,11 +49,11 @@ internal sealed class LayerBuilds(
     }
 
     /// <summary>Runs a program that writes nothing into the project's mod, so needs none.</summary>
-    /// <param name="layer">The layer's ID.</param>
+    /// <param name="layer">The layer's ID; null for several at once, whose run gives no step.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
     /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task RunAsync(string layer, LayerProgram run, Func<Exception, string?> said, CancellationToken batch)
+    public async Task RunAsync(string? layer, LayerProgram run, Func<Exception, string?> said, CancellationToken batch)
     {
         using var cancel = working.Begin(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
@@ -88,7 +88,7 @@ internal sealed class LayerBuilds(
             {
                 await change((s, p) => s.Edit(edit, p)).ConfigureAwait(true);
             }
-            if (outcome.Step is { } step)
+            if (layer is not null && outcome.Step is { } step)
             {
                 await change((s, p) => s.Rerun(layer, step, p)).ConfigureAwait(true);
             }

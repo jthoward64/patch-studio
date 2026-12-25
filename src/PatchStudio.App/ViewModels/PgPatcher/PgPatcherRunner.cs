@@ -25,66 +25,40 @@ internal sealed class PgPatcherRunner(
     LayerBuilds builds,
     PgPatcherQuestions questions,
     Func<PgPatcherSetup> setup,
-    Func<string> outfitsCache) : ILayerBuilder
+    Func<string> outfitsCache) : ToolRunner<MeshPatching>(session, change, builds)
 {
-    bool ILayerBuilder.Unattended => true;
-
-    bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is MeshPatching;
-
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, fresh: false, batch);
-
     /// <summary>Whether PGPatcher patches the project's game.</summary>
     public static bool Patches(ProjectSession open) => open.Records.Data.Source.Release is GameRelease.SkyrimSE or GameRelease.SkyrimSEGog;
 
-    /// <summary>Asks how to patch, then adds a layer for it.</summary>
-    /// <returns>The new layer's ID when the user asked for it to be built as well; null otherwise.</returns>
-    public async Task<string?> AddAsync()
-    {
-        var saving = new SaveChoice(adding: true);
-        if (await ChosenAsync(MeshPatching.Default, saving).ConfigureAwait(true) is not { } patching)
-        {
-            return null;
-        }
-        string? added = null;
-        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, "PGPatcher", EspWriter.Id) { Settings = patching }, p)).ConfigureAwait(true);
-        return saving.Build ? added : null;
-    }
-
-    /// <summary>Asks again how a layer patches.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    /// <param name="highlight">The anchor key of the setting to focus.</param>
-    public async Task ChooseAsync(string layer, string? highlight = null)
-    {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Settings is MeshPatching before && await ChosenAsync(before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } patching && patching != before)
-        {
-            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, patching), p)).ConfigureAwait(true);
-        }
-    }
+    protected override string Name => "PGPatcher";
 
     /// <summary>Runs PGPatcher for a layer, and puts what it gives into the layer and the project's mod.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="fresh">Whether to start from nothing, also when the last run could be updated.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task BuildAsync(string layer, bool fresh, CancellationToken batch = default)
+    public Task BuildAsync(string layer, bool fresh, CancellationToken batch = default)
     {
         var (with, outfits) = (setup(), outfitsCache());
-        await builds.RunAsync(
+        return RunAsync(
             layer,
             (open, mod, progress, log, cancel) =>
             {
                 var outcome = new MeshPatcher(open, with.Program, new OutfitBuilder(open, outfits), with.Cache)
-                    .Run(layer, mod, fresh, new Stages(progress), log, cancel);
+                    .Run(layer, mod, fresh, new StageProgress<(PatchStage Stage, double? Share)>(progress, at => (PgPatcherText.Of(at.Stage), at.Share)), log, cancel);
                 string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Errors];
                 return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
             },
-            failed => failed switch
-            {
-                PatchFailedException patching => PgPatcherText.Of(patching),
-                BuildFailedException building => BodySlideText.Of(building),
-                _ => null,
-            },
-            batch).ConfigureAwait(true);
+            batch);
     }
+
+    protected override Task BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
+
+    protected override string? Said(Exception failed) => failed switch
+    {
+        PatchFailedException patching => PgPatcherText.Of(patching),
+        BuildFailedException building => BodySlideText.Of(building),
+        _ => null,
+    };
 
     /// <summary>How each enabled PGPatcher layer stands, by ID.</summary>
     /// <remarks>Reads the files it built; not for the UI thread.</remarks>
@@ -105,18 +79,9 @@ internal sealed class PgPatcherRunner(
             (status.Hidden, Strings.PgPatcherHidden, Strings.PgPatcherHiddenReason),
         ]);
 
-    private async Task<MeshPatching?> ChosenAsync(MeshPatching before, SaveChoice saving)
+    protected override async Task<MeshPatching?> AskAsync(ProjectSession open, string? layer, MeshPatching? before, SaveChoice saving)
     {
-        if (session() is not { } open)
-        {
-            return null;
-        }
-        var asked = new PgPatcherViewModel(open.Records.Data.Source.Mods.Select(m => m.Name), before) { Saving = saving };
+        var asked = new PgPatcherViewModel(open.Records.Data.Source.Mods.Select(m => m.Name), before ?? MeshPatching.Default) { Saving = saving };
         return await questions.Settings.Handle(asked).ConfigureAwait(true) ? asked.Patching : null;
-    }
-
-    private sealed class Stages(IProgress<(string, double?)> progress) : IProgress<(PatchStage Stage, double? Share)>
-    {
-        public void Report((PatchStage Stage, double? Share) value) => progress.Report((PgPatcherText.Of(value.Stage), value.Share));
     }
 }

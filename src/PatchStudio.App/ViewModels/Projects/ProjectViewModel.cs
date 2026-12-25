@@ -137,9 +137,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         AskPgPatcher = new(ShowNotice);
         BuiltMod = new(ShowProblems);
         AskDynDolod = new(AskProgram);
-        _bodySlide = new BodySlide.BodySlideRunner(
-            () => Session, ChangeAsync, _working, ShowProblems, _watch, _notices, BuiltMod, () => BodySlideCache, RefreshLayers, ActivateAsync);
         var builds = new Tools.LayerBuilds(() => Session, ChangeAsync, _working, ShowProblems, _notices, _watch, BuiltMod, RefreshLayers);
+        _bodySlide = new BodySlide.BodySlideRunner(() => Session, ChangeAsync, builds, _working, ShowProblems, () => BodySlideCache, ActivateAsync);
         _pgPatcher = new PgPatcher.PgPatcherRunner(() => Session, ChangeAsync, builds, AskPgPatcher, () => PgPatcher, () => BodySlideCache);
         _pandora = new Pandora.PandoraRunner(() => Session, ChangeAsync, builds, AskBehaviors, () => PandoraCache);
         _lips = new LipSync.LipRunner(() => Session, ChangeAsync, builds, _working, ShowProblems, AskLips, AskProgram, () => Lips, () => Downloads);

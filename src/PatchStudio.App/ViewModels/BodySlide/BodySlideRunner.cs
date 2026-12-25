@@ -7,34 +7,26 @@ using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
-using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.ViewModels.Tools;
-using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.BodySlide;
 
 /// <summary>Adds BodySlide layers to a project and builds what they have built.</summary>
 /// <param name="session">The open project; null while it opens.</param>
 /// <param name="change">Runs a change to the project.</param>
+/// <param name="builds">Runs a build into the project's mod.</param>
 /// <param name="working">Where the work reports how far it is, and null once it ends.</param>
 /// <param name="problems">Shows what went wrong.</param>
-/// <param name="watch">Moves the project to the modlist as it is now.</param>
-/// <param name="notice">Tells of outfits that were not built.</param>
-/// <param name="folder">Finds the mod the files go into.</param>
 /// <param name="cache">Where runs' folders are made.</param>
-/// <param name="built">Told once files were built.</param>
 /// <param name="activate">Makes a layer the active one.</param>
 internal sealed class BodySlideRunner(
     Func<ProjectSession?> session,
     Func<Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult>, Task> change,
+    LayerBuilds builds,
     ProjectWork working,
     Action<string[]> problems,
-    ModlistWatch watch,
-    Notices notice,
-    BuiltModFolder folder,
     Func<string> cache,
-    Action built,
     Func<string, Task> activate) : ILayerBuilder
 {
     bool ILayerBuilder.Unattended => true;
@@ -122,68 +114,30 @@ internal sealed class BodySlideRunner(
     /// <summary>Builds what the project's BodySlide layers are missing.</summary>
     /// <param name="layer">The ID of the only layer to build; null for all.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task BuildAsync(string? layer = null, CancellationToken batch = default)
-    {
-        if (session() is not { } asked || await folder.FindAsync(asked).ConfigureAwait(true) is not { } mod)
+    public Task BuildAsync(string? layer = null, CancellationToken batch = default) => builds.RunAsync(
+        layer,
+        (open, mod, progress, log, cancel) =>
         {
-            return;
-        }
-        using var cancel = working.Begin(batch);
-        using var stop = ReactiveCommand.Create(cancel.Cancel);
-        var log = new ToolLog();
-        var work = new ToolWork(text => working.OnNext(text is null ? null : new BusyWork(text, null, stop, Counted: true, Log: log)), cancel.Token, log);
-        try
-        {
-            if (!await watch.FollowAsync(work).ConfigureAwait(true) || session() is not { } open)
-            {
-                return;
-            }
-            work.Say(Strings.BodySlideReading);
+            progress.Report((Strings.BodySlideReading, null));
             var builder = new OutfitBuilder(open, cache());
-            var status = await Task.Run(() => layer is null ? builder.Status(mod) : builder.Status(mod, layer), cancel.Token).ConfigureAwait(true);
+            var status = layer is null ? builder.Status(mod) : builder.Status(mod, layer);
+            cancel.ThrowIfCancellationRequested();
             var total = status.Todo.Count;
-            var building = true;
-            void Say(int done)
-            {
-                // a report can come after the end
-                if (building)
-                {
-                    working.OnNext(new BusyWork(Formats.Format(Formats.BodySlideBuilding, done, total), total == 0 ? null : (double)done / total, stop, Counted: true, Log: log));
-                }
-            }
-            Say(0);
-            BuildOutcome outcome;
-            try
-            {
-                outcome = await Task.Run(() => builder.Build(status, mod, new Progress<int>(Say), log, cancel.Token), CancellationToken.None).ConfigureAwait(true);
-            }
-            finally
-            {
-                building = false;
-            }
-            work.Say(null);
-            string[] lines =
-            [
-                .. outcome.Failed.Select(f => Punctuation.Labeled(f.Build.Outfit.Id.Name, f.Reason.Length > 0 ? f.Reason : Strings.BodySlideNoReason)),
-                .. outcome.Kept.Select(p => ProblemText.Of(p)),
-            ];
-            if (lines.Length > 0)
-            {
-                await notice.TellAsync(new NoticeList(Strings.BodySlideFailedTitle, Formats.Format(Formats.BodySlideFailedIntro, lines.Length, outcome.Built), lines)).ConfigureAwait(true);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (BuildFailedException failed)
-        {
-            problems([BodySlideText.Of(failed)]);
-        }
-        finally
-        {
-            work.Say(null);
-            built();
-        }
+            var stages = new StageProgress<int>(progress, done => (Formats.Format(Formats.BodySlideBuilding, done, total), total == 0 ? null : (double)done / total));
+            stages.Report(0);
+            return Told(builder.Build(status, mod, stages, log, cancel));
+        },
+        failed => failed is BuildFailedException building ? BodySlideText.Of(building) : null,
+        batch);
+
+    private static LayerMade Told(BuildOutcome outcome)
+    {
+        string[] lines =
+        [
+            .. outcome.Failed.Select(f => Punctuation.Labeled(f.Build.Outfit.Id.Name, f.Reason.Length > 0 ? f.Reason : Strings.BodySlideNoReason)),
+            .. outcome.Kept.Select(p => ProblemText.Of(p)),
+        ];
+        return new(null, lines.Length == 0 ? null : new(Strings.BodySlideFailedTitle, Formats.Format(Formats.BodySlideFailedIntro, lines.Length, outcome.Built), lines));
     }
 
     /// <summary>How each enabled BodySlide layer stands, by ID; none when there are no such layers.</summary>

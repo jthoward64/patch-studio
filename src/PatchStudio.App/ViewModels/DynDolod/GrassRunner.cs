@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Text;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
@@ -31,9 +32,9 @@ internal sealed class GrassRunner(
 
     protected override (string Title, CompositeFormat Intro) Notice => (Strings.GrassNoticeTitle, Formats.GrassNoticeIntro);
 
-    protected override GrassProgram? Find(LodSetup setup) => setup.FindGrass();
+    protected override GrassProgram? Find(LodSetup setup, DataSource source) => setup.FindGrass();
 
-    protected override GrassProgram Keep(LodSetup setup, string path)
+    protected override GrassProgram? Keep(LodSetup setup, string path)
     {
         setup.Grass.Keep(path);
         return new(path);

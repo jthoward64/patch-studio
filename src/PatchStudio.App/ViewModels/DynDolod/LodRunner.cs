@@ -54,58 +54,22 @@ internal abstract class LodRunner<TSettings, TProgram>(
     LayerBuilds builds,
     LodQuestions questions,
     Func<LodSetup> setup,
-    Func<PatchStudio.Tools.ToolDownloads> downloads) : ILodRunner
+    Func<ToolDownloads> downloads) : ToolProgramRunner<TSettings, LodSetup, TProgram>(session, change, builds, questions.Program, setup, downloads), ILodRunner
     where TSettings : class, ILayerSettings
     where TProgram : class
 {
-    /// <summary>The program's name, which a new layer gets.</summary>
-    protected abstract string Name { get; }
-
-    /// <summary>What the window that asks for the program says, the file it wants, and its page.</summary>
-    protected abstract (string Title, string File, Uri Page) Wanted { get; }
-
-    /// <summary>The version to download; null when its authors do not let anyone.</summary>
-    protected virtual PatchStudio.Tools.ToolDownload? Download => null;
-
     /// <summary>What comes before what it reported: a title, and how many files it made.</summary>
     protected abstract (string Title, System.Text.CompositeFormat Intro) Notice { get; }
 
     /// <inheritdoc/>
-    public async Task<string?> AddAsync()
-    {
-        var saving = new SaveChoice(adding: true);
-        if (await ChosenAsync(null, null, saving).ConfigureAwait(true) is not { } settings)
-        {
-            return null;
-        }
-        string? added = null;
-        await change((s, p) => s.AddLayer(id => new RulesLayer(added = id, Name, EspWriter.Id) { Settings = settings }, p)).ConfigureAwait(true);
-        return saving.Build ? added : null;
-    }
+    public Task BuildAsync(string layer, bool fresh, CancellationToken batch) => MakeAsync(layer, (run, mod, progress, log, cancel) => Made(Run(run, layer, mod, fresh, progress, log, cancel)), batch);
 
     /// <inheritdoc/>
-    public async Task ChooseAsync(string layer, string? highlight = null)
-    {
-        if (session()?.Project.Layers.FirstOrDefault(l => l.Id == layer) is { Settings: TSettings before } && await ChosenAsync(layer, before, new SaveChoice(adding: false, highlight)).ConfigureAwait(true) is { } settings && !settings.Equals(before))
-        {
-            await change((s, p) => s.Edit(project => LayerOperations.Choose(project, layer, settings), p)).ConfigureAwait(true);
-        }
-    }
-
-    /// <inheritdoc/>
-    public Task BuildAsync(string layer, bool fresh, CancellationToken batch) => RunAsync(layer, (run, mod, progress, log, cancel) => Made(Run(run, layer, mod, fresh, progress, log, cancel)), batch);
-
-    /// <inheritdoc/>
-    public Task SetUpAsync(string layer) => RunAsync(layer, (run, mod, progress, log, cancel) =>
+    public Task SetUpAsync(string layer) => MakeAsync(layer, (run, mod, progress, log, cancel) =>
     {
         var (settings, outcome) = SetUp(run, layer, mod, progress, log, cancel);
         return (outcome is null ? new LayerMade(null) : Made(outcome)) with { Edit = project => LayerOperations.Choose(project, layer, settings) };
     }, CancellationToken.None);
-
-    protected abstract TProgram? Find(LodSetup setup);
-
-    /// <summary>Keeps the program the user chose.</summary>
-    protected abstract TProgram Keep(LodSetup setup, string path);
 
     /// <summary>Asks the user for settings; null when they do not go on.</summary>
     /// <param name="open">The project.</param>
@@ -114,6 +78,13 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <param name="before">What the layer sets so far; null for a new one.</param>
     /// <param name="saving">Told how the window was left.</param>
     protected abstract Task<TSettings?> AskAsync(ProjectSession open, TProgram program, string? layer, TSettings? before, SaveChoice saving);
+
+    protected override async Task<TSettings?> AskAsync(ProjectSession open, string? layer, TSettings? before, SaveChoice saving) =>
+        await ProgramAsync(open).ConfigureAwait(true) is { } program ? await AskAsync(open, program, layer, before, saving).ConfigureAwait(true) : null;
+
+    protected override Task BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
+
+    protected override string? Said(Exception failed) => failed is LodFailedException making ? TextOf(making) : null;
 
     protected abstract LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel);
 
@@ -142,37 +113,15 @@ internal abstract class LodRunner<TSettings, TProgram>(
         ? new(LodText.Of(group), LodText.Help(group.Kind), page, group.Lines)
         : new(group.Lines[0]);
 
-    private async Task RunAsync(string layer, Func<With, string, IProgress<LodProgress>, ToolLog, CancellationToken, LayerMade> run, CancellationToken batch)
-    {
-        if (await ProgramAsync().ConfigureAwait(true) is not { } program)
-        {
-            return;
-        }
-        var with = setup();
-        await builds.RunAsync(
-            layer,
-            (open, mod, progress, log, cancel) => run(new(open, program, with, q => Ask(q, cancel)), mod, new Stages(progress, TextOf), log, cancel),
-            failed => failed is LodFailedException making ? TextOf(making) : null,
-            batch).ConfigureAwait(true);
-    }
+    private Task MakeAsync(string layer, Func<With, string, IProgress<LodProgress>, ToolLog, CancellationToken, LayerMade> run, CancellationToken batch) => RunAsync(
+        layer,
+        (program, with) => (open, mod, progress, log, cancel) =>
+            run(new(open, program, with, q => Ask(q, cancel)), mod, new StageProgress<LodProgress>(progress, at => (TextOf(at), at.Share)), log, cancel),
+        batch);
 
     // the run waits off the UI thread for what the user answers on it
     private string? Ask(LodQuestion question, CancellationToken cancel) =>
         Observable.Start(async () => await questions.Message.Handle(question).ConfigureAwait(true), RxSchedulers.MainThreadScheduler).SelectMany(a => a).ToTask(cancel).GetAwaiter().GetResult();
-
-    private async Task<TSettings?> ChosenAsync(string? layer, TSettings? before, SaveChoice saving) =>
-        session() is { } open && await ProgramAsync().ConfigureAwait(true) is { } program ? await AskAsync(open, program, layer, before, saving).ConfigureAwait(true) : null;
-
-    private async Task<TProgram?> ProgramAsync()
-    {
-        var known = setup();
-        if (await Task.Run(() => Find(known)).ConfigureAwait(true) is { } found)
-        {
-            return found;
-        }
-        using var asked = new ToolProgramViewModel(Name, Wanted.Title, Wanted.File, Wanted.Page, Download, downloads());
-        return await questions.Program.Handle(asked).ConfigureAwait(true) is { } path ? Keep(known, path) : null;
-    }
 
     /// <summary>What a run is made with.</summary>
     /// <param name="Open">The project.</param>
@@ -180,9 +129,4 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <param name="Setup">The folder it runs in, and what runs it.</param>
     /// <param name="Ask">Asks the user about a message.</param>
     internal sealed record With(ProjectSession Open, TProgram Program, LodSetup Setup, Func<LodQuestion, string?> Ask);
-
-    private sealed class Stages(IProgress<(string, double?)> progress, Func<LodProgress, string> text) : IProgress<LodProgress>
-    {
-        public void Report(LodProgress value) => progress.Report((text(value), value.Share));
-    }
 }

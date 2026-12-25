@@ -3,6 +3,7 @@
 
 using System.Text;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.DynDolod;
 using PatchStudio.Resources;
@@ -19,7 +20,7 @@ internal sealed class DynDolodRunner(
     LayerBuilds builds,
     LodQuestions questions,
     Func<LodSetup> setup,
-    Func<PatchStudio.Tools.ToolDownloads> downloads)
+    Func<ToolDownloads> downloads)
     : LodRunner<LodSettings, LodProgram>(session, change, builds, questions, setup, downloads)
 {
     private readonly LodQuestions _questions = questions;
@@ -30,9 +31,9 @@ internal sealed class DynDolodRunner(
 
     protected override (string Title, CompositeFormat Intro) Notice => (Strings.LodNoticeTitle, Formats.LodNoticeIntro);
 
-    protected override LodProgram? Find(LodSetup setup) => setup.Find();
+    protected override LodProgram? Find(LodSetup setup, DataSource source) => setup.Find();
 
-    protected override LodProgram Keep(LodSetup setup, string path)
+    protected override LodProgram? Keep(LodSetup setup, string path)
     {
         setup.Programs.Keep(path);
         return new(path);

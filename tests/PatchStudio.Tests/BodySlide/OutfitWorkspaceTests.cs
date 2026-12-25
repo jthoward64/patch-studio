@@ -67,10 +67,10 @@ public sealed class OutfitWorkspaceTests
         IEnumerable<string> Files() => list.Rows.Select(r => r.File).Order(StringComparer.Ordinal);
 
         var wide = Offer(OutfitFilterKinds.Preset, "Wide");
-        (list.Filters.CountOf(wide), list.Filters.CountOf(Offer(OutfitFilterKinds.Preset, "Slim"))).ShouldBe((1, 3));
+        (list.Filters.CountOf(wide).Left, list.Filters.CountOf(Offer(OutfitFilterKinds.Preset, "Slim")).Left).ShouldBe((1, 3));
         list.Filters.Set(wide, FacetState.Include);
         Files().ShouldBe(["boots.osp"]);
-        list.Filters.CountOf(Offer(OutfitFilterKinds.Group, "All")).ShouldBe(1);
+        list.Filters.CountOf(Offer(OutfitFilterKinds.Group, "All")).Left.ShouldBe(1);
         list.Filters.Set(wide, FacetState.Exclude);
         Files().ShouldBe(["earlier.osp", "later.osp"]);
         list.Filters.Chips.Single().Text.ShouldBe($"{Strings.OutfitNotSupports}: Wide");

@@ -78,22 +78,69 @@ public sealed class RecordFilterTests
         var khajiit = await bench.Offer(FilterKinds.Race, "KhajiitRace").ConfigureAwait(true);
         var neck = await bench.Offer(FilterKinds.Uses, "50 Neck").ConfigureAwait(true);
         var body = await bench.Offer(FilterKinds.Uses, "32 Body").ConfigureAwait(true);
-        await Ui.Until(() => (bench.Filters.CountOf(nord), bench.Filters.CountOf(khajiit), bench.Filters.CountOf(neck), bench.Filters.CountOf(body)) == (1, 2, 2, 3), "every record counted")
+        await Ui.Until(() => (bench.Filters.CountOf(nord).Left, bench.Filters.CountOf(khajiit).Left, bench.Filters.CountOf(neck).Left, bench.Filters.CountOf(body).Left) == (1, 2, 2, 3), "every record counted")
             .ConfigureAwait(true);
 
         bench.Filters.Set(neck, FacetState.Include);
         bench.Filters.StateOf(neck).ShouldBe(FacetState.Include);
         // the slot chip narrows the races' counts but not the slots' own
-        await Ui.Until(() => (bench.Filters.CountOf(nord), bench.Filters.CountOf(khajiit), bench.Filters.CountOf(body)) == (0, 2, 3), "races counted among the neck's records")
+        await Ui.Until(() => (bench.Filters.CountOf(nord).Left, bench.Filters.CountOf(khajiit).Left, bench.Filters.CountOf(body).Left) == (0, 2, 3), "races counted among the neck's records")
             .ConfigureAwait(true);
         bench.Filters.Set(khajiit, FacetState.Exclude);
         bench.Filters.Chips.Select(c => c.Text).ShouldBe(["Uses Slot: 50 Neck", "Doesn't Fit Race: Khajiit (KhajiitRace)"]);
-        await Ui.Until(() => (bench.Filters.CountOf(neck), bench.Filters.CountOf(body)) == (0, 2), "slots counted among the records not for Khajiit").ConfigureAwait(true);
+        await Ui.Until(() => (bench.Filters.CountOf(neck).Left, bench.Filters.CountOf(body).Left) == (0, 2), "slots counted among the records not for Khajiit").ConfigureAwait(true);
         bench.Filters.Cycle(khajiit);
         bench.Filters.StateOf(khajiit).ShouldBe(FacetState.Off);
         bench.Filters.Chips.ShouldHaveSingleItem();
         await bench.Filters.ClearAll.Execute().ToTask().ConfigureAwait(true);
         bench.Filters.Chips.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task AChipNeedingAllItsValuesPassesTheRowsWithEveryOneAndCountsWhatAnotherWouldLeave() => Headless.Run(async () =>
+    {
+        using var bench = new Bench();
+        var body = await bench.Offer(FilterKinds.Uses, "32 Body").ConfigureAwait(true);
+        var neck = await bench.Offer(FilterKinds.Uses, "50 Neck").ConfigureAwait(true);
+        var head = await bench.Offer(FilterKinds.Uses, "30 Head").ConfigureAwait(true);
+        bench.Filters.Set(body, FacetState.Include);
+        bench.Filters.Set(neck, FacetState.Include);
+        await bench.Passes("the body or the neck", bench.NordBody, bench.CatBody, bench.Ring, bench.Hood).ConfigureAwait(true);
+        var chip = bench.Filters.Chips.ShouldHaveSingleItem();
+
+        chip.NeedsAll = true;
+        chip.Text.ShouldBe("Uses Slot: 32 Body and 50 Neck");
+        await bench.Passes("the body and the neck", bench.CatBody).ConfigureAwait(true);
+        // what is held stays as it was, so the values keep their order
+        await Ui.Until(() => (bench.Filters.CountOf(body), bench.Filters.CountOf(neck), bench.Filters.CountOf(head)).Equals((new FacetCount(3, 1), new FacetCount(2, 1), new FacetCount(1, 0))), "what each slot would leave")
+            .ConfigureAwait(true);
+
+        await chip.Flip.Execute().ToTask().ConfigureAwait(true);
+        chip.Text.ShouldBe("Doesn't Use Slot: 32 Body or 50 Neck");
+        await bench.Passes("neither the body nor the neck").ConfigureAwait(true);
+        await chip.Flip.Execute().ToTask().ConfigureAwait(true);
+        await bench.Passes("the body and the neck again", bench.CatBody).ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task AKindARecordHasOneValueOfCannotNeedAllOfThem() => Headless.Run(async () =>
+    {
+        using var bench = new Bench();
+        var chip = bench.Filters.Add(await bench.Offer(FilterKinds.Plugin, "Armory.esp").ConfigureAwait(true));
+        chip.NeedsAll = true;
+        chip.NeedsAll.ShouldBeFalse();
+    });
+
+    [Fact]
+    public Task TypingAnotherValueOfAKindJoinsItsChipAsClickingItDoes() => Headless.Run(async () =>
+    {
+        using var bench = new Bench();
+        await bench.Offer(FilterKinds.Uses, "50 Neck").ConfigureAwait(true);
+        bench.Filters.AddTyped("slot:32")!.Problem.ShouldBeNull();
+        bench.Filters.AddTyped("slot:50")!.Problem.ShouldBeNull();
+        bench.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Uses Slot: 32 Body or 50 Neck");
+        bench.Filters.AddTyped("-slot:50")!.Problem.ShouldBeNull();
+        bench.Filters.Chips.Select(c => c.Text).ShouldBe(["Uses Slot: 32 Body", "Doesn't Use Slot: 50 Neck"]);
     });
 
     // a list marked from the UI thread, as after every edit, has its filter values counted off it
@@ -165,7 +212,7 @@ public sealed class RecordFilterTests
 
         scopes.OnNext(new FilterScope(weapons, 0, 0, true, [sword]));
         (await typed.ConfigureAwait(true)).ShouldNotBeNull().Problem.ShouldBeNull();
-        filters.Chips.Count(c => c.Kind == FilterKinds.Plugin).ShouldBe(2);
+        filters.Chips.ShouldHaveSingleItem().Values.Select(v => v.Name).ShouldBe(["Gated", "Armory.esp"]);
     });
 
     [Theory]

@@ -7935,4 +7935,13 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="MenuManual" xml:space="preserve">
     <value>_Manual</value>
   </data>
+  <data name="ChipValuesAll" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="FacetAnyOf" xml:space="preserve">
+    <value>Any of these</value>
+  </data>
+  <data name="FacetAllOf" xml:space="preserve">
+    <value>All of these</value>
+  </data>
 </root>

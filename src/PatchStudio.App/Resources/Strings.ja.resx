@@ -7881,4 +7881,13 @@
   <data name="MenuManual" xml:space="preserve">
     <value>マニュアル(_M)</value>
   </data>
+  <data name="ChipValuesAll" xml:space="preserve">
+    <value>{0}かつ{1}</value>
+  </data>
+  <data name="FacetAnyOf" xml:space="preserve">
+    <value>いずれか</value>
+  </data>
+  <data name="FacetAllOf" xml:space="preserve">
+    <value>すべて</value>
+  </data>
 </root>

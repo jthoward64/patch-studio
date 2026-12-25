@@ -17,9 +17,9 @@ internal static class NpcFilterKinds
 
     public static FilterKind Templated { get; } = new("NpcTemplated", [], () => Strings.NpcFilterTemplated, () => Strings.NpcFilterOwnFace, _ => false);
 
-    public static FilterKind Mod { get; } = new("NpcMod", [], () => Strings.NpcFilterMod, () => Strings.NpcFilterNotMod, _ => false, title: () => Strings.NpcFilterMods);
+    public static FilterKind Mod { get; } = new("NpcMod", [], () => Strings.NpcFilterMod, () => Strings.NpcFilterNotMod, _ => false, several: true, title: () => Strings.NpcFilterMods);
 
-    public static FilterKind Flag { get; } = new("NpcFlag", [], () => Strings.NpcFilterFlagged, () => Strings.NpcFilterNotFlagged, _ => false, title: () => Strings.NpcFilterFlags);
+    public static FilterKind Flag { get; } = new("NpcFlag", [], () => Strings.NpcFilterFlagged, () => Strings.NpcFilterNotFlagged, _ => false, several: true, title: () => Strings.NpcFilterFlags);
 
     /// <summary>Each, in the order the Filters flyout shows them.</summary>
     public static IReadOnlyList<FilterKind> All { get; } = [Faces, Chosen, Templated, Mod, Flag];

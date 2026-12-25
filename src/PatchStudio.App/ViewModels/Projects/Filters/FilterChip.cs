@@ -8,7 +8,7 @@ using ReactiveUI.Reactive;
 
 namespace PatchStudio.ViewModels.Projects.Filters;
 
-/// <summary>A filter on the record list: the records with any of its values, or turned around, those with none.</summary>
+/// <summary>A filter on the record list: the records with any of its values, or with all of them, or turned around, those with none.</summary>
 internal sealed class FilterChip : ReactiveObject
 {
     private readonly Action<FilterChip> _remove;
@@ -62,8 +62,23 @@ internal sealed class FilterChip : ReactiveObject
         }
     }
 
+    /// <summary>Whether it picks the records with all of its values rather than any; no matter while turned around, for a kind records have several values of.</summary>
+    public bool NeedsAll
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value && Kind.Several);
+            this.RaisePropertyChanged(nameof(Text));
+            this.RaisePropertyChanged(nameof(FullTip));
+            this.RaisePropertyChanged(nameof(FlipTip));
+        }
+    }
+
     /// <summary>Such as "Fits Race: Nord or Imperial", or "Doesn't Fit Race: Nord" turned around.</summary>
-    public string Text => ChipText.Of(IsNegated ? Kind.NegatedName! : Kind.Name, [.. Values.Select(v => v.Name)], Kind.TakesAll);
+    public string Text => ChipText.Of(
+        IsNegated ? Kind.NegatedName! : Kind.Name, [.. Values.Select(v => v.Name)],
+        Kind.TakesAll ? Formats.ChipValuesAnd : NeedsAll && !IsNegated ? Formats.ChipValuesAll : Formats.ChipValuesOr);
 
     /// <summary>What <see cref="Flip"/> does; null when it cannot.</summary>
     public string? FlipName => !Kind.Negatable ? null : IsNegated ? Strings.ChipFlipToWith : Strings.ChipFlipToWithout;

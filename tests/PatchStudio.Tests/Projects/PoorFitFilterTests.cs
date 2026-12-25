@@ -52,7 +52,7 @@ public sealed class PoorFitFilterTests
         await bench.Passes("the armory's that fits poorly", 2).ConfigureAwait(true);
         bench.Measured.Order().ShouldBe([1, 2, 3]);
         // the other plugin is still offered though none of its armors was measured
-        bench.Filters.CountOf(await bench.Plugin("Wardrobe.esp").ConfigureAwait(true)).ShouldBe(3);
+        bench.Filters.CountOf(await bench.Plugin("Wardrobe.esp").ConfigureAwait(true)).Left.ShouldBe(3);
 
         bench.Filters.Set(armory, FacetState.Off);
         await bench.Passes("every one that fits poorly", 2, 4, 6).ConfigureAwait(true);

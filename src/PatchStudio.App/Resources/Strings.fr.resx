@@ -7881,4 +7881,13 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="MenuManual" xml:space="preserve">
     <value>_Manuel</value>
   </data>
+  <data name="ChipValuesAll" xml:space="preserve">
+    <value>{0} et {1}</value>
+  </data>
+  <data name="FacetAnyOf" xml:space="preserve">
+    <value>N'importe lequel</value>
+  </data>
+  <data name="FacetAllOf" xml:space="preserve">
+    <value>Tous</value>
+  </data>
 </root>

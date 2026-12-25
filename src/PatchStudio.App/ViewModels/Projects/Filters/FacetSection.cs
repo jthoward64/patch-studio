@@ -81,7 +81,10 @@ internal sealed class FacetSection : ReactiveObject
         }
     }
 
-    /// <summary>The values shown: those matching the search that some record left has, that are not counted or that filter, the most held first.</summary>
+    /// <summary>
+    /// The values shown: those matching the search that some record left has, that are not counted or that filter, the most held first; any that filter past
+    /// the first few come after them, so choosing one never moves another.
+    /// </summary>
     public IReadOnlyList<FacetValue> Values
     {
         get;
@@ -118,6 +121,24 @@ internal sealed class FacetSection : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> ToggleMore { get; }
 
+    /// <summary>Whether records are asked to have all of the values included rather than any.</summary>
+    public bool NeedsAll
+    {
+        get => Included is { NeedsAll: true };
+        set
+        {
+            if (Included is { } chip)
+            {
+                chip.NeedsAll = value;
+            }
+        }
+    }
+
+    /// <summary>Whether a value is included, so there is a chip for <see cref="NeedsAll"/> to change.</summary>
+    public bool CanNeedAll => Kind.Several && Included is not null;
+
+    private FilterChip? Included => _filters.ChipOf(Kind);
+
     /// <param name="offers">Its values on offer.</param>
     /// <param name="pending">Whether its values are not read yet.</param>
     public void Show(IReadOnlyList<FilterOffer> offers, bool pending = false)
@@ -128,8 +149,10 @@ internal sealed class FacetSection : ReactiveObject
 
     private void Refresh()
     {
+        this.RaisePropertyChanged(nameof(NeedsAll));
+        this.RaisePropertyChanged(nameof(CanNeedAll));
         List<FacetValue> values =
-            [.. _offers.Select(o => new FacetValue(o, _filters.CountOf(o), _filters.StateOf(o), _filters.Cycle)).Where(v => v.Count > 0 || !v.Offer.Counted || v.State != FacetState.Off)];
+            [.. _offers.Select(o => new FacetValue(o, _filters.CountOf(o), _filters.StateOf(o), _filters.Cycle)).Where(v => v.Count.Held > 0 || !v.Offer.Counted || v.State != FacetState.Off)];
         var active = values.Count(v => v.State != FacetState.Off);
         Header = active > 0 ? Punctuation.Qualified(Title, active) : Title;
         HasValues = Pending || values.Count > 0;
@@ -150,11 +173,10 @@ internal sealed class FacetSection : ReactiveObject
         List<FacetValue> matching =
         [
             .. values.Where(v => Search.Length == 0 || v.Offer.Terms.Any(t => t.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase)))
-                .OrderByDescending(v => v.State != FacetState.Off)
-                .ThenByDescending(v => v.Count)
+                .OrderByDescending(v => v.Count.Held)
                 .ThenBy(v => v.Label, StringComparer.CurrentCultureIgnoreCase),
         ];
-        Values = ShowAll ? matching : [.. matching.Take(Shown)];
-        MoreText = matching.Count <= Shown ? null : ShowAll ? Strings.FacetShowFewer : Formats.Format(Formats.FacetShowMore, matching.Count - Shown);
+        Values = ShowAll ? matching : [.. matching.Take(Shown), .. matching.Skip(Shown).Where(v => v.State != FacetState.Off)];
+        MoreText = matching.Count <= Shown ? null : ShowAll ? Strings.FacetShowFewer : matching.Count > Values.Count ? Formats.Format(Formats.FacetShowMore, matching.Count - Values.Count) : null;
     }
 }

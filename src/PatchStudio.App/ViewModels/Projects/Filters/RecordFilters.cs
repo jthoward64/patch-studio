@@ -97,7 +97,7 @@ internal sealed class RecordFilters : ChipFilters
     /// <param name="group">Whether records sharing meshes show as one row.</param>
     /// <param name="textures">Whether sharing meshes asks their texture overrides to match too.</param>
     public SavedFilter Snapshot(string name, bool group, bool textures) =>
-        new(name, [.. Chips.Select(c => new SavedChip(c.Kind.Id, c.IsNegated, [.. c.Values.Select(v => v.ToSaved())]))], group, textures);
+        new(name, [.. Chips.Select(c => new SavedChip(c.Kind.Id, c.IsNegated, [.. c.Values.Select(v => v.ToSaved())], c.NeedsAll))], group, textures);
 
     /// <summary>
     /// Puts the saved filter's chips in place of these. A value not on offer stands in until its kind's values are read, then is the value read or is
@@ -118,6 +118,7 @@ internal sealed class RecordFilters : ChipFilters
             var remade = kind == FilterKinds.SameSet && Reads.Listed is not null;
             var values = saved.Values.Select(v => Found(kind, v) ?? Made(kind, v) ?? RecordOffer.Placeholder(kind, v, !remade && (Reads.Kinds.ContainsKey(kind) || !_facets.ContainsKey(kind)))).ToList();
             var chip = Add(values[0], saved.Negated);
+            chip.NeedsAll = saved.All;
             foreach (var value in values.Skip(1))
             {
                 chip.Include(value);
@@ -201,17 +202,16 @@ internal sealed class RecordFilters : ChipFilters
         return reads.Listed is null ? null : AddTyped(text);
     }
 
-    /// <summary>Adds a chip for the values the text names as <c>kind:value</c>.</summary>
+    /// <summary>Filters by the values the text names as <c>kind:value</c>, as choosing each of them does.</summary>
     /// <returns>What the text names, or why it names nothing; null for text that is no filter.</returns>
     public TypedFilter? AddTyped(string text)
     {
         var typed = FilterQuery.Parse(text, Offers);
         if (typed is { Values.Count: > 0, Problem: null })
         {
-            var chip = Add(typed.Values[0], typed.Negated);
-            foreach (var value in typed.Values.Skip(1))
+            foreach (var value in typed.Values)
             {
-                chip.Include(value);
+                Set(value, typed.Negated ? FacetState.Exclude : FacetState.Include);
             }
         }
         return typed;
@@ -286,7 +286,7 @@ internal sealed class RecordFilters : ChipFilters
     public IObservable<Func<RecordRowViewModel, bool?>> Tests(IObservable<FilterScope?> scopes)
     {
         var asked = scopes.CombineLatest(Changes, this.WhenAnyValue(f => f.Wanted, f => f.CostlyOpen, (wanted, open) => wanted || open).DistinctUntilChanged(),
-                (scope, _, wanted) => new Ask(scope, [.. Chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.Text))], wanted))
+                (scope, _, wanted) => new Ask(scope, [.. Chips.Select(c => new ChipState(c.Kind, c.Values, c.IsNegated, c.NeedsAll && !c.IsNegated, c.Text))], wanted))
             .Replay(1)
             .RefCount();
         // the rows are marked on the UI thread, and reading the facets that read the rows takes long on a large list
@@ -428,7 +428,7 @@ internal sealed class RecordFilters : ChipFilters
         try
         {
             var values = await Task.WhenAll(chip.Tests.Select(t => t.Prepare(scope, cancel))).ConfigureAwait(false);
-            return (chip.Negated ? row => !Any(values, row) : row => Any(values, row), null);
+            return (chip.Negated ? row => !Any(values, row) : chip.NeedsAll ? row => All(values, row) : row => Any(values, row), null);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -471,7 +471,7 @@ internal sealed class RecordFilters : ChipFilters
         {
             facets[kind] = facet;
         }
-        List<(FilterKind, Func<RecordRowViewModel, bool?>)> tests = [.. ask.Chips.Zip(chips).Where(c => c.Second.Test is not null).Select(c => (c.First.Kind, c.Second.Test!))];
+        List<(FilterKind, bool, Func<RecordRowViewModel, bool?>)> tests = [.. ask.Chips.Zip(chips).Where(c => c.Second.Test is not null).Select(c => (c.First.Kind, c.First.NeedsAll, c.Second.Test!))];
         var counts = await Task.Run(() => FacetCounts.Of(scope.Rows, facets, tests), cancel).ConfigureAwait(false);
         return new Counted(
             scope.Listed, kinds.Zip(read).ToDictionary(r => r.First, r => r.Second.Error), [.. kinds.Where(facets.ContainsKey).SelectMany(k => facets[k].Offers)], counts, [.. read.Select(r => r.Error).OfType<string>()]);
@@ -493,7 +493,7 @@ internal sealed class RecordFilters : ChipFilters
 
     private sealed record Ask(FilterScope? Scope, IReadOnlyList<ChipState> Chips, bool Wanted);
 
-    private sealed record ChipState(FilterKind Kind, IReadOnlyList<FilterOffer> Values, bool Negated, string Text)
+    private sealed record ChipState(FilterKind Kind, IReadOnlyList<FilterOffer> Values, bool Negated, bool NeedsAll, string Text)
     {
         // a kind taking its values together makes one test of them
         public IReadOnlyList<IRowTest> Tests => Kind.Together(Each) is { } together ? [together] : Each;
@@ -505,5 +505,5 @@ internal sealed class RecordFilters : ChipFilters
 
     private sealed record Prepared(Func<RecordRowViewModel, bool?> Test, IReadOnlyList<string> Errors);
 
-    private sealed record Counted(RecordCatalog Listed, IReadOnlyDictionary<FilterKind, string?> Read, IReadOnlyList<FilterOffer> Offers, IReadOnlyDictionary<(FilterKind Kind, object Key), int> Counts, IReadOnlyList<string> Errors);
+    private sealed record Counted(RecordCatalog Listed, IReadOnlyDictionary<FilterKind, string?> Read, IReadOnlyList<FilterOffer> Offers, IReadOnlyDictionary<(FilterKind Kind, object Key), FacetCount> Counts, IReadOnlyList<string> Errors);
 }

@@ -31,6 +31,37 @@ public sealed class SavedFilterTests
     }
 
     [Fact]
+    public Task AFilterNeedingAllItsValuesStillDoesOnceReadBackAndApplied() => Headless.Run(async () =>
+    {
+        var path = Path.Combine(TestTemp.Path("filters"), "filters.xml");
+        using var game = new SkyrimMo2("Heavy", "Daedric");
+        var armory = game.Mod("Armory");
+        void Armor(string name, params string[] keywords)
+        {
+            var armor = armory.Armors.AddNew(name);
+            (armor.Name, armor.Keywords) = (name, [.. keywords.Select(k => game.Keyword(k).ToLink<Mutagen.Bethesda.Skyrim.IKeywordGetter>())]);
+        }
+        Armor("Both", "Heavy", "Daedric");
+        Armor("Iron", "Heavy");
+        using (var project = await Listed(game, 2, SavedFilters.Load(path)).ConfigureAwait(true))
+        {
+            var records = project.Records!;
+            records.Filters.Wanted = true;
+            await records.Filters.AddTypedAsync("kw:Heavy", TestContext.Current.CancellationToken).ConfigureAwait(true);
+            await records.Filters.AddTypedAsync("kw:Daedric", TestContext.Current.CancellationToken).ConfigureAwait(true);
+            records.Filters.Chips.ShouldHaveSingleItem().NeedsAll = true;
+            await Ui.Until(() => records.Rows.Count == 1, "the armor with both").ConfigureAwait(true);
+            records.Saved.Name = "Daedric plate";
+            await records.Saved.Save.Execute().ToTask().ConfigureAwait(true);
+        }
+
+        using var again = await Listed(game, 2, SavedFilters.Load(path)).ConfigureAwait(true);
+        await again.Records!.Saved.Rows.Single().Apply.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => ProjectSetup.Listed(again).SequenceEqual(["Both"]), "the armor with both again").ConfigureAwait(true);
+        again.Records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Has Keyword: Heavy and Daedric");
+    });
+
+    [Fact]
     public Task AFilterSavedInOneProjectNarrowsTheListAgainThereAndMarksWhatAnotherLacks() => Headless.Run(async () =>
     {
         var store = TestFilters.New();

@@ -96,7 +96,7 @@ public sealed class RecordListFilterTests
         var section = (FacetSection)keywords.DataContext!;
         await Ui.Until(() => section.Values.Count == FacetSection.Shown, "the first values").ConfigureAwait(true);
 
-        section.Values.Select(v => (v.Label, v.Count)).ShouldBe([.. names.Take(8).Select((n, i) => (n, 12 - i))]);
+        section.Values.Select(v => (v.Label, v.Count.Left)).ShouldBe([.. names.Take(8).Select((n, i) => (n, 12 - i))]);
         section.Searchable.ShouldBeTrue();
         Button? More() => keywords.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => Equals(b.Content, Formats.Format(Formats.FacetShowMore, 4)));
         await Ui.Until(() => More() is not null, "Show 4 More").ConfigureAwait(true);
@@ -110,8 +110,90 @@ public sealed class RecordListFilterTests
         Press(await Value(keywords, "Mark12").ConfigureAwait(true));
         await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Armor 00"]), "the one armor with the keyword").ConfigureAwait(true);
         // a race's or plugin's count follows the keyword's filter, the keywords' own do not
-        await Ui.Until(() => records.Filters.CountOf(Chips.Offer(records, FilterKinds.Plugin, "Armory.esp")!) == 1, "the plugin counted with the keyword applied").ConfigureAwait(true);
-        records.Filters.CountOf(Chips.Offer(records, FilterKinds.Keyword, "Mark01")!).ShouldBe(12);
+        await Ui.Until(() => records.Filters.CountOf(Chips.Offer(records, FilterKinds.Plugin, "Armory.esp")!).Left == 1, "the plugin counted with the keyword applied").ConfigureAwait(true);
+        records.Filters.CountOf(Chips.Offer(records, FilterKinds.Keyword, "Mark01")!).Left.ShouldBe(12);
+        window.Close();
+    });
+
+    [Fact]
+    public Task AValueStaysWhereItIsWhenClickedSoASecondClickThereExcludesIt() => Headless.Run(async () =>
+    {
+        string[] names = [.. Enumerable.Range(1, 10).Select(i => $"Mark{i:00}")];
+        using var game = new SkyrimMo2(names);
+        var armory = game.Mod("Armory");
+        for (var i = 0; i < 10; i++)
+        {
+            var armor = armory.Armors.AddNew($"Armor{i:00}");
+            armor.Name = $"Armor {i:00}";
+            armor.Keywords = [.. names.Take(10 - i).Select(n => game.Keyword(n).ToLink<Mutagen.Bethesda.Skyrim.IKeywordGetter>())];
+        }
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 10, "the armors").ConfigureAwait(true);
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 900, Content = view };
+        window.Show();
+        var keywords = await Section(Open(view.FindControl<Button>("FiltersButton")!), Strings.ChipKeyword).ConfigureAwait(true);
+        List<Button> Shown() => [.. keywords.GetVisualDescendants().OfType<Button>().Where(b => b.DataContext is FacetValue)];
+        IEnumerable<string> Labels() => Shown().Select(b => ((FacetValue)b.DataContext!).Label);
+        string[] first = [.. names.Take(FacetSection.Shown)];
+        await Ui.Until(() => Labels().SequenceEqual(first), "the first values").ConfigureAwait(true);
+
+        Press(Shown()[2]);
+        await Ui.Until(() => records.Rows.Count == 8, "the armors with the third keyword").ConfigureAwait(true);
+        Labels().ShouldBe(first);
+        Press(Shown()[2]);
+        await Ui.Until(() => ProjectSetup.Listed(project).Order().SequenceEqual(["Armor 08", "Armor 09"]), "the armors without it").ConfigureAwait(true);
+        records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Lacks Keyword: Mark03");
+        Labels().ShouldBe(first);
+
+        // one past those shown is added after them
+        records.Filters.Set(Chips.Offer(records, FilterKinds.Keyword, "Mark10")!, FacetState.Exclude);
+        await Ui.Until(() => Labels().SequenceEqual([.. first, "Mark10"]), "the last keyword after the first ones", () => string.Join(", ", Labels())).ConfigureAwait(true);
+        window.Close();
+    });
+
+    [Fact]
+    public Task AllOfTheseInASectionLeavesTheRecordsWithEveryValueIncludedAndIsOfferedOnceOneIs() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var armory = game.Mod("Armory");
+        void Worn(string name, uint slots)
+        {
+            var armor = armory.Armors.AddNew(name);
+            (armor.Name, armor.BodyTemplate) = (name, new Mutagen.Bethesda.Skyrim.BodyTemplate { FirstPersonFlags = (Mutagen.Bethesda.Skyrim.BipedObjectFlag)slots });
+        }
+        Worn("Suit", (1u << 2) | (1u << 3));
+        Worn("Cuirass", 1u << 2);
+        Worn("Gloves", 1u << 3);
+        using var project = ProjectSetup.Open(game.Write());
+        var records = project.Records!;
+        await Ui.Until(() => project.Session is not null && records.Rows.Count == 3, "the armors").ConfigureAwait(true);
+        var view = new RecordListView { DataContext = records };
+        var window = new Window { Width = 1400, Height = 900, Content = view };
+        window.Show();
+        var flyout = Open(view.FindControl<Button>("FiltersButton")!);
+        var slots = await Section(flyout, Strings.ChipUses).ConfigureAwait(true);
+        RadioButton Choice(string text) => slots.GetVisualDescendants().OfType<RadioButton>().Single(b => Equals(b.Content, text));
+        await Value(slots, "32 Body").ConfigureAwait(true);
+        (Choice(Strings.FacetAllOf).IsEffectivelyEnabled, Choice(Strings.FacetAnyOf).IsChecked).ShouldBe((false, true));
+        var plugins = await Section(flyout, Strings.ChipPlugin).ConfigureAwait(true);
+        await Value(plugins, "Armory.esp").ConfigureAwait(true);
+        plugins.GetVisualDescendants().OfType<RadioButton>().ShouldAllBe(b => !b.IsEffectivelyVisible);
+
+        Press(await Value(slots, "32 Body").ConfigureAwait(true));
+        Press(await Value(slots, "33 Hands").ConfigureAwait(true));
+        await Ui.Until(() => records.Filters.Chips.Count == 1 && records.Rows.Count == 3 && Choice(Strings.FacetAllOf).IsEffectivelyEnabled, "either slot").ConfigureAwait(true);
+        Choice(Strings.FacetAllOf).IsChecked = true;
+        await Ui.Until(() => ProjectSetup.Listed(project).SequenceEqual(["Suit"]), "both slots").ConfigureAwait(true);
+        Choice(Strings.FacetAnyOf).IsChecked.ShouldBe(false);
+        Choice(Strings.FacetAnyOf).IsChecked = true;
+        await Ui.Until(() => records.Rows.Count == 3, "either slot again").ConfigureAwait(true);
+
+        Choice(Strings.FacetAllOf).IsChecked = true;
+        records.Filters.ClearAll.Execute().Subscribe();
+        await Ui.Until(() => !Choice(Strings.FacetAllOf).IsEffectivelyEnabled, "nothing to need all of").ConfigureAwait(true);
+        (Choice(Strings.FacetAllOf).IsChecked, Choice(Strings.FacetAnyOf).IsChecked).ShouldBe((false, true));
         window.Close();
     });
 

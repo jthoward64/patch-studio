@@ -32,7 +32,7 @@ public sealed class RecordListViewModelTests
         await Chips.Shows(project, "the search to match", "Iron Helmet").ConfigureAwait(true);
         records.Search = "";
         var wardrobe = await Chips.Add(records, FilterKinds.Plugin, "Wardrobe.esp").ConfigureAwait(true);
-        records.Filters.CountOf(wardrobe.Values.Single()).ShouldBe(1);
+        records.Filters.CountOf(wardrobe.Values.Single()).Left.ShouldBe(1);
         await Chips.Shows(project, "the plugin chip", "Fur Boots").ConfigureAwait(true);
         await wardrobe.Flip.Execute().ToTask().ConfigureAwait(true);
         wardrobe.Text.ShouldBe("Not Defined in: Wardrobe.esp");
@@ -133,7 +133,7 @@ public sealed class RecordListViewModelTests
 
         await Chips.Shows(project, "the given helmet in the outfit", "Iron Helmet", "Plate Cuirass").ConfigureAwait(true);
         chip.Values.Single().Key.ShouldBe(outfit.FormKey);
-        await Ui.Until(() => Chips.Offer(records, FilterKinds.Outfit, "GuardOutfit") is { } guard && records.Filters.CountOf(guard) == 2, "the outfit offered with both").ConfigureAwait(true);
+        await Ui.Until(() => Chips.Offer(records, FilterKinds.Outfit, "GuardOutfit") is { } guard && records.Filters.CountOf(guard).Left == 2, "the outfit offered with both").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Chips.Shows(project, "the helmet gone again", "Plate Cuirass").ConfigureAwait(true);
         await chip.Flip.Execute().ToTask().ConfigureAwait(true);
@@ -219,7 +219,7 @@ public sealed class RecordListViewModelTests
         var records = project.Records!;
         await Ui.Until(() => project.Session is not null && records.Rows.Count == 3 && records.Filters.OffersOf(FilterKinds.Race).Count == 2, "the armors and their races").ConfigureAwait(true);
 
-        records.Filters.OffersOf(FilterKinds.Race).Select(r => (r.Text, records.Filters.CountOf(r))).ShouldBe([("Fits Race: Khajiit (KhajiitRace)", 1), ("Fits Race: Nord (NordRace)", 2)]);
+        records.Filters.OffersOf(FilterKinds.Race).Select(r => (r.Text, records.Filters.CountOf(r).Left)).ShouldBe([("Fits Race: Khajiit (KhajiitRace)", 1), ("Fits Race: Nord (NordRace)", 2)]);
         var race = await Chips.Add(records, FilterKinds.Race, "Khajiit (KhajiitRace)").ConfigureAwait(true);
         await Chips.Shows(project, "armors for Khajiit", "Plate Cuirass").ConfigureAwait(true);
         await race.Flip.Execute().ToTask().ConfigureAwait(true);
@@ -335,11 +335,11 @@ public sealed class RecordListViewModelTests
         await records.SubmitSearch().ConfigureAwait(true);
         records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Has No Name");
         await Shows("the armor without a name", "Plain").ConfigureAwait(true);
-        await Ui.Until(() => records.Filters.CountOf(named) == 1, "one armor counted with a name").ConfigureAwait(true);
+        await Ui.Until(() => records.Filters.CountOf(named).Left == 1, "one armor counted with a name").ConfigureAwait(true);
 
         await project.Act.Execute([new AddRule(new Contract.Edits.Edit(plain, new Contract.Edits.SetName("Given")))]).ToTask().ConfigureAwait(true);
         await Shows("no armor without a name once the project names it").ConfigureAwait(true);
-        await Ui.Until(() => records.Filters.CountOf(named) == 2, "both armors counted with a name").ConfigureAwait(true);
+        await Ui.Until(() => records.Filters.CountOf(named).Left == 2, "both armors counted with a name").ConfigureAwait(true);
         await project.Undo.Execute().ToTask().ConfigureAwait(true);
         await Shows("the armor without a name again", "Plain").ConfigureAwait(true);
         records.Filters.Cycle(named);
@@ -367,7 +367,7 @@ public sealed class RecordListViewModelTests
         await records.SubmitSearch().ConfigureAwait(true);
         records.Filters.Chips.ShouldHaveSingleItem().Text.ShouldBe("Not Playable");
         await Shows("the armors flagged non-playable", "Hidden", "Skin").ConfigureAwait(true);
-        await Ui.Until(() => records.Filters.CountOf(playable) == 1, "one armor counted playable").ConfigureAwait(true);
+        await Ui.Until(() => records.Filters.CountOf(playable).Left == 1, "one armor counted playable").ConfigureAwait(true);
 
         records.Filters.Cycle(playable);
         records.Filters.Chips.ShouldBeEmpty();

@@ -9,22 +9,22 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 
 /// <summary>One value in a section of the Filters flyout, with how many records have it and whether it filters.</summary>
 /// <param name="offer">The value.</param>
-/// <param name="count">How many listed records have it, with every other kind's filters applied.</param>
+/// <param name="count">How many listed records have it.</param>
 /// <param name="state">Whether it filters, and which way.</param>
 /// <param name="cycle">Steps it to its next state.</param>
-internal sealed class FacetValue(FilterOffer offer, int count, FacetState state, Action<FilterOffer> cycle)
+internal sealed class FacetValue(FilterOffer offer, FacetCount count, FacetState state, Action<FilterOffer> cycle)
 {
     public FilterOffer Offer => offer;
 
     public string Label => offer.Label;
 
-    public int Count => count;
+    public FacetCount Count => count;
 
     /// <summary>The count as shown; null for a value not counted.</summary>
-    public string? CountText => offer.Counted ? count.ToString(System.Globalization.CultureInfo.CurrentCulture) : null;
+    public string? CountText => offer.Counted ? count.Left.ToString(System.Globalization.CultureInfo.CurrentCulture) : null;
 
     /// <summary>Whether no record left has it, so it is shown faint.</summary>
-    public bool IsEmpty => offer.Counted && count == 0;
+    public bool IsEmpty => offer.Counted && count.Left == 0;
 
     public FacetState State => state;
 

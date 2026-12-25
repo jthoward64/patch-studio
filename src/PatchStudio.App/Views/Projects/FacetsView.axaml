@@ -42,6 +42,10 @@ SPDX-License-Identifier: GPL-3.0-only
               <TextBlock Classes="secondary" Text="{Binding PendingText}" IsVisible="{Binding Pending}" />
               <TextBox Text="{Binding Search}" IsVisible="{Binding Searchable}" PlaceholderText="{x:Static res:Strings.FacetSearch}"
                        AutomationProperties.Name="{x:Static res:Strings.FacetSearch}" />
+              <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding Kind.Several}" IsEnabled="{Binding CanNeedAll}">
+                <RadioButton Name="AnyOf" Content="{x:Static res:Strings.FacetAnyOf}" IsChecked="{Binding !NeedsAll}" />
+                <RadioButton Name="AllOf" Content="{x:Static res:Strings.FacetAllOf}" IsChecked="{Binding NeedsAll}" />
+              </StackPanel>
               <ItemsControl ItemsSource="{Binding Values}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="f:FacetValue">

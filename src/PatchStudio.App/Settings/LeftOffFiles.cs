@@ -44,12 +44,7 @@ internal sealed class LeftOffFiles(string folder)
                 (string?)records.Attribute("kind"),
                 new SavedFilter(
                     "",
-                    [
-                        .. records.Elements(Namespace + "chip").Select(c => new SavedChip(
-                            (string)c.Attribute("kind")!,
-                            (bool)c.Attribute("negated")!,
-                            [.. c.Elements(Namespace + "value").Select(v => new SavedValue((string)v.Attribute("key")!, (string)v.Attribute("name")!))])),
-                    ],
+                    SavedChipXml.Read(records),
                     (bool)records.Attribute("group")!,
                     (bool)records.Attribute("textures")!),
                 (string)records.Attribute("search")!,
@@ -87,11 +82,7 @@ internal sealed class LeftOffFiles(string folder)
                 records.Focused is { } focused ? new XAttribute("focused", focused) : null,
                 records.Top is { } top ? new XAttribute("top", top) : null,
                 records.Sort is { } sort ? new XElement(Namespace + "sort", new XAttribute("column", sort.Column), new XAttribute("descending", sort.Descending)) : null,
-                records.Filter.Chips.Select(c => new XElement(
-                    Namespace + "chip",
-                    new XAttribute("kind", c.Kind),
-                    new XAttribute("negated", c.Negated),
-                    c.Values.Select(v => new XElement(Namespace + "value", new XAttribute("key", v.Key), new XAttribute("name", v.Name))))),
+                SavedChipXml.Write(Namespace, records.Filter.Chips),
                 records.Selected.Select(r => new XElement(Namespace + "selected", new XAttribute("key", r)))),
             Tab("selection", state.Selection),
             state.Kept.Select(k =>

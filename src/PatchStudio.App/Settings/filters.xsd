@@ -23,6 +23,7 @@ SPDX-License-Identifier: GPL-3.0-only
                   </xs:sequence>
                   <xs:attribute name="kind" type="xs:string" use="required"/>
                   <xs:attribute name="negated" type="xs:boolean" use="required"/>
+                  <xs:attribute name="all" type="xs:boolean"/>
                 </xs:complexType>
               </xs:element>
             </xs:sequence>

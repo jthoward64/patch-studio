@@ -44,16 +44,17 @@ internal abstract class RowFilters<TRow> : ChipFilters
     /// <summary>Filters and counts again, as after the rows changed.</summary>
     public void Refresh()
     {
-        var counts = new Dictionary<(FilterKind, object), int>();
+        var counts = new Dictionary<(FilterKind, object), FacetCount>();
         // alike rows pass or fail every chip together
         var alike = _rows.Where(Searched).GroupBy(Alike).Select(g => (Row: g.First(), Count: g.Count())).ToList();
         foreach (var kind in Kinds)
         {
             foreach (var (row, count) in alike.Where(a => Chipped(a.Row, kind)))
             {
+                var left = Chips.Where(c => c.Kind == kind && c is { NeedsAll: true, IsNegated: false }).All(c => Meets(row, c));
                 foreach (var key in KeysOf(kind, row))
                 {
-                    counts[(kind, key)] = counts.GetValueOrDefault((kind, key)) + count;
+                    counts[(kind, key)] = counts.GetValueOrDefault((kind, key)).Plus(count, left);
                 }
             }
         }
@@ -88,5 +89,8 @@ internal abstract class RowFilters<TRow> : ChipFilters
 
     private bool Searched(TRow row) => Search.Length == 0 || Holds(row, Search);
 
-    private bool Chipped(TRow row, FilterKind? less) => Chips.All(c => c.Kind == less || c.Values.Any(v => Has(row, v)) != c.IsNegated);
+    private bool Chipped(TRow row, FilterKind? less) => Chips.All(c => c.Kind == less || Meets(row, c));
+
+    private bool Meets(TRow row, FilterChip chip) =>
+        chip.IsNegated ? !chip.Values.Any(v => Has(row, v)) : chip.NeedsAll ? chip.Values.All(v => Has(row, v)) : chip.Values.Any(v => Has(row, v));
 }

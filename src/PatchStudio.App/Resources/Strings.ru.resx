@@ -7881,4 +7881,13 @@
   <data name="MenuManual" xml:space="preserve">
     <value>_Руководство</value>
   </data>
+  <data name="ChipValuesAll" xml:space="preserve">
+    <value>{0} и {1}</value>
+  </data>
+  <data name="FacetAnyOf" xml:space="preserve">
+    <value>Любое из них</value>
+  </data>
+  <data name="FacetAllOf" xml:space="preserve">
+    <value>Все</value>
+  </data>
 </root>

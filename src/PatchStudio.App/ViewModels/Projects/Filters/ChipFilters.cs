@@ -50,14 +50,14 @@ internal abstract class ChipFilters : ReactiveObject, IDisposable
     /// <summary>Counts the chips' changes.</summary>
     protected IObservable<int> Changes => _changes;
 
-    /// <summary>How many rows have each value, with every other kind's chips applied.</summary>
-    protected IReadOnlyDictionary<(FilterKind Kind, object Key), int> Counts { get; set; } = new Dictionary<(FilterKind, object), int>();
+    /// <summary>How many rows have each value.</summary>
+    protected IReadOnlyDictionary<(FilterKind Kind, object Key), FacetCount> Counts { get; set; } = new Dictionary<(FilterKind, object), FacetCount>();
 
     /// <returns>A new chip for the value, which every row shown then passes too.</returns>
     public FilterChip Add(FilterOffer value, bool negated = false)
     {
         var chip = new FilterChip(value, negated, Remove);
-        _following[chip] = chip.WhenAnyValue(c => c.Values, c => c.IsNegated).Skip(1).Subscribe(_ => ChipsChanged());
+        _following[chip] = chip.WhenAnyValue(c => c.Values, c => c.IsNegated, c => c.NeedsAll).Skip(1).Subscribe(_ => ChipsChanged());
         _chips.Add(chip);
         ChipsChanged();
         return chip;
@@ -100,7 +100,7 @@ internal abstract class ChipFilters : ReactiveObject, IDisposable
             return;
         }
         var negated = state == FacetState.Exclude;
-        if (_chips.FirstOrDefault(c => c.Kind == value.Kind && c.IsNegated == negated && !(negated && c.Kind.TakesAll)) is { } joined)
+        if (ChipOf(value.Kind, negated) is { } joined && !(negated && value.Kind.TakesAll))
         {
             joined.Include(value);
         }
@@ -110,8 +110,11 @@ internal abstract class ChipFilters : ReactiveObject, IDisposable
         }
     }
 
-    /// <returns>How many rows have the value, with every other kind's chips applied; 0 for one not on offer.</returns>
-    public int CountOf(FilterOffer value) => Counts.GetValueOrDefault((value.Kind, value.Key));
+    /// <returns>The kind's chip of rows with any or all of its values, or turned around, of those with none; null without one.</returns>
+    public FilterChip? ChipOf(FilterKind kind, bool negated = false) => _chips.FirstOrDefault(c => c.Kind == kind && c.IsNegated == negated);
+
+    /// <returns>How many rows have the value; none for one not on offer.</returns>
+    public FacetCount CountOf(FilterOffer value) => Counts.GetValueOrDefault((value.Kind, value.Key));
 
     /// <summary>Called when a section opens or closes.</summary>
     internal virtual void SectionToggled()

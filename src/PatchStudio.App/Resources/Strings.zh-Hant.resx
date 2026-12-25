@@ -7881,4 +7881,13 @@
   <data name="MenuManual" xml:space="preserve">
     <value>手冊(_M)</value>
   </data>
+  <data name="ChipValuesAll" xml:space="preserve">
+    <value>{0} 和 {1}</value>
+  </data>
+  <data name="FacetAnyOf" xml:space="preserve">
+    <value>任一個</value>
+  </data>
+  <data name="FacetAllOf" xml:space="preserve">
+    <value>全部</value>
+  </data>
 </root>

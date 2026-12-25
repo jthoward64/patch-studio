@@ -14,10 +14,10 @@ internal static class OutfitFilterKinds
 
     public static FilterKind Tied { get; } = new("OutfitTied", [], () => Strings.OutfitTied, () => Strings.OutfitNotTied, _ => false);
 
-    public static FilterKind Group { get; } = new("OutfitGroup", [], () => Strings.OutfitInGroup, () => Strings.OutfitNotInGroup, _ => false, title: () => Strings.BodySlideGroups);
+    public static FilterKind Group { get; } = new("OutfitGroup", [], () => Strings.OutfitInGroup, () => Strings.OutfitNotInGroup, _ => false, several: true, title: () => Strings.BodySlideGroups);
 
     /// <summary>A preset meant for one of the outfit's groups.</summary>
-    public static FilterKind Preset { get; } = new("OutfitPreset", [], () => Strings.OutfitSupports, () => Strings.OutfitNotSupports, _ => false, title: () => Strings.OutfitPresets);
+    public static FilterKind Preset { get; } = new("OutfitPreset", [], () => Strings.OutfitSupports, () => Strings.OutfitNotSupports, _ => false, several: true, title: () => Strings.OutfitPresets);
 
     /// <summary>Each, in the order the Filters flyout shows them.</summary>
     public static IReadOnlyList<FilterKind> All { get; } = [InLayer, Tied, Group, Preset];

@@ -27,12 +27,7 @@ internal sealed class SavedFilters : ReactiveObject
         [
             .. (file.Root?.Elements(Namespace + "filter") ?? []).Select(f => new SavedFilter(
                 (string)f.Attribute("name")!,
-                [
-                    .. f.Elements(Namespace + "chip").Select(c => new SavedChip(
-                        (string)c.Attribute("kind")!,
-                        (bool)c.Attribute("negated")!,
-                        [.. c.Elements(Namespace + "value").Select(v => new SavedValue((string)v.Attribute("key")!, (string)v.Attribute("name")!))])),
-                ],
+                SavedChipXml.Read(f),
                 (bool?)f.Attribute("group") ?? false,
                 (bool?)f.Attribute("textures") ?? false)),
         ];
@@ -71,9 +66,5 @@ internal sealed class SavedFilters : ReactiveObject
                 new XAttribute("name", f.Name),
                 f.Group ? new XAttribute("group", true) : null,
                 f.Textures ? new XAttribute("textures", true) : null,
-                f.Chips.Select(c => new XElement(
-                    Namespace + "chip",
-                    new XAttribute("kind", c.Kind),
-                    new XAttribute("negated", c.Negated),
-                    c.Values.Select(v => new XElement(Namespace + "value", new XAttribute("key", v.Key), new XAttribute("name", v.Name)))))))));
+                SavedChipXml.Write(Namespace, f.Chips)))));
 }

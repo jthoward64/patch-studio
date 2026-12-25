@@ -94,6 +94,20 @@ public sealed class LeftOffTests
     });
 
     [Fact]
+    public void AFilterNeedingAllItsValuesIsKeptAsOne()
+    {
+        var files = Files();
+        var path = Path.Combine(TestTemp.Path("leftoff-all"), "Armory.patchstudio");
+        SavedValue[] keywords = [new("Heavy", "Heavy"), new("Daedric", "Daedric")];
+        files.Save(path, new LeftOff(
+            new RecordsLeftOff("Armor", new SavedFilter("", [new SavedChip("keyword", false, keywords, All: true), new SavedChip("keyword", true, keywords)]), "", [], null, null, null),
+            new TabLeftOff(TraitsDocumentView.Traits, false, false), [], null, null));
+
+        files.Load(path)!.Records.Filter.Chips.Select(c => (c.Negated, c.All, Values: string.Join(",", c.Values.Select(v => v.Key))))
+            .ShouldBe([(false, true, "Heavy,Daedric"), (true, false, "Heavy,Daedric")]);
+    }
+
+    [Fact]
     public Task RecordsAndTypesGoneSinceAreSkippedAndATabLeftWithNoneIsNotReopened() => Headless.Run(async () =>
     {
         using var game = Armory(out var plate, out _);

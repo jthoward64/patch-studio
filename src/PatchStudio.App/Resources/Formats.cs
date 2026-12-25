@@ -176,6 +176,7 @@ internal static class Formats
     public static readonly CompositeFormat RecordsMeasured = CompositeFormat.Parse(Strings.RecordsMeasured);
     public static readonly CompositeFormat ChipFailed = CompositeFormat.Parse(Strings.ChipFailed);
     public static readonly CompositeFormat ChipOffersFailed = CompositeFormat.Parse(Strings.ChipOffersFailed);
+    public static readonly CompositeFormat SuggestText = CompositeFormat.Parse(Strings.SuggestText);
     public static readonly CompositeFormat ChipFirstOf = CompositeFormat.Parse(Strings.ChipFirstOf);
     public static readonly CompositeFormat ChipsMore = CompositeFormat.Parse(Strings.ChipsMore);
     public static readonly CompositeFormat ChipValuesOr = CompositeFormat.Parse(Strings.ChipValuesOr);

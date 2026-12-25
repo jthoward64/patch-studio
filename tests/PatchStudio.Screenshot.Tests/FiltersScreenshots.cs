@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using PatchStudio.Tests;
 using PatchStudio.Tests.Projects;
@@ -10,7 +12,7 @@ using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Screenshot.Tests;
 
-/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, then a search, the slots, the saved filters, a chip's editor and the chips that do not fit, written as PNGs.</summary>
+/// <summary>The record list's Filters flyout open over the list, a value included and one excluded, then a search, the slots, the saved filters, a chip's editor the chips that do not fit and the filters suggested for a search, written as PNGs.</summary>
 /// <remarks>Runs when <c>PATCHSTUDIO_SCREENSHOTS</c> names a folder to write them to.</remarks>
 public sealed class FiltersScreenshots
 {
@@ -68,6 +70,14 @@ public sealed class FiltersScreenshots
         strip.More.Flyout!.ShowAt(strip.More);
         await Settled().ConfigureAwait(true);
         Shots.Save(window, $"filters-chips-more-{theme}");
+        strip.More.Flyout.Hide();
+        window.Width = 900;
+        view.FindControl<TextBox>("Search")!.Focus();
+        window.KeyTextInput("ar");
+        window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.None, null);
+        window.KeyPress(Key.Down, RawInputModifiers.None, PhysicalKey.None, null);
+        await Settled().ConfigureAwait(true);
+        Shots.Save(window, $"filters-suggested-{theme}");
         window.Close();
 
         static async Task Settled()

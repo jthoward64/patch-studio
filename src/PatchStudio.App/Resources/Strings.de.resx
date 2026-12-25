@@ -7908,4 +7908,10 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="ChipsMore" xml:space="preserve">
     <value>+{0} weitere</value>
   </data>
+  <data name="SuggestText" xml:space="preserve">
+    <value>Nach „{0}“ als Text suchen</value>
+  </data>
+  <data name="SuggestedFilters" xml:space="preserve">
+    <value>Vorgeschlagene Filter</value>
+  </data>
 </root>

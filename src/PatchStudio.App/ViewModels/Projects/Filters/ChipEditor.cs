@@ -145,7 +145,7 @@ internal sealed class ChipEditor(FilterChip chip, ChipFilters filters) : Reactiv
         List<object> rows =
         [
             .. sections.Select(s => s.Section).Prepend(null).Distinct().Where(shown.Contains)
-                .SelectMany(s => s is null ? shown[s] : shown[s].Prepend<object>(new ChipHeading(chip.Kind.TitleOf(s)))),
+                .SelectMany(s => s is null ? shown[s] : shown[s].Prepend<object>(new FacetHeading(chip.Kind.TitleOf(s)))),
         ];
         // a list like the one shown is left, so what shows it stays
         if (!Rows.SequenceEqual(rows))

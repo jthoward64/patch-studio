@@ -7908,4 +7908,10 @@
   <data name="ChipsMore" xml:space="preserve">
     <value>Ещё {0}</value>
   </data>
+  <data name="SuggestText" xml:space="preserve">
+    <value>Искать «{0}» как текст</value>
+  </data>
+  <data name="SuggestedFilters" xml:space="preserve">
+    <value>Предлагаемые фильтры</value>
+  </data>
 </root>

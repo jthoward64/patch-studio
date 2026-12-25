@@ -7908,4 +7908,10 @@
   <data name="ChipsMore" xml:space="preserve">
     <value>另外 {0} 项</value>
   </data>
+  <data name="SuggestText" xml:space="preserve">
+    <value>将“{0}”作为文本搜索</value>
+  </data>
+  <data name="SuggestedFilters" xml:space="preserve">
+    <value>建议的筛选条件</value>
+  </data>
 </root>

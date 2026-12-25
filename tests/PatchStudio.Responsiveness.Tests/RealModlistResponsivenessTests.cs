@@ -261,6 +261,11 @@ public sealed class RealModlistResponsivenessTests
             }
             await steps.Run("armor again", () => records.Kind = armor, () => records is { Status: null } && records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("search", () => records.Search = "iron", () => records.Rows.Count < all).ConfigureAwait(true);
+            // as typed, so filters are suggested, those costly to read too
+            records.Suggestions.Focused = true;
+            await steps.Run("suggest filters for a search", () => records.Search = "iro", () => records.Suggestions.IsOpen && !records.Suggestions.Rows.OfType<SuggestedNote>().Any()).ConfigureAwait(true);
+            await steps.Run("  and for another letter", () => records.Search = "iron", () => records.Suggestions.IsOpen).ConfigureAwait(true);
+            records.Suggestions.Focused = false;
             await steps.Run("clear search", () => records.Search = "", () => records.Rows.Count == all).ConfigureAwait(true);
             await steps.Run("stack same meshes", () => records.StackSameMeshes = true, () => records.Rows.Count < all).ConfigureAwait(true);
             await steps.Run("unstack", () => records.StackSameMeshes = false, () => records.Rows.Count == all).ConfigureAwait(true);

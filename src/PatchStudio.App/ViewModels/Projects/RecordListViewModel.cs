@@ -100,7 +100,10 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         Saved = new SavedFiltersViewModel(saved, Filters, this);
         _subscriptions.Add(Saved);
         Filters.Flyout.Saved = Saved;
-        _subscriptions.Add(this.WhenAnyValue(l => l.Search).Subscribe(search => Filters.Wanted = FilterQuery.Prefixed(search)));
+        Suggestions = new FilterSuggestions(Filters, () => Search = "");
+        _subscriptions.Add(Suggestions);
+        _subscriptions.Add(this.WhenAnyValue(l => l.Search).Subscribe(search => Suggestions.Text = search));
+        _subscriptions.Add(this.WhenAnyValue(l => l.Search, l => l.Suggestions.Asking, (search, asking) => asking || FilterQuery.Prefixed(search)).Subscribe(wanted => Filters.Wanted = wanted));
         _subscriptions.Add(this.WhenAnyValue(l => l.FiltersOpen).Subscribe(open => Filters.Open = open));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Finding).Subscribe(_ =>
         {
@@ -395,6 +398,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
             _submitting?.Cancel();
         }
     } = "";
+
+    /// <summary>The filters suggested for the search being typed.</summary>
+    public FilterSuggestions Suggestions { get; }
 
     /// <summary>Whether a filter typed into the search waits for the values of its kind to be read.</summary>
     public bool Resolving

@@ -47,7 +47,8 @@ internal static class FilterQuery
     /// <returns>The kind the text names by its prefix; null for text that is no filter.</returns>
     public static FilterKind? KindOf(string text) => Split(text)?.Kind;
 
-    private static (FilterKind Kind, string Value, bool Negated)? Split(string text) =>
+    /// <returns>The kind the text names by its prefix, what follows it and whether it is turned around; null for text that is no filter.</returns>
+    public static (FilterKind Kind, string Value, bool Negated)? Split(string text) =>
         Parts(text) is var (prefix, value, negated) && FilterKinds.All.FirstOrDefault(k => k.Prefixes.Contains(prefix, StringComparer.OrdinalIgnoreCase)) is { } kind
             ? (kind, value, negated)
             : null;

@@ -12,10 +12,14 @@ namespace PatchStudio.ViewModels.Projects.Filters;
 internal sealed class FacetValue : ReactiveObject
 {
     private readonly ChipFilters _filters;
+    private readonly Action? _chosen;
 
-    public FacetValue(FilterOffer offer, ChipFilters filters)
+    /// <param name="offer">The value.</param>
+    /// <param name="filters">The filters it changes.</param>
+    /// <param name="chosen">Told each time a click changed whether it filters.</param>
+    public FacetValue(FilterOffer offer, ChipFilters filters, Action? chosen = null)
     {
-        (Offer, _filters) = (offer, filters);
+        (Offer, _filters, _chosen) = (offer, filters, chosen);
         Toggle = Setting(FacetState.Include, FacetState.Exclude);
         Include = Setting(FacetState.Include);
         Exclude = Setting(FacetState.Exclude);
@@ -97,5 +101,9 @@ internal sealed class FacetValue : ReactiveObject
 
     // the state clicking sets, or off from any state it takes off
     private ReactiveCommand<Unit, Unit> Setting(FacetState state, FacetState? alsoOff = null) =>
-        ReactiveCommand.Create(() => _filters.Set(Offer, State == state || State == alsoOff ? FacetState.Off : state));
+        ReactiveCommand.Create(() =>
+        {
+            _filters.Set(Offer, State == state || State == alsoOff ? FacetState.Off : state);
+            _chosen?.Invoke();
+        });
 }

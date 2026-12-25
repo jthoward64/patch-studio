@@ -7962,4 +7962,10 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="ChipsMore" xml:space="preserve">
     <value>+{0} More</value>
   </data>
+  <data name="SuggestText" xml:space="preserve">
+    <value>Search for "{0}" as text</value>
+  </data>
+  <data name="SuggestedFilters" xml:space="preserve">
+    <value>Suggested filters</value>
+  </data>
 </root>

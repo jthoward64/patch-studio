@@ -1,0 +1,45 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
+             x:Class="PatchStudio.Views.Projects.FacetMarks"
+             x:DataType="f:FacetValue">
+  <UserControl.Styles>
+    <!-- the check keeps the records with a value, the crossed circle those without, as on its chip -->
+    <Style Selector="ToggleButton.mark">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.mark:checked">
+      <Setter Property="Background" Value="{DynamicResource SemiColorSuccessLight}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextSuccess}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
+    </Style>
+    <Style Selector="ToggleButton.mark.exclude:checked">
+      <Setter Property="Background" Value="{DynamicResource SemiColorDangerLight}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextDanger}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <!-- its room is kept where there is none, so the checks of every value line up -->
+    <Panel DockPanel.Dock="Right" Width="24">
+      <ToggleButton Name="Exclude" Classes="mark exclude" IsChecked="{Binding IsExcluded, Mode=OneWay}" Command="{Binding Exclude}"
+                    IsVisible="{Binding CanExclude}" ToolTip.Tip="{Binding ExcludeName}" AutomationProperties.Name="{Binding ExcludeName}">
+        <Viewbox Width="14" Height="14"><Path Classes="glyph" Data="{StaticResource NegatedIcon}" /></Viewbox>
+      </ToggleButton>
+    </Panel>
+    <ToggleButton Name="Include" DockPanel.Dock="Right" Classes="mark" IsChecked="{Binding IsIncluded, Mode=OneWay}" Command="{Binding Include}"
+                  ToolTip.Tip="{Binding IncludeName}" AutomationProperties.Name="{Binding IncludeName}" Margin="4,0,2,0">
+      <Viewbox Width="14" Height="14"><Path Classes="glyph" Data="{StaticResource InLayerIcon}" /></Viewbox>
+    </ToggleButton>
+  </DockPanel>
+</UserControl>

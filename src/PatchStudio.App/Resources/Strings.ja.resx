@@ -7908,4 +7908,10 @@
   <data name="ChipsMore" xml:space="preserve">
     <value>他{0}件</value>
   </data>
+  <data name="SuggestText" xml:space="preserve">
+    <value>「{0}」をテキストとして検索</value>
+  </data>
+  <data name="SuggestedFilters" xml:space="preserve">
+    <value>フィルターの候補</value>
+  </data>
 </root>

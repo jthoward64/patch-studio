@@ -3,5 +3,5 @@
 
 namespace PatchStudio.ViewModels.Projects.Filters;
 
-/// <summary>Names the section of a kind the values under it are of, in a chip's editor.</summary>
-internal sealed record ChipHeading(string Title);
+/// <summary>Names the kind of filter the values under it are of, or the section of one.</summary>
+internal sealed record FacetHeading(string Title);

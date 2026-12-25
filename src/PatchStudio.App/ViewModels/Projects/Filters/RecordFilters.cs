@@ -368,7 +368,8 @@ internal sealed class RecordFilters : ChipFilters
 
     private void AskCostly() => CostlyOpen = Open && (CostlyOpen || Flyout.SavedShown || Flyout.KindsShown.Any(IsCostly));
 
-    private bool IsCostly(FilterKind kind) => _facets.TryGetValue(kind, out var facet) && facet.Costly;
+    /// <summary>Whether a kind's values are read only once wanted.</summary>
+    internal bool IsCostly(FilterKind kind) => _facets.TryGetValue(kind, out var facet) && facet.Costly;
 
     private static ChipState? Unready(Ask ask) =>
         ask.Scope is not { } scope ? null : ask.Chips.FirstOrDefault(c => c.Tests.Any(t => !t.Ready(scope)));

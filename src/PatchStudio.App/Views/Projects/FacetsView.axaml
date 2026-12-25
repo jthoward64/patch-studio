@@ -31,26 +31,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <Style Selector="Button.facet.empty TextBlock.value, ListBoxItem TextBlock.empty">
       <Setter Property="Foreground" Value="{DynamicResource TextHint}" />
     </Style>
-    <!-- the check keeps the records with a value, the crossed circle those without, as on its chip -->
-    <Style Selector="ToggleButton.mark">
-      <Setter Property="Width" Value="24" />
-      <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Height" Value="22" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{DynamicResource SemiColorText1}" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="ToggleButton.mark:checked">
-      <Setter Property="Background" Value="{DynamicResource SemiColorSuccessLight}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource TextSuccess}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextSuccess}" />
-    </Style>
-    <Style Selector="ToggleButton.mark.exclude:checked">
-      <Setter Property="Background" Value="{DynamicResource SemiColorDangerLight}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource TextDanger}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextDanger}" />
-    </Style>
     <Style Selector="ItemsControl.entries ListBoxItem">
       <Setter Property="Padding" Value="8,5" />
     </Style>
@@ -58,17 +38,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <UserControl.DataTemplates>
     <DataTemplate x:DataType="f:FacetValue">
       <DockPanel>
-        <!-- its room is kept where there is none, so the checks of every value line up -->
-        <Panel DockPanel.Dock="Right" Width="24">
-          <ToggleButton Name="Exclude" Classes="mark exclude" IsChecked="{Binding IsExcluded, Mode=OneWay}" Command="{Binding Exclude}"
-                        IsVisible="{Binding CanExclude}" ToolTip.Tip="{Binding ExcludeName}" AutomationProperties.Name="{Binding ExcludeName}">
-            <Viewbox Width="14" Height="14"><Path Classes="glyph" Data="{StaticResource NegatedIcon}" /></Viewbox>
-          </ToggleButton>
-        </Panel>
-        <ToggleButton Name="Include" DockPanel.Dock="Right" Classes="mark" IsChecked="{Binding IsIncluded, Mode=OneWay}" Command="{Binding Include}"
-                      ToolTip.Tip="{Binding IncludeName}" AutomationProperties.Name="{Binding IncludeName}" Margin="4,0,2,0">
-          <Viewbox Width="14" Height="14"><Path Classes="glyph" Data="{StaticResource InLayerIcon}" /></Viewbox>
-        </ToggleButton>
+        <local:FacetMarks DockPanel.Dock="Right" />
         <Button Name="Value" Theme="{DynamicResource BorderlessButton}" Classes="facet" Classes.included="{Binding IsIncluded}" Classes.excluded="{Binding IsExcluded}"
                 Classes.empty="{Binding IsEmpty}" Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                 ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">

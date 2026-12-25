@@ -1,0 +1,51 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:f="using:PatchStudio.ViewModels.Projects.Filters"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:local="using:PatchStudio.Views.Projects"
+             x:Class="PatchStudio.Views.Projects.SuggestionsView"
+             x:DataType="f:FilterSuggestions">
+  <UserControl.Styles>
+    <!-- the search keeps the focus -->
+    <Style Selector="ListBoxItem, ToggleButton">
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource ComboBoxPopupBackground}" BorderBrush="{DynamicResource ComboBoxPopupBorderBrush}"
+          BorderThickness="{DynamicResource ComboBoxPopupBorderThickness}" BoxShadow="{DynamicResource ComboBoxPopupBoxShadow}"
+          CornerRadius="{DynamicResource ComboBoxPopupBoxCornerRadius}" Margin="{DynamicResource ComboBoxPopupBorderMargin}"
+          Padding="{DynamicResource ComboBoxPopupBorderPadding}">
+    <ListBox Name="Suggested" ItemsSource="{Binding Rows}" SelectedItem="{Binding Highlighted, Mode=OneWay}" Focusable="False" Background="Transparent" Tapped="RowTapped"
+             MaxHeight="400" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{x:Static res:Strings.SuggestedFilters}">
+      <ListBox.DataTemplates>
+        <DataTemplate x:DataType="f:SuggestedText">
+          <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+        <DataTemplate x:DataType="f:FacetHeading">
+          <TextBlock Classes="secondary" FontWeight="Bold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+        </DataTemplate>
+        <DataTemplate x:DataType="f:FacetValue">
+          <DockPanel>
+            <local:FacetMarks DockPanel.Dock="Right" />
+            <TextBlock DockPanel.Dock="Right" Classes="secondary" Text="{Binding CountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:DataType="f:SuggestedMore">
+          <TextBlock Text="{Binding Text}" Foreground="{DynamicResource SemiColorPrimary}" />
+        </DataTemplate>
+        <DataTemplate x:DataType="f:SuggestedNote">
+          <TextBlock Classes="hint" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+      </ListBox.DataTemplates>
+    </ListBox>
+  </Border>
+</UserControl>

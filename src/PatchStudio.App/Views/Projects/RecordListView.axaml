@@ -105,13 +105,20 @@ SPDX-License-Identifier: GPL-3.0-only
             </MenuFlyout>
           </DropDownButton.Flyout>
         </DropDownButton>
-        <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}"
-                 ToolTip.Tip="{x:Static res:Strings.RecordsSearchTip}" KeyDown="SearchKeyDown">
-          <TextBox.InnerRightContent>
-            <ProgressBar Name="Resolving" IsIndeterminate="True" MinWidth="0" Width="48" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding Working}"
-                         ToolTip.Tip="{Binding Refiltering}" />
-          </TextBox.InnerRightContent>
-        </TextBox>
+        <Panel>
+          <TextBox Name="Search" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.RecordsFilter}" AutomationProperties.Name="{x:Static res:Strings.RecordsFilter}"
+                   ToolTip.Tip="{x:Static res:Strings.RecordsSearchTip}" GotFocus="SearchFocused" LostFocus="SearchLeft">
+            <TextBox.InnerRightContent>
+              <ProgressBar Name="Resolving" IsIndeterminate="True" MinWidth="0" Width="48" Margin="4,0" VerticalAlignment="Center" IsVisible="{Binding Working}"
+                           ToolTip.Tip="{Binding Refiltering}" />
+            </TextBox.InnerRightContent>
+          </TextBox>
+          <!-- a click elsewhere closes it and still does what it does -->
+          <Popup Name="Suggestions" PlacementTarget="{Binding #Search}" Placement="BottomEdgeAlignedLeft" IsOpen="{Binding Suggestions.IsOpen, Mode=OneWay}"
+                 IsLightDismissEnabled="True" OverlayDismissEventPassThrough="True" WindowManagerAddShadowHint="False" Closed="SuggestionsClosed">
+            <pv:SuggestionsView DataContext="{Binding Suggestions}" Width="{Binding #Search.Bounds.Width}" MinWidth="360" />
+          </Popup>
+        </Panel>
         </DockPanel>
       </c:SpillRow>
       <TextBlock Name="TypedProblem" Classes="warning" Text="{Binding TypedProblem}" IsVisible="{Binding TypedProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />

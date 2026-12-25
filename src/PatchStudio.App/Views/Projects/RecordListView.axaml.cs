@@ -56,6 +56,8 @@ internal sealed partial class RecordListView : UserControl
         {
             column.CustomSortComparer = new EmptyLastComparer(Records, row => SortValue((RecordRowViewModel)row, Id(column)));
         }
+        // before the box itself, which takes the arrow keys
+        Search.AddHandler(KeyDownEvent, SearchKeyDown, RoutingStrategies.Tunnel);
         ShowColumns();
         Records.SizeChanged += (_, e) =>
         {
@@ -248,10 +250,44 @@ internal sealed partial class RecordListView : UserControl
 
     private void SearchKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
+        if (_list is not { Suggestions: var suggestions } list)
         {
-            _ = _list?.SubmitSearch();
-            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.Enter && suggestions.Highlighted is { } row)
+        {
+            suggestions.Choose(row);
+        }
+        else if (e.Key == Key.Enter)
+        {
+            suggestions.Dismiss();
+            _ = list.SubmitSearch();
+        }
+        else if (e.Key is Key.Down or Key.Up && suggestions.IsOpen)
+        {
+            suggestions.Move(e.Key == Key.Down);
+        }
+        else if (e.Key == Key.Escape && suggestions.IsOpen)
+        {
+            suggestions.Dismiss();
+        }
+        else
+        {
+            return;
+        }
+        e.Handled = true;
+    }
+
+    private void SearchFocused(object? sender, RoutedEventArgs e) => _list?.Suggestions.Focused = true;
+
+    private void SearchLeft(object? sender, RoutedEventArgs e) => _list?.Suggestions.Focused = false;
+
+    // closed by a click elsewhere, not by having nothing left to suggest
+    private void SuggestionsClosed(object? sender, EventArgs e)
+    {
+        if (_list?.Suggestions is { IsOpen: true } suggestions)
+        {
+            suggestions.Dismiss();
         }
     }
 

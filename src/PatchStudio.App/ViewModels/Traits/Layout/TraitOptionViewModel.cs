@@ -45,5 +45,6 @@ internal sealed class TraitOptionViewModel(string? key, string label, Func<IconV
         }
     }
 
-    public static TraitOptionViewModel None() => new(null, Strings.TraitsNone);
+    /// <param name="locked">Whether what the records have cannot be taken off, so it cannot be picked.</param>
+    public static TraitOptionViewModel None(bool locked = false) => new(null, Strings.TraitsNone, enabled: !locked, tip: locked ? Strings.TraitsLocked : null);
 }

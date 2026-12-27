@@ -17,8 +17,8 @@ public sealed class TraitPairState
     private readonly Dictionary<FormKey, (string? First, string? Second)> _held = [];
     private readonly Dictionary<string, string> _toFirst = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, string> _toSecond = [with(StringComparer.Ordinal)];
-    private readonly List<TraitState> _appliedFirst;
-    private readonly List<TraitState> _appliedSecond;
+    private readonly List<TraitState> _removableFirst;
+    private readonly List<TraitState> _removableSecond;
 
     /// <param name="pair">The layout's pair.</param>
     /// <param name="state">The selection's state of a Trait, by the name the pair gives; null for one that applies to none of the records.</param>
@@ -51,8 +51,8 @@ public sealed class TraitPairState
                 _held[record] = (_held[record].First, name);
             }
         }
-        _appliedFirst = [.. first.Select(s => s.State).Where(s => s.Applied > 0)];
-        _appliedSecond = [.. second.Select(s => s.State).Where(s => s.Applied > 0)];
+        _removableFirst = [.. first.Select(s => s.State).Where(s => s.CanRemove)];
+        _removableSecond = [.. second.Select(s => s.State).Where(s => s.CanRemove)];
     }
 
     /// <summary>Whether any record holds something in the first slot, without which the second cannot be filled.</summary>
@@ -88,14 +88,14 @@ public sealed class TraitPairState
         var applies = new Dictionary<TraitState, List<FormKey>>();
         static void Add(Dictionary<TraitState, List<FormKey>> into, TraitState trait, FormKey record) =>
             (into.TryGetValue(trait, out var records) ? records : into[trait] = []).Add(record);
-        void Fill(string? trait, List<TraitState> applied, FormKey record)
+        void Fill(string? trait, List<TraitState> removable, FormKey record)
         {
             if (trait is not null && _state(trait) is { } apply)
             {
                 Add(applies, apply, record);
                 return;
             }
-            foreach (var old in applied.Where(s => s.AppliedOn.Contains(record)))
+            foreach (var old in removable.Where(s => s.AppliedOn.Contains(record) || (s.Carried && s.PresentOn.Contains(record))))
             {
                 Add(removes, old, record);
             }
@@ -105,11 +105,11 @@ public sealed class TraitPairState
             var (first, second) = wanted(held);
             if (first != held.First)
             {
-                Fill(first, _appliedFirst, record);
+                Fill(first, _removableFirst, record);
             }
             if (second != held.Second)
             {
-                Fill(second, _appliedSecond, record);
+                Fill(second, _removableSecond, record);
             }
             // a second slot the plugin gave goes with an applied first, so it is kept by applying it
             else if (first != held.First && second is not null && _state(second) is { } kept && !kept.AppliedOn.Contains(record))

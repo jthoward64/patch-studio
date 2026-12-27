@@ -19,6 +19,7 @@ namespace PatchStudio.Core.Patching;
 /// <param name="AppliedBy">The installed rules that decided the Recipe suggestions applying it where it is applied, each once.</param>
 /// <param name="Value">What the records hold of an <see cref="IValueTrait"/>; null when none do or they differ.</param>
 /// <param name="Differs">Whether the records hold different values of it, or only some hold one.</param>
+/// <param name="Carried">Whether a record without it applied has it by a keyword the project can take off, such as one its plugin gives.</param>
 public sealed record TraitState(
     SessionTrait Trait,
     IReadOnlyList<FormKey> Records,
@@ -30,7 +31,8 @@ public sealed record TraitState(
     IReadOnlyList<RuntimeOrigin>? GivenBy = null,
     IReadOnlyList<AppliedRule>? AppliedBy = null,
     TraitValue? Value = null,
-    bool Differs = false)
+    bool Differs = false,
+    bool Carried = false)
 {
     /// <summary>How the record types the load order uses it on match the records' types.</summary>
     public TraitFit Fit =>
@@ -50,6 +52,9 @@ public sealed record TraitState(
 
     public bool PresentOnNone => Present == 0;
 
+    /// <summary>Whether the project can take it off any of the records.</summary>
+    public bool CanRemove => Applied > 0 || Carried;
+
     /// <summary>Whether a record's plugin gave it and the project's Edits have taken it away there.</summary>
     public bool Replaced => OriginalOn.Any(r => !PresentOn.Contains(r));
 
@@ -58,18 +63,17 @@ public sealed record TraitState(
         ReferenceEquals(this, other)
         || (other is not null && ReferenceEquals(Trait, other.Trait) && Records.SequenceEqual(other.Records) && AppliedOn.SetEquals(other.AppliedOn)
             && PresentOn.SetEquals(other.PresentOn) && OriginalOn.SetEquals(other.OriginalOn) && Alike(UsedOn, other.UsedOn) && Alike(RecordTypes, other.RecordTypes)
-            && Value == other.Value && Differs == other.Differs && (GivenBy ?? []).SequenceEqual(other.GivenBy ?? []) && (AppliedBy ?? []).SequenceEqual(other.AppliedBy ?? []));
+            && Value == other.Value && Differs == other.Differs && Carried == other.Carried && (GivenBy ?? []).SequenceEqual(other.GivenBy ?? []) && (AppliedBy ?? []).SequenceEqual(other.AppliedBy ?? []));
 
     private static bool Alike(IReadOnlySet<string>? first, IReadOnlySet<string>? second) =>
         first is null ? second is null : second is not null && first.SetEquals(second);
 
-    /// <summary>What toggling the Trait records: remove it where the project applied it when every record has it, else apply it.</summary>
-    /// <returns>Null when every record has it from the load order alone, which the project cannot take away,
+    /// <summary>What toggling the Trait records: remove it when every record has it, else apply it.</summary>
+    /// <returns>Null when every record has it in a way the project cannot take away, such as from a runtime framework or by a link,
     /// or when it is an <see cref="IValueTrait"/> not applied, which takes a value.</returns>
     public ProjectAction? Toggle() =>
-        Trait.Trait is IValueTrait ? Applied > 0 ? new RemoveTrait(Trait.QualifiedName, Records) : null
-        : !PresentOnAll ? new ApplyTrait(Trait.QualifiedName, Records)
-        : Applied > 0 ? new RemoveTrait(Trait.QualifiedName, Records)
+        Trait.Trait is not IValueTrait && !PresentOnAll ? new ApplyTrait(Trait.QualifiedName, Records)
+        : CanRemove ? new RemoveTrait(Trait.QualifiedName, Records)
         : null;
 }
 
@@ -139,6 +143,7 @@ public static class TraitStates
                 var valued = trait.Trait as IValueTrait;
                 var held = new Dictionary<FormKey, TraitValue?>();
                 HashSet<string> types = [];
+                var carried = false;
                 foreach (var i in at.AsSpan(0, count))
                 {
                     var record = effective[i];
@@ -150,6 +155,7 @@ public static class TraitStates
                     if (on || Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, record))
                     {
                         present.Add(record.FormKey);
+                        carried |= !carried && !on && valued is null && TraitKeywords.Removable(trait, record, baseline(records[i]));
                     }
                     if (Untrusted.Holds(static (t, r) => t.IsPresent(r), trait.Trait, records[i]))
                     {
@@ -176,7 +182,7 @@ public static class TraitStates
                 // every Trait shares one list of the records
                 IReadOnlyList<FormKey> list = count == selected.Length ? selected : new RecordSubset(selected, at.AsSpan(0, count).ToArray());
                 var values = held.Values.Distinct().ToList();
-                return new TraitState(trait, list, applied, present, given, usedOn, types, givenBy, appliedBy, values is [var same] ? same : null, values.Count > 1);
+                return new TraitState(trait, list, applied, present, given, usedOn, types, givenBy, appliedBy, values is [var same] ? same : null, values.Count > 1, carried);
             }
             finally
             {

@@ -79,18 +79,39 @@ public sealed class TraitStatesTests
     }
 
     [Theory]
-    [InlineData(2, 0, 1, "apply")]
-    [InlineData(2, 1, 1, "apply")]
-    [InlineData(2, 1, 2, "remove")]
-    [InlineData(2, 0, 2, null)]
-    public void TogglingAppliesUnlessEveryRecordHasItAndRemovesOnlyWhatTheProjectApplied(int records, int applied, int present, string? expected)
+    [InlineData(2, 0, 1, false, "apply")]
+    [InlineData(2, 0, 1, true, "apply")]
+    [InlineData(2, 1, 1, false, "apply")]
+    [InlineData(2, 1, 2, false, "remove")]
+    [InlineData(2, 0, 2, true, "remove")]
+    [InlineData(2, 0, 2, false, null)]
+    public void TogglingAppliesUnlessEveryRecordHasItAndRemovesOnlyWhatTheProjectCanTakeOff(int records, int applied, int present, bool carried, string? expected)
     {
         var trait = new SessionTrait("p:t", new FakePatcher("p", []).Manifest, new FakeTrait("t", _ => []));
         var keys = Enumerable.Range(1, records).Select(i => FakeRecords.Armor($"Toggle{i}", "T").FormKey).ToList();
 
-        var action = new TraitState(trait, keys, keys.Take(applied).ToHashSet(), keys.Take(present).ToHashSet(), new HashSet<FormKey>()).Toggle();
+        var action = new TraitState(trait, keys, keys.Take(applied).ToHashSet(), keys.Take(present).ToHashSet(), new HashSet<FormKey>(), Carried: carried).Toggle();
 
         (action switch { ApplyTrait => "apply", RemoveTrait => "remove", _ => null }).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void ATraitCanBeTakenOffWhereAPluginsKeywordGivesItButNotWhereAFrameworkOrALinkDoes()
+    {
+        var keyword = FakeRecords.Keyword("StatesCarried");
+        var worn = FakeRecords.Armor("StatesWorn", "Worn", keyword);
+        var bare = FakeRecords.Armor("StatesBare", "Bare");
+        var add = new Edit(bare.FormKey, new AddKeyword(new KeywordForm(keyword)));
+        var linked = new FakeTrait("linked", _ => [], present: _ => true);
+        var sessions = PatcherSessions.Open([new FakePatcher("p", [new KeywordFake("worn", keyword, FakeRecords.Keyword("StatesOther")), linked])], null!);
+        TraitState Of(string trait, IRecordContext record, params AppliedEdit[] baseline) =>
+            TraitStates.For(sessions, GestureReplay.Replay([], sessions, _ => record), [record], null!, _ => baseline, TestContext.Current.CancellationToken).Single(s => s.Trait.QualifiedName == trait);
+
+        Of("p:worn", worn).Toggle().ShouldBeOfType<RemoveTrait>().Records.ShouldBe([worn.FormKey]);
+        // a framework gives it back after the project's Edits
+        var framework = new AppliedEdit(add, new RuntimeOrigin("KID", new RuleSource("A_KID.ini", 1), null));
+        Of("p:worn", bare, framework).ShouldSatisfyAllConditions(s => s.PresentOnAll.ShouldBeTrue(), s => s.Toggle().ShouldBeNull());
+        Of("p:linked", worn).Toggle().ShouldBeNull();
     }
 
     [Theory]

@@ -63,6 +63,15 @@ public sealed class TraitPairStateTests
     }
 
     [Fact]
+    public void EmptyingASlotTakesOffWhatThePluginsKeywordGaveIt()
+    {
+        var pair = Pair(present: [("S1", _a), ("P1#2", _a), ("P2", _b)], carried: true);
+
+        pair.PickSecond(null).Select(Describe).ShouldBe([("remove", "p:P1#2", "_a")]);
+        pair.PickFirst(null).Select(Describe).ShouldBe([("remove", "p:P1#2", "_a"), ("remove", "p:P2", "_b"), ("apply", "p:P1", "_a")]);
+    }
+
+    [Fact]
     public void SwappingTurnsEachRecordsOwnPairAround()
     {
         var pair = Pair(present: [("P1", _a), ("S1#2", _a), ("P2", _b), ("P1#2", _b)]);
@@ -91,7 +100,7 @@ public sealed class TraitPairStateTests
 
     private string Names(IEnumerable<FormKey> records) => string.Join(", ", records.Select(r => r == _a ? "_a" : r == _b ? "_b" : r.ToString()));
 
-    private TraitPairState Pair((string Trait, FormKey Record)[] present, (string Trait, FormKey Record)[]? applied = null)
+    private TraitPairState Pair((string Trait, FormKey Record)[] present, (string Trait, FormKey Record)[]? applied = null, bool carried = false)
     {
         var records = new[] { _a, _b };
         var manifest = new FakePatcher("p", []).Manifest;
@@ -102,7 +111,8 @@ public sealed class TraitPairStateTests
                 records,
                 (applied ?? []).Where(a => a.Trait == name).Select(a => a.Record).ToHashSet(),
                 present.Concat(applied ?? []).Where(p => p.Trait == name).Select(p => p.Record).ToHashSet(),
-                new HashSet<FormKey>()));
+                new HashSet<FormKey>(),
+                Carried: carried && present.Any(p => p.Trait == name)));
         return new TraitPairState(Layout, states.GetValueOrDefault);
     }
 }

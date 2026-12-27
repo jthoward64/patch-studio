@@ -106,7 +106,9 @@ internal sealed class TraitNodeBuilder(
 
     private TraitNodeViewModel? Select(TraitSelect select, string path, bool enabled, bool covered)
     {
-        string[] names = [.. Fitting(select.Traits).Select(s => s.Trait.QualifiedName)];
+        var fitting = Fitting(select.Traits);
+        TraitState?[] taken = [.. fitting, Other(fitting)];
+        string[] names = [.. taken.OfType<TraitState>().Select(s => s.Trait.QualifiedName)];
         TraitSidecarViewModel? sidecar = null;
         if (select.Sidecar is { } side)
         {
@@ -118,12 +120,12 @@ internal sealed class TraitNodeBuilder(
                 }
             });
         }
-        return Select(select, path, enabled, covered, key => plan(now => key is not null ? Applying(now, key) : [.. Remove(names.Select(now.GetValueOrDefault))]), sidecar);
+        return Select(select, path, enabled, covered, key => plan(now => key is not null ? Applying(now, key) : [.. Remove(names.Select(now.GetValueOrDefault))]), sidecar, locked: Locked(taken));
     }
 
     // pick: called with the qualified name of the Trait picked, or null for none; label: what an option shows, its Trait's name when null
     private TraitNodeViewModel? Select(
-        TraitSelect select, string path, bool enabled, bool covered, Action<string?> pick, TraitSidecarViewModel? sidecar, Func<TraitState, string>? label = null)
+        TraitSelect select, string path, bool enabled, bool covered, Action<string?> pick, TraitSidecarViewModel? sidecar, Func<TraitState, string>? label = null, bool locked = false)
     {
         var options = Fitting(select.Traits);
         var on = options.FirstOrDefault(s => s.PresentOnAll);
@@ -140,7 +142,7 @@ internal sealed class TraitNodeBuilder(
                 var (checks, refined) => Node(path + "/s", null, () => new TraitSectionViewModel(null)).Update([checks, refined]),
             };
         }
-        var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
+        var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None(locked) };
         entries.AddRange(select.Sections.SelectMany(section => Fitting(section.Traits).Select(s => Entry(s, section.Name, label?.Invoke(s)))));
         var value = on is not null ? entries.First(e => e.Key == on.Trait.QualifiedName)
             : mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
@@ -235,11 +237,11 @@ internal sealed class TraitNodeBuilder(
         var last = chosen.TryGetValue(path, out var remembered) && shown.Any(b => b.Name == remembered) ? remembered : null;
         var fitting = holders.Count > 1 && choice.Sidecar is { } guess ? TraitSidecars.Pick(guess, records) : null;
         var (holding, own) = new[] { last, fitting }.OfType<string>().SelectMany(n => holders.Where(h => h.Name == n)).Concat(holders).FirstOrDefault();
-        var options = new List<TraitOptionViewModel> { TraitOptionViewModel.None() };
+        var options = new List<TraitOptionViewModel> { TraitOptionViewModel.None(Locked(Traits(choice).Select(states.GetValueOrDefault))) };
         options.AddRange(shown.Select(b => new TraitOptionViewModel(b.Name, b.Name, b.Icon is { } icon ? () => branchIcon($"{path}/{b.Name}", icon) : null)));
         TraitNodeViewModel? Content(string name) =>
             shown.FirstOrDefault(b => b.Name == name) is { } branch ? Build(branch.Content, $"{path}/{name}", enabled, true, covered) : null;
-        // none takes off what the project put under the choice
+        // none takes off what the records have under the choice
         void Choose(string? name)
         {
             if (name is not null)
@@ -311,8 +313,12 @@ internal sealed class TraitNodeBuilder(
 
     private void ApplyNow(string name) => plan(now => Applying(now, name));
 
+    // whether the records have any of the Traits and none can be taken off
+    private static bool Locked(IEnumerable<TraitState?> options) =>
+        options.OfType<TraitState>().Where(s => !s.PresentOnNone).ToList() is { Count: > 0 } held && !held.Exists(s => s.CanRemove);
+
     private static IEnumerable<ProjectAction> Remove(IEnumerable<TraitState?> options) =>
-        options.OfType<TraitState>().Where(s => s.Applied > 0).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records));
+        options.OfType<TraitState>().Where(s => s.CanRemove).Select(s => new RemoveTrait(s.Trait.QualifiedName, s.Records));
 
     private T Node<T>(string path, TraitNode? layout, Func<T> make)
         where T : TraitNodeViewModel => cache.Node(path, () =>

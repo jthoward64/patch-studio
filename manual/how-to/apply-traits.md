@@ -23,7 +23,7 @@ a patch for other people), but it has no effect in game without that mod.
 ## Kinds of Controls
 
 Tick boxes are for Traits which can be combined freely. A drop-down is used where only one choice makes sense, so
-picking another value replaces the one before it, and choosing **None** takes off the one your project set. Some
+picking another value replaces the one before it, and choosing **None** takes off the one the item has. Some
 drop-downs have a few related tick boxes on the same line.
 
 Where there are too many Traits to show as tick boxes, you get a list of the ones the record has. Add to it with
@@ -40,8 +40,9 @@ can take two tags in either order, you will see a **Second tag** drop-down under
 it to change which one comes first.
 
 > [!TIP]
-> A Trait which comes from your load order cannot be unticked, as PatchStudio has nothing of its own to take away. Where
-> it is one of a drop-down's choices, you can still pick a different one.
+> You can also untick a Trait which comes from your load order, and PatchStudio will take its keywords off the item. A few
+> cannot be unticked, such as those a framework like KID gives the item in game, and their tooltips say so. Where one of
+> those is a drop-down's choice, you can still pick a different one.
 
 ## Set Traits on Many Records
 

@@ -63,6 +63,7 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
                     .ToDictionary(m => m.Build.Outfit.Output, m => (BuiltPart?)(BuiltPart.Of(recipes[m.Build], output.Location, m.Build.Files) with { Layer = m.Build.Layer }), StringComparer.OrdinalIgnoreCase);
                 var problems = parts.Count == 0 ? [] : built.Place(session.Project.Id, output.Location, parts);
                 kept.AddRange(problems);
+                Note(built, [.. made.Where(m => m.Reason is not null).Select(m => (m.Build, recipes[m.Build], true))]);
                 count += parts.Count - problems.Count;
             }
             finally
@@ -87,6 +88,41 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
     /// <exception cref="BuildFailedException">The helper does not start, or the drive is full.</exception>
     public IReadOnlyList<(OutfitBuild Build, string Reason)> Into(IReadOnlyList<OutfitBuild> builds, string folder, CancellationToken cancel = default) =>
         [.. Made(builds, folder, null, null, cancel).Where(m => m.Reason is not null).Select(m => (m.Build, m.Reason!))];
+
+    /// <summary>Keeps with outfits in the mod whether building them failed; their files stay as they are.</summary>
+    /// <param name="built">The mod.</param>
+    /// <param name="tried">The outfits, with their recipes.</param>
+    public void Note(BuiltMod built, IReadOnlyCollection<(OutfitBuild Build, string Recipe, bool Failed)> tried)
+    {
+        ArgumentNullException.ThrowIfNull(built);
+        var parts = built.Parts;
+        Dictionary<string, BuiltPart?> changes = [with(StringComparer.OrdinalIgnoreCase)];
+        foreach (var (build, recipe, failed) in tried)
+        {
+            var was = parts.GetValueOrDefault(build.Outfit.Output);
+            if (failed)
+            {
+                changes[build.Outfit.Output] = (was ?? new BuiltPart("", new Dictionary<string, LayerFile>()) { Layer = build.Layer }) with { Failed = recipe };
+            }
+            else if (was?.Failed is not null)
+            {
+                changes[build.Outfit.Output] = was.Files.Count > 0 ? was with { Failed = null } : null;
+            }
+        }
+        if (changes.Count == 0)
+        {
+            return;
+        }
+        var nothing = LayerFolder.In(session.LayerRoot);
+        try
+        {
+            _ = built.Place(session.Project.Id, nothing.Location, changes);
+        }
+        finally
+        {
+            nothing.Discard();
+        }
+    }
 
     /// <returns>Each outfit, with why it was not built.</returns>
     private List<(OutfitBuild Build, string? Reason)> Made(IReadOnlyList<OutfitBuild> builds, string output, Action<int>? started, ToolLog? log, CancellationToken cancel)

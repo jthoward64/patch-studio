@@ -17,5 +17,6 @@ internal interface ILayerBuilder
     /// <summary>Builds the layer.</summary>
     /// <param name="layer">The layer.</param>
     /// <param name="batch">Stops the run it is part of; none for a layer built alone.</param>
-    Task BuildAsync(RulesLayer layer, CancellationToken batch);
+    /// <returns>Whether it got to its end, so that what it did not make holds up no layer above; false also for one that makes all or nothing.</returns>
+    Task<bool> BuildAsync(RulesLayer layer, CancellationToken batch);
 }

@@ -19,7 +19,7 @@ internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<Ch
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is NpcFaceChoices;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
+    Task<bool> ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
     /// <summary>Adds a layer, which becomes the active one.</summary>
     /// <param name="name">Its name; NPC Appearance when null.</param>
@@ -30,7 +30,8 @@ internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<Ch
     /// <summary>Builds the faces a layer chose.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public Task BuildAsync(string layer, CancellationToken batch = default) => builds.RunAsync(
+    /// <returns>As <see cref="ILayerBuilder.BuildAsync"/>.</returns>
+    public Task<bool> BuildAsync(string layer, CancellationToken batch = default) => builds.RunAsync(
         layer,
         (open, mod, progress, _, cancel) =>
         {

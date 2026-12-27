@@ -33,7 +33,7 @@ internal sealed class BodySlideRunner(
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is OutfitChoices;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
+    Task<bool> ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
     /// <summary>Where its runs' folders are made unless told otherwise.</summary>
     public static string DefaultCache => Path.Combine(CacheFolder.Root, "bodyslide");
@@ -114,7 +114,8 @@ internal sealed class BodySlideRunner(
     /// <summary>Builds what the project's BodySlide layers are missing.</summary>
     /// <param name="layer">The ID of the only layer to build; null for all.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public Task BuildAsync(string? layer = null, CancellationToken batch = default) => builds.RunAsync(
+    /// <returns>As <see cref="ILayerBuilder.BuildAsync"/>.</returns>
+    public Task<bool> BuildAsync(string? layer = null, CancellationToken batch = default) => builds.RunAsync(
         layer,
         (open, mod, progress, log, cancel) =>
         {
@@ -162,7 +163,7 @@ internal sealed class BodySlideRunner(
         var wanted = status.Plan.Builds.Where(b => b.Layer == layer).ToList();
         var wrong = status.Plan.Problems.Where(p => p.Layer == layer).ToList();
         var (todo, gone) = (status.Todo.Count(t => t.Build.Layer == layer), status.Gone.Count(g => parts[g].Layer == layer));
-        var there = wanted.Count(b => parts.ContainsKey(b.Outfit.Output));
+        var there = wanted.Count(b => parts.GetValueOrDefault(b.Outfit.Output) is { Files.Count: > 0 });
         List<string> reasons =
         [
             .. todo > 0 ? [Formats.Format(Formats.BodySlideTodo, todo, wanted.Count)] : Array.Empty<string>(),

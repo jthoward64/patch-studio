@@ -101,11 +101,11 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
         };
     }
 
-    // a layer below another can leave it needing building, so what needs it is worked out again after each build; stops at one a build leaves as it was
+    // a layer below another can leave it needing building, so what needs it is worked out again after each build; stops at one whose build failed
     /// <summary>Builds every enabled layer that needs it and is built unattended, the lowest first.</summary>
     /// <param name="upTo">The layer to stop at; null for all of them.</param>
     /// <param name="including">Whether <paramref name="upTo"/> is built too.</param>
-    /// <returns>Whether every one was built.</returns>
+    /// <returns>Whether each build got to its end.</returns>
     public async Task<bool> BuildAllAsync(string? upTo = null, bool including = false)
     {
         using var cancel = running.Begin();
@@ -119,11 +119,8 @@ internal sealed class LayerBuilders(Func<ProjectSession?> session, IReadOnlyList
             {
                 done.Add(next.Id);
                 notices.Part(next.Name);
-                if (Find(next.Id) is { } layer && Of(layer) is { } builder)
-                {
-                    await builder.BuildAsync(layer, cancel.Token).ConfigureAwait(true);
-                }
-                if (cancel.IsCancellationRequested || await NeededAsync().ConfigureAwait(true) is not { } after || after.Any(n => n.Id == next.Id))
+                var ended = Find(next.Id) is { } layer && Of(layer) is { } builder && await builder.BuildAsync(layer, cancel.Token).ConfigureAwait(true);
+                if (cancel.IsCancellationRequested || await NeededAsync().ConfigureAwait(true) is not { } after || (!ended && after.Any(n => n.Id == next.Id)))
                 {
                     return false;
                 }

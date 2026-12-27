@@ -5575,6 +5575,9 @@ The code there can do anything you can do on this computer, already while it is 
   <data name="PgPatcherLeftOut" xml:space="preserve">
     <value>{0}: left out, as PGPatcher does not run with it</value>
   </data>
+  <data name="PgPatcherUnbuilt" xml:space="preserve">
+    <value>{0}: not patched, as the outfit could not be built</value>
+  </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Ran {0:g}, files: {1}, records: {2}</value>
   </data>

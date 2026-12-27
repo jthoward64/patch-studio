@@ -5515,6 +5515,9 @@
   <data name="PgPatcherLeftOut" xml:space="preserve">
     <value>{0}：已排除，因为 PGPatcher 无法与其一起运行</value>
   </data>
+  <data name="PgPatcherUnbuilt" xml:space="preserve">
+    <value>{0}：未修补，因为无法构建该服装</value>
+  </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>运行于 {0:g}，{1} 个文件，{2} 条记录</value>
   </data>

@@ -13,6 +13,9 @@ public sealed record BuiltPart(string Recipe, IReadOnlyDictionary<string, LayerF
     /// <summary>The ID of the layer that has them built.</summary>
     public string Layer { get; init; } = "";
 
+    /// <summary>The recipe that last failed, which left the files as they were; null for none.</summary>
+    public string? Failed { get; init; }
+
     /// <summary>The key of the one part a layer has that counts whole, such as PGPatcher's, whose meshes refer to each other and to its records.</summary>
     public static string KeyOf(string layer) => "layer:" + layer;
 
@@ -25,7 +28,7 @@ public sealed record BuiltPart(string Recipe, IReadOnlyDictionary<string, LayerF
 
     /// <inheritdoc/>
     public bool Equals(BuiltPart? other) =>
-        other is not null && Recipe == other.Recipe && Layer == other.Layer && Files.Count == other.Files.Count && Files.All(f => other.Files.TryGetValue(f.Key, out var file) && file == f.Value);
+        other is not null && Recipe == other.Recipe && Layer == other.Layer && Failed == other.Failed && Files.Count == other.Files.Count && Files.All(f => other.Files.TryGetValue(f.Key, out var file) && file == f.Value);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Recipe, Files.Count);

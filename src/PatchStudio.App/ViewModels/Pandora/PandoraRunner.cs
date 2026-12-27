@@ -29,7 +29,7 @@ internal sealed class PandoraRunner(
 
     protected override string Name => "Pandora";
 
-    protected override Task BuildAsync(string layer, CancellationToken batch) => RunAsync(
+    protected override Task<bool> BuildAsync(string layer, CancellationToken batch) => RunAsync(
         layer,
         (open, mod, progress, log, cancel) =>
         {

@@ -65,7 +65,7 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
         {
             progress?.Report((PatchStage.Outfits, null));
             var dressed = OutfitsBelow.Of(session, layer);
-            var rebuilt = Rebuilt(dressed.Missing(built), kept.Run("outfits"), cancel);
+            var (rebuilt, unbuilt) = Rebuilt(built, dressed.Missing(built), kept.Run("outfits"), cancel);
 
             progress?.Report((PatchStage.Preparing, null));
             var (data, left) = Shown(session.Records.Data);
@@ -131,13 +131,13 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
                 new Dictionary<string, object>(StringComparer.Ordinal)
                 {
                     [LayerRun.BuiltSetting] = id,
-                    [PatchStatus.Below] = dressed.Print,
+                    [PatchStatus.Below] = dressed.Print(built),
                 },
                 DateTimeOffset.Now)
             {
                 Inputs = session.FileInputsBelow([], ["meshes", "textures"], layer) with { Below = session.NewLayerInputs(layer).Below },
             };
-            return new(new GeneratedStep("PGPatcher", EspWriter.Id, run, records.Actions) { Carried = records.Stored }, part.Files.Count, left, patched.Errors);
+            return new(new GeneratedStep("PGPatcher", EspWriter.Id, run, records.Actions) { Carried = records.Stored }, part.Files.Count, left, unbuilt, patched.Errors);
         }
         finally
         {
@@ -151,15 +151,16 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
     // what only its next run and the layer's records need
     private static bool IsState(string path) => Is(path, UpdateCache) || (!path.Contains('/', StringComparison.Ordinal) && path.EndsWith(".esp", StringComparison.OrdinalIgnoreCase));
 
-    // the files of outfits another layer's replaced in the mod, or that were never built
-    private List<string> Rebuilt(IReadOnlyList<OutfitBuild> missing, string folder, CancellationToken cancel)
+    // the files of outfits another layer's replaced in the mod, or that were never built, and the names of those that cannot be
+    private (List<string> Files, List<string> Failed) Rebuilt(BuiltMod built, IReadOnlyList<(OutfitBuild Build, string Recipe)> missing, string folder, CancellationToken cancel)
     {
         if (missing.Count == 0)
         {
-            return [];
+            return ([], []);
         }
-        var failed = outfits.Into(missing, folder, cancel).Select(f => f.Build.Outfit.Id).ToHashSet();
-        return [.. missing.Where(b => !failed.Contains(b.Outfit.Id)).SelectMany(b => b.Files)];
+        var failed = outfits.Into([.. missing.Select(m => m.Build)], folder, cancel).Select(f => f.Build.Outfit.Id).ToHashSet();
+        outfits.Note(built, [.. missing.Select(m => (m.Build, m.Recipe, failed.Contains(m.Build.Outfit.Id)))]);
+        return ([.. missing.Where(m => !failed.Contains(m.Build.Outfit.Id)).SelectMany(m => m.Build.Files)], [.. missing.Where(m => failed.Contains(m.Build.Outfit.Id)).Select(m => m.Build.Outfit.Id.Name)]);
     }
 
     private static (GameData Data, IReadOnlyList<string> Left) Shown(GameData data)

@@ -30,7 +30,7 @@ internal abstract class ToolRunner<TSettings>(
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is TSettings;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
+    Task<bool> ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
     /// <summary>Asks for the settings, then adds a layer with them.</summary>
     /// <returns>The new layer's ID when the user asked for it to be built as well; null otherwise.</returns>
@@ -68,10 +68,11 @@ internal abstract class ToolRunner<TSettings>(
     /// <summary>Runs the tool for a layer.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    protected abstract Task BuildAsync(string layer, CancellationToken batch);
+    /// <returns>As <see cref="ILayerBuilder.BuildAsync"/>.</returns>
+    protected abstract Task<bool> BuildAsync(string layer, CancellationToken batch);
 
     /// <summary>Words for why a run gave nothing.</summary>
     protected virtual string Said(RunFailedException failed) => RunFailureText.Of(failed);
 
-    protected Task RunAsync(string layer, LayerBuilds.Program run, CancellationToken batch) => builds.RunAsync(layer, run, Said, batch);
+    protected Task<bool> RunAsync(string layer, LayerBuilds.Program run, CancellationToken batch) => builds.RunAsync(layer, run, Said, batch);
 }

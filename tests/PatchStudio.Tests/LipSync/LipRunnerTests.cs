@@ -9,6 +9,7 @@ using PatchStudio.Core.Projects;
 using PatchStudio.LipSync;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
+using PatchStudio.Tools;
 using PatchStudio.ViewModels.LipSync;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.LipSync;
@@ -80,6 +81,107 @@ public sealed class LipRunnerTests
         await Tagged(null, Formats.Format(Formats.LipsDetailNothing, 2, 3, 1)).ConfigureAwait(true);
         (File.Exists(Mod("nick/00000900_1.fuz")), File.Exists(Mod("piper/00000900_1.lip")), File.Exists(Mod("cait/00000900_1.lip"))).ShouldBe((true, false, true));
         project.Problems.Count.ShouldBe(1);
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task ALineLipGeneratorFailsOnIsTriedAgainWithoutKeepingTheLayersAboveFromBeingBuilt(bool rebuildFirst) => Headless.Run(async () =>
+    {
+        using var modlist = new SpokenModlist();
+        modlist.Voice("Talk", "nick", 1, 3, ".xwm");
+        modlist.Voice("Talk", "nick", 2, 5, ".xwm");
+        modlist.Voice("Voices", "piper", 1, 5, ".xwm");
+        var broken = modlist.Tree.File("seen/broken", "Line 2");
+        using var project = ProjectSetup.Open(modlist.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        project.Lips = new() { Chosen = () => modlist.Program, Keep = _ => { }, Cache = modlist.Tree.Path("cache"), Host = f => new ShellHost(f) };
+        var ticked = "Talk";
+        using var setting = project.AskLips.RegisterHandler(context =>
+        {
+            foreach (var row in context.Input.Rows)
+            {
+                row.IsOn = row.Name == ticked;
+            }
+            context.SetOutput(true);
+        });
+        using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
+        var told = 0;
+        using var telling = project.ShowNotice.RegisterHandler(context =>
+        {
+            told++;
+            context.SetOutput(System.Reactive.Unit.Default);
+        });
+        var asked = 0;
+        using var below = project.AskBuildBelow.RegisterHandler(context =>
+        {
+            asked++;
+            context.SetOutput(true);
+        });
+        await project.Layers.AddLips.Execute().ToTask().ConfigureAwait(true);
+        ticked = "Voices";
+        await project.Layers.AddLips.Execute().ToTask().ConfigureAwait(true);
+        async Task Builds(params string?[] tags)
+        {
+            var upper = project.Session!.Project.Layers.Single(l => l.Settings is LipChoices c && c.Mods.Contains("Voices")).Id;
+            LayerRow? Upper() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.Id == upper);
+            await Ui.Until(() => Upper() is not null, "the upper layer's row").ConfigureAwait(true);
+            await (rebuildFirst
+                ? project.Layers.Build.Execute(Upper()!)
+                : project.BuildAll.Execute()).ToTask().ConfigureAwait(true);
+            var states = await Task.Run(() => LipRunner.States(project.Session!)).ConfigureAwait(true);
+            project.Session!.Project.Enabled(project.Session.LayerOrder).Where(l => l.Settings is LipChoices).Select(l => states[l.Id].Tag).ShouldBe(tags);
+        }
+
+        await Builds(Strings.BodySlideOutOfDate, null).ConfigureAwait(true);
+        told.ShouldBe(1);
+        await Builds(Strings.BodySlideOutOfDate, null).ConfigureAwait(true);
+        told.ShouldBe(2);
+        File.Delete(broken);
+        await Builds(null, null).ConfigureAwait(true);
+        asked.ShouldBe(rebuildFirst ? 3 : 0);
+        project.Problems.ShouldBeEmpty();
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task ABuildThatCannotRunStopsBuildAll(bool running) => Headless.Run(async () =>
+    {
+        using var modlist = new SpokenModlist();
+        modlist.Voice("Talk", "nick", 1, 3, ".xwm");
+        modlist.Voice("Voices", "piper", 1, 5, ".xwm");
+        using var project = ProjectSetup.Open(modlist.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        var program = modlist.Program;
+        var cache = modlist.Tree.Path("cache");
+        project.Lips = new() { Chosen = () => program, Keep = _ => { }, Cache = cache, Host = f => new ShellHost(f) };
+        var ticked = "Talk";
+        using var setting = project.AskLips.RegisterHandler(context =>
+        {
+            foreach (var row in context.Input.Rows)
+            {
+                row.IsOn = row.Name == ticked;
+            }
+            context.SetOutput(true);
+        });
+        using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
+        var asked = 0;
+        using var picking = project.AskProgram.RegisterHandler(context =>
+        {
+            asked++;
+            context.SetOutput(null);
+        });
+        await project.Layers.AddLips.Execute().ToTask().ConfigureAwait(true);
+        ticked = "Voices";
+        await project.Layers.AddLips.Execute().ToTask().ConfigureAwait(true);
+        using var held = running ? ToolCache.Hold(cache, f => new ShellHost(f)) : null;
+        program = running ? program : null;
+
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+
+        // each once, so for the lower layer alone
+        (asked, project.Problems.Count).ShouldBe(running ? (0, 1) : (1, 0));
     });
 
     [Fact]

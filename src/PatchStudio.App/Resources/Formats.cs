@@ -352,6 +352,7 @@ internal static class Formats
     public static readonly CompositeFormat PgPatcherModTwice = CompositeFormat.Parse(Strings.PgPatcherModTwice);
     public static readonly CompositeFormat PgPatcherNoticeIntro = CompositeFormat.Parse(Strings.PgPatcherNoticeIntro);
     public static readonly CompositeFormat PgPatcherLeftOut = CompositeFormat.Parse(Strings.PgPatcherLeftOut);
+    public static readonly CompositeFormat PgPatcherUnbuilt = CompositeFormat.Parse(Strings.PgPatcherUnbuilt);
     public static readonly CompositeFormat PgPatcherDetail = CompositeFormat.Parse(Strings.PgPatcherDetail);
     public static readonly CompositeFormat ToolGetTitle = CompositeFormat.Parse(Strings.ToolGetTitle);
     public static readonly CompositeFormat ToolGetIntro = CompositeFormat.Parse(Strings.ToolGetIntro);

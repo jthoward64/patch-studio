@@ -28,7 +28,11 @@ internal static class BuiltRecord
             {
                 return null;
             }
-            parts[key] = new BuiltPart(recipe, files.ToDictionary(f => f!.Value.Path, f => f!.Value.File, StringComparer.OrdinalIgnoreCase)) { Layer = (string?)part.Attribute("layer") ?? "" };
+            parts[key] = new BuiltPart(recipe, files.ToDictionary(f => f!.Value.Path, f => f!.Value.File, StringComparer.OrdinalIgnoreCase))
+            {
+                Layer = (string?)part.Attribute("layer") ?? "",
+                Failed = (string?)part.Attribute("failed"),
+            };
         }
         return parts;
     }
@@ -38,6 +42,7 @@ internal static class BuiltRecord
     {
         var root = new XElement("built", parts.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => new XElement(
             "part", new XAttribute("key", p.Key), new XAttribute("layer", p.Value.Layer), new XAttribute("recipe", p.Value.Recipe),
+            p.Value.Failed is { } failed ? new XAttribute("failed", failed) : null,
             p.Value.Files.OrderBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(f => new XElement(
                 "file", new XAttribute("path", f.Key), new XAttribute("size", f.Value.Size), new XAttribute("written", f.Value.Written.Ticks), new XAttribute("sha256", f.Value.Sha256))))));
         ReplacedFile.Write(path, temporary =>

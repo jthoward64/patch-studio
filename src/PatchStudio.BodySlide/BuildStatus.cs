@@ -33,9 +33,9 @@ public sealed record BuildStatus(BuildPlan Plan, IReadOnlyList<(OutfitBuild Buil
         // what cannot be built now is kept as it was built last
         var wanted = plan.Builds.Select(b => b.Outfit.Output).Concat(plan.Stopped).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var others = all.Where(l => l.Settings is not OutfitChoices).Select(l => l.Id).ToHashSet(StringComparer.Ordinal);
-        return new(plan, todo, [.. parts.Where(p => !wanted.Contains(p.Key) && !others.Contains(p.Value.Layer)).Select(p => p.Key)], edited);
+        return new(plan, todo, [.. parts.Where(p => p.Value.Files.Count > 0 && !wanted.Contains(p.Key) && !others.Contains(p.Value.Layer)).Select(p => p.Key)], edited);
     }
 
     private static bool Current(BuiltPart part, OutfitBuild build, string recipe) =>
-        part.Recipe == recipe && part.Layer == build.Layer && part.Files.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(build.Files);
+        part.Recipe == recipe && part.Failed != recipe && part.Layer == build.Layer && part.Files.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(build.Files);
 }

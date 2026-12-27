@@ -55,11 +55,6 @@ internal abstract class ToolProgramRunner<TSettings, TSetup, TProgram>(
         return await programs.Handle(asked).ConfigureAwait(true) is { } path ? Keep(known, path) : null;
     }
 
-    protected async Task RunAsync(string layer, Func<TProgram, TSetup, LayerBuilds.Program> run, CancellationToken batch)
-    {
-        if (Session is { } asked && await ProgramAsync(asked).ConfigureAwait(true) is { } program)
-        {
-            await RunAsync(layer, run(program, setup()), batch).ConfigureAwait(true);
-        }
-    }
+    protected async Task<bool> RunAsync(string layer, Func<TProgram, TSetup, LayerBuilds.Program> run, CancellationToken batch) =>
+        Session is { } asked && await ProgramAsync(asked).ConfigureAwait(true) is { } program && await RunAsync(layer, run(program, setup()), batch).ConfigureAwait(true);
 }

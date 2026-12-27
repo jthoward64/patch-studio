@@ -62,7 +62,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     protected abstract (string Title, System.Text.CompositeFormat Intro) Notice { get; }
 
     /// <inheritdoc/>
-    public Task BuildAsync(string layer, bool fresh, CancellationToken batch) => MakeAsync(layer, (run, mod, progress, log, cancel) => Made(Run(run, layer, mod, fresh, progress, log, cancel)), batch);
+    public Task<bool> BuildAsync(string layer, bool fresh, CancellationToken batch) => MakeAsync(layer, (run, mod, progress, log, cancel) => Made(Run(run, layer, mod, fresh, progress, log, cancel)), batch);
 
     /// <inheritdoc/>
     public Task SetUpAsync(string layer) => MakeAsync(layer, (run, mod, progress, log, cancel) =>
@@ -82,7 +82,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     protected override async Task<TSettings?> AskAsync(ProjectSession open, string? layer, TSettings? before, SaveChoice saving) =>
         await ProgramAsync(open).ConfigureAwait(true) is { } program ? await AskAsync(open, program, layer, before, saving).ConfigureAwait(true) : null;
 
-    protected override Task BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
+    protected override Task<bool> BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
 
     protected abstract LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel);
 
@@ -108,7 +108,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
         ? new(LodText.Of(group), LodText.Help(group.Kind), page, group.Lines)
         : new(group.Lines[0]);
 
-    private Task MakeAsync(string layer, Func<With, string, IProgress<LodProgress>, ToolLog, CancellationToken, LayerMade> run, CancellationToken batch) => RunAsync(
+    private Task<bool> MakeAsync(string layer, Func<With, string, IProgress<LodProgress>, ToolLog, CancellationToken, LayerMade> run, CancellationToken batch) => RunAsync(
         layer,
         (program, with) => (open, mod, progress, log, cancel) =>
             run(new(open, program, with, q => Ask(q, cancel)), mod, new StageProgress<LodProgress>(progress, at => (TextOf(at), at.Share)), log, cancel),

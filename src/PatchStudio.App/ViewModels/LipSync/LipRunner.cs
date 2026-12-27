@@ -103,7 +103,7 @@ internal sealed class LipRunner(
         return chosen;
     }
 
-    protected override Task BuildAsync(string layer, CancellationToken batch) => RunAsync(
+    protected override Task<bool> BuildAsync(string layer, CancellationToken batch) => RunAsync(
         layer,
         (program, with) => (open, mod, progress, _, cancel) =>
         {

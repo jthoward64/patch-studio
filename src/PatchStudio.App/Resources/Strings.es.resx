@@ -5515,6 +5515,9 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
   <data name="PgPatcherLeftOut" xml:space="preserve">
     <value>{0}: se omitió porque PGPatcher no funciona con él</value>
   </data>
+  <data name="PgPatcherUnbuilt" xml:space="preserve">
+    <value>{0}: no se parcheó porque no se pudo generar el atuendo</value>
+  </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Ejecutada el {0:g}, archivos: {1}, registros: {2}</value>
   </data>

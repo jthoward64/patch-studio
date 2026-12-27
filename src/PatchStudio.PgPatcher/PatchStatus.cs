@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
@@ -38,7 +39,7 @@ public sealed record PatchStatus(bool Built, int Files, string? Edited, bool Bro
             whole.Edited,
             whole.Broken,
             session.StalenessOf(layer.Id).Reasons.Contains(StaleReason.Settings),
-            (layer.Run!.Settings.GetValueOrDefault(Below) as string) != OutfitsBelow.Of(session, layer.Id).Print,
+            (layer.Run!.Settings.GetValueOrDefault(Below) as string) != OutfitsBelow.Of(session, layer.Id).Print(new BuiltMod(session.BuiltFolder ?? "")),
             hidden);
     }
 

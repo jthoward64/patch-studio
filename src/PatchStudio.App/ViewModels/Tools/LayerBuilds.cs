@@ -42,20 +42,18 @@ internal sealed class LayerBuilds(
     /// <param name="run">Runs the program, off the UI thread.</param>
     /// <param name="said">Words for the program's own failure.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task RunAsync(string? layer, Program run, Func<RunFailedException, string> said, CancellationToken batch)
-    {
-        if (session() is { } asked && await folder.FindAsync(asked).ConfigureAwait(true) is { } mod)
-        {
-            await RunAsync(layer, (open, progress, log, cancel) => run(open, mod, progress, log, cancel), said, batch).ConfigureAwait(true);
-        }
-    }
+    /// <returns>Whether it got to its end, whatever it could not make; false when stopped, or it failed.</returns>
+    public async Task<bool> RunAsync(string? layer, Program run, Func<RunFailedException, string> said, CancellationToken batch) =>
+        session() is { } asked && await folder.FindAsync(asked).ConfigureAwait(true) is { } mod
+        && await RunAsync(layer, (open, progress, log, cancel) => run(open, mod, progress, log, cancel), said, batch).ConfigureAwait(true);
 
     /// <summary>Runs a program that writes nothing into the project's mod, so needs none.</summary>
     /// <param name="layer">The layer's ID; null for several at once, whose run gives no step.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
     /// <param name="said">Words for the program's own failure.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task RunAsync(string? layer, LayerProgram run, Func<RunFailedException, string> said, CancellationToken batch)
+    /// <returns>Whether it got to its end, whatever it could not make; false when stopped, or it failed.</returns>
+    public async Task<bool> RunAsync(string? layer, LayerProgram run, Func<RunFailedException, string> said, CancellationToken batch)
     {
         using var cancel = working.Begin(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
@@ -65,7 +63,7 @@ internal sealed class LayerBuilds(
         {
             if (!await watch.FollowAsync(work).ConfigureAwait(true) || session() is not { } open)
             {
-                return;
+                return false;
             }
             var running = true;
             var progress = new Progress<(string Text, double? Share)>(now =>
@@ -98,6 +96,7 @@ internal sealed class LayerBuilds(
             {
                 await notice.TellAsync(left).ConfigureAwait(true);
             }
+            return true;
         }
         catch (OperationCanceledException)
         {
@@ -124,6 +123,7 @@ internal sealed class LayerBuilds(
             work.Say(null);
             built();
         }
+        return false;
     }
 
     private void Show(string text, Exception failed)

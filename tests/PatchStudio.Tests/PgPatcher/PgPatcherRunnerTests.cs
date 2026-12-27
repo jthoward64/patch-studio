@@ -8,6 +8,7 @@ using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
 using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
+using PatchStudio.Tests.BodySlide;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.PgPatcher;
@@ -80,6 +81,47 @@ public sealed class PgPatcherRunnerTests
         await Ui.Until(() => Row().IsStale, "the new version told").ConfigureAwait(true);
         await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
         await Ui.Until(() => !Row().IsStale, "the layer run again", () => Row().Stale ?? "").ConfigureAwait(true);
+    });
+
+    [Fact]
+    public Task BuildAllGoesOnPastAnOutfitThatCannotBeBuiltAndTheLayerNamesIt() => Headless.Run(async () =>
+    {
+        // its mesh is no mesh
+        using var game = BodySlideGame.Make();
+        game.Files("Rocks", "meshes/rock.nif", "rock");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        project.PgPatcher = new() { Program = new(Sh.Runnable(Script(game))), Cache = game.Tree.Path("cache") };
+        project.BodySlideCache = game.Tree.Path("outfits");
+        using var setting = project.AskPgPatcher.Settings.RegisterHandler(context => context.SetOutput(true));
+        using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
+        List<string> told = [];
+        using var telling = project.ShowNotice.RegisterHandler(context =>
+        {
+            told.AddRange([.. context.Input.Rows.Concat(context.Input.Sections?.SelectMany(s => s.Notices).SelectMany(n => n.Rows) ?? []).Select(r => r.Text)]);
+            context.SetOutput(System.Reactive.Unit.Default);
+        });
+        LayerRow? Found(Func<LayerRow, bool> which) => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(which);
+        Task Tagged(Func<LayerRow, bool> which, string? tag) =>
+            Ui.Until(() => Found(which)?.Build is { } build && build.Tag == tag, $"the tag {tag}", () => $"{Found(which)?.Build}; {string.Join("; ", project.Problems)}");
+        await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        var outfits = project.Session!.Project.Layers.Single(l => l.Settings is OutfitChoices).Id;
+        await project.EditAsync(p => LayerOperations.Choose(p, outfits, new OutfitChoices { Preset = new("p.xml", "Slim"), Outfits = new HashSet<OutfitId> { new("boots.osp", "Boots") } })).ConfigureAwait(true);
+        await project.Layers.AddPgPatcher.Execute().ToTask().ConfigureAwait(true);
+
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+
+        await Tagged(r => r.IsBodySlide, Strings.LayerNotBuilt).ConfigureAwait(true);
+        await Tagged(r => r.IsPgPatcher, null).ConfigureAwait(true);
+        told.ShouldContain("Boots: not patched, as the outfit could not be built");
+
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "assets/skyrimse/outfits/guard/cuirassf_1.nif"), game.Tree.Path("MO2/mods/Earlier/CalienteTools/BodySlide/ShapeData/S/s.nif"), overwrite: true);
+        told.Clear();
+        await project.BuildAll.Execute().ToTask().ConfigureAwait(true);
+        await Tagged(r => r.IsBodySlide, null).ConfigureAwait(true);
+        await Tagged(r => r.IsPgPatcher, null).ConfigureAwait(true);
+        told.ShouldNotContain(t => t.StartsWith("Boots", StringComparison.Ordinal));
+        project.Problems.ShouldBeEmpty();
     });
 
     [Fact]

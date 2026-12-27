@@ -5515,6 +5515,9 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
   <data name="PgPatcherLeftOut" xml:space="preserve">
     <value>{0} : laissé de côté, car PGPatcher ne fonctionne pas avec</value>
   </data>
+  <data name="PgPatcherUnbuilt" xml:space="preserve">
+    <value>{0} : non patchée, car la tenue n'a pas pu être générée</value>
+  </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Exécuté le {0:g}, fichiers : {1}, enregistrements : {2}</value>
   </data>

@@ -36,7 +36,7 @@ internal sealed class PgPatcherRunner(
     /// <param name="layer">The layer's ID.</param>
     /// <param name="fresh">Whether to start from nothing, also when the last run could be updated.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public Task BuildAsync(string layer, bool fresh, CancellationToken batch = default)
+    public Task<bool> BuildAsync(string layer, bool fresh, CancellationToken batch = default)
     {
         var (with, outfits) = (setup(), outfitsCache());
         return RunAsync(
@@ -45,13 +45,13 @@ internal sealed class PgPatcherRunner(
             {
                 var outcome = new MeshPatcher(open, with.Program, new OutfitBuilder(open, outfits), with.Cache)
                     .Run(layer, mod, fresh, new StageProgress<(PatchStage Stage, double? Share)>(progress, at => (PgPatcherText.Of(at.Stage), at.Share)), log, cancel);
-                string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Errors];
+                string[] lines = [.. outcome.LeftOut.Select(m => Formats.Format(Formats.PgPatcherLeftOut, m)), .. outcome.Unbuilt.Select(o => Formats.Format(Formats.PgPatcherUnbuilt, o)), .. outcome.Errors];
                 return new LayerMade(outcome.Step, lines.Length == 0 ? null : new(Strings.ToolNoticeTitle, Formats.Format(Formats.PgPatcherNoticeIntro, outcome.Files), lines));
             },
             batch);
     }
 
-    protected override Task BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
+    protected override Task<bool> BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
 
     /// <summary>How each enabled PGPatcher layer stands, by ID.</summary>
     /// <remarks>Reads the files it built; not for the UI thread.</remarks>

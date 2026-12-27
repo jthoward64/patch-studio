@@ -80,10 +80,10 @@ public sealed class ToolRunnerTests
             return Task.FromResult(Answer);
         }
 
-        protected override Task BuildAsync(string layer, CancellationToken batch)
+        protected override Task<bool> BuildAsync(string layer, CancellationToken batch)
         {
             Built.Add(layer);
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
     }
 

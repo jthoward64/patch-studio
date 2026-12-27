@@ -5515,6 +5515,9 @@
   <data name="PgPatcherLeftOut" xml:space="preserve">
     <value>{0}: пропущен, так как PGPatcher с ним не работает</value>
   </data>
+  <data name="PgPatcherUnbuilt" xml:space="preserve">
+    <value>{0}: не пропатчен, так как наряд не удалось собрать</value>
+  </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Запуск {0:g}, файлов: {1}, записей: {2}</value>
   </data>

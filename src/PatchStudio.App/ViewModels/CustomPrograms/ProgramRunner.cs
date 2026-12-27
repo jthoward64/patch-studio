@@ -28,7 +28,11 @@ internal sealed class ProgramRunner(Func<ProjectSession?> session, ToolLayers la
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Run?.Generator == CustomTool.Made;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => RerunAsync(layer.Id, last: false, batch);
+    async Task<bool> ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch)
+    {
+        await RerunAsync(layer.Id, last: false, batch).ConfigureAwait(true);
+        return false;
+    }
 
     /// <summary>Asks for a program, then runs it into a new layer.</summary>
     public async Task AddAsync()

@@ -71,11 +71,13 @@ public sealed class MeshPatcherTests : IDisposable
             echo "$(date)" > "$out/PGPatcher_UpdateCache.bin"; echo '{}' > "$out/ParallaxGen_Diff.json"
             say info "PGPatcher took 1 seconds to complete"
             """));
-        Helper = Sh.Runnable(Tree.File("helper", """
+        Helper = Sh.Runnable(Tree.File("helper", $$"""
             #!/bin/sh
             out=$(grep -o '"Output":"[^"]*"' "$1" | cut -d'"' -f4); n=0
             for path in $(grep -o '"Path":"[^"]*"' "$1" | cut -d'"' -f4); do
-              echo "start $n" >> "$2"; mkdir -p "$out/$(dirname "$path")"
+              echo "start $n" >> "$2"
+              [ -e '{{Tree.Path("unbuildable")}}' ] && { echo "failed $n No mesh" >> "$2"; n=$((n + 1)); continue; }
+              mkdir -p "$out/$(dirname "$path")"
               for w in 0 1; do echo "$(basename "$path") $w" > "$out/${path}_$w.nif"; done
               echo "built $n" >> "$2"; n=$((n + 1))
             done
@@ -123,6 +125,41 @@ public sealed class MeshPatcherTests : IDisposable
         BuildOutfits(session);
         Meshes().Keys.ShouldBe(["dress_0", "dress_1"]);
         Leftovers().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AnOutfitThatCannotBeBuiltIsNamedAndCallsForAnotherRunOnceItIs()
+    {
+        var session = Open();
+        var broken = Tree.File("unbuildable");
+        BuildOutfits(session).ShouldBe(0);
+
+        Run(session).Unbuilt.ShouldBe(["Dress"]);
+        Meshes().Keys.ShouldBe(["rock"]);
+        BuildOutfits(session).ShouldBe(0);
+        Status(session).Outfits.ShouldBeFalse();
+
+        File.Delete(broken);
+        BuildOutfits(session).ShouldBe(1);
+        Status(session).Outfits.ShouldBeTrue();
+        Run(session).Unbuilt.ShouldBeEmpty();
+        Meshes()["dress_0"].ShouldBe("patched dress 0");
+        Status(session).Outfits.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AnOutfitThatFailedBeforeButIsBuiltForTheRunCallsForNoOther()
+    {
+        var session = Open();
+        var broken = Tree.File("unbuildable");
+        BuildOutfits(session).ShouldBe(0);
+        File.Delete(broken);
+
+        Run(session).Unbuilt.ShouldBeEmpty();
+
+        Status(session).Outfits.ShouldBeFalse();
+        BuildOutfits(session).ShouldBe(1);
+        Status(session).Outfits.ShouldBeFalse();
     }
 
     [Fact]

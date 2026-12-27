@@ -25,7 +25,7 @@ internal sealed class DerivedLayerRunner(
 
     bool ILayerBuilder.Builds(RulesLayer layer) => layer.Settings is DerivedSettings;
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
+    Task<bool> ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => BuildAsync(layer.Id, batch);
 
     /// <summary>Adds a layer of the kind, which becomes the active one; for Restored Fields, once the user picks its fields.</summary>
     /// <returns>The new layer's ID when it is to be built; null otherwise.</returns>
@@ -62,7 +62,8 @@ internal sealed class DerivedLayerRunner(
     /// <summary>Builds a derived layer again from the load order.</summary>
     /// <param name="layer">The layer's ID.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public Task BuildAsync(string layer, CancellationToken batch = default) => builds.RunAsync(
+    /// <returns>As <see cref="ILayerBuilder.BuildAsync"/>.</returns>
+    public Task<bool> BuildAsync(string layer, CancellationToken batch = default) => builds.RunAsync(
         layer,
         (open, progress, _, _) =>
         {

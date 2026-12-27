@@ -5515,6 +5515,9 @@
   <data name="PgPatcherLeftOut" xml:space="preserve">
     <value>{0}: PGPatcher が一緒に動作しないため除外しました</value>
   </data>
+  <data name="PgPatcherUnbuilt" xml:space="preserve">
+    <value>{0}: 衣装をビルドできなかったため、パッチを適用していません</value>
+  </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>{0:g} に実行、{1} 個のファイル、{2} 件のレコード</value>
   </data>

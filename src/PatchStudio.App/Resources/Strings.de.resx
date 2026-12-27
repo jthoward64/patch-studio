@@ -5515,6 +5515,9 @@ Der Code dort kann schon beim Bauen alles tun, was Sie auf diesem Computer tun k
   <data name="PgPatcherLeftOut" xml:space="preserve">
     <value>{0}: ausgelassen, da PGPatcher damit nicht läuft</value>
   </data>
+  <data name="PgPatcherUnbuilt" xml:space="preserve">
+    <value>{0}: nicht gepatcht, da das Outfit nicht gebaut werden konnte</value>
+  </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Ausgeführt {0:g}, Dateien: {1}, Records: {2}</value>
   </data>

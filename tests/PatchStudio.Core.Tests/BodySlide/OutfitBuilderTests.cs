@@ -156,6 +156,28 @@ public sealed class OutfitBuilderTests : IDisposable
     }
 
     [Fact]
+    public void AnOutfitThatFailsKeepsItsLastFilesAndCountsAsFailedUntilItIsBuilt()
+    {
+        var session = Open(Choices("Slim", Dress, Boots));
+        Build(session).ShouldBe((2, 0));
+        string? Failed() => new BuiltMod(Mod).Parts.GetValueOrDefault("meshes/boots")?.Failed;
+        _mods.Mesh("Shape/bad.nif", [1, 2, 3]);
+        Sets(boots: "bad.nif");
+        session = Open(Choices("Slim", Dress, Boots));
+
+        Builder(session).Build(Builder(session).Status(Mod), Mod, cancel: TestContext.Current.CancellationToken).Failed.ShouldHaveSingleItem();
+
+        Files().ShouldBe(["boots_0.nif", "boots_1.nif", "dress_0.nif", "dress_1.nif"]);
+        Failed().ShouldBe(Builder(session).Status(Mod).Todo.ShouldHaveSingleItem().Recipe);
+        Sets();
+        Build(Open(Choices("Slim", Dress, Boots))).ShouldBe((0, 0));
+        _mods.Mesh("Shape/bad.nif", BodySlideMods.Boots);
+        Sets(boots: "bad.nif");
+        Build(Open(Choices("Slim", Dress, Boots))).ShouldBe((1, 0));
+        Failed().ShouldBeNull();
+    }
+
+    [Fact]
     public void AFailedOutfitIsNamedAndTheOthersAreKept()
     {
         _mods.Mesh("Shape/bad.nif", [1, 2, 3]);
@@ -168,6 +190,9 @@ public sealed class OutfitBuilderTests : IDisposable
         (outcome.Failed.ShouldHaveSingleItem().Build.Outfit.Id, outcome.Failed[0].Reason, outcome.Built).ShouldBe((Boots, "Unable to load input nif: bad.nif", 1));
         Files().ShouldBe(["dress_0.nif", "dress_1.nif"]);
         builder.Status(Mod).Todo.ShouldHaveSingleItem().Build.Outfit.Id.ShouldBe(Boots);
+        builder.Status(Mod).Gone.ShouldBeEmpty();
+        Choose(session, Choices("Slim", Dress));
+        builder.Status(Mod).Gone.ShouldBeEmpty();
         Leftovers().ShouldBeEmpty();
     }
 

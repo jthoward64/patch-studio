@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PatchStudio.ViewModels.Workspaces;
+using PatchStudio.Views.Controls;
 
 namespace PatchStudio.Views.Projects;
 
@@ -25,6 +26,10 @@ internal sealed class GridSelection<TRow>
     private object? _leftEnd;
     // rows leaving the grid, which then selects one row itself, dropping others still listed
     private bool _leaving;
+    // the focused row, until the grid has laid out rows and can scroll to it
+    private TRow? _scrolling;
+    // the focused row as the list was last followed
+    private TRow? _followed;
 
     /// <param name="grid">The grid, its DataContext the list.</param>
     public GridSelection(DataGrid grid)
@@ -43,6 +48,13 @@ internal sealed class GridSelection<TRow>
             if (e.Property == DataGrid.ItemsSourceProperty)
             {
                 FollowView();
+            }
+        };
+        grid.LayoutUpdated += (_, _) =>
+        {
+            if (_scrolling is not null)
+            {
+                Dispatcher.UIThread.Post(ScrollFocused, DispatcherPriority.Background);
             }
         };
         FollowView();
@@ -69,6 +81,7 @@ internal sealed class GridSelection<TRow>
         {
             _list.PropertyChanged -= ListChanged;
             ((INotifyCollectionChanged)_list.Rows).CollectionChanged -= Relisted;
+            _followed = _list.Selected;
         }
         _list = list;
         if (_list is not null)
@@ -78,6 +91,10 @@ internal sealed class GridSelection<TRow>
             ((INotifyCollectionChanged)_list.Rows).CollectionChanged += Relisted;
             ShowSelected(_list.Selected);
             ShowSelectedRows();
+            if (!ReferenceEquals(_list.Selected, _followed))
+            {
+                Scroll(_list.Selected);
+            }
         }
     }
 
@@ -139,11 +156,31 @@ internal sealed class GridSelection<TRow>
                 _list.StaysOn = 0;
             }
             ShowSelected(_list.Selected);
-            if (_list.Selected is { } selected)
-            {
-                _grid.ScrollIntoView(selected, null);
-            }
+            Scroll(_list.Selected);
         }
+    }
+
+    // after the grid has laid out what it lists, as it ignores a scroll before
+    private void Scroll(TRow? focused)
+    {
+        _scrolling = focused;
+        if (focused is not null)
+        {
+            Dispatcher.UIThread.Post(ScrollFocused, DispatcherPriority.Background);
+        }
+    }
+
+    private void ScrollFocused()
+    {
+        if (_scrolling is { } row && ReferenceEquals(_list?.Selected, row))
+        {
+            if (GridTop.Row(_grid) is null || _grid.CollectionView?.Contains(row) != true)
+            {
+                return;
+            }
+            _grid.ScrollIntoView(row, null);
+        }
+        _scrolling = null;
     }
 
     // once for a run of changes

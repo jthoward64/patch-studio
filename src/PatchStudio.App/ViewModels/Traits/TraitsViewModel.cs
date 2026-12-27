@@ -374,10 +374,10 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     {
         if (_knownRows.TryGetValue(state.Trait.QualifiedName, out var row))
         {
-            row.State = state;
+            (row.State, row.Selected) = (state, _records.Count);
             return row;
         }
-        return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, _plan) { Suggestion = Suggested.GetValueOrDefault(state.Trait.QualifiedName) };
+        return _knownRows[state.Trait.QualifiedName] = new TraitRowViewModel(state, _plan) { Selected = _records.Count, Suggestion = Suggested.GetValueOrDefault(state.Trait.QualifiedName) };
     }
 
     private IconViewModel? TraitIcon(SessionTrait trait)

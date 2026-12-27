@@ -14,7 +14,8 @@ namespace PatchStudio.ViewModels.Traits.Layout;
 /// <param name="usedOn">The record types the load order uses its Trait on, when that is worth showing.</param>
 /// <param name="tip">What its Trait's tooltip says; null for nothing.</param>
 /// <param name="section">The heading it is listed under; null for none.</param>
-internal sealed class TraitOptionViewModel(string? key, string label, Func<IconViewModel?>? icon = null, bool enabled = true, IReadOnlySet<string>? usedOn = null, string? tip = null, string? section = null)
+/// <param name="count">How many of the selected records have its Trait, when only some do; null otherwise.</param>
+internal sealed class TraitOptionViewModel(string? key, string label, Func<IconViewModel?>? icon = null, bool enabled = true, IReadOnlySet<string>? usedOn = null, string? tip = null, string? section = null, string? count = null)
 {
     private bool _made;
 
@@ -32,6 +33,8 @@ internal sealed class TraitOptionViewModel(string? key, string label, Func<IconV
     public string? Tip => tip;
 
     public string? Section => section;
+
+    public string? Count => count;
 
     public IconViewModel? Icon
     {

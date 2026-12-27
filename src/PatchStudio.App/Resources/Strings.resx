@@ -7977,4 +7977,13 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="RecordsKept" xml:space="preserve">
     <value>No longer matches the filters; listed until you deselect it</value>
   </data>
+  <data name="TraitsCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="TraitsCountOf" xml:space="preserve">
+    <value>{0}: {1} of {2}</value>
+  </data>
+  <data name="TraitsFits" xml:space="preserve">
+    <value>Applies to {0} of the {1} selected records</value>
+  </data>
 </root>

@@ -7923,4 +7923,13 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="RecordsKept" xml:space="preserve">
     <value>Ya no coincide con los filtros; seguirá en la lista hasta que se deseleccione</value>
   </data>
+  <data name="TraitsCount" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="TraitsCountOf" xml:space="preserve">
+    <value>{0}: {1} de {2}</value>
+  </data>
+  <data name="TraitsFits" xml:space="preserve">
+    <value>Se aplica a {0} de los {1} registros seleccionados</value>
+  </data>
 </root>

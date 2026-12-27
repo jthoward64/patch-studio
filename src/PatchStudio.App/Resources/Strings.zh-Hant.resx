@@ -7923,4 +7923,13 @@
   <data name="RecordsKept" xml:space="preserve">
     <value>不再符合篩選條件；取消選取前仍會列出</value>
   </data>
+  <data name="TraitsCount" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="TraitsCountOf" xml:space="preserve">
+    <value>{0}：{1}/{2}</value>
+  </data>
+  <data name="TraitsFits" xml:space="preserve">
+    <value>適用於所選 {1} 筆記錄中的 {0} 筆</value>
+  </data>
 </root>

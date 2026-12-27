@@ -7923,4 +7923,13 @@
   <data name="RecordsKept" xml:space="preserve">
     <value>フィルターに一致しなくなりましたが、選択を解除するまで一覧に残ります</value>
   </data>
+  <data name="TraitsCount" xml:space="preserve">
+    <value>{1}件中{0}件</value>
+  </data>
+  <data name="TraitsCountOf" xml:space="preserve">
+    <value>{0}：{2}件中{1}件</value>
+  </data>
+  <data name="TraitsFits" xml:space="preserve">
+    <value>選択した{1}件のレコードのうち{0}件に適用されます</value>
+  </data>
 </root>

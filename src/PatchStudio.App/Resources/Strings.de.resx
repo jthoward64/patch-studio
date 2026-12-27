@@ -7923,4 +7923,13 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="RecordsKept" xml:space="preserve">
     <value>Passt nicht mehr zu den Filtern; bleibt aufgelistet, bis Sie die Auswahl aufheben</value>
   </data>
+  <data name="TraitsCount" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="TraitsCountOf" xml:space="preserve">
+    <value>{0}: {1} von {2}</value>
+  </data>
+  <data name="TraitsFits" xml:space="preserve">
+    <value>Gilt für {0} der {1} ausgewählten Records</value>
+  </data>
 </root>

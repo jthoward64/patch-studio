@@ -21,6 +21,7 @@ SPDX-License-Identifier: GPL-3.0-only
             <StackPanel Orientation="Horizontal" Spacing="4">
               <t:UsageGlyph UsedOn="{Binding UsedOn}" />
               <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
+              <TextBlock Classes="secondary" Text="{Binding Count}" IsVisible="{Binding Count, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <TextBlock Classes="caution" Margin="0" IsVisible="{Binding ShowsMissing}" />
             </StackPanel>
           </CheckBox>
@@ -38,6 +39,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 <StackPanel Orientation="Horizontal" Spacing="4">
                   <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                   <TextBlock Text="{Binding DisplayName}" Classes.set="{Binding IsSet}" Classes.own="{Binding IsOwn}" />
+                  <TextBlock Classes="secondary" Text="{Binding Count}" IsVisible="{Binding Count, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Classes="caution" Margin="0" IsVisible="{Binding ShowsMissing}" />
                 </StackPanel>
               </RadioButton>
@@ -271,7 +273,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <DataTemplate DataType="lvm:TraitDropdownViewModel">
       <DockPanel>
         <ContentControl DockPanel.Dock="Right" Content="{Binding Sidecar}" />
-        <c:SearchComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch"
+        <c:SearchComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsEnabled}" ToolTip.Tip="{Binding Selected.Tip}" HorizontalAlignment="Stretch"
                           MaxDropDownHeight="400" TextSearch.TextBinding="{Binding Label, DataType=lvm:TraitOptionViewModel}"
                           SectionBinding="{Binding Section, DataType=lvm:TraitOptionViewModel}"
                           AutomationProperties.Name="{Binding $parent[ContentControl].(AutomationProperties.Name)}">
@@ -288,6 +290,7 @@ SPDX-License-Identifier: GPL-3.0-only
                 </Border>
                 <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <TextBlock Classes="secondary" Text="{Binding Count}" VerticalAlignment="Center" IsVisible="{Binding Count, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </DataTemplate>
           </c:SearchComboBox.ItemTemplate>
@@ -365,6 +368,7 @@ SPDX-License-Identifier: GPL-3.0-only
                     <StackPanel Orientation="Horizontal" Spacing="4">
                       <t:UsageGlyph UsedOn="{Binding UsedOn}" />
                       <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                      <TextBlock Classes="secondary" Text="{Binding Count}" VerticalAlignment="Center" IsVisible="{Binding Count, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <TextBlock Classes="caution" Margin="0" IsVisible="{Binding ShowsMissing}" />
                     </StackPanel>
                   </c:Chip>

@@ -50,7 +50,12 @@ Hold Ctrl or Shift to select several records, and the **Editor** shows the Trait
 applies it to every selected record that it fits. All the records need to be of the same type.
 
 Where the records differ, a tick box is partly filled, a drop-down or box reads **Mixed** and a list entry has a + to give it
-to the rest of them.
+to the rest of them. Beside each Trait which only some of the records have, you can see how many do, such as *3 of 8*. The
+entries of a drop-down show this too, so you can open one which reads **Mixed** to see what the records have.
+
+If you have filtered the list by a Trait and then take it off, the records no longer match your filter. They stay listed
+and selected, but dimmed, so that you can carry on and give them another Trait. Each of them leaves the list once you
+deselect it, flag it or change the filters.
 
 ![Two pieces of armor selected in the Editor, with the Slot and Armor material drop-downs reading Mixed](../images/apply-traits-mixed.webp)
 

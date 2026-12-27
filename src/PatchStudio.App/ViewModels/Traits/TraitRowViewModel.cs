@@ -14,7 +14,7 @@ internal sealed class TraitRowViewModel : ReactiveObject
     private TraitState _state;
 
     // the tip and the state it was worked out for
-    private (TraitState For, string? Text)? _tip;
+    private (TraitState For, int Selected, string? Text)? _tip;
 
     /// <param name="state">The Trait and where it is applied.</param>
     /// <param name="plan">Records the toggle as the change finds the Trait.</param>
@@ -43,9 +43,28 @@ internal sealed class TraitRowViewModel : ReactiveObject
             this.RaisePropertyChanged(nameof(IsSet));
             this.RaisePropertyChanged(nameof(IsOwn));
             this.RaisePropertyChanged(nameof(UsedOn));
+            this.RaisePropertyChanged(nameof(Count));
             this.RaisePropertyChanged(nameof(Tip));
         }
     }
+
+    /// <summary>How many records are selected, whether or not it applies to them.</summary>
+    public int Selected
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                this.RaiseAndSetIfChanged(ref field, value);
+                this.RaisePropertyChanged(nameof(Count));
+                this.RaisePropertyChanged(nameof(Tip));
+            }
+        }
+    }
+
+    /// <summary>How many of the selected records have what it gives, such as <c>3 of 8</c>; null when none or all do.</summary>
+    public string? Count => TraitTips.Count(State, Selected);
 
     /// <summary>What suggests it for the selected records; null when nothing does.</summary>
     public SuggestionViewModel? Suggestion
@@ -82,8 +101,8 @@ internal sealed class TraitRowViewModel : ReactiveObject
     /// <summary>Whether only a heading above it marks its missing mod.</summary>
     public bool MissingUnderHeading => Missing is not null && MissingAbove;
 
-    /// <summary>The mod it needs that is not installed, its description, the runtime rules that give it to the records in game, then why it cannot be unchecked.</summary>
-    public string? Tip => _tip is { } known && ReferenceEquals(known.For, State) ? known.Text : (_tip = (State, TraitTips.Of(State))).Value.Text;
+    /// <summary>The mod it needs that is not installed, its description, how many of the selected records it fits when not all, the runtime rules that give it to the records in game, then why it cannot be unchecked.</summary>
+    public string? Tip => _tip is { } known && ReferenceEquals(known.For, State) && known.Selected == Selected ? known.Text : (_tip = (State, Selected, TraitTips.Of(State, Selected))).Value.Text;
 
     /// <summary>True when all the selected records it applies to have what it gives, null when some do.</summary>
     public bool? IsChecked => State.PresentOnAll ? true : State.PresentOnNone ? false : null;

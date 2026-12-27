@@ -7923,4 +7923,13 @@
   <data name="RecordsKept" xml:space="preserve">
     <value>Больше не подходит под фильтры; останется в списке, пока выбрано</value>
   </data>
+  <data name="TraitsCount" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="TraitsCountOf" xml:space="preserve">
+    <value>{0}: {1} из {2}</value>
+  </data>
+  <data name="TraitsFits" xml:space="preserve">
+    <value>Применимо к выбранным записям: {0} из {1}</value>
+  </data>
 </root>

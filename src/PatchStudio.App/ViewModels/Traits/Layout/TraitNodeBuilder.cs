@@ -145,7 +145,7 @@ internal sealed class TraitNodeBuilder(
         var entries = new List<TraitOptionViewModel> { TraitOptionViewModel.None(locked) };
         entries.AddRange(select.Sections.SelectMany(section => Fitting(section.Traits).Select(s => Entry(s, section.Name, label?.Invoke(s)))));
         var value = on is not null ? entries.First(e => e.Key == on.Trait.QualifiedName)
-            : mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false))
+            : mixed ? Add(entries, new TraitOptionViewModel(null, Strings.TraitsMixed, enabled: false, tip: Counts(options)))
             : other is not null ? Add(entries, new TraitOptionViewModel(null, Formats.Format(Formats.TraitsOther, other.Trait.Trait.Info.DisplayName), enabled: false))
             : entries[0];
         var node = Node(path, select, () => new TraitSelectViewModel(select.Name));
@@ -186,6 +186,10 @@ internal sealed class TraitNodeBuilder(
         warns && options.Where(s => s.Replaced).Select(s => s.Trait.Trait.Info.DisplayName).ToList() is { Count: > 0 } replaced
             ? Formats.Format(Formats.TraitsReplaces, Punctuation.List(replaced))
             : null;
+
+    // how many records have each of the options any have, a line each
+    private string Counts(IEnumerable<TraitState> options) =>
+        string.Join('\n', options.Where(s => !s.PresentOnNone).Select(s => Formats.Format(Formats.TraitsCountOf, s.Trait.Trait.Info.DisplayName, s.Present, records.Count)));
 
     // a Trait of the options' exclusive group the records have and the patcher's layout lists nowhere
     private TraitState? Other(List<TraitState> options) =>
@@ -297,7 +301,7 @@ internal sealed class TraitNodeBuilder(
 
     private TraitOptionViewModel Entry(TraitState state, string? section, string? label = null) =>
         new(state.Trait.QualifiedName, label ?? state.Trait.Trait.Info.DisplayName, state.Trait.Trait.Info.Icon is null ? null : () => traitIcon(state.Trait),
-            usedOn: state.UsedOn, tip: TraitTips.Of(state), section: section);
+            usedOn: state.UsedOn, tip: TraitTips.Of(state, records.Count), section: section, count: TraitTips.Count(state, records.Count));
 
     // after the entry for none, before any section
     private static TraitOptionViewModel Add(List<TraitOptionViewModel> entries, TraitOptionViewModel entry)

@@ -212,6 +212,13 @@ internal static class Formats
     public static readonly CompositeFormat TraitsReplaces = CompositeFormat.Parse(Strings.TraitsReplaces);
     public static readonly CompositeFormat TraitsUsedOn = CompositeFormat.Parse(Strings.TraitsUsedOn);
     public static readonly CompositeFormat TraitsSelection = CompositeFormat.Parse(Strings.TraitsSelection);
+
+    public static readonly CompositeFormat TraitsCount = CompositeFormat.Parse(Strings.TraitsCount);
+
+    public static readonly CompositeFormat TraitsCountOf = CompositeFormat.Parse(Strings.TraitsCountOf);
+
+    public static readonly CompositeFormat TraitsFits = CompositeFormat.Parse(Strings.TraitsFits);
+
     public static readonly CompositeFormat OutfitAppliesTip = CompositeFormat.Parse(Strings.OutfitAppliesTip);
     public static readonly CompositeFormat OutfitOddsNormal = CompositeFormat.Parse(Strings.OutfitOddsNormal);
     public static readonly CompositeFormat OutfitOddsTransparent = CompositeFormat.Parse(Strings.OutfitOddsTransparent);

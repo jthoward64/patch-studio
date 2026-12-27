@@ -4,7 +4,7 @@
 [submodule "PGPatcher"]
 	path = external/PGPatcher
 	url = https://github.com/jthoward64/PGPatcher.git
-	branch = linux-build
+	branch = feat/linux-build
 [submodule "external/loot-skyrimse"]
 	path = external/loot-skyrimse
 	url = https://github.com/loot/skyrimse.git

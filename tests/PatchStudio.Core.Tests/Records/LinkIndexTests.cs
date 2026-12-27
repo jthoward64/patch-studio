@@ -62,14 +62,18 @@ public sealed class LinkIndexTests
         using var tree = new TempTree();
         var ids = ReferenceIndexTests.Modlist(tree, out var data);
         var resolver = new RecordResolver(data, RecordKinds.For(data.Source.Release));
-        var before = Directory.GetFiles(Path.GetTempPath(), "patchstudio-links-*").Length;
+        var before = Temporary();
 
         using var index = LinkIndexCache.Get(data, resolver.PlacedKinds, null);
 
         index.Of(ids.Guard).Select(r => r.Record).ShouldBe([ids.Sentry]);
         if (!OperatingSystem.IsWindows())
         {
-            Directory.GetFiles(Path.GetTempPath(), "patchstudio-links-*").Length.ShouldBe(before);
+            // other tests build theirs beside it, each there for a moment
+            var made = Temporary().Except(before).ToList();
+            SpinWait.SpinUntil(() => !made.Any(File.Exists), TimeSpan.FromSeconds(10)).ShouldBeTrue();
         }
+
+        static string[] Temporary() => Directory.GetFiles(Path.GetTempPath(), "patchstudio-links-*");
     }
 }

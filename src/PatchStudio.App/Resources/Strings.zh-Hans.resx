@@ -7932,4 +7932,10 @@
   <data name="TraitsFits" xml:space="preserve">
     <value>适用于所选 {1} 条记录中的 {0} 条</value>
   </data>
+  <data name="EditsGroup" xml:space="preserve">
+    <value>{0} 条记录</value>
+  </data>
+  <data name="EditsToggleRecords" xml:space="preserve">
+    <value>显示或隐藏记录</value>
+  </data>
 </root>

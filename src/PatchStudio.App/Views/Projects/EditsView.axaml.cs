@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
@@ -20,6 +21,8 @@ internal sealed partial class EditsView : UserControl
     {
         InitializeComponent();
         _place = new(Rows);
+        // before the grid, which moves between cells with them
+        Rows.AddHandler(KeyDownEvent, RowsArrowed, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) =>
         {
             Answer();
@@ -41,6 +44,17 @@ internal sealed partial class EditsView : UserControl
 
     private EditsViewModel? List => DataContext as EditsViewModel;
 
+    // the arrow keys open and close a group, as in a tree
+    private void RowsArrowed(object? sender, KeyEventArgs e)
+    {
+        if (e is { Key: Key.Left or Key.Right, KeyModifiers: KeyModifiers.None, Source: not TextBox } && List is { SelectedRows: [{ IsGroup: true } row] } list
+            && row.IsOpen == (e.Key == Key.Left))
+        {
+            list.Toggle.Run(row);
+            e.Handled = true;
+        }
+    }
+
     private void RowsKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Delete && List is { } list)
@@ -52,7 +66,7 @@ internal sealed partial class EditsView : UserControl
 
     private void RowDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (e.Source is not Control { DataContext: EditRowViewModel row } || List is not { } list)
+        if (e.Source is not Control { DataContext: EditRowViewModel row } source || List is not { } list || source.FindAncestorOfType<Button>(includeSelf: true) is not null)
         {
             return;
         }
@@ -67,13 +81,17 @@ internal sealed partial class EditsView : UserControl
         else if (row.IsTyped)
         {
             _editing = true;
-            Rows.CurrentColumn = Rows.Columns.OfType<DataGridTemplateColumn>().Single();
+            Rows.CurrentColumn = Rows.Columns.Single(c => !c.IsReadOnly);
             Rows.BeginEdit();
             _editing = false;
         }
         else if (row.IsManual)
         {
             _ = list.EditRowAsync(row);
+        }
+        else if (row.IsGroup)
+        {
+            list.Toggle.Run(row);
         }
     }
 

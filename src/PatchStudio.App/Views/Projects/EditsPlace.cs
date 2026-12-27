@@ -3,6 +3,8 @@
 
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Controls;
@@ -16,7 +18,9 @@ internal sealed class EditsPlace
     private EditsViewModel? _list;
     // the grid's selection being written to the list
     private bool _picking;
-    // rows given to the grid and not selected and scrolled in it yet, when what it selects is not the user's pick
+    // the list's selection being written to the grid
+    private bool _selecting;
+    // rows given to the grid and not selected in it yet, when what it selects is its own doing
     private bool _placing;
     // the Edits from the top row down before the rows changed; empty when the grid was at its top
     private List<EditKey> _from = [];
@@ -26,13 +30,16 @@ internal sealed class EditsPlace
         _grid = grid;
         grid.SelectionChanged += (_, _) =>
         {
-            if (!_placing && _list is not null)
+            if (!_selecting && !_placing && _list is not null)
             {
                 _picking = true;
                 _list.SelectedRows = [.. grid.SelectedItems.OfType<EditRowViewModel>()];
                 _picking = false;
             }
         };
+        // what the user does before the rows are placed is done to them placed
+        grid.AddHandler(InputElement.PointerPressedEvent, (_, _) => Place(), RoutingStrategies.Tunnel);
+        grid.AddHandler(InputElement.KeyDownEvent, (_, _) => Place(), RoutingStrategies.Tunnel);
     }
 
     /// <summary>Shows the list's selection from now on; none when null.</summary>
@@ -74,9 +81,7 @@ internal sealed class EditsPlace
         }
         else if (e.PropertyName is nameof(EditsViewModel.SelectedRows) && !_picking && !_placing)
         {
-            _placing = true;
             Select();
-            _placing = false;
         }
     }
 
@@ -88,10 +93,18 @@ internal sealed class EditsPlace
             _placing = true;
             Dispatcher.UIThread.Post(() =>
             {
-                Select();
+                Place();
                 Scroll();
-                _placing = false;
             }, DispatcherPriority.Background);
+        }
+    }
+
+    private void Place()
+    {
+        if (_placing)
+        {
+            Select();
+            _placing = false;
         }
     }
 
@@ -99,6 +112,7 @@ internal sealed class EditsPlace
     {
         var wanted = _list?.SelectedRows.ToHashSet<object>(ReferenceEqualityComparer.Instance) ?? [];
         var shown = _grid.SelectedItems.OfType<object>().ToHashSet(ReferenceEqualityComparer.Instance);
+        _selecting = true;
         GridSelectionHold.While(_grid, () =>
         {
             foreach (var row in shown.Where(r => !wanted.Contains(r)))
@@ -110,6 +124,7 @@ internal sealed class EditsPlace
                 _grid.SelectedItems.Add(row);
             }
         });
+        _selecting = false;
     }
 
     private void Scroll()

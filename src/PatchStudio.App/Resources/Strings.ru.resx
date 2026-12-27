@@ -7932,4 +7932,10 @@
   <data name="TraitsFits" xml:space="preserve">
     <value>Применимо к выбранным записям: {0} из {1}</value>
   </data>
+  <data name="EditsGroup" xml:space="preserve">
+    <value>Записей: {0}</value>
+  </data>
+  <data name="EditsToggleRecords" xml:space="preserve">
+    <value>Показать или скрыть записи</value>
+  </data>
 </root>

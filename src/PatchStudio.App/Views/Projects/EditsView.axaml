@@ -28,7 +28,24 @@ SPDX-License-Identifier: GPL-3.0-only
         </MenuFlyout>
       </DataGrid.ContextFlyout>
       <DataGrid.Columns>
-        <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnRecord}" Binding="{Binding Record}" IsReadOnly="True" x:DataType="vm:EditRowViewModel" />
+        <DataGridTemplateColumn Header="{x:Static res:Strings.EditsColumnRecord}" SortMemberPath="SortRecord" ClipboardContentBinding="{Binding Record}" IsReadOnly="True" x:DataType="vm:EditRowViewModel">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:EditRowViewModel">
+              <DockPanel VerticalAlignment="Center" Margin="12,0">
+                <Button DockPanel.Dock="Left" Theme="{DynamicResource BorderlessButton}" Width="22" Padding="0" IsVisible="{Binding IsGroup}" Focusable="False"
+                        Command="{Binding $parent[UserControl].((vm:EditsViewModel)DataContext).Toggle}" CommandParameter="{Binding}"
+                        ToolTip.Tip="{x:Static res:Strings.EditsToggleRecords}" AutomationProperties.Name="{x:Static res:Strings.EditsToggleRecords}">
+                  <Panel>
+                    <TextBlock Text="▾" IsVisible="{Binding IsOpen}" />
+                    <TextBlock Text="▸" IsVisible="{Binding !IsOpen}" />
+                  </Panel>
+                </Button>
+                <Panel DockPanel.Dock="Left" Width="22" IsVisible="{Binding IsMember}" />
+                <TextBlock Text="{Binding Record}" VerticalAlignment="Center" />
+              </DockPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="{x:Static res:Strings.EditsColumnChange}" Binding="{Binding Change}" IsReadOnly="True" x:DataType="vm:EditRowViewModel" />
         <DataGridTemplateColumn Header="{x:Static res:Strings.EditsColumnValue}" x:DataType="vm:EditRowViewModel">
           <DataGridTemplateColumn.CellTemplate>

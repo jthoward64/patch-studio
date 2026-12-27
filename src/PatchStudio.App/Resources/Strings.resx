@@ -7986,4 +7986,10 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="TraitsFits" xml:space="preserve">
     <value>Applies to {0} of the {1} selected records</value>
   </data>
+  <data name="EditsGroup" xml:space="preserve">
+    <value>{0} records</value>
+  </data>
+  <data name="EditsToggleRecords" xml:space="preserve">
+    <value>Show or hide records</value>
+  </data>
 </root>

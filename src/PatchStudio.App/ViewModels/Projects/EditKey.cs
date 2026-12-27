@@ -14,7 +14,8 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Layer">The ID of the project's layer holding it; null for none.</param>
 /// <param name="Trait">The Trait that made it; null for none.</param>
 /// <param name="Rule">The framework's rule making it; null for the project's own.</param>
-internal sealed record EditKey(FormKey Record, object What, string? Layer, string? Trait, RuleSource? Rule)
+/// <param name="Groups">Whether the row is of a group whose first Edit this is.</param>
+internal sealed record EditKey(FormKey Record, object What, string? Layer, string? Trait, RuleSource? Rule, bool Groups = false)
 {
     public static EditKey Of(AppliedEdit made)
     {

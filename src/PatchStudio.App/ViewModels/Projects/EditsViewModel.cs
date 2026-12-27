@@ -28,6 +28,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     private readonly System.Reactive.Subjects.Subject<string> _traitAsked = new();
     // what the rows are the Edits of
     private IReadOnlyList<object> _subjects = [];
+    private IReadOnlyList<EditRowViewModel> _edits = [];
+    // the Edits of the groups opened
+    private readonly HashSet<EditKey> _open = [];
 
     /// <param name="session">The project as it is open now, once it is.</param>
     /// <param name="sources">The Edits to show, each time they or the project change.</param>
@@ -48,10 +51,8 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             {
                 // the project changing reads the same records again, right after the change the message is about
                 var same = a.Request.Subjects.SequenceEqual(_subjects);
-                // read before the rows change, which has the grid drop its selection
-                HashSet<EditKey> selected = [.. same ? SelectedRows.Select(r => r.Key) : []];
-                Rows = a.Result ?? [];
-                SelectedRows = [.. Rows.Where(r => selected.Contains(r.Key))];
+                _edits = a.Result ?? [];
+                List(same ? SelectedRows : []);
                 if (!same)
                 {
                     (_subjects, Message) = (a.Request.Subjects, null);
@@ -63,7 +64,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             async () =>
             {
                 Message = null;
-                var rows = SelectedRows.Where(r => r.IsManual).Select(r => r.Made).ToList();
+                var rows = Each(SelectedRows).Where(r => r.IsManual).Select(r => r.Made).ToList();
                 var open = await session().ConfigureAwait(true);
                 await act.Execute(ManualEdits.TakeBack(open.Hand, rows));
             },
@@ -74,7 +75,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
                 Message = null;
                 List<ProjectAction> masks =
                 [
-                    .. SelectedRows.Select(r => (r.Made.Origin.Own()?.Layer, Entry: new MaskEntry(r.Made.Edit.Target, r.Made.Edit.Change)))
+                    .. Each(SelectedRows).Select(r => (r.Made.Origin.Own()?.Layer, Entry: new MaskEntry(r.Made.Edit.Target, r.Made.Edit.Change)))
                         .Where(m => m.Layer is not null)
                         .GroupBy(m => m.Layer!, StringComparer.Ordinal)
                         .Select(g => new MaskEdits(g.Key, [.. g.Select(m => m.Entry)])),
@@ -86,11 +87,24 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
             },
             this.WhenAnyValue(e => e.SelectedRows).Select(rows => rows.Any(r => r.Made.Origin.Own()?.Layer is not null)));
         Edit = ReactiveCommand.CreateFromTask(() => EditAsync(SelectedRows), this.WhenAnyValue(e => e.SelectedRows).Select(rows => Shared(rows) is not null));
-        _type = ReactiveCommand.CreateFromTask<(EditRowViewModel Row, string Text)>(typed => TypeAsync([typed.Row], typed.Text));
-        _flip = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => ChangeAsync([row], InlineEdits.Flipping((SetRecordFlag)row.Made.Edit.Change)));
+        _type = ReactiveCommand.CreateFromTask<(EditRowViewModel Row, string Text)>(typed => TypeAsync(typed.Row.Edits, typed.Text));
+        _flip = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => ChangeAsync(row.Edits, InlineEdits.Flipping((SetRecordFlag)row.Made.Edit.Change)));
         _editRow = ReactiveCommand.CreateFromTask<EditRowViewModel>(row => EditAsync([row]));
         _subscriptions.Add(Observable.Merge(Remove.ThrownExceptions, RemoveFromLayer.ThrownExceptions, Edit.ThrownExceptions, _type.ThrownExceptions, _flip.ThrownExceptions, _editRow.ThrownExceptions)
             .Subscribe(e => problems([ProblemText.Of(e)])));
+        Toggle = ReactiveCommand.Create<EditRowViewModel>(row =>
+        {
+            var keys = row.Members.Select(m => m.Key);
+            if (row.IsOpen)
+            {
+                _open.ExceptWith(keys);
+            }
+            else
+            {
+                _open.UnionWith(keys);
+            }
+            List(SelectedRows);
+        });
         ShowTrait = ReactiveCommand.Create(
             () => ShowTraitOf(SelectedRows.First(r => r.Trait is not null)),
             this.WhenAnyValue(e => e.SelectedRows).Select(rows => OffersTraits && rows.Any(r => r.Trait is not null)));
@@ -98,6 +112,9 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
 
     /// <summary>Whether the list can show the Trait that made an Edit, as a Traits tab's can.</summary>
     public bool OffersTraits { get; init; } = true;
+
+    /// <summary>Lists a group's records under it, or no longer.</summary>
+    public ReactiveCommand<EditRowViewModel, Unit> Toggle { get; }
 
     /// <summary>Asks for the Trait that made the first selected Edit that a Trait made to be shown.</summary>
     public ReactiveCommand<Unit, Unit> ShowTrait { get; }
@@ -152,14 +169,24 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     /// <summary>Asks the new value; true once given.</summary>
     public Interaction<EditValueViewModel, bool> AskValue { get; } = new();
 
-    /// <summary>Gives a row's typed value the text, on its record only; nothing when it is the value the row has.</summary>
+    /// <summary>Gives a row's typed value the text, on its records only; nothing when it is the value the row has.</summary>
     public Task TypeAsync(EditRowViewModel row, string text) => text.Trim() == row.Value ? Task.CompletedTask : Shown(_type.Execute((row, text)));
 
-    /// <summary>Sets a row's flag the other way, on its record only.</summary>
+    /// <summary>Sets a row's flag the other way, on its records only.</summary>
     public Task FlipAsync(EditRowViewModel row) => Shown(_flip.Execute(row));
 
     /// <summary>Asks a new value for one row's Edit, for a value not edited in place.</summary>
     public Task EditRowAsync(EditRowViewModel row) => Shown(_editRow.Execute(row));
+
+    // the rows come first, which has the grid drop its selection
+    private void List(IReadOnlyList<EditRowViewModel> selected)
+    {
+        Rows = EditGroups.Of(_edits, _open);
+        SelectedRows = EditGroups.Selected(Rows, selected);
+    }
+
+    // each Edit once, though a group and a record under it are both selected
+    private static List<EditRowViewModel> Each(IEnumerable<EditRowViewModel> rows) => [.. rows.SelectMany(r => r.Edits).DistinctBy(r => r.Made, ReferenceEqualityComparer.Instance)];
 
     // ends when the change does; a failure is shown as a problem, as the commands' are, so the view awaits none
     private static Task<Unit> Shown(IObservable<Unit> change) => change.Catch(Observable.Empty<Unit>()).DefaultIfEmpty().ToTask();
@@ -178,7 +205,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         {
             return;
         }
-        var manual = rows.Where(r => r.IsManual).ToList();
+        var manual = Each(rows).Where(r => r.IsManual).ToList();
         var values = manual.Select(r => r.Value).Distinct().ToList();
         var session = await _session().ConfigureAwait(true);
         var ask = change switch
@@ -213,7 +240,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         return new EditValueViewModel(rows[0].Change, EditValueKind.Link, choices) { Picked = forms is [var only] ? choices.FirstOrDefault(c => c.Form == only) : null };
     }
 
-    private Task TypeAsync(List<EditRowViewModel> rows, string text)
+    private Task TypeAsync(IReadOnlyList<EditRowViewModel> rows, string text)
     {
         try
         {
@@ -227,7 +254,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
     }
 
     // the record panel's own change, made to the rows' records alone as one undo step
-    private async Task ChangeAsync(List<EditRowViewModel> rows, ManualChange change)
+    private async Task ChangeAsync(IReadOnlyList<EditRowViewModel> rows, ManualChange change)
     {
         var session = await _session().ConfigureAwait(true);
         var step = await Task.Run(() =>
@@ -256,6 +283,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         _type.Dispose();
         _flip.Dispose();
         _editRow.Dispose();
+        Toggle.Dispose();
     }
 
     private static async Task<IReadOnlyList<EditRowViewModel>> RowsAsync(Task<ProjectSession> sessionTask, EditsSource source, CancellationToken cancel)

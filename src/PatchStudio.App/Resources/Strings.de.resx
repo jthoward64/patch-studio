@@ -7932,4 +7932,10 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="TraitsFits" xml:space="preserve">
     <value>Gilt für {0} der {1} ausgewählten Records</value>
   </data>
+  <data name="EditsGroup" xml:space="preserve">
+    <value>{0} Records</value>
+  </data>
+  <data name="EditsToggleRecords" xml:space="preserve">
+    <value>Records ein- oder ausblenden</value>
+  </data>
 </root>

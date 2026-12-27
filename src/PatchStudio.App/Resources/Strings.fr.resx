@@ -7932,4 +7932,10 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="TraitsFits" xml:space="preserve">
     <value>S'applique à {0} des {1} enregistrements sélectionnés</value>
   </data>
+  <data name="EditsGroup" xml:space="preserve">
+    <value>{0} enregistrements</value>
+  </data>
+  <data name="EditsToggleRecords" xml:space="preserve">
+    <value>Afficher ou masquer les enregistrements</value>
+  </data>
 </root>

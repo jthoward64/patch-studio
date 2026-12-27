@@ -7932,4 +7932,10 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="TraitsFits" xml:space="preserve">
     <value>Se aplica a {0} de los {1} registros seleccionados</value>
   </data>
+  <data name="EditsGroup" xml:space="preserve">
+    <value>{0} registros</value>
+  </data>
+  <data name="EditsToggleRecords" xml:space="preserve">
+    <value>Mostrar u ocultar registros</value>
+  </data>
 </root>

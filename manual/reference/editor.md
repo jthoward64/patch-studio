@@ -24,9 +24,14 @@ own.
 
 The **Edits** view lists every change made to the selected records, whatever their types: your own, those from Traits and
 those which frameworks make in game. **From** says what made a change, and **Mod** names your layer which holds it, or the
-mod whose rule makes it in game. Changes you made by hand can be edited in place, or taken back with
-**Remove** (Delete). **Remove From Layer** leaves a change out of its layer, even if the layer is run again, and **Show
-Trait** jumps to the Trait responsible.
+mod whose rule makes it in game.
+
+When several records have the same change from the same place, they share one row which says how many there are. Click its
+arrow to see the records. Anything you do to the shared row is done to all of them, and anything you do to a record under
+it to that one alone.
+
+Changes you made by hand can be edited in place, or taken back with **Remove** (Delete). **Remove From Layer** leaves a
+change out of its layer, even if the layer is run again, and **Show Trait** jumps to the Trait responsible.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 # Test asset credits
 
-These meshes are redistributed unchanged, as test data only, under each author's terms, which allow redistribution
+The meshes are redistributed unchanged, as test data only, under each author's terms, which allow redistribution
 with credit. They are not covered by this repository's licence.
 
 ## Skyrim Special Edition
@@ -25,3 +25,9 @@ with credit. They are not covered by this repository's licence.
 | `fallout4/outfits/bathingsuit/` | [Wasteland Bathing Suits](https://www.nexusmods.com/fallout4/mods/13674), built on CBBE | jet4571 |
 | `fallout4/outfits/highschool/` | [JB - Highschool Heaven](https://www.nexusmods.com/fallout4/mods/8921) | Nightasy |
 | `fallout4/outfits/leggings/` | [Clothes Pack 2 by DonEb14n](https://www.nexusmods.com/fallout4/mods/50250) | DonEb14n |
+
+## Fonts
+
+| Files | From | By |
+|---|---|---|
+| `fonts/EveryCharacter.ttf` | [Avalonia](https://github.com/AvaloniaUI/Avalonia) 12.2.2's `BareMinimum.ttf`, changed to give every character one glyph; MIT, in `fonts/EveryCharacter.LICENSE.txt` | AvaloniaUI OÜ |

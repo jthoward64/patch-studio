@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Media;
 using PatchStudio.Logging;
 using ReactiveUI.Avalonia.Reactive;
 
@@ -19,5 +20,10 @@ internal static class TestApp
     public static AppBuilder BuildAvaloniaApp() => AppBuilder
         .Configure<App>()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions())
+        // the headless font has no letters, and a missing one is searched for in every font each time
+        .With(new FontManagerOptions
+        {
+            FontFallbacks = [new FontFallback { FontFamily = new FontFamily($"resm:PatchStudio.Tests.EveryCharacter.ttf?assembly={typeof(TestApp).Assembly.GetName().Name}#BareMinimum") }],
+        })
         .UseReactiveUI(b => b.WithExceptionHandler(UnwatchedFailures.Handler));
 }

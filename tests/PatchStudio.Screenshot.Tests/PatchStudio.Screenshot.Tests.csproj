@@ -8,14 +8,14 @@
     <ProjectReference Include="..\PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\PatchStudio.Tests\BodySlide\BodySlideGame.cs" Link="Shared\BodySlideGame.cs" />
-    <Compile Include="..\PatchStudio.Tests\Headless.cs" Link="Shared\Headless.cs" />
-    <Compile Include="..\PatchStudio.Tests\Ui.cs" Link="Shared\Ui.cs" />
-    <Compile Include="..\PatchStudio.Tests\Projects\ProjectSetup.cs" Link="Shared\ProjectSetup.cs" />
+    <Compile Include="..\Shared\BodySlideGame.cs" Link="Shared\BodySlideGame.cs" />
+    <Compile Include="..\Shared\Headless.cs" Link="Shared\Headless.cs" />
+    <Compile Include="..\Shared\Ui.cs" Link="Shared\Ui.cs" />
+    <Compile Include="..\Shared\ProjectSetup.cs" Link="Shared\ProjectSetup.cs" />
     <Compile Include="..\PatchStudio.Tests\Views\FakeProblems.cs" Link="Shared\FakeProblems.cs" />
-    <Compile Include="..\PatchStudio.Tests\Traits\TraitsWindow.cs" Link="Shared\TraitsWindow.cs" />
-    <Compile Include="..\PatchStudio.Tests\Projects\Chips.cs" Link="Shared\Chips.cs" />
-    <Compile Include="..\PatchStudio.Tests\TestTemp.cs" Link="Shared\TestTemp.cs" />
+    <Compile Include="..\Shared\TraitsWindow.cs" Link="Shared\TraitsWindow.cs" />
+    <Compile Include="..\Shared\Chips.cs" Link="Shared\Chips.cs" />
+    <Compile Include="..\Shared\TestTemp.cs" Link="Shared\TestTemp.cs" />
   </ItemGroup>
   <Import Project="..\..\build\Patchers.targets" />
   <ItemGroup>

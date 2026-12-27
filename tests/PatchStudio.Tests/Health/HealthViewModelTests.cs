@@ -349,8 +349,8 @@ public sealed class HealthViewModelTests
     public Task PandoraOutputMadeBeforeABehaviorPatchWasInstalledOrWithOneSinceRemovedIsAWarningOfferingAPandoraLayer() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        PandoraRunnerTests.Patch(game, "one", "One", "bFromOne");
-        PandoraRunnerTests.Patch(game, "two", "Two", "bFromTwo");
+        PandoraMods.Patch(game, "one", "One", "bFromOne");
+        PandoraMods.Patch(game, "two", "Two", "bFromTwo");
         game.Files("Pandora Output", "Pandora_Engine/ActiveMods.json", """{"one": {"Priority": 1, "Active": true}, "old": {"Priority": 2, "Active": false}}""");
         using var project = ProjectSetup.Open(game.Write());
         var health = project.Health;

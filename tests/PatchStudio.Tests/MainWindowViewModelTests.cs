@@ -882,7 +882,7 @@ public sealed class MainWindowViewModelTests
     public Task AnEasyNpcProfilesFacesAreShownWithWhatCannotBeTakenAndAddedAsANewNpcAppearanceLayerInOneUndoStep() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        var (lydia, faendal) = NpcAppearance.NpcWorkspaceTests.Npcs(game);
+        var (lydia, faendal) = NpcAppearance.FacedNpcs.Npcs(game);
         var profile = game.Tree.File("profile.txt", $"Skyrim.esm#{lydia.ID:X6}=Skyrim.esm|FaceA.esp|\nSkyrim.esm#{faendal.ID:X6}=Skyrim.esm|Missing.esp|\n");
         var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
         NewProjects.CreateUnder(main, game.Tree.Root);

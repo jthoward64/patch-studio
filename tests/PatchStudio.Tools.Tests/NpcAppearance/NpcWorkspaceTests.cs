@@ -5,7 +5,6 @@ using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Skyrim;
 using PatchStudio.Core.Assets;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -30,7 +29,7 @@ public sealed class NpcWorkspaceTests
     public Task FacesAreListedChosenBuiltChosenForEveryNpcOfAModAndTheirModsSet() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        var (lydia, faendal) = Npcs(game);
+        var (lydia, faendal) = FacedNpcs.Npcs(game);
         using var project = ProjectSetup.Open(game.Write());
         using var making = project.BuiltMod.NewMod.RegisterHandler(context => context.SetOutput(true));
         bool? answer = null;
@@ -73,7 +72,7 @@ public sealed class NpcWorkspaceTests
         await Tagged(Strings.LayerNotBuilt).ConfigureAwait(true);
         await project.Layers.Build.Execute(Found()!).ToTask().ConfigureAwait(true);
         await Tagged(null).ConfigureAwait(true);
-        (await File.ReadAllTextAsync(game.Tree.Path("MO2/mods/Test/" + FaceGen(lydia))).ConfigureAwait(true)).ShouldBe("lydia");
+        (await File.ReadAllTextAsync(game.Tree.Path("MO2/mods/Test/" + FacedNpcs.FaceGen(lydia))).ConfigureAwait(true)).ShouldBe("lydia");
         project.Problems.ShouldBeEmpty();
         (editor.EditsOfLayer, editor.Tab) = (true, NpcAppearanceEditorViewModel.EditsTab);
         await Ui.Until(() => editor.Edits.Rows.Count > 0, "the layer's Edits").ConfigureAwait(true);
@@ -115,7 +114,7 @@ public sealed class NpcWorkspaceTests
     public Task AnotherNpcsFaceIsPickedWithItsRaceAskedThenListedWarnedAboutAndBuilt() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        var (_, faendal) = Npcs(game);
+        var (_, faendal) = FacedNpcs.Npcs(game);
         var preset = game.Master.Npcs.AddNew("Preset");
         preset.Race.SetTo(game.Master.Races.AddNew("ImperialRace"));
         using var project = ProjectSetup.Open(game.Write());
@@ -186,7 +185,7 @@ public sealed class NpcWorkspaceTests
     public Task AnNpcFocusesItsWinningHeadAndAPickedFaceItsOwnFromItsModUntilAnotherNpcIs() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        var (lydia, _) = Npcs(game);
+        var (lydia, _) = FacedNpcs.Npcs(game);
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
         await project.Layers.AddNpcAppearance.Execute().ToTask().ConfigureAwait(true);
@@ -223,7 +222,7 @@ public sealed class NpcWorkspaceTests
     {
         using var errors = Views.BindingErrors.Capture();
         using var game = new SkyrimMo2();
-        Npcs(game);
+        FacedNpcs.Npcs(game);
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
         await project.Layers.AddNpcAppearance.Execute().ToTask().ConfigureAwait(true);
@@ -257,27 +256,4 @@ public sealed class NpcWorkspaceTests
         errors.Logged.ShouldBeEmpty();
         window.Close();
     });
-
-    internal static (FormKey Lydia, FormKey Faendal) Npcs(SkyrimMo2 game)
-    {
-        var race = game.Master.Races.AddNew("NordRace");
-        Npc Person(string editorId)
-        {
-            var npc = game.Master.Npcs.AddNew(editorId);
-            npc.Race.SetTo(race);
-            npc.Height = 1f;
-            return npc;
-        }
-        var (lydia, faendal, camilla) = (Person("Lydia"), Person("Faendal"), Person("Camilla"));
-        var faceA = game.Mod("FaceA");
-        faceA.Npcs.GetOrAddAsOverride(lydia).Height = 1.05f;
-        faceA.Npcs.GetOrAddAsOverride(faendal).Height = 1.1f;
-        game.Files("FaceA", FaceGen(lydia.FormKey), "lydia");
-        game.Mod("FaceB").Npcs.GetOrAddAsOverride(lydia).Height = 0.95f;
-        var fixes = game.Mod("Fixes");
-        fixes.Npcs.GetOrAddAsOverride(camilla).HeadParts.Add(fixes.HeadParts.AddNew("CamillaEyes"));
-        return (lydia.FormKey, faendal.FormKey);
-    }
-
-    private static string FaceGen(FormKey npc) => $"meshes/actors/character/facegendata/facegeom/Skyrim.esm/{npc.ID:X8}.nif";
 }

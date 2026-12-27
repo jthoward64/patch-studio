@@ -34,9 +34,13 @@ Tests that mount a folder are skipped where nothing mounts one; `PATCHSTUDIO_MUS
   as a user would against a modlist on disk. Each test body runs through `Headless.Run`, and `Ui.Until` pumps the
   dispatcher until what it waits for is on screen. One app serves the whole run, since ReactiveUI's main thread
   scheduler is static. `BindingErrors` fails a view test on any binding error Avalonia logs.
+- `PatchStudio.Traits.Tests` and `PatchStudio.Tools.Tests`: the same for the Traits panel, and for the layers other tools
+  make (Synthesis, PGPatcher, Pandora, BodySlide and the like). One UI thread runs one test at a time, so these are
+  projects of their own to run beside `PatchStudio.Tests`. All three import `UiTests.props`, which compiles the helpers in
+  `Shared/` into each.
 - `PatchStudio.Screenshot.Tests`: the app's windows drawn with Skia and written as PNGs to the folder
-  `PATCHSTUDIO_SCREENSHOTS` names, for looking at spacing and colour; skipped without it. It shares `PatchStudio.Tests`'
-  headless helpers as linked files.
+  `PATCHSTUDIO_SCREENSHOTS` names, for looking at spacing and colour; skipped without it. It links
+  the headless helpers in `Shared/`.
 - `PatchStudio.Responsiveness.Tests`: a modlist found on this computer opened in the real main window on the
   headless platform and worked through as a user would, with a report of how long each step took to show its result and
   every time the UI thread stopped answering for over 50 ms; skipped unless `PATCHSTUDIO_RESPONSIVENESS_MODLIST` names
@@ -44,5 +48,5 @@ Tests that mount a folder are skipped where nothing mounts one; `PATCHSTUDIO_MUS
   session takes gigabytes. Its test executable can run under `dotnet-trace collect` for the stacks behind the stalls.
 - `PatchStudio.Tests.Support`: shared helpers and fakes; excluded from coverage, like the fixture patcher.
 
-`assets/` holds meshes redistributed with their authors' permission for the mesh shape tests, credited in
-`assets/CREDITS.md`.
+`assets/` holds meshes redistributed with their authors' permission for the mesh shape tests, and the font the headless
+tests lay text out with, credited in `assets/CREDITS.md`.

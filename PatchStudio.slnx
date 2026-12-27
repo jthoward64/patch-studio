@@ -67,6 +67,8 @@
     <Project Path="tests/PatchStudio.Responsiveness.Tests/PatchStudio.Responsiveness.Tests.csproj" />
     <Project Path="tests/PatchStudio.Screenshot.Tests/PatchStudio.Screenshot.Tests.csproj" />
     <Project Path="tests/PatchStudio.Tests.Support/PatchStudio.Tests.Support.csproj" />
+    <Project Path="tests/PatchStudio.Tools.Tests/PatchStudio.Tools.Tests.csproj" />
+    <Project Path="tests/PatchStudio.Traits.Tests/PatchStudio.Traits.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/fixtures/">
     <Project Path="tests/fixtures/PatchStudio.Tests.Patcher/PatchStudio.Tests.Patcher.csproj" />

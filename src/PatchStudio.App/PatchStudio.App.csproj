@@ -26,6 +26,8 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Tests" />
+    <InternalsVisibleTo Include="PatchStudio.Tools.Tests" />
+    <InternalsVisibleTo Include="PatchStudio.Traits.Tests" />
     <InternalsVisibleTo Include="PatchStudio.Screenshot.Tests" />
     <InternalsVisibleTo Include="PatchStudio.Responsiveness.Tests" />
     <InternalsVisibleTo Include="PatchStudio.Manual.Shots" />

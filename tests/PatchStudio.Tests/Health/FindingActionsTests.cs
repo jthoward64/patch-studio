@@ -71,7 +71,7 @@ public sealed class FindingActionsTests
     public Task AddsAToolLayerAndOpensItsSettingsWithTheSettingToHighlight() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
-        PandoraRunnerTests.Patch(game, "one", "One", "bFromOne");
+        PandoraMods.Patch(game, "one", "One", "bFromOne");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
         project.PandoraCache = game.Tree.Path("cache");

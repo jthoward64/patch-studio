@@ -25,9 +25,9 @@ public sealed class PandoraRunnerTests
     {
         Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         using var game = new SkyrimMo2();
-        Patch(game, "one", "One", "bFromOne");
-        Patch(game, "two", "Two", "bFromTwo");
-        Patch(game, "coded", "Coded", "bFromCode");
+        PandoraMods.Patch(game, "one", "One", "bFromOne");
+        PandoraMods.Patch(game, "two", "Two", "bFromTwo");
+        PandoraMods.Patch(game, "coded", "Coded", "bFromCode");
         game.Files("Moves", "Pandora_Engine/mod/coded/plugins/x/x.dll", "not run");
         game.Files("Theirs", "Pandora_Engine/ActiveMods.json", """[{"code":"two","active":false,"priority":1},{"code":"one","active":true,"priority":2}]""");
         using var project = ProjectSetup.Open(game.Write());
@@ -115,17 +115,4 @@ public sealed class PandoraRunnerTests
         errors.Logged.ShouldBeEmpty();
         window.Close();
     });
-
-    // a variable added to the game's main behavior
-    internal static void Patch(SkyrimMo2 game, string code, string name, string variable)
-    {
-        game.Files("Moves", $"Pandora_Engine/mod/{code}/info.xml", $"<mod code=\"{code}\"><name>{name}</name><author>Me</author><site>s</site></mod>");
-        game.Files("Moves", $"Pandora_Engine/mod/{code}/patches/0_master.xml", $"""
-            <patch>
-              <Append path="#0106/variableNames"><hkcstring>{variable}</hkcstring></Append>
-              <Append path="#0107/wordVariableValues"><hkobject><hkparam name="value">0</hkparam></hkobject></Append>
-              <Append path="#0108/variableInfos"><hkobject><hkparam name="role"><hkobject><hkparam name="role">ROLE_DEFAULT</hkparam><hkparam name="flags">0</hkparam></hkobject></hkparam><hkparam name="type">VARIABLE_TYPE_BOOL</hkparam></hkobject></Append>
-            </patch>
-            """);
-    }
 }

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\UiTests.props" />
+  <PropertyGroup>
+    <RootNamespace>PatchStudio.Tests.Traits</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\assets\skyrimse\outfits\guard\cuirassf_1.nif" LinkBase="assets\skyrimse\outfits\guard" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project>
+  <!-- what every project testing the app on the headless platform shares; each is a process of its own, so they run side by side -->
+  <PropertyGroup>
+    <RootNamespace>PatchStudio.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\PatchStudio.App\PatchStudio.App.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)PatchStudio.Tests.Support\PatchStudio.Tests.Support.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Shared\*.cs" LinkBase="Shared" />
+    <None Include="$(MSBuildThisFileDirectory)Shared\xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)assets\fonts\EveryCharacter.ttf" LogicalName="PatchStudio.Tests.EveryCharacter.ttf" />
+  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)..\build\Patchers.targets" />
+</Project>

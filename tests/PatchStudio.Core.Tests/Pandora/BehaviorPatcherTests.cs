@@ -62,7 +62,7 @@ public sealed class BehaviorPatcherTests : IDisposable
         var failed = Should.Throw<BehaviorFailedException>(() => BehaviorPatcher.Started(new(_tree.Path("gone"), [], _tree.Root), null, TestContext.Current.CancellationToken));
 
         failed.Said.ShouldNotBeEmpty();
-        failed.InnerException.ShouldBeOfType<ToolFailedException>().Message.ShouldBe(failed.Said);
+        failed.InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
     }
 
     [Fact]

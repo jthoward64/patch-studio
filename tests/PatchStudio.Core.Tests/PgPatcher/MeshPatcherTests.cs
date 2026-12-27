@@ -13,6 +13,7 @@ using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Tests.BodySlide;
 using PatchStudio.PgPatcher;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.PgPatcher;
@@ -207,6 +208,8 @@ public sealed class MeshPatcherTests : IDisposable
             Tree.File("apps/PGPatcher/pgtools", "#!/bin/sh\necho '[x] [info] Progress: 1/2 [50%]' > \"$5/PGPatcher.log\"; sleep 600");
             Should.Throw<OperationCanceledException>(() => Patcher(session).Run("m", Mod, progress: stop, cancel: cancel.Token));
         }
+        Tree.File("apps/PGPatcher/pgtools", "#!/gone\n");
+        Should.Throw<PatchFailedException>(() => Run(session)).InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
         Meshes().ShouldBe(before);
         Status(session).Built.ShouldBeTrue();
 

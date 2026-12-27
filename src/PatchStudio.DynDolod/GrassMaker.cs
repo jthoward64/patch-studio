@@ -123,7 +123,7 @@ public sealed partial class GrassMaker(ProjectSession session, GrassProgram prog
         }
         catch (ToolFailedException failed)
         {
-            throw new LodFailedException(LodFailure.Stopped, failed.Message);
+            throw new LodFailedException(LodFailure.Stopped, failed);
         }
     }
 

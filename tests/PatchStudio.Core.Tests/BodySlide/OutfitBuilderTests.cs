@@ -7,6 +7,7 @@ using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.BodySlide;
@@ -287,8 +288,10 @@ public sealed class OutfitBuilderTests : IDisposable
     {
         var builder = new OutfitBuilder(Open(Choices("Slim", Dress, Boots)), _mods.Tree.Path("cache"), _mods.Tree.Path("gone"));
 
-        Should.Throw<BuildFailedException>(() => builder.Build(builder.Status(Mod), Mod, cancel: TestContext.Current.CancellationToken)).Failure.ShouldBe(BuildFailure.DidNotStart);
+        var failed = Should.Throw<BuildFailedException>(() => builder.Build(builder.Status(Mod), Mod, cancel: TestContext.Current.CancellationToken));
 
+        failed.Failure.ShouldBe(BuildFailure.DidNotStart);
+        failed.InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
         Directory.Exists(Mod).ShouldBeFalse();
         Leftovers().ShouldBeEmpty();
     }

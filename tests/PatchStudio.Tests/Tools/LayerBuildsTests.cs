@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.ComponentModel;
 using System.Reactive;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
@@ -37,16 +38,30 @@ public sealed class LayerBuildsTests
         Task Fail(Exception failure) => builds.RunAsync(layer, (_, _, _, _) => throw failure, RunFailureText.Of, CancellationToken.None);
 
         await Fail(new PatchFailedException(PatchFailure.GaveUp, "no GPU")).ConfigureAwait(true);
-        await Fail(new BehaviorFailedException(new ToolFailedException("No such file or directory"))).ConfigureAwait(true);
+        await Fail(new BehaviorFailedException(new ToolFailedException(ToolFailure.DidNotStart, new Win32Exception("the system's own words"), "PatchStudio.Pandora.Helper"))).ConfigureAwait(true);
         await Fail(new ToolFailedException(ToolFailure.WineNotReady, "")).ConfigureAwait(true);
 
         problems.ShouldBe([
             "PGPatcher stopped before it was done: no GPU",
-            "Pandora stopped before it was done: No such file or directory",
+            "Pandora stopped before it was done: PatchStudio.Pandora.Helper did not start",
             "The layer \"My Behaviors\" could not be built: Wine could not be set up",
         ]);
         (ended, working.IsGoing).ShouldBe((3, false));
         await Should.ThrowAsync<InvalidOperationException>(() => Fail(new InvalidOperationException("a bug"))).ConfigureAwait(true);
         (problems.Count, ended, working.IsGoing).ShouldBe((3, 4, false));
+    });
+
+    [Fact]
+    public Task AProgramOfTheUsersThatDoesNotStartIsNamedAndTheSystemsWordsAreInTheLog() => Headless.Run(async () =>
+    {
+        using var log = LogCapture.Start();
+        using var game = new SkyrimMo2();
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+
+        await project.ToolLayers.RunAsync("xEdit", null, _ => throw new ToolFailedException(ToolFailure.DidNotStart, new Win32Exception("permission denied"), "xEdit.exe"), game.Tree.Path("tools")).ConfigureAwait(true);
+
+        project.Problems.ShouldBe(["xEdit did not run: xEdit.exe did not start"]);
+        log.Text.ShouldContain("permission denied");
     });
 }

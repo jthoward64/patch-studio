@@ -9,6 +9,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.DynDolod;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.DynDolod;
@@ -149,6 +150,10 @@ public sealed class GrassMakerTests : IDisposable
 
         session.Edit(p => LayerOperations.Choose(p, "g", new GrassSettings { Worlds = ["Gone"] }));
         Failed(session).ShouldBe((LodFailure.Stopped, "Gone"));
+
+        session.Edit(p => LayerOperations.Choose(p, "g", GrassSettings.Default));
+        File.WriteAllText(_program.Path, "#!/gone\n");
+        Should.Throw<LodFailedException>(() => Run(session)).InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
         Directory.Exists(Path.Combine(Mod, "Grass")).ShouldBeFalse();
     }
 

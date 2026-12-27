@@ -27,6 +27,11 @@ public sealed class BuildFailedException : RunFailedException
     public BuildFailedException(BuildFailure failure, string said)
         : base($"{failure}: {said}", said) => Failure = failure;
 
+    /// <param name="failure">Why.</param>
+    /// <param name="tool">What the helper failed with.</param>
+    public BuildFailedException(BuildFailure failure, ToolFailedException tool)
+        : base($"{failure}: {tool.Message}", tool) => Failure = failure;
+
     /// <summary>Why.</summary>
     public BuildFailure Failure { get; }
 }

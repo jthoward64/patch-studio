@@ -16,6 +16,7 @@ using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Logging;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Resources;
 
@@ -25,7 +26,9 @@ internal static class ProblemText
     /// <summary>What an exception says: the problem it carries, or its own message; logged with its trace, as every failure shown passes through here.</summary>
     public static string Of(Exception error)
     {
-        var text = Of(Failures.Of(error));
+        var text = (error as ToolFailedException ?? (error as ProblemException)?.InnerException as ToolFailedException) is { } tool
+            ? ToolFailureText.Of(tool)
+            : Of(Failures.Of(error));
         Log.For(FailureLog.Category).Shown(text, error);
         return text;
     }

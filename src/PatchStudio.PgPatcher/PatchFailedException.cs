@@ -27,6 +27,11 @@ public sealed class PatchFailedException : RunFailedException
     public PatchFailedException(PatchFailure failure, string said = "")
         : base($"{failure}: {said}", said) => Failure = failure;
 
+    /// <param name="failure">Why.</param>
+    /// <param name="tool">What PGPatcher failed with.</param>
+    public PatchFailedException(PatchFailure failure, ToolFailedException tool)
+        : base($"{failure}: {tool.Message}", tool) => Failure = failure;
+
     /// <summary>Why.</summary>
     public PatchFailure Failure { get; }
 }

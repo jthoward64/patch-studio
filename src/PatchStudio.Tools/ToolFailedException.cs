@@ -31,6 +31,12 @@ public class ToolFailedException : Exception
     public ToolFailedException(ToolFailure failure, string output, params IReadOnlyList<string> named)
         : base($"{failure}: {string.Join(", ", named)}") => (Failure, Output, Named) = (failure, output, named);
 
+    /// <param name="failure">Why.</param>
+    /// <param name="cause">What the system said of it, which the message is.</param>
+    /// <param name="named">What <paramref name="failure"/> says is named, in that order.</param>
+    public ToolFailedException(ToolFailure failure, Exception cause, params IReadOnlyList<string> named)
+        : base(cause?.Message, cause) => (Failure, Named) = (failure, named);
+
     /// <summary>Why.</summary>
     public ToolFailure Failure { get; }
 

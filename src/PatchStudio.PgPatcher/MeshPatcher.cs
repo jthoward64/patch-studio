@@ -223,14 +223,14 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             "run", "--cfg", kept.Run("cfg"), "--log", logs, "--appdata", kept.Run("appdata"), "--documents", kept.Run("documents"),
             .. update ? ["--update"] : Array.Empty<string>(),
         ];
-        var said = "";
+        string said;
         try
         {
             (_, said) = ToolProcess.Run(new ToolCommand(program.Path, arguments, program.Folder), Told, log: log, cancel: cancel);
         }
         catch (ToolFailedException ended)
         {
-            said = ended.Output.Length > 0 ? ended.Output : ended.Message;
+            throw new PatchFailedException(PatchFailure.Stopped, ended);
         }
         var read = PgLog.Read(logs, said);
         return read.Critical is { } critical ? throw new PatchFailedException(PatchFailure.GaveUp, critical)

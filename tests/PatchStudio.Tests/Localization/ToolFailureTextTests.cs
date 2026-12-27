@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.ComponentModel;
 using System.Reflection;
+using PatchStudio.BodySlide;
+using PatchStudio.Core;
 using PatchStudio.DynDolod;
 using PatchStudio.LipSync;
+using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
 using PatchStudio.Tools;
 using PatchStudio.VoiceSynth;
@@ -63,5 +67,17 @@ public sealed class ToolFailureTextTests
         LodText.Of(new LodFailedException(LodFailure.Stopped, "said")).ShouldBe(Punctuation.Labeled(Strings.LodStopped, "said"));
         LodText.Of(new LodFailedException(LodFailure.Stopped)).ShouldBe(Strings.LodStopped);
         LodText.Of(new LodFailedException(LodFailure.Crashed)).ShouldBe(Strings.TerrainCrashed);
+    }
+
+    [Fact]
+    public void AProgramThatDoesNotStartIsNamedWhereverItIsShownRatherThanInTheSystemsWords()
+    {
+        var tool = new ToolFailedException(ToolFailure.DidNotStart, new Win32Exception("the system's own words"), "Helper");
+
+        BodySlideText.Of(new BuildFailedException(BuildFailure.DidNotStart, tool)).ShouldBe("Outfits could not be built: Helper did not start");
+        PgPatcherText.Of(new PatchFailedException(PatchFailure.Stopped, tool)).ShouldBe("PGPatcher stopped before it was done: Helper did not start");
+        GrassText.Of(new LodFailedException(LodFailure.Stopped, tool)).ShouldBe("FasterNGIO stopped before it was done: Helper did not start");
+        ProblemText.Of(tool).ShouldBe("Helper did not start");
+        ProblemText.Of(new ProblemException(tool.Message, tool)).ShouldBe("Helper did not start");
     }
 }

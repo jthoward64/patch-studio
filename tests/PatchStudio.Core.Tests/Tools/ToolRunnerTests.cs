@@ -191,7 +191,10 @@ public sealed class ToolRunnerTests
 
         (code, printed).ShouldBe((0, "done"));
         watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(15));
-        Should.Throw<ToolFailedException>(() => ToolProcess.Run(new ToolCommand(tree.Path("missing"), [], tree.Root), cancel: TestContext.Current.CancellationToken));
+        var missing = Should.Throw<ToolFailedException>(() => ToolProcess.Run(new ToolCommand(tree.Path("missing"), [], tree.Root), cancel: TestContext.Current.CancellationToken));
+        missing.Failure.ShouldBe(ToolFailure.DidNotStart);
+        missing.Named.ShouldBe(["missing"]);
+        missing.Message.ShouldContain(tree.Path("missing"));
     }
 
     [Fact]

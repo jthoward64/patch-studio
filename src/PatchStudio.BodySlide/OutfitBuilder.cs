@@ -98,7 +98,7 @@ public sealed class OutfitBuilder(ProjectSession session, string cache, string? 
         }
         catch (ToolFailedException stopped)
         {
-            throw new BuildFailedException(BuildFailure.DidNotStart, stopped.Message);
+            throw new BuildFailedException(BuildFailure.DidNotStart, stopped);
         }
         if (new DriveInfo(output).AvailableFreeSpace < Room)
         {

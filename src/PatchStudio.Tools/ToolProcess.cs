@@ -127,7 +127,7 @@ public static class ToolProcess
         catch (Win32Exception missing)
         {
             process.Dispose();
-            throw new ToolFailedException(missing.Message, missing);
+            throw new ToolFailedException(ToolFailure.DidNotStart, missing, Path.GetFileName(command.Program));
         }
     }
 

@@ -45,8 +45,7 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         // a source is read once, when first in sight, so coming back into sight with nothing changed reads nothing
         var wanted = sources.Select((source, given) => (Target: source, Given: given)).CombineLatest(shown).Where(t => t.Second).Select(t => t.First)
             .DistinctUntilChanged(t => t.Given).Select(t => t.Target);
-        _subscriptions.Add(wanted.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ => Status = Strings.EditsWorking));
-        _subscriptions.Add(wanted.Latest((source, cancel) => RowsAsync(session(), source, cancel))
+        _subscriptions.Add(wanted.Do(_ => Status = Strings.EditsWorking).Latest((source, cancel) => RowsAsync(session(), source, cancel))
             .Subscribe(a =>
             {
                 // the project changing reads the same records again, right after the change the message is about

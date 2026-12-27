@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using System.Reactive.Threading.Tasks;
+using Avalonia.Threading;
 using Mutagen.Bethesda;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.Projects;
 using Shouldly;
 
 namespace PatchStudio.Tests.Projects;
@@ -291,6 +294,32 @@ public sealed class EditsViewTests
         await Ui.Until(() => shown.Count == 3, "each failure to be shown", () => $"{shown.Count} shown").ConfigureAwait(true);
         shown.ShouldAllBe(lines => lines.Length == 1 && lines[0].Contains("the project would not open"));
         project.Session!.Replay.Edits.Select(e => e.Edit.Change).ShouldBe([new SetField(RecordField.Weight, 40)]);
+    });
+
+    [Fact]
+    public Task RecordsPickedTwiceWhileTheWindowIsBusyLeaveNothingBeingRead() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass").Name = "Plate Cuirass";
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        using var sources = new Subject<EditsSource>();
+        using var edits = new EditsViewModel(() => Task.FromResult(project.Session!), sources, Observable.Return(true), project.Act, _ => { });
+        using var read = new ManualResetEventSlim();
+
+        sources.OnNext(new EditsSource(false, (_, _) => []));
+        sources.OnNext(new EditsSource(false, (_, _) =>
+        {
+            read.Set();
+            return [];
+        }));
+        // the UI thread held until the answer waits for it
+        read.Wait(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken).ShouldBeTrue();
+        SpinWait.SpinUntil(() => false, TimeSpan.FromMilliseconds(100));
+
+        await Ui.Until(() => edits.Status == Strings.EditsNoRecords, "no records' Edits", () => $"{edits.Status}").ConfigureAwait(true);
+        Dispatcher.UIThread.RunJobs();
+        edits.Status.ShouldBe(Strings.EditsNoRecords);
     });
 
     [Fact]

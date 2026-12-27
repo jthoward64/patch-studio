@@ -3,6 +3,7 @@
 
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
+using Avalonia.Threading;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
@@ -67,6 +68,25 @@ public sealed class RulesViewTests
             () => string.Join(" / ", document.Rules.Rows)).ConfigureAwait(true);
         document.Rules.Filter = "";
         document.Rules.Rows.Count.ShouldBe(3);
+    });
+
+    [Fact]
+    public Task SwitchingToEveryRuleAndBackAtOnceLeavesNothingBeingRead() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("PlateCuirass").Name = "Plate Cuirass";
+        using var project = ProjectSetup.Open(game.Write(), game.Tree.Path("layouts"));
+        await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 1, "the armor to be listed").ConfigureAwait(true);
+        var rules = project.Document!.Rules;
+        project.Document.ShowsRules = true;
+        await Ui.Until(() => rules.Status == Strings.RulesNoRecords, "no records' rules", () => $"{rules.Status}").ConfigureAwait(true);
+
+        rules.ShowsAll = true;
+        rules.ShowsAll = false;
+
+        await Ui.Until(() => rules.Status == Strings.RulesNoRecords, "no records' rules again", () => $"{rules.Status}").ConfigureAwait(true);
+        Dispatcher.UIThread.RunJobs();
+        rules.Status.ShouldBe(Strings.RulesNoRecords);
     });
 
     [Fact]

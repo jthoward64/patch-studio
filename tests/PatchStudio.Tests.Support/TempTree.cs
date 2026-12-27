@@ -43,8 +43,9 @@ public sealed class TempTree : IDisposable
                 Directory.Delete(Root, recursive: true);
                 return;
             }
-            // Windows keeps a file that is open or loaded, as an unloaded patcher's is until it is collected; one still held is left behind
-            catch (Exception e) when (OperatingSystem.IsWindows() && e is IOException or UnauthorizedAccessException)
+            // a closed project removes its own folders in it off the UI thread; Windows keeps a file that is open or loaded, as an unloaded patcher's is
+            // until it is collected; what is still held is left behind
+            catch (Exception e) when (e is DirectoryNotFoundException || (OperatingSystem.IsWindows() && e is IOException or UnauthorizedAccessException))
             {
                 if (tries == 5)
                 {

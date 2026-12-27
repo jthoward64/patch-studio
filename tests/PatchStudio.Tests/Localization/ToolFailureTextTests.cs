@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Reflection;
 using PatchStudio.DynDolod;
 using PatchStudio.LipSync;
 using PatchStudio.Resources;
@@ -26,6 +27,29 @@ public sealed class ToolFailureTextTests
         ToolFailureText.Of(new ToolFailedException(ToolFailure.Gone, "", Named)).ShouldContain("first");
         ToolFailureText.Of(new ToolFailedException(ToolFailure.FolderMoved, "", Named)).ShouldContain("second");
         ToolFailureText.Of(new ToolFailedException("inner")).ShouldBe("inner");
+    }
+
+    [Fact]
+    public void EveryReasonARunForALayerFailsHasWords()
+    {
+        // the failures of every program the app runs, whose projects its words name
+        List<Type> kinds =
+        [
+            .. typeof(RunFailureText).Assembly.GetReferencedAssemblies().Where(a => a.Name!.StartsWith("PatchStudio.", StringComparison.Ordinal))
+                .SelectMany(a => Assembly.Load(a).GetExportedTypes()).Where(t => t.IsSubclassOf(typeof(RunFailedException))),
+        ];
+        kinds.Count.ShouldBe(6);
+
+        foreach (var kind in kinds)
+        {
+            var reasons = kind.GetProperty("Failure")?.PropertyType.GetEnumValues().Cast<object>().Select(f => new[] { f, "" }).ToList() ?? [[""]];
+            var texts = reasons.ConvertAll(r => RunFailureText.Of((RunFailedException)Activator.CreateInstance(kind, r)!));
+            texts.ShouldAllBe(t => t.Length > 0 && !reasons.Any(r => t.Contains($"{r[0]}:", StringComparison.Ordinal)));
+            var told = (RunFailedException)Activator.CreateInstance(kind, reasons.Count == 1 ? ["what it said"] : [Stopped(kind), "what it said"])!;
+            (told.Said, RunFailureText.Of(told).EndsWith("what it said", StringComparison.Ordinal)).ShouldBe(("what it said", true), kind.Name);
+        }
+
+        static object Stopped(Type kind) => kind.GetProperty("Failure")!.PropertyType is var reasons && Enum.IsDefined(reasons, "Stopped") ? Enum.Parse(reasons, "Stopped") : Enum.Parse(reasons, "DidNotStart");
     }
 
     [Fact]

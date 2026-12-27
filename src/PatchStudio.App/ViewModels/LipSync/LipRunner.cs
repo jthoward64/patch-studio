@@ -112,6 +112,4 @@ internal sealed class LipRunner(
             return Told(new LipBuilder(open, program, with.Cache, with.Host).Build(layer, mod, stages, cancel));
         },
         batch);
-
-    protected override string? Said(Exception failed) => failed is LipFailedException making ? LipText.Of(making) : null;
 }

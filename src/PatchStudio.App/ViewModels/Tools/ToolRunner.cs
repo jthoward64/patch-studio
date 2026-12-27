@@ -5,6 +5,8 @@ using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Resources;
+using PatchStudio.Tools;
 
 namespace PatchStudio.ViewModels.Tools;
 
@@ -68,8 +70,8 @@ internal abstract class ToolRunner<TSettings>(
     /// <param name="batch">Stops the run of builds it is part of.</param>
     protected abstract Task BuildAsync(string layer, CancellationToken batch);
 
-    /// <summary>What to show for an exception of the tool's own; null for any other.</summary>
-    protected abstract string? Said(Exception failed);
+    /// <summary>Words for why a run gave nothing.</summary>
+    protected virtual string Said(RunFailedException failed) => RunFailureText.Of(failed);
 
     protected Task RunAsync(string layer, LayerBuilds.Program run, CancellationToken batch) => builds.RunAsync(layer, run, Said, batch);
 }

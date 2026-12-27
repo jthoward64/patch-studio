@@ -20,6 +20,6 @@ internal static class GrassText
     {
         LodFailure.Running => Strings.GrassRunning,
         LodFailure.NoRoom => Strings.GrassNoRoom,
-        _ => ToolFailureText.Behind(failed, failed.Said) is { Length: > 0 } why ? Punctuation.Labeled(Strings.GrassStopped, why) : Strings.GrassStopped,
+        _ => ToolFailureText.Behind(Strings.GrassStopped, failed),
     };
 }

@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Tools;
+
 namespace PatchStudio.BodySlide;
 
 /// <summary>A build that stopped; what it had put into the mod by then stays.</summary>
-public sealed class BuildFailedException : Exception
+public sealed class BuildFailedException : RunFailedException
 {
     public BuildFailedException()
     {
@@ -23,11 +25,8 @@ public sealed class BuildFailedException : Exception
     /// <param name="failure">Why.</param>
     /// <param name="said">What the system said of it; empty for nothing.</param>
     public BuildFailedException(BuildFailure failure, string said)
-        : base($"{failure}: {said}") => (Failure, Said) = (failure, said);
+        : base($"{failure}: {said}", said) => Failure = failure;
 
     /// <summary>Why.</summary>
     public BuildFailure Failure { get; }
-
-    /// <summary>What the system said of it; empty for nothing.</summary>
-    public string Said { get; } = "";
 }

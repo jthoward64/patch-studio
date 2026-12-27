@@ -5365,6 +5365,9 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Sin generar</value>
   </data>
+  <data name="LayerBuildFailed" xml:space="preserve">
+    <value>No se pudo generar la capa «{0}»: {1}</value>
+  </data>
   <data name="BuiltModTitle" xml:space="preserve">
     <value>¿Crear un mod para los archivos generados?</value>
   </data>

@@ -121,6 +121,4 @@ internal sealed class SynthRunner(
             return Told(new SynthBuilder(open, program, with.Cache, with.Host).Build(layer, mod, stages, cancel));
         },
         batch);
-
-    protected override string? Said(Exception failed) => failed is SynthFailedException making ? SynthText.Of(making) : null;
 }

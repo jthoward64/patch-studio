@@ -53,13 +53,6 @@ internal sealed class PgPatcherRunner(
 
     protected override Task BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
 
-    protected override string? Said(Exception failed) => failed switch
-    {
-        PatchFailedException patching => PgPatcherText.Of(patching),
-        BuildFailedException building => BodySlideText.Of(building),
-        _ => null,
-    };
-
     /// <summary>How each enabled PGPatcher layer stands, by ID.</summary>
     /// <remarks>Reads the files it built; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)

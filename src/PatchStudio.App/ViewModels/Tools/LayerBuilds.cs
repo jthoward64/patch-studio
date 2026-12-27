@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.Core;
+using PatchStudio.Core.Logging;
 using PatchStudio.Core.Patching;
+using PatchStudio.Logging;
 using PatchStudio.Resources;
 using PatchStudio.Tools;
 using PatchStudio.ViewModels.Projects;
@@ -38,9 +40,9 @@ internal sealed class LayerBuilds(
 
     /// <param name="layer">The layer's ID; null for several at once, whose run gives no step.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
-    /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
+    /// <param name="said">Words for the program's own failure.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task RunAsync(string? layer, Program run, Func<Exception, string?> said, CancellationToken batch)
+    public async Task RunAsync(string? layer, Program run, Func<RunFailedException, string> said, CancellationToken batch)
     {
         if (session() is { } asked && await folder.FindAsync(asked).ConfigureAwait(true) is { } mod)
         {
@@ -51,9 +53,9 @@ internal sealed class LayerBuilds(
     /// <summary>Runs a program that writes nothing into the project's mod, so needs none.</summary>
     /// <param name="layer">The layer's ID; null for several at once, whose run gives no step.</param>
     /// <param name="run">Runs the program, off the UI thread.</param>
-    /// <param name="said">What to show for an exception of the program's own; null for any other.</param>
+    /// <param name="said">Words for the program's own failure.</param>
     /// <param name="batch">Stops the run of builds it is part of.</param>
-    public async Task RunAsync(string? layer, LayerProgram run, Func<Exception, string?> said, CancellationToken batch)
+    public async Task RunAsync(string? layer, LayerProgram run, Func<RunFailedException, string> said, CancellationToken batch)
     {
         using var cancel = working.Begin(batch);
         using var stop = ReactiveCommand.Create(cancel.Cancel);
@@ -108,14 +110,25 @@ internal sealed class LayerBuilds(
         {
             problems([MountText.Of(failed)]);
         }
-        catch (Exception failed) when (said(failed) is not null)
+        catch (RunFailedException failed)
         {
-            problems([said(failed)!]);
+            Show(said(failed), failed);
+        }
+        catch (ToolFailedException failed)
+        {
+            var text = ToolFailureText.Of(failed);
+            Show(session()?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name is { } name ? Formats.Format(Formats.LayerBuildFailed, name, text) : text, failed);
         }
         finally
         {
             work.Say(null);
             built();
         }
+    }
+
+    private void Show(string text, Exception failed)
+    {
+        Log.For(FailureLog.Category).Shown(text, failed);
+        problems([text]);
     }
 }

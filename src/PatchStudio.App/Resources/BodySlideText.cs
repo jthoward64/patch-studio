@@ -22,6 +22,5 @@ internal static class BodySlideText
     };
 
     public static string Of(BuildFailedException failed) =>
-        failed.Failure == BuildFailure.NoRoom ? Strings.BodySlideNoRoom
-        : failed.Said.Length > 0 ? Punctuation.Labeled(Strings.BodySlideDidNotStart, failed.Said) : Strings.BodySlideDidNotStart;
+        failed.Failure == BuildFailure.NoRoom ? Strings.BodySlideNoRoom : ToolFailureText.Behind(Strings.BodySlideDidNotStart, failed);
 }

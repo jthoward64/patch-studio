@@ -16,6 +16,6 @@ internal static class SynthText
         SynthFailure.PortTaken => Strings.SynthPortTaken,
         SynthFailure.NothingMade => Strings.SynthNothingMade,
         SynthFailure.NoRoom => Strings.SynthNoRoom,
-        _ => ToolFailureText.Behind(failed, failed.Said) is { Length: > 0 } why ? Punctuation.Labeled(Strings.SynthDidNotStart, why) : Strings.SynthDidNotStart,
+        _ => ToolFailureText.Behind(Strings.SynthDidNotStart, failed),
     };
 }

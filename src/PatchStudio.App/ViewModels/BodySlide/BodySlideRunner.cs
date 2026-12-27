@@ -127,7 +127,7 @@ internal sealed class BodySlideRunner(
             stages.Report(0);
             return Told(builder.Build(status, mod, stages, log, cancel));
         },
-        failed => failed is BuildFailedException building ? BodySlideText.Of(building) : null,
+        RunFailureText.Of,
         batch);
 
     private static LayerMade Told(BuildOutcome outcome)

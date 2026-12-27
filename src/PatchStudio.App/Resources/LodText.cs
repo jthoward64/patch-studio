@@ -29,7 +29,7 @@ internal static class LodText
         LodFailure.Running => Strings.LodRunning,
         LodFailure.NoRoom => Strings.LodNoRoom,
         LodFailure.Crashed => Strings.TerrainCrashed,
-        _ => ToolFailureText.Behind(failed, failed.Said) is { Length: > 0 } why ? Punctuation.Labeled(Strings.LodStopped, why) : Strings.LodStopped,
+        _ => ToolFailureText.Behind(Strings.LodStopped, failed),
     };
 
     /// <summary>A group of messages, with how many there are.</summary>

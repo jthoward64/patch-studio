@@ -43,7 +43,7 @@ internal sealed class NpcAppearanceRunner(Func<Func<ProjectSession, IProgress<Ch
             var names = FormNames.Of(open, ProblemText.Forms(built.Problems));
             return new LayerMade(built.Step, new(Strings.NpcAppearanceNoticeTitle, Formats.Format(Formats.NpcAppearanceNoticeIntro, built.Files), [.. built.Problems.Select(p => ProblemText.Of(p, names))]));
         },
-        _ => null,
+        RunFailureText.Of,
         batch);
 
     /// <summary>How each enabled NPC Appearance layer stands, by ID.</summary>

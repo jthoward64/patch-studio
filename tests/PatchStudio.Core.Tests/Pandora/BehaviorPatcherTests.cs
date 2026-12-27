@@ -7,6 +7,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Pandora;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Pandora;
@@ -53,6 +54,15 @@ public sealed class BehaviorPatcherTests : IDisposable
         File.AppendAllText(Path.Combine(Mod, Master), "x");
         Status(session).Built!.Edited.ShouldBe(Master, StringCompareShould.IgnoreCase);
         Should.Throw<ProblemException>(() => Run(session)).Problem.ShouldBeOfType<BuiltFileEdited>();
+    }
+
+    [Fact]
+    public void AHelperThatIsMissingIsPandorasFailureWithTheReasonBehindIt()
+    {
+        var failed = Should.Throw<BehaviorFailedException>(() => BehaviorPatcher.Started(new(_tree.Path("gone"), [], _tree.Root), null, TestContext.Current.CancellationToken));
+
+        failed.Said.ShouldNotBeEmpty();
+        failed.InnerException.ShouldBeOfType<ToolFailedException>().Message.ShouldBe(failed.Said);
     }
 
     [Fact]

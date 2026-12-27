@@ -85,8 +85,6 @@ public sealed class ToolRunnerTests
             Built.Add(layer);
             return Task.CompletedTask;
         }
-
-        protected override string? Said(Exception failed) => null;
     }
 
     private sealed class Counter

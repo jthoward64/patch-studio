@@ -5365,6 +5365,9 @@
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>未建置</value>
   </data>
+  <data name="LayerBuildFailed" xml:space="preserve">
+    <value>無法建置圖層「{0}」：{1}</value>
+  </data>
   <data name="BuiltModTitle" xml:space="preserve">
     <value>要為建置的檔案建立模組嗎？</value>
   </data>

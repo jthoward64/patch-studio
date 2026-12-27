@@ -54,5 +54,5 @@ internal sealed class GrassRunner(
 
     protected override string TextOf(LodProgress progress) => GrassText.Of(progress);
 
-    protected override string TextOf(LodFailedException failed) => GrassText.Of(failed);
+    protected override string Said(RunFailedException failed) => failed is LodFailedException making ? GrassText.Of(making) : base.Said(failed);
 }

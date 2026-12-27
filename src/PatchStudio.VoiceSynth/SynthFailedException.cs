@@ -6,7 +6,7 @@ using PatchStudio.Tools;
 namespace PatchStudio.VoiceSynth;
 
 /// <summary>Making voice files that stopped; what was in the mod by then stays.</summary>
-public sealed class SynthFailedException : Exception
+public sealed class SynthFailedException : RunFailedException
 {
     public SynthFailedException()
     {
@@ -25,16 +25,13 @@ public sealed class SynthFailedException : Exception
     /// <param name="failure">Why.</param>
     /// <param name="said">What the system said of it; empty for nothing.</param>
     public SynthFailedException(SynthFailure failure, string said = "")
-        : base($"{failure}: {said}") => (Failure, Said) = (failure, said);
+        : base($"{failure}: {said}", said) => Failure = failure;
 
     /// <param name="failure">Why.</param>
     /// <param name="tool">What the program failed with.</param>
     public SynthFailedException(SynthFailure failure, ToolFailedException tool)
-        : base($"{failure}: {tool.Message}", tool) => (Failure, Said) = (failure, tool.Message);
+        : base($"{failure}: {tool.Message}", tool) => Failure = failure;
 
     /// <summary>Why.</summary>
     public SynthFailure Failure { get; }
-
-    /// <summary>What the system said of it; empty for nothing.</summary>
-    public string Said { get; } = "";
 }

@@ -77,6 +77,19 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
     internal static ToolCommand Command(IReadOnlyList<string> arguments, string folder) =>
         new(Helper, arguments, folder) { Environment = new Dictionary<string, string?> { [AppRuntime.Variable] = AppRuntime.Root } };
 
+    /// <exception cref="BehaviorFailedException">It did not start, or was stopped.</exception>
+    internal static (int Exit, string Printed) Started(ToolCommand command, ToolLog? log, CancellationToken cancel)
+    {
+        try
+        {
+            return ToolProcess.Run(command, log: log, cancel: cancel);
+        }
+        catch (ToolFailedException failed)
+        {
+            throw new BehaviorFailedException(failed);
+        }
+    }
+
     private List<string> Applied(Core.Modlists.GameData data, IReadOnlyList<BehaviorPatch> applied, string layer, string run, string output, ToolLog? log, CancellationToken cancel)
     {
         using var pinned = new LayerPins(session.FilesBelow(layer));
@@ -92,10 +105,7 @@ public sealed class BehaviorPatcher(ProjectSession session, string cache)
         log?.Name(run, ToolFolder.Temp);
         File.WriteAllLines(
             list, [.. applied.Select(p => Path.Combine(shown.Folder, p.Folder, Path.GetFileName(p.Info))), Path.Combine(AppContext.BaseDirectory, "pandora", BehaviorPatches.PandoraFolder, BehaviorPatches.Own, "info.xml")]);
-        var (exit, printed) = ToolProcess.Run(
-            Command([shown.Folder, output, list, problems], run),
-            log: log,
-            cancel: cancel);
+        var (exit, printed) = Started(Command([shown.Folder, output, list, problems], run), log, cancel);
         List<string> errors = File.Exists(problems) ? [.. File.ReadLines(problems).Where(l => l.Length > 0).Select(l => l.Replace(shown.Folder + Path.DirectorySeparatorChar, "", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal)] : [];
         return exit == 0 ? errors : throw new BehaviorFailedException(errors.Count > 0 ? errors[^1] : printed.Split('\n')[0].Trim());
     }

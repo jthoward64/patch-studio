@@ -5365,6 +5365,9 @@
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>未ビルド</value>
   </data>
+  <data name="LayerBuildFailed" xml:space="preserve">
+    <value>レイヤー「{0}」をビルドできませんでした: {1}</value>
+  </data>
   <data name="BuiltModTitle" xml:space="preserve">
     <value>ビルドしたファイル用の MOD を作成しますか?</value>
   </data>

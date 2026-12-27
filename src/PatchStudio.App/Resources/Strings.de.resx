@@ -5365,6 +5365,9 @@ Der Code dort kann schon beim Bauen alles tun, was Sie auf diesem Computer tun k
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Nicht gebaut</value>
   </data>
+  <data name="LayerBuildFailed" xml:space="preserve">
+    <value>Die Ebene „{0}“ konnte nicht gebaut werden: {1}</value>
+  </data>
   <data name="BuiltModTitle" xml:space="preserve">
     <value>Mod für gebaute Dateien erstellen?</value>
   </data>

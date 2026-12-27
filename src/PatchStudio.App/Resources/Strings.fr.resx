@@ -5365,6 +5365,9 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Non générée</value>
   </data>
+  <data name="LayerBuildFailed" xml:space="preserve">
+    <value>Impossible de générer le calque « {0} » : {1}</value>
+  </data>
   <data name="BuiltModTitle" xml:space="preserve">
     <value>Créer un mod pour les fichiers générés ?</value>
   </data>

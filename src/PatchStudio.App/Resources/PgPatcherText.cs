@@ -20,6 +20,6 @@ internal static class PgPatcherText
     {
         PatchFailure.Running => Strings.PgPatcherRunning,
         PatchFailure.NoRoom => Strings.PgPatcherNoRoom,
-        _ => failed.Said.Length > 0 ? Punctuation.Labeled(Strings.PgPatcherStopped, failed.Said) : Strings.PgPatcherStopped,
+        _ => ToolFailureText.Behind(Strings.PgPatcherStopped, failed),
     };
 }

@@ -5422,6 +5422,9 @@ The code there can do anything you can do on this computer, already while it is 
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Not built</value>
   </data>
+  <data name="LayerBuildFailed" xml:space="preserve">
+    <value>The layer "{0}" could not be built: {1}</value>
+  </data>
   <data name="BuiltModTitle" xml:space="preserve">
     <value>Create a Mod for Built Files?</value>
   </data>

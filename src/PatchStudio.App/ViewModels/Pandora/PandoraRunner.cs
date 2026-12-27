@@ -39,9 +39,6 @@ internal sealed class PandoraRunner(
         },
         batch);
 
-    protected override string? Said(Exception failed) => failed is not BehaviorFailedException ? null
-        : failed.Message.Length > 0 ? Punctuation.Labeled(Strings.PandoraStopped, failed.Message) : Strings.PandoraStopped;
-
     /// <summary>How each enabled Pandora layer stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's patches; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open)

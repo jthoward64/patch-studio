@@ -84,17 +84,12 @@ internal abstract class LodRunner<TSettings, TProgram>(
 
     protected override Task BuildAsync(string layer, CancellationToken batch) => BuildAsync(layer, fresh: false, batch);
 
-    protected override string? Said(Exception failed) => failed is LodFailedException making ? TextOf(making) : null;
-
     protected abstract LodOutcome Run(With with, string layer, string mod, bool fresh, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel);
 
     protected abstract (TSettings Settings, LodOutcome? Outcome) SetUp(With with, string layer, string mod, IProgress<LodProgress> progress, ToolLog log, CancellationToken cancel);
 
     /// <summary>How a run stands.</summary>
     protected virtual string TextOf(LodProgress progress) => LodText.Of(progress);
-
-    /// <summary>Why one gave nothing.</summary>
-    protected virtual string TextOf(LodFailedException failed) => LodText.Of(failed);
 
     private LayerMade Made(LodOutcome outcome)
     {

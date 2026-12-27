@@ -5365,6 +5365,9 @@
   <data name="LayerNotBuilt" xml:space="preserve">
     <value>Не собрано</value>
   </data>
+  <data name="LayerBuildFailed" xml:space="preserve">
+    <value>Не удалось собрать слой «{0}»: {1}</value>
+  </data>
   <data name="BuiltModTitle" xml:space="preserve">
     <value>Создать мод для собранных файлов?</value>
   </data>

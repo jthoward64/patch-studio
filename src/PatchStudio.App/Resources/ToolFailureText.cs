@@ -27,8 +27,9 @@ internal static class ToolFailureText
         _ => throw new ArgumentOutOfRangeException(nameof(failed), failed.Failure, null),
     };
 
-    /// <summary>What a failed build says of it: the tool's failure behind it in words, else what was said.</summary>
-    /// <param name="failed">The build's failure.</param>
-    /// <param name="said">What was said of it; empty for nothing.</param>
-    public static string Behind(Exception failed, string said) => failed.InnerException is ToolFailedException tool ? Of(tool) : said;
+    /// <returns>What failed, with the tool's failure behind it in words, else what was said of it.</returns>
+    /// <param name="what">What failed.</param>
+    /// <param name="failed">The run's failure.</param>
+    public static string Behind(string what, RunFailedException failed) =>
+        (failed.InnerException is ToolFailedException tool ? Of(tool) : failed.Said) is { Length: > 0 } why ? Punctuation.Labeled(what, why) : what;
 }

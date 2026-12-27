@@ -70,7 +70,7 @@ internal sealed class DerivedLayerRunner(
             progress.Report((DerivedLayerTexts.For(((DerivedSettings)held.Settings!).Kind).Building, null));
             return new LayerMade(DerivedBuilds.Run(open, held).Step);
         },
-        _ => null,
+        RunFailureText.Of,
         batch);
 
     private async Task<FieldPicks?> PickedAsync(FieldPicks picks, SaveChoice saving)

@@ -106,13 +106,12 @@ public sealed class TypedValueTests
         var (window, main, project) = await Opened(game).ConfigureAwait(true);
         var row = project.Records!.Rows[0];
         await Type(window, project, row, "88").ConfigureAwait(true);
-        var saving = false;
-        using var executing = main.SaveProject.IsExecuting.Subscribe(e => saving = e);
+        var saved = false;
+        using var saves = main.SaveProject.Subscribe(_ => saved = true);
 
         window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control);
 
-        saving.ShouldBeTrue();
-        await Ui.Until(() => !saving, "the save").ConfigureAwait(true);
+        await Ui.Until(() => saved, "the save").ConfigureAwait(true);
         var expected = new Edit(row.Record.FormKey, new SetField(RecordField.Weight, 88));
         Weights(project).ShouldContain(expected);
         project.HasUnsaved.ShouldBeFalse();

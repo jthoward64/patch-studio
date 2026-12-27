@@ -40,7 +40,7 @@ internal static class Chips
         var shownIn = kind == FilterKinds.Trait ? FilterKinds.Traits : kind;
         if (records.Filters.Flyout.Sections.Any(s => s.Kind == shownIn && s.Pending))
         {
-            Choose(records.Filters, kind);
+            Choose(records.Filters, shownIn);
         }
         return records.Filters.Offers.FirstOrDefault(o => o.Kind == kind && o.Name == name);
     }

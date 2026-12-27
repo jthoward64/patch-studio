@@ -143,6 +143,7 @@ SPDX-License-Identifier: GPL-3.0-only
         </Style>
         <Style Selector="DataGridRow" x:DataType="vm:RecordRowViewModel">
           <Setter Property="Background" Value="{Binding Shade, Converter={x:Static pv:RowShades.Brush}}" />
+          <Setter Property="Opacity" Value="{Binding IsKept, Converter={x:Static pv:RowShades.Dimming}}" />
         </Style>
       </DataGrid.Styles>
       <DataGrid.Columns>

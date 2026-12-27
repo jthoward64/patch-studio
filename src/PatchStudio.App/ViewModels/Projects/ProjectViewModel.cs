@@ -115,8 +115,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Error = modlist is null ? Strings.ProjectUnbound : null;
 
         var canAct = this.WhenAnyValue(p => p.Session).Select(s => s is not null && !readOnly);
-        Plan = ReactiveCommand.CreateFromTask<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(plan => ChangeAsync((s, p) => plan(s) is { Count: > 0 } step ? s.Do(step, p) : s.Replay), canAct);
-        Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(step => ChangeAsync((s, p) => s.Do(step, p)), canAct);
+        Plan = ReactiveCommand.CreateFromTask<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(PlannedAsync, canAct);
+        Act = ReactiveCommand.CreateFromTask<IReadOnlyList<ProjectAction>>(StepAsync, canAct);
         var canStart = canAct.CombineLatest(Idle, (a, i) => a && i);
         Undo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Undo(p)), this.WhenAnyValue(p => p.CanUndo).CombineLatest(canStart, (u, a) => u && a));
         Redo = ReactiveCommand.CreateFromTask(() => ChangeAsync((s, p) => s.Redo(p)), this.WhenAnyValue(p => p.CanRedo).CombineLatest(canStart, (r, a) => r && a));
@@ -171,6 +171,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Health = new Health.HealthViewModel(
             this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), canStart, machine, _builders.States);
         _subscriptions.Add(Health.WhenAnyValue(h => h.Layers).Subscribe(Layers.ShowHealth));
+        // a change the Editor makes to the selection, which stays listed through it
+        ReactiveCommand<T, Unit> Editing<T>(Func<T, Task> change)
+        {
+            var command = ReactiveCommand.CreateFromTask<T>(asked =>
+            {
+                Records?.KeepSelected();
+                return change(asked);
+            }, canAct);
+            _subscriptions.Add(command);
+            _subscriptions.Add(command.ThrownExceptions.Subscribe(e => ShowProblems([ProblemText.Of(e)])));
+            return command;
+        }
         if (modlist?.Source.ReadGame() is { } game)
         {
             Opening = OpenStage.ScanningFiles;
@@ -221,7 +233,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 .Merge(_changed.Select(_ => Records.SelectedRows))
                 .Merge(_rebuilt.Where(t => Holds(t, Records.SelectedRows)).Select(_ => Records.SelectedRows))
                 .Throttle(TimeSpan.FromMilliseconds(100))
-                .Select(TraitsTarget.Of), Act, Plan, icons, ShowProblems, _folds, presets, syncsOn, Clear);
+                .Select(TraitsTarget.Of), Editing<IReadOnlyList<ProjectAction>>(StepAsync), Editing<Func<ProjectSession, IReadOnlyList<ProjectAction>>>(PlannedAsync), icons, ShowProblems, _folds, presets, syncsOn,
+                Editing<Func<ProjectSession, Project, ClearedEdits>>(ClearAsync));
             // at once, as the tab hears of the records only once they settle
             _subscriptions.Add(Records.WhenAnyValue(r => r.SelectedRows).Subscribe(rows => SelectionTraits.Leave(TraitsTarget.Of(rows))));
             _presets = presets;
@@ -990,6 +1003,10 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         }
         await ChangeAsync((s, p) => s.Edit(project => clear(s, project).Apply(project), p)).ConfigureAwait(true);
     }
+
+    private Task StepAsync(IReadOnlyList<ProjectAction> step) => ChangeAsync((s, p) => s.Do(step, p));
+
+    private Task PlannedAsync(Func<ProjectSession, IReadOnlyList<ProjectAction>> plan) => ChangeAsync((s, p) => plan(s) is { Count: > 0 } step ? s.Do(step, p) : s.Replay);
 
     private Task ChangeAsync(Func<ProjectSession, IProgress<ChangeProgress>, ReplayResult> change)
     {

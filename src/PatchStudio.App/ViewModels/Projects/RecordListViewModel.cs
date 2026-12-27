@@ -6,6 +6,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using Avalonia.Threading;
 using DynamicData;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
@@ -26,6 +27,8 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
     private readonly SourceList<RecordRowViewModel> _rows = new();
     // refilters after changes are marked; refreshing the rows instead would replace them, losing the grid's selection
     private readonly BehaviorSubject<int> _marks = new(0);
+    private readonly KeptRows _kept = new();
+    private readonly BehaviorSubject<Unit> _letGo = new(Unit.Default);
     // the rows as filters last read them, the same list until a row or what a filter reads of one changes, so what is read of them is kept
     private IReadOnlyList<RecordRowViewModel>? _marked;
     // the outfit changes the filters last read the rows with
@@ -111,12 +114,14 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
             this.RaisePropertyChanged(nameof(Working));
         }));
         _subscriptions.Add(Filters.WhenAnyValue(f => f.Measuring).Subscribe(_ => this.RaisePropertyChanged(nameof(Counted))));
-        // the rows are filtered again whenever something a filter reads of them is marked
-        var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _scopedOutfits = _outfitChanges, textures, _marked ??= [.. _rows.Items]) : null);
         // a filter being typed is no search; only typing waits for a pause
         var searches = this.WhenAnyValue(l => l.Search).Select(s => FilterQuery.Prefixed(s) ? "" : s);
+        // before the filters are tested, which the rows kept are read in
+        _subscriptions.Add(Filters.Changes.Skip(1).Select(_ => Unit.Default).Merge(searches.DistinctUntilChanged().Skip(1).Select(_ => Unit.Default)).Subscribe(_ => _kept.Keep([])));
+        // the rows are filtered again whenever something a filter reads of them is marked
+        var scopes = _marks.CombineLatest(this.WhenAnyValue(l => l.MatchTextures), (_, textures) => _listed is { } shown ? new FilterScope(shown, _changes, _scopedOutfits = _outfitChanges, textures, _marked ??= [.. _rows.Items]) : null);
         var filters = searches.Take(1).Concat(searches.Skip(1).Throttle(TimeSpan.FromMilliseconds(250)))
-            .CombineLatest(Filters.Tests(scopes), (search, chips) => new RecordFilter(search, chips))
+            .CombineLatest(Filters.Tests(scopes), _letGo, (search, chips, _) => new RecordFilter(search, chips, _kept.Has))
             .Replay(1)
             .RefCount();
         _subscriptions.Add(_rows.Connect()
@@ -167,7 +172,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
     {
         foreach (var row in _visibleRows)
         {
-            row.IsPossible = row.Rolled;
+            (row.IsPossible, row.IsKept) = (row.Rolled, row.Unmatched);
         }
     }
 
@@ -300,8 +305,24 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         {
             _picked = value;
             this.RaiseAndSetIfChanged(ref field, WithStacks(value));
+            if (_kept.Any)
+            {
+                // not while the grid is still changing its selection
+                Dispatcher.UIThread.Post(LetGo);
+            }
         }
     } = [];
+
+    /// <summary>Keeps the rows selected listed through changes about to be made to them, each until it is deselected or flagged or the filters change.</summary>
+    public void KeepSelected() => _kept.Keep(_picked.Intersect(_visibleRows));
+
+    private void LetGo()
+    {
+        if (_kept.Narrow(_picked.ToHashSet().Contains) && !_subscriptions.IsDisposed)
+        {
+            _letGo.OnNext(Unit.Default);
+        }
+    }
 
     /// <summary>Whether the records sharing meshes are being worked out for the records listed.</summary>
     public bool Stacking
@@ -602,6 +623,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         {
             StaysOn = 0;
         }
+        _kept.Narrow(r => r.Flag == flags(r.Record.FormKey));
         foreach (var row in _rows.Items.Where(r => records?.Contains(r.Record.FormKey) ?? true))
         {
             var (now, flag) = (edited(row.Record.FormKey), flags(row.Record.FormKey));
@@ -665,6 +687,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         _subscriptions.Dispose();
         _rows.Dispose();
         _marks.Dispose();
+        _letGo.Dispose();
         _listRequests.Dispose();
         _stackRequests.Dispose();
         _reloads.Dispose();

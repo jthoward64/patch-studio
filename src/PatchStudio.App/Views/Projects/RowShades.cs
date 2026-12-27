@@ -14,6 +14,9 @@ internal static class RowShades
 {
     public static FuncValueConverter<RowShade, IBrush?> Brush { get; } = new(BrushOf);
 
+    /// <summary>How opaque a row is, dimmed when it is listed though the filters no longer match it.</summary>
+    public static FuncValueConverter<bool, double> Dimming { get; } = new(kept => kept ? 0.6 : 1);
+
     public static IBrush? BrushOf(RowShade shade) => shade switch
     {
         RowShade.Edited => Find("RowEdited"),

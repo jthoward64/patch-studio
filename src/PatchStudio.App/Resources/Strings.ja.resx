@@ -7920,4 +7920,7 @@
   <data name="RowFilterExclude" xml:space="preserve">
     <value>除外</value>
   </data>
+  <data name="RecordsKept" xml:space="preserve">
+    <value>フィルターに一致しなくなりましたが、選択を解除するまで一覧に残ります</value>
+  </data>
 </root>

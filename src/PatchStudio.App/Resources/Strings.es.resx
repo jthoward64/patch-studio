@@ -7920,4 +7920,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="RowFilterExclude" xml:space="preserve">
     <value>Excluir</value>
   </data>
+  <data name="RecordsKept" xml:space="preserve">
+    <value>Ya no coincide con los filtros; seguirá en la lista hasta que se deseleccione</value>
+  </data>
 </root>

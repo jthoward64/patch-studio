@@ -43,8 +43,8 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
         ? Formats.Format(Formats.RecordsNameBefore, record.Name ?? record.EditorId)
         : null;
 
-    /// <summary>The whole name, which the list may cut, with <see cref="NameBefore"/>; null for a record with neither.</summary>
-    public string? NameTip => string.Join('\n', new[] { Name, NameBefore }.Where(n => n is { Length: > 0 })) is { Length: > 0 } tip ? tip : null;
+    /// <summary>The whole name, which the list may cut, with <see cref="NameBefore"/> and why a record not matching is listed; null for a record with none.</summary>
+    public string? NameTip => string.Join('\n', new[] { Name, NameBefore, IsKept ? Strings.RecordsKept : null }.Where(n => n is { Length: > 0 })) is { Length: > 0 } tip ? tip : null;
 
     public string? EditorId => record.EditorId;
 
@@ -81,6 +81,23 @@ internal sealed class RecordRowViewModel(RecordKind kind, RecordSummary record, 
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>What <see cref="IsKept"/> becomes, left by the filter on whichever thread it runs.</summary>
+    public bool Unmatched { get; set; }
+
+    /// <summary>Whether it is listed though the filters no longer match it, as it was changed while selected.</summary>
+    public bool IsKept
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                this.RaiseAndSetIfChanged(ref field, value);
+                this.RaisePropertyChanged(nameof(NameTip));
+            }
+        }
     }
 
     /// <summary>What the row's shading says.</summary>

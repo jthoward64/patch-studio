@@ -7920,4 +7920,7 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="RowFilterExclude" xml:space="preserve">
     <value>Exclure</value>
   </data>
+  <data name="RecordsKept" xml:space="preserve">
+    <value>Ne correspond plus aux filtres ; reste dans la liste jusqu'à sa désélection</value>
+  </data>
 </root>

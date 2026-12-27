@@ -28,12 +28,12 @@ public sealed class RecordFilterTests
         var lead = Row("PlateCuirass", "Plate Cuirass", 1);
         var member = Row("ToughCuirass", "Tough Cuirass", 2);
         (lead.Stacked, member.StackedUnder) = ([member], lead);
-        var filter = new RecordFilter("tough", _ => true);
+        var filter = new RecordFilter("tough", _ => true, _ => false);
 
         filter.Shows(lead).ShouldBeTrue();
         filter.Shows(member).ShouldBeFalse();
         (filter with { Search = "boots" }).Shows(lead).ShouldBeFalse();
-        new RecordFilter("", r => r == member).Shows(lead).ShouldBeTrue();
+        new RecordFilter("", r => r == member, _ => false).Shows(lead).ShouldBeTrue();
     }
 
     [Fact]

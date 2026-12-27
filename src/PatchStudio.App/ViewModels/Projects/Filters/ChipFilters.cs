@@ -48,7 +48,7 @@ internal abstract class ChipFilters : ReactiveObject, IDisposable
     public ReactiveCommand<Unit, Unit> ClearAll { get; }
 
     /// <summary>Counts the chips' changes.</summary>
-    protected IObservable<int> Changes => _changes;
+    public IObservable<int> Changes => _changes;
 
     /// <summary>How many rows have each value.</summary>
     protected IReadOnlyDictionary<(FilterKind Kind, object Key), FacetCount> Counts { get; set; } = new Dictionary<(FilterKind, object), FacetCount>();

@@ -7920,4 +7920,7 @@
   <data name="RowFilterExclude" xml:space="preserve">
     <value>排除</value>
   </data>
+  <data name="RecordsKept" xml:space="preserve">
+    <value>不再符合筛选条件；取消选择前仍会列出</value>
+  </data>
 </root>

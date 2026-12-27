@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <TextBlock DockPanel.Dock="Top" Classes="warning" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="4" />
     <DataGrid Name="Rows" ItemsSource="{Binding Rows}" SelectionMode="Extended" CanUserResizeColumns="True" CanUserSortColumns="True" c:KeptSort.IsKept="True"
-              SelectionChanged="SelectionChanged" KeyDown="RowsKeyDown" DoubleTapped="RowDoubleTapped" BeginningEdit="RowBeginningEdit" CellEditEnding="RowCellEditEnding">
+              KeyDown="RowsKeyDown" DoubleTapped="RowDoubleTapped" BeginningEdit="RowBeginningEdit" CellEditEnding="RowCellEditEnding">
       <DataGrid.Styles>
         <Style Selector="DataGridRow" x:DataType="vm:EditRowViewModel">
           <Setter Property="ToolTip.Tip" Value="{Binding Tip}" />

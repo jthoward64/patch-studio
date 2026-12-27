@@ -14,24 +14,28 @@ internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, Cancell
     /// <summary>What the Edits are of: the records' form keys, or the layer's ID.</summary>
     public IReadOnlyList<object> Subjects { get; private init; } = [];
 
-    /// <summary>A Traits tab's records' Edits: the project's own, then those frameworks make in game.</summary>
-    public static EditsSource Of(TraitsTarget target) =>
-        target is { Kind: { } kind, Rows.Count: > 0 } ? Records(kind, [.. target.Rows.Select(r => (r.Record, r.Name))]) : new(target.Rows.Count > 0, (_, _) => []);
+    /// <summary>A Traits tab's records' Edits, whatever their types: the project's own, then those frameworks make in game.</summary>
+    public static EditsSource Of(TraitsTarget target) => Of([.. target.Picked.Select(r => (r.Kind, r.Record, r.Name is { Length: > 0 } name ? name : Traits.LinkChoice.Of(r.Record)))]);
 
     /// <summary>Records' Edits: the project's own, then those frameworks make in game.</summary>
     /// <param name="kind">Their type.</param>
     /// <param name="records">The records, with what to call each.</param>
-    public static EditsSource Records(RecordKind kind, IReadOnlyList<(RecordSummary Record, string Name)> records) => new(records.Count > 0, (session, cancel) =>
+    public static EditsSource Records(RecordKind kind, IReadOnlyList<(RecordSummary Record, string Name)> records) => Of([.. records.Select(r => (kind, r.Record, r.Name))]);
+
+    private static EditsSource Of(IReadOnlyList<(RecordKind Kind, RecordSummary Record, string Name)> records) => new(records.Count > 0, (session, cancel) =>
     {
         var now = session.Now;
         var made = now.Replay.EditsOn;
-        List<(RecordSummary, string, IReadOnlyList<AppliedEdit>)> edits = [];
-        foreach (var ((summary, name), record) in records.Zip(session.Contexts(kind, records.Select(r => r.Record))))
+        List<(RecordKind Kind, (RecordSummary, string, IReadOnlyList<AppliedEdit>) Record)> edits = [];
+        foreach (var kind in records.GroupBy(r => r.Kind))
         {
-            cancel.ThrowIfCancellationRequested();
-            edits.Add((summary, name, [.. made[record.FormKey], .. now.Baseline(record)]));
+            foreach (var ((_, summary, name), record) in kind.Zip(session.Contexts(kind.Key, kind.Select(r => r.Record))))
+            {
+                cancel.ThrowIfCancellationRequested();
+                edits.Add((kind.Key, (summary, name, [.. made[record.FormKey], .. now.Baseline(record)])));
+            }
         }
-        return Rows(session, now, edits.GroupBy(_ => kind));
+        return Rows(session, now, edits.GroupBy(e => e.Kind, e => e.Record));
     })
     { Subjects = [.. records.Select(r => (object)r.Record.FormKey)] };
 
@@ -59,9 +63,6 @@ internal sealed record EditsSource(bool HasRecords, Func<ProjectSession, Cancell
         List<IGrouping<RecordKind, (RecordSummary, string, IReadOnlyList<AppliedEdit> Edits)>> groups = [.. byKind];
         var forms = groups.SelectMany(g => g).SelectMany(r => r.Edits).Select(e => e.Edit.Change).ToList();
         var formName = FormNames.Of(session, Resources.ChangeText.Forms(forms));
-        return [.. groups.SelectMany(g => EditRows.Of(g.Key, g, formName, session.Patchers.TraitName, session.Modlist.ModOf, now.Hand, HandLayer))];
-
-        string? HandLayer(AppliedEdit edit) =>
-            edit.Origin.Own() is { ByHand: true, Layer: { } id } && now.Project.Layers.FirstOrDefault(l => l.Id == id) is { TakesEdits: true } layer ? layer.Name : null;
+        return [.. groups.SelectMany(g => EditRows.Of(g.Key, g, formName, session.Patchers.TraitName, session.Modlist.ModOf, now.Hand, id => now.Project.Layers.FirstOrDefault(l => l.Id == id)))];
     }
 }

@@ -17,6 +17,7 @@ using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.Views.Controls;
 using PatchStudio.Views.Projects.Panels;
 using Path = Avalonia.Controls.Shapes.Path;
 
@@ -216,33 +217,16 @@ internal sealed partial class RecordListView : UserControl
         }
     }
 
-    // the first row at least half in sight
-    private RecordRowViewModel? TopRow() =>
-        ((IEnumerable<Visual>?)_rows?.Children ?? Records.GetVisualDescendants()).OfType<DataGridRow>()
-            .Where(r => r.IsVisible && r.Bounds.Bottom > r.Bounds.Height / 2)
-            .OrderBy(r => r.Bounds.Top)
-            .Select(r => r.DataContext)
-            .OfType<RecordRowViewModel>()
-            .FirstOrDefault();
+    private RecordRowViewModel? TopRow() => GridTop.Row(Records, _rows) as RecordRowViewModel;
 
     // the grid ignores a scroll until it has laid out rows
     private void ScrollPending(RecordRowViewModel? row)
     {
         if (row is not null && _list is { } list && ReferenceEquals(list.ScrollPending, row) && TopRow() is not null)
         {
-            ScrollToTop(row);
+            GridTop.To(Records, row);
             list.Scrolled();
         }
-    }
-
-    // a row scrolled to from below lands at the top
-    private void ScrollToTop(RecordRowViewModel row)
-    {
-        if (Records.CollectionView?.Cast<object>().LastOrDefault() is { } last)
-        {
-            Records.ScrollIntoView(last, null);
-        }
-        Records.ScrollIntoView(row, null);
     }
 
     private void NarrowToSameMeshes(object? sender, RoutedEventArgs e) => _list?.NarrowToSameMeshes();

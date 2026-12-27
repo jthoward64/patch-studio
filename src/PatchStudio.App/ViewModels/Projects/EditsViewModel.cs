@@ -46,9 +46,13 @@ internal sealed class EditsViewModel : ReactiveObject, IDisposable
         _subscriptions.Add(wanted.Latest((source, cancel) => RowsAsync(session(), source, cancel))
             .Subscribe(a =>
             {
-                (Rows, SelectedRows) = (a.Result ?? [], []);
                 // the project changing reads the same records again, right after the change the message is about
-                if (!a.Request.Subjects.SequenceEqual(_subjects))
+                var same = a.Request.Subjects.SequenceEqual(_subjects);
+                // read before the rows change, which has the grid drop its selection
+                HashSet<EditKey> selected = [.. same ? SelectedRows.Select(r => r.Key) : []];
+                Rows = a.Result ?? [];
+                SelectedRows = [.. Rows.Where(r => selected.Contains(r.Key))];
+                if (!same)
                 {
                     (_subjects, Message) = (a.Request.Subjects, null);
                 }

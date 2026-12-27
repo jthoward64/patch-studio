@@ -70,7 +70,7 @@ public sealed class EditsViewTests
         await Ui.Until(() => edits.Rows.Count == 2 && edits.Rows.Any(r => r.IsManual), "the plate's Edits", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
         edits.Rows.Select(r => (r.Record, r.Change, r.Value, r.From, r.Mod, r.File, r.IsManual)).ShouldBe(
         [
-            ("Plate Cuirass", Strings.EditWeight, "40", Strings.RulesProject, "", "", true),
+            ("Plate Cuirass", Strings.EditWeight, "40", Strings.RulesProject, project.Project.Layers.Single().Name, "", true),
             ("Plate Cuirass", Strings.ChangeAddKeyword, "Shiny", "Keyword Item Distributor (KID)", "Rules", "A_KID.ini:1", false),
         ]);
         edits.SelectedRows = [edits.Rows[1]];
@@ -156,7 +156,7 @@ public sealed class EditsViewTests
         document.ShowsEdits = true;
         var edits = document.Edits;
         await Ui.Until(() => edits.Rows.Any(r => r.Trait is not null), "the Trait's Edit", () => string.Join(" / ", edits.Rows)).ConfigureAwait(true);
-        edits.Rows.Where(r => r.Trait is not null).Select(r => (r.Mod, r.File, r.Reason)).Distinct().ShouldBe([("Sorting Rules", "Sorter/Rules.ini:2", because.Reason)]);
+        edits.Rows.Where(r => r.Trait is not null).Select(r => (r.Mod, r.File, r.Reason)).Distinct().ShouldBe([(project.Project.Layers.Single().Name, "Sorter/Rules.ini:2", applied)]);
     });
 
     [Fact]

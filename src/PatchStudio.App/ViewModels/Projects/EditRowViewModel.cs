@@ -11,8 +11,8 @@ namespace PatchStudio.ViewModels.Projects;
 /// <param name="Change">What it changes, such as <c>Weight</c>.</param>
 /// <param name="Value">The value it gives.</param>
 /// <param name="From">The project, the Trait that made it, or the framework.</param>
-/// <param name="Mod">The mod installing a framework's line; empty otherwise.</param>
-/// <param name="File">A framework's line as <c>path:line</c>; empty otherwise.</param>
+/// <param name="Mod">The project's layer holding it, or the mod installing a framework's line; empty for neither.</param>
+/// <param name="File">The line as <c>path:line</c> of a framework's rule, or of the installed rule that suggested the Trait; empty otherwise.</param>
 /// <param name="Made">The Edit as the project or a framework makes it.</param>
 /// <param name="Kind">The record's kind.</param>
 /// <param name="Summary">The record.</param>
@@ -20,6 +20,9 @@ internal sealed record EditRowViewModel(string Record, string Change, string Val
 {
     /// <summary>Why the Recipe suggestion applying the Trait that made it was made, by the installed rule that decided it; null for none.</summary>
     public string? Reason { get; init; }
+
+    /// <summary>Tells the Edit from others, and stays the same when it is given another value.</summary>
+    public EditKey Key { get; } = EditKey.Of(Made);
 
     /// <summary>Whether it was made by hand in the active rules layer, so can be changed or taken back here.</summary>
     public bool IsManual { get; init; }

@@ -22,8 +22,9 @@ own.
 
 ## Edits
 
-The **Edits** view lists every change made to the selected records: your own, those from Traits and those which
-frameworks make in game, with where each came from. Changes you made by hand can be edited in place, or taken back with
+The **Edits** view lists every change made to the selected records, whatever their types: your own, those from Traits and
+those which frameworks make in game. **From** says what made a change, and **Mod** names your layer which holds it, or the
+mod whose rule makes it in game. Changes you made by hand can be edited in place, or taken back with
 **Remove** (Delete). **Remove From Layer** leaves a change out of its layer, even if the layer is run again, and **Show
 Trait** jumps to the Trait responsible.
 

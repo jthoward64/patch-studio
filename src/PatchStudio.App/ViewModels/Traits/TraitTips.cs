@@ -42,8 +42,7 @@ internal static class TraitTips
     private static string? AppliedBy(TraitState state) => state.AppliedBy switch
     {
         null or [] => null,
-        [{ Mod: { } mod } rule] => Formats.Format(Formats.TraitsAppliedByMod, rule.Because.Reason, rule.Because.Rule, mod),
-        [var rule] => Formats.Format(Formats.TraitsAppliedBy, rule.Because.Reason, rule.Because.Rule),
+        [var rule] => OriginText.Applied(rule.Because, rule.Mod),
         var rules => Formats.Format(Formats.TraitsAppliedByMany, rules.Count),
     };
 

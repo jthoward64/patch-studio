@@ -14,11 +14,17 @@ internal sealed partial class EditsView : UserControl
     // a value is edited in place only from a double-click, never from a click on a selected cell
     private bool _editing;
     private IDisposable? _asking;
+    private readonly EditsPlace _place;
 
     public EditsView()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) => Answer();
+        _place = new(Rows);
+        DataContextChanged += (_, _) =>
+        {
+            Answer();
+            _place.Follow(List);
+        };
         AttachedToVisualTree += (_, _) => Answer();
         DetachedFromVisualTree += (_, _) => _asking?.Dispose();
     }
@@ -34,10 +40,6 @@ internal sealed partial class EditsView : UserControl
     }
 
     private EditsViewModel? List => DataContext as EditsViewModel;
-
-    // the grid's selected items cannot be bound
-    private void SelectionChanged(object? sender, SelectionChangedEventArgs e) =>
-        List?.SelectedRows = [.. Rows.SelectedItems.OfType<EditRowViewModel>()];
 
     private void RowsKeyDown(object? sender, KeyEventArgs e)
     {

@@ -10,4 +10,5 @@ namespace PatchStudio.Core.Records.Previs;
 /// <param name="Light">Whether it is flagged as light.</param>
 /// <param name="Masters">Its masters.</param>
 /// <param name="Folder">The root of the mod, or data folder, that installs it; null when no file does.</param>
-internal sealed record PrevisPlugin(bool Master, bool Light, IReadOnlySet<ModKey> Masters, string? Folder);
+/// <param name="Index">Its place among the plugins that are not light, which its forms\' ids start with; null for a light one.</param>
+internal sealed record PrevisPlugin(bool Master, bool Light, IReadOnlyList<ModKey> Masters, string? Folder, int? Index = null);

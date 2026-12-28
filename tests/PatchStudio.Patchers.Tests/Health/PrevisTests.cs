@@ -51,6 +51,20 @@ public sealed class PrevisTests
         result.Findings[0].Subjects.ShouldBe([new PluginSubject(Houses), new RecordSubject(Hall, "Cell"), new RecordSubject(Den, "Cell")]);
     }
 
+    [Theory]
+    [InlineData(PrevisFaultKind.PrevisMissing, "missing previs files")]
+    [InlineData(PrevisFaultKind.PrevisOlder, "outdated previs")]
+    [InlineData(PrevisFaultKind.PrevisForOther, "outdated previs")]
+    [InlineData(PrevisFaultKind.LandAfterPrevis, "outdated previs")]
+    [InlineData(PrevisFaultKind.PrevisFromBelow, "previs references from a lower plugin")]
+    public void PrevisThatNoLongerFitsItsCellsIsAProblemAPrevisLayerFixes(PrevisFaultKind kind, string named)
+    {
+        var finding = Run([new(Hall, kind, Houses)], []).Findings.ShouldHaveSingleItem();
+
+        (finding.Level, finding.Code, finding.Action).ShouldBe((HealthLevel.Problem, "PrevisBroken", new AddToolLayer(ToolKind.Previsibine)));
+        ((PatcherText)finding.Problem).Text.ShouldContain($"(1): {named}. ");
+    }
+
     [Fact]
     public void WithAnEnabledPrevisLayerTheFixIsItsBrokenCellsSetting()
     {

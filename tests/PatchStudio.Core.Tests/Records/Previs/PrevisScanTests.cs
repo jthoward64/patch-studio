@@ -81,7 +81,7 @@ public sealed class PrevisScanTests
         var lamp = new PlacedObject(master);
         var hall = Watched(master.GetNextFormKey(), lamp);
         master.Cells.Records.Add(Block(hall));
-        tree.Dir("game/Data");
+        tree.File($"game/Data/Vis/Base.esm/{hall.FormKey.ID:x8}.uvd", "");
         master.WriteToBinary(tree.Path("game/Data/Base.esm"));
         foreach (var (name, deleted) in new[] { ("Mod.esp", true), ("Fix.esp", !restored) })
         {
@@ -122,6 +122,52 @@ public sealed class PrevisScanTests
 
         faults.Where(f => f.Kind == PrevisFaultKind.ReferencesDiffer).Select(f => (f.Blamed.FileName.String, f.Mesh))
             .ShouldBe(differs ? [("Patch.esp", $"meshes/precombined/Base.esm/{hall.FormKey.ID:x8}_{Drawn:x8}_oc.nif")] : []);
+    }
+
+    [Theory]
+    [InlineData("Previs", PrevisFaultKind.PrevisOlder)]
+    [InlineData("City", null)]
+    [InlineData(null, PrevisFaultKind.PrevisMissing)]
+    public void AClustersPrevisIsHeldToTheVersionOfTheModThatInstallsIt(string? tomeIn, PrevisFaultKind? expected)
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var rock = new Static(master);
+        master.Statics.Add(rock);
+        var placed = new PlacedObject(master) { VersionControl = 0x2000, Base = rock.ToNullableLink<IPlaceableObjectGetter>() };
+        var centre = master.GetNextFormKey();
+        Cell Seen(FormKey key, ushort built)
+        {
+            var cell = Hall(key, placed);
+            cell.CombinedMeshes = [Drawn];
+            cell.PreCombinedFilesTimestamp = cell.PreVisFilesTimestamp = built;
+            cell.InPreVisFileOf.SetTo(centre);
+            cell.Temporary.Clear();
+            return cell;
+        }
+        var hall = Seen(master.GetNextFormKey(), Built);
+        hall.Temporary.Add(placed);
+        master.Cells.Records.Add(Block(hall));
+        var ini = TestMo2.Instance(tree, "+City\n+Previs\n+Hall\n", game: "Fallout 4");
+        tree.File("MO2/profiles/P/plugins.txt", "*Base.esm\n*Previs.esp\n*City.esp\n");
+        foreach (var (mod, plugin, built) in new[] { ("Previs", "Previs.esp", (ushort)0x3100), ("City", "City.esp", (ushort)0x3200) })
+        {
+            var over = new Fallout4Mod(ModKey.FromFileName(plugin), Fallout4Release.Fallout4);
+            over.Cells.Records.Add(Block(Seen(hall.FormKey, built)));
+            tree.Dir($"MO2/mods/{mod}");
+            over.WriteToBinary(tree.Path($"MO2/mods/{mod}/{plugin}"));
+        }
+        tree.Dir("MO2/mods/Hall");
+        master.WriteToBinary(tree.Path("MO2/mods/Hall/Base.esm"));
+        tree.File($"MO2/mods/City/meshes/precombined/Base.esm/{hall.FormKey.ID:x8}_{Drawn:x8}_oc.nif", "");
+        if (tomeIn is not null)
+        {
+            tree.File($"MO2/mods/{tomeIn}/Vis/Base.esm/{centre.ID:x8}.uvd", "");
+        }
+
+        var faults = PrevisScan.Of(GameData.Load(new Mo2Profile(ini, "P").Open()));
+
+        faults.Select(f => ((PrevisFaultKind?)f.Kind, f.Cell, f.Blamed.FileName.String)).ShouldBe(expected is null ? [] : [(expected, hall.FormKey, "City.esp")]);
     }
 
     private static Cell Watched(FormKey key, PlacedObject lamp) => new(key, Fallout4Release.Fallout4)

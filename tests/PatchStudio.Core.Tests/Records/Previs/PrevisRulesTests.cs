@@ -100,7 +100,7 @@ public sealed class PrevisRulesTests
     [Fact]
     public void ACellALightPluginAddsWithPrecombinesIsAFault()
     {
-        var plugins = new Dictionary<ModKey, PrevisPlugin> { [Base] = new(true, true, new HashSet<ModKey>(), Data), [Mod] = new(false, false, new HashSet<ModKey> { Base }, ModFolder) };
+        var plugins = new Dictionary<ModKey, PrevisPlugin> { [Base] = new(true, true, [], Data), [Mod] = new(false, false, [Base], ModFolder) };
 
         Faults(Load([Version(Base)], [Ref(Base, Before)]) with { Plugins = plugins }).ShouldBe([(PrevisFaultKind.LightPlugin, Base, null)]);
     }
@@ -153,7 +153,7 @@ public sealed class PrevisRulesTests
     [Fact]
     public void AMissingMeshIsBlamedOnThePluginThatFirstNamedIt()
     {
-        var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before)]) with { Mesh = _ => null };
+        var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before)]) with { File = _ => null };
 
         load.ShouldSatisfyAllConditions(() => PrevisRules.Of(load).Select(f => (f.Kind, f.Blamed, f.Mesh)).ShouldBe([(PrevisFaultKind.MeshMissing, Base, $"meshes/precombined/Base.esm/00000800_{Hash:x8}_oc.nif")]));
     }
@@ -165,8 +165,8 @@ public sealed class PrevisRulesTests
         var versions = new[] { Version(Base) with { Meshes = [Hash, second] }, Version(Mod) with { Meshes = [Hash, second] }, Version(Other) with { Meshes = [Hash, second] } };
         PrevisMeshFile Owned(string path) => path.Contains($"{second:x8}", StringComparison.Ordinal) ? new(false, [Other], OtherFolder) : new(false, [Mod], ModFolder);
 
-        Faults(Load(versions, [Ref(Base, Before)]) with { Mesh = Owned }).ShouldBe([(PrevisFaultKind.MeshesMixed, Other, null)]);
-        Faults(Load([versions[0], versions[1] with { Partial = true }, versions[2]], [Ref(Base, Before)]) with { Mesh = _ => new(false, [Mod], ModFolder) })
+        Faults(Load(versions, [Ref(Base, Before)]) with { File = Owned }).ShouldBe([(PrevisFaultKind.MeshesMixed, Other, null)]);
+        Faults(Load([versions[0], versions[1] with { Partial = true }, versions[2]], [Ref(Base, Before)]) with { File = _ => new(false, [Mod], ModFolder) })
             .ShouldBe([(PrevisFaultKind.PartialMeshOwner, Mod, null)]);
     }
 
@@ -200,7 +200,7 @@ public sealed class PrevisRulesTests
     [Fact]
     public void ALooseMeshMadeForAnotherModsVersionIsFoundToo()
     {
-        var load = MeshFrom(Data, Version(Base), Version(Mod) with { References = Changed }) with { Mesh = _ => new(true, [], Data) };
+        var load = MeshFrom(Data, Version(Base), Version(Mod) with { References = Changed }) with { File = _ => new(true, [], Data) };
 
         Faults(load).ShouldBe([(PrevisFaultKind.ReferencesDiffer, Mod, null)]);
     }
@@ -208,7 +208,7 @@ public sealed class PrevisRulesTests
     [Fact]
     public void AnOverrideTheMeshOwnerDoesNotMasterOutdatesItsPrecombines()
     {
-        var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before), Ref(Other, Before)]) with { Mesh = _ => new(false, [Mod], ModFolder) };
+        var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before), Ref(Other, Before)]) with { File = _ => new(false, [Mod], ModFolder) };
 
         Faults(load).ShouldBe([(PrevisFaultKind.Outdated, Other, (FormKey?)Chair)]);
     }
@@ -229,19 +229,19 @@ public sealed class PrevisRulesTests
 
     private static List<(PrevisFaultKind, ModKey, FormKey?)> Faults(PrevisLoad load) => [.. PrevisRules.Of(load).Select(f => (f.Kind, f.Blamed, f.Subject))];
 
-    private static PrevisCellVersion Version(ModKey plugin) => new(plugin, false, false, Built, 0, true, [Hash], [(Chair, Hash)], null, []);
+    private static PrevisCellVersion Version(ModKey plugin) => new(plugin, false, false, Built, 0, true, [Hash], [(Chair, Hash)], null, [], null);
 
     private static PrevisReferenceVersion Ref(ModKey plugin, ushort date) => new(plugin, Hall, date, false, false, false, new P3Float(10, 10, 0), default, 1f, Rock);
 
     private static (FormKey, uint)[] Changed => [(Chair, Hash), (new FormKey(Base, 0x901), Hash)];
 
-    private static PrevisLoad MeshFrom(string folder, params PrevisCellVersion[] versions) => Load(versions, [Ref(Base, Before)]) with { Mesh = _ => new(false, [Mod], folder) };
+    private static PrevisLoad MeshFrom(string folder, params PrevisCellVersion[] versions) => Load(versions, [Ref(Base, Before)]) with { File = _ => new(false, [Mod], folder) };
 
     private static Dictionary<ModKey, PrevisPlugin> Installed(string mod, string other) => new()
     {
-        [Base] = new(true, false, new HashSet<ModKey>(), Data),
-        [Mod] = new(false, false, new HashSet<ModKey> { Base }, mod),
-        [Other] = new(false, false, new HashSet<ModKey> { Base }, other),
+        [Base] = new(true, false, [], Data),
+        [Mod] = new(false, false, [Base], mod),
+        [Other] = new(false, false, [Base], other),
     };
 
     private static PrevisLoad Load(PrevisCellVersion[] versions, PrevisReferenceVersion[] refs) => new(

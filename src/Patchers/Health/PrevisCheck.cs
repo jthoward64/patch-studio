@@ -60,6 +60,9 @@ internal sealed class PrevisCheck : IHealthCheck
         PrevisFaultKind.StillDrawn or PrevisFaultKind.Moved or PrevisFaultKind.NotCombinable => Strings.PrevisKindReferences,
         PrevisFaultKind.DeletedInPrevis => Strings.PrevisKindDeleted,
         PrevisFaultKind.MeshMissing => Strings.PrevisKindMissing,
+        PrevisFaultKind.PrevisMissing => Strings.PrevisKindFileMissing,
+        PrevisFaultKind.PrevisOlder or PrevisFaultKind.PrevisForOther or PrevisFaultKind.LandAfterPrevis => Strings.PrevisKindPrevisOutdated,
+        PrevisFaultKind.PrevisFromBelow => Strings.PrevisKindPrevisFromBelow,
         _ => Strings.PrevisKindElsewhere,
     };
 }

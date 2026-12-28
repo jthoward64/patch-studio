@@ -23,7 +23,7 @@ internal static class PrevisRules
         var cells = load.Cells.ToDictionary(c => c.Cell);
         return
         [
-            .. load.Cells.SelectMany(c => Cell(load, cells, c).Concat(Meshes(load, c)))
+            .. load.Cells.SelectMany(c => Cell(load, cells, c).Concat(Meshes(load, c))).Concat(PrevisTomeRules.Of(load))
                 .Where(f => !load.Game.Contains(f.Blamed))
                 .DistinctBy(f => (f.Cell, f.Subject ?? f.Cell, f.Subject is null ? f.Kind : default))
                 .DistinctBy(f => (f.Cell, f.Kind, f.Blamed)),
@@ -208,7 +208,7 @@ internal static class PrevisRules
         foreach (var hash in winner.Meshes)
         {
             var path = PrevisMeshPath.Of(cell.Cell, hash);
-            if (load.Mesh(path) is not { } file)
+            if (load.File(path) is not { } file)
             {
                 if (!fromGame)
                 {
@@ -285,7 +285,7 @@ internal static class PrevisRules
     // the plugin that first pairs the mesh as the winner does, when the version the installed file was made for pairs it with other references
     private static ModKey? MadeForOther(PrevisLoad load, PrevisCell cell, uint hash, string folder)
     {
-        bool Gives(PrevisCellVersion version) => string.Equals(load.Plugins.GetValueOrDefault(version.Plugin)?.Folder, folder, StringComparison.Ordinal);
+        bool Gives(PrevisCellVersion version) => load.From(version.Plugin, folder);
         HashSet<FormKey> Paired(PrevisCellVersion version) => [.. version.References.Where(r => r.Mesh == hash).Select(r => r.Reference)];
         var winner = cell.Versions[^1];
         if (Gives(winner) || cell.Versions.LastOrDefault(v => Gives(v) && v.Meshes.Contains(hash)) is not { } maker)
@@ -300,9 +300,11 @@ internal static class PrevisRules
         return (Below(cell).TakeWhile(v => paired.SetEquals(Paired(v))).LastOrDefault() ?? winner).Plugin;
     }
 
-    private static bool Fresh(ushort date, ushort pcmb) => date == 0 || date > pcmb;
+    /// <summary>Whether a record is undated or newer than what was built from it.</summary>
+    internal static bool Fresh(ushort date, ushort built) => date == 0 || date > built;
 
-    private static bool InGrid(P3Float position, P2Int? grid) =>
+    /// <summary>Whether a position is in an exterior cell.</summary>
+    internal static bool InGrid(P3Float position, P2Int? grid) =>
         grid is { } g && (int)MathF.Floor(position.X / GridSize) == g.X && (int)MathF.Floor(position.Y / GridSize) == g.Y;
 
     private static bool Same(PrevisReferenceVersion a, PrevisReferenceVersion b) =>

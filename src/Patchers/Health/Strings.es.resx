@@ -873,4 +873,13 @@
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>referencias eliminadas aún en el previs</value>
   </data>
+  <data name="PrevisKindFileMissing" xml:space="preserve">
+    <value>archivos de previs que faltan</value>
+  </data>
+  <data name="PrevisKindPrevisOutdated" xml:space="preserve">
+    <value>previs desfasado</value>
+  </data>
+  <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
+    <value>referencias de previs de un plugin inferior</value>
+  </data>
 </root>

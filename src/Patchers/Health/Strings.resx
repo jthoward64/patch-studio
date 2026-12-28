@@ -873,4 +873,13 @@
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>deleted references still in previs</value>
   </data>
+  <data name="PrevisKindFileMissing" xml:space="preserve">
+    <value>missing previs files</value>
+  </data>
+  <data name="PrevisKindPrevisOutdated" xml:space="preserve">
+    <value>outdated previs</value>
+  </data>
+  <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
+    <value>previs references from a lower plugin</value>
+  </data>
 </root>

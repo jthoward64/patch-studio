@@ -873,4 +873,13 @@
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>previs 中仍有已删除的引用</value>
   </data>
+  <data name="PrevisKindFileMissing" xml:space="preserve">
+    <value>缺失的 previs 文件</value>
+  </data>
+  <data name="PrevisKindPrevisOutdated" xml:space="preserve">
+    <value>过时的 previs</value>
+  </data>
+  <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
+    <value>来自较低 plugin 的 previs 引用</value>
+  </data>
 </root>

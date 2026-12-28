@@ -3,7 +3,7 @@
 
 namespace PatchStudio.Contract;
 
-/// <summary>What is wrong with a cell's precombined meshes.</summary>
+/// <summary>What is wrong with a cell's precombined meshes or previs.</summary>
 public enum PrevisFaultKind
 {
     /// <summary>The cell comes from a light plugin and has precombined meshes, which the game may not load.</summary>
@@ -56,4 +56,19 @@ public enum PrevisFaultKind
 
     /// <summary>The cell pairs a precombined mesh with other references than the plugin of the mod installing it does.</summary>
     ReferencesDiffer,
+
+    /// <summary>The previs file of the cell's cluster is missing.</summary>
+    PrevisMissing,
+
+    /// <summary>The cell's precombines, from the blamed plugin, are newer than its cluster's previs.</summary>
+    PrevisOlder,
+
+    /// <summary>The cluster's previs was built without the blamed plugin, whose precombines the cell uses.</summary>
+    PrevisForOther,
+
+    /// <summary>The blamed plugin changes the cell's landscape since its cluster's previs was built.</summary>
+    LandAfterPrevis,
+
+    /// <summary>The blamed plugin's previs lists no references over a version that does, which the game then takes from it.</summary>
+    PrevisFromBelow,
 }

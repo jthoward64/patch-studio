@@ -40,7 +40,7 @@ internal static class PrevisScan
             .GroupBy(c => c.Cell)
             .Select(g => new PrevisCell(g.Key, g.First().World, g.First().Grid, [.. g.Select(c => c.Version)]))
             .ToList();
-        HashSet<FormKey> wanted = [.. cells.SelectMany(c => c.Versions).SelectMany(v => v.References).Select(r => r.Reference)];
+        HashSet<FormKey> wanted = [.. cells.SelectMany(c => c.Versions).SelectMany(v => v.References).Select(r => r.Reference), .. cells.SelectMany(PrevisTomeRules.FromBelow)];
         HashSet<FormKey> overridden = [.. firsts.SelectMany(f => f.Read.Overridden)];
         HashSet<FormKey> shown = [.. cells.SelectMany(c => c.Versions[^1].Previs)];
         var seconds = Each(active, plugin => Second(reader, plugin, wanted, overridden, shown));
@@ -54,13 +54,19 @@ internal static class PrevisScan
             references,
             firsts.SelectMany(f => f.Read.Combinable).ToHashSet(),
             seconds.SelectMany(s => s.Read.Bases).GroupBy(b => b.Base).ToDictionary(g => g.Key, g => (IReadOnlyList<PrevisBaseVersion>)[.. g.Select(b => b.Version)]),
-            firsts.ToDictionary(f => f.Plugin, f => f.Read.Plugin),
+            Indexed(firsts.Select(f => (f.Plugin, f.Read.Plugin))),
             data.LoadOrder.Official.ToHashSet(),
             seconds.SelectMany(s => s.Read.Shown.Select(r => (r.Reference, r.Deleted, s.Plugin))).GroupBy(r => r.Reference).Select(g => g.Last()).Where(r => r.Deleted)
                 .ToDictionary(r => r.Reference, r => r.Plugin),
-            path => Mesh(data, stems, path),
+            path => File(data, stems, path),
             (reference, plugin) => opened.Same(comparison, reference, references[reference][0].Plugin, plugin));
         return PrevisRules.Of(load);
+    }
+
+    private static Dictionary<ModKey, PrevisPlugin> Indexed(IEnumerable<(ModKey Key, PrevisPlugin Plugin)> plugins)
+    {
+        var next = 0;
+        return plugins.ToDictionary(p => p.Key, p => p.Plugin.Light ? p.Plugin : p.Plugin with { Index = next++ });
     }
 
     private static List<(ModKey Plugin, T Read)> Each<T>(List<ModKey> active, Func<ModKey, T> read)
@@ -82,7 +88,7 @@ internal static class PrevisScan
         var mod = (IFallout4ModGetter)opened;
         var header = new PrevisPlugin(
             plugin.Type != ModType.Plugin || mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Master), mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Small),
-            mod.ModHeader.MasterReferences.Select(m => m.Master).ToHashSet(),
+            [.. mod.ModHeader.MasterReferences.Select(m => m.Master)],
             data.TryGet(plugin.FileName, out var file) ? file.Installed.Layer.Root : null);
         List<(FormKey, FormKey?, P2Int?, PrevisCellVersion)> cells = [.. Cells(mod).Select(c => (c.Cell.FormKey, c.World, c.World is null ? null : c.Cell.Grid?.Point, Version(plugin, c.Cell)))];
         List<FormKey> combinable = [.. mod.Statics.Select(s => s.FormKey), .. mod.StaticCollections.Select(s => s.FormKey)];
@@ -93,7 +99,8 @@ internal static class PrevisScan
         plugin, (cell.MajorRecordFlagsRaw & Partial) != 0, (cell.MajorRecordFlagsRaw & NoPreVis) != 0, cell.PreCombinedFilesTimestamp ?? 0,
         cell.PreVisFilesTimestamp ?? 0, cell.CombinedMeshes is not null || cell.CombinedMeshReferences is not null, [.. cell.CombinedMeshes ?? []],
         [.. (cell.CombinedMeshReferences ?? []).Select(r => (r.Reference.FormKey, r.CombinedMesh))],
-        cell.Landscape is { } land ? new PrevisLand(land.FormKey, Date(land)) : null, [.. (cell.PhysicsReferences ?? []).Select(r => r.FormKey)]);
+        cell.Landscape is { } land ? new PrevisLand(land.FormKey, Date(land)) : null, [.. (cell.PhysicsReferences ?? []).Select(r => r.FormKey)],
+        cell.InPreVisFileOf.IsNull ? null : cell.InPreVisFileOf.FormKey);
 
     private sealed record SecondRead(List<(FormKey Reference, PrevisReferenceVersion Version)> References, List<(FormKey Base, PrevisBaseVersion Version)> Bases, List<(FormKey Reference, bool Deleted)> Shown);
 
@@ -142,7 +149,7 @@ internal static class PrevisScan
 
     private static ushort Date(IMajorRecordGetter record) => (ushort)(record.VersionControl & 0xFFFF);
 
-    private static PrevisMeshFile? Mesh(GameData data, Dictionary<string, ModKey> stems, string path) =>
+    private static PrevisMeshFile? File(GameData data, Dictionary<string, ModKey> stems, string path) =>
         !data.TryGet(path, out var file) ? null
         : data.LoosePath(path) is not null ? new PrevisMeshFile(true, [], file.Installed.Layer.Root)
         : new PrevisMeshFile(false, [.. ArchiveNames.Plugins(file.Installed.Path).Where(stems.ContainsKey).Select(n => stems[n])], file.Installed.Layer.Root);

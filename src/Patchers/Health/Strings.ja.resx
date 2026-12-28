@@ -873,4 +873,13 @@
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>previs に残る削除済み参照</value>
   </data>
+  <data name="PrevisKindFileMissing" xml:space="preserve">
+    <value>見つからない previs ファイル</value>
+  </data>
+  <data name="PrevisKindPrevisOutdated" xml:space="preserve">
+    <value>古い previs</value>
+  </data>
+  <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
+    <value>下位の plugin の previs 参照</value>
+  </data>
 </root>

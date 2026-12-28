@@ -480,6 +480,8 @@ internal sealed class SessionHistory
                 .Select(l => (Layer: l, Files: s.Frameworks.Layers.Unreported(l.Framework!)))
                 .Where(l => l.Files.Count > 0)
                 .Select(l => (l.Layer.Id, (Contract.Problem)new WrittenFilesDiffer(l.Layer.Name, l.Files))),
+            .. s.Project.Enabled(s.Frameworks.Order).Where(l => l.Run is not null)
+                .SelectMany(l => CellsSkipped.Of(l.Name, l.Run!.Settings).Select(p => (l.Id, (Contract.Problem)p))),
             .. s.Project.Enabled(s.Frameworks.Order).Select(l => (Layer: l, Edits: cannot.Of(s.Replay, l.Id)))
                 .Where(l => l.Edits.Count > 0)
                 .Select(l => (l.Layer.Id, (Contract.Problem)new LayerCannotExpress(

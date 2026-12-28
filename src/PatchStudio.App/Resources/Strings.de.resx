@@ -7992,6 +7992,15 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="HealthKindPrecombinedEdits" xml:space="preserve">
     <value>Edits an Referenzen in vorkombinierten Meshes</value>
   </data>
+  <data name="ProblemCellsSkipped" xml:space="preserve">
+    <value>{0} hat Zellen übersprungen ({1}). Sie oder Zellen in ihrer Nähe verwenden Datensätze aus Plugins, die nicht in der Ladereihenfolge sind: {2}</value>
+  </data>
+  <data name="ProblemCellsSkippedCenter" xml:space="preserve">
+    <value>{0} hat Außenzellen übersprungen ({1}). Die mittlere Zelle ihres 3-mal-3-Blocks gibt es nicht</value>
+  </data>
+  <data name="HealthKindCellsSkipped" xml:space="preserve">
+    <value>Übersprungene Zellen</value>
+  </data>
   <data name="PrecombinedReferences" xml:space="preserve">
     <value>In vorkombinierten Meshes: {0} von {1}. Änderungen an ihrem Aussehen sind im Spiel eventuell nicht zu sehen</value>
   </data>

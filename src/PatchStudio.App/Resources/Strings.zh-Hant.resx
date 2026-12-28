@@ -7992,6 +7992,15 @@
   <data name="HealthKindPrecombinedEdits" xml:space="preserve">
     <value>對預先合併網格中參照的修改項</value>
   </data>
+  <data name="ProblemCellsSkipped" xml:space="preserve">
+    <value>{0} 略過了儲存格（{1}）。它們或附近的儲存格使用了不在載入順序中的 plugin 的記錄：{2}</value>
+  </data>
+  <data name="ProblemCellsSkippedCenter" xml:space="preserve">
+    <value>{0} 略過了室外儲存格（{1}）。其 3×3 區塊的中心儲存格不存在</value>
+  </data>
+  <data name="HealthKindCellsSkipped" xml:space="preserve">
+    <value>略過的儲存格</value>
+  </data>
   <data name="PrecombinedReferences" xml:space="preserve">
     <value>在預先合併網格中：{0}/{1}。外觀變更在遊戲中可能看不到</value>
   </data>

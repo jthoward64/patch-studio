@@ -7992,6 +7992,15 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="HealthKindPrecombinedEdits" xml:space="preserve">
     <value>Modifications de références dans des maillages précombinés</value>
   </data>
+  <data name="ProblemCellsSkipped" xml:space="preserve">
+    <value>{0} a ignoré des cellules ({1}). Elles ou des cellules proches utilisent des enregistrements de plugins absents de l'ordre de chargement : {2}</value>
+  </data>
+  <data name="ProblemCellsSkippedCenter" xml:space="preserve">
+    <value>{0} a ignoré des cellules extérieures ({1}). La cellule centrale de leur bloc de 3 sur 3 n'existe pas</value>
+  </data>
+  <data name="HealthKindCellsSkipped" xml:space="preserve">
+    <value>Cellules ignorées</value>
+  </data>
   <data name="PrecombinedReferences" xml:space="preserve">
     <value>Dans des maillages précombinés : {0} sur {1}. Les changements d'apparence peuvent ne pas se voir en jeu</value>
   </data>

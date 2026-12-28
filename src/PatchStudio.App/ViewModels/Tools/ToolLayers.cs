@@ -89,9 +89,9 @@ internal sealed class ToolLayers(
         {
             problems([missing.Message]);
         }
-        catch (NothingMadeException)
+        catch (NothingMadeException nothing)
         {
-            problems([Formats.Format(Formats.ToolNothing, name)]);
+            problems([Formats.Format(Formats.ToolNothing, name), .. nothing.Why.Select(w => ProblemText.Of(w))]);
         }
         catch (ToolFailedException failed)
         {

@@ -7992,6 +7992,15 @@
   <data name="HealthKindPrecombinedEdits" xml:space="preserve">
     <value>事前結合メッシュ内のリファレンスの編集</value>
   </data>
+  <data name="ProblemCellsSkipped" xml:space="preserve">
+    <value>{0} はセルをスキップしました ({1})。それらのセルまたは近くのセルが、ロード順にない plugin のレコードを使用しています: {2}</value>
+  </data>
+  <data name="ProblemCellsSkippedCenter" xml:space="preserve">
+    <value>{0} は屋外のセルをスキップしました ({1})。3×3 ブロックの中央のセルが存在しません</value>
+  </data>
+  <data name="HealthKindCellsSkipped" xml:space="preserve">
+    <value>スキップされたセル</value>
+  </data>
   <data name="PrecombinedReferences" xml:space="preserve">
     <value>事前結合メッシュ内: {1}件中{0}件。見た目の変更はゲーム内で反映されない場合があります</value>
   </data>

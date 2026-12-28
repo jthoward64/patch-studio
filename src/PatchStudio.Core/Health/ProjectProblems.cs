@@ -49,6 +49,7 @@ public static class ProjectProblems
                 HealthLevel.Problem, $"{code}.{supersedes.Items[0].Reason}", problem, [.. onLayer, .. supersedes.Items.SelectMany(SubjectsOf).Distinct()])),
             WriterFailed or LayerCannotExpress => new(ProblemArea.Layers, new(HealthLevel.Problem, code, problem, onLayer)),
             WrittenFilesDiffer differ => new(ProblemArea.Layers, new(HealthLevel.Warning, code, problem, [.. onLayer, .. differ.Files.Select(f => new FileSubject(f))])),
+            CellsSkipped skipped => new(ProblemArea.Layers, new(HealthLevel.Warning, code, problem, [.. onLayer, .. skipped.Cells.Select(c => new RecordSubject(c, "Cell"))])),
             { Rule: { } rule } => new(ProblemArea.Rules, new(
                 HealthLevel.Warning, code, problem, rule.Source is { } source ? [new FileSubject(source.Path)] : [], new RemoveRule(rule))),
             CannotCreate create => new(ProblemArea.Records, new(HealthLevel.Problem, code, problem, [new RecordSubject(create.Record, create.RecordType)])),

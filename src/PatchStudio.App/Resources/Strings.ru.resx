@@ -7992,6 +7992,15 @@
   <data name="HealthKindPrecombinedEdits" xml:space="preserve">
     <value>Правки ссылок в предварительно объединённых сетках</value>
   </data>
+  <data name="ProblemCellsSkipped" xml:space="preserve">
+    <value>{0}: пропущены ячейки ({1}). Они или соседние ячейки используют записи из plugins, которых нет в порядке загрузки: {2}</value>
+  </data>
+  <data name="ProblemCellsSkippedCenter" xml:space="preserve">
+    <value>{0}: пропущены внешние ячейки ({1}). Центральной ячейки их блока 3 на 3 не существует</value>
+  </data>
+  <data name="HealthKindCellsSkipped" xml:space="preserve">
+    <value>Пропущенные ячейки</value>
+  </data>
   <data name="PrecombinedReferences" xml:space="preserve">
     <value>В предварительно объединённых сетках: {0} из {1}. Изменения внешнего вида могут быть не видны в игре</value>
   </data>

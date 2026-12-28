@@ -8046,6 +8046,15 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="HealthKindPrecombinedEdits" xml:space="preserve">
     <value>Edits to Precombined References</value>
   </data>
+  <data name="ProblemCellsSkipped" xml:space="preserve">
+    <value>{0} skipped cells ({1}). They or cells near them use records from plugins that are not in the load order: {2}</value>
+  </data>
+  <data name="ProblemCellsSkippedCenter" xml:space="preserve">
+    <value>{0} skipped outdoor cells ({1}). The center cell of their 3 by 3 block does not exist</value>
+  </data>
+  <data name="HealthKindCellsSkipped" xml:space="preserve">
+    <value>Skipped Cells</value>
+  </data>
   <data name="PrecombinedReferences" xml:space="preserve">
     <value>In precombined meshes: {0} of {1}. Changes to how they look may not show in game</value>
   </data>

@@ -560,6 +560,8 @@ internal static class Formats
     public static readonly CompositeFormat EntryRemoveNamed = CompositeFormat.Parse(Strings.EntryRemoveNamed);
     public static readonly CompositeFormat EntryGiveNamed = CompositeFormat.Parse(Strings.EntryGiveNamed);
     public static readonly CompositeFormat ProblemPrecombinedEdits = CompositeFormat.Parse(Strings.ProblemPrecombinedEdits);
+    public static readonly CompositeFormat ProblemCellsSkipped = CompositeFormat.Parse(Strings.ProblemCellsSkipped);
+    public static readonly CompositeFormat ProblemCellsSkippedCenter = CompositeFormat.Parse(Strings.ProblemCellsSkippedCenter);
     public static readonly CompositeFormat PrecombinedReferences = CompositeFormat.Parse(Strings.PrecombinedReferences);
 
     public static string Format(CompositeFormat format, params object?[] args) => string.Format(CultureInfo.CurrentCulture, format, args);

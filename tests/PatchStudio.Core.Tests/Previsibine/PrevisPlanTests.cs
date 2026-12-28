@@ -10,6 +10,8 @@ namespace PatchStudio.Core.Tests.Previsibine;
 /// <summary>Which cells a run reads for the cells asked for, and what it builds of each.</summary>
 public sealed class PrevisPlanTests
 {
+    private static readonly ModKey Gone = ModKey.FromFileName("Gone.esp");
+    private static readonly ModKey Lost = ModKey.FromFileName("Lost.esp");
     private static readonly ModKey Master = ModKey.FromFileName("Master.esm");
     private static readonly FormKey World = new(Master, 0x100);
     private static readonly FormKey Other = new(Master, 0x200);
@@ -22,7 +24,7 @@ public sealed class PrevisPlanTests
         var hall = Cell(null);
         Grid(World, -4, 4);
 
-        PrevisPlan.Of([hall], _places, _ => false).Jobs.ShouldBe([new PrevisJob(hall, true, true)]);
+        PrevisPlan.Of([hall], _places, _ => []).Jobs.ShouldBe([new PrevisJob(hall, true, true)]);
     }
 
     [Fact]
@@ -31,7 +33,7 @@ public sealed class PrevisPlanTests
         var at = Grid(World, -5, 5);
         Grid(Other, -5, 5);
 
-        var jobs = PrevisPlan.Of([at[(1, 0)]], _places, _ => false).Jobs.ToDictionary(j => j.Cell);
+        var jobs = PrevisPlan.Of([at[(1, 0)]], _places, _ => []).Jobs.ToDictionary(j => j.Cell);
 
         jobs.Count.ShouldBe(25);
         jobs[at[(1, 0)]].ShouldBe(new PrevisJob(at[(1, 0)], true, true));
@@ -45,9 +47,9 @@ public sealed class PrevisPlanTests
     {
         var at = Grid(World, -8, 8);
 
-        Centre(PrevisPlan.Of([at[(-2, 0)]], _places, _ => false), at).ShouldBe((-3, 0));
-        Centre(PrevisPlan.Of([at[(2, -4)]], _places, _ => false), at).ShouldBe((3, -3));
-        Centre(PrevisPlan.Of([at[(-1, 1)]], _places, _ => false), at).ShouldBe((0, 0));
+        Centre(PrevisPlan.Of([at[(-2, 0)]], _places, _ => []), at).ShouldBe((-3, 0));
+        Centre(PrevisPlan.Of([at[(2, -4)]], _places, _ => []), at).ShouldBe((3, -3));
+        Centre(PrevisPlan.Of([at[(-1, 1)]], _places, _ => []), at).ShouldBe((0, 0));
     }
 
     [Fact]
@@ -56,9 +58,11 @@ public sealed class PrevisPlanTests
         var at = Grid(World, -8, 8);
         var hall = Cell(null);
 
-        var plan = PrevisPlan.Of([at[(0, 0)], at[(6, 0)], hall], _places, c => c == at[(-2, 2)] || c == hall);
+        var plan = PrevisPlan.Of([at[(0, 0)], at[(6, 0)], hall], _places, c => c == at[(-2, 2)] ? [Gone] : c == hall ? [Gone, Lost] : []);
 
-        plan.Dropped.ShouldBe([at[(0, 0)], hall], ignoreOrder: true);
+        plan.Skipped.Keys.ShouldBe([at[(0, 0)], hall], ignoreOrder: true);
+        plan.Skipped[at[(0, 0)]].ShouldBe([Gone]);
+        plan.Skipped[hall].ShouldBe([Gone, Lost]);
         plan.Jobs.Where(j => j.Precombine).Select(j => j.Cell).ShouldBe([at[(6, 0)]]);
     }
 
@@ -68,9 +72,11 @@ public sealed class PrevisPlanTests
         var at = Grid(World, -4, 4);
         _places.Remove(at[(0, 0)]);
 
-        var plan = PrevisPlan.Of([at[(1, 1)]], _places, _ => false);
+        var plan = PrevisPlan.Of([at[(1, 1)]], _places, _ => []);
 
-        (plan.Jobs.Count, plan.Dropped.Single()).ShouldBe((0, at[(1, 1)]));
+        plan.Jobs.ShouldBeEmpty();
+        plan.Skipped.ShouldHaveSingleItem().Key.ShouldBe(at[(1, 1)]);
+        plan.Skipped[at[(1, 1)]].ShouldBeEmpty();
     }
 
     private static (int, int) Centre(PrevisPlan plan, Dictionary<(int, int), FormKey> at)

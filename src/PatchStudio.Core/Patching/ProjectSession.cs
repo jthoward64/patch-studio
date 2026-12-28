@@ -684,7 +684,7 @@ public sealed class ProjectSession
     public ReplayResult Retype(IReadOnlyCollection<string> layers, string target) => _history.Retype(layers, target);
 
     /// <summary>What is wrong with the enabled layers, each with its layer's ID: what they stand in for that is still active, frameworks that
-    /// failed to write them, files written unreported, and Edits their writers cannot express, which the export leaves out.</summary>
+    /// failed to write them, files written unreported, cells left unbuilt, and Edits their writers cannot express, which the export leaves out.</summary>
     public IReadOnlyList<(string Layer, Problem Problem)> LayerProblems => _history.LayerProblems(_history.State);
 
     /// <summary>Takes back the places in its plugins of forms the project no longer has, in any layer, so new forms may take them.</summary>

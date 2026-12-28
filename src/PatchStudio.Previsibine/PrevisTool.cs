@@ -20,6 +20,7 @@ namespace PatchStudio.Previsibine;
 public sealed class PrevisTool(string name, PrevisCells cells) : ITool
 {
     private string _plugin = "";
+    private IReadOnlyList<TableRow> _skipped = [];
 
     /// <summary>What its layers name their generator by.</summary>
     public static string Made { get; } = ToolGenerator.Of(ToolKind.Previsibine);
@@ -37,18 +38,22 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
 
     public string Version => Current;
 
-    public IReadOnlyDictionary<string, object> Settings => new Dictionary<string, object>(StringComparer.Ordinal)
+    public IReadOnlyDictionary<string, object> Settings
     {
-        [CellsSetting] = cells.ToString(),
-        [LayerRun.PluginSetting] = _plugin,
-    };
+        get
+        {
+            var settings = new Dictionary<string, object>(StringComparer.Ordinal) { [CellsSetting] = cells.ToString(), [LayerRun.PluginSetting] = _plugin };
+            if (_skipped.Count > 0)
+            {
+                settings[CellsSkipped.Setting] = _skipped;
+            }
+            return settings;
+        }
+    }
 
     public ModlistShown Shown => ModlistShown.Below;
 
     public ToolReads Reads => ToolReads.NotedAndRecords;
-
-    /// <summary>Lines of the log naming cells asked for and left as they are.</summary>
-    public const string Dropped = "dropped";
 
     public ToolRecords Run(ToolRun run)
     {
@@ -76,14 +81,11 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
             var known = mods.Select((m, i) => (m.ModKey, i)).ToDictionary(p => p.ModKey, p => p.i);
             var named = new Dictionary<FormKey, IReadOnlySet<ModKey>>();
             IReadOnlySet<ModKey> Named(FormKey cell) => named.TryGetValue(cell, out var plugins) ? plugins : named[cell] = reader.Plugins(cell);
-            var plan = PrevisPlan.Of(wanted, places, c => !Named(c).All(known.ContainsKey));
-            foreach (var cell in plan.Dropped)
-            {
-                run.Log?.Add($"{Dropped} {cell}");
-            }
+            var plan = PrevisPlan.Of(wanted, places, c => Named(c).Where(m => !known.ContainsKey(m)));
+            _skipped = CellsSkipped.Rows(plan.Skipped);
             if (plan.Jobs.Count == 0)
             {
-                throw new NothingMadeException("no cell to build");
+                throw new NothingMadeException("no cell to build") { Why = CellsSkipped.Of(name, Settings) };
             }
             run.Cancel.ThrowIfCancellationRequested();
             // the game takes number 0 for its own main file and looks for any other among every plugin

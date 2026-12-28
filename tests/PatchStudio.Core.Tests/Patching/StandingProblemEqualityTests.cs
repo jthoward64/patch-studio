@@ -19,6 +19,7 @@ public sealed class StandingProblemEqualityTests
         () => new PluginsAfterProject(Plugin, [ModKey.FromFileName("B.esp")]),
         () => new LayerCannotExpress("L", new WriterInfo("w", "W"), [new Edit(new FormKey(Plugin, 0x800), new SetName("X"))]),
         () => new PrecombinedEdits([new FormKey(Plugin, 0x800)], 1),
+        () => new CellsSkipped("L", [new FormKey(Plugin, 0x800)], [Plugin]),
         () => new WrittenFilesDiffer("L", ["a.ini"]),
         () => new LayerSupersedes("L", [new Superseded(SupersededKind.Plugin, "B.esp", SupersededReason.Imported)], 3),
     ];

@@ -7992,6 +7992,15 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="HealthKindPrecombinedEdits" xml:space="preserve">
     <value>Ediciones de referencias en mallas precombinadas</value>
   </data>
+  <data name="ProblemCellsSkipped" xml:space="preserve">
+    <value>{0} omitió celdas ({1}). Ellas o celdas cercanas usan registros de plugins que no están en el orden de carga: {2}</value>
+  </data>
+  <data name="ProblemCellsSkippedCenter" xml:space="preserve">
+    <value>{0} omitió celdas exteriores ({1}). La celda central de su bloque de 3 por 3 no existe</value>
+  </data>
+  <data name="HealthKindCellsSkipped" xml:space="preserve">
+    <value>Celdas omitidas</value>
+  </data>
   <data name="PrecombinedReferences" xml:space="preserve">
     <value>En mallas precombinadas: {0} de {1}. Es posible que los cambios de aspecto no se vean en el juego</value>
   </data>

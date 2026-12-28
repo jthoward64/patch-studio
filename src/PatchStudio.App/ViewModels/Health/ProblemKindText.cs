@@ -30,6 +30,7 @@ internal static class ProblemKindText
         nameof(TraitsFailed) => Strings.HealthKindTraitsFailed,
         nameof(RuleWithoutTargets) => Strings.HealthKindNoTargets,
         nameof(PrecombinedEdits) => Strings.HealthKindPrecombinedEdits,
+        nameof(CellsSkipped) => Strings.HealthKindCellsSkipped,
         nameof(CannotCreate) => Strings.HealthKindCannotCreate,
         _ => null,
     };

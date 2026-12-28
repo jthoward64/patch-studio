@@ -91,6 +91,36 @@ public sealed class PrevisToolTests
     }
 
     [Fact]
+    public void ACellUsingAPluginOutsideTheLoadOrderIsAWarningUntilABuildSkipsNone()
+    {
+        using var tree = new TempTree();
+        var (session, hall, den) = Open(tree);
+        var gone = new FormKey(ModKey.FromFileName("Gone.esp"), 0x800);
+        session.Do([new AddRule(new Edit(hall, new SetLink(RecordLink.Location, gone)))]);
+        var skipped = new CellsSkipped("Previs", [hall], [gone.ModKey]);
+
+        Should.Throw<NothingMadeException>(() => Run(session, PrevisCells.Project)).Why.ShouldBe([skipped]);
+
+        if (Run(session, PrevisCells.All) is not { } output)
+        {
+            return;
+        }
+        output.Records.Stored.Select(c => c.FormKey).ShouldBe([den]);
+        Take(session, output);
+        ProjectFolder.Create(tree.Path("saved"), session.Project);
+        var reopened = new ProjectSession(session.Records.Data, ProjectFolder.Load(tree.Path("saved")).Unwrap().Project, session.LayerRoot, []);
+        foreach (var open in new[] { session, reopened })
+        {
+            open.LayerProblems.Where(p => p.Problem is CellsSkipped).ShouldBe([("p", skipped)]);
+        }
+
+        session.Activate(session.Project.Layers[0].Id);
+        session.Do([new AddRule(new Edit(hall, new SetLink(RecordLink.Location, null)))]);
+        session.Rerun("p", Run(session, PrevisCells.All, "p")!.Step());
+        session.LayerProblems.ShouldNotContain(p => p.Problem is CellsSkipped);
+    }
+
+    [Fact]
     public void ALayerIsOutOfDateOnceACellBelowChangesOrTheProjectsPluginHasAnotherName()
     {
         using var tree = new TempTree();
@@ -138,12 +168,12 @@ public sealed class PrevisToolTests
         session.Generate("p", step).Problems.ShouldBeEmpty();
     }
 
-    private static ToolOutput? Run(ProjectSession session, PrevisCells cells)
+    private static ToolOutput? Run(ProjectSession session, PrevisCells cells, string? again = null)
     {
         try
         {
             return new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache"))
-                .Run(new PrevisTool("Previs", cells), cancel: TestContext.Current.CancellationToken);
+                .Run(new PrevisTool("Previs", cells), again, cancel: TestContext.Current.CancellationToken);
         }
         catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
         {

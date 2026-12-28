@@ -16,33 +16,32 @@ public static class PrevisPlugin
     /// <summary>Writes it.</summary>
     /// <param name="masters">What the run's form ids are numbered by; the last is the plugin.</param>
     /// <param name="links">The load order the cells were read from.</param>
-    /// <param name="cells">The cells the run was given, in its order, each with whether it was built.</param>
-    /// <param name="output">What the run made.</param>
+    /// <param name="built">The cells the run built, in its order.</param>
+    /// <param name="output">What it says of each.</param>
     /// <param name="day">When it was built, stamped as PCMB and VISI.</param>
     /// <returns>The plugin's bytes.</returns>
     /// <exception cref="ArgumentException">The output is not of those cells.</exception>
     public static byte[] Write(
-        PrevisMasters masters, ILinkCache<IFallout4Mod, IFallout4ModGetter> links, IReadOnlyList<(FormKey Cell, bool Build)> cells, PrevisOutput output, DateOnly day)
+        PrevisMasters masters, ILinkCache<IFallout4Mod, IFallout4ModGetter> links, IReadOnlyList<FormKey> built, IReadOnlyList<PrevisCellRecords> output, DateOnly day)
     {
         ArgumentNullException.ThrowIfNull(masters);
         ArgumentNullException.ThrowIfNull(links);
-        ArgumentNullException.ThrowIfNull(cells);
+        ArgumentNullException.ThrowIfNull(built);
         ArgumentNullException.ThrowIfNull(output);
-        var built = cells.Where(c => c.Build).Select(c => c.Cell).ToList();
-        if (built.Count != output.Cells.Count || built.Zip(output.Cells).Any(p => p.First.ID != p.Second.FormId))
+        if (built.Count != output.Count || built.Zip(output).Any(p => masters.Of(p.First) != p.Second.FormId))
         {
             throw new ArgumentException("the output is not of the cells built", nameof(output));
         }
         var mod = new Fallout4Mod(masters.Order[^1], Fallout4Release.Fallout4);
         var stamp = PrevisStamp.Of(day);
-        foreach (var (key, made) in built.Zip(output.Cells))
+        foreach (var (key, made) in built.Zip(output))
         {
             var cell = (Cell)links.ResolveContext<ICell, ICellGetter>(key).GetOrAddAsOverride(mod);
             if (made.Combined is { } meshes)
             {
                 cell.PreCombinedFilesTimestamp = stamp;
-                cell.CombinedMeshes.SetTo(meshes.Select(m => m.Key));
-                cell.CombinedMeshReferences.SetTo(meshes.SelectMany(m => m.Refs.Select(r => new CellCombinedMeshReference { Reference = new FormLink<IPlacedObjectGetter>(masters.Key(r)), CombinedMesh = m.Key })));
+                cell.CombinedMeshes = [.. meshes.Select(m => m.Key)];
+                cell.CombinedMeshReferences = [.. meshes.SelectMany(m => m.Refs.Select(r => new CellCombinedMeshReference { Reference = new FormLink<IPlacedThingGetter>(masters.Key(r)), CombinedMesh = m.Key }))];
             }
             if (made.Physics is { } physics)
             {
@@ -51,7 +50,7 @@ public static class PrevisPlugin
             }
             if (made.InTomeOf is { } centre)
             {
-                cell.InPreVisFileOf.SetTo(cells.Single(c => c.Cell.ID == centre).Cell);
+                cell.InPreVisFileOf.SetTo(masters.Key(centre));
             }
         }
         mod.ModHeader.MasterReferences.SetTo(masters.Order.Take(masters.Order.Count - 1).Select(m => new MasterReference { Master = m }));

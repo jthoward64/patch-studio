@@ -3,7 +3,7 @@
 
 namespace PatchStudio.Previsibine;
 
-/// <summary>What a reference's record says that keeps it out of combined meshes.</summary>
+/// <summary>What a reference's record says beside its placement.</summary>
 [Flags]
 public enum PrevisFacts
 {
@@ -16,4 +16,7 @@ public enum PrevisFacts
 
     /// <summary>A COBJ creates the base and the reference lies in a workbench's buildable area.</summary>
     Workshop = 32,
+
+    /// <summary>A door that leads to another place.</summary>
+    LoadDoor = 64,
 }

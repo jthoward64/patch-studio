@@ -85,12 +85,8 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
             var masters = new PrevisMasters([.. plan.Jobs.SelectMany(j => Named(j.Cell)).Concat(loadAfter).Distinct().OrderBy(m => installed[m]), Plugin]);
             var read = plan.Jobs.Select(j => reader.Read(j.Cell, j.Precombine, j.Previs, masters)).ToList();
             run.Cancel.ThrowIfCancellationRequested();
-            var output = PrevisRun.Run(Plugin.FileName, read, path => ReadFile(run.Data!, path));
-            foreach (var file in output.Files)
-            {
-                Write(run.Output, file.Path, file.Bytes);
-            }
-            Write(run.Output, Plugin.FileName, PrevisPlugin.Write(masters, links, [.. plan.Jobs.Select(j => (j.Cell, j.Built))], output, DateOnly.FromDateTime(DateTime.Now)));
+            var output = PrevisRun.Run(Plugin.FileName, read, path => Find(run.Data!, path), run.Output, run.Cancel);
+            File.WriteAllBytes(Path.Combine(run.Output, Plugin.FileName), PrevisPlugin.Write(masters, links, [.. plan.Jobs.Where(j => j.Built).Select(j => j.Cell)], output, DateOnly.FromDateTime(DateTime.Now)));
             return ToolRecords.None;
         }
         finally
@@ -103,16 +99,9 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
     }
 
     // the data folder ignores case, as the game does
-    private static byte[]? ReadFile(string data, string path)
+    private static string? Find(string data, string path)
     {
         var full = Path.Combine(data, path.Replace('\\', '/'));
-        return File.Exists(full) ? File.ReadAllBytes(full) : null;
-    }
-
-    private static void Write(string folder, string path, ReadOnlyMemory<byte> bytes)
-    {
-        var target = Path.Combine(folder, path.Replace('\\', '/'));
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        File.WriteAllBytes(target, bytes.Span);
+        return File.Exists(full) ? full : null;
     }
 }

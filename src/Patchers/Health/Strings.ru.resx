@@ -832,7 +832,7 @@
     <value>{0} отключает предобъединённые меши или previs ячеек ({1}): {2}. Возможно, так задумано.</value>
   </data>
   <data name="PrevisLightPlugin" xml:space="preserve">
-    <value>{0} — лёгкий plugin, дающий ячейкам предобъединённые меши, которые игра из него не загружает ({1}).</value>
+    <value>{0}: лёгкий plugin, дающий ячейкам предобъединённые меши, которые игра из него не загружает ({1}).</value>
   </data>
   <data name="PrevisKindOff" xml:space="preserve">
     <value>previs отключён</value>

@@ -33,11 +33,11 @@ public sealed class PrevisPlanTests
 
         var jobs = PrevisPlan.Of([at[(1, 0)]], _places, _ => false).Jobs.ToDictionary(j => j.Cell);
 
-        jobs.Count.ShouldBe(49);
+        jobs.Count.ShouldBe(25);
         jobs[at[(1, 0)]].ShouldBe(new PrevisJob(at[(1, 0)], true, true));
         jobs.Values.Count(j => j.Previs).ShouldBe(9);
         jobs.Values.Where(j => j.Previs).Select(j => _places[j.Cell]).ShouldAllBe(p => p!.World == World && Math.Abs(p.X) <= 1 && Math.Abs(p.Y) <= 1);
-        jobs.Values.Select(j => _places[j.Cell]).ShouldAllBe(p => p!.World == World && Math.Abs(p.X) <= 3 && Math.Abs(p.Y) <= 3);
+        jobs.Values.Select(j => _places[j.Cell]).ShouldAllBe(p => p!.World == World && Math.Abs(p.X) <= 2 && Math.Abs(p.Y) <= 2);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class PrevisPlanTests
         var at = Grid(World, -8, 8);
         var hall = Cell(null);
 
-        var plan = PrevisPlan.Of([at[(0, 0)], at[(6, 0)], hall], _places, c => c == at[(-3, 3)] || c == hall);
+        var plan = PrevisPlan.Of([at[(0, 0)], at[(6, 0)], hall], _places, c => c == at[(-2, 2)] || c == hall);
 
         plan.Dropped.ShouldBe([at[(0, 0)], hall], ignoreOrder: true);
         plan.Jobs.Where(j => j.Precombine).Select(j => j.Cell).ShouldBe([at[(6, 0)]]);

@@ -38,11 +38,23 @@ public sealed class PrevisPluginTests
     }
 
     [Fact]
-    public void CellsSharingAnIdWithoutTheirPluginAreRefusedBeforeTheRun()
+    public void CellsOfTwoPluginsWithTheSameIdEachGetTheirOwnFiles()
     {
-        static PrevisCell Cell(string plugin) => new(0xDE24, plugin, null, [], [], [], [], Precombine: true, Previs: true);
+        static PrevisCell Cell(uint id, string plugin) => new(id, plugin, null, [], [], [], [], Precombine: true, Previs: false);
+        using var tree = new TempTree();
 
-        Should.Throw<ArgumentException>(() => PrevisRun.Run("Previs.esp", [Cell("A.esm"), Cell("B.esm")], _ => null)).Message.ShouldContain("DE24");
+        var output = PrevisRun.Run("Previs.esp", [Cell(0x00DE24, "A.esm"), Cell(0x0100_DE24, "B.esm")], _ => null, tree.Path("made"), TestContext.Current.CancellationToken);
+
+        output.Select(c => c.FormId).ShouldBe([0x00DE24u, 0x0100_DE24u]);
+    }
+
+    [Fact]
+    public void OutputOfAnotherPluginsCellWithTheSameIdIsRefused()
+    {
+        var masters = new PrevisMasters([_master.ModKey, _mod.ModKey, Patch]);
+
+        Should.Throw<ArgumentException>(() => PrevisPlugin.Write(
+            masters, Links, [new FormKey(_mod.ModKey, 0xDE24)], [new PrevisCellRecords(0xDE24, null, [], [], null)], Day));
     }
 
     [Fact]
@@ -59,10 +71,10 @@ public sealed class PrevisPluginTests
         over.Temporary.AddRange([new PlacedObject(a.FormKey, Fallout4Release.Fallout4) { Base = a.Base }, b]);
         _mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [over] }] });
         var masters = new PrevisMasters([_master.ModKey, _mod.ModKey, Patch]);
-        var output = new PrevisOutput([], [new PrevisCellRecords(cell.FormKey.ID, [new PrevisMesh(0xABCD, [masters.Of(a.FormKey)])], [], [masters.Of(b.FormKey)], null)], []);
+        var output = new[] { new PrevisCellRecords(masters.Of(cell.FormKey), [new PrevisMesh(0xABCD, [masters.Of(a.FormKey)])], [], [masters.Of(b.FormKey)], null) };
 
         using var tree = new TempTree();
-        using var read = Read(tree, PrevisPlugin.Write(masters, Links, [(cell.FormKey, true)], output, Day));
+        using var read = Read(tree, PrevisPlugin.Write(masters, Links, [cell.FormKey], output, Day));
 
         read.ModHeader.MasterReferences.Select(m => m.Master).ShouldBe([_master.ModKey, _mod.ModKey]);
         var written = read.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).Single();
@@ -90,10 +102,10 @@ public sealed class PrevisPluginTests
         world.TopCell = new Cell(_master);
         world.TopCell.Persistent.Add(new PlacedObject(_master));
         var masters = new PrevisMasters([_master.ModKey, _mod.ModKey, Patch]);
-        var output = new PrevisOutput([], [new PrevisCellRecords(side.FormKey.ID, null, [], [], centre.FormKey.ID)], []);
+        var output = new[] { new PrevisCellRecords(masters.Of(side.FormKey), null, [], [], masters.Of(centre.FormKey)) };
 
         using var tree = new TempTree();
-        using var read = Read(tree, PrevisPlugin.Write(masters, Links, [(centre.FormKey, false), (side.FormKey, true)], output, Day));
+        using var read = Read(tree, PrevisPlugin.Write(masters, Links, [side.FormKey], output, Day));
 
         read.ModHeader.MasterReferences.Select(m => m.Master).ShouldBe([_master.ModKey, _mod.ModKey]);
         var ws = read.Worldspaces.Single();

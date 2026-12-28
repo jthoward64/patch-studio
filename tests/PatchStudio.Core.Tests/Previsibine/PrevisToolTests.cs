@@ -119,7 +119,7 @@ public sealed class PrevisToolTests
     private static void Precombined(Cell cell, PlacedObject placed)
     {
         cell.PreCombinedFilesTimestamp = 0x3000;
-        cell.CombinedMeshes.Add(0xABCD);
-        cell.CombinedMeshReferences.Add(new CellCombinedMeshReference { Reference = placed.ToLink<IPlacedThingGetter>(), CombinedMesh = 0xABCD });
+        cell.CombinedMeshes = [0xABCD];
+        cell.CombinedMeshReferences = [new CellCombinedMeshReference { Reference = placed.ToLink<IPlacedThingGetter>(), CombinedMesh = 0xABCD }];
     }
 }

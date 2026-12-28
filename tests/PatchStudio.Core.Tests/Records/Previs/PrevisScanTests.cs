@@ -44,6 +44,32 @@ public sealed class PrevisScanTests
         ], ignoreOrder: true);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnEmptyListOfPrecombinesIsToldFromNoneWhichTakesThoseFromBelow(bool empty)
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var hall = Hall(master.GetNextFormKey(), new PlacedObject(master));
+        master.Cells.Records.Add(Block(hall));
+        var mod = new Fallout4Mod(ModKey.FromFileName("Mod.esp"), Fallout4Release.Fallout4);
+        var over = new Cell(hall.FormKey, Fallout4Release.Fallout4) { Flags = hall.Flags, PreCombinedFilesTimestamp = Built };
+        if (empty)
+        {
+            (over.CombinedMeshes, over.CombinedMeshReferences) = ([], []);
+        }
+        mod.Cells.Records.Add(Block(over));
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        mod.WriteToBinary(tree.Path("game/Data/Mod.esp"));
+        tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n");
+
+        var faults = PrevisScan.Of(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))));
+
+        faults.Any(f => f.Kind == PrevisFaultKind.ReferencesFromBelow).ShouldBe(!empty);
+    }
+
     private static Cell Hall(FormKey key, PlacedObject placed) => new(key, Fallout4Release.Fallout4)
     {
         EditorID = "Hall",

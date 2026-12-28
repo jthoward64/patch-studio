@@ -6,19 +6,20 @@ using System.Runtime.InteropServices;
 
 namespace PatchStudio.Previsibine;
 
-/// <summary>previsibine's C API, <c>external/previsibine-generator/crates/previsibine-ffi/include/pvb.h</c>.</summary>
+/// <summary>previsibine's C API, <c>external/previsibine-generator/crates/previsibine-ffi/src/lib.rs</c>.</summary>
 internal static unsafe partial class Native
 {
     public const uint KindStatic = 0;
     public const uint KindStaticCollection = 1;
     public const uint KindFurniture = 2;
     public const uint KindOther = 3;
+    public const uint KindDoor = 4;
 
     [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
     [LibraryImport("pvb", EntryPoint = "pvb_run")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool Run(PvbStr plugin, PvbCell* cells, nuint cellCount, PvbAssets* assets, nint* result, nint* error);
+    public static partial bool Run(PvbStr plugin, PvbCell* cells, nuint cellCount, PvbAssets* assets, PvbSink* files, PvbOption* options, nuint optionCount, PvbPrevious* previous, nint* result, nint* error);
 
     [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
     [LibraryImport("pvb", EntryPoint = "pvb_result_output")]
@@ -73,6 +74,7 @@ internal static unsafe partial class Native
         public uint Facts;
         public uint* Linked;
         public nuint LinkedCount;
+        public uint Room;
     }
 
     public struct PvbMarker
@@ -134,6 +136,26 @@ internal static unsafe partial class Native
         public nuint Len;
     }
 
+    public struct PvbSink
+    {
+        public nint Ctx;
+        public delegate* unmanaged[Cdecl]<nint, PvbFile, byte> Write;
+        public PvbAssets Written;
+    }
+
+    public struct PvbOption
+    {
+        public PvbStr Name;
+        public PvbStr Value;
+    }
+
+    public struct PvbPrevious
+    {
+        public byte* State;
+        public nuint StateLen;
+        public PvbAssets Output;
+    }
+
     public struct PvbMesh
     {
         public uint Key;
@@ -164,11 +186,11 @@ internal static unsafe partial class Native
 
     public struct PvbOutput
     {
-        public PvbFile* Files;
-        public nuint FileCount;
         public PvbCellOut* Cells;
         public nuint CellCount;
-        public uint* Unnamed;
-        public nuint UnnamedCount;
+        public PvbStr* Kept;
+        public nuint KeptCount;
+        public byte* State;
+        public nuint StateLen;
     }
 }

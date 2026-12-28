@@ -24,13 +24,13 @@ public sealed class HealthPatcherTests
         var skyrim = (BuiltPatchers.Open("health", skyrimModlist), skyrimModlist);
         var fallout = (BuiltPatchers.Open("health", falloutModlist), falloutModlist);
 
-        foreach (var ((session, modlist), only) in new[] { (skyrim, Array.Empty<string>()), (fallout, ["scripts", "loose", "assets"]) })
+        foreach (var ((session, modlist), only) in new[] { (skyrim, Array.Empty<string>()), (fallout, ["scripts", "loose", "assets", "previs"]) })
         {
             session.Traits.ShouldBeEmpty();
             session.Recipes.ShouldBeEmpty();
             session.HealthChecks.Select(c => c.Info.Name).ShouldBe(["plugins", "archives", "installed", "extender", "light", "links", "dirty", "stale", "outside", "tools", "merges", "regressions", "facegen", "bodyslide", "poorfit", "defender", "voices", .. only, "patchers", "frameworks", "output", "layers", "rules", "records"]);
             session.HealthChecks.Select(c => c.Info.Name).ShouldBeUnique();
-            session.HealthChecks.Where(c => !c.Live).Select(c => c.Info.Name).ShouldBe(["light", "links", "dirty", "facegen", "poorfit", "voices", .. only.Where(n => n is "assets")]);
+            session.HealthChecks.Where(c => !c.Live).Select(c => c.Info.Name).ShouldBe(["light", "links", "dirty", "facegen", "poorfit", "voices", .. only.Where(n => n is "assets" or "previs")]);
             session.HealthChecks.ShouldAllBe(c => c.RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject())).Findings.Count == 0);
         }
     }

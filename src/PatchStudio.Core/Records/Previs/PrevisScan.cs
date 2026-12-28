@@ -87,8 +87,8 @@ internal static class PrevisScan
 
     private static PrevisCellVersion Version(ModKey plugin, ICellGetter cell) => new(
         plugin, (cell.MajorRecordFlagsRaw & Partial) != 0, (cell.MajorRecordFlagsRaw & NoPreVis) != 0, cell.PreCombinedFilesTimestamp ?? 0,
-        cell.PreVisFilesTimestamp ?? 0, cell.CombinedMeshes.Count > 0 || cell.CombinedMeshReferences.Count > 0, [.. cell.CombinedMeshes],
-        [.. cell.CombinedMeshReferences.Select(r => (r.Reference.FormKey, r.CombinedMesh))],
+        cell.PreVisFilesTimestamp ?? 0, cell.CombinedMeshes is not null || cell.CombinedMeshReferences is not null, [.. cell.CombinedMeshes ?? []],
+        [.. (cell.CombinedMeshReferences ?? []).Select(r => (r.Reference.FormKey, r.CombinedMesh))],
         cell.Landscape is { } land ? new PrevisLand(land.FormKey, Date(land)) : null);
 
     private sealed record SecondRead(List<(FormKey Reference, PrevisReferenceVersion Version)> References, List<(FormKey Base, PrevisBaseVersion Version)> Bases);

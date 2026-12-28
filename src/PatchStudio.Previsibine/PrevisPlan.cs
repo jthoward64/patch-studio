@@ -28,8 +28,8 @@ public sealed record PrevisPlan(IReadOnlyList<PrevisJob> Jobs, IReadOnlyList<For
         return new([.. JobsOf(kept, places, grid)], [.. asked.Except(kept)]);
     }
 
-    // previsibine reads a cluster from the cells this far from its centre
-    private const int Around = 3;
+    // previsibine reads a cluster from its cells and the ring around them
+    private const int Around = 2;
 
     private static IReadOnlyList<FormKey>? Reads(FormKey cell, IReadOnlyDictionary<FormKey, PrevisPlace?> places, Dictionary<PrevisPlace, FormKey> grid)
     {

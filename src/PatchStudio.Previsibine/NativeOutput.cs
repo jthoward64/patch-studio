@@ -6,12 +6,7 @@ namespace PatchStudio.Previsibine;
 /// <summary>A run's output copied out of the memory its result owns.</summary>
 internal static unsafe class NativeOutput
 {
-    public static PrevisOutput Copy(Native.PvbOutput* output)
-    {
-        var files = Span(output->Files, output->FileCount).ToArray().Select(f => new PrevisFile(f.Path.Text(), Span(f.Data, f.Len).ToArray())).ToList();
-        var cells = Span(output->Cells, output->CellCount).ToArray().Select(Cell).ToList();
-        return new PrevisOutput(files, cells, Span(output->Unnamed, output->UnnamedCount).ToArray());
-    }
+    public static IReadOnlyList<PrevisCellRecords> Copy(Native.PvbOutput* output) => [.. Span(output->Cells, output->CellCount).ToArray().Select(Cell)];
 
     private static PrevisCellRecords Cell(Native.PvbCellOut c)
     {

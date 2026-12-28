@@ -26,7 +26,11 @@ internal sealed class PrevisRunner(Func<ProjectSession?> session, ToolLayers lay
 
     bool ILayerBuilder.Builds(RulesLayer layer) => Made(layer);
 
-    Task ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch) => RunAsync(layer.Id, CellsOf(layer), batch);
+    async Task<bool> ILayerBuilder.BuildAsync(RulesLayer layer, CancellationToken batch)
+    {
+        await RunAsync(layer.Id, CellsOf(layer), batch).ConfigureAwait(true);
+        return false;
+    }
 
     /// <summary>Whether previsibine takes the project's game.</summary>
     public static bool Builds(ProjectSession open) => open.Records.Data.Source.Release == GameRelease.Fallout4;

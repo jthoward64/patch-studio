@@ -121,6 +121,45 @@ public sealed class PrevisCellReaderTests
     }
 
     [Fact]
+    public void CellsWorldspacesAndLinkedKeywordsAreNumberedByTheirPluginsPlaceInTheMasters()
+    {
+        var keyword = new Keyword(_mod);
+        _mod.Keywords.Add(keyword);
+        var world = Worldspace(_mod);
+        var cell = Exterior(_mod, world, 0, 0);
+        var placed = Place(_mod, cell, Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
+        placed.LinkedReferences.Add(new LinkedReferences { KeywordOrReference = keyword.ToLink<IKeywordLinkedReferenceGetter>(), Reference = placed.ToLink<IPlacedGetter>() });
+
+        var read = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters);
+
+        (read.FormId, read.Exterior!.WorldspaceId).ShouldBe(((1u << 24) | cell.FormKey.ID, (1u << 24) | world.FormKey.ID));
+        read.Refs.Single().Linked.ShouldBe([(1u << 24) | keyword.FormKey.ID]);
+        Reader().Plugins(cell.FormKey).ShouldBe([_mod.ModKey]);
+    }
+
+    [Fact]
+    public void AReferenceNamesItsRoomAndADoorSaysWhetherItLeadsElsewhere()
+    {
+        var door = new Door(_master) { Model = new Model { File = "Door.nif" } };
+        _master.Doors.Add(door);
+        var cell = Interior(_master);
+        var room = Place(_master, cell, Static(_master, "Room.nif"), new P3Float(0, 0, 0));
+        var plain = Place(_master, cell, door, new P3Float(1, 0, 0));
+        plain.MultiBoundReference.SetTo(room.FormKey);
+        var load = Place(_master, cell, door, new P3Float(2, 0, 0));
+        load.TeleportDestination = new TeleportDestination { Door = plain.ToLink() };
+
+        var refs = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs;
+
+        refs.Select(r => (r.Kind, r.Facts, r.Room)).ShouldBe(
+        [
+            (PrevisBaseKind.Static, PrevisFacts.None, 0u),
+            (PrevisBaseKind.Door, PrevisFacts.None, room.FormKey.ID),
+            (PrevisBaseKind.Door, PrevisFacts.LoadDoor, 0u),
+        ]);
+    }
+
+    [Fact]
     public void AnExteriorTakesItsTerrainElseItsParentsAndTheWorldspacesPersistentReferencesInItsGrid()
     {
         var parent = Worldspace(_master);

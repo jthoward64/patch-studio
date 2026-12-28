@@ -48,7 +48,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
 
     /// <summary>A cell's winning record and references.</summary>
     /// <param name="cell">The cell.</param>
-    /// <param name="precombine">Whether its combined meshes are built again, which builds its tome again too.</param>
+    /// <param name="precombine">Whether its combined meshes are built again; a tome it had no longer fits them.</param>
     /// <param name="previs">Whether its tome is built again; neither is only read, for a cluster beside it.</param>
     /// <param name="masters">What its form ids are numbered by.</param>
     /// <exception cref="ArgumentException">The load order has no such cell, or it names a form of a plugin outside the masters.</exception>
@@ -80,7 +80,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         }
         var workshops = world?.Workshops ?? new WorkshopAreas(_links, _recipes.Value, [.. refs.Values.OfType<IPlacedObjectGetter>()]);
         return new PrevisCell(
-            cell.ID, cell.ModKey.FileName, world is null ? null : Exterior(contexts.Select(c => c.Record), world, ids),
+            ids.Of(cell), cell.ModKey.FileName, world is null ? null : Exterior(contexts.Select(c => c.Record), world, ids),
             [.. refs.Values.Select(r => Marker(r, ids)).OfType<PrevisMarker>()],
             [.. refs.Values.Select(r => Ref(r, workshops, ids)).OfType<PrevisRef>()],
             [.. (winner.PhysicsReferences ?? []).Select(r => ids.Of(r.FormKey))],
@@ -118,7 +118,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             terrain = new PrevisLand(ids.Of(own?.FormKey ?? all[0].FormKey), vhgt.Offset, deltas);
         }
         var key = world.World.FormKey;
-        return new PrevisExterior(key.ID, key.ModKey.FileName, grid.X, grid.Y, terrain, world.World.LandDefaults?.DefaultLandHeight ?? 0);
+        return new PrevisExterior(ids.Of(key), key.ModKey.FileName, grid.X, grid.Y, terrain, world.World.LandDefaults?.DefaultLandHeight ?? 0);
     }
 
     private PrevisMarker? Marker(IPlacedGetter placed, IFormNumbers ids)
@@ -143,7 +143,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             _links.TryResolve(baseLink.FormKey, baseLink.Type, out baseRecord);
         }
         var model = (baseRecord as IModeledGetter)?.Model;
-        if (model?.File?.ToString() is not { Length: > 0 } path)
+        if (model?.File?.GivenPath is not { Length: > 0 } path)
         {
             return null;
         }
@@ -158,6 +158,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             IStaticGetter => PrevisBaseKind.Static,
             IStaticCollectionGetter => PrevisBaseKind.StaticCollection,
             IFurnitureGetter => PrevisBaseKind.Furniture,
+            IDoorGetter => PrevisBaseKind.Door,
             _ => PrevisBaseKind.Other,
         };
         Vector2? leaf = kind == PrevisBaseKind.StaticCollection ? null
@@ -172,7 +173,8 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         if (po is not null)
         {
             facts |= (po.AttachRef.IsNull ? 0 : PrevisFacts.Attach) | (po.Emittance.IsNull ? 0 : PrevisFacts.Emittance)
-                | (po.LocationRefTypes is { Count: > 0 } ? PrevisFacts.LocationRefType : 0) | (po.VirtualMachineAdapter is null ? 0 : PrevisFacts.Scripted);
+                | (po.LocationRefTypes is { Count: > 0 } ? PrevisFacts.LocationRefType : 0) | (po.VirtualMachineAdapter is null ? 0 : PrevisFacts.Scripted)
+                | (kind == PrevisBaseKind.Door && po.TeleportDestination is not null ? PrevisFacts.LoadDoor : 0);
         }
         if (workshops.Excludes(placed, baseLink?.FormKey))
         {
@@ -183,7 +185,8 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             at is null ? Vector3.Zero : V(at.Position), at is null ? Vector3.Zero : V(at.Rotation), ScaleOf(placed) ?? 1f,
             bounds is null ? null : new PrevisBounds(new Vector3(bounds.First.X, bounds.First.Y, bounds.First.Z), new Vector3(bounds.Second.X, bounds.Second.Y, bounds.Second.Z)),
             (uint)placed.MajorRecordFlagsRaw, (uint)(baseRecord?.MajorRecordFlagsRaw ?? 0), facts,
-            [.. (po?.LinkedReferences ?? []).Select(l => l.KeywordOrReference.IsNull ? 0 : l.KeywordOrReference.FormKey.ID)]);
+            [.. (po?.LinkedReferences ?? []).Select(l => l.KeywordOrReference.IsNull ? 0 : ids.Of(l.KeywordOrReference.FormKey))],
+            po is null || po.MultiBoundReference.IsNull ? 0 : ids.Of(po.MultiBoundReference.FormKey));
     }
 
     private static Vector3 V(P3Float v) => new(v.X, v.Y, v.Z);

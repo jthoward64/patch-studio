@@ -9,5 +9,6 @@ public enum PrevisBaseKind
     Static,
     StaticCollection,
     Furniture,
+    Door,
     Other,
 }

@@ -11,7 +11,7 @@ namespace PatchStudio.Previsibine;
 /// <param name="Refs">Its placed references.</param>
 /// <param name="Physics">Its XPRI as the load order has it.</param>
 /// <param name="Combined">Its XCRI keys as the load order has it.</param>
-/// <param name="Precombine">Whether its combined meshes are built again, which builds its tome again too.</param>
+/// <param name="Precombine">Whether its combined meshes are built again; a tome it had no longer fits them.</param>
 /// <param name="Previs">Whether its tome is built again: an exterior's is its cluster's.</param>
 public sealed record PrevisCell(
     uint FormId, string Plugin, PrevisExterior? Exterior, IReadOnlyList<PrevisMarker> Markers, IReadOnlyList<PrevisRef> Refs,

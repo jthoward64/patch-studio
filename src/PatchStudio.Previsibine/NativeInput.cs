@@ -65,6 +65,7 @@ internal static unsafe class NativeInput
                 PrevisBaseKind.Static => Native.KindStatic,
                 PrevisBaseKind.StaticCollection => Native.KindStaticCollection,
                 PrevisBaseKind.Furniture => Native.KindFurniture,
+                PrevisBaseKind.Door => Native.KindDoor,
                 _ => Native.KindOther,
             },
             Model = arena.Str(reference.Model),
@@ -77,6 +78,7 @@ internal static unsafe class NativeInput
             Facts = (uint)reference.Facts,
             Linked = arena.Array(reference.Linked),
             LinkedCount = (nuint)reference.Linked.Count,
+            Room = reference.Room,
         };
         r.Leaf[0] = reference.Leaf?.X ?? float.NaN;
         r.Leaf[1] = reference.Leaf?.Y ?? float.NaN;

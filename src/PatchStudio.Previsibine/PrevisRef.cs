@@ -20,7 +20,8 @@ namespace PatchStudio.Previsibine;
 /// <param name="BaseFlags">Its base's record flags.</param>
 /// <param name="Facts">What else its record says.</param>
 /// <param name="Linked">Keyword of each linked reference, 0 for none.</param>
+/// <param name="Room">The room its XMBR names, 0 for none.</param>
 public sealed record PrevisRef(
     uint FormId, PrevisBaseKind Kind, string Model, IReadOnlyList<PrevisSubstitution> Swap, float? Remap, Vector2? Leaf,
     Vector3 Position, Vector3 Rotation, float Scale, PrevisBounds? Bounds, uint RefFlags, uint BaseFlags, PrevisFacts Facts,
-    IReadOnlyList<uint> Linked);
+    IReadOnlyList<uint> Linked, uint Room);

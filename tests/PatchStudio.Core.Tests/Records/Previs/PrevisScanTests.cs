@@ -97,6 +97,45 @@ public sealed class PrevisScanTests
     }
 
     [Theory]
+    [InlineData("parent", true)]
+    [InlineData("link", true)]
+    [InlineData("lod", false)]
+    [InlineData("none", false)]
+    public void AnOverrideGivingACombinedReferenceAnEnableParentOrLinkIsFoundButNotALodLink(string tie, bool found)
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var rock = new Static(master);
+        master.Statics.Add(rock);
+        var placed = new PlacedObject(master) { VersionControl = 0x2000, Base = rock.ToNullableLink<IPlaceableObjectGetter>() };
+        var other = new PlacedObject(master) { VersionControl = 0x2000, Base = rock.ToNullableLink<IPlaceableObjectGetter>() };
+        var hall = Hall(master.GetNextFormKey(), placed);
+        hall.Temporary.Add(other);
+        master.Cells.Records.Add(Block(hall));
+        var mod = new Fallout4Mod(ModKey.FromFileName("Mod.esp"), Fallout4Release.Fallout4);
+        var tied = placed.DeepCopy();
+        var keyword = tie == "lod" ? new FormKey(ModKey.FromFileName("Fallout4.esm"), 0x195411) : master.GetNextFormKey();
+        if (tie == "parent")
+        {
+            tied.EnableParent = new EnableParent { Reference = other.ToLink<IPlacedGetter>() };
+        }
+        else if (tie != "none")
+        {
+            tied.LinkedReferences.Add(new LinkedReferences { KeywordOrReference = keyword.ToLink<IKeywordLinkedReferenceGetter>(), Reference = other.ToLink<IPlacedGetter>() });
+        }
+        var over = Hall(hall.FormKey, tied);
+        mod.Cells.Records.Add(Block(over));
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        mod.WriteToBinary(tree.Path("game/Data/Mod.esp"));
+        tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n");
+
+        var faults = PrevisScan.Of(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))));
+
+        faults.Where(f => f.Kind == PrevisFaultKind.NotCombinable).Select(f => (f.Blamed.FileName.String, f.Subject)).ShouldBe(found ? [("Mod.esp", (FormKey?)placed.FormKey)] : []);
+    }
+
+    [Theory]
     [InlineData("Patch", true)]
     [InlineData("Hall", false)]
     public void AMeshIsHeldToTheVersionOfTheModThatInstallsIt(string patchIn, bool differs)

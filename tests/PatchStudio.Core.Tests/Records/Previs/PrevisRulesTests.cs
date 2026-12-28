@@ -150,6 +150,23 @@ public sealed class PrevisRulesTests
         Faults(Shown(version with { NoPreVis = true })).ShouldNotContain(f => f.Item1 == PrevisFaultKind.DeletedInPrevis);
     }
 
+    [Theory]
+    [InlineData((int)PrevisTies.EnableParent)]
+    [InlineData((int)PrevisTies.AttachRef)]
+    [InlineData((int)PrevisTies.Emittance)]
+    [InlineData((int)PrevisTies.LocationRefType)]
+    [InlineData((int)PrevisTies.Script)]
+    [InlineData((int)PrevisTies.Link)]
+    public void AnOverrideTyingACombinedReferenceToSomethingLeavesItNotCombinableUnlessItWasTiedAlready(int ties)
+    {
+        var tied = Ref(Mod, Before) with { Ties = (PrevisTies)ties };
+
+        Faults(Load([Version(Base)], [Ref(Base, Before), tied])).ShouldBe([(PrevisFaultKind.NotCombinable, Mod, (FormKey?)Chair)]);
+        Faults(Load([Version(Base)], [tied with { Plugin = Base }, tied])).ShouldBeEmpty();
+        Faults(Load([Version(Base)], [tied with { Plugin = Base }])).ShouldBeEmpty();
+        Faults(Load([Version(Base)], [Ref(Base, Before), tied, Ref(Other, Before)])).ShouldBeEmpty();
+    }
+
     [Fact]
     public void AMissingMeshIsBlamedOnThePluginThatFirstNamedIt()
     {

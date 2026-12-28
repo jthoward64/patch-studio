@@ -151,7 +151,7 @@ internal static class PrevisRules
         var pcmb = cell.Versions[^1].Pcmb;
         var interior = cell.World is null;
         var (master, winner) = (versions[0], versions[^1]);
-        var combinable = load.Combinable.Contains(winner.Base);
+        var combinable = load.Combinable.Contains(winner.Base) && (winner.Ties & ~master.Ties) == 0;
         if (winner.Home == cell.Cell && TurnsOff(load, cell, reference, winner))
         {
             return PrevisFaultKind.TurnedOffByGame;

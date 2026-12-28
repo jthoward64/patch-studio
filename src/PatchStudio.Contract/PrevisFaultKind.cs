@@ -36,7 +36,8 @@ public enum PrevisFaultKind
     /// <summary>A combined reference is moved, yet still drawn where it was, so it shows twice or the move is lost.</summary>
     Moved,
 
-    /// <summary>A combined reference's base object is not a static or static collection.</summary>
+    /// <summary>A combined reference is not one the game combines: its base object is no static or static collection, or an override gives it an enable parent,
+    /// attach reference, emittance, location reference type, script or link.</summary>
     NotCombinable,
 
     /// <summary>A combined reference's base object has a different model since the precombines were made.</summary>

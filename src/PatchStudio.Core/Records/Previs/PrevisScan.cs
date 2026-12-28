@@ -23,6 +23,7 @@ internal static class PrevisScan
     private const uint Partial = 0x4000;
     private const uint Persistent = 0x400;
     private const uint Disabled = 0x800;
+    private static readonly FormKey MultirefLod = new(ModKey.FromFileName("Fallout4.esm"), 0x195411);
 
     /// <summary>The faults in the load order's precombined meshes; none on another game. A plugin that cannot be read is left out.</summary>
     /// <param name="data">The modlist's data.</param>
@@ -117,7 +118,7 @@ internal static class PrevisScan
             {
                 references.Add((placed.FormKey, new(
                     plugin, cell.FormKey, Date(placed), placed.IsDeleted, (placed.MajorRecordFlagsRaw & Disabled) != 0, (placed.MajorRecordFlagsRaw & Persistent) != 0,
-                    placed.Position, placed.Rotation, placed.Scale ?? 1f, placed.Base.FormKey)));
+                    placed.Position, placed.Rotation, placed.Scale ?? 1f, placed.Base.FormKey, Ties(placed))));
             }
         }
         List<(FormKey, PrevisBaseVersion)> bases =
@@ -146,6 +147,14 @@ internal static class PrevisScan
             }
         }
     }
+
+    private static PrevisTies Ties(IPlacedObjectGetter placed) =>
+        (placed.EnableParent is null ? 0 : PrevisTies.EnableParent)
+        | (placed.AttachRef.IsNull ? 0 : PrevisTies.AttachRef)
+        | (placed.Emittance.IsNull ? 0 : PrevisTies.Emittance)
+        | (placed.LocationRefTypes is { Count: > 0 } ? PrevisTies.LocationRefType : 0)
+        | (placed.VirtualMachineAdapter is null ? 0 : PrevisTies.Script)
+        | (placed.LinkedReferences.Any(l => l.KeywordOrReference.FormKey != MultirefLod) ? PrevisTies.Link : 0);
 
     private static ushort Date(IMajorRecordGetter record) => (ushort)(record.VersionControl & 0xFFFF);
 

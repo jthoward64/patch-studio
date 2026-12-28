@@ -17,5 +17,7 @@ namespace PatchStudio.Core.Records.Previs;
 /// <param name="Rotation">Its rotation, in radians.</param>
 /// <param name="Scale">Its scale.</param>
 /// <param name="Base">Its base object.</param>
+/// <param name="Ties">What of it keeps it from being combined.</param>
 internal sealed record PrevisReferenceVersion(
-    ModKey Plugin, FormKey Home, ushort Date, bool Deleted, bool Disabled, bool Persistent, P3Float Position, P3Float Rotation, float Scale, FormKey Base);
+    ModKey Plugin, FormKey Home, ushort Date, bool Deleted, bool Disabled, bool Persistent, P3Float Position, P3Float Rotation, float Scale, FormKey Base,
+    PrevisTies Ties = PrevisTies.None);

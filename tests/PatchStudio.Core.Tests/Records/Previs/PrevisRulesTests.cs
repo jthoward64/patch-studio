@@ -116,6 +116,28 @@ public sealed class PrevisRulesTests
     }
 
     [Fact]
+    public void APluginsOwnReferenceOrLandscapeNewerThanItsCellsPrecombinesTurnsThemOffToo()
+    {
+        Faults(Load([Version(Base)], [Ref(Base, After)])).ShouldBe([(PrevisFaultKind.TurnedOffByGame, Base, (FormKey?)Chair)]);
+        Faults(Load([Version(Base)], [Ref(Base, 0)])).ShouldBe([(PrevisFaultKind.TurnedOffByGame, Base, (FormKey?)Chair)]);
+
+        var land = new FormKey(Base, 0xB00);
+        var outside = new PrevisCell(Hall, new FormKey(Base, 0xC00), new P2Int(0, 0), [Version(Base) with { Land = new(land, After) }]);
+
+        Faults(Load([], [Ref(Base, Before)]) with { Cells = [outside] }).ShouldBe([(PrevisFaultKind.TurnedOffByGame, Base, (FormKey?)land)]);
+    }
+
+    [Fact]
+    public void AMastersNewerReferenceTurnsThemOffUnderALaterCellRecordOnlyInAnInterior()
+    {
+        var versions = new[] { Version(Base), Version(Mod) };
+        var outside = new PrevisCell(Hall, new FormKey(Base, 0xC00), new P2Int(0, 0), versions);
+
+        Faults(Load(versions, [Ref(Base, After)])).ShouldBe([(PrevisFaultKind.TurnedOffByGame, Mod, (FormKey?)Chair)]);
+        Faults(Load([], [Ref(Base, After)]) with { Cells = [outside] }).ShouldBe([(PrevisFaultKind.Outdated, Mod, (FormKey?)Chair)]);
+    }
+
+    [Fact]
     public void AMissingMeshIsBlamedOnThePluginThatFirstNamedIt()
     {
         var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before)]) with { Mesh = _ => null };

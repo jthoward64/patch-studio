@@ -21,7 +21,7 @@ public enum PrevisFaultKind
     /// <summary>The cell has a precombine date and no combined references, over a version that has them, which the game then takes from it.</summary>
     ReferencesFromBelow,
 
-    /// <summary>The blamed plugin's override of a combined reference or of the landscape is undated or newer than the precombines, so the game turns them off.</summary>
+    /// <summary>The blamed plugin's combined reference or landscape is undated or newer than the precombines, so the game turns them off.</summary>
     TurnedOffByGame,
 
     /// <summary>The precombined meshes show a combined reference as it was before the blamed plugin changed it.</summary>

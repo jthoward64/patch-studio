@@ -78,7 +78,7 @@ internal static class PrevisScan
         using var opened = reader.Open(plugin);
         var mod = (IFallout4ModGetter)opened;
         var header = new PrevisPlugin(
-            mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Master), mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Small),
+            plugin.Type != ModType.Plugin || mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Master), mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Small),
             mod.ModHeader.MasterReferences.Select(m => m.Master).ToHashSet(),
             data.TryGet(plugin.FileName, out var file) ? file.Installed.Layer.Root : null);
         List<(FormKey, FormKey?, P2Int?, PrevisCellVersion)> cells = [.. Cells(mod).Select(c => (c.Cell.FormKey, c.World, c.World is null ? null : c.Cell.Grid?.Point, Version(plugin, c.Cell)))];

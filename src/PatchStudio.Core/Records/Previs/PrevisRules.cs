@@ -9,7 +9,7 @@ namespace PatchStudio.Core.Records.Previs;
 
 /// <summary>The faults in cells' precombined meshes, as PJM's previs checker states the game's behaviour (FO4Check_PreVisbines.pas V4.9i, lines
 /// 1036-1318 and 1420-1627), with its defaults: the first fault of a reference or object, one per cell, kind and plugin, none the game's own plugins cause.
-/// Whose meshes are installed follows the mods giving them instead.</summary>
+/// What the game turns off follows its code instead (1402f1370, 140509350), and whose meshes are installed the mods giving them.</summary>
 internal static class PrevisRules
 {
     private const float Displacement = 5f;
@@ -80,7 +80,7 @@ internal static class PrevisRules
             }
         }
         if (cell.World is not null && cell.Versions.LastOrDefault(v => v.Land is not null) is { Land: { } land } holder
-            && land.Record.ModKey != holder.Plugin && holder.Plugin == winner.Plugin && Fresh(land.Date, winner.Pcmb))
+            && holder.Plugin == winner.Plugin && Fresh(land.Date, winner.Pcmb))
         {
             yield return Fault(PrevisFaultKind.TurnedOffByGame, holder.Plugin, land.Record);
         }
@@ -144,6 +144,10 @@ internal static class PrevisRules
         var interior = cell.World is null;
         var (master, winner) = (versions[0], versions[^1]);
         var combinable = load.Combinable.Contains(winner.Base);
+        if (winner.Home == cell.Cell && TurnsOff(load, cell, reference, winner))
+        {
+            return PrevisFaultKind.TurnedOffByGame;
+        }
         if (versions.Count == 1)
         {
             return winner.Deleted || winner.Disabled ? PrevisFaultKind.StillDrawn
@@ -165,15 +169,16 @@ internal static class PrevisRules
         }
         if (Fresh(winner.Date, pcmb))
         {
-            var sameMaster = cell.Cell.ModKey == reference.ModKey;
-            if (sameMaster && (winner.Plugin == cell.Versions[^1].Plugin || (interior && load.Plugins.GetValueOrDefault(winner.Plugin)?.Master is true)))
-            {
-                return PrevisFaultKind.TurnedOffByGame;
-            }
             return (!load.SameAsMaster(reference, winner.Plugin) || master.Date > pcmb) && (winner.Date != 0 || winner.Deleted) ? PrevisFaultKind.Outdated : null;
         }
         return winner.Deleted || winner.Disabled ? PrevisFaultKind.StillDrawn : !combinable ? PrevisFaultKind.NotCombinable : null;
     }
+
+    // the game reads a plugin's references after its cell record (140573210), which brings back what an earlier one cleared, but
+    // masters' temporary references in interiors after every cell record (1404d45d0, 1404d4830)
+    private static bool TurnsOff(PrevisLoad load, PrevisCell cell, FormKey reference, PrevisReferenceVersion winner) =>
+        cell.Cell.ModKey == reference.ModKey && Fresh(winner.Date, cell.Versions[^1].Pcmb)
+        && (winner.Plugin == cell.Versions[^1].Plugin || (cell.World is null && load.Plugins.GetValueOrDefault(winner.Plugin)?.Master is true));
 
     private static ModKey? ModelChanged(PrevisLoad load, FormKey baseObject, ushort pcmb) =>
         load.Bases.TryGetValue(baseObject, out var versions) && versions.Count > 1 && versions[^1] is var winner && Fresh(winner.Date, pcmb)

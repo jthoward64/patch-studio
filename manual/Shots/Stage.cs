@@ -12,20 +12,33 @@ using Avalonia.Media.Imaging;
 using Avalonia.Rendering.Composition;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
+using PatchStudio.DynDolod;
+using PatchStudio.Synthesis;
+using PatchStudio.Tests.Support;
+using PatchStudio.VoiceSynth;
 using PatchStudio.ViewModels;
 using PatchStudio.Resources;
+using PatchStudio.ViewModels.BodySlide;
+using PatchStudio.ViewModels.DynDolod;
 using PatchStudio.ViewModels.Export;
 using PatchStudio.ViewModels.Models;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.ViewModels.Projects;
+using PatchStudio.ViewModels.Synthesis;
 using PatchStudio.ViewModels.Traits.Layout;
+using PatchStudio.ViewModels.VoiceSynth;
 using PatchStudio.Views;
 using PatchStudio.Views.Controls;
 using PatchStudio.Views.Export;
 using PatchStudio.Views.Models;
 using PatchStudio.Views.Projects;
 using PatchStudio.Views.Settings;
+using PatchStudio.Views.Synthesis;
+using PatchStudio.Views.VoiceSynth;
 
 namespace PatchStudio.Manual.Shots;
 
@@ -283,6 +296,87 @@ internal sealed class Stage : IDisposable
         box.SelectedItem = box.ItemsSource!.OfType<TraitOptionViewModel>().Single(o => o.Label == label);
         await Until(() => box.SelectedItem is TraitOptionViewModel option && option.Label == label && Project.Traits is { Working: false }, $"{label} to be picked").ConfigureAwait(true);
         return box;
+    }
+
+    /// <summary>Scrolls the Editor to the section of this title, once the suggestions above it that come late are there.</summary>
+    public async Task ScrollPastSuggestions(string title)
+    {
+        await Steady<TextBlock>(t => t.Text == Strings.DistributeSuggested, "the places suggested").ConfigureAwait(true);
+        await ScrollTo(title).ConfigureAwait(true);
+    }
+
+    /// <summary>Has the project find the programs of tools, which are empty files.</summary>
+    public void InstallTools()
+    {
+        var apps = _modlist.Program("DynDOLOD/DynDOLODx64.exe");
+        _modlist.Program("DynDOLOD/TexGenx64.exe");
+        _modlist.Program("xLODGen/xLODGenx64.exe");
+        _modlist.Program($"FasterNGIO/{GrassProgram.FileName}");
+        Project.DynDolod = new LodSetup([apps]) { Cache = _modlist.Cache("lod"), GrassCache = _modlist.Cache("grass") };
+        Project.BodySlideCache = _modlist.Cache("bodyslide");
+    }
+
+    /// <summary>Adds a layer of each tool that makes meshes, terrain or grass, the lowest first, with the settings each starts with.</summary>
+    public async Task AddToolLayers()
+    {
+        // over the window's own dialogs
+        Project.AskPgPatcher.Settings.RegisterHandler(context => context.SetOutput(true));
+        Project.AskDynDolod.Terrain.RegisterHandler(context => context.SetOutput(true));
+        Project.AskDynDolod.Grass.RegisterHandler(context => context.SetOutput(true));
+        Project.AskDynDolod.Settings.RegisterHandler(context => context.SetOutput(true));
+        var layers = Project.Layers;
+        foreach (var add in new[] { layers.AddBodySlide, layers.AddPgPatcher, layers.AddTerrain, layers.AddGrass, layers.AddDynDolod })
+        {
+            var before = Project.Session!.Project.Layers.Count;
+            add.Execute().Subscribe();
+            await Until(() => Project.Session!.Project.Layers.Count > before && Project is { Busy.Working: false }, "the tool's layer").ConfigureAwait(true);
+            if (add == layers.AddBodySlide)
+            {
+                await ChooseOutfits().ConfigureAwait(true);
+            }
+        }
+    }
+
+    /// <summary>Has the BodySlide layer that is open build every group's outfits with the first preset.</summary>
+    public async Task ChooseOutfits()
+    {
+        await Until(() => Project.Workspaces?.Current.Editor is LayerOutfitsViewModel { CanChange: true, Groups.Count: > 0, Presets.Count: > 0 }, "the outfits").ConfigureAwait(true);
+        var editor = (LayerOutfitsViewModel)Project.Workspaces!.Current.Editor;
+        editor.Preset = editor.Presets[0];
+        foreach (var name in editor.Groups.Select(g => g.Name).ToList())
+        {
+            editor.Groups.Single(g => g.Name == name).IsChosen = true;
+            await Until(() => editor.Groups.Single(g => g.Name == name).IsChosen && Project is { Busy.Working: false }, name).ConfigureAwait(true);
+        }
+        await Until(() => editor.HasConflicts && editor.Preset is not null, "the conflict").ConfigureAwait(true);
+    }
+
+    /// <summary>Takes the picture of the window a Synthesis patcher is picked in.</summary>
+    public Task ShowSynthesisPicker(IReadOnlyList<RegistryPatcher> listed)
+    {
+        var picker = new SynthesisPickerViewModel(listed, "Skyrim");
+        picker.Selected = picker.Listed[0];
+        return Picture(new SynthesisPickerWindow(picker));
+    }
+
+    /// <summary>Takes the picture of the voice lines window, over a made-up modlist of its own.</summary>
+    public async Task ShowVoiceLines()
+    {
+        const string Caravan = "Caravan Outfitters.esp", Road = "Talk of the Road.esp";
+        using var modlist = new SilentModlist();
+        var synth = new FakeVoiceSynth(modlist.Tree);
+        synth.Voice("f4_piper", "Piper");
+        synth.Voice("f4_femaleboston", "FemaleBoston");
+        synth.Voice("f4_maleboston", "MaleBoston");
+        _ = modlist.Says(Caravan, "Stay close to the brahmin.", "Piper");
+        _ = modlist.Says(Caravan, "Fresh stock today.", "Ann");
+        _ = modlist.Says(Caravan, "Mind the wheels.", "Bob");
+        _ = modlist.Says(Road, "Another day, another mile.", "Hancock");
+        _ = modlist.Says(Road, "Heard shots up north.", "Bill");
+        var session = new ProjectSession(GameData.Load(modlist.Write().Open().Source), new Project("P", null, [], []), modlist.Tree.Path("project"), []);
+        var settings = new SynthViewModel(ModlistVoices.Of(session.Records), new SynthProgram(synth.Program).Voices(session.Records.Data.Source.Release), "voices", null) { Saving = new(adding: true) };
+        await Picture(new SynthWindow(settings)).ConfigureAwait(true);
+        Shown<TabControl>(_ => true).SelectedIndex = 1;
     }
 
     /// <summary>Takes the picture of the dialog a new project starts with.</summary>

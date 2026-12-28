@@ -10,4 +10,4 @@ one which something later replaced.
 **Changed only** hides the fields nothing has changed, **Hide technical fields** hides the ones which are rarely of
 interest, and the search box narrows the list by field name or value.
 
-The **Inspector** only reads. To change a record, use the [Editor](editor.md).
+You cannot change a record in the **Inspector**. Use the [Editor](editor.md) for that.

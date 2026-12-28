@@ -11,9 +11,9 @@ As you type, filters which match are suggested under the box, such as the keywor
 their name. Click one to use it, or reach it with the arrow keys and press Enter. A filter stays while you search for
 something else. If you only wanted to search for the text, carry on typing or press Escape to close the suggestions.
 
-If you know what you are after, you can also type a filter out and press Enter. For example, `kw:ArmorHeavy` keeps the
-records with that keyword, `slot:32` those using slot 32 and `in:Skyrim.esm` those defined there. A `-` in front
-excludes instead, as in `-kw:ArmorHeavy`. Hover over the search box to see more.
+You can also type a filter out and press Enter. For example, `kw:ArmorHeavy` keeps the records with that keyword,
+`slot:32` those using slot 32 and `in:Skyrim.esm` those defined there. A `-` in front excludes instead, as in
+`-kw:ArmorHeavy`. Hover over the search box to see more.
 
 ## Filter
 
@@ -23,10 +23,10 @@ it to exclude it. Clicking the same mark again clears it. The box at the top sea
 which helps when you know the name of something but not where to look for it.
 
 > [!TIP]
-> Many lists are cluttered with records no player will ever see, such as creature skins and weapons. Turning on the
-> **Playable** filter, under **Status**, hides what the game marks as non-playable, in armor, weapons, ammunition and
-> more. For armor, **Fits Race** also narrows the list to what is built for a particular race. You can type these as
-> `playable:`, and as `race:nord` in Skyrim or `race:human` in Fallout 4.
+> The list includes records the player never sees, such as creature skins and weapons. To hide the ones the game marks
+> as non-playable, turn on the **Playable** filter under **Status**. For armor, **Fits Race** also narrows the list to
+> what is built for a particular race. You can type these as `playable:`, and as `race:nord` in Skyrim or `race:human`
+> in Fallout 4.
 
 ![The Filters menu with Fits Race chosen, showing how many records fit each race](../images/record-filters.webp)
 
@@ -38,7 +38,7 @@ there are more filters than fit on the line, the rest are under a link at its en
 ![The record list narrowed by two filters, one keeping playable armor and one excluding slot 37](../images/record-list.webp)
 
 When you come across a record and want to see others like it, right-click it and open **Filter By**. It lists what that
-record has, such as its plugin, slots and keywords, and picking one filters the list by it. To hide the records with it
+record has, such as its plugin, slots and keywords. Picking one filters the list by it. To hide the records with it
 instead, pick it under **Exclude**.
 
 If you find yourself setting up the same filters often, save them under **Saved Filters**, at the bottom of the
@@ -54,8 +54,7 @@ far it has got beside the search box, and it is quick from then on. Only the arm
 measured, so narrowing the list to a plugin first makes it faster.
 
 It looks for armor worn over the naked body. Outfits which come with a body of their own are left out, as are hats and
-other headwear. It can miss small gaps, so treat it as a list of armor to look at rather than a guarantee about the
-rest.
+other headwear. It can miss small gaps, so armor it does not list may still have some.
 
 > [!TIP]
 > Select what it finds and flag it as **Suspect** to come back to it later.

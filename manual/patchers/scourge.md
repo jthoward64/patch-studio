@@ -1,7 +1,10 @@
 # SCOURGE
 
-The ranges NPCs' stats are rolled from, from and to SCOURGE's YAML files. It is used when SCOURGE is
-installed, and an NPC's ranges are then under **Stat ranges** in the **Editor**.
+Random stat ranges for NPCs, imported from and exported to SCOURGE's YAML files. If you have SCOURGE installed, you can
+set an NPC's ranges under **Stat ranges** in the **Editor**.
 
-An export writes a YAML file, a plugin with the Globals the file names and an MCM menu for them. PatchStudio warns you
-about installed files SCOURGE reads after yours, as their filters win for the NPCs they also match.
+Exporting writes a YAML file, a plugin with the Globals the file uses and an MCM menu for them. If another SCOURGE file
+loads after yours and matches the same NPC, it overrides your ranges. PatchStudio warns you when you have files like
+this installed.
+
+[!INCLUDE [Reference](generated/scourge.md)]

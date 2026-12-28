@@ -20,6 +20,8 @@ internal static class SkyrimSample
     private const string Wardrobe = "Hunter's Wardrobe";
     private const string Guard = "Northern Guard";
 
+    private static readonly string[] Presets = ["Athletic", "Slim"];
+
     public static SampleGame Create(IReadOnlyList<LinkedMod> mods)
     {
         var game = new SampleGame(
@@ -65,6 +67,33 @@ internal static class SkyrimSample
         {
             balance.Weapons.GetOrAddAsOverride(skyrim.Weapons.Single(w => w.EditorID == id)).BasicStats!.Damage = damage;
         }
+        return game;
+    }
+
+    /// <summary>As <see cref="Create"/>, the outfits with BodySlide projects.</summary>
+    public static SampleGame WithBodySlide(IReadOnlyList<LinkedMod> mods)
+    {
+        const string Tool = "CalienteTools/BodySlide";
+        var game = Create(mods);
+        void Text(string mod, string path, string content) => game.Put(mod, $"{Tool}/{path}", System.Text.Encoding.UTF8.GetBytes(content));
+        void Sets(string mod, params IReadOnlyList<(string Name, string Mesh)> outfits)
+        {
+            Text(mod, $"SliderSets/{mod}.osp", $"""
+                <SliderSetInfo version="1">{string.Concat(outfits.Select(o => $"""
+                <SliderSet name="{o.Name}"><DataFolder>{mod}</DataFolder><SourceFile>{o.Mesh}_1.nif</SourceFile><OutputPath>meshes\armor\{mod}</OutputPath><OutputFile GenWeights="true">{o.Mesh}</OutputFile><Shape target="S">S</Shape></SliderSet>
+                """))}</SliderSetInfo>
+                """);
+            Text(mod, $"SliderGroups/{mod}.xml", $"""<SliderGroups><Group name="{mod}">{string.Concat(outfits.Select(o => $"""<Member name="{o.Name}"/>"""))}</Group></SliderGroups>""");
+            foreach (var mesh in outfits.Select(o => o.Mesh).Distinct())
+            {
+                game.Put(mod, $"{Tool}/ShapeData/{mod}/{mesh}_1.nif", Mesh(mesh == "cuirassf" ? "cuirassf_1" : $"{mesh}_1"));
+            }
+        }
+        Sets(Wardrobe, (Tunic, "body"), (Tunic + " (Short)", "body"), (Hood, "hood"), ("Hunter's Gloves", "gloves"), (Boots, "boots"));
+        Sets(Guard, (Cuirass, "cuirassf"), ("Fur-Lined Steel Armor", "torsof"));
+        Text(Wardrobe, "SliderPresets/Presets.xml", $"""
+            <SliderPresets>{string.Concat(Presets.Select(p => $"""<Preset name="{p}"><Group name="{Wardrobe}"/><Group name="{Guard}"/></Preset>"""))}</SliderPresets>
+            """);
         return game;
     }
 

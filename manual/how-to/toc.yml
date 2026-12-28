@@ -10,6 +10,18 @@
   href: run-recipes.md
 - name: Organize Changes in Layers
   href: use-layers.md
+- name: Update Outdated Layers
+  href: update-layers.md
+- name: Add Items to the World
+  href: add-items-to-the-world.md
+- name: Build Outfits and Patch Meshes
+  href: build-outfits.md
+- name: Generate Grass and LOD
+  href: generate-lod.md
+- name: Run Synthesis Patchers
+  href: run-synthesis-patchers.md
+- name: Voice Silent Lines
+  href: voice-silent-lines.md
 - name: Preview Models and Textures
   href: preview-models.md
 - name: Import Changes

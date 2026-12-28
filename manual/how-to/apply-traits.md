@@ -14,8 +14,8 @@ record or on many at once.
 The **Inspector** panel shows what changed, and Ctrl+Z undoes your last change.
 
 Traits that the record already has are shown in bold color, and the ones your project set are also tinted like edited
-rows in the record list. Hover over a Trait to read what it does and, where PatchStudio knows it, which rule or mod
-gave it to the record.
+rows in the record list. Hover over a Trait to read what it does. If PatchStudio knows which rule or mod gave it to the
+record, the tooltip says that too.
 
 A warning sign beside a Trait means it needs a mod you do not have installed. You can still set it (for example to make
 a patch for other people), but it has no effect in game without that mod.
@@ -33,15 +33,15 @@ A few Traits take a number or some text instead of being on or off, such as the 
 the value into the box and press Enter to set it. Emptying the box takes off the one your project set, so the box goes
 back to whatever your load order gives the item.
 
-Some patchers nest their choices, showing more controls depending on what you pick. FallUI Item Sorter, for example,
-asks for a **Tab** first and then narrows down to a **Tag**. Its **Guess** button picks the tab for you from the item.
-The tags are listed in sections, and you can type the name of a section as well as a tag to search for it. Where an item
-can take two tags in either order, you will see a **Second tag** drop-down under the first, with a **Swap** button beside
-it to change which one comes first.
+Some patchers nest their choices, showing more controls depending on what you pick. For example, FallUI Item Sorter asks
+for a **Tab** first and then narrows down to a **Tag**. Its **Guess** button picks the tab for you from the item. The
+tags are listed in sections, and you can type the name of a section as well as a tag to search for it. Where an item can
+take two tags in either order, you will see a **Second tag** drop-down under the first, with a **Swap** button beside it
+to change which one comes first.
 
 > [!TIP]
-> You can also untick a Trait which comes from your load order, and PatchStudio will take its keywords off the item. A few
-> cannot be unticked, such as those a framework like KID gives the item in game, and their tooltips say so. Where one of
+> You can also untick a Trait which comes from your load order, and PatchStudio will take its keywords off the item. A
+> few cannot be unticked, such as those a framework like KID gives the item in game. Their tooltips say so. Where one of
 > those is a drop-down's choice, you can still pick a different one.
 
 ## Set Traits on Many Records
@@ -49,12 +49,12 @@ it to change which one comes first.
 Hold Ctrl or Shift to select several records, and the **Editor** shows the Traits of all of them together. Setting one
 applies it to every selected record that it fits. All the records need to be of the same type.
 
-Where the records differ, a tick box is partly filled, a drop-down or box reads **Mixed** and a list entry has a + to give it
-to the rest of them. Beside each Trait which only some of the records have, you can see how many do, such as *3 of 8*. The
-entries of a drop-down show this too, so you can open one which reads **Mixed** to see what the records have.
+Where the records differ, a tick box is partly filled, a drop-down or box reads **Mixed** and a list entry has a + to
+give it to the rest of them. Beside each Trait which only some of the records have, you can see how many do, such as *3
+of 8*. The entries of a drop-down show this too, so you can open one which reads **Mixed** to see what the records have.
 
 If you have filtered the list by a Trait and then take it off, the records no longer match your filter. They stay listed
-and selected, but dimmed, so that you can carry on and give them another Trait. Each of them leaves the list once you
+and selected but are dimmed, so that you can carry on and give them another Trait. Each of them leaves the list once you
 deselect it, flag it or change the filters.
 
 ![Two pieces of armor selected in the Editor, with the Slot and Armor material drop-downs reading Mixed](../images/apply-traits-mixed.webp)

@@ -6,8 +6,8 @@ deleted on its own.
 ## Layer Types
 
 Every layer has a type, which decides what it is exported as: a plugin, or the files of a framework such as KID or
-SkyPatcher. The **Layers** panel groups layers by type, in the order the game applies them, and where two layers change
-the same thing the higher one wins. Your load order and any installed rule files are listed there too, though you cannot
+SkyPatcher. The **Layers** panel groups layers by type, in the order the game applies them. Where two layers change the
+same thing, the higher one wins. Your load order and any installed rule files are listed there too, though you cannot
 change them.
 
 ![The Layers panel with a KID layer, which is active, above a plugin layer and the load order](../images/layers.webp)
@@ -23,8 +23,7 @@ active layer cannot store what you are doing, PatchStudio asks which layer to pu
 The new layer becomes the active one, and your changes are added to it. To switch to a different layer, double-click it,
 or right-click it and choose **Make Active**.
 
-**Run Tool**, beside **Add Layer**, makes layers with [tools](../reference/tools.md) such as BodySlide, Pandora or
-DynDOLOD.
+Use **Run Tool** to make a layer with a [tool](../reference/tools.md) such as BodySlide, Pandora or DynDOLOD.
 
 ## Arrange Layers
 

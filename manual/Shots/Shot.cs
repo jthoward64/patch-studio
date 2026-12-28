@@ -6,9 +6,13 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Resources;
+using PatchStudio.Synthesis;
+using PatchStudio.ViewModels.BodySlide;
 using PatchStudio.ViewModels.Modlists;
 using PatchStudio.Views.Controls;
+using PatchStudio.Views.DynDolod;
 using PatchStudio.Views.Models;
+using PatchStudio.Views.PgPatcher;
 using PatchStudio.Views.Projects;
 
 namespace PatchStudio.Manual.Shots;
@@ -55,7 +59,7 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
         {
             await Boots(stage).ConfigureAwait(true);
             var material = await stage.Choose("Armor material", "Leather").ConfigureAwait(true);
-            await stage.ScrollTo("Vanilla").ConfigureAwait(true);
+            await stage.ScrollPastSuggestions("Vanilla").ConfigureAwait(true);
             stage.Marks.Outline(material);
             stage.Marks.Crop(material.FindAncestorOfType<TraitsDocumentView>()!);
         }),
@@ -200,7 +204,7 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
             await stage.Search("hunter").ConfigureAwait(true);
             await stage.SelectAll(SkyrimSample.Boots, SkyrimSample.Hood).ConfigureAwait(true);
             var material = await stage.DropDown("Armor material").ConfigureAwait(true);
-            await stage.ScrollTo("Vanilla").ConfigureAwait(true);
+            await stage.ScrollPastSuggestions("Vanilla").ConfigureAwait(true);
             stage.Marks.Outline(material);
             CropEditor(stage, material);
         }),
@@ -209,12 +213,58 @@ internal sealed record Shot(string Name, Func<IReadOnlyList<LinkedMod>, SampleGa
             await Boots(stage).ConfigureAwait(true);
             await Stage.Until(() => stage.Project.Traits is { Working: false, Suggested.Count: > 0 }, "the suggestions").ConfigureAwait(true);
             var slot = await stage.DropDown("Slot").ConfigureAwait(true);
-            await stage.ScrollTo("Vanilla").ConfigureAwait(true);
+            await stage.ScrollPastSuggestions("Vanilla").ConfigureAwait(true);
             var suggested = Formats.Format(Formats.SuggestedTrait, "Armor Boots");
             stage.Marks.Outline(stage.Shown<TextBlock>(t => t.Text == suggested).FindAncestorOfType<StackPanel>()!);
             CropEditor(stage, slot);
         }),
+        new("tool-layers", SkyrimSample.WithBodySlide, [], async stage =>
+        {
+            stage.InstallTools();
+            await stage.AddToolLayers().ConfigureAwait(true);
+            stage.ShowPanel("Layers");
+            await stage.Steady<TextBlock>(t => t.Text == Strings.LayerNotBuilt, "the layers' states").ConfigureAwait(true);
+            var view = stage.Shown<LayersView>(_ => true);
+            stage.Marks.Crop([
+                .. view.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible),
+                stage.Shown<TextBlock>(t => t.Text == Strings.LayersLoadOrder),
+            ]);
+        }),
+        new("dyndolod-settings", SkyrimSample.Create, [], async stage =>
+        {
+            stage.InstallTools();
+            stage.Project.Layers.AddDynDolod.Execute().Subscribe();
+            await stage.Dialog<LodWindow>().ConfigureAwait(true);
+        }),
+        new("pgpatcher-settings", SkyrimSample.Create, [], async stage =>
+        {
+            stage.Project.Layers.AddPgPatcher.Execute().Subscribe();
+            await stage.Dialog<PgPatcherWindow>().ConfigureAwait(true);
+        }),
+        new("bodyslide-batch", SkyrimSample.WithBodySlide, [], async stage =>
+        {
+            stage.InstallTools();
+            stage.Project.Layers.AddBodySlide.Execute().Subscribe();
+            await stage.ChooseOutfits().ConfigureAwait(true);
+            await stage.Steady<DataGridRow>(r => r.DataContext is OutfitRow { Name: SkyrimSample.Cuirass }, "the outfits").ConfigureAwait(true);
+            // both panels are mostly empty below their rows
+            stage.Marks.Crop(
+                stage.Shown<DataGridRow>(r => r.DataContext is OutfitRow { Name: SkyrimSample.Cuirass }),
+                stage.Shown<TextBox>(b => b.PlaceholderText == Strings.BodySlideSearch),
+                stage.Shown<CheckBox>(c => c.Name == "Morphs"));
+        }),
+        new("synthesis-picker", SkyrimSample.Create, [], stage => stage.ShowSynthesisPicker(
+        [
+            // as Synthesis's list has them
+            Listed("Synthesis-Collective", "ConjureNextToCaster", "Conjure Next To Caster", "Creates alternate versions of summoning spells that conjure next to the caster."),
+            Listed("Synthesis-Collective", "EncounterZoneNames", "EncounterZoneNames", "Adds encounter zone levels to cell names and map markers, so you know what you're walking into!"),
+            Listed("Synthesis-Collective", "Food-Remover-Plus", "Food-Remover-Plus", "Removes Food Items from Creation Engine Games like Skyrim and Enderal"),
+        ])),
+        new("voice-lines", FalloutSample.Create, [], stage => stage.ShowVoiceLines()),
     ];
+
+    private static RegistryPatcher Listed(string user, string repository, string name, string description) =>
+        new($"https://github.com/{user}/{repository}.git", $"{name}.csproj", name, description, ["Skyrim"], "");
 
     // the Editor panel holding this control
     private static void CropEditor(Stage stage, Visual control) => stage.Marks.Crop(control.FindAncestorOfType<TraitsDocumentView>()!);

@@ -1,7 +1,6 @@
 # Import Changes
 
-You don't have to start from nothing. A plugin or rule file you already have can be imported into a project, where each
-import gets a layer of its own.
+You can import plugins and rule files you already have into a project. Each import gets its own layer.
 
 ## Import a Plugin
 
@@ -23,6 +22,17 @@ the files you want and click **Import**.
 
 To import from a mod which is not in your modlist, choose **File > Import > Rules From a Folder…** and pick its folder,
 laid out as it would be in the game's **Data** folder.
+
+## Import NPC Faces
+
+You can import the faces you chose in EasyNPC or NPC Plugin Chooser 2:
+
+1. Choose **File > Import > NPC Choices From EasyNPC or NPC2…** and pick your EasyNPC profile, or your NPC Plugin Chooser 2
+   settings or exported choices. PatchStudio lists any faces which are not in your modlist.
+2. Click **Import**. This adds an [NPC Appearance](../reference/tools.md#npc-appearance) layer.
+3. Right-click the layer and choose **Build**.
+
+Only the faces are imported. Everything else about the NPCs comes from your load order.
 
 ## Start a Project From Your Game
 

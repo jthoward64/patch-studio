@@ -18,11 +18,10 @@ new project. If it is not, you can add it.
 
 ## Do I Need to Deploy?
 
-With Mod Organizer 2 or Amethyst there is no need, as PatchStudio reads the mods of the profile you picked straight from
-where the manager keeps them.
+Not with Mod Organizer 2 or Amethyst. PatchStudio reads the mods in your profile from where the manager stores them.
 
-With Vortex you do, since PatchStudio reads what Vortex last deployed. If you have changed your mods since then, deploy
-again first. The same goes for **Game data**, which only sees what is in the game's data folder.
+With Vortex, PatchStudio reads the files Vortex last deployed, so deploy again if you have changed your mods since then.
+The same goes for **Game data**, which only reads the game's data folder.
 
 ## Exclude a Mod
 

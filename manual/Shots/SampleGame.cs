@@ -79,6 +79,16 @@ internal sealed class SampleGame : IDisposable
         _tree.File($"MO2/mods/{mod}/{path}", contents);
     }
 
+    /// <summary>An empty stand-in for a program, among those a mod manager installed; the folder they are in.</summary>
+    public string Program(string path)
+    {
+        _tree.File($"apps/{path}");
+        return _tree.Path("apps");
+    }
+
+    /// <summary>A folder for what a run keeps.</summary>
+    public string Cache(string name) => _tree.Dir($"cache/{name}");
+
     public Modlist Write()
     {
         var order = Directory.EnumerateFiles(_tree.Path("game/Data"), "*.esm").Select(f => ModKey.FromFileName(Path.GetFileName(f))).Concat(_plugins.Select(p => p.ModKey)).ToList();

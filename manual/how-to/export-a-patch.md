@@ -1,6 +1,6 @@
 # Export a Patch
 
-Saving a project keeps your work, but the game sees nothing until you export it.
+Saving a project does not change your game. To use your changes in game, export the project as a mod.
 
 1. Choose **File > Export…**.
 2. Give the patch a **Name** and choose an **Output folder**. With Mod Organizer 2 or Amethyst, **Use Mod Folder**

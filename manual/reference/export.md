@@ -1,7 +1,6 @@
 # Export
 
-**File > Export…** (Ctrl+Alt+S) writes your project's files. [Export a Patch](../how-to/export-a-patch.md) goes through
-the steps.
+**File > Export…** (Ctrl+Alt+S) writes your project's files (see [Export a Patch](../how-to/export-a-patch.md)).
 
 The window lists what each output type will receive, along with any changes which will be left out because the chosen
 formats cannot write them.
@@ -20,8 +19,8 @@ formats cannot write them.
 If there are more new records than one light plugin can hold, you are asked whether to **Spread across multiple light
 plugins** or **Keep in one full plugin**.
 
-The project keeps the folder and options of its last export, and the window opens with them next time. An archive's
-location is asked for each time, so exporting one leaves the remembered folder as it was.
+The project keeps the folder and options of its last export, and the window opens with them next time. When you export a
+Zip, PatchStudio asks where to save it each time and does not change the remembered folder.
 
 ## Sharing a Project
 

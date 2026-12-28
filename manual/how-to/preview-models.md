@@ -9,8 +9,8 @@ Select a record and open the **3D** tab. When a record has several meshes, such 
 from the drop-down.
 
 By default the preview only renders the armor and uses a checkerboard skin texture. The **⋯** menu contains options to
-show the armor on a player and  to use the game's skin texture. **Show Mesh Shape Rays** draws how PatchStudio sees the
-armor mesh.
+show the armor on a player and to use the game's skin texture. **Show Mesh Shape Rays** shows how PatchStudio measured
+what the armor covers.
 
 ## Look at Textures
 
@@ -33,4 +33,4 @@ Panels > New 3D View** (there are new **Model** and **Texture** views too) and p
 
 ## Other Previews
 
-The **Previews** tab shows what your patchers make of a record, such as how SkyUI would list it in the inventory.
+The **Previews** tab shows how a record will look in other mods, such as its entry in SkyUI's inventory.

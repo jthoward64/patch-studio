@@ -1,7 +1,7 @@
 # Previews
 
-Several panels show what a record looks like. They read files from your modlist, so you see what the game would use.
-[Preview Models and Textures](../how-to/preview-models.md) shows them in use.
+Several panels show what a record looks like. They read files from your modlist, so you see what the game would use (see
+[Preview Models and Textures](../how-to/preview-models.md)).
 
 Each of the **3D**, **Model** and **Texture** panels has a **Lock** button, which keeps the current record shown when
 you select another, and you can open more than one of each from **View > Panels**.
@@ -27,6 +27,6 @@ pan.
 
 ## Previews
 
-The **Previews** panel shows the record as your patchers understand it, such as its place in SkyUI's inventory or its
-icon on Wheeler's wheel. It takes your changes into account. Which previews appear depends on the mods you have, and
-each patcher's page under [Patchers](../patchers/index.md) says what it offers.
+The **Previews** panel shows how a record will look in other mods with your changes, such as its place in SkyUI's
+inventory or its icon on Wheeler's wheel. Which previews appear depends on the mods you have (see
+[Patchers](../patchers/index.md)).

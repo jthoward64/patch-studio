@@ -1,154 +1,187 @@
 # Tools
 
-**Run Tool** in the [Layers](layers.md) panel runs a patcher, a LOD tool or a program of your own on your modlist, and
-puts what it makes in a new layer. Tools which make files, such as meshes, put them in a mod for your project;
-PatchStudio asks before it creates one. Enable that mod in your mod manager to use the files in game.
+Use **Run Tool** in the [Layers](layers.md) panel to run a patcher, a LOD tool or another program on your modlist. Its
+output is saved in a new layer. Files such as meshes are saved to a mod in your mod manager, and you need to enable that
+mod to use them in game. PatchStudio asks before it creates the mod.
 
 | Entry | Game | What it makes |
 | --- | --- | --- |
 | [**Synthesis Patcher…**](#synthesis-patcher) | both | the changes of a Synthesis patcher |
-| [**BodySlide**](#bodyslide) | both | outfit meshes in the body shape you choose |
+| [**BodySlide**](#bodyslide) | both | outfit meshes for the body preset you choose |
 | [**PGPatcher…**](#pgpatcher) | Skyrim SE | meshes patched for parallax, complex material and PBR |
 | [**Pandora…**](#pandora) | Skyrim SE | behavior files from the modlist's behavior patches |
-| [**LipGenerator…**](#lipgenerator) | Fallout 4 | lip data for voice files that have none |
-| [**xVASynth…**](#xvasynth) | Fallout 4 | voice files for silent lines |
+| [**LipGenerator…**](#lipgenerator) | Fallout 4 | lip sync for voice files |
+| [**xVASynth…**](#xvasynth) | Fallout 4 | voice files for dialogue without any |
 | [**NPC Appearance…**](#npc-appearance) | both | NPC faces from the mods you choose |
 | [**Merged Lists**](#merged-lists) | both | merged leveled lists, containers and NPC inventories |
-| [**Restored Fields**](#restored-fields) | both | fields a winning plugin put back |
+| [**Restored Fields**](#restored-fields) | both | fixes for changes a later plugin undid by accident |
 | [**Grass Cache…**](#grass-cache) | Skyrim SE | the grass cache for No Grass In Objects |
 | [**xLODGen…**](#xlodgen) | Skyrim SE | distant terrain |
 | [**DynDOLOD…**](#dyndolod) | Skyrim SE | distant objects, trees and grass |
-| [**Program…**](#program) | both | whatever your program writes |
+| [**Program…**](#program) | both | the output of another program, such as xEdit |
 
 ## Settings and Programs
 
-Most tools first open a window with their settings. **Add and Build** adds the layer and builds it straight away, and
-**Add Only** leaves building it for later. You can open the settings again from the layer's right-click menu.
+Most tools open a settings window first. Click **Add and Build** to add the layer and build it, or **Add Only** to build
+it later. To change the settings, right-click the layer.
 
-BodySlide, PGPatcher and Pandora come with PatchStudio. LipGenerator, xVASynth, FasterNGIO, xLODGen and DynDOLOD are
-programs of their own. When PatchStudio cannot find one, it asks for it: **Open Page** opens the page to get it from,
-**Choose…** picks the one you have, and where PatchStudio may download it for you there is a **Download** button. On
-Linux, Windows programs run through Wine, which needs the `org.winehq.Wine` Flatpak.
+Some tools are included with PatchStudio. For others, PatchStudio runs the program you have installed in the background:
+
+| Tool | What PatchStudio runs |
+| --- | --- |
+| [Synthesis](https://github.com/Mutagen-Modding/Synthesis) | compiles each patcher and runs it itself; you do not need Synthesis installed |
+| [BodySlide](https://github.com/ousnius/BodySlide-and-Outfit-Studio) | included, compiled from BodySlide's source |
+| [PGPatcher](https://github.com/hakasapl/PGPatcher) | included, compiled from PGPatcher's source |
+| [Pandora Behaviour Engine](https://github.com/Monitor221hz/Pandora-Behaviour-Engine-Plus) | included, compiled from Pandora's source |
+| [LipGenerator](https://store.steampowered.com/app/1946160/) | your `LipGenerator.exe`, from the Creation Kit |
+| [xVASynth](https://www.nexusmods.com/skyrimspecialedition/mods/44184) | the `server.exe` in your copy of xVASynth |
+| [FasterNGIO](https://github.com/panthuncia/FasterNGIO) | the FasterNGIO command line program, either downloaded by PatchStudio or your own copy |
+| [xLODGen](https://dyndolod.info/Help/xLODGen) | your `xLODGenx64.exe` |
+| [DynDOLOD](https://dyndolod.info/) | your `TexGenx64.exe` and `DynDOLODx64.exe` |
+
+NPC Appearance, Merged Lists and Restored Fields are features of PatchStudio, and do not use another program.
+
+You will not see the windows of these programs, unless you choose to configure xLODGen or DynDOLOD from the layer's
+menu. Programs you add yourself with [**Program…**](#program) open normally.
+
+If PatchStudio cannot find a program, it asks you for it. Click **Open Page** to go to its website, or **Choose…** if
+you already have it. Some programs also have a **Download** button. On Linux, you need the `org.winehq.Wine` Flatpak to
+run Windows programs.
 
 ## Synthesis Patcher
 
-Builds and runs a [Synthesis](https://github.com/Mutagen-Modding/Synthesis) patcher on your modlist, from Synthesis's
-list, a git repository or a folder. Its changes go in a plugin layer of their own. This needs the
-[.NET SDK and Git](../getting-started/install.md#optional-tools).
+Runs a [Synthesis](https://github.com/Mutagen-Modding/Synthesis) patcher and saves its changes in a plugin layer (see
+[Run Synthesis Patchers](../how-to/run-synthesis-patchers.md)). You need the [.NET SDK and
+Git](../getting-started/install.md#optional-tools). You can choose a patcher from Synthesis's list, a git repository or
+a folder.
 
 ## BodySlide
 
-A **Batch Layer** builds whole groups of outfits in one preset. Choose the **Preset** and tick the **Groups** you want.
-Where several outfits build the same file, **Conflicts** asks which to use, and **Use Mod Order** decides by your mod
-order instead. **Build morphs** also makes the files that let body shape change in game.
+Builds outfits with BodySlide (see [Build Outfits and Patch Meshes](../how-to/build-outfits.md)).
 
-A **Custom Layer** holds single outfits, each with its own preset, sliders and zaps. To move an outfit there from a
+A **Batch Layer** builds groups of outfits with the same preset. If several outfits build the same file, choose which
+one to use under **Conflicts**, or click **Use Mod Order**. **Build morphs** adds the files that mods such as RaceMenu
+use to change body shapes in game.
+
+A **Custom Layer** builds individual outfits, each with its own preset, sliders and zaps. To move an outfit here from a
 batch layer, right-click it and choose **Customize**.
 
-While a BodySlide layer is active, the outfits take the place of the records in the list and the editor.
+While a BodySlide layer is active, the **Records** panel and the **Editor** show outfits instead of records.
 
 ## PGPatcher
 
-Patches meshes for parallax, complex material and PBR textures. **Patches** chooses the kinds of patch, **Meshes**
-limits which meshes are patched, and **Mod Order** has exceptions to which mod's textures win. **Patch Meshes From
-Scratch** in the layer's menu starts over instead of updating the last run.
+Patches meshes to work with parallax, complex material and PBR textures (see [Patch the
+Meshes](../how-to/build-outfits.md#patch-the-meshes)).
 
-Keep this layer above your BodySlide layers so that it also patches the outfits they build.
+Choose the types of patch under **Patches**. You can limit which meshes are patched under **Meshes**. When several mods
+have textures for the same mesh, PGPatcher uses your mod order to choose one, and you can add exceptions under **Mod
+Order**.
+
+PGPatcher only patches what has changed since its last run. To patch everything again, choose **Patch Meshes From
+Scratch** in the layer's menu.
+
+Put this layer above your BodySlide layers, or the outfits will not be patched.
 
 ## Pandora
 
-Applies the behavior patches of your modlist. Patches are applied from top to bottom, and where two change the same
-thing the lower one wins. **Move Up**, **Move Down** and **Sort by Name** change the order, and **Use the Modlist's
-Choice** takes the patches and order the modlist's author used.
+Applies the behavior patches in your modlist. If two patches change the same thing, the one lower in the list is used.
+Change the order with **Move Up**, **Move Down** and **Sort by Name**. If your modlist came with Pandora output, **Use
+the Modlist's Choice** uses the same patches and order.
 
-Turn off any other Pandora output in your mod manager. A run reads it, and it can override this layer's files.
+Disable any other Pandora output in your mod manager, because it can override the files from this layer.
 
 ## LipGenerator
 
-Makes lip data for voice files that have none, in the mods you choose, so that the speakers' mouths move. Tick **This
-project's xVASynth layers** to include voice files made by [xVASynth](#xvasynth). It uses the `LipGenerator.exe` in the
-Creation Kit's own folder.
+Adds lip sync to voice files which do not have it, using the `LipGenerator.exe` in your Creation Kit folder. Tick the
+mods you want to add it to. Tick **This project's xVASynth layers** to include voice files made with
+[xVASynth](#xvasynth).
 
 > [!TIP]
-> A `.fuz` file holds sound and lip data together, so your project's mod gets a copy of the sound too. Share such files
-> only if their author allows it.
+> Lip sync for `.fuz` voice files is stored in the same file as the sound, so your mod will contain a copy of the original
+> sound. Check the author's permissions before you share it.
 
 ## xVASynth
 
-Makes voice files for lines which have none.
+Generates voice files for dialogue which does not have any (see [Voice Silent Lines](../how-to/voice-silent-lines.md)).
 
-- **Lines** chooses the plugins to voice.
-- **Voices** chooses the xVASynth voice which speaks for each voice type.
-- **Options** has what to do with the player's lines and lines many voice types can say, and the **Length of speech**.
+Choose the plugins to generate voices for under **Lines**, and the xVASynth voice to use for each voice type under
+**Voices**. **Options** has settings for the player's lines, generic lines and the **Length of speech**.
 
-Close xVASynth itself before you build the layer, as both use the same port.
+Close xVASynth before you build the layer.
 
 ## NPC Appearance
 
-Chooses each NPC's face from the mods that change it. While the layer is active, the NPCs take the place of the records
-in the list. Select one, pick a face and click **Choose**, or use **Leave as Load Order Has It** to take your choice
-back. **Choose This Mod for Every NPC It Changes** does a whole mod at once.
+Lets you choose which mod each NPC's face comes from. While the layer is active, the **Records** panel shows NPCs.
+Select an NPC, pick a face and click **Choose**. Click **Leave as Load Order Has It** to undo your choice. To use one
+mod for all of the NPCs it changes, use **Choose This Mod for Every NPC It Changes**.
 
-The chosen faces are merged into the layer. Turn on **Keep as Master** for a mod whose plugin should stay a master
-instead.
+The faces are copied into your project, so you do not need the original plugins. If you want to keep a mod's plugin as a
+master instead, turn on **Keep as Master** for it.
 
-**File > Import > NPC Choices From EasyNPC or NPC2…** reads the choices you made in either of those.
+To import your choices from EasyNPC or NPC Plugin Chooser 2, choose **File > Import > NPC Choices From EasyNPC or
+NPC2…**.
 
 ## Merged Lists
 
-Merges every leveled list, container and NPC inventory which two or more plugins change, as Wrye Bash does. It has no
-settings.
+Combines the changes when two or more plugins edit the same leveled list, container or NPC inventory, in the same way as
+Wrye Bash. It has no settings.
 
 ## Restored Fields
 
-Sometimes a plugin puts back a value which a lower plugin changed on purpose, such as a cell's lighting or music. Each
-of these fields is listed, and a ticked one gets the lower plugin's value back. Fields whose plugin carries Wrye Bash's
-tag for them start ticked. **Choose Fields…** in the layer's menu opens the list again.
+A plugin can undo another mod's changes by accident, by setting a field such as a cell's lighting or music back to the
+base game's value. This tool lists those fields. Tick the ones where you want the other mod's value back.
+
+If a plugin has the Wrye Bash tag for a field, it is ticked for you. To change your choices later, choose **Choose
+Fields…** in the layer's menu.
 
 ## Grass Cache
 
-Makes the grass cache that No Grass In Objects uses, without starting the game. It uses
-[FasterNGIO](https://github.com/panthuncia/FasterNGIO), which PatchStudio can download for you. Your `GrassControl.ini`
-is followed, including the worlds it lists or skips, unless you choose **Custom** and pick the worlds yourself.
+Generates the grass cache for No Grass In Objects without starting the game (see [Generate Grass and
+LOD](../how-to/generate-lod.md)). PatchStudio can download [FasterNGIO](https://github.com/panthuncia/FasterNGIO) for
+you. It reads your settings from `GrassControl.ini`. Choose **Custom** if you want to pick the worlds yourself.
 
-You can leave an older grass cache enabled in your mod manager. The new files are used in place of the old ones, and
-where grass no longer grows, the layer hides what the old cache still had. FasterNGIO cannot yet make all the grass of
-worlds that share the land of another, such as Riften and Solitude, so there the old files stay in use. Without an older
-cache those places may have no grass, and PatchStudio lists the worlds it concerns when it is done.
+You can leave an existing grass cache enabled in your mod manager. PatchStudio's files are used instead of it.
 
-Keep this layer below a DynDOLOD layer, which reads the cache for distant grass.
+FasterNGIO cannot generate all of the grass in some worlds, such as Riften and Solitude. If you have an existing grass
+cache, its files are used there. If you do not, some areas may have no grass, and PatchStudio tells you which worlds are
+affected.
+
+Put this layer below DynDOLOD if you want grass LOD.
 
 ## xLODGen
 
-Makes distant terrain for the worlds you choose. For each distance you can set the **Mesh Reduction** and the size of
-the textures. **Configure in xLODGen…** in the layer's menu opens xLODGen itself for more detailed settings.
+Generates terrain LOD for the worlds you choose (see [Generate Grass and LOD](../how-to/generate-lod.md)). You can set
+the **Mesh Reduction** and texture sizes for each distance. For other settings, choose **Configure in xLODGen…** in the
+layer's menu.
 
-Keep this layer below a DynDOLOD layer, which reads the terrain.
+Put this layer below DynDOLOD.
 
 ## DynDOLOD
 
-Runs TexGen and then DynDOLOD for the worlds you choose. Anything you leave alone follows DynDOLOD's own preset, and
-**Configure in DynDOLOD…** in the layer's menu opens the programs themselves for more detailed settings. PatchStudio may
-use the textures of an earlier TexGen run; **Generate LOD With Fresh Textures** makes them again.
+Runs TexGen and DynDOLOD for the worlds you choose (see [Generate Grass and LOD](../how-to/generate-lod.md)). Any
+setting you do not change uses the value from DynDOLOD's own preset. For other settings, choose **Configure in
+DynDOLOD…** in the layer's menu.
 
-Turn off earlier LOD output in your mod manager.
+PatchStudio reuses the textures from your last TexGen run when it can. To generate them again, choose **Generate LOD
+With Fresh Textures** in the layer's menu.
+
+Disable any existing LOD output in your mod manager.
 
 ## Program
 
-Opens a program you already use, such as xEdit, on your modlist together with the layers below. You work in it as usual,
-and once you close it, whatever it wrote in the data folder becomes a new layer. The files of your mods are left as they
-are. If the program wrote a plugin, PatchStudio asks whether to keep it as a plugin of its own or to put its changes
-into the project's plugin, and remembers your answer for the next run.
+Runs another program, such as xEdit, on your load order and any layers below. When you close the program, the files it
+saved are added to a new layer. The original files in your mods are not changed. If it saved a plugin, PatchStudio asks
+whether to keep the plugin separate or add its changes to your project's plugin.
 
-The first time, choose **Add**, pick the program and fill in its arguments if it needs any. `{data}`, `{output}`,
-`{plugins}` and `{ini}` stand for folders and files of the run, so for xEdit you would write
-`-D:"{data}" -P:"{plugins}"`. Tick **Wait for Done** for a program which ends at once and hands its work to another.
+The first time you use a program, click **Add**, choose it and fill in its arguments. You can use `{data}`, `{output}`,
+`{plugins}` and `{ini}` in the arguments, and PatchStudio replaces them with the paths to use. For example, the
+arguments for xEdit are `-D:"{data}" -P:"{plugins}"`. If the program starts another one and then closes, tick **Wait for
+Done**.
 
-To open the program again, right-click the layer and choose **Run > From Scratch**, where it sees only the layers below,
-or **Run > From the Last Result** to go on with what the layer holds.
+To use the program again, right-click the layer. **Run > From the Last Result** continues from the changes you already
+made, and **Run > From Scratch** starts without them.
 
-When someone else's project uses a program you have not added yourself, PatchStudio shows its path and arguments and asks
-before running it. Your answer is remembered on this computer until either changes.
+If someone else's project uses a program, PatchStudio shows you its path and arguments and asks before it runs.
 
 > [!TIP]
-> **Edit > Build All** leaves these layers alone, because there may be work in them you did by hand.
+> **Edit > Build All** skips these layers, so that it does not overwrite work you did in the program.

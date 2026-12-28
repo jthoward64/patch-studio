@@ -1,40 +1,64 @@
 # Run Recipes
 
-A Recipe applies Traits or other changes to many records at once, based on things like an item's name, the keywords it
-already has or its model.
+A Recipe applies Traits or other changes to many records at once. It decides what to change from things like an item's
+name, its keywords or its model.
 
 ## Run a Recipe
 
-1. To run on particular records, select them in the **Records** panel, right-click and choose **Run Recipes…**. To run
-   on every record a Recipe handles, choose **Edit > Run Recipes…** instead.
-2. Pick a kind of run from the list on the left. **Apply Suggestions** accepts what the **Editor** would suggest, and
-   the others come from your patchers.
-3. Tick the patchers or Recipes you want included and adjust their settings.
-4. Choose the type of **New layer**, then click **Run**.
+1. Select the records you want to change in the **Records** panel, then right-click them and choose **Run Recipes…**. To
+   run on every record instead, choose **Edit > Run Recipes…**.
+2. Choose a type of Recipe from the list on the left. The number under each type is how many of your records it can be used
+   on.
+3. Tick the patchers or Recipes to include, and change their **Settings** if you want to.
+4. Under **Trait Groups**, choose what to do when a record already has Traits from a group:
+   - **Merge** adds the new Traits and keeps the old ones.
+   - **Skip** does not change that group.
+   - **Replace** removes the old Traits and adds the new ones.
+5. Choose the type of **New layer** to save the changes in, then click **Run**.
 
 ![The Run Recipes dialog with Apply Suggestions picked for three selected records](../images/run-recipes.webp)
 
-Under **Trait Groups** you can decide what happens to records which already have some of a group's Traits: **Merge**,
-**Skip** or **Replace**.
+Two types of Recipe are always available. **Apply Suggestions** accepts the suggestions you would see in the **Editor**.
+**Copy From Mesh Siblings** copies outfit Traits from other records with the same meshes. The rest come from your
+patchers (see [Patchers](../patchers/index.md)).
 
-Sometimes one result leads to further suggestions, and PatchStudio asks whether to apply those too. When the run
-finishes it shows how many records changed. Where two Recipes wanted conflicting Traits neither is applied, and you can
-flag those records as suspect to look at them later.
+Recipes which measure armor also have a **Meshes to measure** setting, for using only the women's or only the men's
+meshes.
 
-## Change What a Run Did
+## Follow-On Suggestions
 
-Each run has its own layer, so you can disable or delete it in the **Layers** panel without losing your other changes.
+Adding Traits can cause PatchStudio to suggest more of them. If this happens, the **Apply Follow-on Suggestions** window
+opens after the run. Untick any groups you do not want and click **Apply**. If you click **Cancel**, the whole run is
+cancelled.
 
-To keep a run but leave out one change, select the record, open **Edits** in the **Editor** and choose **Remove From
-Layer**. It stays left out if you run the layer again.
+## Read the Results
 
-A run's layer cannot be edited directly. If it is the active layer when you change something, PatchStudio offers to put
-the change in another layer.
+When the run finishes, **Recipe Run Results** shows how many records were changed or created.
+
+If two Recipes chose conflicting Traits for the same record, neither is applied and the record is listed under **Not
+applied due to clashes**. Click **Flag These Records as Suspect** if you want to [filter for them](find-records.md) and
+fix them later.
+
+Meshes PatchStudio could not measure are listed under **Meshes not read**. Records which use them may be missing
+suggestions.
+
+## Undo Part of a Run
+
+Each run is saved in its own layer. To undo all of it, disable or delete the layer in the **Layers** panel.
+
+To undo one change, select the record, open **Edits** in the **Editor** and choose **Remove From Layer**. The change is
+not added back if you run the layer again.
+
+You cannot edit a Recipe's layer directly. If you change a record while one is the active layer, PatchStudio asks which
+other layer to use.
 
 ## Run a Layer Again
 
-A layer is marked **Stale** when what it was made from has changed, such as your load order or the records in the
-layers below it. Hover over the mark to see why.
+If your load order or a lower layer changes, the Recipe's layer may be marked **Stale**. To update it:
 
-Right-click the layer and choose **Build** to run it again; its earlier settings are filled in for you. **Edit > Build
-All** does so for every layer that needs it, including those made by [tools](../reference/tools.md).
+1. Right-click the layer and choose **Build**. The **Run Recipes** window opens with the settings you used last time.
+2. Click **Run**. The Recipe runs on the same records as before, or on every record if you chose that the first time.
+3. If the result is different, PatchStudio shows how many records were added, removed and changed. Click **Keep** to
+   accept it, or cancel to go back to the old result.
+
+To update all of your layers at once, choose **Edit > Build All** (see [Update Outdated Layers](update-layers.md)).

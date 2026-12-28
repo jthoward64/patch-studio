@@ -1,7 +1,7 @@
 # Modlists
 
-A modlist tells PatchStudio which mods and plugins to read. They are managed under **Settings > Configure PatchStudio…
-> Modlists**, and [Add a Modlist](../how-to/add-a-modlist.md) shows how to make one.
+A modlist tells PatchStudio which mods and plugins to read. They are managed under **Settings >
+Configure PatchStudio… > Modlists** (see [Add a Modlist](../how-to/add-a-modlist.md)).
 
 The ones PatchStudio found by itself are listed alongside your own. You can search the list, and star a modlist to keep
 it at the top.

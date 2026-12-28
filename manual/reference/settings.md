@@ -6,8 +6,8 @@
 ## General
 
 You can have PatchStudio reopen your last project at startup, choose the default sex for 3D previews, set the language
-and set how many undo steps are kept. **Turn on Sync when women's and men's keywords match** concerns the
-[Outfit view](editor.md#outfit).
+and set how many undo steps are kept. **Turn on Sync when women's and men's keywords match** turns on **Sync** for you
+in the [Outfit view](editor.md#outfit) when a record's keywords are the same for both.
 
 PatchStudio caches things such as mesh shape measurements so that projects open faster. **Clear Caches** deletes them.
 
@@ -33,7 +33,7 @@ Save the current arrangement of panels under a name, apply or delete a saved one
 
 ## Modlists
 
-See [Modlists](modlists.md).
+Add, change or remove modlists (see [Modlists](modlists.md)).
 
 ## Patchers
 

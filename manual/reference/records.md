@@ -1,7 +1,7 @@
 # Records
 
-The **Records** panel lists the records of your modlist, one type at a time, and what you select here is what the other
-panels show. [Find Records](../how-to/find-records.md) walks through searching and filtering.
+The **Records** panel lists the records of your modlist, one type at a time. The other panels show what you select here
+(see [Find Records](../how-to/find-records.md)).
 
 ## The List
 
@@ -37,14 +37,19 @@ Some framework rules only have a chance of applying, such as a SPID line which g
 bandits. A record which matches your filters only if such a rule applies is still listed, with "(possible)" after its
 name. This goes for excluding filters as well, since the rule might not apply.
 
-Not every filter applies to every type. **Saved Filters**, in the **Filters** menu, keeps a set of filters under a name,
-for use in any project, and **Clear All** removes the ones in effect.
+Not every filter applies to every type. **Saved Filters** in the **Filters** menu keeps a set of filters under a name
+for use in any project. **Clear All** removes the ones in effect.
 
 ## Shared Meshes
 
 The **⋯** menu has options for records which look the same. **Group Records Sharing Meshes** shows them as one row, and
 **Require Matching Textures** also keeps apart those whose textures differ. **Show Only Records Sharing These Meshes**
 narrows the list to the matches of your selection.
+
+## Armor Sets
+
+To see the rest of an armor set, select one of its pieces and choose **Show Only These Armors' Sets** in the **⋯** menu.
+Hover over the filter this adds to see which parts of the body the set has no armor for.
 
 ## Right-Click Menu
 
@@ -55,6 +60,8 @@ narrows the list to the matches of your selection.
 | **Clear Edits** | removes your individual changes to these records |
 | **Replace Links…** | swaps one record these link to for another |
 | **Replace Everywhere With…** | replaces links to this record with another record |
+| **Create Outfits…** | creates outfits from the armor sets the selected pieces belong to |
+| **Add to Loot Lists…** | adds the selected items to the game's loot, using a new leveled list |
 | **Filter By** | filters the list by something this record has, such as its plugin or a keyword |
 | **Flag** | marks the records as **Done**, **Suspect** or **Important**, or clears the flag |
 | **Copy Name**, **Copy Editor ID**, **Copy Form ID and Plugin** | copies to the clipboard |
@@ -62,9 +69,10 @@ narrows the list to the matches of your selection.
 
 ## New Records
 
-Your project can create outfits, leveled item lists, keywords, form lists and locations, using the **+** button beside
-the type or, for a location, the right-click menu on some cells. **Delete Record** removes a record your project
-created.
+Your project can create outfits, leveled item lists, keywords, form lists and locations. Use the **+** button beside the
+type. Locations are made from the right-click menu on some cells instead. **Create Outfits…** and **Add to Loot Lists…**
+also make new records, starting from the items you selected (see [Add Items to the
+World](../how-to/add-items-to-the-world.md)). **Delete Record** removes a record your project created.
 
 ## Keyboard Shortcuts
 
@@ -73,5 +81,5 @@ created.
 | Ctrl+E, Ctrl+Q | select the next or previous record |
 | Ctrl+Shift+E, Ctrl+Shift+Q | flag as **Done** and move to the next or previous record |
 
-These are in the **Edit** menu too. When an edit takes the selected record out of a filtered list, the next one is selected
-in its place, and the first Ctrl+E stays on it so you do not skip it.
+These are in the **Edit** menu too. When an edit takes the selected record out of a filtered list, the next one is
+selected in its place, and the first Ctrl+E stays on it so you do not skip it.

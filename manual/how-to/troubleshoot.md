@@ -3,7 +3,13 @@
 When PatchStudio notices something wrong with a project, a warning appears at the bottom right of the window. Click it
 to see the details.
 
-**View > Health Checks** looks for problems in the whole modlist. See [Health Checks](../reference/health.md).
+**View > Health Checks** looks for problems in the whole modlist (see [Health Checks](../reference/health.md)).
+
+## Repair Project Folder
+
+If PatchStudio closes unexpectedly while it is running a tool or a Recipe, the project needs to be repaired before you
+can open it again. Click **Yes** when PatchStudio asks. This deletes the unfinished files, and keeps everything you had
+saved. You may need to build the layer again.
 
 ## A Record Is Missing
 
@@ -29,5 +35,5 @@ If you imported rule files, disable the originals or their rules apply a second 
 
 ## Get Help
 
-PatchStudio writes a log, which is worth attaching to a bug report. You can find `latest.log` in
-`%LOCALAPPDATA%\PatchStudio\Logs` on Windows and `~/.local/state/PatchStudio/logs` on Linux.
+When you report a bug, attach PatchStudio's log. You can find `latest.log` in `%LOCALAPPDATA%\PatchStudio\Logs` on
+Windows and `~/.local/state/PatchStudio/logs` on Linux.

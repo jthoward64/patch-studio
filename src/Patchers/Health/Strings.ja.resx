@@ -882,4 +882,7 @@
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
     <value>下位の plugin の previs 参照</value>
   </data>
+  <data name="PrevisUncombined" xml:space="preserve">
+    <value>{0} は、プリコンバインメッシュに含まれないオブジェクトをセルに追加しています（{1}）。1 つのセルに最大 {2} 個あります。ゲームはそれぞれを個別に描画するため、パフォーマンスが下がります。セルの precombines を作り直すと結合されます。</value>
+  </data>
 </root>

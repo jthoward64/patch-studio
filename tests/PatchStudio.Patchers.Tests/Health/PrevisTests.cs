@@ -66,6 +66,19 @@ public sealed class PrevisTests
     }
 
     [Fact]
+    public void ObjectsOutsideCombinedMeshesAreWorthKnowingWithTheWorstCellFirstAndNothingBroken()
+    {
+        var result = Run([new(Hall, PrevisFaultKind.Uncombined, Houses, Count: 120), new(Den, PrevisFaultKind.Uncombined, Houses, Count: 300)], []);
+
+        result.Text.ShouldBe("No plugin breaks or turns off precombined meshes or previs.");
+        var finding = result.Findings.ShouldHaveSingleItem();
+        (finding.Level, finding.Code, finding.Action).ShouldBe((HealthLevel.Info, "PrevisUncombined", null));
+        ((PatcherText)finding.Problem).Text.ShouldBe(
+            "Houses.esp adds objects to cells (2) that are not in their precombined meshes, up to 300 in one cell. The game draws each by itself, which costs performance. Rebuilding the cells' precombines combines them.");
+        finding.Subjects.ShouldBe([new PluginSubject(Houses), new RecordSubject(Den, "Cell"), new RecordSubject(Hall, "Cell")]);
+    }
+
+    [Fact]
     public void WithAnEnabledPrevisLayerTheFixIsItsBrokenCellsSetting()
     {
         Run(Faults, [Layer]).Findings[0].Action.ShouldBe(new OpenLayerSettings("p", "BrokenCells"));

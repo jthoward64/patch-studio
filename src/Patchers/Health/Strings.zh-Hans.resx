@@ -882,4 +882,7 @@
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
     <value>来自较低 plugin 的 previs 引用</value>
   </data>
+  <data name="PrevisUncombined" xml:space="preserve">
+    <value>{0} 向单元格（{1}）添加了不在其预合并网格中的对象，单个单元格最多 {2} 个。游戏会逐个绘制它们，影响性能。重新构建这些单元格的 precombines 会将它们合并。</value>
+  </data>
 </root>

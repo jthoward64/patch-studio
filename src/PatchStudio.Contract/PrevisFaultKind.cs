@@ -72,4 +72,7 @@ public enum PrevisFaultKind
 
     /// <summary>The blamed plugin's previs lists no references over a version that does, which the game then takes from it.</summary>
     PrevisFromBelow,
+
+    /// <summary>The cell's precombines were built without the blamed plugin, which adds many references to it that the game could combine.</summary>
+    Uncombined,
 }

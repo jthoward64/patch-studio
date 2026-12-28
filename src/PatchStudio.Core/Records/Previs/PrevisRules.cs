@@ -27,6 +27,7 @@ internal static class PrevisRules
                 .Where(f => !load.Game.Contains(f.Blamed))
                 .DistinctBy(f => (f.Cell, f.Subject ?? f.Cell, f.Subject is null ? f.Kind : default))
                 .DistinctBy(f => (f.Cell, f.Kind, f.Blamed)),
+            .. PrevisUncombined.Of(load),
         ];
     }
 

@@ -882,4 +882,7 @@
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
     <value>ссылки previs из нижнего plugin</value>
   </data>
+  <data name="PrevisUncombined" xml:space="preserve">
+    <value>{0} добавляет в ячейки ({1}) объекты, которых нет в их предобъединённых мешах, до {2} в одной ячейке. Игра рисует каждый отдельно, что снижает производительность. Повторная сборка precombines этих ячеек объединит их.</value>
+  </data>
 </root>

@@ -136,6 +136,52 @@ public sealed class PrevisScanTests
     }
 
     [Theory]
+    [InlineData(PrevisUncombined.Least, false, true)]
+    [InlineData(PrevisUncombined.Least - 1, false, false)]
+    [InlineData(PrevisUncombined.Least, true, false)]
+    public void ManyCombinableReferencesAPluginAddsToACellBuiltWithoutItAreCounted(int added, bool known, bool found)
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var (rock, glow) = (new Static(master), new Static(master));
+        master.Statics.Add(rock);
+        master.Statics.Add(glow);
+        var placed = new PlacedObject(master) { VersionControl = 0x2000, Base = rock.ToNullableLink<IPlaceableObjectGetter>() };
+        var hall = Hall(master.GetNextFormKey(), placed);
+        master.Cells.Records.Add(Block(hall));
+        var city = new Fallout4Mod(ModKey.FromFileName("City.esp"), Fallout4Release.Fallout4);
+        var over = Hall(hall.FormKey, placed);
+        over.Temporary.Clear();
+        PlacedObject Added(Static kind) => new(city) { Base = kind.ToNullableLink<IPlaceableObjectGetter>() };
+        over.Temporary.AddRange(Enumerable.Range(0, added).Select(_ => Added(rock)));
+        over.Temporary.AddRange(Enumerable.Range(0, 5).Select(_ => Added(glow)));
+        var disabled = Added(rock);
+        disabled.MajorRecordFlagsRaw |= 0x800;
+        over.Temporary.Add(disabled);
+        city.Cells.Records.Add(Block(over));
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        city.WriteToBinary(tree.Path("game/Data/City.esp"));
+        var plugins = "*Base.esm\n*City.esp\n";
+        if (known)
+        {
+            var built = new Fallout4Mod(ModKey.FromFileName("Previs.esp"), Fallout4Release.Fallout4);
+            var rebuilt = Hall(hall.FormKey, placed);
+            rebuilt.Temporary.Clear();
+            rebuilt.PreCombinedFilesTimestamp = Built + 1;
+            rebuilt.CombinedMeshReferences!.Add(new CellCombinedMeshReference { Reference = over.Temporary[0].ToLink<IPlacedThingGetter>(), CombinedMesh = Drawn });
+            built.Cells.Records.Add(Block(rebuilt));
+            built.WriteToBinary(tree.Path("game/Data/Previs.esp"));
+            plugins += "*Previs.esp\n";
+        }
+        tree.File("plugins.txt", plugins);
+
+        var faults = PrevisScan.Of(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))));
+
+        faults.Where(f => f.Kind == PrevisFaultKind.Uncombined).ShouldBe(found ? [new PrevisFault(hall.FormKey, PrevisFaultKind.Uncombined, city.ModKey, Count: added)] : []);
+    }
+
+    [Theory]
     [InlineData("Patch", true)]
     [InlineData("Hall", false)]
     public void AMeshIsHeldToTheVersionOfTheModThatInstallsIt(string patchIn, bool differs)

@@ -21,6 +21,9 @@ internal sealed record PrevisLoad(
     IReadOnlyDictionary<FormKey, ModKey> Deleted,
     Func<string, PrevisMeshFile?> File, Func<FormKey, ModKey, bool> SameAsMaster)
 {
+    /// <summary>The versions of references in cells whose precombines were built without the plugins that add them, in load order.</summary>
+    public IReadOnlyList<PrevisAdded> Added { get; init; } = [];
+
     /// <summary>Whether a mod installs a plugin.</summary>
     /// <param name="plugin">The plugin.</param>
     /// <param name="folder">The mod's root.</param>

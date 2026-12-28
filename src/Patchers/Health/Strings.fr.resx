@@ -882,4 +882,7 @@
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
     <value>références de previs d'un plugin inférieur</value>
   </data>
+  <data name="PrevisUncombined" xml:space="preserve">
+    <value>{0} ajoute à des cellules ({1}) des objets absents de leurs meshes précombinés, jusqu'à {2} dans une cellule. Le jeu dessine chacun séparément, ce qui coûte des performances. Régénérer les precombines des cellules les combine.</value>
+  </data>
 </root>

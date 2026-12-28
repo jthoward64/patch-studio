@@ -23,6 +23,7 @@ internal static class PrevisScan
     private const uint Partial = 0x4000;
     private const uint Persistent = 0x400;
     private const uint Disabled = 0x800;
+    private const uint Uncombinable = 0x400000;
     private static readonly FormKey MultirefLod = new(ModKey.FromFileName("Fallout4.esm"), 0x195411);
 
     /// <summary>The faults in the load order's precombined meshes; none on another game. A plugin that cannot be read is left out.</summary>
@@ -44,7 +45,11 @@ internal static class PrevisScan
         HashSet<FormKey> wanted = [.. cells.SelectMany(c => c.Versions).SelectMany(v => v.References).Select(r => r.Reference), .. cells.SelectMany(PrevisTomeRules.FromBelow)];
         HashSet<FormKey> overridden = [.. firsts.SelectMany(f => f.Read.Overridden)];
         HashSet<FormKey> shown = [.. cells.SelectMany(c => c.Versions[^1].Previs)];
-        var seconds = Each(active, plugin => Second(reader, plugin, wanted, overridden, shown));
+        var plugins = Indexed(firsts.Select(f => (f.Plugin, f.Read.Plugin)));
+        var official = data.LoadOrder.Official.ToHashSet();
+        var known = PrevisUncombined.Known(cells, plugins);
+        var seconds = Each(active, plugin => Second(
+            reader, plugin, wanted, overridden, shown, (cell, adder) => known.TryGetValue(cell, out var makers) && !official.Contains(adder) && !makers.Contains(adder)));
         var comparison = OverrideComparison.For(data.Source.Release);
         using var opened = new OpenedPlugins(reader);
         var references = seconds.SelectMany(s => s.Read.References).GroupBy(r => r.Reference)
@@ -55,12 +60,15 @@ internal static class PrevisScan
             references,
             firsts.SelectMany(f => f.Read.Combinable).ToHashSet(),
             seconds.SelectMany(s => s.Read.Bases).GroupBy(b => b.Base).ToDictionary(g => g.Key, g => (IReadOnlyList<PrevisBaseVersion>)[.. g.Select(b => b.Version)]),
-            Indexed(firsts.Select(f => (f.Plugin, f.Read.Plugin))),
-            data.LoadOrder.Official.ToHashSet(),
+            plugins,
+            official,
             seconds.SelectMany(s => s.Read.Shown.Select(r => (r.Reference, r.Deleted, s.Plugin))).GroupBy(r => r.Reference).Select(g => g.Last()).Where(r => r.Deleted)
                 .ToDictionary(r => r.Reference, r => r.Plugin),
             path => File(data, stems, path),
-            (reference, plugin) => opened.Same(comparison, reference, references[reference][0].Plugin, plugin));
+            (reference, plugin) => opened.Same(comparison, reference, references[reference][0].Plugin, plugin))
+        {
+            Added = [.. seconds.SelectMany(s => s.Read.Added)],
+        };
         return PrevisRules.Of(load);
     }
 
@@ -103,17 +111,22 @@ internal static class PrevisScan
         cell.Landscape is { } land ? new PrevisLand(land.FormKey, Date(land)) : null, [.. (cell.PhysicsReferences ?? []).Select(r => r.FormKey)],
         cell.InPreVisFileOf.IsNull ? null : cell.InPreVisFileOf.FormKey);
 
-    private sealed record SecondRead(List<(FormKey Reference, PrevisReferenceVersion Version)> References, List<(FormKey Base, PrevisBaseVersion Version)> Bases, List<(FormKey Reference, bool Deleted)> Shown);
+    private sealed record SecondRead(List<(FormKey Reference, PrevisReferenceVersion Version)> References, List<(FormKey Base, PrevisBaseVersion Version)> Bases, List<(FormKey Reference, bool Deleted)> Shown,
+        List<PrevisAdded> Added);
 
-    private static SecondRead Second(PluginReader reader, ModKey plugin, HashSet<FormKey> wanted, HashSet<FormKey> overridden, HashSet<FormKey> shown)
+    private static SecondRead Second(PluginReader reader, ModKey plugin, HashSet<FormKey> wanted, HashSet<FormKey> overridden, HashSet<FormKey> shown,
+        Func<FormKey, ModKey, bool> added)
     {
         using var opened = reader.Open(plugin);
         var mod = (IFallout4ModGetter)opened;
         List<(FormKey, PrevisReferenceVersion)> references = [];
         List<(FormKey, bool)> overrides = [];
+        List<PrevisAdded> adds = [];
         foreach (var (cell, _) in Cells(mod))
         {
             overrides.AddRange(cell.Persistent.Concat(cell.Temporary).Where(p => p.FormKey.ModKey != plugin && shown.Contains(p.FormKey)).Select(p => (p.FormKey, p.IsDeleted)));
+            adds.AddRange(cell.Persistent.Concat(cell.Temporary).OfType<IPlacedObjectGetter>().Where(p => added(cell.FormKey, p.FormKey.ModKey))
+                .Select(p => new PrevisAdded(p.FormKey, cell.FormKey, p.Base.FormKey, !p.IsDeleted && (p.MajorRecordFlagsRaw & (Disabled | Persistent | Uncombinable)) == 0 && Ties(p) == 0)));
             foreach (var placed in cell.Persistent.Concat(cell.Temporary).OfType<IPlacedObjectGetter>().Where(p => wanted.Contains(p.FormKey)))
             {
                 references.Add((placed.FormKey, new(
@@ -126,7 +139,7 @@ internal static class PrevisScan
             .. mod.Statics.Where(s => overridden.Contains(s.FormKey)).Select(s => (s.FormKey, new PrevisBaseVersion(plugin, s.Model?.File, Date(s)))),
             .. mod.StaticCollections.Where(s => overridden.Contains(s.FormKey)).Select(s => (s.FormKey, new PrevisBaseVersion(plugin, s.Model?.File, Date(s)))),
         ];
-        return new(references, bases, overrides);
+        return new(references, bases, overrides, adds);
     }
 
     private static IEnumerable<(ICellGetter Cell, FormKey? World)> Cells(IFallout4ModGetter mod)

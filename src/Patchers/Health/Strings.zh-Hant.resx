@@ -882,4 +882,7 @@
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
     <value>來自較低 plugin 的 previs 參照</value>
   </data>
+  <data name="PrevisUncombined" xml:space="preserve">
+    <value>{0} 向儲存格（{1}）新增了不在其預合併網格中的物件，單一儲存格最多 {2} 個。遊戲會逐一繪製它們，影響效能。重新建置這些儲存格的 precombines 會將它們合併。</value>
+  </data>
 </root>

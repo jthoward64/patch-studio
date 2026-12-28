@@ -882,4 +882,7 @@
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
     <value>Previs-Referenzen aus einem tieferen Plugin</value>
   </data>
+  <data name="PrevisUncombined" xml:space="preserve">
+    <value>{0} fügt Zellen ({1}) Objekte hinzu, die nicht in deren vorkombinierten Meshes sind, bis zu {2} in einer Zelle. Das Spiel zeichnet jedes einzeln, was Leistung kostet. Werden die Precombines der Zellen neu gebaut, werden sie kombiniert.</value>
+  </data>
 </root>

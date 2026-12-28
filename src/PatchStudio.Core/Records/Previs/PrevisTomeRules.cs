@@ -46,8 +46,8 @@ internal static class PrevisTomeRules
     private static bool Needed(PrevisCell cell) =>
         cell.Versions[^1] is var winner && ((winner.Pcmb != 0 && winner.References.Count > 0) || winner.Previs.Any(r => r != Placeholder));
 
-    // the plugin that brought in what the winner has
-    private static ModKey First(PrevisCell cell, Func<PrevisCellVersion, bool> alike) => cell.Versions.Reverse().Where(v => !v.Partial).TakeWhile(alike).Last().Plugin;
+    /// <summary>The plugin that brought in what the winner has.</summary>
+    internal static ModKey First(PrevisCell cell, Func<PrevisCellVersion, bool> alike) => cell.Versions.Reverse().Where(v => !v.Partial).TakeWhile(alike).Last().Plugin;
 
     private static IEnumerable<PrevisFault> Cell(PrevisLoad load, PrevisCell cell, ushort visi, string folder, Func<ModKey, bool> knew)
     {

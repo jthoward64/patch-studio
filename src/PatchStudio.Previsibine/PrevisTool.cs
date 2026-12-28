@@ -41,7 +41,7 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
 
     public ModlistShown Shown => ModlistShown.Below;
 
-    public ToolReads Reads => ToolReads.Noted;
+    public ToolReads Reads => ToolReads.NotedAndRecords;
 
     /// <summary>Lines of the log naming cells asked for and left as they are.</summary>
     public const string Dropped = "dropped";

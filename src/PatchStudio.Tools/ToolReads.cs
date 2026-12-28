@@ -18,6 +18,9 @@ public sealed record ToolReads(bool Records, IReadOnlyCollection<string> Files, 
     /// <summary>A tool of which nothing is told: what it looks at in its data folder counts.</summary>
     public static ToolReads Noted { get; } = new(true, [], []);
 
+    /// <summary>As <see cref="Noted"/>, for a tool that also reads records other than through its data folder.</summary>
+    public static ToolReads NotedAndRecords { get; } = new(true, [], []);
+
     /// <summary>What a run looked at.</summary>
     /// <param name="reads">What was looked at, each time a program of it ran.</param>
     /// <param name="counts">Whether a path read or looked for counts; null for all. Plugins never do, as the load order tells of them.</param>

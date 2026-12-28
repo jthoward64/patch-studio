@@ -73,7 +73,12 @@ public sealed class ToolRunner(ProjectSession session, string cache)
             made = made with { Actions = [.. made.Actions, .. taken.Actions], Stored = [.. made.Stored, .. taken.Stored] };
             written = LayerFiles.Take(left, own, files, cancel);
             kept = LayerFiles.Take(In(states), states, state, cancel);
-            var reads = ReferenceEquals(tool.Reads, ToolReads.Noted) && modlist is not null ? ToolReads.Of([modlist.Reads()]) : tool.Reads;
+            var reads = tool.Reads;
+            if (modlist is not null && (ReferenceEquals(reads, ToolReads.Noted) || ReferenceEquals(reads, ToolReads.NotedAndRecords)))
+            {
+                var noted = ToolReads.Of([modlist.Reads()]);
+                reads = ReferenceEquals(reads, ToolReads.Noted) ? noted : noted with { Records = true };
+            }
             var inputs = session.FileInputsBelow(reads.Files, reads.Folders, again, stamps.Before) with { Below = reads.Records ? records.Below : null };
             return new ToolOutput(tool.Name, new LayerRun(tool.Generator, tool.Version, tool.Settings, DateTimeOffset.Now) { Inputs = inputs }, made, written, kept, [.. changes.Deleted.Where(d => mine?.Files.ContainsKey(d) != true)]);
         }

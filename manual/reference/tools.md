@@ -18,6 +18,7 @@ mod to use them in game. PatchStudio asks before it creates the mod.
 | [**Grass Cache…**](#grass-cache) | Skyrim SE | the grass cache for No Grass In Objects |
 | [**xLODGen…**](#xlodgen) | Skyrim SE | distant terrain |
 | [**DynDOLOD…**](#dyndolod) | Skyrim SE | distant objects, trees and grass |
+| [**Precombines and Previs…**](#precombines-and-previs) | Fallout 4 | precombined meshes and previs for the cells you choose |
 | [**Program…**](#program) | both | the output of another program, such as xEdit |
 
 ## Settings and Programs
@@ -38,6 +39,7 @@ Some tools are included with PatchStudio. For others, PatchStudio runs the progr
 | [FasterNGIO](https://github.com/panthuncia/FasterNGIO) | the FasterNGIO command line program, either downloaded by PatchStudio or your own copy |
 | [xLODGen](https://dyndolod.info/Help/xLODGen) | your `xLODGenx64.exe` |
 | [DynDOLOD](https://dyndolod.info/) | your `TexGenx64.exe` and `DynDOLODx64.exe` |
+| [previsibine](https://github.com/jthoward64/previsibine-generator) | included, compiled from previsibine's source |
 
 NPC Appearance, Merged Lists and Restored Fields are features of PatchStudio, and do not use another program.
 
@@ -166,6 +168,19 @@ PatchStudio reuses the textures from your last TexGen run when it can. To genera
 With Fresh Textures** in the layer's menu.
 
 Disable any existing LOD output in your mod manager.
+
+## Precombines and Previs
+
+Generates precombined meshes and previs for Fallout 4 cells (see [Rebuild Precombines and
+Previs](../how-to/rebuild-previs.md)). You need a graphics card which supports Vulkan and hardware ray tracing.
+
+You can build the **Cells the project changes**, the **Cells the load order breaks** or **Every cell**. To change your
+choice later, choose **Cells…** in the layer's menu.
+
+Put this layer above any layers which change cells. Your project's plugin needs to load after every other plugin which
+changes the cells you built.
+
+If you rename your project or its plugin, you will need to build the layer again.
 
 ## Program
 

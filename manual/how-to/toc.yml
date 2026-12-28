@@ -18,6 +18,8 @@
   href: build-outfits.md
 - name: Generate Grass and LOD
   href: generate-lod.md
+- name: Rebuild Precombines and Previs
+  href: rebuild-previs.md
 - name: Run Synthesis Patchers
   href: run-synthesis-patchers.md
 - name: Voice Silent Lines

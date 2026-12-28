@@ -52,6 +52,7 @@ slower.
 | **Poor Fit** | armor the naked body shows through |
 | **Voice Lines** | spoken lines without a voice file |
 | **Materials and Textures** | materials and textures which can crash the game or not show (Fallout 4) |
+| **Precombines and Previs** | plugins which break cells' precombined meshes or previs, or turn them off (Fallout 4) |
 
 ## Hide Findings
 

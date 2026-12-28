@@ -42,7 +42,7 @@ The other settings are read from the `GrassControl.ini` in your modlist.
 
 ## Build the Layers
 
-1. In the **Layers** panel, make sure **DynDOLOD** is above **xLODGen** and **FasterNGIO**. If you have [BodySlide or
+1. In the **Layers** panel, make sure **DynDOLOD** is above **xLODGen** and FasterNGIO. If you have [BodySlide or
    PGPatcher layers](build-outfits.md), put them below all three.
 2. Choose **Edit > Build All**.
 3. If PatchStudio asks to create a mod for the files, accept.

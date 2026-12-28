@@ -35,7 +35,7 @@ Some parts of PatchStudio need programs which are not included. You can install 
 
 | For | Windows | Linux |
 | --- | --- | --- |
-| Synthesis patchers, PGPatcher, Pandora, the grass cache, xLODGen, DynDOLOD and your own programs | [WinFsp](https://winfsp.dev/rel/) | the `fuse3` package of your distribution, often installed already |
+| Synthesis patchers, PGPatcher, Pandora, the grass cache, xLODGen, DynDOLOD, precombines and previs, and your own programs | [WinFsp](https://winfsp.dev/rel/) | the `fuse3` package of your distribution, often installed already |
 | Synthesis patchers | [.NET SDK](https://dotnet.microsoft.com/download) 10 or later, and [Git](https://git-scm.com/downloads) | the .NET SDK extension below; Git is included |
 
 On Linux, install the .NET SDK [from your software center](appstream:org.freedesktop.Sdk.Extension.dotnet11) or with:

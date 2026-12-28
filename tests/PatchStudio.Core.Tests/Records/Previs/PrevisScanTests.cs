@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
+using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Records.Previs;
 using Shouldly;
 
@@ -68,6 +69,34 @@ public sealed class PrevisScanTests
         var faults = PrevisScan.Of(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))));
 
         faults.Any(f => f.Kind == PrevisFaultKind.ReferencesFromBelow).ShouldBe(!empty);
+    }
+
+    [Theory]
+    [InlineData("Patch", true)]
+    [InlineData("Hall", false)]
+    public void AMeshIsHeldToTheVersionOfTheModThatInstallsIt(string patchIn, bool differs)
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var placed = new PlacedObject(master);
+        var hall = Hall(master.GetNextFormKey(), placed);
+        master.Cells.Records.Add(Block(hall));
+        var patch = new Fallout4Mod(ModKey.FromFileName("Patch.esp"), Fallout4Release.Fallout4);
+        var over = Hall(hall.FormKey, new PlacedObject(patch));
+        over.CombinedMeshReferences!.Add(new CellCombinedMeshReference { Reference = placed.ToLink<IPlacedThingGetter>(), CombinedMesh = Drawn });
+        patch.Cells.Records.Add(Block(over));
+        var ini = TestMo2.Instance(tree, "+Patch\n+Hall\n", game: "Fallout 4");
+        tree.File("MO2/profiles/P/plugins.txt", "*Base.esm\n*Patch.esp\n");
+        tree.Dir("MO2/mods/Hall");
+        tree.Dir("MO2/mods/Patch");
+        master.WriteToBinary(tree.Path("MO2/mods/Hall/Base.esm"));
+        patch.WriteToBinary(tree.Path($"MO2/mods/{patchIn}/Patch.esp"));
+        tree.File($"MO2/mods/Hall/meshes/precombined/Base.esm/{hall.FormKey.ID:x8}_{Drawn:x8}_oc.nif", "");
+
+        var faults = PrevisScan.Of(GameData.Load(new Mo2Profile(ini, "P").Open()));
+
+        faults.Where(f => f.Kind == PrevisFaultKind.ReferencesDiffer).Select(f => (f.Blamed.FileName.String, f.Mesh))
+            .ShouldBe(differs ? [("Patch.esp", $"meshes/precombined/Base.esm/{hall.FormKey.ID:x8}_{Drawn:x8}_oc.nif")] : []);
     }
 
     private static Cell Hall(FormKey key, PlacedObject placed) => new(key, Fallout4Release.Fallout4)

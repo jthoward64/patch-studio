@@ -15,6 +15,9 @@ public sealed class PrevisRulesTests
     private const ushort Before = 0x2000;
     private const ushort After = 0x3500;
     private const uint Hash = 0xABCD;
+    private const string Data = "Data";
+    private const string ModFolder = "mods/Mod";
+    private const string OtherFolder = "mods/Other";
 
     private static readonly ModKey Base = ModKey.FromFileName("Base.esm");
     private static readonly ModKey Mod = ModKey.FromFileName("Mod.esp");
@@ -97,7 +100,7 @@ public sealed class PrevisRulesTests
     [Fact]
     public void ACellOfALightPluginWithPrecombinesIsNotLoadedThere()
     {
-        var plugins = new Dictionary<ModKey, PrevisPlugin> { [Base] = new(true, true, new HashSet<ModKey>()), [Mod] = new(false, false, new HashSet<ModKey> { Base }) };
+        var plugins = new Dictionary<ModKey, PrevisPlugin> { [Base] = new(true, true, new HashSet<ModKey>(), Data), [Mod] = new(false, false, new HashSet<ModKey> { Base }, ModFolder) };
 
         Faults(Load([Version(Base)], [Ref(Base, Before)]) with { Plugins = plugins }).ShouldBe([(PrevisFaultKind.LightPlugin, Base, null)]);
     }
@@ -125,21 +128,44 @@ public sealed class PrevisRulesTests
     {
         uint second = 0xEF01;
         var versions = new[] { Version(Base) with { Meshes = [Hash, second] }, Version(Mod) with { Meshes = [Hash, second] }, Version(Other) with { Meshes = [Hash, second] } };
-        PrevisMeshFile Owned(string path) => new(false, [path.Contains($"{second:x8}", StringComparison.Ordinal) ? Other : Mod]);
+        PrevisMeshFile Owned(string path) => path.Contains($"{second:x8}", StringComparison.Ordinal) ? new(false, [Other], OtherFolder) : new(false, [Mod], ModFolder);
 
         Faults(Load(versions, [Ref(Base, Before)]) with { Mesh = Owned }).ShouldBe([(PrevisFaultKind.MeshesMixed, Other, null)]);
-        Faults(Load([versions[0], versions[1] with { Partial = true }, versions[2]], [Ref(Base, Before)]) with { Mesh = _ => new(false, [Mod]) })
+        Faults(Load([versions[0], versions[1] with { Partial = true }, versions[2]], [Ref(Base, Before)]) with { Mesh = _ => new(false, [Mod], ModFolder) })
             .ShouldBe([(PrevisFaultKind.PartialMeshOwner, Mod, null)]);
     }
 
     [Fact]
-    public void AWinnersCombinedReferencesUnlikeTheMeshOwnersAreBlamedOnTheFirstPluginGivingThem()
+    public void AMeshAnotherModsVersionPairsWithOtherReferencesIsBlamedOnTheFirstPluginPairingItAsTheWinnerDoes()
     {
-        var changed = new[] { (Chair, Hash), (new FormKey(Base, 0x901), Hash) };
-        var load = Load([Version(Base), Version(Mod) with { References = changed }, Version(Other) with { References = changed }], [Ref(Base, Before)]) with
-        {
-            Mesh = _ => new(false, [Base]),
-        };
+        Faults(MeshFrom(Data, Version(Base), Version(Mod) with { References = Changed }, Version(Other) with { References = Changed }))
+            .ShouldBe([(PrevisFaultKind.ReferencesDiffer, Mod, null)]);
+        Faults(MeshFrom(ModFolder, Version(Base), Version(Mod) with { References = Changed }, Version(Other))).ShouldBe([(PrevisFaultKind.ReferencesDiffer, Other, null)]);
+    }
+
+    [Fact]
+    public void AMeshFromTheWinnersOwnModMatchesItWhicheverPluginNamesTheArchive()
+    {
+        var load = MeshFrom(ModFolder, Version(Base), Version(Mod), Version(Other) with { References = Changed });
+
+        Faults(load with { Plugins = Installed(ModFolder, ModFolder) }).ShouldBeEmpty();
+        Faults(MeshFrom(Data, Version(Base), Version(Mod), Version(Other) with { References = Changed }) with { Plugins = Installed(Data, Data) }).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AMeshPairedAlikeOrThatNoVersionFromItsModListsIsNoFault()
+    {
+        const uint second = 0xEF01;
+        (FormKey, uint)[] elsewhere = [(Chair, Hash), (new FormKey(Base, 0x901), second)];
+
+        Faults(MeshFrom(Data, Version(Base), Version(Mod) with { References = elsewhere })).ShouldBeEmpty();
+        Faults(MeshFrom(ModFolder, Version(Base), Version(Mod) with { Meshes = [second], References = [(Chair, second)] }, Version(Other))).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ALooseMeshMadeForAnotherModsVersionIsFoundToo()
+    {
+        var load = MeshFrom(Data, Version(Base), Version(Mod) with { References = Changed }) with { Mesh = _ => new(true, [], Data) };
 
         Faults(load).ShouldBe([(PrevisFaultKind.ReferencesDiffer, Mod, null)]);
     }
@@ -147,7 +173,7 @@ public sealed class PrevisRulesTests
     [Fact]
     public void AnOverrideTheMeshOwnerDoesNotMasterOutdatesItsPrecombines()
     {
-        var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before), Ref(Other, Before)]) with { Mesh = _ => new(false, [Mod]) };
+        var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before), Ref(Other, Before)]) with { Mesh = _ => new(false, [Mod], ModFolder) };
 
         Faults(load).ShouldBe([(PrevisFaultKind.Outdated, Other, (FormKey?)Chair)]);
     }
@@ -172,18 +198,24 @@ public sealed class PrevisRulesTests
 
     private static PrevisReferenceVersion Ref(ModKey plugin, ushort date) => new(plugin, Hall, date, false, false, false, new P3Float(10, 10, 0), default, 1f, Rock);
 
+    private static (FormKey, uint)[] Changed => [(Chair, Hash), (new FormKey(Base, 0x901), Hash)];
+
+    private static PrevisLoad MeshFrom(string folder, params PrevisCellVersion[] versions) => Load(versions, [Ref(Base, Before)]) with { Mesh = _ => new(false, [Mod], folder) };
+
+    private static Dictionary<ModKey, PrevisPlugin> Installed(string mod, string other) => new()
+    {
+        [Base] = new(true, false, new HashSet<ModKey>(), Data),
+        [Mod] = new(false, false, new HashSet<ModKey> { Base }, mod),
+        [Other] = new(false, false, new HashSet<ModKey> { Base }, other),
+    };
+
     private static PrevisLoad Load(PrevisCellVersion[] versions, PrevisReferenceVersion[] refs) => new(
         versions.Length == 0 ? [] : [new PrevisCell(Hall, null, null, versions)],
         refs.Length == 0 ? new Dictionary<FormKey, IReadOnlyList<PrevisReferenceVersion>>() : new() { [Chair] = refs },
         new HashSet<FormKey> { Rock },
         new Dictionary<FormKey, IReadOnlyList<PrevisBaseVersion>>(),
-        new Dictionary<ModKey, PrevisPlugin>
-        {
-            [Base] = new(true, false, new HashSet<ModKey>()),
-            [Mod] = new(false, false, new HashSet<ModKey> { Base }),
-            [Other] = new(false, false, new HashSet<ModKey> { Base }),
-        },
+        Installed(ModFolder, OtherFolder),
         new HashSet<ModKey>(),
-        _ => new(false, [Mod]),
+        _ => new(false, [Mod], ModFolder),
         (_, _) => false);
 }

@@ -8,7 +8,8 @@ using PatchStudio.Contract;
 namespace PatchStudio.Core.Records.Previs;
 
 /// <summary>The faults in cells' precombined meshes, as PJM's previs checker states the game's behaviour (FO4Check_PreVisbines.pas V4.9i, lines
-/// 1036-1318 and 1420-1627), with its defaults: the first fault of a reference or object, one per cell, kind and plugin, none the game's own plugins cause.</summary>
+/// 1036-1318 and 1420-1627), with its defaults: the first fault of a reference or object, one per cell, kind and plugin, none the game's own plugins cause.
+/// Whose meshes are installed follows the mods giving them instead.</summary>
 internal static class PrevisRules
 {
     private const float Displacement = 5f;
@@ -190,6 +191,7 @@ internal static class PrevisRules
         var fromGame = load.Game.Contains(cell.Cell.ModKey);
         HashSet<ModKey> owners = [];
         List<PrevisFault> elsewhere = [];
+        List<PrevisFault> differing = [];
         foreach (var hash in winner.Meshes)
         {
             var path = PrevisMeshPath.Of(cell.Cell, hash);
@@ -200,6 +202,10 @@ internal static class PrevisRules
                     yield return new(cell.Cell, PrevisFaultKind.MeshMissing, cell.Versions.First(v => v.Meshes.Contains(hash)).Plugin, Mesh: path);
                 }
                 continue;
+            }
+            if (MadeForOther(load, cell, hash, file.Folder) is { } blamed)
+            {
+                differing.Add(new(cell.Cell, PrevisFaultKind.ReferencesDiffer, blamed, Mesh: path));
             }
             if (file.Loose)
             {
@@ -232,20 +238,18 @@ internal static class PrevisRules
         {
             yield return new(cell.Cell, PrevisFaultKind.MeshesMixed, winner.Plugin);
         }
+        if (!mixed)
+        {
+            foreach (var fault in differing)
+            {
+                yield return fault;
+            }
+        }
         if (owners.Count != 1 || elsewhere.Count > 0)
         {
             yield break;
         }
         var owning = cell.Versions.Last(v => v.Plugin == owners.Single());
-        if (owning != winner && !owning.References.SequenceEqual(winner.References))
-        {
-            var blamed = winner;
-            foreach (var version in Below(cell).TakeWhile(v => v.References.SequenceEqual(winner.References)))
-            {
-                blamed = version;
-            }
-            yield return new(cell.Cell, PrevisFaultKind.ReferencesDiffer, blamed.Plugin);
-        }
         foreach (var (reference, _) in owning.References)
         {
             if (!load.References.TryGetValue(reference, out var versions) || versions.Count == 1)
@@ -263,6 +267,24 @@ internal static class PrevisRules
                 yield return new(cell.Cell, PrevisFaultKind.Outdated, latest.Plugin, reference);
             }
         }
+    }
+
+    // the plugin that first pairs the mesh as the winner does, when the version the installed file was made for pairs it with other references
+    private static ModKey? MadeForOther(PrevisLoad load, PrevisCell cell, uint hash, string folder)
+    {
+        bool Gives(PrevisCellVersion version) => string.Equals(load.Plugins.GetValueOrDefault(version.Plugin)?.Folder, folder, StringComparison.Ordinal);
+        HashSet<FormKey> Paired(PrevisCellVersion version) => [.. version.References.Where(r => r.Mesh == hash).Select(r => r.Reference)];
+        var winner = cell.Versions[^1];
+        if (Gives(winner) || cell.Versions.LastOrDefault(v => Gives(v) && v.Meshes.Contains(hash)) is not { } maker)
+        {
+            return null;
+        }
+        var paired = Paired(winner);
+        if (paired.SetEquals(Paired(maker)))
+        {
+            return null;
+        }
+        return (Below(cell).TakeWhile(v => paired.SetEquals(Paired(v))).LastOrDefault() ?? winner).Plugin;
     }
 
     private static bool Fresh(ushort date, ushort pcmb) => date == 0 || date > pcmb;

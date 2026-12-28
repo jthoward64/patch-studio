@@ -42,6 +42,10 @@ public sealed class PrevisScanModlistTests
         {
             report.AppendLine(CultureInfo.InvariantCulture, $"  {plugin.Key}: {string.Join(", ", plugin.GroupBy(f => f.Kind).Select(g => $"{g.Key} {g.Count()}"))}");
         }
+        foreach (var fault in faults)
+        {
+            report.AppendLine(CultureInfo.InvariantCulture, $"{fault.Kind}\t{fault.Blamed}\t{fault.Cell}\t{fault.Subject}\t{fault.Mesh}");
+        }
         Directory.CreateDirectory(folder!);
         File.WriteAllText(Path.Combine(folder!, "previs-scan.txt"), report.ToString());
     }

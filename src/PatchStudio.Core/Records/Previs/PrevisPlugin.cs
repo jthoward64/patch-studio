@@ -9,4 +9,5 @@ namespace PatchStudio.Core.Records.Previs;
 /// <param name="Master">Whether it is flagged as a master.</param>
 /// <param name="Light">Whether it is flagged as light.</param>
 /// <param name="Masters">Its masters.</param>
-internal sealed record PrevisPlugin(bool Master, bool Light, IReadOnlySet<ModKey> Masters);
+/// <param name="Folder">The root of the mod, or data folder, that installs it; null when no file does.</param>
+internal sealed record PrevisPlugin(bool Master, bool Light, IReadOnlySet<ModKey> Masters, string? Folder);

@@ -35,7 +35,7 @@ internal static class PrevisScan
         }
         var reader = new PluginReader(data);
         var active = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
-        var firsts = Each(active, plugin => First(reader, plugin));
+        var firsts = Each(active, plugin => First(data, reader, plugin));
         var cells = firsts.SelectMany(f => f.Read.Cells)
             .GroupBy(c => c.Cell)
             .Select(g => new PrevisCell(g.Key, g.First().World, g.First().Grid, [.. g.Select(c => c.Version)]))
@@ -73,13 +73,14 @@ internal static class PrevisScan
     private sealed record FirstRead(
         PrevisPlugin Plugin, List<(FormKey Cell, FormKey? World, P2Int? Grid, PrevisCellVersion Version)> Cells, List<FormKey> Combinable, List<FormKey> Overridden);
 
-    private static FirstRead First(PluginReader reader, ModKey plugin)
+    private static FirstRead First(GameData data, PluginReader reader, ModKey plugin)
     {
         using var opened = reader.Open(plugin);
         var mod = (IFallout4ModGetter)opened;
         var header = new PrevisPlugin(
             mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Master), mod.ModHeader.Flags.HasFlag(Fallout4ModHeader.HeaderFlag.Small),
-            mod.ModHeader.MasterReferences.Select(m => m.Master).ToHashSet());
+            mod.ModHeader.MasterReferences.Select(m => m.Master).ToHashSet(),
+            data.TryGet(plugin.FileName, out var file) ? file.Installed.Layer.Root : null);
         List<(FormKey, FormKey?, P2Int?, PrevisCellVersion)> cells = [.. Cells(mod).Select(c => (c.Cell.FormKey, c.World, c.World is null ? null : c.Cell.Grid?.Point, Version(plugin, c.Cell)))];
         List<FormKey> combinable = [.. mod.Statics.Select(s => s.FormKey), .. mod.StaticCollections.Select(s => s.FormKey)];
         return new(header, cells, combinable, [.. combinable.Where(k => k.ModKey != plugin)]);
@@ -138,8 +139,8 @@ internal static class PrevisScan
 
     private static PrevisMeshFile? Mesh(GameData data, Dictionary<string, ModKey> stems, string path) =>
         !data.TryGet(path, out var file) ? null
-        : data.LoosePath(path) is not null ? new PrevisMeshFile(true, [])
-        : new PrevisMeshFile(false, [.. ArchiveNames.Plugins(file.Installed.Path).Where(stems.ContainsKey).Select(n => stems[n])]);
+        : data.LoosePath(path) is not null ? new PrevisMeshFile(true, [], file.Installed.Layer.Root)
+        : new PrevisMeshFile(false, [.. ArchiveNames.Plugins(file.Installed.Path).Where(stems.ContainsKey).Select(n => stems[n])], file.Installed.Layer.Root);
 
     // plugins opened to compare a reference with its master, each indexed once, closed with the scan
     private sealed class OpenedPlugins(PluginReader reader) : IDisposable

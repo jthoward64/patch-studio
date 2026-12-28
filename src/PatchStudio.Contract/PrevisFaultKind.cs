@@ -51,6 +51,6 @@ public enum PrevisFaultKind
     /// <summary>The plugin whose archive holds the cell's precombined meshes overrides the cell as a partial form.</summary>
     PartialMeshOwner,
 
-    /// <summary>The cell's combined references differ from those of the plugin whose archive holds its precombined meshes.</summary>
+    /// <summary>The cell pairs a precombined mesh with other references than the plugin of the mod installing it does.</summary>
     ReferencesDiffer,
 }

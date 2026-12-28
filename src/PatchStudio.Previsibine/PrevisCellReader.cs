@@ -42,6 +42,11 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         return named.Plugins;
     }
 
+    /// <summary>Whether any plugin's version of a cell lists references its previs shows, its XPRI.</summary>
+    /// <param name="cell">The cell.</param>
+    public bool ListsPhysics(FormKey cell) =>
+        _links.ResolveAllContexts<ICell, ICellGetter>(cell).Any(c => c.Record.PhysicsReferences is { Count: > 0 });
+
     /// <summary>A cell's winning record and references.</summary>
     /// <param name="cell">The cell.</param>
     /// <param name="precombine">Whether its combined meshes are built again; a tome it had no longer fits them.</param>

@@ -24,6 +24,8 @@ public sealed class PrevisEditsTests
     private static readonly DateOnly Day = new(2026, 12, 21);
     private static readonly ModKey Master = ModKey.FromFileName("Master.esm");
     private static readonly ModKey Mod = ModKey.FromFileName("Mod.esp");
+    private static readonly ModKey Game = ModKey.FromFileName("Fallout4.esm");
+    private static readonly FormKey Marker = new(Game, 0x1C26C2);
 
     [Fact]
     public void AFormIdCarriesItsPluginsPlaceAndNamesItBack()
@@ -59,7 +61,7 @@ public sealed class PrevisEditsTests
     {
         var numbers = new PrevisNumbers([Master, Mod]);
 
-        Should.Throw<ArgumentException>(() => PrevisEdits.Of(numbers, [new FormKey(Mod, 0xDE24)], [new PrevisCellRecords(0xDE24, null, [], [], null)], Day));
+        Should.Throw<ArgumentException>(() => PrevisEdits.Of(numbers, [new FormKey(Mod, 0xDE24)], [new PrevisCellRecords(0xDE24, null, [], [], null)], Day, new HashSet<FormKey>()));
     }
 
     [Fact]
@@ -71,7 +73,7 @@ public sealed class PrevisEditsTests
 
         var records = PrevisEdits.Of(
             numbers, [both, side],
-            [new PrevisCellRecords(0x10, [new PrevisMesh(0xABCD, [numbers.Of(a)])], [], [numbers.Of(b)], null), new PrevisCellRecords(0x11, null, [], [], numbers.Of(both))], Day);
+            [new PrevisCellRecords(0x10, [new PrevisMesh(0xABCD, [numbers.Of(a)])], [], [numbers.Of(b)], null), new PrevisCellRecords(0x11, null, [], [], numbers.Of(both))], Day, new HashSet<FormKey> { both, side });
 
         var rules = records.Actions.Cast<AddRule>().Select(r => r.Rule).ToList();
         rules.Select(r => r.Filter).ShouldBe([new FormIs(both), new FormIs(side)]);
@@ -84,27 +86,39 @@ public sealed class PrevisEditsTests
         cells[0].PhysicsReferences!.Select(r => r.FormKey).ShouldBe([b]);
         (cells[0].PreCombinedFilesTimestamp, cells[0].PreVisFilesTimestamp).ShouldBe(((ushort?)0x3595, (ushort?)0x3595));
         cells[1].InPreVisFileOf.FormKey.ShouldBe(both);
+        cells[1].PhysicsReferences!.Select(r => r.FormKey).ShouldBe([Marker]);
         cells[1].PreCombinedFilesTimestamp.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ACellNoPluginListsPrevisReferencesOfKeepsAnEmptyList()
+    {
+        var cell = new FormKey(Master, 0x10);
+
+        var records = PrevisEdits.Of(new PrevisNumbers([Master]), [cell], [new PrevisCellRecords(0x10, null, [], [], null)], Day, new HashSet<FormKey>());
+
+        records.Stored.Cast<ICellGetter>().ShouldHaveSingleItem().PhysicsReferences.ShouldBeEmpty();
     }
 
     [Fact]
     public void AnOutdoorCellIsExportedInItsWorldspaceNamingItsClustersCentreAndNothingItHolds()
     {
         using var tree = new TempTree();
-        var master = new Fallout4Mod(Master, Fallout4Release.Fallout4);
+        var master = new Fallout4Mod(Game, Fallout4Release.Fallout4);
         var world = new Worldspace(master) { EditorID = "World" };
         master.Worldspaces.Add(world);
         var centre = new Cell(master) { Grid = new CellGrid { Point = new P2Int(0, 0) } };
-        var side = new Cell(master) { Grid = new CellGrid { Point = new P2Int(1, 0) }, Landscape = new Landscape(master) };
-        side.Temporary.Add(new PlacedObject(master));
+        var lamp = new PlacedObject(master);
+        var side = new Cell(master) { Grid = new CellGrid { Point = new P2Int(1, 0) }, Landscape = new Landscape(master), PhysicsReferences = [lamp.ToLink<IPlacedThingGetter>()] };
+        side.Temporary.Add(lamp);
         world.SubCells.Add(new WorldspaceBlock { Items = [new WorldspaceSubBlock { Items = [centre, side] }] });
         tree.Dir("game/Data");
-        master.WriteToBinary(tree.Path("game/Data/Master.esm"));
-        tree.File("plugins.txt", "*Master.esm\n");
+        master.WriteToBinary(tree.Path("game/Data/Fallout4.esm"));
+        tree.File("plugins.txt", "*Fallout4.esm\n");
         var session = new ProjectSession(
             GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), Project.Of([], "Out"), tree.Path("project"), []);
-        var numbers = new PrevisNumbers([Master]);
-        var made = PrevisEdits.Of(numbers, [side.FormKey], [new PrevisCellRecords(numbers.Of(side.FormKey), null, [], [], numbers.Of(centre.FormKey))], Day);
+        var numbers = new PrevisNumbers([Game]);
+        var made = PrevisEdits.Of(numbers, [side.FormKey], [new PrevisCellRecords(numbers.Of(side.FormKey), null, [], [], numbers.Of(centre.FormKey))], Day, new HashSet<FormKey> { side.FormKey });
 
         var run = new LayerRun(PrevisTool.Made, "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch);
         session.Generate("p", new GeneratedStep("Previs", EspWriter.Id, run, made.Actions) { Carried = made.Stored }).Problems.ShouldBeEmpty();
@@ -114,6 +128,7 @@ public sealed class PrevisEditsTests
         var written = plugin.Worldspaces.ShouldHaveSingleItem().SubCells.SelectMany(b => b.Items).SelectMany(b => b.Items).ShouldHaveSingleItem();
         (written.FormKey, written.Grid!.Point, written.InPreVisFileOf.FormKey).ShouldBe((side.FormKey, new P2Int(1, 0), centre.FormKey));
         (written.PreCombinedFilesTimestamp, written.PreVisFilesTimestamp).ShouldBe((null, 0x3595));
+        written.PhysicsReferences.ShouldNotBeNull().Select(r => r.FormKey).ShouldBe([Marker]);
         written.Temporary.ShouldBeEmpty();
         written.Landscape.ShouldBeNull();
     }

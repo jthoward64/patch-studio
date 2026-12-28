@@ -14,16 +14,22 @@ namespace PatchStudio.Previsibine;
 /// <summary>What previsibine says of the cells it built, as a layer's Edits: each cell's combined meshes, physics references, cluster and dates.</summary>
 public static class PrevisEdits
 {
+    // the game skips an empty XPRI and keeps an earlier plugin's (1402762b0); this marker, in a cell of its own, is never drawn
+    private static readonly FormKey NoPhysics = new(ModKey.FromFileName("Fallout4.esm"), 0x1C26C2);
+
     /// <param name="numbers">What the run's form ids are numbered by.</param>
     /// <param name="built">The cells the run built, in its order.</param>
     /// <param name="output">What it says of each.</param>
     /// <param name="day">When it was built, stamped as PCMB and VISI.</param>
+    /// <param name="listed">The cells whose previs lists references in a plugin the layer loads over.</param>
     /// <exception cref="ArgumentException">The output is not of those cells.</exception>
-    public static ToolRecords Of(PrevisNumbers numbers, IReadOnlyList<FormKey> built, IReadOnlyList<PrevisCellRecords> output, DateOnly day)
+    public static ToolRecords Of(PrevisNumbers numbers, IReadOnlyList<FormKey> built, IReadOnlyList<PrevisCellRecords> output, DateOnly day,
+        IReadOnlySet<FormKey> listed)
     {
         ArgumentNullException.ThrowIfNull(numbers);
         ArgumentNullException.ThrowIfNull(built);
         ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(listed);
         if (built.Count != output.Count || built.Zip(output).Any(p => numbers.Of(p.First) != p.Second.FormId))
         {
             throw new ArgumentException("the output is not of the cells built", nameof(output));
@@ -45,7 +51,8 @@ public static class PrevisEdits
             if (made.Physics is { } physics)
             {
                 cell.PreVisFilesTimestamp = stamp;
-                cell.PhysicsReferences = [.. physics.Select(r => new FormLink<IPlacedThingGetter>(numbers.Key(r)))];
+                var references = physics.Count == 0 && listed.Contains(key) ? [NoPhysics] : physics.Select(numbers.Key);
+                cell.PhysicsReferences = [.. references.Select(k => new FormLink<IPlacedThingGetter>(k))];
                 fields.AddRange([nameof(Cell.PreVisFilesTimestamp), nameof(Cell.PhysicsReferences)]);
             }
             if (made.InTomeOf is { } centre)

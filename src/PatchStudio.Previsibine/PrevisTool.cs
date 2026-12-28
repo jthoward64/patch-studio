@@ -93,7 +93,8 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
             var read = plan.Jobs.Select(j => reader.Read(j.Cell, j.Precombine, j.Previs, numbers)).ToList();
             run.Cancel.ThrowIfCancellationRequested();
             var output = PrevisRun.Run(_plugin, read, path => Find(run.Data!, path), run.Output, run.Cancel);
-            return PrevisEdits.Of(numbers, [.. plan.Jobs.Where(j => j.Built).Select(j => j.Cell)], output, DateOnly.FromDateTime(DateTime.Now));
+            List<FormKey> built = [.. plan.Jobs.Where(j => j.Built).Select(j => j.Cell)];
+            return PrevisEdits.Of(numbers, built, output, DateOnly.FromDateTime(DateTime.Now), built.Where(reader.ListsPhysics).ToHashSet());
         }
         finally
         {

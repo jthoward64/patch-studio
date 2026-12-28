@@ -124,7 +124,7 @@ public sealed class PrecombinedEditsTests
         var index = new RecordResolver(hall.Data, RecordKinds.For(GameRelease.Fallout4)).ReferencesAsync().Result;
         var cell = index.Find(hall.Loose)!.Cell;
         var numbers = new PrevisNumbers([cell.ModKey]);
-        var made = PrevisEdits.Of(numbers, [cell], [new PrevisCellRecords(numbers.Of(cell), combined ? [] : null, [], [], null)], new DateOnly(2026, 12, 21));
+        var made = PrevisEdits.Of(numbers, [cell], [new PrevisCellRecords(numbers.Of(cell), combined ? [] : null, [], [], null)], new DateOnly(2026, 12, 21), new HashSet<FormKey>());
         var run = new LayerRun(ToolGenerator.Of(ToolKind.Previsibine), "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = session.NewLayerInputs(again) };
         return new GeneratedStep("Previs", EspWriter.Id, run, made.Actions) { Carried = made.Stored };
     }

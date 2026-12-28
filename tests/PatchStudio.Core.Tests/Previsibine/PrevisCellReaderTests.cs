@@ -53,6 +53,18 @@ public sealed class PrevisCellReaderTests
     }
 
     [Fact]
+    public void ACellListsPhysicsReferencesWhenOnlyAnEarlierPluginsVersionDoes()
+    {
+        var (listed, bare) = (Interior(_master), Interior(_master));
+        listed.PhysicsReferences = [Place(_master, listed, Static(_master, "Wall.nif"), new P3Float(0, 0, 0)).ToLink<IPlacedThingGetter>()];
+        Override(_mod, listed).PhysicsReferences = [];
+        Override(_mod, bare).PhysicsReferences = [];
+        var reader = Reader();
+
+        (reader.ListsPhysics(listed.FormKey), reader.ListsPhysics(bare.FormKey)).ShouldBe((true, false));
+    }
+
+    [Fact]
     public void AFormOfAPluginOutsideTheMastersIsRefused()
     {
         var cell = Interior(_master);

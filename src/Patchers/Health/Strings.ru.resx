@@ -858,4 +858,13 @@
   <data name="PrevisKindElsewhere" xml:space="preserve">
     <value>меши из другого plugin</value>
   </data>
+  <data name="KindDeletedNavmeshes" xml:space="preserve">
+    <value>Удалённые навмеши</value>
+  </data>
+  <data name="DirtyNavmeshes" xml:space="preserve">
+    <value>{0} удаляет навмеши своих masters ({1}), что может сломать игру там, где их используют персонажи. Восстановите их из plugin, который их добавляет, или используйте патч, который это делает; очистка в xEdit не затрагивает навмеши.</value>
+  </data>
+  <data name="DirtyNavmeshesNamed" xml:space="preserve">
+    <value>Records, которые всё ещё на них указывают: {0}, перечислены после них.</value>
+  </data>
 </root>

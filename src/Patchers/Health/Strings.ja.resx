@@ -858,4 +858,13 @@
   <data name="PrevisKindElsewhere" xml:space="preserve">
     <value>別の plugin のメッシュ</value>
   </data>
+  <data name="KindDeletedNavmeshes" xml:space="preserve">
+    <value>削除されたナビメッシュ</value>
+  </data>
+  <data name="DirtyNavmeshes" xml:space="preserve">
+    <value>{0}はmasterのナビメッシュを削除しています：{1}個。キャラクターがそれを使う場所でゲームを壊すことがあります。追加元のpluginから復元するか、復元するパッチを使ってください。xEditのクリーニングはナビメッシュを対象にしません。</value>
+  </data>
+  <data name="DirtyNavmeshesNamed" xml:space="preserve">
+    <value>まだそれらを指しているrecord：{0}個（後に続けて表示）。</value>
+  </data>
 </root>

@@ -94,6 +94,8 @@ internal sealed class InputRecorder(IModlistContext modlist) : ForwardedModlist(
 
     public override IReadOnlyList<DeletedRecord> DeletedRecords() => Given(Inner.DeletedRecords());
 
+    public override IReadOnlyList<DeletedNavmesh> DeletedNavmeshes() => Given(Inner.DeletedNavmeshes());
+
     public override IReadOnlyList<MergedList> MergedLists() => Given(Inner.MergedLists());
 
     public override IReadOnlyList<RegressedRecord> Regressions() => Given(Inner.Regressions());

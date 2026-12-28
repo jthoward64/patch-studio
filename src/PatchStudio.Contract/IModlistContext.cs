@@ -56,6 +56,10 @@ public interface IModlistContext
     /// <summary>The records of their masters that active plugins mark deleted, in load order; read with <see cref="NewForms"/>.</summary>
     IReadOnlyList<DeletedRecord> DeletedRecords() => [];
 
+    /// <summary>The navmeshes among <see cref="DeletedRecords"/> that no later plugin brings back, except those the game's own plugins delete; when there
+    /// is one, reads what <see cref="UnresolvedLinks"/> does.</summary>
+    IReadOnlyList<DeletedNavmesh> DeletedNavmeshes() => [];
+
     /// <summary>The leveled lists, containers and NPC inventories whose merge over the plugins overriding them differs from the winner's, by type and
     /// then record; reads every plugin's records, so it is slow the first time on a modlist.</summary>
     IReadOnlyList<MergedList> MergedLists() => [];

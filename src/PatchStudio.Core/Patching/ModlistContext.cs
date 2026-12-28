@@ -36,6 +36,7 @@ public sealed class ModlistContext : IModlistContext
     private readonly Func<IEnumerable<IRuntimeLayer>>? _runtimeLayers;
     private readonly Func<IReadOnlyList<OutsideRun>>? _outsideRuns;
     private readonly Lazy<PluginRecordWalk> _walk;
+    private readonly Lazy<IReadOnlyList<DeletedNavmesh>> _deletedNavmeshes;
     private readonly Lazy<Version?> _gameVersion;
     private readonly Lazy<Version?> _extenderVersion;
     private readonly Lazy<IReadOnlyList<IdenticalRecord>> _sameAsOrigin;
@@ -71,6 +72,7 @@ public sealed class ModlistContext : IModlistContext
     /// <param name="fieldNames">The words for a record field, by Mutagen's name for it; null leaves the name.</param>
     /// <param name="bodySlideBuilds">BodySlide's outfits as built into the modlist outside any project, read once when first asked; null reads none.</param>
     /// <param name="references">The load order's placed references, asked for when first needed; null reads them from the plugins.</param>
+    /// <param name="deletedNavmeshes">The navmeshes among the records plugins delete that stay deleted, found once when first asked; null to find none.</param>
     public ModlistContext(
         GameData data, RecordCatalog keywords, Func<IMeshShape?>? meshShape = null, Func<string, IReadOnlyDictionary<FormKey, IReadOnlySet<ModKey>>?>? keywordsUsedOn = null,
         EffectKeywords? effects = null, Func<FormKey, string, bool?>? isRecordType = null, Func<string, IReadOnlyList<FormKey>>? formsNamed = null,
@@ -79,12 +81,13 @@ public sealed class ModlistContext : IModlistContext
         Func<FormKey, int?>? timesPlaced = null, Func<FormKey, int?>? questsPointingAt = null, Func<IReadOnlyList<UnresolvedLink>>? unresolvedLinks = null,
         IReadOnlyList<RecordKind>? recordKinds = null, Func<IEnumerable<IRuntimeLayer>>? runtimeLayers = null,
         Func<IReadOnlyList<OutsideRun>>? outsideRuns = null, Func<string, string>? fieldNames = null, Func<BodySlideBuilds>? bodySlideBuilds = null,
-        Func<ReferenceIndex>? references = null)
+        Func<ReferenceIndex>? references = null, Func<IReadOnlyList<DeletedRecord>, IReadOnlyList<DeletedNavmesh>>? deletedNavmeshes = null)
     {
         _unresolvedLinks = unresolvedLinks is null ? null : new(unresolvedLinks);
         _runtimeLayers = runtimeLayers;
         _outsideRuns = outsideRuns;
         _walk = new(() => PluginRecordWalk.Of(data, recordKinds ?? []));
+        _deletedNavmeshes = new(() => deletedNavmeshes?.Invoke(_walk.Value.Deleted) ?? []);
         _gameVersion = new(() => GameExecutable.Version(data.Source));
         _extenderVersion = new(() => GameExecutable.ExtenderVersion(data.Source));
         _sameAsOrigin = new(() => Records.IdenticalRecords.Of(data, recordKinds ?? [], full: false));
@@ -184,6 +187,8 @@ public sealed class ModlistContext : IModlistContext
     public IReadOnlyList<NewForms> NewForms() => _walk.Value.NewForms;
 
     public IReadOnlyList<DeletedRecord> DeletedRecords() => _walk.Value.Deleted;
+
+    public IReadOnlyList<DeletedNavmesh> DeletedNavmeshes() => _deletedNavmeshes.Value;
 
     public IReadOnlyList<MergedList> MergedLists() => _merged.Value;
 

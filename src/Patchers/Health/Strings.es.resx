@@ -858,4 +858,13 @@
   <data name="PrevisKindElsewhere" xml:space="preserve">
     <value>meshes de otro plugin</value>
   </data>
+  <data name="KindDeletedNavmeshes" xml:space="preserve">
+    <value>Mallas de navegación eliminadas</value>
+  </data>
+  <data name="DirtyNavmeshes" xml:space="preserve">
+    <value>{0} elimina mallas de navegación de sus masters ({1}), lo que puede romper el juego donde los personajes las usan. Restáuralas desde el plugin que las añade o usa un parche que lo haga; la limpieza en xEdit no cubre las mallas de navegación.</value>
+  </data>
+  <data name="DirtyNavmeshesNamed" xml:space="preserve">
+    <value>Records que aún apuntan a ellas: {0}, listados después.</value>
+  </data>
 </root>

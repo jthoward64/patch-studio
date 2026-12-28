@@ -141,7 +141,7 @@ public sealed class ProjectSession
             LoadOrderRecord, Records.LinkValues, Placement, Records.FormsOf, options.OffersMissing, b => Records.ReferencesAsync().Result.Of(b).Count, quests.Of,
             () => UnresolvedLinks.Of(data, Records.LinksAsync().Result), [.. Records.Kinds, .. Records.PlacedKinds], () => Patchers.RuntimeLayers,
             options.OutsideRuns is { } outside ? () => outside(data) : null, options.FieldNames, options.BodySlideBuilds is { } built ? () => built(data) : null,
-            () => Records.ReferencesAsync().Result);
+            () => Records.ReferencesAsync().Result, deleted => DeletedNavmeshes.Of(Records, deleted));
         // read ahead, off the session's thread
         _ = Task.Run(() =>
         {

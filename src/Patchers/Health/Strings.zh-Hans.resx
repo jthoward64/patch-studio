@@ -858,4 +858,13 @@
   <data name="PrevisKindElsewhere" xml:space="preserve">
     <value>来自其他 plugin 的网格</value>
   </data>
+  <data name="KindDeletedNavmeshes" xml:space="preserve">
+    <value>已删除的导航网格</value>
+  </data>
+  <data name="DirtyNavmeshes" xml:space="preserve">
+    <value>{0} 删除了其 master 中的导航网格：{1} 个，在角色使用它们的地方可能破坏游戏。请从添加它们的 plugin 中恢复，或使用恢复它们的补丁；xEdit 的清理不处理导航网格。</value>
+  </data>
+  <data name="DirtyNavmeshesNamed" xml:space="preserve">
+    <value>仍指向它们的 record：{0} 个，列在其后。</value>
+  </data>
 </root>

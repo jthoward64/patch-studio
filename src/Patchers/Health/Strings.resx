@@ -858,4 +858,13 @@
   <data name="PrevisKindElsewhere" xml:space="preserve">
     <value>meshes from another plugin</value>
   </data>
+  <data name="KindDeletedNavmeshes" xml:space="preserve">
+    <value>Deleted Navmeshes</value>
+  </data>
+  <data name="DirtyNavmeshes" xml:space="preserve">
+    <value>{0} deletes navmeshes of its masters ({1}), which can break the game where characters use them. Restore them from the plugin that adds them, or use a patch that does; cleaning in xEdit does not cover navmeshes.</value>
+  </data>
+  <data name="DirtyNavmeshesNamed" xml:space="preserve">
+    <value>Records still pointing at them: {0}, listed after them.</value>
+  </data>
 </root>

@@ -60,6 +60,9 @@ public abstract class ForwardedModlist(IModlistContext modlist) : IModlistContex
     public virtual IReadOnlyList<DeletedRecord> DeletedRecords() => modlist.DeletedRecords();
 
     /// <inheritdoc/>
+    public virtual IReadOnlyList<DeletedNavmesh> DeletedNavmeshes() => modlist.DeletedNavmeshes();
+
+    /// <inheritdoc/>
     public virtual IReadOnlyList<MergedList> MergedLists() => modlist.MergedLists();
 
     /// <inheritdoc/>

@@ -50,6 +50,12 @@ internal interface IRecordReader
     /// <summary>A plugin's exterior cells, each with the worldspace it is in.</summary>
     IEnumerable<(FormKey Cell, FormKey Worldspace)> ExteriorCells(IModGetter mod);
 
+    /// <summary>Whether the game's cells can have precombined meshes.</summary>
+    bool HasPrecombines => false;
+
+    /// <summary>What a cell's precombined meshes are built from; null for other records and a cell without any.</summary>
+    Records.Precombines? Precombines(IMajorRecordGetter record) => null;
+
     /// <summary>A list's forms as <see cref="Contract.IRecordContext.Entries"/> gives them; null where the record has no such list.</summary>
     IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list);
 

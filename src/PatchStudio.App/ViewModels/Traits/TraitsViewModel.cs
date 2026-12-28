@@ -210,6 +210,7 @@ internal sealed class TraitsViewModel : ReactiveObject, IDisposable
     {
         Summary = selected == 0 ? null : Formats.Format(Formats.TraitsSelection, selected);
         Record.Show(selection.Manual, selection.StatRolls, selected > 0, selection.LinkTargets, selection.AttachPoints);
+        Record.Warning = PrecombinedText.Of(selection.Precombined, selected);
         Record.Properties.Show(selection.Manual, selection.PropertyForms, selection.FormKinds);
         Entries.Show(selection.Entries);
         Distribute.Show(selection.Distribute);

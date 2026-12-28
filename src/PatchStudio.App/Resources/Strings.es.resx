@@ -7983,4 +7983,16 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="PrevisSaveAndBuild" xml:space="preserve">
     <value>_Guardar y generar</value>
   </data>
+  <data name="ProblemPrecombinedEdits" xml:space="preserve">
+    <value>Es posible que las ediciones de referencias en mallas precombinadas no se vean en el juego (referencias: {0}, celdas: {1})</value>
+  </data>
+  <data name="HealthKindPrecombinedEdits" xml:space="preserve">
+    <value>Ediciones de referencias en mallas precombinadas</value>
+  </data>
+  <data name="PrecombinedReferences" xml:space="preserve">
+    <value>En mallas precombinadas: {0} de {1}. Es posible que los cambios de aspecto no se vean en el juego</value>
+  </data>
+  <data name="PrecombinedReference" xml:space="preserve">
+    <value>En una malla precombinada. Es posible que los cambios de aspecto no se vean en el juego</value>
+  </data>
 </root>

@@ -8037,4 +8037,16 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="PrevisSaveAndBuild" xml:space="preserve">
     <value>_Save and Build</value>
   </data>
+  <data name="ProblemPrecombinedEdits" xml:space="preserve">
+    <value>Edits to references in precombined meshes may not show in game (references: {0}, cells: {1})</value>
+  </data>
+  <data name="HealthKindPrecombinedEdits" xml:space="preserve">
+    <value>Edits to Precombined References</value>
+  </data>
+  <data name="PrecombinedReferences" xml:space="preserve">
+    <value>In precombined meshes: {0} of {1}. Changes to how they look may not show in game</value>
+  </data>
+  <data name="PrecombinedReference" xml:space="preserve">
+    <value>In a precombined mesh. Changes to how it looks may not show in game</value>
+  </data>
 </root>

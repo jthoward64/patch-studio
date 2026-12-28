@@ -23,6 +23,7 @@ namespace PatchStudio.ViewModels.Traits;
 /// <param name="Entries">What those of them that are NPCs hold.</param>
 /// <param name="Distribute">Where they are given and can go.</param>
 /// <param name="Facts">The installed patchers' Traits saying facts about outfits.</param>
+/// <param name="Precombined">How many of them are references precombined meshes may hide changes to.</param>
 internal sealed record TraitSelection(
     IReadOnlyList<TraitState> Traits,
     IReadOnlyList<(PatcherManifest Patcher, TraitNode Layout)> Layouts,
@@ -35,7 +36,8 @@ internal sealed record TraitSelection(
     IReadOnlyList<RecordKind> FormKinds,
     EntriesSelection Entries,
     DistributeState Distribute,
-    Core.Facts.OutfitFactMap Facts)
+    Core.Facts.OutfitFactMap Facts,
+    int Precombined = 0)
 {
     public static TraitSelection None { get; } =
         new([], [], [], ManualState.None, new Dictionary<NpcStat, IReadOnlySet<StatRoll?>>(), new Dictionary<RecordLink, IReadOnlyList<LinkChoice>>(), [], form => form.ToString(), [], EntriesSelection.None, DistributeState.None, new([]));

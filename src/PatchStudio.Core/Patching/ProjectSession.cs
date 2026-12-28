@@ -221,6 +221,9 @@ public sealed class ProjectSession
         }
     }
 
+    /// <summary>Which placed references are built into precombined meshes, each plugin's cells read once.</summary>
+    public PrecombinedReferences Precombined => LazyInitializer.EnsureInitialized(ref field, () => new PrecombinedReferences(Records));
+
     /// <summary>The data folder's skeletons, each read once.</summary>
     public Skeletons Skeletons { get; }
 
@@ -734,6 +737,9 @@ public sealed class ProjectSession
 
     /// <summary>What is wrong with where the project's output is installed: plugins loading after its plugin.</summary>
     public IReadOnlyList<Problem> OutputProblems => Installed is { After.Count: > 0 } installed ? [new PluginsAfterProject(installed.Plugins[0], installed.After)] : [];
+
+    /// <summary>The project's Edits to placed references that precombined meshes may hide in game; null for none.</summary>
+    public PrecombinedEdits? PrecombinedEdits => PrecombinedEdits.Of(Replay.Edits, Precombined);
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay => _history.State.Replay;

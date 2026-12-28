@@ -28,6 +28,12 @@ internal sealed class Fallout4RecordReader : IRecordReader
     public IEnumerable<(FormKey Cell, FormKey Worldspace)> ExteriorCells(IModGetter mod) =>
         mod.EnumerateMajorRecords<IWorldspaceGetter>().SelectMany(w => w.EnumerateMajorRecords<ICellGetter>().Select(c => (c.FormKey, w.FormKey)));
 
+    public bool HasPrecombines => true;
+
+    public Precombines? Precombines(IMajorRecordGetter record) =>
+        record is ICellGetter { PreCombinedFilesTimestamp: { } date and > 0, CombinedMeshReferences: { Count: > 0 } references }
+            ? new Precombines(date, references.Select(r => r.Reference.FormKey).ToHashSet()) : null;
+
     public IEnumerable<PlacedReference> PlacedReferences(IModGetter mod)
     {
         foreach (var cell in mod.EnumerateMajorRecords<ICellGetter>())

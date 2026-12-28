@@ -7983,4 +7983,16 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="PrevisSaveAndBuild" xml:space="preserve">
     <value>_Enregistrer et générer</value>
   </data>
+  <data name="ProblemPrecombinedEdits" xml:space="preserve">
+    <value>Les modifications de références dans des maillages précombinés peuvent ne pas se voir en jeu (références : {0}, cellules : {1})</value>
+  </data>
+  <data name="HealthKindPrecombinedEdits" xml:space="preserve">
+    <value>Modifications de références dans des maillages précombinés</value>
+  </data>
+  <data name="PrecombinedReferences" xml:space="preserve">
+    <value>Dans des maillages précombinés : {0} sur {1}. Les changements d'apparence peuvent ne pas se voir en jeu</value>
+  </data>
+  <data name="PrecombinedReference" xml:space="preserve">
+    <value>Dans un maillage précombiné. Les changements d'apparence peuvent ne pas se voir en jeu</value>
+  </data>
 </root>

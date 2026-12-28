@@ -417,6 +417,8 @@ SPDX-License-Identifier: GPL-3.0-only
                 </ToggleButton>
               </DockPanel>
               <StackPanel Spacing="{StaticResource FormRowSpacing}" IsVisible="{Binding RecordFold.IsOpen}">
+                <TextBlock Classes="warning" Text="{Binding Record.Warning, StringFormat='⚠ {0}'}" TextWrapping="Wrap"
+                           IsVisible="{Binding Record.Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <ContentControl Content="{Binding Record.Name}" IsVisible="{Binding Record.Name.Applies}" />
                 <ContentControl Content="{Binding Record.Prefix}" IsVisible="{Binding Record.Prefix.Applies}" />
                 <ContentControl Content="{Binding Record.Suffix}" IsVisible="{Binding Record.Suffix.Applies}" />

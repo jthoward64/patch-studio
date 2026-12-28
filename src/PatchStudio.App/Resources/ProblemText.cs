@@ -121,6 +121,7 @@ internal static class ProblemText
             PatcherNotOpened p => Formats.Format(Formats.PatchersFailed, p.Patcher, Of(p.Error)),
             LayerCannotExpress p => Formats.Format(Formats.ProblemLayerCannotExpress, p.Layer, p.Edits.Count, WriterText.Name(p.Writer)),
             PluginsAfterProject p => Formats.Format(Formats.ProblemPluginsAfterProject, p.Plugin.FileName, Punctuation.List(p.After.Select(a => a.FileName.String))),
+            PrecombinedEdits p => Formats.Format(Formats.ProblemPrecombinedEdits, p.References.Count, p.Cells),
             RecordGone p => Formats.Format(Formats.ProblemRecordGone, formName(p.Record)),
             RuleWithoutTargets => Strings.ProblemRuleWithoutTargets,
             CannotCreate p => Formats.Format(Formats.ProblemCannotCreate, p.EditorId ?? formName(p.Record), p.RecordType),

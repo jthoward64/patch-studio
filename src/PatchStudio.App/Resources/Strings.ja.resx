@@ -7983,4 +7983,16 @@
   <data name="PrevisSaveAndBuild" xml:space="preserve">
     <value>保存してビルド(_S)</value>
   </data>
+  <data name="ProblemPrecombinedEdits" xml:space="preserve">
+    <value>事前結合メッシュ内のリファレンスの編集はゲーム内で反映されない場合があります (リファレンス: {0}、セル: {1})</value>
+  </data>
+  <data name="HealthKindPrecombinedEdits" xml:space="preserve">
+    <value>事前結合メッシュ内のリファレンスの編集</value>
+  </data>
+  <data name="PrecombinedReferences" xml:space="preserve">
+    <value>事前結合メッシュ内: {1}件中{0}件。見た目の変更はゲーム内で反映されない場合があります</value>
+  </data>
+  <data name="PrecombinedReference" xml:space="preserve">
+    <value>事前結合メッシュ内にあります。見た目の変更はゲーム内で反映されない場合があります</value>
+  </data>
 </root>

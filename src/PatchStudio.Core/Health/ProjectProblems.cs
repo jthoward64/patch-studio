@@ -7,14 +7,15 @@ using PatchStudio.Contract.Health;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Health;
 
 /// <summary>What is wrong with an open project as it stands, described as findings for health checks.</summary>
 public static class ProjectProblems
 {
-    /// <summary>Patchers that did not open, rule lines not reproduced, plugins loading after the output, what the layers get wrong
-    /// and what the replay could not do.</summary>
+    /// <summary>Patchers that did not open, rule lines not reproduced, plugins loading after the output, what the layers get wrong,
+    /// what the replay could not do and Edits that may not show in game.</summary>
     public static IReadOnlyList<ProjectProblem> Of(ProjectSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -25,6 +26,7 @@ public static class ProjectProblems
             .. session.OutputProblems.Select(p => Of(p, null)),
             .. session.LayerProblems.Select(p => Of(p.Problem, p.Layer)),
             .. session.Replay.Problems.Select(p => Of(p, null)),
+            .. session.PrecombinedEdits is { } hidden ? [Of(hidden, null)] : Array.Empty<ProjectProblem>(),
         ];
     }
 
@@ -50,6 +52,8 @@ public static class ProjectProblems
             { Rule: { } rule } => new(ProblemArea.Rules, new(
                 HealthLevel.Warning, code, problem, rule.Source is { } source ? [new FileSubject(source.Path)] : [], new RemoveRule(rule))),
             CannotCreate create => new(ProblemArea.Records, new(HealthLevel.Problem, code, problem, [new RecordSubject(create.Record, create.RecordType)])),
+            PrecombinedEdits edits => new(ProblemArea.Records, new(
+                HealthLevel.Warning, code, problem, [.. edits.References.Select(r => new RecordSubject(r, PlacedKinds.ObjectReference))])),
             TraitsFailed failed => new(ProblemArea.Records, new(HealthLevel.Problem, code, problem, [new RecordSubject(failed.Record, failed.RecordType)])),
             _ => new(layer is null ? ProblemArea.Records : ProblemArea.Layers, new(HealthLevel.Warning, code, problem, onLayer)),
         };

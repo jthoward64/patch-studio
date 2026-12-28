@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Core.Records;
+using PatchStudio.Resources;
 using PatchStudio.ViewModels.Projects;
 using PatchStudio.Views.Projects;
 using Shouldly;
@@ -114,6 +115,32 @@ public sealed class ReferencesViewTests
 
         var cell = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "2 possible");
         ToolTip.GetTip(cell).ShouldBe("Hut (50% chance)\nUnchanged");
+        window.Close();
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task AReferenceInAPrecombinedMeshIsMarkedWithAReasonOnHover() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        var plugin = ModKey.FromFileName("Camp.esp");
+        ReferenceRowViewModel Row(uint id, bool precombined) =>
+            new(new IndexedReference(new FormKey(plugin, id), new FormKey(plugin, 0x800), new FormKey(plugin, 0x700), "PlacedObject", [plugin]), "Tent", "Camp", Precombined: precombined);
+        ReferenceRowViewModel[] rows = [Row(0x900, true), Row(0x901, false)];
+        using var references = new ReferencesViewModel(
+            _ => Task.FromResult<IReadOnlyList<ReferenceRowViewModel>>(rows), (_, _) => Task.FromResult(0), _ => Task.FromResult<IReadOnlyList<ViewModels.Traits.LinkChoice>>([]), _ => { })
+        {
+            IsShown = true,
+        };
+        references.Show(new TraitsTarget([]));
+        var window = new Window { Width = 1000, Height = 400, Content = new ReferencesView { DataContext = references } };
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<DataGridRow>().Count() == 2, "the reference rows").ConfigureAwait(true);
+
+        var mark = window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Text == "⚠" && t.IsVisible).ShouldHaveSingleItem();
+        mark.DataContext.ShouldBe(rows[0]);
+        ToolTip.GetTip(mark).ShouldBe(Strings.PrecombinedReference);
+        window.GetVisualDescendants().OfType<TextBlock>().ShouldContain(t => t.IsVisible && t.Text == "⚠ " + references.Warning);
         window.Close();
         errors.Logged.ShouldBeEmpty();
     });

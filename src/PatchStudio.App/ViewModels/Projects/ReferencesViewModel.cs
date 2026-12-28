@@ -35,7 +35,10 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
         Open = ReactiveCommand.Create(() => keep([.. ActedOn.Select(r => r.Reference)]), picked);
         Observable.Merge(Disable.ThrownExceptions, Enable.ThrownExceptions, Swap.ThrownExceptions, Open.ThrownExceptions).Subscribe(e => Message = ProblemText.Of(e));
         _requests.Requests.Do(_ => Status = Strings.ReferencesReading).Latest((target, _) => read(target)).Subscribe(a =>
-            (Rows, SelectedRows, MenuRow, Status) = (a.Result ?? [], [], null, ProblemText.Optional(a.Error) ?? (a.Result!.Count == 0 ? Strings.ReferencesNone : null)));
+        {
+            (Rows, SelectedRows, MenuRow, Status) = (a.Result ?? [], [], null, ProblemText.Optional(a.Error) ?? (a.Result!.Count == 0 ? Strings.ReferencesNone : null));
+            Warning = PrecombinedText.Of(Rows.Count(r => r.Precombined), Rows.Count);
+        });
     }
 
     /// <summary>Whether the panel is in view; references are read only then.</summary>
@@ -70,6 +73,13 @@ internal sealed class ReferencesViewModel : ReactiveObject, IDisposable
 
     /// <summary>What the panel is doing or why it is empty; null while it lists references.</summary>
     public string? Status
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>How many of the references precombined meshes may hide changes to; null for none.</summary>
+    public string? Warning
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);

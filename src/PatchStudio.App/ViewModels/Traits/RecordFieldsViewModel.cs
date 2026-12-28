@@ -165,6 +165,13 @@ internal sealed class RecordFieldsViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
+    /// <summary>Why changes to the selected records may not show in game; null for no reason.</summary>
+    public string? Warning
+    {
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
     /// <summary>Why the last change was not, or not wholly, made.</summary>
     public string? Message
     {

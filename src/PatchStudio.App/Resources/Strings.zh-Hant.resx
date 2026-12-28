@@ -7983,4 +7983,16 @@
   <data name="PrevisSaveAndBuild" xml:space="preserve">
     <value>儲存並建置(_S)</value>
   </data>
+  <data name="ProblemPrecombinedEdits" xml:space="preserve">
+    <value>對預先合併網格中參照的修改項在遊戲中可能看不到（參照：{0}，儲存格：{1}）</value>
+  </data>
+  <data name="HealthKindPrecombinedEdits" xml:space="preserve">
+    <value>對預先合併網格中參照的修改項</value>
+  </data>
+  <data name="PrecombinedReferences" xml:space="preserve">
+    <value>在預先合併網格中：{0}/{1}。外觀變更在遊戲中可能看不到</value>
+  </data>
+  <data name="PrecombinedReference" xml:space="preserve">
+    <value>在預先合併網格中。外觀變更在遊戲中可能看不到</value>
+  </data>
 </root>

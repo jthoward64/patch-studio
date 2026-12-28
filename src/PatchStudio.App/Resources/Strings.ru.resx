@@ -7983,4 +7983,16 @@
   <data name="PrevisSaveAndBuild" xml:space="preserve">
     <value>_Сохранить и собрать</value>
   </data>
+  <data name="ProblemPrecombinedEdits" xml:space="preserve">
+    <value>Правки ссылок в предварительно объединённых сетках могут быть не видны в игре (ссылок: {0}, ячеек: {1})</value>
+  </data>
+  <data name="HealthKindPrecombinedEdits" xml:space="preserve">
+    <value>Правки ссылок в предварительно объединённых сетках</value>
+  </data>
+  <data name="PrecombinedReferences" xml:space="preserve">
+    <value>В предварительно объединённых сетках: {0} из {1}. Изменения внешнего вида могут быть не видны в игре</value>
+  </data>
+  <data name="PrecombinedReference" xml:space="preserve">
+    <value>В предварительно объединённой сетке. Изменения внешнего вида могут быть не видны в игре</value>
+  </data>
 </root>

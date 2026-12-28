@@ -7983,4 +7983,16 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="PrevisSaveAndBuild" xml:space="preserve">
     <value>_Speichern und bauen</value>
   </data>
+  <data name="ProblemPrecombinedEdits" xml:space="preserve">
+    <value>Edits an Referenzen in vorkombinierten Meshes sind im Spiel eventuell nicht zu sehen (Referenzen: {0}, Zellen: {1})</value>
+  </data>
+  <data name="HealthKindPrecombinedEdits" xml:space="preserve">
+    <value>Edits an Referenzen in vorkombinierten Meshes</value>
+  </data>
+  <data name="PrecombinedReferences" xml:space="preserve">
+    <value>In vorkombinierten Meshes: {0} von {1}. Änderungen an ihrem Aussehen sind im Spiel eventuell nicht zu sehen</value>
+  </data>
+  <data name="PrecombinedReference" xml:space="preserve">
+    <value>In einem vorkombinierten Mesh. Änderungen am Aussehen sind im Spiel eventuell nicht zu sehen</value>
+  </data>
 </root>

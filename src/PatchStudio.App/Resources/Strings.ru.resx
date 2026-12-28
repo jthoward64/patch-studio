@@ -4668,6 +4668,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>изменились его настройки</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>plugin проекта переименован</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Выбрать его записи</value>
   </data>
@@ -7957,7 +7960,7 @@
     <value>Precombines и previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>Выберите, какие ячейки собрать. Слой поставляет свои файлы с собственным плагином Previsibine.esp, который должен загружаться после каждого плагина, меняющего эти ячейки, включая плагин проекта.</value>
+    <value>Выберите, какие ячейки собрать. Plugin проекта должен загружаться после всех других plugins, меняющих эти ячейки.</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>Ячейки, которые меняет _проект</value>

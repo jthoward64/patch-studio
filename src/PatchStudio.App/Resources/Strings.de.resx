@@ -4668,6 +4668,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>seine Einstellungen haben sich geändert</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>das Plugin des Projekts wurde umbenannt</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Seine Records auswählen</value>
   </data>
@@ -7957,7 +7960,7 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
     <value>Precombines und Previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>Wähle, welche Zellen gebaut werden. Die Ebene liefert ihre Dateien mit einem eigenen Plugin, Previsibine.esp, das nach jedem Plugin laden muss, das diese Zellen ändert, auch nach dem des Projekts.</value>
+    <value>Wähle, welche Zellen gebaut werden. Das Plugin des Projekts muss nach jedem anderen Plugin laden, das sie ändert.</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>Zellen, die das _Projekt ändert</value>

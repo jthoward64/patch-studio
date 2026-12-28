@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Health;
@@ -12,6 +11,7 @@ using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Core.Records;
+using PatchStudio.Previsibine;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Health;
@@ -79,7 +79,7 @@ public sealed class PrecombinedEditsTests
         var session = Session(tree, hall, Move(hall.Baked[0]));
         Fix(session).ShouldBe(new AddToolLayer(ToolKind.Previsibine));
 
-        Build(session, Cells(hall, 0x3000, 0x3000));
+        Build(session, hall, combined: true);
 
         session.PrecombinedEdits.ShouldBeNull();
         session.PrecombinedOf(hall.Baked).ShouldBeEmpty();
@@ -102,11 +102,11 @@ public sealed class PrecombinedEditsTests
         var hall = PrecombinedHall.In(tree);
         var session = Session(tree, hall, Move(hall.Baked[0]));
 
-        Build(session, Cells(hall, PrecombinedHall.Combined, 0x3000));
+        Build(session, hall, combined: false);
         session.PrecombinedEdits.ShouldNotBeNull().References.ShouldBe([hall.Baked[0]]);
         Fix(session).ShouldBe(new OpenLayerSettings("previs", "ProjectCells"));
 
-        session.Rerun("previs", Step(session, Cells(hall, 0x3000, 0x3000)));
+        session.Rerun("previs", Step(session, hall, combined: true));
         session.PrecombinedEdits.ShouldBeNull();
         session.AddLayer(id => new RulesLayer(id, "Above", EspWriter.Id));
         session.Do([new AddRule(Move(hall.Baked[1]))]);
@@ -115,28 +115,18 @@ public sealed class PrecombinedEditsTests
 
     private static FindingAction? Fix(ProjectSession session) => ProjectProblems.Of(session).ShouldHaveSingleItem().Finding.Action;
 
-    private static void Build(ProjectSession session, Fallout4Mod built) => session.Generate("previs", Step(session, built));
+    private static void Build(ProjectSession session, PrecombinedHall hall, bool combined) => session.Generate("previs", Step(session, hall, combined));
 
-    // what a previs layer's run leaves
-    private static GeneratedStep Step(ProjectSession session, Fallout4Mod built)
+    // what a previs layer's run leaves of the hall
+    private static GeneratedStep Step(ProjectSession session, PrecombinedHall hall, bool combined)
     {
         var again = session.Project.Layers.Any(l => l.Id == "previs") ? "previs" : null;
-        var folder = LayerFolder.In(session.LayerRoot);
-        var written = folder.Beside("written");
-        var file = Path.Combine(written, "Previsibine.esp");
-        built.WriteToBinary(file);
-        var files = LayerFiles.Take(new Dictionary<string, WrittenFile> { ["Previsibine.esp"] = new(file) }, written, folder, TestContext.Current.CancellationToken);
-        var run = new LayerRun(ToolGenerator.Of(ToolKind.Previsibine), "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = session.NewLayerInputs(again) };
-        return new GeneratedStep("Previs", EspWriter.Id, run, []) { Files = files };
-    }
-
-    private static Fallout4Mod Cells(PrecombinedHall hall, ushort combined, ushort previs)
-    {
         var index = new RecordResolver(hall.Data, RecordKinds.For(GameRelease.Fallout4)).ReferencesAsync().Result;
-        var mod = new Fallout4Mod(ModKey.FromFileName("Previsibine.esp"), Fallout4Release.Fallout4);
-        var cell = new Cell(index.Find(hall.Loose)!.Cell, Fallout4Release.Fallout4) { Flags = Cell.Flag.IsInteriorCell, PreCombinedFilesTimestamp = combined, PreVisFilesTimestamp = previs };
-        mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [cell] }] });
-        return mod;
+        var cell = index.Find(hall.Loose)!.Cell;
+        var numbers = new PrevisNumbers([cell.ModKey]);
+        var made = PrevisEdits.Of(numbers, [cell], [new PrevisCellRecords(numbers.Of(cell), combined ? [] : null, [], [], null)], new DateOnly(2026, 12, 21));
+        var run = new LayerRun(ToolGenerator.Of(ToolKind.Previsibine), "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = session.NewLayerInputs(again) };
+        return new GeneratedStep("Previs", EspWriter.Id, run, made.Actions) { Carried = made.Stored };
     }
 
     private static Edit Move(FormKey reference) => new(reference, new SetField(RecordField.PositionX, 100));

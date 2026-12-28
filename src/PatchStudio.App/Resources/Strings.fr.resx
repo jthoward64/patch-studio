@@ -4668,6 +4668,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>ses paramètres ont changé</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>le plugin du projet a été renommé</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Sélectionner ses enregistrements</value>
   </data>
@@ -7957,7 +7960,7 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>Precombines et previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>Choisis les cellules à générer. La couche fournit ses fichiers avec son propre plugin, Previsibine.esp, qui doit se charger après tout plugin modifiant ces cellules, y compris celui du projet.</value>
+    <value>Choisis les cellules à générer. Le plugin du projet doit se charger après tout autre plugin qui les modifie.</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>Cellules que le _projet modifie</value>

@@ -327,6 +327,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>its settings changed</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>the project's plugin was renamed</value>
+  </data>
   <data name="CheckStaleName" xml:space="preserve">
     <value>Out-of-Date Layers</value>
   </data>

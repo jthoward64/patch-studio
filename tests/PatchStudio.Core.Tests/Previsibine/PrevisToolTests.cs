@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -15,11 +16,11 @@ using Shouldly;
 
 namespace PatchStudio.Core.Tests.Previsibine;
 
-/// <summary>previsibine run as a tool on a project, into a layer of files with a plugin of their own.</summary>
+/// <summary>previsibine run as a tool on a project, into a layer of files and Edits.</summary>
 public sealed class PrevisToolTests
 {
     [Fact]
-    public void TheProjectsCellsAreBuiltIntoALayerWithAPluginMasteringWhatTheyName()
+    public void TheProjectsCellsAreBuiltIntoALayerAndExportedInTheProjectsPluginBesideItsOtherEdits()
     {
         using var tree = new TempTree();
         var (session, hall, _) = Open(tree);
@@ -30,13 +31,21 @@ public sealed class PrevisToolTests
             return;
         }
 
-        output.Records.Actions.ShouldBeEmpty();
-        output.Files.List.Keys.ShouldBe(["Previsibine.esp", "Previsibine.cdx", $"vis/base.esm/{hall.ID:x8}.uvd", $"meshes/precombined/base.esm/{hall.ID:x8}_physics.nif"], ignoreOrder: true);
-        (output.Run.Inputs!.Files.ContainsKey("base - geometry.csg"), output.Run.Inputs.Listings.ContainsKey("meshes")).ShouldBe((true, true));
-        using var plugin = Written(tree, output);
-        plugin.ModHeader.MasterReferences.Select(m => m.Master.FileName.String).ShouldBe(["Base.esm", "Mod.esp"]);
-        var cell = plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).ShouldHaveSingleItem();
-        (cell.FormKey, cell.EditorID, cell.PreVisFilesTimestamp.HasValue).ShouldBe((hall, "Hall", true));
+        output.Files.List.Keys.ShouldBe(["My Patch.cdx", $"vis/base.esm/{hall.ID:x8}.uvd", $"meshes/precombined/base.esm/{hall.ID:x8}_physics.nif"], ignoreOrder: true);
+        (output.Run.Inputs.Files.ContainsKey("base - geometry.csg"), output.Run.Inputs.Listings.ContainsKey("meshes")).ShouldBe((true, true));
+        Take(session, output);
+        ProjectFolder.Create(tree.Path("saved"), session.Project);
+        var reopened = new ProjectSession(session.Records.Data, ProjectFolder.Load(tree.Path("saved")).Unwrap().Project, session.LayerRoot, []);
+
+        foreach (var (open, folder) in new[] { (session, "out"), (reopened, "again") })
+        {
+            ExportRun.Write(open, ExportFormat.Plugin, new ExportFolder(tree.Path(folder))).Problems.ShouldBeEmpty();
+            Directory.EnumerateFiles(tree.Path(folder), "*.es?").Select(Path.GetFileName).ShouldBe(["My Patch.esp"]);
+            File.Exists(tree.Path($"{folder}/My Patch.cdx")).ShouldBeTrue();
+            using var plugin = Fallout4Mod.CreateFromBinaryOverlay(tree.Path($"{folder}/My Patch.esp"), Fallout4Release.Fallout4);
+            var cell = plugin.EnumerateMajorRecords<ICellGetter>().ShouldHaveSingleItem();
+            (cell.FormKey, cell.EditorID, cell.Name?.String, cell.PreVisFilesTimestamp.HasValue).ShouldBe((hall, "Hall", "Great Hall", true));
+        }
     }
 
     [Fact]
@@ -65,18 +74,52 @@ public sealed class PrevisToolTests
     }
 
     [Fact]
+    public void ACellNamingARecordTheProjectMadeIsBuilt()
+    {
+        using var tree = new TempTree();
+        var (session, hall, _) = Open(tree);
+        var made = new FormKey(ProjectRecords.Plugin, 0x900);
+        session.Do([new CreateRecord("Location", made, "PS_Place"), new AddRule(new Edit(hall, new SetLink(RecordLink.Location, made)))]).Problems.ShouldBeEmpty();
+
+        if (Run(session, PrevisCells.Project) is not { } output)
+        {
+            return;
+        }
+
+        output.Records.Stored.Select(r => r.FormKey).ShouldBe([hall]);
+        output.Files.List.Keys.ShouldContain($"vis/base.esm/{hall.ID:x8}.uvd");
+    }
+
+    [Fact]
+    public void ALayerIsOutOfDateOnceACellBelowChangesOrTheProjectsPluginHasAnotherName()
+    {
+        using var tree = new TempTree();
+        var (session, hall, _) = Open(tree);
+        session.Do([new AddRule(new Edit(hall, new SetName("Great Hall")))]).Problems.ShouldBeEmpty();
+        if (Run(session, PrevisCells.Project) is not { } output)
+        {
+            return;
+        }
+        Take(session, output);
+        IReadOnlyList<StaleReason> Reasons() => session.StalenessOf("p").Reasons;
+
+        Reasons().ShouldBeEmpty();
+        session.Rename("Other");
+        Reasons().ShouldBe([StaleReason.PluginName]);
+        session.Rename("My Patch");
+        Reasons().ShouldBeEmpty();
+        session.Activate(session.Project.Layers[0].Id);
+        session.Do([new AddRule(new Edit(hall, new SetName("Small Hall")))]).Problems.ShouldBeEmpty();
+        Reasons().ShouldBe([StaleReason.Records]);
+    }
+
+    [Fact]
     public void AllBuildsEveryCellOfTheLoadOrder()
     {
         using var tree = new TempTree();
         var (session, hall, den) = Open(tree);
 
-        if (Run(session, PrevisCells.All) is not { } output)
-        {
-            return;
-        }
-
-        using var plugin = Written(tree, output);
-        plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).Select(c => c.FormKey).ShouldBe([hall, den], ignoreOrder: true);
+        Run(session, PrevisCells.All)?.Records.Stored.Select(c => c.FormKey).ShouldBe([hall, den], ignoreOrder: true);
     }
 
     [Fact]
@@ -85,13 +128,14 @@ public sealed class PrevisToolTests
         using var tree = new TempTree();
         var (session, _, den) = Open(tree);
 
-        if (Run(session, PrevisCells.Broken) is not { } output)
-        {
-            return;
-        }
+        Run(session, PrevisCells.Broken)?.Records.Stored.Select(c => c.FormKey).ShouldBe([den]);
+    }
 
-        using var plugin = Written(tree, output);
-        plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).Select(c => c.FormKey).ShouldBe([den]);
+    private static void Take(ProjectSession session, ToolOutput output)
+    {
+        var step = output.Step();
+        using var files = step.Hold();
+        session.Generate("p", step).Problems.ShouldBeEmpty();
     }
 
     private static ToolOutput? Run(ProjectSession session, PrevisCells cells)
@@ -106,12 +150,6 @@ public sealed class PrevisToolTests
             Assert.Skip(e.Message);
             return null;
         }
-    }
-
-    private static IFallout4ModDisposableGetter Written(TempTree tree, ToolOutput output)
-    {
-        output.Files.CopyTo("Previsibine.esp", tree.Path("Previsibine.esp")).ShouldBeNull();
-        return Fallout4Mod.CreateFromBinaryOverlay(tree.Path("Previsibine.esp"), Fallout4Release.Fallout4);
     }
 
     // two interiors of Base.esm, both overridden by Mod.esp, a chair in the hall and in the den a precombined rock Mod.esp moves after the precombines
@@ -139,7 +177,7 @@ public sealed class PrevisToolTests
         mod.WriteToBinary(tree.Path("game/Data/Mod.esp"));
         tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
-        return (new ProjectSession(data, Project.Of([]), tree.Path("project"), []), hall.FormKey, den.FormKey);
+        return (new ProjectSession(data, Project.Of([], "My Patch"), tree.Path("project"), []), hall.FormKey, den.FormKey);
     }
 
     private static void Precombined(Cell cell, PlacedObject placed)

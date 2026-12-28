@@ -42,17 +42,13 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         return named.Plugins;
     }
 
-    /// <summary>The plugins holding a version of a cell, which a plugin overriding it has to load after.</summary>
-    /// <param name="cell">The cell.</param>
-    public IEnumerable<ModKey> Overriding(FormKey cell) => _links.ResolveAllContexts<ICell, ICellGetter>(cell).Select(c => c.ModKey);
-
     /// <summary>A cell's winning record and references.</summary>
     /// <param name="cell">The cell.</param>
     /// <param name="precombine">Whether its combined meshes are built again; a tome it had no longer fits them.</param>
     /// <param name="previs">Whether its tome is built again; neither is only read, for a cluster beside it.</param>
-    /// <param name="masters">What its form ids are numbered by.</param>
-    /// <exception cref="ArgumentException">The load order has no such cell, or it names a form of a plugin outside the masters.</exception>
-    public PrevisCell Read(FormKey cell, bool precombine, bool previs, PrevisMasters masters) => Read(cell, precombine, previs, (IFormNumbers)masters);
+    /// <param name="numbers">What its form ids are numbered by.</param>
+    /// <exception cref="ArgumentException">The load order has no such cell, or it names a form of a plugin outside them.</exception>
+    public PrevisCell Read(FormKey cell, bool precombine, bool previs, PrevisNumbers numbers) => Read(cell, precombine, previs, (IFormNumbers)numbers);
 
     private PrevisCell Read(FormKey cell, bool precombine, bool previs, IFormNumbers ids)
     {

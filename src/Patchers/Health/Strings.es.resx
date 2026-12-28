@@ -324,6 +324,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>cambió su configuración</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>se cambió el nombre del plugin del proyecto</value>
+  </data>
   <data name="CheckStaleName" xml:space="preserve">
     <value>Capas desactualizadas</value>
   </data>

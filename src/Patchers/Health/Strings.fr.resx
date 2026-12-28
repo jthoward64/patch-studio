@@ -324,6 +324,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>ses paramètres ont changé</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>le plugin du projet a été renommé</value>
+  </data>
   <data name="CheckStaleName" xml:space="preserve">
     <value>Calques obsolètes</value>
   </data>

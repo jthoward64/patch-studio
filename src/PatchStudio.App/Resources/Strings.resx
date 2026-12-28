@@ -4719,6 +4719,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>its settings changed</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>the project's plugin was renamed</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Select Its Records</value>
   </data>
@@ -8011,7 +8014,7 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>Precombines and Previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>Choose which cells to build. The layer ships its files with a plugin of its own, Previsibine.esp, which has to load after every plugin changing those cells, the project's own included.</value>
+    <value>Choose which cells to build. The project's plugin has to load after every other plugin that changes them.</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>Cells the _project changes</value>

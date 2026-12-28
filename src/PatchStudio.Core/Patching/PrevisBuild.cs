@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Runtime.CompilerServices;
-using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
-using PatchStudio.Core.Import;
+using PatchStudio.Contract.Edits;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.Core.Patching;
@@ -14,27 +13,15 @@ namespace PatchStudio.Core.Patching;
 /// <param name="Layers">The IDs of the layers whose Edits it built them with.</param>
 internal sealed record PrevisBuild(IReadOnlySet<FormKey> Cells, IReadOnlySet<string> Layers)
 {
-    private static readonly ConditionalWeakTable<LayerFiles, IReadOnlySet<FormKey>> Read = [];
+    /// <summary>The field dating a cell's precombined meshes, which a previs layer carries for no cell whose previs alone it built.</summary>
+    public const string MeshesDate = "PreCombinedFilesTimestamp";
 
-    /// <param name="files">The layer's files.</param>
-    /// <param name="release">The game.</param>
+    private static readonly ConditionalWeakTable<RulesLayer, IReadOnlySet<FormKey>> Read = [];
+
+    /// <param name="layer">The previs layer.</param>
     /// <param name="layers">The IDs of the layers whose Edits it read.</param>
-    public static PrevisBuild Of(LayerFiles files, GameRelease release, IReadOnlySet<string> layers) => new(Read.GetValue(files, f => CellsOf(f, release)), layers);
+    public static PrevisBuild Of(RulesLayer layer, IReadOnlySet<string> layers) => new(Read.GetValue(layer, CellsOf), layers);
 
-    private static HashSet<FormKey> CellsOf(LayerFiles files, GameRelease release)
-    {
-        var reader = RecordReaders.For(release);
-        HashSet<FormKey> cells = [];
-        foreach (var path in files.List.Keys.Where(k => !k.Contains('/', StringComparison.Ordinal)))
-        {
-            if (ModKey.TryFromFileName(path, out var plugin) && files.Open(path).TryGet(out var stream, out _))
-            {
-                using (stream)
-                {
-                    cells.UnionWith(reader.CombinedCells(stream, plugin));
-                }
-            }
-        }
-        return cells;
-    }
+    private static HashSet<FormKey> CellsOf(RulesLayer layer) =>
+        [.. layer.Rules.Where(r => r.Changes.Any(c => c is CarryField { Field: MeshesDate })).SelectMany(r => FormSets.Of(r.Filter) ?? [])];
 }

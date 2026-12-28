@@ -49,6 +49,7 @@ internal sealed class StaleLayersCheck : IHealthCheck
         StaleReason.Records => Strings.StaleRecords,
         StaleReason.Files => Strings.StaleFiles,
         StaleReason.Settings => Strings.StaleSettings,
+        StaleReason.PluginName => Strings.StalePluginName,
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null),
     };
 }

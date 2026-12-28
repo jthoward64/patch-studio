@@ -4668,6 +4668,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>它的設定已變更</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>專案的 plugin 已重新命名</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>選取其記錄</value>
   </data>
@@ -7957,7 +7960,7 @@
     <value>Precombines 與 Previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>選擇要建置的儲存格。此圖層透過自己的外掛 Previsibine.esp 提供檔案，此外掛必須在每個變更這些儲存格的外掛之後載入，包括專案自己的外掛。</value>
+    <value>選擇要建置的儲存格。專案的 plugin 必須在其他所有變更這些儲存格的 plugin 之後載入。</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>專案變更的儲存格(_P)</value>

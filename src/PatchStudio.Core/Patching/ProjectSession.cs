@@ -245,7 +245,7 @@ public sealed class ProjectSession
     // null once the layer is stale, when what it built may not be what the project's Edits make
     private PrevisBuild? BuildOf(SessionState state) =>
         PrevisLayerOf(state) is { Run: { } run } layer && !StalenessOf(state, layer.Id, run).Stale
-            ? PrevisBuild.Of(FilesOf(layer), Modlist.Release, LayerOperations.Below(state.Project, layer.Id, state.Frameworks.Order).Enabled(state.Frameworks.Order)
+            ? PrevisBuild.Of(layer, LayerOperations.Below(state.Project, layer.Id, state.Frameworks.Order).Enabled(state.Frameworks.Order)
                 .Where(l => l.Framework is null).Select(l => l.Id).ToHashSet(StringComparer.Ordinal))
             : null;
 
@@ -446,6 +446,7 @@ public sealed class ProjectSession
             .. below is not null && state.Replay.LayerPrints.Below(Counted(state, layer), below.Types) != below.Layers ? [StaleReason.Records] : Array.Empty<StaleReason>(),
             .. frameworks || files ? [StaleReason.Files] : Array.Empty<StaleReason>(),
             .. LayerSettings.Print(state.Project.Layers.First(l => l.Id == layer)) != inputs.Settings ? [StaleReason.Settings] : Array.Empty<StaleReason>(),
+            .. run.Settings.TryGetValue(LayerRun.PluginSetting, out var plugin) && !Equals(plugin, state.Project.PluginName) ? [StaleReason.PluginName] : Array.Empty<StaleReason>(),
         ];
         return new Staleness(reasons);
     }

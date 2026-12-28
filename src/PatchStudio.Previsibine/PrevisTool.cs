@@ -9,15 +9,18 @@ using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Patching;
+using PatchStudio.Core.Projects;
 using PatchStudio.Tools;
 
 namespace PatchStudio.Previsibine;
 
-/// <summary>previsibine as a tool, run in process: the combined meshes and tomes of cells, with a plugin of their own that ships them as a layer file.</summary>
+/// <summary>previsibine as a tool, run in process: the combined meshes and tomes of cells as files, and what their records say of them as Edits.</summary>
 /// <param name="name">What it is called.</param>
 /// <param name="cells">Which cells it builds.</param>
 public sealed class PrevisTool(string name, PrevisCells cells) : ITool
 {
+    private string _plugin = "";
+
     /// <summary>What its layers name their generator by.</summary>
     public static string Made { get; } = ToolGenerator.Of(ToolKind.Previsibine);
 
@@ -28,16 +31,17 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
     /// <summary>The setting holding <see cref="PrevisCells"/>.</summary>
     public const string CellsSetting = "cells";
 
-    /// <summary>The plugin it writes, full and apart from the project's.</summary>
-    public static readonly ModKey Plugin = ModKey.FromFileName("Previsibine.esp");
-
     public string Name => name;
 
     public string Generator => Made;
 
     public string Version => Current;
 
-    public IReadOnlyDictionary<string, object> Settings => new Dictionary<string, object>(StringComparer.Ordinal) { [CellsSetting] = cells.ToString() };
+    public IReadOnlyDictionary<string, object> Settings => new Dictionary<string, object>(StringComparer.Ordinal)
+    {
+        [CellsSetting] = cells.ToString(),
+        [LayerRun.PluginSetting] = _plugin,
+    };
 
     public ModlistShown Shown => ModlistShown.Below;
 
@@ -54,8 +58,9 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
         {
             throw new ToolFailedException("previsibine builds Fallout 4 alone");
         }
+        _plugin = run.Session.Project.PluginName;
         var opener = new PluginReader(data);
-        var opened = data.LoadOrder.Active.Where(p => p.ModKey != Plugin).Select(p => opener.Open(p.ModKey)).ToList();
+        var opened = data.LoadOrder.Active.Select(p => opener.Open(p.ModKey)).ToList();
         try
         {
             List<IFallout4ModGetter> mods = [.. opened.Cast<IFallout4ModGetter>(), (IFallout4ModGetter)run.Session.PluginBelow(run.Again).Plugin];
@@ -68,10 +73,10 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
                 _ => mods[^1].EnumerateMajorRecordContexts<ICell, ICellGetter>(links).Select(c => c.Record.FormKey).Where(places.ContainsKey),
             };
             var reader = new PrevisCellReader(mods, links);
-            var installed = opened.Select((m, i) => (m.ModKey, i)).ToDictionary(p => p.ModKey, p => p.i);
+            var known = mods.Select((m, i) => (m.ModKey, i)).ToDictionary(p => p.ModKey, p => p.i);
             var named = new Dictionary<FormKey, IReadOnlySet<ModKey>>();
             IReadOnlySet<ModKey> Named(FormKey cell) => named.TryGetValue(cell, out var plugins) ? plugins : named[cell] = reader.Plugins(cell);
-            var plan = PrevisPlan.Of(wanted, places, c => !Named(c).All(installed.ContainsKey));
+            var plan = PrevisPlan.Of(wanted, places, c => !Named(c).All(known.ContainsKey));
             foreach (var cell in plan.Dropped)
             {
                 run.Log?.Add($"{Dropped} {cell}");
@@ -81,13 +86,12 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
                 throw new NothingMadeException("no cell to build");
             }
             run.Cancel.ThrowIfCancellationRequested();
-            var loadAfter = plan.Jobs.Where(j => j.Built).SelectMany(j => reader.Overriding(j.Cell)).Where(installed.ContainsKey);
-            var masters = new PrevisMasters([.. plan.Jobs.SelectMany(j => Named(j.Cell)).Concat(loadAfter).Distinct().OrderBy(m => installed[m]), Plugin]);
-            var read = plan.Jobs.Select(j => reader.Read(j.Cell, j.Precombine, j.Previs, masters)).ToList();
+            // the game takes number 0 for its own main file and looks for any other among every plugin
+            var numbers = new PrevisNumbers([.. plan.Jobs.SelectMany(j => Named(j.Cell)).Append(mods[0].ModKey).Distinct().OrderBy(m => known[m])]);
+            var read = plan.Jobs.Select(j => reader.Read(j.Cell, j.Precombine, j.Previs, numbers)).ToList();
             run.Cancel.ThrowIfCancellationRequested();
-            var output = PrevisRun.Run(Plugin.FileName, read, path => Find(run.Data!, path), run.Output, run.Cancel);
-            File.WriteAllBytes(Path.Combine(run.Output, Plugin.FileName), PrevisPlugin.Write(masters, links, [.. plan.Jobs.Where(j => j.Built).Select(j => j.Cell)], output, DateOnly.FromDateTime(DateTime.Now)));
-            return ToolRecords.None;
+            var output = PrevisRun.Run(_plugin, read, path => Find(run.Data!, path), run.Output, run.Cancel);
+            return PrevisEdits.Of(numbers, [.. plan.Jobs.Where(j => j.Built).Select(j => j.Cell)], output, DateOnly.FromDateTime(DateTime.Now));
         }
         finally
         {

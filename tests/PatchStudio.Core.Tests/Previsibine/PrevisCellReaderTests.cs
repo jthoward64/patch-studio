@@ -58,7 +58,7 @@ public sealed class PrevisCellReaderTests
         var cell = Interior(_master);
         Place(_mod, Override(_mod, cell), Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
 
-        Should.Throw<ArgumentException>(() => Reader().Read(cell.FormKey, precombine: false, previs: false, new PrevisMasters([_master.ModKey, Patch])))
+        Should.Throw<ArgumentException>(() => Reader().Read(cell.FormKey, precombine: false, previs: false, new PrevisNumbers([_master.ModKey, Patch])))
             .Message.ShouldContain("Mod.esp");
     }
 
@@ -208,7 +208,7 @@ public sealed class PrevisCellReaderTests
 
     private IReadOnlyList<IFallout4ModGetter> Mods => [_master, _mod];
 
-    private PrevisMasters Masters => new([_master.ModKey, _mod.ModKey, Patch]);
+    private PrevisNumbers Masters => new([_master.ModKey, _mod.ModKey, Patch]);
 
     private PrevisCellReader Reader() => new(Mods, Mods.ToImmutableLinkCache());
 

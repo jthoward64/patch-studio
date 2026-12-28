@@ -4668,6 +4668,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>它的设置已更改</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>项目的 plugin 已重命名</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>选择其记录</value>
   </data>
@@ -7957,7 +7960,7 @@
     <value>Precombines 和 Previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>选择要构建的单元格。该图层通过自己的插件 Previsibine.esp 提供文件，该插件必须在每个更改这些单元格的插件之后加载，包括项目自己的插件。</value>
+    <value>选择要构建的单元格。项目的 plugin 必须在其他所有更改这些单元格的 plugin 之后加载。</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>项目更改的单元格(_P)</value>

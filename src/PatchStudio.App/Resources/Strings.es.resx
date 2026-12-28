@@ -4668,6 +4668,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>cambió su configuración</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>se cambió el nombre del plugin del proyecto</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>Seleccionar sus registros</value>
   </data>
@@ -7957,7 +7960,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Precombines y previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>Elige qué celdas generar. La capa incluye sus archivos con un plugin propio, Previsibine.esp, que debe cargarse después de todo plugin que cambie esas celdas, incluido el del proyecto.</value>
+    <value>Elige qué celdas generar. El plugin del proyecto debe cargarse después de cualquier otro plugin que las cambie.</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>Celdas que cambia el _proyecto</value>

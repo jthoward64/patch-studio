@@ -21,9 +21,19 @@ public static class Fallout4RecordFiles
     public static void Write(GameRelease release, IEnumerable<IMajorRecordGetter> records, string folder)
     {
         var mod = new Fallout4Mod(Holder, release.ToFallout4Release());
+        var cells = new CellSubBlock();
         foreach (var record in records)
         {
+            if (record is ICellGetter cell)
+            {
+                cells.Cells.Add(cell.DeepCopy());
+                continue;
+            }
             mod.GetTopLevelGroup(record.Registration.GetterType).AddUntyped(record.DeepCopy());
+        }
+        if (cells.Cells.Count > 0)
+        {
+            mod.Cells.Records.Add(new CellBlock { SubBlocks = [cells] });
         }
         MutagenYamlConverter.Instance.Serialize(mod, folder).GetAwaiter().GetResult();
     }

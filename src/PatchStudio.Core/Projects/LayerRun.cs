@@ -27,6 +27,9 @@ public sealed record LayerRun(string Generator, string Version, IReadOnlyDiction
     /// <summary>The setting <see cref="Built"/> is kept in.</summary>
     public const string BuiltSetting = "built";
 
+    /// <summary>The setting naming the project's plugin, for a run whose files work with a plugin of that name alone.</summary>
+    public const string PluginSetting = "plugin";
+
     /// <summary>The version PatchStudio's own importers run at.</summary>
     public static string ImporterVersion { get; } = typeof(LayerRun).Assembly.GetName().Version?.ToString() ?? "0";
 

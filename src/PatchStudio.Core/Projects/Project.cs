@@ -79,6 +79,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <param name="target">The target's writer ID.</param>
     public string OutputName(string target) => Export.FileNames.Safe(OutputNames.GetValueOrDefault(target) ?? Name);
 
+    /// <summary>The file name of its plugin, the first when it is split.</summary>
+    public string PluginName => $"{OutputName(EspWriter.Id)}.esp";
+
     /// <summary>Whether the projects hold the same layers, stack and settings.</summary>
     public bool SameAs(Project other) =>
         Name == other.Name

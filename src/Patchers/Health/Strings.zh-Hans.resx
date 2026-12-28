@@ -324,6 +324,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>它的设置已更改</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>项目的 plugin 已重命名</value>
+  </data>
   <data name="CheckStaleName" xml:space="preserve">
     <value>过时的图层</value>
   </data>

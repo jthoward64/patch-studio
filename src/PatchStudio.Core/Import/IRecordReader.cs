@@ -56,9 +56,6 @@ internal interface IRecordReader
     /// <summary>What a cell's precombined meshes are built from; null for other records and a cell without any.</summary>
     Records.Precombines? Precombines(IMajorRecordGetter record) => null;
 
-    /// <summary>The cells of a plugin a previs layer made whose precombined meshes it built, not their previs alone.</summary>
-    IReadOnlyCollection<Mutagen.Bethesda.Plugins.FormKey> CombinedCells(Stream plugin, Mutagen.Bethesda.Plugins.ModKey name) => [];
-
     /// <summary>A list's forms as <see cref="Contract.IRecordContext.Entries"/> gives them; null where the record has no such list.</summary>
     IReadOnlySet<FormKey>? Entries(IMajorRecordGetter record, Contract.RecordList list);
 

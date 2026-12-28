@@ -4668,6 +4668,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>設定が変わりました</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>プロジェクトの plugin の名前が変わりました</value>
+  </data>
   <data name="LayersSelectRecords" xml:space="preserve">
     <value>そのレコードを選択</value>
   </data>
@@ -7957,7 +7960,7 @@
     <value>Precombines と Previs</value>
   </data>
   <data name="PrevisIntro" xml:space="preserve">
-    <value>ビルドするセルを選んでください。このレイヤーは独自のプラグイン Previsibine.esp と一緒にファイルを提供します。このプラグインは、プロジェクト自身のものを含め、これらのセルを変更するすべてのプラグインの後に読み込む必要があります。</value>
+    <value>ビルドするセルを選んでください。プロジェクトの plugin は、これらのセルを変更する他のすべての plugin の後に読み込む必要があります。</value>
   </data>
   <data name="PrevisCellsProject" xml:space="preserve">
     <value>プロジェクトが変更するセル(_P)</value>

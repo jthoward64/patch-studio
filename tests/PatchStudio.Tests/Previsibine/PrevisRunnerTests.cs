@@ -58,6 +58,7 @@ public sealed class PrevisRunnerTests
         Layer().Files.List.Keys.ShouldContain($"vis/fallout4.esm/{hall.ID:x8}.uvd");
         Layer().Files.List.Keys.ShouldNotContain($"vis/fallout4.esm/{den.ID:x8}.uvd");
         project.Session!.StalenessOf(Found()!.Id).Stale.ShouldBeFalse();
+        Layer().Carried.Select(r => r.FormKey).ShouldBe([hall]);
 
         var run = Layer().Run;
         await project.Layers.SetCells.Execute(Found()!).ToTask().ConfigureAwait(true);

@@ -21,6 +21,9 @@ public enum StaleReason
 
     /// <summary>The layer's own settings changed since it ran.</summary>
     Settings,
+
+    /// <summary>The project's plugin has another name now than the one its files were made for.</summary>
+    PluginName,
 }
 
 /// <summary>Whether a generated layer is stale, and why.</summary>

@@ -324,6 +324,9 @@
   <data name="StaleSettings" xml:space="preserve">
     <value>seine Einstellungen haben sich geändert</value>
   </data>
+  <data name="StalePluginName" xml:space="preserve">
+    <value>das Plugin des Projekts wurde umbenannt</value>
+  </data>
   <data name="CheckStaleName" xml:space="preserve">
     <value>Veraltete Ebenen</value>
   </data>

@@ -34,13 +34,6 @@ internal sealed class Fallout4RecordReader : IRecordReader
         record is ICellGetter { PreCombinedFilesTimestamp: { } date and > 0, CombinedMeshReferences: { Count: > 0 } references }
             ? new Precombines(date, references.Select(r => r.Reference.FormKey).ToHashSet()) : null;
 
-    // a cell whose previs alone was built keeps the older date of its meshes
-    public IReadOnlyCollection<FormKey> CombinedCells(Stream plugin, ModKey name)
-    {
-        using var mod = Fallout4Mod.CreateFromBinaryOverlay(plugin, Fallout4Release.Fallout4, name);
-        return [.. mod.EnumerateMajorRecords<ICellGetter>().Where(c => c.PreCombinedFilesTimestamp is { } date and > 0 && date == c.PreVisFilesTimestamp).Select(c => c.FormKey)];
-    }
-
     public IEnumerable<PlacedReference> PlacedReferences(IModGetter mod)
     {
         foreach (var cell in mod.EnumerateMajorRecords<ICellGetter>())

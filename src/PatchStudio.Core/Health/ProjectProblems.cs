@@ -26,7 +26,7 @@ public static class ProjectProblems
             .. session.OutputProblems.Select(p => Of(p, null)),
             .. session.LayerProblems.Select(p => Of(p.Problem, p.Layer)),
             .. session.Replay.Problems.Select(p => Of(p, null)),
-            .. session.PrecombinedEdits is { } hidden ? [Of(hidden, null)] : Array.Empty<ProjectProblem>(),
+            .. session.PrecombinedEdits is { } hidden ? [Fixed(Of(hidden, null), PrevisFix(session))] : Array.Empty<ProjectProblem>(),
         ];
     }
 
@@ -58,6 +58,13 @@ public static class ProjectProblems
             _ => new(layer is null ? ProblemArea.Records : ProblemArea.Layers, new(HealthLevel.Warning, code, problem, onLayer)),
         };
     }
+
+    private static ProjectProblem Fixed(ProjectProblem problem, FindingAction fix) => problem with { Finding = problem.Finding with { Action = fix } };
+
+    private static FindingAction PrevisFix(ProjectSession session) =>
+        session.PrevisLayer is not { } layer ? new AddToolLayer(ToolKind.Previsibine)
+        : session.StalenessOf(layer.Id).Stale ? new RerunLayer(layer.Id)
+        : new OpenLayerSettings(layer.Id, "ProjectCells");
 
     // what is still active, and the mod installing it
     private static IEnumerable<Subject> SubjectsOf(Superseded item)

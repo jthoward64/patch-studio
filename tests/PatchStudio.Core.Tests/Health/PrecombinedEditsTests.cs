@@ -1,12 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda;
+using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Export;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
+using PatchStudio.Core.Records;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Health;
@@ -29,7 +34,7 @@ public sealed class PrecombinedEditsTests
 
         var problem = ProjectProblems.Of(session).ShouldHaveSingleItem();
 
-        problem.Area.ShouldBe(Contract.Projects.ProblemArea.Records);
+        problem.Area.ShouldBe(ProblemArea.Records);
         problem.Finding.Level.ShouldBe(HealthLevel.Warning);
         problem.Finding.Problem.ShouldBe(new PrecombinedEdits([hall.Baked[0]], 1));
         problem.Finding.Subjects.ShouldBe([new RecordSubject(hall.Baked[0], "PlacedObject")]);
@@ -64,6 +69,74 @@ public sealed class PrecombinedEditsTests
         var hall = PrecombinedHall.In(tree, annex: true);
 
         Session(tree, hall, Move(hall.Annexed!.Value)).PrecombinedEdits.ShouldBe(new PrecombinedEdits([hall.Annexed.Value], 1));
+    }
+
+    [Fact]
+    public void ACellThePrevisLayerBuiltAgainIsNoProblemUntilItsEditsChange()
+    {
+        using var tree = new TempTree();
+        var hall = PrecombinedHall.In(tree);
+        var session = Session(tree, hall, Move(hall.Baked[0]));
+        Fix(session).ShouldBe(new AddToolLayer(ToolKind.Previsibine));
+
+        Build(session, Cells(hall, 0x3000, 0x3000));
+
+        session.PrecombinedEdits.ShouldBeNull();
+        session.PrecombinedOf(hall.Baked).ShouldBeEmpty();
+
+        session.Activate(session.Project.Layers[0].Id);
+        session.Do([new AddRule(Move(hall.Baked[1]))]);
+        session.PrecombinedEdits.ShouldNotBeNull().References.ShouldBe([hall.Baked[0], hall.Baked[1]], ignoreOrder: true);
+        Fix(session).ShouldBe(new RerunLayer("previs"));
+        session.Undo();
+        session.PrecombinedEdits.ShouldBeNull();
+
+        session.Edit(p => LayerOperations.SetEnabled(p, "previs", false));
+        Fix(session).ShouldBe(new AddToolLayer(ToolKind.Previsibine));
+    }
+
+    [Fact]
+    public void ACellWhosePrevisAloneWasBuiltAndEditsAboveThePrevisLayerStayAProblem()
+    {
+        using var tree = new TempTree();
+        var hall = PrecombinedHall.In(tree);
+        var session = Session(tree, hall, Move(hall.Baked[0]));
+
+        Build(session, Cells(hall, PrecombinedHall.Combined, 0x3000));
+        session.PrecombinedEdits.ShouldNotBeNull().References.ShouldBe([hall.Baked[0]]);
+        Fix(session).ShouldBe(new OpenLayerSettings("previs", "ProjectCells"));
+
+        session.Rerun("previs", Step(session, Cells(hall, 0x3000, 0x3000)));
+        session.PrecombinedEdits.ShouldBeNull();
+        session.AddLayer(id => new RulesLayer(id, "Above", EspWriter.Id));
+        session.Do([new AddRule(Move(hall.Baked[1]))]);
+        session.PrecombinedEdits.ShouldNotBeNull().References.ShouldBe([hall.Baked[1]]);
+    }
+
+    private static FindingAction? Fix(ProjectSession session) => ProjectProblems.Of(session).ShouldHaveSingleItem().Finding.Action;
+
+    private static void Build(ProjectSession session, Fallout4Mod built) => session.Generate("previs", Step(session, built));
+
+    // what a previs layer's run leaves
+    private static GeneratedStep Step(ProjectSession session, Fallout4Mod built)
+    {
+        var again = session.Project.Layers.Any(l => l.Id == "previs") ? "previs" : null;
+        var folder = LayerFolder.In(session.LayerRoot);
+        var written = folder.Beside("written");
+        var file = Path.Combine(written, "Previsibine.esp");
+        built.WriteToBinary(file);
+        var files = LayerFiles.Take(new Dictionary<string, WrittenFile> { ["Previsibine.esp"] = new(file) }, written, folder, TestContext.Current.CancellationToken);
+        var run = new LayerRun(ToolGenerator.Of(ToolKind.Previsibine), "1", new Dictionary<string, object>(), DateTimeOffset.UnixEpoch) { Inputs = session.NewLayerInputs(again) };
+        return new GeneratedStep("Previs", EspWriter.Id, run, []) { Files = files };
+    }
+
+    private static Fallout4Mod Cells(PrecombinedHall hall, ushort combined, ushort previs)
+    {
+        var index = new RecordResolver(hall.Data, RecordKinds.For(GameRelease.Fallout4)).ReferencesAsync().Result;
+        var mod = new Fallout4Mod(ModKey.FromFileName("Previsibine.esp"), Fallout4Release.Fallout4);
+        var cell = new Cell(index.Find(hall.Loose)!.Cell, Fallout4Release.Fallout4) { Flags = Cell.Flag.IsInteriorCell, PreCombinedFilesTimestamp = combined, PreVisFilesTimestamp = previs };
+        mod.Cells.Records.Add(new CellBlock { BlockNumber = 0, SubBlocks = [new CellSubBlock { BlockNumber = 0, Cells = [cell] }] });
+        return mod;
     }
 
     private static Edit Move(FormKey reference) => new(reference, new SetField(RecordField.PositionX, 100));

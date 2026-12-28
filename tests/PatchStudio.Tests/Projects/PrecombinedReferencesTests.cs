@@ -4,6 +4,8 @@
 using System.Reactive.Threading.Tasks;
 using Mutagen.Bethesda;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Health;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
@@ -39,6 +41,33 @@ public sealed class PrecombinedReferencesTests
         finding.Problem.ShouldBeOfType<PrecombinedEdits>().References.ShouldBe(hall.Baked, ignoreOrder: true);
         ProblemText.Of(finding.Problem).ShouldBe(Formats.Format(Formats.ProblemPrecombinedEdits, 4, 1));
         ProblemKindText.Of(finding.Code).ShouldBe(Strings.HealthKindPrecombinedEdits);
+    });
+
+    [Fact]
+    public Task TheWarningsGoOnceAPrevisLayerBuiltTheCellAgain() => Headless.Run(async () =>
+    {
+        using var tree = new TempTree();
+        var hall = PrecombinedHall.In(tree);
+        using var project = ProjectSetup.Open(Modlist.Discovered(new GameDataFolder(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))), kind: "Static");
+        await Ui.Until(() => project.Records?.Rows.Any(r => r.Record.FormKey == hall.Barrel) == true, "the barrel to be listed").ConfigureAwait(true);
+        project.PrevisCache = tree.Path("cache");
+        using var asking = project.AskPrevis.RegisterHandler(context => context.SetOutput(true));
+        var references = project.References!;
+        references.IsShown = true;
+        ProjectSetup.Select(project, project.Records!.Rows.Single(r => r.Record.FormKey == hall.Barrel));
+        await Ui.Until(() => references.Rows.Count == 7, "the barrels placed").ConfigureAwait(true);
+        references.SelectedRows = [.. references.Rows.Where(r => r.Precombined)];
+        await references.Disable.Execute().ToTask().ConfigureAwait(true);
+        ProjectProblems.Of(project.Session!).ShouldHaveSingleItem().Finding.Action.ShouldBe(new AddToolLayer(ToolKind.Previsibine));
+
+        await project.Layers.AddPrevis.Execute().ToTask().ConfigureAwait(true);
+        if (project.Problems.Any(p => p.Contains("no GPU", StringComparison.Ordinal)))
+        {
+            Assert.Skip(string.Join("; ", project.Problems));
+        }
+
+        ProjectProblems.Of(project.Session!).ShouldBeEmpty();
+        await Ui.Until(() => references.Warning is null && references.Rows.Count == 7 && !references.Rows.Any(r => r.Precombined), "the warnings to go").ConfigureAwait(true);
     });
 
     [Fact]

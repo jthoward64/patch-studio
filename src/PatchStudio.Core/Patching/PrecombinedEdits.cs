@@ -4,7 +4,6 @@
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Edits;
-using PatchStudio.Core.Records;
 
 namespace PatchStudio.Core.Patching;
 
@@ -14,9 +13,9 @@ namespace PatchStudio.Core.Patching;
 public sealed record PrecombinedEdits(IReadOnlyList<FormKey> References, int Cells) : Problem
 {
     /// <returns>Null when the project makes no such Edits.</returns>
-    internal static PrecombinedEdits? Of(IEnumerable<AppliedEdit> edits, PrecombinedReferences precombined)
+    internal static PrecombinedEdits? Of(ProjectSession session)
     {
-        var references = precombined.Of([.. edits.Where(e => ChangesLook(e.Edit.Change)).Select(e => e.Edit.Target).Distinct()]);
+        var references = session.PrecombinedOf([.. session.Replay.Edits.Where(e => ChangesLook(e.Edit.Change)).Select(e => e.Edit.Target).Distinct()]);
         return references.Count == 0 ? null : new([.. references.Select(r => r.Reference)], references.Select(r => r.Cell).Distinct().Count());
     }
 
@@ -24,7 +23,8 @@ public sealed record PrecombinedEdits(IReadOnlyList<FormKey> References, int Cel
 
     public override int GetHashCode() => HashCode.Combine(Cells, References.Count);
 
-    private static bool ChangesLook(Change change) => change switch
+    /// <summary>Whether a change shows on a placed reference.</summary>
+    internal static bool ChangesLook(Change change) => change switch
     {
         SetField set => Places(set.Field),
         AddToField add => Places(add.Field),

@@ -221,8 +221,36 @@ public sealed class ProjectSession
         }
     }
 
-    /// <summary>Which placed references are built into precombined meshes, each plugin's cells read once.</summary>
-    public PrecombinedReferences Precombined => LazyInitializer.EnsureInitialized(ref field, () => new PrecombinedReferences(Records));
+    /// <summary>The references among these whose cells' precombined meshes hide changes to how they look: built into them, and not built again with the
+    /// project's Edits by its previs layer.</summary>
+    /// <param name="references">The references.</param>
+    public IReadOnlyList<IndexedReference> PrecombinedOf(IEnumerable<IndexedReference> references) => Hidden(Precombined.Of(references));
+
+    /// <inheritdoc cref="PrecombinedOf(IEnumerable{IndexedReference})"/>
+    public IReadOnlyList<IndexedReference> PrecombinedOf(IReadOnlyCollection<FormKey> references) => Hidden(Precombined.Of(references));
+
+    private IReadOnlyList<IndexedReference> Hidden(IReadOnlyList<IndexedReference> references)
+    {
+        var state = _history.State;
+        return references.Count == 0 || BuildOf(state) is not { } build ? references
+            : [.. references.Where(r => !build.Cells.Contains(r.Cell)
+                || state.Replay.EditsOn[r.Reference].Any(e => Patching.PrecombinedEdits.ChangesLook(e.Edit.Change) && e.Origin.Own()?.Layer is { } layer && !build.Layers.Contains(layer)))];
+    }
+
+    /// <summary>The previs layer whose files the game loads, the topmost enabled one; null for none.</summary>
+    public RulesLayer? PrevisLayer => PrevisLayerOf(_history.State);
+
+    private static RulesLayer? PrevisLayerOf(SessionState state) => state.Project.Enabled(state.Frameworks.Order).LastOrDefault(l => l.Tool == Contract.Projects.ToolKind.Previsibine);
+
+    // null once the layer is stale, when what it built may not be what the project's Edits make
+    private PrevisBuild? BuildOf(SessionState state) =>
+        PrevisLayerOf(state) is { Run: { } run } layer && !StalenessOf(state, layer.Id, run).Stale
+            ? PrevisBuild.Of(FilesOf(layer), Modlist.Release, LayerOperations.Below(state.Project, layer.Id, state.Frameworks.Order).Enabled(state.Frameworks.Order)
+                .Where(l => l.Framework is null).Select(l => l.Id).ToHashSet(StringComparer.Ordinal))
+            : null;
+
+    // each plugin's cells are read once
+    private PrecombinedReferences Precombined => LazyInitializer.EnsureInitialized(ref field, () => new PrecombinedReferences(Records));
 
     /// <summary>The data folder's skeletons, each read once.</summary>
     public Skeletons Skeletons { get; }
@@ -739,7 +767,7 @@ public sealed class ProjectSession
     public IReadOnlyList<Problem> OutputProblems => Installed is { After.Count: > 0 } installed ? [new PluginsAfterProject(installed.Plugins[0], installed.After)] : [];
 
     /// <summary>The project's Edits to placed references that precombined meshes may hide in game; null for none.</summary>
-    public PrecombinedEdits? PrecombinedEdits => PrecombinedEdits.Of(Replay.Edits, Precombined);
+    public PrecombinedEdits? PrecombinedEdits => PrecombinedEdits.Of(this);
 
     /// <summary>The project's Edits as the current actions produce them.</summary>
     public ReplayResult Replay => _history.State.Replay;

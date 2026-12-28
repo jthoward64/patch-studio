@@ -37,7 +37,7 @@ internal sealed class ReferenceQueries(Func<Task<ProjectSession>> session)
             var possible = contexts.Select(c => (c.FormKey, Bases: PossibleBases.Of(open.Rules(c)))).Where(c => c.Bases is not null).ToDictionary(c => c.FormKey, c => c.Bases!);
             var names = open.Records.Resolve(swapped.Values.Concat(possible.Values.SelectMany(p => p.Forms)).Distinct(), [])
                 .ToDictionary(r => r.Key, r => (r.Value.Record as Mutagen.Bethesda.Plugins.Aspects.INamedGetter)?.Name ?? r.Value.Record.EditorID ?? r.Key.ToString());
-            var precombined = open.Precombined.Of(references).Select(r => r.Reference).ToHashSet();
+            var precombined = open.PrecombinedOf(references).Select(r => r.Reference).ToHashSet();
             string Named(FormKey form) => names.GetValueOrDefault(form) ?? form.ToString();
             return (IReadOnlyList<ReferenceRowViewModel>)[.. references.Select(r =>
             {

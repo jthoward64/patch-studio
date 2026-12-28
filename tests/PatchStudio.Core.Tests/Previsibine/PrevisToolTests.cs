@@ -5,6 +5,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Edits;
+using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -36,6 +37,31 @@ public sealed class PrevisToolTests
         plugin.ModHeader.MasterReferences.Select(m => m.Master.FileName.String).ShouldBe(["Base.esm", "Mod.esp"]);
         var cell = plugin.Cells.Records.SelectMany(b => b.SubBlocks).SelectMany(s => s.Cells).ShouldHaveSingleItem();
         (cell.FormKey, cell.EditorID, cell.PreVisFilesTimestamp.HasValue).ShouldBe((hall, "Hall", true));
+    }
+
+    [Fact]
+    public void ARebuiltCellShowsItsEditsUntilTheyChangeAndTheLayerIsStale()
+    {
+        using var tree = new TempTree();
+        var hall = PrecombinedHall.In(tree);
+        var session = new ProjectSession(hall.Data, Project.Of([]), tree.Path("project"), []);
+        void Move(FormKey reference, float to) => session.Do([new AddRule(new Edit(reference, new SetField(RecordField.PositionX, to)))]);
+        Move(hall.Baked[0], 100);
+        session.PrecombinedEdits.ShouldNotBeNull();
+
+        if (Run(session, PrevisCells.Project) is not { } output)
+        {
+            return;
+        }
+        session.Generate("previs", output.Step());
+
+        session.StalenessOf("previs").ShouldBe(Staleness.Fresh);
+        session.PrecombinedEdits.ShouldBeNull();
+
+        session.Activate(session.Project.Layers[0].Id);
+        Move(hall.Baked[1], 200);
+        session.StalenessOf("previs").Reasons.ShouldBe([StaleReason.Records]);
+        session.PrecombinedEdits.ShouldNotBeNull().References.ShouldBe([hall.Baked[0], hall.Baked[1]], ignoreOrder: true);
     }
 
     [Fact]

@@ -240,7 +240,7 @@ internal sealed class TraitsTab : IDisposable
                 EntriesSelections.Of(session, records),
                 DistributeStates.Of(session, now, kind, records),
                 session.Patchers.Facts,
-                kind.Name == Core.Records.PlacedKinds.ObjectReference ? session.Precombined.Of([.. records.Select(r => r.FormKey)]).Count : 0), flags);
+                kind.Name == Core.Records.PlacedKinds.ObjectReference ? session.PrecombinedOf([.. records.Select(r => r.FormKey)]).Count : 0), flags);
         }, cancel).ConfigureAwait(false);
     }
 

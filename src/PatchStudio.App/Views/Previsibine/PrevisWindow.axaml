@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <StackPanel Margin="{StaticResource DialogPadding}" Spacing="{StaticResource FormRowSpacing}">
     <TextBlock Text="{x:Static res:Strings.PrevisIntro}" TextWrapping="Wrap" />
     <RadioButton Name="ProjectCells" GroupName="Cells" Content="{x:Static res:Strings.PrevisCellsProject}" ToolTip.Tip="{x:Static res:Strings.PrevisCellsProjectTip}"
-                 IsChecked="{Binding ProjectCells}" />
+                 IsChecked="{Binding ProjectCells}" c:SettingAnchor.Key="ProjectCells" />
     <RadioButton Name="AllCells" GroupName="Cells" Content="{x:Static res:Strings.PrevisCellsAll}" ToolTip.Tip="{x:Static res:Strings.PrevisCellsAllTip}"
                  IsChecked="{Binding AllCells}" />
     <RadioButton Name="BrokenCells" GroupName="Cells" Content="{x:Static res:Strings.PrevisCellsBroken}" ToolTip.Tip="{x:Static res:Strings.PrevisCellsBrokenTip}"

@@ -835,7 +835,7 @@
     <value>{0} turns off the precombined meshes or previs of cells ({1}): {2}. This may be meant.</value>
   </data>
   <data name="PrevisLightPlugin" xml:space="preserve">
-    <value>{0} is a light plugin giving cells precombined meshes, which the game does not load from it ({1}).</value>
+    <value>{0} is a light plugin with precombined meshes for cells it adds ({1}). The game may not load them.</value>
   </data>
   <data name="PrevisKindOff" xml:space="preserve">
     <value>previs turned off</value>

@@ -835,7 +835,7 @@
     <value>{0} 關閉了儲存格的預合併網格或 previs（{1}）：{2}。這可能是有意的。</value>
   </data>
   <data name="PrevisLightPlugin" xml:space="preserve">
-    <value>{0} 是為儲存格提供預合併網格的輕量 plugin，遊戲不會從中載入它們（{1}）。</value>
+    <value>{0} 是輕量 plugin，為其新增的儲存格提供了預合併網格（{1}）。遊戲可能不會載入它們。</value>
   </data>
   <data name="PrevisKindOff" xml:space="preserve">
     <value>previs 已關閉</value>

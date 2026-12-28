@@ -98,7 +98,7 @@ public sealed class PrevisRulesTests
     }
 
     [Fact]
-    public void ACellOfALightPluginWithPrecombinesIsNotLoadedThere()
+    public void ACellALightPluginAddsWithPrecombinesIsAFault()
     {
         var plugins = new Dictionary<ModKey, PrevisPlugin> { [Base] = new(true, true, new HashSet<ModKey>(), Data), [Mod] = new(false, false, new HashSet<ModKey> { Base }, ModFolder) };
 

@@ -835,7 +835,7 @@
     <value>{0} schaltet die vorkombinierten Meshes oder Previs von Zellen ab ({1}): {2}. Das kann gewollt sein.</value>
   </data>
   <data name="PrevisLightPlugin" xml:space="preserve">
-    <value>{0} ist ein Light-Plugin, das Zellen vorkombinierte Meshes gibt, die das Spiel aus ihm nicht lädt ({1}).</value>
+    <value>{0} ist ein Light-Plugin mit vorkombinierten Meshes für Zellen, die es hinzufügt ({1}). Das Spiel lädt sie eventuell nicht.</value>
   </data>
   <data name="PrevisKindOff" xml:space="preserve">
     <value>Previs abgeschaltet</value>

@@ -835,7 +835,7 @@
     <value>{0} がセルのプリコンバインメッシュや previs を無効にしています（{1}）：{2}。意図的な場合もあります。</value>
   </data>
   <data name="PrevisLightPlugin" xml:space="preserve">
-    <value>{0} はセルにプリコンバインメッシュを与えるライト plugin ですが、ゲームはそこから読み込みません（{1}）。</value>
+    <value>{0} は、自身が追加するセルのプリコンバインメッシュを持つライト plugin です（{1}）。ゲームがそれらを読み込まない場合があります。</value>
   </data>
   <data name="PrevisKindOff" xml:space="preserve">
     <value>previs の無効化</value>

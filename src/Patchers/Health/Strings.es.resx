@@ -835,7 +835,7 @@
     <value>{0} desactiva los meshes precombinados o el previs de celdas ({1}): {2}. Puede ser intencionado.</value>
   </data>
   <data name="PrevisLightPlugin" xml:space="preserve">
-    <value>{0} es un plugin ligero que da meshes precombinados a celdas, y el juego no los carga desde él ({1}).</value>
+    <value>{0} es un plugin ligero con meshes precombinados para celdas que añade ({1}). Es posible que el juego no los cargue.</value>
   </data>
   <data name="PrevisKindOff" xml:space="preserve">
     <value>previs desactivado</value>

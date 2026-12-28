@@ -6,7 +6,7 @@ namespace PatchStudio.Contract;
 /// <summary>What is wrong with a cell's precombined meshes.</summary>
 public enum PrevisFaultKind
 {
-    /// <summary>The cell comes from a light plugin yet has precombined meshes, which the game does not load there.</summary>
+    /// <summary>The cell comes from a light plugin and has precombined meshes, which the game may not load.</summary>
     LightPlugin,
 
     /// <summary>The blamed plugin turns previs off for the cell.</summary>

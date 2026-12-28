@@ -29,25 +29,25 @@ internal sealed class PrevisCheck : IHealthCheck
         List<Finding> findings =
         [
             .. ask.Modlist.PrevisFaults()
-                .GroupBy(f => (f.Blamed, Level: Level(f.Kind), Rebuilds: f.Kind.Rebuilds()))
+                .GroupBy(f => (f.Blamed, Level: Level(f.Kind), Rebuilds: f.Kind.Rebuilds(), Light: f.Kind == PrevisFaultKind.LightPlugin))
                 .OrderByDescending(g => g.Key.Level)
-                .Select(g => Finding(g.Key.Blamed.FileName.String, g.Key.Level, g.Key.Rebuilds, [.. g], fix)),
+                .Select(g => Finding(g.Key.Blamed.FileName.String, g.Key.Level, g.Key.Rebuilds, g.Key.Light, [.. g], fix)),
         ];
         return findings.Count == 0 ? HealthResult.Ok(Strings.CheckPrevisOk) : new HealthResult(Strings.CheckPrevisFound, findings);
     }
 
-    private static Finding Finding(string plugin, HealthLevel level, bool rebuilds, IReadOnlyList<PrevisFault> faults, FindingAction fix)
+    private static Finding Finding(string plugin, HealthLevel level, bool rebuilds, bool light, IReadOnlyList<PrevisFault> faults, FindingAction fix)
     {
         var cells = faults.Select(f => f.Cell).Distinct().ToList();
         var kinds = Punctuation.Shortened([.. faults.Select(f => Label(f.Kind)).Distinct()], ShownKinds);
-        var text = rebuilds ? Strings.FormatPrevisBroken(plugin, cells.Count, kinds)
-            : level == HealthLevel.Problem ? Strings.FormatPrevisLightPlugin(plugin, cells.Count)
-            : Strings.FormatPrevisTurnedOff(plugin, cells.Count, kinds);
-        return new(level, rebuilds ? "PrevisBroken" : "PrevisTurnedOff", new PatcherText(text),
+        var (code, text) = rebuilds ? ("PrevisBroken", Strings.FormatPrevisBroken(plugin, cells.Count, kinds))
+            : light ? ("PrevisLightPlugin", Strings.FormatPrevisLightPlugin(plugin, cells.Count))
+            : ("PrevisTurnedOff", Strings.FormatPrevisTurnedOff(plugin, cells.Count, kinds));
+        return new(level, code, new PatcherText(text),
             [new PluginSubject(faults[0].Blamed), .. cells.Select(c => new RecordSubject(c, "Cell"))], rebuilds ? fix : null);
     }
 
-    private static HealthLevel Level(PrevisFaultKind kind) => kind is PrevisFaultKind.PrevisTurnedOff or PrevisFaultKind.PrecombinesRemoved
+    private static HealthLevel Level(PrevisFaultKind kind) => kind is PrevisFaultKind.LightPlugin or PrevisFaultKind.PrevisTurnedOff or PrevisFaultKind.PrecombinesRemoved
         or PrevisFaultKind.PrecombinesUndated or PrevisFaultKind.ModelChanged ? HealthLevel.Warning : HealthLevel.Problem;
 
     private static string Label(PrevisFaultKind kind) => kind switch

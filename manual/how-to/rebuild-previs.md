@@ -17,8 +17,9 @@ You can skip this section if you only want to rebuild the cells your project cha
 2. Select **Precombines and Previs** and click **Run**.
 3. Read the findings. Each one names a plugin, how many cells it affects and what is wrong with them.
 
-PatchStudio can rebuild the cells whose precombines a plugin breaks. It does not rebuild cells where a plugin turns
-precombines or previs off, because the author may have done so on purpose.
+PatchStudio can rebuild the cells whose precombines or previs a plugin breaks, including cells whose previs file is
+missing or out of date. It does not rebuild cells where a plugin turns precombines or previs off, because the author may
+have done so on purpose.
 
 ## Build the Cells
 

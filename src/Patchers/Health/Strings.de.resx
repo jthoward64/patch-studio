@@ -826,7 +826,7 @@
     <value>Einige Plugins beschädigen oder schalten vorkombinierte Meshes oder Previs von Zellen ab.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} beschädigt die vorkombinierten Meshes von Zellen ({1}): {2}. Eine Ebene Precombines and Previs, die beschädigte Zellen baut, baut sie neu.</value>
+    <value>{0} beschädigt die vorkombinierten Meshes oder Previs von Zellen ({1}): {2}. Eine Ebene Precombines and Previs, die beschädigte Zellen baut, baut sie neu.</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} schaltet die vorkombinierten Meshes oder Previs von Zellen ab ({1}): {2}. Das kann gewollt sein.</value>
@@ -866,5 +866,8 @@
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
     <value>Records, die noch auf sie verweisen: {0}, nach ihnen aufgelistet.</value>
+  </data>
+  <data name="PrevisKindDeleted" xml:space="preserve">
+    <value>gelöschte Referenzen noch im Previs</value>
   </data>
 </root>

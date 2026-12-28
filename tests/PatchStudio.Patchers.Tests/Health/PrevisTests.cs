@@ -25,6 +25,7 @@ public sealed class PrevisTests
         new(Hall, PrevisFaultKind.TurnedOffByGame, Houses, new FormKey(Base, 0x20)),
         new(Den, PrevisFaultKind.MeshMissing, Houses, Mesh: "meshes/precombined/00000011_0000abcd_oc.nif"),
         new(Den, PrevisFaultKind.Moved, Houses, new FormKey(Base, 0x21)),
+        new(Den, PrevisFaultKind.DeletedInPrevis, Houses, new FormKey(Base, 0x22)),
         new(Hall, PrevisFaultKind.PrevisTurnedOff, Quiet),
         new(new FormKey(Tiny, 0x800), PrevisFaultKind.LightPlugin, Tiny),
     ];
@@ -40,7 +41,7 @@ public sealed class PrevisTests
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
         [
             (HealthLevel.Problem, "PrevisBroken",
-                "Houses.esp breaks the precombined meshes of cells (2): precombines the game turns off, missing meshes, changed combined references. A Precombines and Previs layer building broken cells rebuilds them.",
+                "Houses.esp breaks the precombined meshes or previs of cells (2): precombines the game turns off, missing meshes, changed combined references, deleted references still in previs. A Precombines and Previs layer building broken cells rebuilds them.",
                 new AddToolLayer(ToolKind.Previsibine)),
             (HealthLevel.Problem, "PrevisTurnedOff", "Tiny.esl is a light plugin giving cells precombined meshes, which the game does not load from it (1).", null),
             (HealthLevel.Warning, "PrevisTurnedOff", "Quiet.esp turns off the precombined meshes or previs of cells (1): previs turned off. This may be meant.", null),

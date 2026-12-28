@@ -12,9 +12,11 @@ namespace PatchStudio.Core.Records.Previs;
 /// <param name="Bases">The versions of each static or static collection more than one plugin holds, in load order.</param>
 /// <param name="Plugins">The active plugins.</param>
 /// <param name="Game">The game's own plugins, whose faults are not reported.</param>
+/// <param name="Deleted">The references winning cells' previs shows and hides that the load order leaves deleted, each with the plugin that deletes it.</param>
 /// <param name="Mesh">Where a precombined mesh is read from; null when it is missing.</param>
 /// <param name="SameAsMaster">Whether a plugin's version of a reference is its master's but for the record header.</param>
 internal sealed record PrevisLoad(
     IReadOnlyList<PrevisCell> Cells, IReadOnlyDictionary<FormKey, IReadOnlyList<PrevisReferenceVersion>> References, IReadOnlySet<FormKey> Combinable,
     IReadOnlyDictionary<FormKey, IReadOnlyList<PrevisBaseVersion>> Bases, IReadOnlyDictionary<ModKey, PrevisPlugin> Plugins, IReadOnlySet<ModKey> Game,
+    IReadOnlyDictionary<FormKey, ModKey> Deleted,
     Func<string, PrevisMeshFile?> Mesh, Func<FormKey, ModKey, bool> SameAsMaster);

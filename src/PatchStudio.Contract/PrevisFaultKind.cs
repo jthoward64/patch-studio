@@ -30,6 +30,9 @@ public enum PrevisFaultKind
     /// <summary>A combined reference is deleted or disabled, yet still drawn in the precombined meshes.</summary>
     StillDrawn,
 
+    /// <summary>A reference the cell's previs shows and hides is deleted, so what previs hides behind it stays hidden.</summary>
+    DeletedInPrevis,
+
     /// <summary>A combined reference is moved, yet still drawn where it was, so it shows twice or the move is lost.</summary>
     Moved,
 

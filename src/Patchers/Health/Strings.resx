@@ -826,7 +826,7 @@
     <value>Some plugins break or turn off cells' precombined meshes or previs.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} breaks the precombined meshes of cells ({1}): {2}. A Precombines and Previs layer building broken cells rebuilds them.</value>
+    <value>{0} breaks the precombined meshes or previs of cells ({1}): {2}. A Precombines and Previs layer building broken cells rebuilds them.</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} turns off the precombined meshes or previs of cells ({1}): {2}. This may be meant.</value>
@@ -866,5 +866,8 @@
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
     <value>Records still pointing at them: {0}, listed after them.</value>
+  </data>
+  <data name="PrevisKindDeleted" xml:space="preserve">
+    <value>deleted references still in previs</value>
   </data>
 </root>

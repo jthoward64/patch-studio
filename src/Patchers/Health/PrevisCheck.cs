@@ -58,6 +58,7 @@ internal sealed class PrevisCheck : IHealthCheck
         PrevisFaultKind.TurnedOffByGame => Strings.PrevisKindGameOff,
         PrevisFaultKind.Outdated or PrevisFaultKind.ModelChanged => Strings.PrevisKindOutdated,
         PrevisFaultKind.StillDrawn or PrevisFaultKind.Moved or PrevisFaultKind.NotCombinable => Strings.PrevisKindReferences,
+        PrevisFaultKind.DeletedInPrevis => Strings.PrevisKindDeleted,
         PrevisFaultKind.MeshMissing => Strings.PrevisKindMissing,
         _ => Strings.PrevisKindElsewhere,
     };

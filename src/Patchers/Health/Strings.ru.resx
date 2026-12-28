@@ -826,7 +826,7 @@
     <value>Некоторые plugin ломают или отключают предобъединённые меши или previs ячеек.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} ломает предобъединённые меши ячеек ({1}): {2}. Слой Precombines and Previs, собирающий сломанные ячейки, собирает их заново.</value>
+    <value>{0} ломает предобъединённые меши или previs ячеек ({1}): {2}. Слой Precombines and Previs, собирающий сломанные ячейки, собирает их заново.</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} отключает предобъединённые меши или previs ячеек ({1}): {2}. Возможно, так задумано.</value>
@@ -866,5 +866,8 @@
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
     <value>Records, которые всё ещё на них указывают: {0}, перечислены после них.</value>
+  </data>
+  <data name="PrevisKindDeleted" xml:space="preserve">
+    <value>удалённые ссылки, оставшиеся в previs</value>
   </data>
 </root>

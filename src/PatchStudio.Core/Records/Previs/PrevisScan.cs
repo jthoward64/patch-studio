@@ -42,7 +42,8 @@ internal static class PrevisScan
             .ToList();
         HashSet<FormKey> wanted = [.. cells.SelectMany(c => c.Versions).SelectMany(v => v.References).Select(r => r.Reference)];
         HashSet<FormKey> overridden = [.. firsts.SelectMany(f => f.Read.Overridden)];
-        var seconds = Each(active, plugin => Second(reader, plugin, wanted, overridden));
+        HashSet<FormKey> shown = [.. cells.SelectMany(c => c.Versions[^1].Previs)];
+        var seconds = Each(active, plugin => Second(reader, plugin, wanted, overridden, shown));
         var comparison = OverrideComparison.For(data.Source.Release);
         using var opened = new OpenedPlugins(reader);
         var references = seconds.SelectMany(s => s.Read.References).GroupBy(r => r.Reference)
@@ -55,6 +56,8 @@ internal static class PrevisScan
             seconds.SelectMany(s => s.Read.Bases).GroupBy(b => b.Base).ToDictionary(g => g.Key, g => (IReadOnlyList<PrevisBaseVersion>)[.. g.Select(b => b.Version)]),
             firsts.ToDictionary(f => f.Plugin, f => f.Read.Plugin),
             data.LoadOrder.Official.ToHashSet(),
+            seconds.SelectMany(s => s.Read.Shown.Select(r => (r.Reference, r.Deleted, s.Plugin))).GroupBy(r => r.Reference).Select(g => g.Last()).Where(r => r.Deleted)
+                .ToDictionary(r => r.Reference, r => r.Plugin),
             path => Mesh(data, stems, path),
             (reference, plugin) => opened.Same(comparison, reference, references[reference][0].Plugin, plugin));
         return PrevisRules.Of(load);
@@ -90,17 +93,19 @@ internal static class PrevisScan
         plugin, (cell.MajorRecordFlagsRaw & Partial) != 0, (cell.MajorRecordFlagsRaw & NoPreVis) != 0, cell.PreCombinedFilesTimestamp ?? 0,
         cell.PreVisFilesTimestamp ?? 0, cell.CombinedMeshes is not null || cell.CombinedMeshReferences is not null, [.. cell.CombinedMeshes ?? []],
         [.. (cell.CombinedMeshReferences ?? []).Select(r => (r.Reference.FormKey, r.CombinedMesh))],
-        cell.Landscape is { } land ? new PrevisLand(land.FormKey, Date(land)) : null);
+        cell.Landscape is { } land ? new PrevisLand(land.FormKey, Date(land)) : null, [.. (cell.PhysicsReferences ?? []).Select(r => r.FormKey)]);
 
-    private sealed record SecondRead(List<(FormKey Reference, PrevisReferenceVersion Version)> References, List<(FormKey Base, PrevisBaseVersion Version)> Bases);
+    private sealed record SecondRead(List<(FormKey Reference, PrevisReferenceVersion Version)> References, List<(FormKey Base, PrevisBaseVersion Version)> Bases, List<(FormKey Reference, bool Deleted)> Shown);
 
-    private static SecondRead Second(PluginReader reader, ModKey plugin, HashSet<FormKey> wanted, HashSet<FormKey> overridden)
+    private static SecondRead Second(PluginReader reader, ModKey plugin, HashSet<FormKey> wanted, HashSet<FormKey> overridden, HashSet<FormKey> shown)
     {
         using var opened = reader.Open(plugin);
         var mod = (IFallout4ModGetter)opened;
         List<(FormKey, PrevisReferenceVersion)> references = [];
+        List<(FormKey, bool)> overrides = [];
         foreach (var (cell, _) in Cells(mod))
         {
+            overrides.AddRange(cell.Persistent.Concat(cell.Temporary).Where(p => p.FormKey.ModKey != plugin && shown.Contains(p.FormKey)).Select(p => (p.FormKey, p.IsDeleted)));
             foreach (var placed in cell.Persistent.Concat(cell.Temporary).OfType<IPlacedObjectGetter>().Where(p => wanted.Contains(p.FormKey)))
             {
                 references.Add((placed.FormKey, new(
@@ -113,7 +118,7 @@ internal static class PrevisScan
             .. mod.Statics.Where(s => overridden.Contains(s.FormKey)).Select(s => (s.FormKey, new PrevisBaseVersion(plugin, s.Model?.File, Date(s)))),
             .. mod.StaticCollections.Where(s => overridden.Contains(s.FormKey)).Select(s => (s.FormKey, new PrevisBaseVersion(plugin, s.Model?.File, Date(s)))),
         ];
-        return new(references, bases);
+        return new(references, bases, overrides);
     }
 
     private static IEnumerable<(ICellGetter Cell, FormKey? World)> Cells(IFallout4ModGetter mod)

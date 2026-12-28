@@ -826,7 +826,7 @@
     <value>いくつかの plugin がセルのプリコンバインメッシュや previs を壊したり無効にしたりしています。</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} がセルのプリコンバインメッシュを壊しています（{1}）：{2}。壊れたセルをビルドする Precombines and Previs レイヤーが作り直します。</value>
+    <value>{0} がセルのプリコンバインメッシュや previs を壊しています（{1}）：{2}。壊れたセルをビルドする Precombines and Previs レイヤーが作り直します。</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} がセルのプリコンバインメッシュや previs を無効にしています（{1}）：{2}。意図的な場合もあります。</value>
@@ -866,5 +866,8 @@
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
     <value>まだそれらを指しているrecord：{0}個（後に続けて表示）。</value>
+  </data>
+  <data name="PrevisKindDeleted" xml:space="preserve">
+    <value>previs に残る削除済み参照</value>
   </data>
 </root>

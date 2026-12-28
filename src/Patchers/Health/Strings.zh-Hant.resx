@@ -826,7 +826,7 @@
     <value>一些 plugin 破壞或關閉了儲存格的預合併網格或 previs。</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} 破壞了儲存格的預合併網格（{1}）：{2}。建置損壞儲存格的 Precombines and Previs 圖層會重新建置它們。</value>
+    <value>{0} 破壞了儲存格的預合併網格或 previs（{1}）：{2}。建置損壞儲存格的 Precombines and Previs 圖層會重新建置它們。</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} 關閉了儲存格的預合併網格或 previs（{1}）：{2}。這可能是有意的。</value>
@@ -866,5 +866,8 @@
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
     <value>仍指向它們的 record：{0} 個，列在其後。</value>
+  </data>
+  <data name="PrevisKindDeleted" xml:space="preserve">
+    <value>previs 中仍有已刪除的參照</value>
   </data>
 </root>

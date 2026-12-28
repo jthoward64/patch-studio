@@ -826,7 +826,7 @@
     <value>Algunos plugins rompen o desactivan los meshes precombinados o el previs de celdas.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} rompe los meshes precombinados de celdas ({1}): {2}. Una capa Precombines and Previs que genere las celdas rotas los vuelve a generar.</value>
+    <value>{0} rompe los meshes precombinados o el previs de celdas ({1}): {2}. Una capa Precombines and Previs que genere las celdas rotas los vuelve a generar.</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} desactiva los meshes precombinados o el previs de celdas ({1}): {2}. Puede ser intencionado.</value>
@@ -866,5 +866,8 @@
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
     <value>Records que aún apuntan a ellas: {0}, listados después.</value>
+  </data>
+  <data name="PrevisKindDeleted" xml:space="preserve">
+    <value>referencias eliminadas aún en el previs</value>
   </data>
 </root>

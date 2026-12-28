@@ -826,7 +826,7 @@
     <value>Des plugins cassent ou désactivent les meshes précombinés ou le previs de cellules.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} casse les meshes précombinés de cellules ({1}) : {2}. Un calque Precombines and Previs qui génère les cellules cassées les régénère.</value>
+    <value>{0} casse les meshes précombinés ou le previs de cellules ({1}) : {2}. Un calque Precombines and Previs qui génère les cellules cassées les régénère.</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} désactive les meshes précombinés ou le previs de cellules ({1}) : {2}. C'est peut-être voulu.</value>
@@ -866,5 +866,8 @@
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
     <value>Records qui pointent encore vers eux : {0}, listés à leur suite.</value>
+  </data>
+  <data name="PrevisKindDeleted" xml:space="preserve">
+    <value>références supprimées encore dans le previs</value>
   </data>
 </root>

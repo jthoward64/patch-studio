@@ -138,6 +138,19 @@ public sealed class PrevisRulesTests
     }
 
     [Fact]
+    public void ADeletedReferencePrevisStillShowsAndHidesIsBlamedOnThePluginDeletingItUnlessCombinedOrPrevisIsOff()
+    {
+        var lamp = new FormKey(Base, 0x902);
+        PrevisLoad Shown(PrevisCellVersion version) => Load([version], [Ref(Base, Before)]) with { Deleted = new Dictionary<FormKey, ModKey> { [lamp] = Mod, [Chair] = Other } };
+        var version = Version(Base) with { Visi = Built, Previs = [lamp, Chair, new FormKey(Base, 0x903)] };
+
+        Faults(Shown(version)).ShouldBe([(PrevisFaultKind.DeletedInPrevis, Mod, (FormKey?)lamp)]);
+        Faults(Shown(version with { References = [], Meshes = [], HasXcri = false, Pcmb = 0, Previs = [lamp] })).ShouldBe([(PrevisFaultKind.DeletedInPrevis, Mod, (FormKey?)lamp)]);
+        Faults(Shown(version with { Visi = 0 })).ShouldBeEmpty();
+        Faults(Shown(version with { NoPreVis = true })).ShouldNotContain(f => f.Item1 == PrevisFaultKind.DeletedInPrevis);
+    }
+
+    [Fact]
     public void AMissingMeshIsBlamedOnThePluginThatFirstNamedIt()
     {
         var load = Load([Version(Base), Version(Mod)], [Ref(Base, Before)]) with { Mesh = _ => null };
@@ -216,7 +229,7 @@ public sealed class PrevisRulesTests
 
     private static List<(PrevisFaultKind, ModKey, FormKey?)> Faults(PrevisLoad load) => [.. PrevisRules.Of(load).Select(f => (f.Kind, f.Blamed, f.Subject))];
 
-    private static PrevisCellVersion Version(ModKey plugin) => new(plugin, false, false, Built, 0, true, [Hash], [(Chair, Hash)], null);
+    private static PrevisCellVersion Version(ModKey plugin) => new(plugin, false, false, Built, 0, true, [Hash], [(Chair, Hash)], null, []);
 
     private static PrevisReferenceVersion Ref(ModKey plugin, ushort date) => new(plugin, Hall, date, false, false, false, new P3Float(10, 10, 0), default, 1f, Rock);
 
@@ -238,6 +251,7 @@ public sealed class PrevisRulesTests
         new Dictionary<FormKey, IReadOnlyList<PrevisBaseVersion>>(),
         Installed(ModFolder, OtherFolder),
         new HashSet<ModKey>(),
+        new Dictionary<FormKey, ModKey>(),
         _ => new(false, [Mod], ModFolder),
         (_, _) => false);
 }

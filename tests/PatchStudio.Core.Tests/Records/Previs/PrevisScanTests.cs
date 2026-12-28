@@ -72,6 +72,31 @@ public sealed class PrevisScanTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AReferenceLeftDeletedIsFoundInTheCellsPrevis(bool restored)
+    {
+        using var tree = new TempTree();
+        var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
+        var lamp = new PlacedObject(master);
+        var hall = Watched(master.GetNextFormKey(), lamp);
+        master.Cells.Records.Add(Block(hall));
+        tree.Dir("game/Data");
+        master.WriteToBinary(tree.Path("game/Data/Base.esm"));
+        foreach (var (name, deleted) in new[] { ("Mod.esp", true), ("Fix.esp", !restored) })
+        {
+            var mod = new Fallout4Mod(ModKey.FromFileName(name), Fallout4Release.Fallout4);
+            mod.Cells.Records.Add(Block(Watched(hall.FormKey, new PlacedObject(lamp.FormKey, Fallout4Release.Fallout4) { IsDeleted = deleted })));
+            mod.WriteToBinary(tree.Path($"game/Data/{name}"));
+        }
+        tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n*Fix.esp\n");
+
+        var faults = PrevisScan.Of(GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt"))));
+
+        faults.Select(f => (f.Kind, f.Blamed.FileName.String, f.Subject)).ShouldBe(restored ? [] : [(PrevisFaultKind.DeletedInPrevis, "Fix.esp", (FormKey?)lamp.FormKey)]);
+    }
+
+    [Theory]
     [InlineData("Patch", true)]
     [InlineData("Hall", false)]
     public void AMeshIsHeldToTheVersionOfTheModThatInstallsIt(string patchIn, bool differs)
@@ -98,6 +123,14 @@ public sealed class PrevisScanTests
         faults.Where(f => f.Kind == PrevisFaultKind.ReferencesDiffer).Select(f => (f.Blamed.FileName.String, f.Mesh))
             .ShouldBe(differs ? [("Patch.esp", $"meshes/precombined/Base.esm/{hall.FormKey.ID:x8}_{Drawn:x8}_oc.nif")] : []);
     }
+
+    private static Cell Watched(FormKey key, PlacedObject lamp) => new(key, Fallout4Release.Fallout4)
+    {
+        Flags = Cell.Flag.IsInteriorCell,
+        PreVisFilesTimestamp = Built,
+        PhysicsReferences = [lamp.ToLink<IPlacedThingGetter>()],
+        Temporary = [lamp],
+    };
 
     private static Cell Hall(FormKey key, PlacedObject placed) => new(key, Fallout4Release.Fallout4)
     {

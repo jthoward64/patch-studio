@@ -15,6 +15,7 @@ namespace PatchStudio.Core.Records.Previs;
 /// <param name="Meshes">The hashes of its precombined meshes.</param>
 /// <param name="References">Its combined references, each with the hash of the mesh it is in.</param>
 /// <param name="Land">The landscape it holds; null when none.</param>
+/// <param name="Previs">The references its previs shows and hides, its XPRI.</param>
 internal sealed record PrevisCellVersion(
     ModKey Plugin, bool Partial, bool NoPreVis, ushort Pcmb, ushort Visi, bool HasXcri, IReadOnlyList<uint> Meshes,
-    IReadOnlyList<(FormKey Reference, uint Mesh)> References, PrevisLand? Land);
+    IReadOnlyList<(FormKey Reference, uint Mesh)> References, PrevisLand? Land, IReadOnlyList<FormKey> Previs);

@@ -46,6 +46,14 @@ internal static class PrevisRules
         {
             yield return Fault(PrevisFaultKind.PrevisTurnedOff, turnedOff);
         }
+        if (!winner.NoPreVis && winner.Visi != 0)
+        {
+            var combined = winner.References.Select(r => r.Reference).ToHashSet();
+            foreach (var reference in winner.Previs.Where(r => !combined.Contains(r) && load.Deleted.ContainsKey(r)))
+            {
+                yield return Fault(PrevisFaultKind.DeletedInPrevis, load.Deleted[reference], reference);
+            }
+        }
         if (winner.References.Count == 0)
         {
             foreach (var fault in Removed(cell))

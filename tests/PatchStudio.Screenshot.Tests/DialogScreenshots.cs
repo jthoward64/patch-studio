@@ -315,6 +315,18 @@ public sealed class DialogScreenshots
 
     [Theory]
     [MemberData(nameof(Themes))]
+    public Task EasyLodF4Settings(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        var window = new EasyLodF4Window(new EasyLodF4ViewModel(["Commonwealth", "DLC03FarHarbor", "NukaWorld"], Core.Projects.EasyLodF4Settings.Default)) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<ComboBox>().Count() == 5, "the options").ConfigureAwait(true);
+        Shots.Save(window, $"easylodf4-{theme}");
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
     public Task XLodGenSettings(string theme) => Headless.Run(async () =>
     {
         Shots.Folder();

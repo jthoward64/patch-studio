@@ -11,7 +11,8 @@ namespace PatchStudio.ViewModels.DynDolod;
 /// <param name="Detail">Runs TexGen and DynDOLOD.</param>
 /// <param name="Terrain">Runs xLODGen.</param>
 /// <param name="Grass">Runs FasterNGIO.</param>
-internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRunner Grass) : ILayerBuilder
+/// <param name="Distance">Runs EasyLODF4.</param>
+internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRunner Grass, ILodRunner Distance) : ILayerBuilder
 {
     bool ILayerBuilder.Unattended => true;
 
@@ -25,6 +26,7 @@ internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRun
         { Settings: LodSettings } => Detail,
         { Settings: TerrainSettings } => Terrain,
         { Settings: GrassSettings } => Grass,
+        { Settings: EasyLodF4Settings } => Distance,
         _ => null,
     };
 }

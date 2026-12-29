@@ -178,13 +178,16 @@ internal sealed class LayerRow(string id, string name, string target, bool activ
     /// <summary>Whether FasterNGIO makes the layer.</summary>
     public bool IsGrass { get; init; }
 
+    /// <summary>Whether EasyLODF4 makes the layer.</summary>
+    public bool IsEasyLodF4 { get; init; }
+
     /// <summary>Whether one of the user's programs makes the layer.</summary>
     public bool IsProgram => Run?.Generator == PatchStudio.Tools.CustomTool.Made;
 
     public bool IsPrevis => Run?.Generator == global::PatchStudio.Previsibine.PrevisTool.Made;
 
     /// <summary>Whether it is made for far away.</summary>
-    public bool IsLod => IsDynDolod || IsTerrain;
+    public bool IsLod => IsDynDolod || IsTerrain || IsEasyLodF4;
 
     /// <summary>Whether a program builds its files into the project's mod.</summary>
     public bool IsBuilt => IsBodySlide || IsPgPatcher || IsPandora || IsLips || IsSynth || IsNpcAppearance || IsLod || IsGrass;
@@ -394,6 +397,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         AddDynDolod = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Detail.AddAsync), canRerun);
         AddTerrain = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Terrain.AddAsync), canRerun);
         AddGrass = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Grass.AddAsync), canRerun);
+        AddEasyLodF4 = ReactiveCommand.CreateFromTask(() => Added(lod is null ? null : lod.Distance.AddAsync), canRerun);
         SetLod = ReactiveCommand.CreateFromTask<LayerRow>(r => LodOf(r)?.ChooseAsync(r.Id) ?? Task.CompletedTask, canRerun);
         SetUpLod = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => LodOf(r)?.SetUpAsync(r.Id)), canRerun);
         BuildFreshLod = ReactiveCommand.CreateFromTask<LayerRow>(r => Guarded(r.Id, () => LodOf(r)?.BuildAsync(r.Id, fresh: true, CancellationToken.None)), canRerun);
@@ -458,7 +462,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
             _ => LayerOperations.MoveInto(p, d.Layer, d.Onto),
         }));
         Observable.Merge(
-                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddLips.ThrownExceptions, SetLips.ThrownExceptions, AddSynth.ThrownExceptions, SetSynth.ThrownExceptions, PickFields.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, AddPrevis.ThrownExceptions, SetCells.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, ClearBuilt.ThrownExceptions, MoveUp.ThrownExceptions,
+                Add.ThrownExceptions, AddSynthesis.ThrownExceptions, AddBodySlide.ThrownExceptions, BuildOutfits.ThrownExceptions, AddCustomOutfits.ThrownExceptions, Build.ThrownExceptions, AddPgPatcher.ThrownExceptions, SetPatching.ThrownExceptions, PatchFresh.ThrownExceptions, AddPandora.ThrownExceptions, SetBehaviors.ThrownExceptions, AddLips.ThrownExceptions, SetLips.ThrownExceptions, AddSynth.ThrownExceptions, SetSynth.ThrownExceptions, PickFields.ThrownExceptions, AddNpcAppearance.ThrownExceptions, AddMergedLists.ThrownExceptions, AddRestoredFields.ThrownExceptions, AddDynDolod.ThrownExceptions, AddTerrain.ThrownExceptions, AddGrass.ThrownExceptions, AddEasyLodF4.ThrownExceptions, SetLod.ThrownExceptions, SetUpLod.ThrownExceptions, BuildFreshLod.ThrownExceptions, AddProgram.ThrownExceptions, AddPrevis.ThrownExceptions, SetCells.ThrownExceptions, RunFromScratch.ThrownExceptions, RunFromLast.ThrownExceptions, ShowEdits.ThrownExceptions, Activate.ThrownExceptions, Delete.ThrownExceptions, ClearBuilt.ThrownExceptions, MoveUp.ThrownExceptions,
                 MoveDown.ThrownExceptions, Rename.ThrownExceptions, NewFolder.ThrownExceptions, RenameFolder.ThrownExceptions, RemoveFolder.ThrownExceptions, Retype.ThrownExceptions, Drop.ThrownExceptions)
             .Subscribe(e => Error = ProblemText.Of(e));
         Refresh();
@@ -575,7 +579,10 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
     /// <summary>Sets how a new layer makes a grass cache.</summary>
     public ReactiveCommand<Unit, Unit> AddGrass { get; }
 
-    /// <summary>Changes how a DynDOLOD, xLODGen or grass cache layer is made.</summary>
+    /// <summary>Sets how a new layer makes distant terrain, objects and grass with EasyLODF4.</summary>
+    public ReactiveCommand<Unit, Unit> AddEasyLodF4 { get; }
+
+    /// <summary>Changes how a DynDOLOD, xLODGen, grass cache or EasyLODF4 layer is made.</summary>
     public ReactiveCommand<LayerRow, Unit> SetLod { get; }
 
 
@@ -602,6 +609,13 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
 
     /// <summary>Whether DynDOLOD, xLODGen and grass cache layers can be made for the project's game.</summary>
     public bool OffersLod
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    }
+
+    /// <summary>Whether EasyLODF4 layers can be made for the project's game.</summary>
+    public bool OffersEasyLodF4
     {
         get;
         private set => this.RaiseAndSetIfChanged(ref field, value);
@@ -846,6 +860,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         ToolKind.DynDolod => AddDynDolod,
         ToolKind.GrassCache => AddGrass,
         ToolKind.XLodGen => AddTerrain,
+        ToolKind.EasyLodF4 => AddEasyLodF4,
         ToolKind.Pandora => AddPandora,
         ToolKind.PgPatcher => AddPgPatcher,
         ToolKind.LipGenerator => AddLips,
@@ -954,6 +969,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
         var project = session?.Project ?? _project();
         var byId = project.Layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
         OffersLod = session is not null && DynDolod.LodRunner.Makes(session);
+        OffersEasyLodF4 = session is not null && DynDolod.EasyLodF4Runner.Makes(session);
         OffersLips = session is not null && LipSync.LipRunner.Makes(session);
         OffersSynth = session is not null && VoiceSynth.SynthRunner.Makes(session);
         OffersPandora = session is not null && Pandora.PandoraRunner.Patches(session);
@@ -979,6 +995,7 @@ internal sealed class LayersViewModel : ReactiveObject, IDisposable
                     IsDynDolod = layer.Settings is LodSettings,
                     IsTerrain = layer.Settings is TerrainSettings,
                     IsGrass = layer.Settings is GrassSettings,
+                    IsEasyLodF4 = layer.Settings is EasyLodF4Settings,
                     Build = !layer.Builds ? null : _builds.GetValueOrDefault(layer.Id),
                     HasBuiltFiles = _built.Contains(layer.Id),
                     Unused = _unused.GetValueOrDefault(layer.Id),

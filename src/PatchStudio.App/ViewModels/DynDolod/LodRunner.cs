@@ -26,7 +26,7 @@ internal static class LodRunner
     /// <summary>How each enabled one stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is LodSettings or TerrainSettings or GrassSettings).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is LodSettings or TerrainSettings or GrassSettings or EasyLodF4Settings).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
 
     private static LayerBuild StateOf(RulesLayer layer, LodStatus status) => LayerBuild.Of(
         status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
@@ -37,6 +37,28 @@ internal static class LodRunner
             (status.Built?.Broken ?? false, Strings.ToolOutOfDate, layer.Settings is GrassSettings ? Strings.GrassBroken : Strings.LodBroken),
             (status.Built?.Edited is not null, Strings.ToolEdited, status.Built?.Edited is { } path ? ProblemText.Of(new BuiltFileEdited(path)) : null),
         ]);
+
+    /// <summary>What a layer is to take of a run, with a notice of what was reported.</summary>
+    /// <param name="outcome">What the run gave.</param>
+    /// <param name="title">The notice's title.</param>
+    /// <param name="intro">What comes before what was reported, with how many files were made.</param>
+    public static LayerMade Made(LodOutcome outcome, string title, System.Text.CompositeFormat intro)
+    {
+        NoticeRow[] rows =
+        [
+            .. outcome.TexturesFrom is { } from ? [new NoticeRow(Formats.Format(Formats.LodTexturesFrom, from.LocalDateTime))] : Array.Empty<NoticeRow>(),
+            .. outcome.LeftOut.Select(m => new NoticeRow(Formats.Format(Formats.LodLeftOut, m))),
+            .. outcome.Skipped.Select(w => new NoticeRow(Formats.Format(Formats.GrassSkipped, w))),
+            .. outcome.Bare.Select(b => new NoticeRow(Formats.Format(Formats.EasyLodF4Bare, b.World, b.Tiles, b.Of))),
+            .. LodMessageGroups.Of(outcome.Messages).Select(Row),
+        ];
+        var link = outcome.Summary is { } summary ? new NoticeLink(Strings.LodOpenSummary, new Uri(summary)) : null;
+        return new(outcome.Step, rows.Length == 0 && link is null ? null : new(title, Formats.Format(intro, outcome.Files), rows) { Link = link });
+    }
+
+    private static NoticeRow Row(LodMessageGroup group) => group.Page is { } page
+        ? new(LodText.Of(group), LodText.Help(group.Kind), page, group.Lines)
+        : new(group.Lines[0]);
 }
 
 /// <summary>Runs one kind of layer for far away.</summary>
@@ -91,22 +113,7 @@ internal abstract class LodRunner<TSettings, TProgram>(
     /// <summary>How a run stands.</summary>
     protected virtual string TextOf(LodProgress progress) => LodText.Of(progress);
 
-    private LayerMade Made(LodOutcome outcome)
-    {
-        NoticeRow[] rows =
-        [
-            .. outcome.TexturesFrom is { } from ? [new NoticeRow(Formats.Format(Formats.LodTexturesFrom, from.LocalDateTime))] : Array.Empty<NoticeRow>(),
-            .. outcome.LeftOut.Select(m => new NoticeRow(Formats.Format(Formats.LodLeftOut, m))),
-            .. outcome.Skipped.Select(w => new NoticeRow(Formats.Format(Formats.GrassSkipped, w))),
-            .. LodMessageGroups.Of(outcome.Messages).Select(Row),
-        ];
-        var link = outcome.Summary is { } summary ? new NoticeLink(Strings.LodOpenSummary, new Uri(summary)) : null;
-        return new(outcome.Step, rows.Length == 0 && link is null ? null : new(Notice.Title, Formats.Format(Notice.Intro, outcome.Files), rows) { Link = link });
-    }
-
-    private static NoticeRow Row(LodMessageGroup group) => group.Page is { } page
-        ? new(LodText.Of(group), LodText.Help(group.Kind), page, group.Lines)
-        : new(group.Lines[0]);
+    private LayerMade Made(LodOutcome outcome) => LodRunner.Made(outcome, Notice.Title, Notice.Intro);
 
     private Task<bool> MakeAsync(string layer, Func<With, string, IProgress<LodProgress>, ToolLog, CancellationToken, LayerMade> run, CancellationToken batch) => RunAsync(
         layer,

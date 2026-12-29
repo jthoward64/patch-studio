@@ -6295,6 +6295,138 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>Файлов LOD в моде: {0}. xLODGen сообщил, или ему не показано:</value>
   </data>
+  <data name="EasyLodF4Add" xml:space="preserve">
+    <value>_EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4AddTip" xml:space="preserve">
+    <value>Создать дальний рельеф, объекты и траву (LOD) миров списка модов в новом слое</value>
+  </data>
+  <data name="EasyLodF4Settings" xml:space="preserve">
+    <value>Настройки EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4BuildFresh" xml:space="preserve">
+    <value>Создать все LOD заново</value>
+  </data>
+  <data name="EasyLodF4Title" xml:space="preserve">
+    <value>Настройки EasyLODF4</value>
+  </data>
+  <data name="EasyLodF4Intro" xml:space="preserve">
+    <value>EasyLODF4 не создаёт текстуры рельефа. Он использует текстуры игры и ваших модов.</value>
+  </data>
+  <data name="EasyLodF4Terrain" xml:space="preserve">
+    <value>_Рельеф</value>
+  </data>
+  <data name="EasyLodF4Objects" xml:space="preserve">
+    <value>Об_ъекты</value>
+  </data>
+  <data name="EasyLodF4Generated" xml:space="preserve">
+    <value>Создавать _LOD для крупных объектов без него</value>
+  </data>
+  <data name="EasyLodF4GeneratedTip" xml:space="preserve">
+    <value>Из их полных моделей</value>
+  </data>
+  <data name="EasyLodF4Normal" xml:space="preserve">
+    <value>Обычное</value>
+  </data>
+  <data name="EasyLodF4Ultra" xml:space="preserve">
+    <value>Ультра</value>
+  </data>
+  <data name="EasyLodF4Maximum" xml:space="preserve">
+    <value>Максимальное</value>
+  </data>
+  <data name="EasyLodF4TextureSize" xml:space="preserve">
+    <value>Размер текстур объектов</value>
+  </data>
+  <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
+    <value>Дальние объекты делят листы текстур, каждая не больше этого размера. «Выкл.» использует текстуры как есть</value>
+  </data>
+  <data name="EasyLodF4Off" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="EasyLodF4Save" xml:space="preserve">
+    <value>Сохранение-источник</value>
+  </data>
+  <data name="EasyLodF4SaveTip" xml:space="preserve">
+    <value>LOD соответствует его заданиям, разобранным объектам и поселениям. Слой устаревает, когда сохранение меняется</value>
+  </data>
+  <data name="EasyLodF4SaveNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="EasyLodF4SaveChoose" xml:space="preserve">
+    <value>В_ыбрать сохранение…</value>
+  </data>
+  <data name="EasyLodF4SaveClear" xml:space="preserve">
+    <value>Н_е использовать</value>
+  </data>
+  <data name="EasyLodF4SavePick" xml:space="preserve">
+    <value>Выбор сохранения</value>
+  </data>
+  <data name="EasyLodF4SaveFiles" xml:space="preserve">
+    <value>Сохранения Fallout 4</value>
+  </data>
+  <data name="EasyLodF4Settlements" xml:space="preserve">
+    <value>Ваши _постройки в поселениях</value>
+  </data>
+  <data name="EasyLodF4SettlementsTip" xml:space="preserve">
+    <value>Нужно сохранение</value>
+  </data>
+  <data name="EasyLodF4Grass" xml:space="preserve">
+    <value>_Дальняя трава</value>
+  </data>
+  <data name="EasyLodF4Density" xml:space="preserve">
+    <value>Плотность</value>
+  </data>
+  <data name="EasyLodF4DensityLowest" xml:space="preserve">
+    <value>Самая низкая</value>
+  </data>
+  <data name="EasyLodF4DensityLow" xml:space="preserve">
+    <value>Низкая</value>
+  </data>
+  <data name="EasyLodF4DensityNormal" xml:space="preserve">
+    <value>Обычная</value>
+  </data>
+  <data name="EasyLodF4DensityHigh" xml:space="preserve">
+    <value>Высокая</value>
+  </data>
+  <data name="EasyLodF4DensityHighest" xml:space="preserve">
+    <value>Самая высокая</value>
+  </data>
+  <data name="EasyLodF4Thickness" xml:space="preserve">
+    <value>Густота</value>
+  </data>
+  <data name="EasyLodF4Height" xml:space="preserve">
+    <value>Высота</value>
+  </data>
+  <data name="EasyLodF4Carpet" xml:space="preserve">
+    <value>Плоский _ковёр под густой травой</value>
+  </data>
+  <data name="EasyLodF4Debris" xml:space="preserve">
+    <value>_Щебень и мусор</value>
+  </data>
+  <data name="EasyLodF4DebrisTip" xml:space="preserve">
+    <value>Игра и моды размещают часть его как траву</value>
+  </data>
+  <data name="EasyLodF4Generating" xml:space="preserve">
+    <value>Создание LOD в EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4Crashed" xml:space="preserve">
+    <value>Сбой EasyLODF4</value>
+  </data>
+  <data name="EasyLodF4GrassTip" xml:space="preserve">
+    <value>Нужны объекты</value>
+  </data>
+  <data name="EasyLodF4World" xml:space="preserve">
+    <value>Создание LOD: {0}…</value>
+  </data>
+  <data name="EasyLodF4NoSave" xml:space="preserve">
+    <value>Сохранения {0} больше нет. Выберите другое или никакое в настройках слоя</value>
+  </data>
+  <data name="EasyLodF4NoticeIntro" xml:space="preserve">
+    <value>Файлов LOD в моде: {0}. EasyLODF4 сообщил:</value>
+  </data>
+  <data name="EasyLodF4Bare" xml:space="preserve">
+    <value>{0}: пропущено участков рельефа: {1} из {2}, так как для них не установлена текстура LOD рельефа</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>_Кэш травы…</value>
   </data>

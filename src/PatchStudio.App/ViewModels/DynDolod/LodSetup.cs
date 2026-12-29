@@ -25,6 +25,9 @@ internal sealed record LodSetup(IReadOnlyList<string> Applications)
     /// <summary>Where FasterNGIO runs.</summary>
     public string GrassCache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "fasterngio");
 
+    /// <summary>Where EasyLODF4 runs.</summary>
+    public string EasyLodF4Cache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "easylodf4");
+
     /// <summary>What runs Windows programs, keeping its files in the folder it is given.</summary>
     public Func<string, IWindowsHost> Host { get; init; } = WindowsHosts.For;
 

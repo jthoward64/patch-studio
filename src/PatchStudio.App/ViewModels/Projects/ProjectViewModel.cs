@@ -150,7 +150,8 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         _lod = new DynDolod.LodRunners(
             new DynDolod.DynDolodRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
             new DynDolod.TerrainRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
-            new DynDolod.GrassRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads));
+            new DynDolod.GrassRunner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod, () => Downloads),
+            new DynDolod.EasyLodF4Runner(() => Session, ChangeAsync, builds, AskDynDolod, () => DynDolod));
         RunRecipesFor = ReactiveCommand.CreateFromTask<IReadOnlyList<RecordRowViewModel>>(_recipes.AskAndRunAsync, canAct);
         RunRecipes = ReactiveCommand.CreateFromTask(_recipes.AskAndRunEverywhereAsync, canStart);
         RunRecipesOn = ReactiveCommand.CreateFromTask<(string Type, IReadOnlyList<FormKey> Records)>(run => _recipes.AskAndRunOnAsync(run.Type, run.Records), canStart);
@@ -544,6 +545,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
         Contract.Projects.ToolKind.DynDolod => new(_ => DynDolod.Find()?.Version(), (_, data, _) => global::PatchStudio.DynDolod.LodMaker.Earlier.In(data)),
         Contract.Projects.ToolKind.XLodGen => new(_ => DynDolod.FindTerrain()?.Version()),
         Contract.Projects.ToolKind.GrassCache => new(_ => DynDolod.FindGrass()?.Version(), (_, data, _) => global::PatchStudio.DynDolod.GrassMaker.Earlier.In(data)),
+        Contract.Projects.ToolKind.EasyLodF4 => new(_ => global::PatchStudio.DynDolod.EasyLodF4Maker.Version, (_, data, _) => global::PatchStudio.DynDolod.EasyLodF4Maker.Earlier.In(data)),
         Contract.Projects.ToolKind.Custom => new(r => Programs.Of(r)?.Version()),
         Contract.Projects.ToolKind.Previsibine => new(_ => global::PatchStudio.Previsibine.PrevisTool.Current),
         Contract.Projects.ToolKind.Pandora => new(_ => global::PatchStudio.Pandora.BehaviorPatcher.Version, (_, data, _) => global::PatchStudio.Pandora.PandoraOutputs.Earlier.In(data)),

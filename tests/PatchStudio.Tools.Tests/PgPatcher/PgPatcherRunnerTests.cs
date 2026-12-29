@@ -5,6 +5,7 @@ using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
@@ -27,7 +28,7 @@ public sealed class PgPatcherRunnerTests
     {
         using var game = new SkyrimMo2();
         game.Files("Rocks", "meshes/rock.nif", "rock");
-        using var project = ProjectSetup.Open(game.Write());
+        using var project = ProjectSetup.Open(game.Write(), options: SessionOptions.Default with { Caches = game.Tree.Path("caches") });
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
         project.Layers.OffersPgPatcher.ShouldBeTrue();
         var script = Script(game);

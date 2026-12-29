@@ -6295,6 +6295,138 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>MOD 内の LOD ファイル: {0}。xLODGen の報告、または見せなかったもの:</value>
   </data>
+  <data name="EasyLodF4Add" xml:space="preserve">
+    <value>EasyLODF4(_E)…</value>
+  </data>
+  <data name="EasyLodF4AddTip" xml:space="preserve">
+    <value>MOD リストのワールドの遠くの地形、オブジェクト、草 (LOD) を新しいレイヤーに作成します</value>
+  </data>
+  <data name="EasyLodF4Settings" xml:space="preserve">
+    <value>EasyLODF4 の設定…</value>
+  </data>
+  <data name="EasyLodF4BuildFresh" xml:space="preserve">
+    <value>すべての LOD を生成し直す</value>
+  </data>
+  <data name="EasyLodF4Title" xml:space="preserve">
+    <value>EasyLODF4 の設定</value>
+  </data>
+  <data name="EasyLodF4Intro" xml:space="preserve">
+    <value>EasyLODF4 は地形テクスチャを作成しません。ゲームと MOD にあるものを使います。</value>
+  </data>
+  <data name="EasyLodF4Terrain" xml:space="preserve">
+    <value>地形(_T)</value>
+  </data>
+  <data name="EasyLodF4Objects" xml:space="preserve">
+    <value>オブジェクト(_J)</value>
+  </data>
+  <data name="EasyLodF4Generated" xml:space="preserve">
+    <value>LOD のない大きなオブジェクトの LOD を作成(_M)</value>
+  </data>
+  <data name="EasyLodF4GeneratedTip" xml:space="preserve">
+    <value>元のモデルから作成します</value>
+  </data>
+  <data name="EasyLodF4Normal" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="EasyLodF4Ultra" xml:space="preserve">
+    <value>ウルトラ</value>
+  </data>
+  <data name="EasyLodF4Maximum" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="EasyLodF4TextureSize" xml:space="preserve">
+    <value>オブジェクトのテクスチャサイズ</value>
+  </data>
+  <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
+    <value>遠くのオブジェクトはテクスチャシートを共有し、各テクスチャはこのサイズ以下になります。オフの場合は元のテクスチャを使います</value>
+  </data>
+  <data name="EasyLodF4Off" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="EasyLodF4Save" xml:space="preserve">
+    <value>反映するセーブ</value>
+  </data>
+  <data name="EasyLodF4SaveTip" xml:space="preserve">
+    <value>LOD がそのクエスト、解体したオブジェクト、居住地に合わせられます。セーブが変わるとレイヤーは古くなります</value>
+  </data>
+  <data name="EasyLodF4SaveNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="EasyLodF4SaveChoose" xml:space="preserve">
+    <value>セーブを選択(_H)…</value>
+  </data>
+  <data name="EasyLodF4SaveClear" xml:space="preserve">
+    <value>セーブを使わない(_F)</value>
+  </data>
+  <data name="EasyLodF4SavePick" xml:space="preserve">
+    <value>セーブを選択</value>
+  </data>
+  <data name="EasyLodF4SaveFiles" xml:space="preserve">
+    <value>Fallout 4 のセーブ</value>
+  </data>
+  <data name="EasyLodF4Settlements" xml:space="preserve">
+    <value>居住地に建てたもの(_W)</value>
+  </data>
+  <data name="EasyLodF4SettlementsTip" xml:space="preserve">
+    <value>セーブが必要です</value>
+  </data>
+  <data name="EasyLodF4Grass" xml:space="preserve">
+    <value>遠くの草(_D)</value>
+  </data>
+  <data name="EasyLodF4Density" xml:space="preserve">
+    <value>密度</value>
+  </data>
+  <data name="EasyLodF4DensityLowest" xml:space="preserve">
+    <value>最低</value>
+  </data>
+  <data name="EasyLodF4DensityLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="EasyLodF4DensityNormal" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="EasyLodF4DensityHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="EasyLodF4DensityHighest" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="EasyLodF4Thickness" xml:space="preserve">
+    <value>厚み</value>
+  </data>
+  <data name="EasyLodF4Height" xml:space="preserve">
+    <value>高さ</value>
+  </data>
+  <data name="EasyLodF4Carpet" xml:space="preserve">
+    <value>密な草の下に平らな草地を敷く(_G)</value>
+  </data>
+  <data name="EasyLodF4Debris" xml:space="preserve">
+    <value>がれきと破片(_R)</value>
+  </data>
+  <data name="EasyLodF4DebrisTip" xml:space="preserve">
+    <value>ゲームや MOD は一部を草として配置します</value>
+  </data>
+  <data name="EasyLodF4Generating" xml:space="preserve">
+    <value>EasyLODF4 で LOD を生成中…</value>
+  </data>
+  <data name="EasyLodF4Crashed" xml:space="preserve">
+    <value>EasyLODF4 がクラッシュしました</value>
+  </data>
+  <data name="EasyLodF4GrassTip" xml:space="preserve">
+    <value>オブジェクトが必要です</value>
+  </data>
+  <data name="EasyLodF4World" xml:space="preserve">
+    <value>{0} の LOD を生成中…</value>
+  </data>
+  <data name="EasyLodF4NoSave" xml:space="preserve">
+    <value>セーブ {0} がなくなっています。レイヤーの設定で別のセーブを選ぶか、なしにしてください</value>
+  </data>
+  <data name="EasyLodF4NoticeIntro" xml:space="preserve">
+    <value>MOD 内の LOD ファイル: {0}。EasyLODF4 の報告:</value>
+  </data>
+  <data name="EasyLodF4Bare" xml:space="preserve">
+    <value>{0}: {2} 個中 {1} 個の地形タイルを省略しました。対応する地形 LOD テクスチャがありません</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>草キャッシュ(_G)…</value>
   </data>

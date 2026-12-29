@@ -112,6 +112,22 @@ public sealed partial class ThirdPartyNoticesTests
         }
     }
 
+    // lz4 and zlib come with PGPatcher's; nifly and lodlite are under the app's own licence
+    [Fact]
+    public void TheNoticesHoldTheLicencesOfWhatIsCompiledIntoTheDistantDetailLibrary()
+    {
+        var root = Repo.Root();
+        var source = Path.Combine(root, "external", "EasyLODF4");
+        var notices = Lines(Notices());
+
+        SubmoduleRegex().Matches(File.ReadAllText(Path.Combine(root, "src", "PatchStudio.Lod.Fallout4.Native", "CMakeLists.txt"))).Select(m => m.Groups[1].Value).Distinct().ShouldBe(["EasyLODF4", "nifly"], ignoreOrder: true);
+        var optimizer = Lines(File.ReadAllText(Path.Combine(source, "third_party", "meshoptimizer", "LICENSE.md")));
+        notices.ShouldContain(optimizer[optimizer.IndexOf("Copyright", StringComparison.Ordinal)..].Trim());
+        var decoder = Lines(File.ReadAllText(Path.Combine(source, "third_party", "bcdec", "bcdec.h")));
+        var from = decoder.IndexOf("Copyright (c) 2022 Sergii Kudlai", StringComparison.Ordinal);
+        notices.ShouldContain(decoder[from..decoder.IndexOf("----", from, StringComparison.Ordinal)].Trim());
+    }
+
     private static string Lines(string text) => text.ReplaceLineEndings("\n");
 
     [Fact]

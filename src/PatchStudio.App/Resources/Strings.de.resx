@@ -6295,6 +6295,138 @@ Der Code dort kann schon beim Bauen alles tun, was Sie auf diesem Computer tun k
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>LOD-Dateien in der Mod: {0}. xLODGen meldete oder bekam nicht zu sehen:</value>
   </data>
+  <data name="EasyLodF4Add" xml:space="preserve">
+    <value>_EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4AddTip" xml:space="preserve">
+    <value>Erstellt fernes Gelände, ferne Objekte und fernes Gras (LOD) für die Welten der Modliste in einer neuen Ebene</value>
+  </data>
+  <data name="EasyLodF4Settings" xml:space="preserve">
+    <value>EasyLODF4-Einstellungen…</value>
+  </data>
+  <data name="EasyLodF4BuildFresh" xml:space="preserve">
+    <value>Alle LOD neu erzeugen</value>
+  </data>
+  <data name="EasyLodF4Title" xml:space="preserve">
+    <value>EasyLODF4-Einstellungen</value>
+  </data>
+  <data name="EasyLodF4Intro" xml:space="preserve">
+    <value>EasyLODF4 erstellt keine Geländetexturen. Es verwendet die des Spiels und Ihrer Mods.</value>
+  </data>
+  <data name="EasyLodF4Terrain" xml:space="preserve">
+    <value>_Gelände</value>
+  </data>
+  <data name="EasyLodF4Objects" xml:space="preserve">
+    <value>_Objekte</value>
+  </data>
+  <data name="EasyLodF4Generated" xml:space="preserve">
+    <value>LOD _für große Objekte ohne LOD erstellen</value>
+  </data>
+  <data name="EasyLodF4GeneratedTip" xml:space="preserve">
+    <value>Aus ihren vollständigen Modellen</value>
+  </data>
+  <data name="EasyLodF4Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="EasyLodF4Ultra" xml:space="preserve">
+    <value>Ultra</value>
+  </data>
+  <data name="EasyLodF4Maximum" xml:space="preserve">
+    <value>Maximal</value>
+  </data>
+  <data name="EasyLodF4TextureSize" xml:space="preserve">
+    <value>Größe der Objekttexturen</value>
+  </data>
+  <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
+    <value>Ferne Objekte teilen sich Texturbögen, jede Textur höchstens in dieser Größe. Aus verwendet die Texturen, wie sie sind</value>
+  </data>
+  <data name="EasyLodF4Off" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="EasyLodF4Save" xml:space="preserve">
+    <value>Zu folgender Spielstand</value>
+  </data>
+  <data name="EasyLodF4SaveTip" xml:space="preserve">
+    <value>LOD entspricht dessen Quests, verwerteten Objekten und Siedlungen. Die Ebene veraltet, wenn sich der Spielstand ändert</value>
+  </data>
+  <data name="EasyLodF4SaveNone" xml:space="preserve">
+    <value>Keiner</value>
+  </data>
+  <data name="EasyLodF4SaveChoose" xml:space="preserve">
+    <value>Spielstand _wählen…</value>
+  </data>
+  <data name="EasyLodF4SaveClear" xml:space="preserve">
+    <value>Ke_inem folgen</value>
+  </data>
+  <data name="EasyLodF4SavePick" xml:space="preserve">
+    <value>Spielstand wählen</value>
+  </data>
+  <data name="EasyLodF4SaveFiles" xml:space="preserve">
+    <value>Fallout-4-Spielstände</value>
+  </data>
+  <data name="EasyLodF4Settlements" xml:space="preserve">
+    <value>Ih_re Bauten in Siedlungen</value>
+  </data>
+  <data name="EasyLodF4SettlementsTip" xml:space="preserve">
+    <value>Benötigt einen Spielstand</value>
+  </data>
+  <data name="EasyLodF4Grass" xml:space="preserve">
+    <value>Fer_nes Gras</value>
+  </data>
+  <data name="EasyLodF4Density" xml:space="preserve">
+    <value>Dichte</value>
+  </data>
+  <data name="EasyLodF4DensityLowest" xml:space="preserve">
+    <value>Am niedrigsten</value>
+  </data>
+  <data name="EasyLodF4DensityLow" xml:space="preserve">
+    <value>Niedrig</value>
+  </data>
+  <data name="EasyLodF4DensityNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="EasyLodF4DensityHigh" xml:space="preserve">
+    <value>Hoch</value>
+  </data>
+  <data name="EasyLodF4DensityHighest" xml:space="preserve">
+    <value>Am höchsten</value>
+  </data>
+  <data name="EasyLodF4Thickness" xml:space="preserve">
+    <value>Fülle</value>
+  </data>
+  <data name="EasyLodF4Height" xml:space="preserve">
+    <value>Höhe</value>
+  </data>
+  <data name="EasyLodF4Carpet" xml:space="preserve">
+    <value>Flacher _Teppich unter dichtem Gras</value>
+  </data>
+  <data name="EasyLodF4Debris" xml:space="preserve">
+    <value>Schutt _und Trümmer</value>
+  </data>
+  <data name="EasyLodF4DebrisTip" xml:space="preserve">
+    <value>Das Spiel und Mods platzieren manches davon als Gras</value>
+  </data>
+  <data name="EasyLodF4Generating" xml:space="preserve">
+    <value>LOD wird mit EasyLODF4 erzeugt…</value>
+  </data>
+  <data name="EasyLodF4Crashed" xml:space="preserve">
+    <value>EasyLODF4 ist abgestürzt</value>
+  </data>
+  <data name="EasyLodF4GrassTip" xml:space="preserve">
+    <value>Benötigt Objekte</value>
+  </data>
+  <data name="EasyLodF4World" xml:space="preserve">
+    <value>LOD von {0} wird erzeugt…</value>
+  </data>
+  <data name="EasyLodF4NoSave" xml:space="preserve">
+    <value>Der Spielstand {0} ist nicht mehr da. Wählen Sie in den Einstellungen der Ebene einen anderen oder keinen</value>
+  </data>
+  <data name="EasyLodF4NoticeIntro" xml:space="preserve">
+    <value>LOD-Dateien in der Mod: {0}. EasyLODF4 meldete:</value>
+  </data>
+  <data name="EasyLodF4Bare" xml:space="preserve">
+    <value>{0}: {1} von {2} Geländekacheln ausgelassen, da für sie keine LOD-Geländetextur installiert ist</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>_Grascache…</value>
   </data>

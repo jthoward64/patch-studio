@@ -18,6 +18,9 @@ internal sealed record LodQuestions(Interaction<Tools.ToolProgramViewModel, stri
     /// <summary>Asks how to make a grass cache: true to use it.</summary>
     public Interaction<GrassViewModel, bool> Grass { get; } = new();
 
+    /// <summary>Asks how to make distant terrain, objects and grass: true to use it.</summary>
+    public Interaction<EasyLodF4ViewModel, bool> EasyLodF4 { get; } = new();
+
     /// <summary>Asks what to answer a message of the program's: the text of one of its buttons, null to stop.</summary>
     public Interaction<LodQuestion, string?> Message { get; } = new();
 }

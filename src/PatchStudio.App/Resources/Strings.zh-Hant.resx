@@ -6295,6 +6295,138 @@
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>模組中的 LOD 檔案：{0}。xLODGen 回報了以下內容，或未向其顯示：</value>
   </data>
+  <data name="EasyLodF4Add" xml:space="preserve">
+    <value>EasyLODF4(_E)…</value>
+  </data>
+  <data name="EasyLodF4AddTip" xml:space="preserve">
+    <value>為模組清單中的世界產生遠處的地形、物件和草 (LOD) 並放入新圖層</value>
+  </data>
+  <data name="EasyLodF4Settings" xml:space="preserve">
+    <value>EasyLODF4 設定…</value>
+  </data>
+  <data name="EasyLodF4BuildFresh" xml:space="preserve">
+    <value>重新產生所有 LOD</value>
+  </data>
+  <data name="EasyLodF4Title" xml:space="preserve">
+    <value>EasyLODF4 設定</value>
+  </data>
+  <data name="EasyLodF4Intro" xml:space="preserve">
+    <value>EasyLODF4 不產生地形貼圖，而是使用遊戲和模組中已有的貼圖。</value>
+  </data>
+  <data name="EasyLodF4Terrain" xml:space="preserve">
+    <value>地形(_T)</value>
+  </data>
+  <data name="EasyLodF4Objects" xml:space="preserve">
+    <value>物件(_J)</value>
+  </data>
+  <data name="EasyLodF4Generated" xml:space="preserve">
+    <value>為沒有 LOD 的大型物件產生 LOD(_M)</value>
+  </data>
+  <data name="EasyLodF4GeneratedTip" xml:space="preserve">
+    <value>由其完整模型產生</value>
+  </data>
+  <data name="EasyLodF4Normal" xml:space="preserve">
+    <value>普通</value>
+  </data>
+  <data name="EasyLodF4Ultra" xml:space="preserve">
+    <value>超高</value>
+  </data>
+  <data name="EasyLodF4Maximum" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="EasyLodF4TextureSize" xml:space="preserve">
+    <value>物件貼圖大小</value>
+  </data>
+  <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
+    <value>遠處物件共用貼圖集，其中每張貼圖不超過此大小。關閉則直接使用原貼圖</value>
+  </data>
+  <data name="EasyLodF4Off" xml:space="preserve">
+    <value>關閉</value>
+  </data>
+  <data name="EasyLodF4Save" xml:space="preserve">
+    <value>跟隨的存檔</value>
+  </data>
+  <data name="EasyLodF4SaveTip" xml:space="preserve">
+    <value>LOD 會與其任務、已拆解的物件和聚落一致。存檔變更後圖層即過期</value>
+  </data>
+  <data name="EasyLodF4SaveNone" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="EasyLodF4SaveChoose" xml:space="preserve">
+    <value>選擇存檔(_H)…</value>
+  </data>
+  <data name="EasyLodF4SaveClear" xml:space="preserve">
+    <value>不跟隨存檔(_F)</value>
+  </data>
+  <data name="EasyLodF4SavePick" xml:space="preserve">
+    <value>選擇存檔</value>
+  </data>
+  <data name="EasyLodF4SaveFiles" xml:space="preserve">
+    <value>Fallout 4 存檔</value>
+  </data>
+  <data name="EasyLodF4Settlements" xml:space="preserve">
+    <value>你在聚落中的建築(_W)</value>
+  </data>
+  <data name="EasyLodF4SettlementsTip" xml:space="preserve">
+    <value>需要存檔</value>
+  </data>
+  <data name="EasyLodF4Grass" xml:space="preserve">
+    <value>遠處的草(_D)</value>
+  </data>
+  <data name="EasyLodF4Density" xml:space="preserve">
+    <value>密度</value>
+  </data>
+  <data name="EasyLodF4DensityLowest" xml:space="preserve">
+    <value>最低</value>
+  </data>
+  <data name="EasyLodF4DensityLow" xml:space="preserve">
+    <value>低</value>
+  </data>
+  <data name="EasyLodF4DensityNormal" xml:space="preserve">
+    <value>普通</value>
+  </data>
+  <data name="EasyLodF4DensityHigh" xml:space="preserve">
+    <value>高</value>
+  </data>
+  <data name="EasyLodF4DensityHighest" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="EasyLodF4Thickness" xml:space="preserve">
+    <value>濃密度</value>
+  </data>
+  <data name="EasyLodF4Height" xml:space="preserve">
+    <value>高度</value>
+  </data>
+  <data name="EasyLodF4Carpet" xml:space="preserve">
+    <value>在濃密草叢下鋪平面草地(_G)</value>
+  </data>
+  <data name="EasyLodF4Debris" xml:space="preserve">
+    <value>瓦礫和碎片(_R)</value>
+  </data>
+  <data name="EasyLodF4DebrisTip" xml:space="preserve">
+    <value>遊戲和模組會將部分碎片作為草放置</value>
+  </data>
+  <data name="EasyLodF4Generating" xml:space="preserve">
+    <value>正在用 EasyLODF4 產生 LOD…</value>
+  </data>
+  <data name="EasyLodF4Crashed" xml:space="preserve">
+    <value>EasyLODF4 已當機</value>
+  </data>
+  <data name="EasyLodF4GrassTip" xml:space="preserve">
+    <value>需要物件</value>
+  </data>
+  <data name="EasyLodF4World" xml:space="preserve">
+    <value>正在產生 {0} 的 LOD…</value>
+  </data>
+  <data name="EasyLodF4NoSave" xml:space="preserve">
+    <value>存檔 {0} 已不存在。請在圖層設定中選擇其他存檔或不使用存檔</value>
+  </data>
+  <data name="EasyLodF4NoticeIntro" xml:space="preserve">
+    <value>模組中的 LOD 檔案：{0}。EasyLODF4 回報：</value>
+  </data>
+  <data name="EasyLodF4Bare" xml:space="preserve">
+    <value>{0}：{2} 個地形區塊中有 {1} 個被略過，因為未安裝對應的地形 LOD 貼圖</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>草地快取(_G)…</value>
   </data>

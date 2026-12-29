@@ -6295,6 +6295,138 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>Fichiers de LOD dans le mod : {0}. xLODGen a signalé, ou n'a pas vu :</value>
   </data>
+  <data name="EasyLodF4Add" xml:space="preserve">
+    <value>_EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4AddTip" xml:space="preserve">
+    <value>Crée le terrain, les objets et l'herbe lointains (LOD) des mondes de la liste de mods dans une nouvelle couche</value>
+  </data>
+  <data name="EasyLodF4Settings" xml:space="preserve">
+    <value>Réglages d'EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4BuildFresh" xml:space="preserve">
+    <value>Régénérer tous les LOD</value>
+  </data>
+  <data name="EasyLodF4Title" xml:space="preserve">
+    <value>Réglages d'EasyLODF4</value>
+  </data>
+  <data name="EasyLodF4Intro" xml:space="preserve">
+    <value>EasyLODF4 ne crée pas de textures de terrain. Il utilise celles du jeu et de vos mods.</value>
+  </data>
+  <data name="EasyLodF4Terrain" xml:space="preserve">
+    <value>Te_rrain</value>
+  </data>
+  <data name="EasyLodF4Objects" xml:space="preserve">
+    <value>_Objets</value>
+  </data>
+  <data name="EasyLodF4Generated" xml:space="preserve">
+    <value>_Créer des LOD pour les grands objets qui n'en ont pas</value>
+  </data>
+  <data name="EasyLodF4GeneratedTip" xml:space="preserve">
+    <value>À partir de leurs modèles complets</value>
+  </data>
+  <data name="EasyLodF4Normal" xml:space="preserve">
+    <value>Normale</value>
+  </data>
+  <data name="EasyLodF4Ultra" xml:space="preserve">
+    <value>Ultra</value>
+  </data>
+  <data name="EasyLodF4Maximum" xml:space="preserve">
+    <value>Maximale</value>
+  </data>
+  <data name="EasyLodF4TextureSize" xml:space="preserve">
+    <value>Taille des textures d'objets</value>
+  </data>
+  <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
+    <value>Les objets lointains partagent des planches de textures, chacune de cette taille ou moins. Désactivé utilise les textures telles quelles</value>
+  </data>
+  <data name="EasyLodF4Off" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="EasyLodF4Save" xml:space="preserve">
+    <value>Sauvegarde à suivre</value>
+  </data>
+  <data name="EasyLodF4SaveTip" xml:space="preserve">
+    <value>Les LOD correspondent à ses quêtes, objets recyclés et colonies. La couche devient obsolète quand la sauvegarde change</value>
+  </data>
+  <data name="EasyLodF4SaveNone" xml:space="preserve">
+    <value>Aucune</value>
+  </data>
+  <data name="EasyLodF4SaveChoose" xml:space="preserve">
+    <value>Choisir _une sauvegarde…</value>
+  </data>
+  <data name="EasyLodF4SaveClear" xml:space="preserve">
+    <value>Ne r_ien suivre</value>
+  </data>
+  <data name="EasyLodF4SavePick" xml:space="preserve">
+    <value>Choisir une sauvegarde</value>
+  </data>
+  <data name="EasyLodF4SaveFiles" xml:space="preserve">
+    <value>Sauvegardes de Fallout 4</value>
+  </data>
+  <data name="EasyLodF4Settlements" xml:space="preserve">
+    <value>Ce _que vous avez bâti dans les colonies</value>
+  </data>
+  <data name="EasyLodF4SettlementsTip" xml:space="preserve">
+    <value>Nécessite une sauvegarde</value>
+  </data>
+  <data name="EasyLodF4Grass" xml:space="preserve">
+    <value>_Herbe lointaine</value>
+  </data>
+  <data name="EasyLodF4Density" xml:space="preserve">
+    <value>Densité</value>
+  </data>
+  <data name="EasyLodF4DensityLowest" xml:space="preserve">
+    <value>Minimale</value>
+  </data>
+  <data name="EasyLodF4DensityLow" xml:space="preserve">
+    <value>Basse</value>
+  </data>
+  <data name="EasyLodF4DensityNormal" xml:space="preserve">
+    <value>Normale</value>
+  </data>
+  <data name="EasyLodF4DensityHigh" xml:space="preserve">
+    <value>Haute</value>
+  </data>
+  <data name="EasyLodF4DensityHighest" xml:space="preserve">
+    <value>Maximale</value>
+  </data>
+  <data name="EasyLodF4Thickness" xml:space="preserve">
+    <value>Épaisseur</value>
+  </data>
+  <data name="EasyLodF4Height" xml:space="preserve">
+    <value>Hauteur</value>
+  </data>
+  <data name="EasyLodF4Carpet" xml:space="preserve">
+    <value>Tapis plat sous _l'herbe épaisse</value>
+  </data>
+  <data name="EasyLodF4Debris" xml:space="preserve">
+    <value>Gr_avats et débris</value>
+  </data>
+  <data name="EasyLodF4DebrisTip" xml:space="preserve">
+    <value>Le jeu et les mods en placent une partie comme de l'herbe</value>
+  </data>
+  <data name="EasyLodF4Generating" xml:space="preserve">
+    <value>Génération des LOD avec EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4Crashed" xml:space="preserve">
+    <value>EasyLODF4 a planté</value>
+  </data>
+  <data name="EasyLodF4GrassTip" xml:space="preserve">
+    <value>Nécessite les objets</value>
+  </data>
+  <data name="EasyLodF4World" xml:space="preserve">
+    <value>Génération des LOD de {0}…</value>
+  </data>
+  <data name="EasyLodF4NoSave" xml:space="preserve">
+    <value>La sauvegarde {0} n'existe plus. Choisissez-en une autre, ou aucune, dans les réglages de la couche</value>
+  </data>
+  <data name="EasyLodF4NoticeIntro" xml:space="preserve">
+    <value>Fichiers de LOD dans le mod : {0}. EasyLODF4 a signalé :</value>
+  </data>
+  <data name="EasyLodF4Bare" xml:space="preserve">
+    <value>{0} : {1} tuiles de terrain sur {2} omises, car aucune texture de LOD de terrain n'est installée pour elles</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>Cache d’_herbe…</value>
   </data>

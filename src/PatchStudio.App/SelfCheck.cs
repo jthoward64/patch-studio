@@ -5,6 +5,7 @@ using PatchStudio.BodySlide;
 using PatchStudio.Core.Caching;
 using PatchStudio.Core.Patchers;
 using PatchStudio.Core.Projects;
+using PatchStudio.DynDolod;
 using PatchStudio.Pandora;
 using PatchStudio.PgPatcher;
 using PatchStudio.Resources;
@@ -32,6 +33,7 @@ internal static class SelfCheck
             ("BodySlide", _ => OutfitCheck.Run()),
             ("Pandora", BehaviorCheck.Run),
             ("PGPatcher", _ => PgPatcherCheck.Run()),
+            ("EasyLODF4", LodCheck.Run),
             ("SVG icons", _ => SvgCheck.Run()),
             ("Mounted folder", ToolCheck.Mount),
             ("Windows tools", _ => ToolCheck.Windows()),

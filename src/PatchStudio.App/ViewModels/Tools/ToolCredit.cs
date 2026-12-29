@@ -13,6 +13,8 @@ internal sealed record ToolCredit(string Name, string Authors, Uri Page)
 
     public static ToolCredit DynDolod { get; } = new("DynDOLOD", "sheson", new("https://dyndolod.info/"));
 
+    public static ToolCredit EasyLodF4 { get; } = new("EasyLODF4", "eblettry", new("https://github.com/eblettry/EasyLODF4"));
+
     public static ToolCredit FasterNgio { get; } = new("FasterNGIO", "panthuncia", new("https://github.com/panthuncia/FasterNGIO"));
 
     public static ToolCredit LipGenerator { get; } = new("LipGenerator", "Bethesda Game Studios", new("https://store.steampowered.com/app/1946160/"));

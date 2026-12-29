@@ -6364,6 +6364,138 @@ The code there can do anything you can do on this computer, already while it is 
   <data name="TerrainNoticeIntro" xml:space="preserve">
     <value>LOD files in the mod: {0}. xLODGen reported, or was not shown:</value>
   </data>
+  <data name="EasyLodF4Add" xml:space="preserve">
+    <value>_EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4AddTip" xml:space="preserve">
+    <value>Make distant terrain, objects and grass (LOD) for the modlist's worlds into a new layer</value>
+  </data>
+  <data name="EasyLodF4Settings" xml:space="preserve">
+    <value>EasyLODF4 Settings…</value>
+  </data>
+  <data name="EasyLodF4BuildFresh" xml:space="preserve">
+    <value>Generate All LOD Again</value>
+  </data>
+  <data name="EasyLodF4Title" xml:space="preserve">
+    <value>EasyLODF4 Settings</value>
+  </data>
+  <data name="EasyLodF4Intro" xml:space="preserve">
+    <value>EasyLODF4 makes no terrain textures. It uses those the game and your mods have.</value>
+  </data>
+  <data name="EasyLodF4Terrain" xml:space="preserve">
+    <value>_Terrain</value>
+  </data>
+  <data name="EasyLodF4Objects" xml:space="preserve">
+    <value>Ob_jects</value>
+  </data>
+  <data name="EasyLodF4Generated" xml:space="preserve">
+    <value>_Make LOD for large objects without it</value>
+  </data>
+  <data name="EasyLodF4GeneratedTip" xml:space="preserve">
+    <value>From their full models</value>
+  </data>
+  <data name="EasyLodF4Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="EasyLodF4Ultra" xml:space="preserve">
+    <value>Ultra</value>
+  </data>
+  <data name="EasyLodF4Maximum" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="EasyLodF4TextureSize" xml:space="preserve">
+    <value>Object texture size</value>
+  </data>
+  <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
+    <value>Distant objects share sheets of textures, each kept at this size or smaller. Off uses the textures as they are</value>
+  </data>
+  <data name="EasyLodF4Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="EasyLodF4Save" xml:space="preserve">
+    <value>Save to follow</value>
+  </data>
+  <data name="EasyLodF4SaveTip" xml:space="preserve">
+    <value>LOD matches its quests, scrapped objects and settlements. The layer goes out of date when the save changes</value>
+  </data>
+  <data name="EasyLodF4SaveNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="EasyLodF4SaveChoose" xml:space="preserve">
+    <value>C_hoose Save…</value>
+  </data>
+  <data name="EasyLodF4SaveClear" xml:space="preserve">
+    <value>_Follow No Save</value>
+  </data>
+  <data name="EasyLodF4SavePick" xml:space="preserve">
+    <value>Choose a Save</value>
+  </data>
+  <data name="EasyLodF4SaveFiles" xml:space="preserve">
+    <value>Fallout 4 saves</value>
+  </data>
+  <data name="EasyLodF4Settlements" xml:space="preserve">
+    <value>_What you built in settlements</value>
+  </data>
+  <data name="EasyLodF4SettlementsTip" xml:space="preserve">
+    <value>Needs a save</value>
+  </data>
+  <data name="EasyLodF4Grass" xml:space="preserve">
+    <value>_Distant grass</value>
+  </data>
+  <data name="EasyLodF4Density" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="EasyLodF4DensityLowest" xml:space="preserve">
+    <value>Lowest</value>
+  </data>
+  <data name="EasyLodF4DensityLow" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="EasyLodF4DensityNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="EasyLodF4DensityHigh" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="EasyLodF4DensityHighest" xml:space="preserve">
+    <value>Highest</value>
+  </data>
+  <data name="EasyLodF4Thickness" xml:space="preserve">
+    <value>Thickness</value>
+  </data>
+  <data name="EasyLodF4Height" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="EasyLodF4Carpet" xml:space="preserve">
+    <value>Flat carpet under thick _grass</value>
+  </data>
+  <data name="EasyLodF4Debris" xml:space="preserve">
+    <value>_Rubble and debris</value>
+  </data>
+  <data name="EasyLodF4DebrisTip" xml:space="preserve">
+    <value>Mods and the game place some of it as grass</value>
+  </data>
+  <data name="EasyLodF4Generating" xml:space="preserve">
+    <value>Generating LOD with EasyLODF4…</value>
+  </data>
+  <data name="EasyLodF4Crashed" xml:space="preserve">
+    <value>EasyLODF4 crashed</value>
+  </data>
+  <data name="EasyLodF4GrassTip" xml:space="preserve">
+    <value>Needs objects</value>
+  </data>
+  <data name="EasyLodF4World" xml:space="preserve">
+    <value>Generating LOD of {0}…</value>
+  </data>
+  <data name="EasyLodF4NoSave" xml:space="preserve">
+    <value>The save {0} is gone. Choose another, or none, in the layer's settings</value>
+  </data>
+  <data name="EasyLodF4NoticeIntro" xml:space="preserve">
+    <value>LOD files in the mod: {0}. EasyLODF4 reported:</value>
+  </data>
+  <data name="EasyLodF4Bare" xml:space="preserve">
+    <value>{0}: {1} of {2} terrain tiles left out, as no terrain LOD texture is installed for them</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>_Grass Cache…</value>
   </data>

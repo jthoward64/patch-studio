@@ -5,9 +5,12 @@ not need to install it.
 
 ## Before You Start
 
-- Disable any existing object LOD output in your mod manager.
+- Leave mods with LOD models and textures enabled, including TexGen output. EasyLODF4 leaves out the parts of objects
+  whose LOD textures are not installed.
 - Leave mods with terrain LOD textures enabled. EasyLODF4 uses their textures, and does not make its own. The game has
   textures for its own worlds, but some worlds added by mods have none.
+- Disable any existing object LOD output in your mod manager. If you have xLODGen output with both object LOD and
+  terrain textures, leave it enabled and give the mod you export to a higher priority.
 - On Windows, install WinFsp (see [Optional Tools](../getting-started/install.md#optional-tools)).
 
 ## Add the Layer

@@ -23,6 +23,7 @@ public sealed class LodliteRunnerTests
     public Task ALayerIsAddedAndBuiltAndSaysWhichPluginTheGameNeeds() => Headless.Run(async () =>
     {
         Assert.SkipUnless(Mounting.Works, Mounting.Missing);
+        Assert.SkipUnless(GraphicsCard.Works, GraphicsCard.Missing);
         using var tree = new TempTree();
         var game = DistantSkyrim.Game(tree);
         void Installed(Version version) => tree.File("game/Data/SKSE/Plugins/lodlite.dll", TestDll.Plugin("SKSE", TestDll.SkseData(5, 2, [], plugin: version)));

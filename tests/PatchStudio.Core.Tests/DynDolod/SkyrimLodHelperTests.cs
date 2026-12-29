@@ -20,6 +20,7 @@ public sealed class SkyrimLodHelperTests : IDisposable
 
     public SkyrimLodHelperTests()
     {
+        Assert.SkipUnless(GraphicsCard.Works, GraphicsCard.Missing);
         foreach (var (path, bytes) in DistantSkyrim.Files)
         {
             _files.Add(new(path, _tree.File("loose/" + path, bytes)));

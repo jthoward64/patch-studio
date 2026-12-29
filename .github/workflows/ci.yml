@@ -61,6 +61,7 @@ jobs:
       - run: dotnet test --solution PatchStudio.slnx -c Release --no-build
         env:
           PATCHSTUDIO_MUST_MOUNT: '1'
+          PATCHSTUDIO_NO_GRAPHICS: '1'
 
   manual:
     name: Manual

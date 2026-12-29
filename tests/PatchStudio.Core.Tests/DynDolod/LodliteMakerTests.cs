@@ -166,6 +166,7 @@ public sealed class LodliteMakerTests : IDisposable
 
     private LodOutcome Build(ProjectSession session, bool fresh = false)
     {
+        Assert.SkipUnless(GraphicsCard.Works, GraphicsCard.Missing);
         _said = _log.Lines.Count;
         var outcome = new LodliteMaker(session, _tree.Path("cache")).Run("l", Mod, fresh, null, _log, TestContext.Current.CancellationToken);
         session.Rerun("l", outcome.Step);

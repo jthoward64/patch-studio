@@ -13,6 +13,8 @@ Shared test project setup (xunit.v3, Shouldly, coverlet) lives in `Directory.Bui
 project whose name ends in `.Tests`.
 
 Tests that mount a folder are skipped where nothing mounts one; `PATCHSTUDIO_MUST_MOUNT=1` makes that a failure, as in CI.
+Tests that make Skyrim's LOD draw with the graphics card. `PATCHSTUDIO_NO_GRAPHICS=1` skips them, as in CI, since drawing
+without one takes minutes for each.
 
 ## Projects
 

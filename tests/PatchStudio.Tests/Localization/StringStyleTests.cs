@@ -30,6 +30,7 @@ public sealed partial class StringStyleTests
     [InlineData("New Rule Over {0} Records", true)]
     [InlineData("Don't Save", true)]
     [InlineData("As One .zip Archive", true)]
+    [InlineData("lodlite Settings", true)]
     [InlineData("Save as…", false)]
     [InlineData("Open In a Tab", false)]
     [InlineData("the Rules", false)]
@@ -69,8 +70,8 @@ public sealed partial class StringStyleTests
 
     private static bool Fits(string word, bool minorAllowed)
     {
-        // a name like xEdit or FormKey, a number or a file extension keeps its own case
-        if (word.Length == 0 || !char.IsLetter(word[0]) || word.Skip(1).Any(char.IsUpper))
+        // a name like xEdit, FormKey or lodlite, a number or a file extension keeps its own case
+        if (word.Length == 0 || word == "lodlite" || !char.IsLetter(word[0]) || word.Skip(1).Any(char.IsUpper))
         {
             return true;
         }

@@ -75,6 +75,22 @@ public sealed class PrevisCellReaderTests
     }
 
     [Fact]
+    public void APlaceHasOneCellTheLastAddedAndNeverThatOfTheWorldspacesPersistentReferences()
+    {
+        var world = Worldspace(_master);
+        var (origin, crowded) = (Exterior(_master, world, 0, 0), Exterior(_master, world, 1, 0));
+        world.TopCell = new Cell(_master) { Grid = new CellGrid { Point = new P2Int(0, 0) } };
+        var over = new Worldspace(world.FormKey, Fallout4Release.Fallout4);
+        _mod.Worldspaces.Add(over);
+        var later = Exterior(_mod, over, 1, 0);
+
+        var places = CellPlaces.Of(Mods, Mods.ToImmutableLinkCache());
+
+        places.ShouldBe(new Dictionary<FormKey, PrevisPlace?> { [origin.FormKey] = new(world.FormKey, 0, 0), [later.FormKey] = new(world.FormKey, 1, 0) }, ignoreOrder: true);
+        places.ShouldNotContainKey(crowded.FormKey);
+    }
+
+    [Fact]
     public void AReferencesOwnSwapWinsOverItsBasesAndLeafDefaultsFollowTheBaseKind()
     {
         var own = Swap(_master, ("a.bgsm", "b.bgsm", 0.5f), ("", "dropped.bgsm", null));

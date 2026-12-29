@@ -10,15 +10,22 @@ namespace PatchStudio.Previsibine;
 /// <summary>Where the cells of a load order are.</summary>
 internal static class CellPlaces
 {
-    /// <summary>Every cell with where its winning record puts it; null for an interior. An exterior off the grid has none and is left out.</summary>
+    /// <summary>Every cell with where its winning record puts it; null for an interior. Left out are exteriors off the grid, the cells of worldspaces'
+    /// persistent references, and all but the last at one place.</summary>
     /// <param name="mods">The load order, lowest first.</param>
     /// <param name="links">Its link cache.</param>
     public static Dictionary<FormKey, PrevisPlace?> Of(IReadOnlyList<IFallout4ModGetter> mods, ILinkCache<IFallout4Mod, IFallout4ModGetter> links)
     {
         var places = new Dictionary<FormKey, PrevisPlace?>();
+        // their record says 0, 0, where another cell is
+        var tops = mods.SelectMany(m => m.Worldspaces).Select(w => w.TopCell?.FormKey).OfType<FormKey>().ToHashSet();
         foreach (var context in mods.SelectMany(m => m.EnumerateMajorRecordContexts<ICell, ICellGetter>(links)))
         {
             var cell = context.Record;
+            if (tops.Contains(cell.FormKey))
+            {
+                continue;
+            }
             if (cell.Flags.HasFlag(Cell.Flag.IsInteriorCell))
             {
                 places[cell.FormKey] = null;
@@ -31,6 +38,10 @@ internal static class CellPlaces
             {
                 places.Remove(cell.FormKey);
             }
+        }
+        foreach (var hidden in places.Where(p => p.Value is not null).GroupBy(p => p.Value).SelectMany(g => g.SkipLast(1)).Select(p => p.Key).ToList())
+        {
+            places.Remove(hidden);
         }
         return places;
     }

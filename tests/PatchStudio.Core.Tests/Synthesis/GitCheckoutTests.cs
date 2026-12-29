@@ -28,7 +28,10 @@ public sealed class GitCheckoutTests : IDisposable
     [Fact]
     public void ANewCommitAndAnotherDefaultBranchAreFollowed()
     {
-        var (folder, first) = Fetch(Repository);
+        var log = new ToolLog();
+        var (folder, first) = Fetch(Repository, log);
+        log.Lines[0].ShouldStartWith($"git clone --quiet -- {Repository} ");
+        log.Lines.ShouldContain("git checkout --quiet --force origin/HEAD");
         File.ReadAllText(Path.Combine(folder, "file")).ShouldBe("one");
         Commit("two");
         var (_, second) = Fetch(Repository);
@@ -65,7 +68,7 @@ public sealed class GitCheckoutTests : IDisposable
         Directory.EnumerateFileSystemEntries(Cache).ShouldBeEmpty();
     }
 
-    private (string Folder, string Commit) Fetch(string repository) => GitCheckout.Fetch(repository, null, Cache, TestContext.Current.CancellationToken);
+    private (string Folder, string Commit) Fetch(string repository, ToolLog? log = null) => GitCheckout.Fetch(repository, null, Cache, log, TestContext.Current.CancellationToken);
 
     private void Commit(string content)
     {

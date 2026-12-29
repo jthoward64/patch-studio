@@ -46,7 +46,7 @@ public sealed class SynthesisLayers(string cache)
 
     /// <summary>Checks the source out, builds it and loads it.</summary>
     /// <param name="source">The patcher.</param>
-    /// <param name="log">Given what the build says as it goes; null for nowhere.</param>
+    /// <param name="log">Given what git and the build say as they go; null for nowhere.</param>
     /// <param name="cancel">Stops it.</param>
     /// <exception cref="PatcherBuildException">Git or the build failed.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000", Justification = "the prepared patcher owns the loaded assembly and unloads it")]
@@ -54,7 +54,7 @@ public sealed class SynthesisLayers(string cache)
     {
         ArgumentNullException.ThrowIfNull(source);
         var (folder, version) = source.Repository is { } repository
-            ? GitCheckout.Fetch(repository, source.Commit, Path.Combine(cache, "git"), cancel)
+            ? GitCheckout.Fetch(repository, source.Commit, Path.Combine(cache, "git"), log, cancel)
             : (source.Folder!, "folder");
         source = source.Project.Length > 0 ? source : source with { Project = PatcherBuild.FindProject(folder) };
         var built = PatcherBuild.Build(folder, source.Project, Path.Combine(cache, "builds"), log, cancel);

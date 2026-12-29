@@ -15,10 +15,11 @@ public static class GitCheckout
     /// <param name="repository">The repository, as git clones it: a URL or a folder.</param>
     /// <param name="commit">The commit; the default branch's newest when null.</param>
     /// <param name="cache">Where checkouts are kept.</param>
+    /// <param name="log">Given each git command as it starts, and what it says; null for nowhere.</param>
     /// <param name="cancel">Stops git.</param>
     /// <returns>The checkout and the commit it is at.</returns>
     /// <exception cref="PatcherBuildException">Git is missing or failed, with what it printed.</exception>
-    public static (string Folder, string Commit) Fetch(string repository, string? commit, string cache, CancellationToken cancel = default)
+    public static (string Folder, string Commit) Fetch(string repository, string? commit, string cache, ToolLog? log = null, CancellationToken cancel = default)
     {
         var folder = Folder(repository, cache);
         // git names the default branch once it has the rest
@@ -26,19 +27,20 @@ public static class GitCheckout
         {
             using var staging = StagingFolder.In(cache);
             var whole = Path.Combine(staging.Path, "clone");
-            Git(cache, ["clone", "--quiet", "--", repository, whole], null, cancel);
+            log?.Name(staging.Path, ToolFolder.Temp);
+            Git(cache, ["clone", "--quiet", "--", repository, whole], null, log, cancel);
             StagingFolder.Remove(folder);
             Directory.Move(whole, folder);
         }
         else
         {
-            Git(folder, ["fetch", "--quiet", "origin"], null, cancel);
+            Git(folder, ["fetch", "--quiet", "origin"], null, log, cancel);
             // the default branch may be another now
-            Git(folder, ["remote", "set-head", "origin", "--auto"], null, cancel);
+            Git(folder, ["remote", "set-head", "origin", "--auto"], null, log, cancel);
         }
-        Git(folder, ["checkout", "--quiet", "--force", commit ?? "origin/HEAD"], null, cancel);
+        Git(folder, ["checkout", "--quiet", "--force", commit ?? "origin/HEAD"], null, log, cancel);
         var head = "";
-        Git(folder, ["rev-parse", "HEAD"], line => head = line.Trim(), cancel);
+        Git(folder, ["rev-parse", "HEAD"], line => head = line.Trim(), null, cancel);
         return (folder, head);
     }
 
@@ -68,12 +70,13 @@ public static class GitCheckout
 
     private static string Folder(string repository, string cache) => Path.Combine(cache, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(repository)))[..16]);
 
-    private static void Git(string folder, string[] arguments, Action<string>? said, CancellationToken cancel)
+    private static void Git(string folder, string[] arguments, Action<string>? said, ToolLog? log, CancellationToken cancel)
     {
         var command = new ToolCommand("git", arguments, folder)
         {
             Environment = new Dictionary<string, string?> { ["GIT_TERMINAL_PROMPT"] = "0", ["GIT_ALLOW_PROTOCOL"] = "file:https:ssh" },
         };
+        log?.Add($"git {string.Join(' ', arguments)}");
         int exit;
         string printed;
         try
@@ -85,6 +88,7 @@ public static class GitCheckout
                     said(line);
                     return null;
                 },
+                log: log,
                 cancel: cancel);
         }
         catch (ToolFailedException missing)

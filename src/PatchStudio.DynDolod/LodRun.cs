@@ -47,7 +47,8 @@ internal sealed class LodRun : IDisposable
         _print = LodInputs.Print(session, layer, sources);
         var order = _known.Data.LoadOrder.Active.Select(p => p.ModKey).ToList();
         var plugins = BelowPlugins.Write(session.PluginBelow(layer), order, _known.Data.Language, kept.Run("below"));
-        File.WriteAllLines(Path.Combine(Settings, "plugins.txt"), order.Select(p => p.FileName.String).Concat(plugins).Select(p => "*" + p));
+        Plugins = [.. order.Select(p => p.FileName.String), .. plugins];
+        File.WriteAllLines(Path.Combine(Settings, "plugins.txt"), Plugins.Select(p => "*" + p));
         ProgramIni.Write(_known.Data.Source, Settings);
         if (windows is { } needed)
         {
@@ -66,6 +67,15 @@ internal sealed class LodRun : IDisposable
 
     /// <summary>Given what they say as they go; null for nowhere.</summary>
     public ToolLog? Log { get; }
+
+    /// <summary>What the mod has of the layer's last run; null for nothing.</summary>
+    public BuiltPart? Built => _built.Parts.GetValueOrDefault(BuiltPart.KeyOf(_layer));
+
+    /// <summary>The modlist without the mods that hold earlier output.</summary>
+    public GameData Data => _known.Data;
+
+    /// <summary>The names of the plugins, in load order, those of the layers below last.</summary>
+    public IReadOnlyList<string> Plugins { get; }
 
     /// <summary>The worlds that can have distant detail.</summary>
     public IReadOnlyList<string> Worlds => _known.Worlds;
@@ -164,14 +174,19 @@ internal sealed class LodRun : IDisposable
         return named + (named.Contains('\\', StringComparison.Ordinal) ? '\\' : '/');
     }
 
+    /// <summary>As the other, with all the files in these folders, of which the last wins.</summary>
+    /// <inheritdoc cref="Take(string, string, string, IReadOnlyCollection{KeyValuePair{string, FolderFile}}, IReadOnlyList{string}, CancellationToken)"/>
+    public LodOutcome Take(string name, string generator, string version, IReadOnlyList<string> outputs, IReadOnlyList<string> messages, CancellationToken cancel) =>
+        Take(name, generator, version, outputs.SelectMany(In).GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(f => f.Key, f => f.Last().File, StringComparer.OrdinalIgnoreCase), messages, cancel);
+
     /// <summary>Puts what they made into the mod, whole or not at all.</summary>
     /// <param name="name">What the layer's step is called.</param>
     /// <param name="generator">What its layers name their generator by.</param>
     /// <param name="version">The program's.</param>
-    /// <param name="outputs">The folders they wrote into, of which the last wins.</param>
+    /// <param name="files">The files, by path in the data folder; one still where the mod has it stays.</param>
     /// <param name="messages">Errors and warnings along the way.</param>
     /// <param name="cancel">Stops it.</param>
-    public LodOutcome Take(string name, string generator, string version, IReadOnlyList<string> outputs, IReadOnlyList<string> messages, CancellationToken cancel)
+    public LodOutcome Take(string name, string generator, string version, IReadOnlyCollection<KeyValuePair<string, FolderFile>> files, IReadOnlyList<string> messages, CancellationToken cancel)
     {
         _pinned.Dispose();
         if (new DriveInfo(_kept.Root).AvailableFreeSpace < Room)
@@ -181,15 +196,7 @@ internal sealed class LodRun : IDisposable
         var made = LayerFolder.In(_session.LayerRoot);
         try
         {
-            var all = outputs.SelectMany(In).GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).Select(f => f.Last()).ToList();
-            foreach (var (path, file) in all)
-            {
-                cancel.ThrowIfCancellationRequested();
-                var target = Path.Combine(made.Location, path);
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Move(file.Real, target);
-            }
-            var part = BuiltPart.Of(Guid.NewGuid().ToString("N"), made.Location, all.Select(f => f.Path)) with { Layer = _layer };
+            var part = NextBuild.Part(_layer, files, Built, _mod, made.Location, cancel);
             WholeBuilds.Place(_built, _session.Project.Id, part, made.Location);
             var run = new LayerRun(
                 generator, version,
@@ -199,9 +206,9 @@ internal sealed class LodRun : IDisposable
                     [LodStatus.Read] = _print,
                 },
                 DateTimeOffset.Now);
-            var (_, files, folders) = LodInputs.Noted(_sources, _reads);
-            run = run with { Inputs = _session.FileInputsBelow([.. files.Union(_alsoFiles, StringComparer.OrdinalIgnoreCase)], [.. folders.Union(_alsoFolders, StringComparer.OrdinalIgnoreCase)], _layer) };
-            return new(new GeneratedStep(name, EspWriter.Id, run, []), all.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], messages);
+            var (_, read, folders) = LodInputs.Noted(_sources, _reads);
+            run = run with { Inputs = _session.FileInputsBelow([.. read.Union(_alsoFiles, StringComparer.OrdinalIgnoreCase)], [.. folders.Union(_alsoFolders, StringComparer.OrdinalIgnoreCase)], _layer) };
+            return new(new GeneratedStep(name, EspWriter.Id, run, []), files.Count, [.. _known.Left.Where(l => !l.Equals(Path.GetFileName(_mod), StringComparison.OrdinalIgnoreCase))], messages);
         }
         finally
         {

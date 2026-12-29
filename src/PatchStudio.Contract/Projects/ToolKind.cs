@@ -15,6 +15,9 @@ public enum ToolKind
     /// <summary>xLODGen, making distant terrain.</summary>
     XLodGen,
 
+    /// <summary>EasyLODF4, making distant terrain, objects and grass for Fallout 4.</summary>
+    EasyLodF4,
+
     /// <summary>Pandora, patching behaviors.</summary>
     Pandora,
 

@@ -24,6 +24,9 @@ public enum LodStage
     /// <summary>FasterNGIO is at work.</summary>
     Grass,
 
+    /// <summary>EasyLODF4 is at work.</summary>
+    Distance,
+
     /// <summary>The user has TexGen and DynDOLOD open.</summary>
     Open,
 

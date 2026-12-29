@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="dynDolod" type="p:DynDolod" minOccurs="0"/>
         <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
         <xs:element name="fasterNgio" type="p:FasterNgio" minOccurs="0"/>
+        <xs:element name="easyLodF4" type="p:EasyLodF4" minOccurs="0"/>
         <xs:element name="lipGenerator" type="p:LipGenerator" minOccurs="0"/>
         <xs:element name="xVaSynth" type="p:XVaSynth" minOccurs="0"/>
         <xs:element name="npcAppearance" type="p:NpcAppearance" minOccurs="0"/>
@@ -274,6 +275,38 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
       <xs:element name="option" type="p:LodOption" minOccurs="0" maxOccurs="unbounded"/>
     </xs:sequence>
+  </xs:complexType>
+
+  <!-- how an EasyLODF4 layer makes distant terrain, objects and grass; what is not there is as EasyLODF4 starts -->
+  <xs:complexType name="EasyLodF4">
+    <xs:sequence>
+      <!-- the worlds it makes it for; every one without it -->
+      <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="terrain" type="xs:boolean"/>
+    <xs:attribute name="objects" type="xs:boolean"/>
+    <xs:attribute name="generated" type="xs:boolean"/>
+    <xs:attribute name="detail">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="Normal"/>
+          <xs:enumeration value="High"/>
+          <xs:enumeration value="Ultra"/>
+          <xs:enumeration value="Maximum"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <!-- 0 for no sheet -->
+    <xs:attribute name="textureSize" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="grass" type="xs:boolean"/>
+    <xs:attribute name="grassSpacing" type="xs:positiveInteger"/>
+    <xs:attribute name="grassFullness" type="xs:double"/>
+    <xs:attribute name="grassHeight" type="xs:double"/>
+    <xs:attribute name="grassCarpet" type="xs:boolean"/>
+    <xs:attribute name="grassDebris" type="xs:boolean"/>
+    <!-- the save file it follows -->
+    <xs:attribute name="save" type="xs:string"/>
+    <xs:attribute name="settlements" type="xs:boolean"/>
   </xs:complexType>
 
   <!-- the mods, or the game's own folder, whose voice files a LipGenerator layer makes lip data for -->

@@ -20,6 +20,7 @@ internal static class LayerSettingsXml
         Of(LodSettingsXml.Element, LodSettingsXml.ToXml, LodSettingsXml.FromXml),
         Of(TerrainSettingsXml.Element, TerrainSettingsXml.ToXml, TerrainSettingsXml.FromXml),
         Of(GrassSettingsXml.Element, GrassSettingsXml.ToXml, GrassSettingsXml.FromXml),
+        Of(EasyLodF4SettingsXml.Element, EasyLodF4SettingsXml.ToXml, EasyLodF4SettingsXml.FromXml),
         Of(LipChoicesXml.Element, LipChoicesXml.ToXml, LipChoicesXml.FromXml),
         Of(VoiceChoicesXml.Element, VoiceChoicesXml.ToXml, VoiceChoicesXml.FromXml),
         Of(DerivedSettingsXml.Element, DerivedSettingsXml.ToXml, DerivedSettingsXml.FromXml),

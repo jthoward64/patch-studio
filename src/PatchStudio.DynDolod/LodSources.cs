@@ -32,6 +32,14 @@ internal sealed record LodSources(IReadOnlyList<string> Folders, bool Noted, IRe
         Makes = "grass/",
     };
 
+    /// <summary>For EasyLODF4, which tells the files it looked for.</summary>
+    public static LodSources Fallout4 { get; } = new(
+        [], Noted: true,
+        new HashSet<string>(Detail.Types, StringComparer.Ordinal) { "Flora", "MaterialSwap", "StaticCollection", "TextureSet" })
+    {
+        Groups = ["WRLD", "ACTI", "CONT", "DOOR", "FLOR", "FURN", "GRAS", "LIGH", "LTEX", "MSTT", "MSWP", "SCOL", "STAT", "TREE", "TXST"],
+    };
+
     /// <summary>The groups of records that make a plugin count.</summary>
     public IReadOnlyList<string> Groups { get; init; } = ["WRLD"];
 

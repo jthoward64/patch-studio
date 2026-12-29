@@ -16,10 +16,11 @@ internal static class LodHelper
     /// <param name="request">What it is asked for.</param>
     /// <param name="folder">An empty folder for the run.</param>
     /// <param name="world">Told each world as it begins, by editor ID.</param>
+    /// <param name="said">Told each line it says of its own.</param>
     /// <param name="log">Given what it says as it goes; null for nowhere.</param>
     /// <param name="cancel">Stops it.</param>
     /// <exception cref="LodFailedException">It made nothing; what was at the output may be partly written over.</exception>
-    public static LodReply Run(Fallout4LodRequest request, string folder, Action<string>? world = null, ToolLog? log = null, CancellationToken cancel = default)
+    public static LodReply Run(Fallout4LodRequest request, string folder, Action<string>? world = null, Action<string>? said = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         var (asked, told) = (Path.Combine(folder, "request"), Path.Combine(folder, "reply"));
         using (var file = File.Create(asked))
@@ -35,6 +36,7 @@ internal static class LodHelper
                     world?.Invoke(name);
                     break;
                 case ["said", var text]:
+                    said?.Invoke(text);
                     log?.Add(text);
                     break;
                 default:

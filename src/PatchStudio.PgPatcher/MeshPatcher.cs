@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
-using System.Globalization;
 using PatchStudio.BodySlide;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core;
@@ -32,7 +31,6 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
     private static readonly string[] ArchiveLists = ["sResourceArchiveList", "sResourceArchiveList2"];
 
     private const string UpdateCache = "PGPatcher_UpdateCache.bin";
-    private const string StateOf = "built";
     private const string Diff = "ParallaxGen_Diff.json";
 
     // what tells a mod holds its own earlier output, DynDOLOD's or VRAMr's, with which it refuses to run
@@ -99,20 +97,14 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
                 ]);
                 using var game = ModlistFolder.Mount(files, kept.Run("game"), kept.Run("written"));
                 using var output = ModlistFolder.Mount(
-                    last?.Files.Select(f => (f.Path, new FolderFile(f.Real, f.Written))) ?? [], kept.Run("output"), copies.Location);
+                    last ?? [], kept.Run("output"), copies.Location);
                 PgSettings.Write(kept.Run("cfg"), patching, ranks, Path.GetDirectoryName(game.Folder)!, output.Folder, data.Language);
                 progress?.Report((PatchStage.Patching, null));
                 log?.Name(game.Folder, ToolFolder.Data);
                 log?.Name(output.Folder, ToolFolder.Output);
                 patched = Patched(kept, last is not null, progress, log, cancel);
                 cancel.ThrowIfCancellationRequested();
-                var changes = output.Changes();
-                var gone = changes.Deleted.ToHashSet(StringComparer.OrdinalIgnoreCase);
-                all = last?.Files.Where(f => !gone.Contains(f.Path)).ToDictionary(f => f.Path, f => new FolderFile(f.Real, f.Written), StringComparer.OrdinalIgnoreCase) ?? [with(StringComparer.OrdinalIgnoreCase)];
-                foreach (var (path, file) in changes.Written)
-                {
-                    all[path] = file;
-                }
+                all = NextBuild.After(last ?? [], output.Changes());
             }
             if (new DriveInfo(copies.Location).AvailableFreeSpace < Room)
             {
@@ -120,22 +112,21 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             }
 
             progress?.Report((PatchStage.Taking, null));
-            var id = Guid.NewGuid().ToString("N");
             var (state, meshes) = (all.Where(f => IsState(f.Key)).ToList(), all.Where(f => !IsState(f.Key)).ToList());
             // what it changed is told by the records it saw, not by those of a mod it was not shown
             var shown = left.Count == 0 ? session.Records : new RecordResolver(data, session.Records.Kinds);
             var records = PluginRecords.Of(session, layer, [.. state.Where(f => !Is(f.Key, UpdateCache)).Select(f => (f.Key, f.Value.Real))], shown, below);
-            var part = Part(id, layer, meshes, built.Parts.GetValueOrDefault(key), mod, made.Location, cancel);
+            var part = NextBuild.Part(layer, meshes, built.Parts.GetValueOrDefault(key), mod, made.Location, cancel);
             WholeBuilds.Place(built, session.Project.Id, part, made.Location);
             if (keep is not null)
             {
-                Keep(state, keep, id);
+                NextBuild.Keep(keep, state.Select(f => (f.Key, f.Value.Real)), part.Recipe);
             }
             var run = new LayerRun(
                 Generator, program.Version(),
                 new Dictionary<string, object>(StringComparer.Ordinal)
                 {
-                    [LayerRun.BuiltSetting] = id,
+                    [LayerRun.BuiltSetting] = part.Recipe,
                     [PatchStatus.Below] = dressed.Print(built),
                 },
                 DateTimeOffset.Now)
@@ -191,22 +182,9 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             ArchiveLists.Select(k => $"{k}={string.Join(", ", ini.GetList($"Archive/{k}"))}\r\n")));
     }
 
-    private sealed record Output(IReadOnlyList<(string Path, string Real, DateTime? Written)> Files);
-
     // the last run's files, when what it kept goes with those in the mod
-    private Output? Last(BuiltPart? part, string state)
-    {
-        var mark = Path.Combine(state, StateOf);
-        if (part is null || !File.Exists(mark) || File.ReadAllText(mark) != part.Recipe)
-        {
-            return null;
-        }
-        return new(
-        [
-            .. part.Files.Select(f => (f.Key, Path.Combine(session.BuiltFolder!, f.Key), (DateTime?)f.Value.Written)).Where(f => File.Exists(f.Item2)),
-            .. Directory.EnumerateFiles(state).Where(f => f != mark).Select(f => (Path.GetFileName(f), f, (DateTime?)null)),
-        ]);
-    }
+    private List<(string Path, FolderFile File)>? Last(BuiltPart? part, string kept) => !NextBuild.GoesOn(kept, part) ? null
+        : [.. NextBuild.FilesOf(part!, session.BuiltFolder!), .. NextBuild.Kept(kept).Select(f => (f.Path, new FolderFile(f.Real)))];
 
     private PgLog Patched(PatcherCache kept, bool update, IProgress<(PatchStage, double?)>? progress, ToolLog? log, CancellationToken cancel)
     {
@@ -242,52 +220,5 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
         return read.Critical is { } critical ? throw new PatchFailedException(PatchFailure.GaveUp, critical)
             : read.Finished ? read
             : throw new PatchFailedException(PatchFailure.Stopped, said.Split('\n')[^1].Trim());
-    }
-
-    // a file it left alone stays where it is in the mod; the others are laid out to be moved there
-    private static BuiltPart Part(
-        string id, string layer, IReadOnlyList<KeyValuePair<string, FolderFile>> files, BuiltPart? was, string mod, string made, CancellationToken cancel)
-    {
-        var part = new System.Collections.Concurrent.ConcurrentDictionary<string, LayerFile>(StringComparer.OrdinalIgnoreCase);
-        Parallel.ForEach(files, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = 8 }, file =>
-        {
-            var path = file.Key.Replace('\\', '/');
-            if (was?.Files.GetValueOrDefault(path) is { } same && file.Value.Real == Path.Combine(mod, path))
-            {
-                part[path] = same;
-                return;
-            }
-            var target = Path.Combine(made, path);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Move(file.Value.Real, target);
-            if (file.Value.Written is { } written)
-            {
-                File.SetLastWriteTimeUtc(target, written);
-            }
-            part[path] = LayerFile.Of(target);
-        });
-        return new BuiltPart(id, part.ToDictionary(StringComparer.OrdinalIgnoreCase)) { Layer = layer };
-    }
-
-    private static void Keep(IEnumerable<KeyValuePair<string, FolderFile>> state, string folder, string id)
-    {
-        Directory.CreateDirectory(folder);
-        var mark = Path.Combine(folder, StateOf);
-        File.Delete(mark);
-        HashSet<string> names = [with(StringComparer.OrdinalIgnoreCase)];
-        foreach (var (path, file) in state)
-        {
-            names.Add(path);
-            var target = Path.Combine(folder, path);
-            if (file.Real != target)
-            {
-                File.Move(file.Real, target, overwrite: true);
-            }
-        }
-        foreach (var old in Directory.EnumerateFiles(folder).Where(f => !names.Contains(Path.GetFileName(f))).ToList())
-        {
-            File.Delete(old);
-        }
-        File.WriteAllText(mark, id.ToString(CultureInfo.InvariantCulture));
     }
 }

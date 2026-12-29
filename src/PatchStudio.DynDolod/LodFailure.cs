@@ -21,6 +21,9 @@ public enum LodFailure
     /// <summary>It crashed.</summary>
     Crashed,
 
+    /// <summary>The save it is to follow is gone.</summary>
+    NoSave,
+
     /// <summary>The drive is full.</summary>
     NoRoom,
 }

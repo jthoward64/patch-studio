@@ -11,4 +11,13 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
   </ItemGroup>
+  <!-- a layer is stale once EasyLODF4's commit changes -->
+  <Target Name="StampEasyLodF4" BeforeTargets="GetAssemblyAttributes">
+    <Exec Command="git rev-parse HEAD" WorkingDirectory="$(MSBuildThisFileDirectory)..\..\external\EasyLODF4" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="EasyLodF4Commit" />
+    </Exec>
+    <ItemGroup>
+      <AssemblyMetadata Include="EasyLODF4" Value="$(EasyLodF4Commit)" />
+    </ItemGroup>
+  </Target>
 </Project>

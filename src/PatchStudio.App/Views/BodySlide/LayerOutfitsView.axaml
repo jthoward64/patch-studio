@@ -46,6 +46,26 @@ SPDX-License-Identifier: GPL-3.0-only
       <TabControl Name="Tabs" IsEnabled="{Binding CanChange}" IsVisible="{Binding !IsCustom}">
         <TabItem Header="{x:Static res:Strings.BodySlideGroups}">
           <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8" IsVisible="{Binding HasBodies}">
+              <TextBlock Text="{x:Static res:Strings.BodySlideBodies}" FontWeight="SemiBold" />
+              <TextBlock Classes="hint" Text="{x:Static res:Strings.BodySlideBodiesHint}" TextWrapping="Wrap" />
+              <ItemsControl Name="Bodies" ItemsSource="{Binding Bodies}" AutomationProperties.Name="{x:Static res:Strings.BodySlideBodies}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OutfitGroupRow">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,0">
+                      <CheckBox IsChecked="{Binding IsChosen}" Content="{Binding Name}" />
+                      <TextBlock Classes="secondary" Text="{Binding Count}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.BodySlideModGroups}" FontWeight="SemiBold" Margin="0,0,0,6" IsVisible="{Binding HasBodies}" />
             <DockPanel DockPanel.Dock="Top" HorizontalSpacing="{StaticResource ToolbarSpacing}" Margin="0,0,0,6">
               <CheckBox Name="OnlySupported" DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding OnlySupported}" IsEnabled="{Binding HasPreset}"
                         Content="{x:Static res:Strings.BodySlideGroupsSupported}" ToolTip.Tip="{x:Static res:Strings.BodySlideGroupsSupportedTip}" ToolTip.ShowOnDisabled="True" />

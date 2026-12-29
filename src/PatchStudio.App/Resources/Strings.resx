@@ -8082,4 +8082,19 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="BodySlideFindTip" xml:space="preserve">
     <value>Select the picked outfit in the list, or all of them if none is picked</value>
   </data>
+  <data name="BodySlideBodies" xml:space="preserve">
+    <value>Body types</value>
+  </data>
+  <data name="BodySlideBodiesHint" xml:space="preserve">
+    <value>Every outfit made for the body, whichever groups its mod put it in</value>
+  </data>
+  <data name="BodySlideModGroups" xml:space="preserve">
+    <value>Groups from mods</value>
+  </data>
+  <data name="BodySlideBodyGone" xml:space="preserve">
+    <value>The modlist no longer has outfits for {0}</value>
+  </data>
+  <data name="OutfitBody" xml:space="preserve">
+    <value>Body type</value>
+  </data>
 </root>

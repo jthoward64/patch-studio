@@ -37,7 +37,7 @@ public static class CustomOutfits
             {
                 case OutfitChoices { Custom: { } custom } when custom.TryGetValue(outfit, out var settings):
                     return settings;
-                case OutfitChoices { Custom: null } batch when batch.Outfits.Contains(outfit) || batch.Groups.SelectMany(data.In).Any(o => o.Id == outfit):
+                case OutfitChoices { Custom: null } batch when batch.Outfits.Contains(outfit) || data.In(batch).Any(o => o.Id == outfit):
                     return new() { Preset = batch.Preset, Morphs = batch.Morphs };
                 default:
                     break;

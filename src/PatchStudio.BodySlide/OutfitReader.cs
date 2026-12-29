@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Xml.Linq;
+using Mutagen.Bethesda;
 using PatchStudio.Core.Projects;
 
 namespace PatchStudio.BodySlide;
@@ -9,7 +10,9 @@ namespace PatchStudio.BodySlide;
 /// <summary>Reads the outfits of a slider set file.</summary>
 /// <param name="exists">Whether the modlist has a file BodySlide can read, relative to the data folder.</param>
 /// <param name="home">The folder BodySlide keeps its projects in, relative to the data folder.</param>
-internal sealed class OutfitReader(Func<string, bool> exists, string home)
+/// <param name="game">The game.</param>
+/// <param name="groups">The names of the groups that list an outfit's name.</param>
+internal sealed class OutfitReader(Func<string, bool> exists, string home, GameCategory game, Func<string, IEnumerable<string>> groups)
 {
     /// <param name="file">The file's path under <c>SliderSets</c>.</param>
     /// <param name="root">What it holds.</param>
@@ -47,8 +50,18 @@ internal sealed class OutfitReader(Func<string, bool> exists, string home)
             Files = mesh is null ? [.. found] : [mesh, .. found],
             Definition = OutfitRecipes.Hash(old.ToString(System.Globalization.CultureInfo.InvariantCulture), set),
         };
-        return (project, Outfit(project, set, sliders, mesh, [.. found], [.. missing]));
+        return (project, Outfit(project, set, sliders, mesh, [.. found], [.. missing]) is { } outfit ? outfit with { Body = BodyOf(id, set, old) } : null);
     }
+
+    private BodyType? BodyOf(OutfitId id, XElement set, bool old) => BodyFamily.BodyOf(
+        game,
+        set.Elements("Slider").Select(s => (string?)s.Attribute("name")).OfType<string>().ToHashSet(StringComparer.Ordinal),
+        [
+            id.Name,
+            Path.GetFileName(id.File),
+            string.Join(' ', set.Elements(old ? "BaseShapeName" : "Shape").Select(s => $"{(string?)s.Attribute("target")} {s.Value}")),
+            string.Join(' ', groups(id.Name)),
+        ]);
 
     private static Outfit? Outfit(LinkedProject project, XElement set, IReadOnlyList<XElement> sliders, string? mesh, IReadOnlyList<string> found, IReadOnlyList<string> missing)
     {

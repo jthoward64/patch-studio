@@ -146,6 +146,24 @@ SPDX-License-Identifier: GPL-3.0-only
           <xs:attribute name="name" type="xs:string" use="required"/>
         </xs:complexType>
       </xs:element>
+      <xs:element name="body" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="type" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="ThreeBA"/>
+                <xs:enumeration value="Cbbe"/>
+                <xs:enumeration value="Bhunp"/>
+                <xs:enumeration value="Unp"/>
+                <xs:enumeration value="Himbo"/>
+                <xs:enumeration value="FusionGirl"/>
+                <xs:enumeration value="Twb"/>
+                <xs:enumeration value="BodyTalk"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="outfit" type="p:InFile" minOccurs="0" maxOccurs="unbounded"/>
       <!-- an outfit of a custom layer, and what the user set on it -->
       <xs:element name="settings" minOccurs="0" maxOccurs="unbounded">

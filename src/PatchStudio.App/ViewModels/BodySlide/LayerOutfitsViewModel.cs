@@ -18,6 +18,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     private LayerOutfits? _layer;
     private IReadOnlyList<OutfitGroupRow> _groups = [];
     private IReadOnlyList<TieRow> _shared = [];
+    private IReadOnlyList<BodyType> _bodies = [];
     private bool _onlySupported;
     // the group last chosen or left by itself, where a range starts
     private string? _from;
@@ -87,6 +88,11 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
             }
         }
     }
+
+    /// <summary>The bodies the modlist has outfits for, with any the layer has that are gone from it, each to choose as a group is.</summary>
+    public IReadOnlyList<OutfitGroupRow> Bodies { get; private set; } = [];
+
+    public bool HasBodies => Bodies.Count > 0;
 
     /// <summary>Narrows the groups by name.</summary>
     public string GroupSearch
@@ -182,7 +188,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     /// <summary>Offers what the modlist has.</summary>
     public void Read(ModlistOutfits outfits)
     {
-        (_outfits, _groups, _shared) = (outfits, [], []);
+        (_outfits, _groups, _shared, _bodies) = (outfits, [], [], []);
         this.RaisePropertyChanged(nameof(Presets));
         Settings.Read(outfits);
     }
@@ -202,6 +208,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
         var shape = ShapeOf(_layer);
         _layer = layer;
         ShowGroups(layer);
+        ShowBodies(layer);
         if (_onlySupported && shape != ShapeOf(layer))
         {
             this.RaisePropertyChanged(nameof(Groups));
@@ -222,7 +229,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     public void Refresh()
     {
         Settings.Refresh();
-        foreach (var row in _groups)
+        foreach (var row in _groups.Concat(Bodies))
         {
             row.Refresh();
         }
@@ -250,6 +257,24 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(Groups));
         }
     }
+
+    private void ShowBodies(LayerOutfits layer)
+    {
+        if (_outfits is not { } outfits)
+        {
+            return;
+        }
+        List<BodyType> bodies = [.. outfits.Outfits.Bodies.Union(layer.Choices.Bodies).Order()];
+        if (!bodies.SequenceEqual(_bodies))
+        {
+            _bodies = bodies;
+            Bodies = [.. bodies.Select(b => new OutfitGroupRow(BodySlideText.Of(b), outfits.Outfits.In(b).Count(), () => _layer?.Choices.Bodies.Contains(b) ?? false, (_, on) => ChooseBody(b, on)))];
+            this.RaisePropertyChanged(nameof(Bodies));
+            this.RaisePropertyChanged(nameof(HasBodies));
+        }
+    }
+
+    private void ChooseBody(BodyType body, bool on) => _change(c => c with { Bodies = (on ? c.Bodies.Append(body) : c.Bodies.Where(b => b != body)).ToHashSet() });
 
     private void ShowConflicts()
     {

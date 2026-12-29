@@ -16,12 +16,14 @@ public sealed class BodySlideData
     private readonly ILookup<string, Outfit> _named;
     private readonly Dictionary<OutfitId, Outfit> _byId;
     private readonly IReadOnlyDictionary<string, IReadOnlySet<string>> _groups;
+    private readonly ILookup<BodyType?, Outfit> _made;
 
     private BodySlideData(string folder, IReadOnlyList<Outfit> outfits, IReadOnlyDictionary<string, IReadOnlySet<string>> groups, IReadOnlyList<Preset> presets)
     {
         (Folder, Outfits, _groups, Presets) = (folder, outfits, groups, presets);
         _named = outfits.ToLookup(o => o.Id.Name, StringComparer.Ordinal);
         _byId = outfits.ToDictionary(o => o.Id);
+        _made = outfits.ToLookup(o => o.Body);
     }
 
     /// <summary>The folder BodySlide keeps its projects in, relative to the data folder.</summary>
@@ -32,6 +34,9 @@ public sealed class BodySlideData
 
     /// <summary>The names of the groups.</summary>
     public IEnumerable<string> Groups => _groups.Keys;
+
+    /// <summary>The bodies it has outfits for.</summary>
+    public IEnumerable<BodyType> Bodies => _made.Select(b => b.Key).OfType<BodyType>().Order();
 
     /// <summary>Every preset, by name and file.</summary>
     public IReadOnlyList<Preset> Presets { get; }
@@ -53,6 +58,16 @@ public sealed class BodySlideData
 
     /// <returns>The outfits of a group; none for one that is not there.</returns>
     public IEnumerable<Outfit> In(string group) => _groups.TryGetValue(group, out var members) ? members.SelectMany(m => _named[m]) : [];
+
+    /// <returns>The outfits made for a body, whichever groups they are in.</returns>
+    public IEnumerable<Outfit> In(BodyType body) => _made[body];
+
+    /// <returns>The outfits of the groups and body types chosen, each once.</returns>
+    public IEnumerable<Outfit> In(OutfitChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        return choices.Groups.SelectMany(In).Concat(choices.Bodies.SelectMany(In)).DistinctBy(o => o.Id);
+    }
 
     /// <returns>The folder BodySlide keeps its projects in for a game, relative to the data folder.</returns>
     public static string FolderOf(GameRelease release) => release.ToCategory() == GameCategory.Skyrim ? "CalienteTools/BodySlide" : "Tools/BodySlide";
@@ -77,17 +92,19 @@ public sealed class BodySlideData
     {
         ArgumentNullException.ThrowIfNull(data);
         var folder = FolderOf(data.Source.Release);
-        var reader = new OutfitReader(f => data.LoosePath(f) is not null, folder);
         var sets = Files(data, $"{folder}/SliderSets", "SliderSetInfo", ".osp", ".xml");
         var groups = Files(data, $"{folder}/SliderGroups", "SliderGroups", ".xml");
         var presets = Files(data, $"{folder}/SliderPresets", "SliderPresets", ".xml");
+        var members = Members(groups);
+        var listed = members.SelectMany(g => g.Value.Select(m => (Member: m, Group: g.Key))).ToLookup(m => m.Member, m => m.Group, StringComparer.Ordinal);
+        var reader = new OutfitReader(f => data.LoosePath(f) is not null, folder, data.Source.Release.ToCategory(), n => listed[n]);
         var outfits = sets.AsParallel().AsOrdered().Where(f => f.Root is not null).SelectMany(f => reader.Read(f.Name, f.Root!)).ToList();
         var links = new ProjectLinks([.. outfits.Select(o => o.Project)], f => data.LoosePath(f) is not null, folder);
         outfits.RemoveAll(o => links.IsPartOfBase(o.Project));
         return new(
             folder,
             [.. outfits.Where(o => o.Outfit is not null).Select(o => links.Linked(o.Outfit!, o.Project))],
-            Members(groups),
+            members,
             [.. presets.Where(f => f.Root is not null).SelectMany(f => PresetReader.Read(f.Name, f.Root!)).OrderBy(p => p.Id.Name, StringComparer.OrdinalIgnoreCase)])
         {
             Unreadable = [.. sets.Concat(groups).Concat(presets).Where(f => f.Root is null).Select(f => f.Path)],

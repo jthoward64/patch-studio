@@ -189,6 +189,9 @@ public sealed class DialogScreenshots
     {
         Shots.Folder();
         using var game = BodySlideGame.Make();
+        string[] names = ["CBBE 3BA Hat", "CBBE Gloves", "HIMBO Shirt"];
+        game.Files("Later", "CalienteTools/BodySlide/SliderSets/more.osp", $"""<SliderSetInfo version="1">{string.Concat(names.Select(n =>
+            $"""<SliderSet name="{n}"><DataFolder>S</DataFolder><SourceFile>s.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile>{n}</OutputFile><Shape target="S">S</Shape></SliderSet>"""))}</SliderSetInfo>""");
         using var project = ProjectSetup.Open(game.Write());
         await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
         await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);

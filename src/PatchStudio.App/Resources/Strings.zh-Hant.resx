@@ -8028,4 +8028,19 @@
   <data name="BodySlideFindTip" xml:space="preserve">
     <value>在清單中選取所選服裝；未選擇時選取全部</value>
   </data>
+  <data name="BodySlideBodies" xml:space="preserve">
+    <value>身形類型</value>
+  </data>
+  <data name="BodySlideBodiesHint" xml:space="preserve">
+    <value>為該身形製作的所有服裝，無論其模組將其歸入哪個群組</value>
+  </data>
+  <data name="BodySlideModGroups" xml:space="preserve">
+    <value>模組群組</value>
+  </data>
+  <data name="BodySlideBodyGone" xml:space="preserve">
+    <value>模組清單中已沒有適用於 {0} 的服裝</value>
+  </data>
+  <data name="OutfitBody" xml:space="preserve">
+    <value>身形類型</value>
+  </data>
 </root>

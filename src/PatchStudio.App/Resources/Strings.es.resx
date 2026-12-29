@@ -8028,4 +8028,19 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="BodySlideFindTip" xml:space="preserve">
     <value>Seleccionar en la lista el atuendo elegido, o todos si no hay ninguno elegido</value>
   </data>
+  <data name="BodySlideBodies" xml:space="preserve">
+    <value>Tipos de cuerpo</value>
+  </data>
+  <data name="BodySlideBodiesHint" xml:space="preserve">
+    <value>Todos los atuendos hechos para el cuerpo, sean cuales sean los grupos de su mod</value>
+  </data>
+  <data name="BodySlideModGroups" xml:space="preserve">
+    <value>Grupos de los mods</value>
+  </data>
+  <data name="BodySlideBodyGone" xml:space="preserve">
+    <value>La lista de mods ya no tiene atuendos para {0}</value>
+  </data>
+  <data name="OutfitBody" xml:space="preserve">
+    <value>Tipo de cuerpo</value>
+  </data>
 </root>

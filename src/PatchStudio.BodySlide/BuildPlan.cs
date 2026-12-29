@@ -80,7 +80,7 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
 
     private static void Tell(BodySlideData data, string layer, OutfitChoices choices, List<BuildProblem> problems)
     {
-        var any = choices.Groups.Count > 0 || choices.Outfits.Count > 0;
+        var any = choices.Groups.Count > 0 || choices.Bodies.Count > 0 || choices.Outfits.Count > 0;
         if (choices.Preset is null && any)
         {
             problems.Add(new NoPreset(layer));
@@ -93,6 +93,7 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
     private static List<(string Output, Outfit? Outfit)> Chosen(BodySlideData data, string layer, OutfitChoices choices, List<BuildProblem> problems)
     {
         problems.AddRange(choices.Groups.Where(g => !data.Has(g)).Order(StringComparer.Ordinal).Select(g => new GroupGone(layer, g)));
+        problems.AddRange(choices.Bodies.Except(data.Bodies).Order().Select(b => new BodyGone(layer, b)));
         var single = new List<Outfit>();
         var picked = choices.Custom?.Keys.ToHashSet() ?? choices.Outfits;
         foreach (var id in picked)
@@ -107,7 +108,7 @@ public sealed record BuildPlan(IReadOnlyList<OutfitBuild> Builds, IReadOnlyList<
             }
         }
         var chosen = new List<(string, Outfit?)>();
-        foreach (var output in single.Concat(choices.Groups.SelectMany(data.In)).DistinctBy(o => o.Id).GroupBy(o => o.Output, StringComparer.OrdinalIgnoreCase))
+        foreach (var output in single.Concat(data.In(choices)).DistinctBy(o => o.Id).GroupBy(o => o.Output, StringComparer.OrdinalIgnoreCase))
         {
             var first = output.Where(o => picked.Contains(o.Id)).ToList();
             var candidates = first.Count > 0 ? first : [.. output];

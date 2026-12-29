@@ -318,6 +318,33 @@ public sealed class OutfitWorkspaceTests
     });
 
     [Fact]
+    public Task BodyTypesAreChosenApartFromTheGroupsAndHaveOutfitsNoGroupHas() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        string[] names = ["CBBE Hat", "CBBE Gloves", "HIMBO Shirt"];
+        game.Files("Later", "CalienteTools/BodySlide/SliderSets/more.osp", $"""<SliderSetInfo version="1">{string.Concat(names.Select(n =>
+            $"""<SliderSet name="{n}"><DataFolder>S</DataFolder><SourceFile>s.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile>{n}</OutputFile><Shape target="S">S</Shape></SliderSet>"""))}</SliderSetInfo>""");
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        editor.Bodies.Select(b => (b.Name, b.Count, b.IsChosen)).ShouldBe([("CBBE", 2, false), ("HIMBO", 1, false)]);
+        var cbbe = editor.Bodies[0];
+
+        cbbe.IsChosen = true;
+        await Ui.Until(() => cbbe.IsChosen && list.Rows.Count(r => r.InLayer) == 2, "the body type chosen").ConfigureAwait(true);
+        Choices(project).Bodies.ShouldBe([BodyType.Cbbe]);
+        Choices(project).Groups.ShouldBeEmpty();
+        editor.Bodies[0].ShouldBeSameAs(cbbe);
+        list.Rows.Where(r => r.InLayer).Select(r => r.Outfit.Id.Name).ShouldBe(["CBBE Hat", "CBBE Gloves"], ignoreOrder: true);
+        await editor.LeaveShown.Execute().ToTask().ConfigureAwait(true);
+        cbbe.IsChosen.ShouldBeTrue();
+
+        list.Selected = list.Rows.Single(r => r.Outfit.Id.Name == "HIMBO Shirt");
+        (await project.Workspaces!.Current.Focused!.PreviewAsync().ConfigureAwait(true)).Shown.Single().Rows.ShouldContain(r => r.Label == Strings.OutfitBody && r.Value == "HIMBO");
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => !cbbe.IsChosen, "the choice undone").ConfigureAwait(true);
+    });
+
+    [Fact]
     public Task EachLayerShowsItsOwnChoicesAndARecordLayerTheRecords() => Headless.Run(async () =>
     {
         using var game = BodySlideGame.Make();

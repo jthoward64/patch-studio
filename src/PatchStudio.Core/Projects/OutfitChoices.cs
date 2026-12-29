@@ -17,7 +17,10 @@ public sealed record OutfitChoices : ILayerSettings
     /// <summary>The groups whose outfits are built, whichever those are when they are.</summary>
     public IReadOnlySet<string> Groups { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
-    /// <summary>Outfits chosen by themselves, which win over those of groups where both write one file.</summary>
+    /// <summary>The body types whose outfits are built, whichever groups those are in.</summary>
+    public IReadOnlySet<BodyType> Bodies { get; init; } = new HashSet<BodyType>();
+
+    /// <summary>Outfits chosen by themselves, which win over those of groups and body types where both write one file.</summary>
     public IReadOnlySet<OutfitId> Outfits { get; init; } = new HashSet<OutfitId>();
 
     /// <summary>The body shape they are built in; null while none is chosen.</summary>
@@ -35,9 +38,9 @@ public sealed record OutfitChoices : ILayerSettings
 
     /// <inheritdoc/>
     public bool Equals(OutfitChoices? other) =>
-        other is not null && Morphs == other.Morphs && Equals(Preset, other.Preset) && Groups.SetEquals(other.Groups) && Outfits.SetEquals(other.Outfits)
+        other is not null && Morphs == other.Morphs && Equals(Preset, other.Preset) && Groups.SetEquals(other.Groups) && Bodies.SetEquals(other.Bodies) && Outfits.SetEquals(other.Outfits)
         && Custom?.Count == other.Custom?.Count && (Custom is null || Custom.All(c => other.Custom!.TryGetValue(c.Key, out var settings) && settings == c.Value));
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Morphs, Preset, Groups.Count, Outfits.Count, Custom?.Count);
+    public override int GetHashCode() => HashCode.Combine(Morphs, Preset, Groups.Count, Bodies.Count, Outfits.Count, Custom?.Count);
 }

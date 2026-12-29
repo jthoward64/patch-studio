@@ -21,6 +21,9 @@ public sealed record Outfit(
     /// <summary>Another once anything of it in its file changes, or of the projects it is linked to in theirs.</summary>
     public string Definition { get; init; } = "";
 
+    /// <summary>The body it is made for, as well as its project tells; null when it does not.</summary>
+    public BodyType? Body { get; init; }
+
     /// <summary>The slider set files of its base projects, and of the add-ons BodySlide adds to it, relative to the data folder.</summary>
     public IReadOnlyList<string> LinkedProjects { get; init; } = [];
 

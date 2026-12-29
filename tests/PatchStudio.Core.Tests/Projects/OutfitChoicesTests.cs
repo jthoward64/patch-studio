@@ -20,6 +20,7 @@ public sealed class OutfitChoicesTests
     private static OutfitChoices Choices => new()
     {
         Groups = new HashSet<string> { "3BA", "Vanilla" },
+        Bodies = new HashSet<BodyType>(Enum.GetValues<BodyType>()),
         Outfits = new HashSet<OutfitId> { Dress, new("b.osp", "Boots") },
         Preset = new("p.xml", "Slim"),
         Morphs = true,
@@ -79,6 +80,7 @@ public sealed class OutfitChoicesTests
             Choices with { Morphs = false },
             Choices with { Preset = null },
             Choices with { Groups = new HashSet<string> { "3BA", "Other" } },
+            Choices with { Bodies = new HashSet<BodyType> { BodyType.Cbbe } },
             Choices with { Outfits = new HashSet<OutfitId> { Dress } },
             Choices with { Custom = new Dictionary<OutfitId, OutfitSettings>() },
         ];

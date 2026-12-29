@@ -98,6 +98,31 @@ public sealed class BuildPlanTests : IDisposable
     }
 
     [Fact]
+    public void ABodyTypeHasItsOutfitsBuiltThoughNoGroupHasThemAndSharesFilesAsGroupsDo()
+    {
+        _mods.Sets("Mod", "c.osp", BodySlideMods.Set("CBBE Hat", "hat") + BodySlideMods.Set("CBBE Boots", "boots") + BodySlideMods.Set("HIMBO Hat", "hat"));
+        var data = _mods.Read();
+        var cbbe = new OutfitChoices { Bodies = new HashSet<BodyType> { BodyType.Cbbe }, Preset = new("Slim.xml", "Slim") };
+        BuildPlan Built(OutfitChoices choices) => BuildPlan.Of(data, [new RulesLayer("l", "l", EspWriter.Id) { Settings = choices }]);
+
+        data.Bodies.ShouldBe([BodyType.Cbbe, BodyType.Himbo]);
+        Built(cbbe).Problems.ShouldBeEmpty();
+        Built(cbbe).Builds.Select(b => b.Outfit.Id.Name).ShouldBe(["CBBE Boots", "CBBE Hat"]);
+
+        var women = cbbe with { Groups = new HashSet<string> { "Women" } };
+        var tie = Built(women).Problems.ShouldHaveSingleItem().ShouldBeOfType<OutfitsTied>();
+        tie.Outfits.Select(o => o.Id.Name).ShouldBe(["Boots", "CBBE Boots"], ignoreOrder: true);
+        var settled = Ties.Settle(women, tie, new("c.osp", "CBBE Boots"));
+        Built(settled).Problems.ShouldBeEmpty();
+        Ties.Grouped(data, settled).ShouldBeSameAs(settled);
+        Ties.Grouped(data, settled with { Bodies = new HashSet<BodyType>() }).Outfits.ShouldBeEmpty();
+        CustomOutfits.SettingsOf(new("P", null, [new("l", "l", EspWriter.Id) { Settings = cbbe }], [new LayerItem("l")]), data, new("c.osp", "CBBE Hat")).Preset.ShouldBe(cbbe.Preset);
+
+        Built(cbbe with { Bodies = new HashSet<BodyType> { BodyType.Unp } }).Problems.ShouldBe([new BodyGone("l", BodyType.Unp)]);
+        Built(cbbe with { Preset = null }).Problems.OfType<NoPreset>().ShouldHaveSingleItem();
+    }
+
+    [Fact]
     public void WhatALayerCannotBuildIsNotBuiltAsALayerBelowHasIt()
     {
         var plan = Plan(Layer("low", "Slim", ["Women"], []), Layer("high", null, ["Women"], []));

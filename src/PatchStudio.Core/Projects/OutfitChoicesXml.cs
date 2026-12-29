@@ -16,6 +16,7 @@ internal static class OutfitChoicesXml
         Morphs(choices.Morphs),
         Preset(choices.Preset),
         choices.Groups.Order(StringComparer.Ordinal).Select(g => new XElement(Name("group"), new XAttribute("name", g))),
+        choices.Bodies.Order().Select(b => new XElement(Name("body"), new XAttribute("type", b))),
         InOrder(choices.Outfits).Select(o => Outfit("outfit", o)),
         choices.Custom is { } custom ? InOrder(custom.Keys).Select(o => Settings(o, custom[o])) : null);
 
@@ -25,6 +26,7 @@ internal static class OutfitChoicesXml
         Morphs = Morphs(element),
         Preset = Preset(element),
         Groups = element.Elements(Name("group")).Select(g => (string?)g.Attribute("name")).OfType<string>().ToHashSet(StringComparer.Ordinal),
+        Bodies = element.Elements(Name("body")).Select(b => Enum.TryParse<BodyType>((string?)b.Attribute("type"), out var body) && Enum.IsDefined(body) ? body : (BodyType?)null).OfType<BodyType>().ToHashSet(),
         Outfits = element.Elements(Name("outfit")).Select(Id).OfType<OutfitId>().ToHashSet(),
         Custom = (bool?)element.Attribute("custom") == true
             ? element.Elements(Name("settings")).Where(s => Id(s) is not null).DistinctBy(Id).ToDictionary(s => Id(s)!, Settings)

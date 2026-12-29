@@ -25,7 +25,7 @@ public static class Ties
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(choices);
-        return choices.Groups.SelectMany(data.In).Concat(choices.Outfits.Select(data.Find).OfType<Outfit>()).DistinctBy(o => o.Id)
+        return data.In(choices).Concat(choices.Outfits.Select(data.Find).OfType<Outfit>()).DistinctBy(o => o.Id)
             .GroupBy(o => o.Output, StringComparer.OrdinalIgnoreCase).Select(g => new OutfitsTied(layer, g.Key, [.. g])).Where(t => t.Outfits.Count > 1);
     }
 
@@ -37,10 +37,10 @@ public static class Ties
         return tie.Outfits.Where(o => choices.Outfits.Contains(o.Id)).ToList() is [var winner] ? winner : null;
     }
 
-    /// <summary>The choices with each outfit picked winning over the others a chosen group has for its file, where one alone of them is picked.</summary>
+    /// <summary>The choices with each outfit picked winning over the others a chosen group or body type has for its file, where one alone of them is picked.</summary>
     /// <param name="data">What the modlist has.</param>
     /// <param name="choices">The choices.</param>
-    /// <param name="picked">The outfits picked; those no chosen group has are passed over.</param>
+    /// <param name="picked">The outfits picked; those no chosen group or body type has are passed over.</param>
     /// <returns>The same choices when that changes nothing.</returns>
     public static OutfitChoices Pick(BodySlideData data, OutfitChoices choices, IReadOnlySet<OutfitId> picked)
     {
@@ -52,14 +52,14 @@ public static class Ties
         return settled == choices ? choices : settled;
     }
 
-    /// <summary>The choices without the winners no chosen group has any more.</summary>
+    /// <summary>The choices without the winners no chosen group or body type has any more.</summary>
     /// <param name="data">What the modlist has.</param>
     /// <param name="choices">The choices.</param>
     public static OutfitChoices Grouped(BodySlideData data, OutfitChoices choices)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(choices);
-        var grouped = choices.Groups.SelectMany(data.In).Select(o => o.Id).ToHashSet();
+        var grouped = data.In(choices).Select(o => o.Id).ToHashSet();
         return choices.Outfits.IsSubsetOf(grouped) ? choices : choices with { Outfits = choices.Outfits.Where(grouped.Contains).ToHashSet() };
     }
 

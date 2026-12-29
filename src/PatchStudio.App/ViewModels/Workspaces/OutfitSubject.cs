@@ -40,6 +40,7 @@ internal sealed class OutfitSubject(Outfit outfit, ModlistOutfits outfits, Proje
         [
             (Strings.OutfitFile, [outfit.Id.File]),
             (Strings.OutfitBuilds, outfit.Files(outfit.Morphs)),
+            (Strings.OutfitBody, outfit.Body is { } body ? [BodySlideText.Of(body)] : []),
             (Strings.BodySlideGroups, membership.Groups),
             (Strings.BodySlideZaps, await outfits.ZapsOfAsync(outfit).ConfigureAwait(false)),
             (Strings.OutfitPresets, outfits.Presets.Where(p => membership.Presets.Contains(p.Id)).Select(p => p.Label)),

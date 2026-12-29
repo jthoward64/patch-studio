@@ -8028,4 +8028,19 @@
   <data name="BodySlideFindTip" xml:space="preserve">
     <value>Выделить выбранный наряд в списке или все, если ни один не выбран</value>
   </data>
+  <data name="BodySlideBodies" xml:space="preserve">
+    <value>Типы тел</value>
+  </data>
+  <data name="BodySlideBodiesHint" xml:space="preserve">
+    <value>Все наряды для этого тела, в какие бы группы их ни поместил мод</value>
+  </data>
+  <data name="BodySlideModGroups" xml:space="preserve">
+    <value>Группы из модов</value>
+  </data>
+  <data name="BodySlideBodyGone" xml:space="preserve">
+    <value>В списке модов больше нет нарядов для {0}</value>
+  </data>
+  <data name="OutfitBody" xml:space="preserve">
+    <value>Тип тела</value>
+  </data>
 </root>

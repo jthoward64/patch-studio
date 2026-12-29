@@ -334,6 +334,7 @@ internal static class Formats
     public static readonly CompositeFormat BodySlideSummary = CompositeFormat.Parse(Strings.BodySlideSummary);
     public static readonly CompositeFormat BodySlidePresetGone = CompositeFormat.Parse(Strings.BodySlidePresetGone);
     public static readonly CompositeFormat BodySlideGroupGone = CompositeFormat.Parse(Strings.BodySlideGroupGone);
+    public static readonly CompositeFormat BodySlideBodyGone = CompositeFormat.Parse(Strings.BodySlideBodyGone);
     public static readonly CompositeFormat BodySlideOutfitGone = CompositeFormat.Parse(Strings.BodySlideOutfitGone);
     public static readonly CompositeFormat BodySlideMeshGone = CompositeFormat.Parse(Strings.BodySlideMeshGone);
     public static readonly CompositeFormat BodySlideTied = CompositeFormat.Parse(Strings.BodySlideTied);

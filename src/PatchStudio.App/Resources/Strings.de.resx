@@ -8028,4 +8028,19 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="BodySlideFindTip" xml:space="preserve">
     <value>Das gewählte Outfit in der Liste auswählen, oder alle, wenn keins gewählt ist</value>
   </data>
+  <data name="BodySlideBodies" xml:space="preserve">
+    <value>Körpertypen</value>
+  </data>
+  <data name="BodySlideBodiesHint" xml:space="preserve">
+    <value>Jedes Outfit für den Körper, egal in welchen Gruppen seine Mod es führt</value>
+  </data>
+  <data name="BodySlideModGroups" xml:space="preserve">
+    <value>Gruppen aus Mods</value>
+  </data>
+  <data name="BodySlideBodyGone" xml:space="preserve">
+    <value>Die Modliste hat keine Outfits für {0} mehr</value>
+  </data>
+  <data name="OutfitBody" xml:space="preserve">
+    <value>Körpertyp</value>
+  </data>
 </root>

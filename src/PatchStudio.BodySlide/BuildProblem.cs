@@ -22,6 +22,9 @@ public sealed record PresetGone(string Layer, PresetId Preset) : BuildProblem(La
 /// <summary>The modlist has the group no longer.</summary>
 public sealed record GroupGone(string Layer, string Group) : BuildProblem(Layer);
 
+/// <summary>The modlist has outfits for the body no longer.</summary>
+public sealed record BodyGone(string Layer, BodyType Body) : BuildProblem(Layer);
+
 /// <summary>The modlist has the outfit no longer.</summary>
 public sealed record OutfitGone(string Layer, OutfitId Outfit) : BuildProblem(Layer);
 

@@ -27,7 +27,7 @@ internal sealed record LayerOutfits(string Layer, string Name, OutfitChoices Cho
         var picked = (choices.Custom?.Keys ?? choices.Outfits).Select(data.Find).OfType<Outfit>().ToList();
         var settled = picked.Select(o => o.Output).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new(layer, name, choices, BuildPlan.Of(data, [new RulesLayer(layer, name, EspWriter.Id) { Settings = choices }]),
-            choices.Groups.SelectMany(data.In).Where(o => !settled.Contains(o.Output)).Concat(picked).Select(o => o.Id).ToHashSet(),
+            data.In(choices).Where(o => !settled.Contains(o.Output)).Concat(picked).Select(o => o.Id).ToHashSet(),
             [.. PatchStudio.BodySlide.Ties.Shared(data, layer, choices).OrderBy(t => t.Output, StringComparer.OrdinalIgnoreCase)]);
     }
 }

@@ -35,9 +35,12 @@ public sealed class BehaviorPatcherTests : IDisposable
         Assert.SkipUnless(Mounting.Works, Mounting.Missing);
         var session = Open(new() { Off = ["TWO"] });
 
-        var outcome = Run(session);
+        var log = new ToolLog();
+        var outcome = Run(session, log);
 
         outcome.Errors.ShouldBeEmpty();
+        log.Lines.ShouldContain(l => l.StartsWith("Patch 1: One", StringComparison.Ordinal));
+        log.Lines.ShouldNotContain(l => l.Contains("Two", StringComparison.Ordinal));
         (Has("bFromOne"), Has("bFromTwo"), Has("bIsPandoraGenerated")).ShouldBe((true, false, true));
         Directory.Exists(Path.Combine(Mod, "Pandora_Engine")).ShouldBeFalse();
         Status(session).ShouldBe(new(new(outcome.Files, null, false), false));
@@ -63,6 +66,17 @@ public sealed class BehaviorPatcherTests : IDisposable
 
         failed.Said.ShouldNotBeEmpty();
         failed.InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
+    }
+
+    [Fact]
+    public void AHelperThatCrashesLeavesTheReasonAmongTheProblems()
+    {
+        var problems = _tree.Path("problems");
+
+        var (exit, _) = BehaviorPatcher.Started(BehaviorPatcher.Command([_tree.Dir("data"), _tree.Dir("made"), _tree.Path("gone"), problems], _tree.Root), null, TestContext.Current.CancellationToken);
+
+        exit.ShouldNotBe(0);
+        File.ReadLines(problems).Last(l => l.Length > 0).ShouldContain(_tree.Path("gone"));
     }
 
     [Fact]
@@ -186,9 +200,9 @@ public sealed class BehaviorPatcherTests : IDisposable
         Load("+Mod\n"), project ?? new Project("P", null, [new RulesLayer("m", "Behaviors", EspWriter.Id) { Settings = patching }], [new LayerItem("m")]), _tree.Path("project"), [])
     { BuiltFolder = Directory.Exists(Mod) ? Mod : null };
 
-    private BehaviorOutcome Run(ProjectSession session)
+    private BehaviorOutcome Run(ProjectSession session, ToolLog? log = null)
     {
-        var outcome = new BehaviorPatcher(session, _tree.Path("cache")).Run("m", Mod, cancel: TestContext.Current.CancellationToken);
+        var outcome = new BehaviorPatcher(session, _tree.Path("cache")).Run("m", Mod, log, cancel: TestContext.Current.CancellationToken);
         session.Rerun("m", outcome.Step);
         return outcome;
     }

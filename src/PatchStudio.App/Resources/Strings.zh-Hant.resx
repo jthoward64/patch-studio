@@ -8043,4 +8043,37 @@
   <data name="OutfitBody" xml:space="preserve">
     <value>身形類型</value>
   </data>
+  <data name="BodySlideResolveBy" xml:space="preserve">
+    <value>依身形解決(_B)</value>
+  </data>
+  <data name="BodySlideResolveByTip" xml:space="preserve">
+    <value>依身形類型、物理效果和模組順序選擇服裝</value>
+  </data>
+  <data name="BodySlideAny" xml:space="preserve">
+    <value>不限</value>
+  </data>
+  <data name="BodySlidePhysics" xml:space="preserve">
+    <value>物理效果</value>
+  </data>
+  <data name="BodySlidePhysicsWith" xml:space="preserve">
+    <value>有物理效果</value>
+  </data>
+  <data name="BodySlidePhysicsWithout" xml:space="preserve">
+    <value>無物理效果</value>
+  </data>
+  <data name="BodySlidePhysicsTip" xml:space="preserve">
+    <value>依名稱在同一模組的不同版本之間選擇</value>
+  </data>
+  <data name="BodySlideThenModOrder" xml:space="preserve">
+    <value>然後使用模組順序</value>
+  </data>
+  <data name="BodySlideThenModOrderTip" xml:space="preserve">
+    <value>若剩餘多件服裝，則選擇排在最後的模組中的那件</value>
+  </data>
+  <data name="BodySlideResolves" xml:space="preserve">
+    <value>可解決 {0} 個，共 {1} 個</value>
+  </data>
+  <data name="BodySlideResolve" xml:space="preserve">
+    <value>解決(_R)</value>
+  </data>
 </root>

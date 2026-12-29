@@ -263,6 +263,44 @@ public sealed class OutfitWorkspaceTests
     });
 
     [Fact]
+    public Task ManyConflictsAreResolvedByBodyAndPhysicsInOneStepAndTheRestLeft() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        using var game = BodySlideGame.Make();
+        static string Sets(params (string Name, string Output)[] sets) => $"""<SliderSetInfo version="1">{string.Concat(sets.Select(s =>
+            $"""<SliderSet name="{s.Name}"><DataFolder>S</DataFolder><SourceFile>s.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile>{s.Output}</OutputFile><Shape target="S">S</Shape></SliderSet>"""))}</SliderSetInfo>""";
+        game.Files("Earlier", "CalienteTools/BodySlide/SliderSets/one.osp", Sets(("3BA Hat", "hat"), ("3BA Hat (Physics)", "hat"), ("3BA Gloves", "gloves"), ("HIMBO Shirt", "shirt"), ("HIMBO Shirt 2", "shirt")));
+        game.Files("Later", "CalienteTools/BodySlide/SliderSets/two.osp", Sets(("CBBE Hat", "hat"), ("CBBE Gloves", "gloves")));
+        using var project = ProjectSetup.Open(game.Write());
+        var (_, editor) = await Added(project).ConfigureAwait(true);
+        var window = new Window { Width = 400, Height = 300, Content = new TieRuleView { DataContext = editor.Rule } };
+        window.Show();
+        foreach (var body in editor.Bodies)
+        {
+            body.IsChosen = true;
+        }
+        await Ui.Until(() => editor.Conflicts.Count == 3, "the conflicts").ConfigureAwait(true);
+        var rule = editor.Rule;
+        rule.Bodies.Select(b => b.Label).ShouldBe([Strings.BodySlideAny, "3BA", "CBBE", "HIMBO"]);
+        rule.Summary.ShouldBe(Formats.Format(Formats.BodySlideResolves, 2, 3));
+
+        rule.Body = rule.Bodies.Single(b => b.Body == BodyType.ThreeBA);
+        rule.Summary.ShouldBe(Formats.Format(Formats.BodySlideResolves, 1, 3));
+        rule.Physics = rule.PhysicsOptions.Single(p => p.Physics == true);
+        rule.Summary.ShouldBe(Formats.Format(Formats.BodySlideResolves, 2, 3));
+        await rule.Resolve.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => editor.Conflicts.Count(r => r.Picked is null) == 1, "the conflicts resolved").ConfigureAwait(true);
+        Choices(project).Outfits.Select(o => o.Name).ShouldBe(["3BA Hat (Physics)", "3BA Gloves"], ignoreOrder: true);
+        (rule.Body!.Body, rule.CanResolve, rule.Summary).ShouldBe((BodyType.ThreeBA, false, Formats.Format(Formats.BodySlideResolves, 0, 1)));
+
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => editor.Conflicts.All(r => r.Picked is null), "the picks undone").ConfigureAwait(true);
+        rule.CanResolve.ShouldBeTrue();
+        errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
+    });
+
+    [Fact]
     public Task ScrollingThroughConflictsPicksNothingAndShowsEachPick() => Headless.Run(async () =>
     {
         using var errors = Views.BindingErrors.Capture();

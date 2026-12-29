@@ -30,14 +30,8 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     {
         (_change, IsReadOnly) = (actions.Change, readOnly);
         Settings = new(actions, readOnly);
-        SettleTies = ReactiveCommand.Create(() =>
-        {
-            if (_outfits is { } outfits && _layer is { } layer)
-            {
-                List<(OutfitsTied Tie, OutfitId Winner)> winners = [.. Ties.ByModOrder(outfits.Data, outfits.Outfits.Folder, layer.Ties)];
-                _change(c => winners.Aggregate(c, (settled, w) => Ties.Settle(settled, w.Tie, w.Winner)));
-            }
-        });
+        SettleTies = ReactiveCommand.Create(() => Settle(WinnersBy(new(null, null, true))));
+        Rule = new(WinnersBy, Settle);
         Find = ReactiveCommand.Create<TieRow>(row => find([.. (row.Picked is { } picked ? [picked] : row.Outfits).Select(o => o.Id)]));
         _pick = (tie, winner) =>
         {
@@ -170,6 +164,9 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     /// <summary>Picks, for each such file, the outfit of the mod that comes last.</summary>
     public ReactiveCommand<Unit, Unit> SettleTies { get; }
 
+    /// <summary>Picks by body type, physics and mod order.</summary>
+    public TieRuleViewModel Rule { get; }
+
     /// <summary>How many outfits are built as it stands.</summary>
     public string Summary { get; private set; } = "";
 
@@ -197,6 +194,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     {
         Settings.Dispose();
         SettleTies.Dispose();
+        Rule.Dispose();
         Find.Dispose();
         ChooseShown.Dispose();
         LeaveShown.Dispose();
@@ -219,6 +217,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
             _shared = [.. layer.Shared.Select(t => new TieRow(t, tie => _layer is { } shown ? Ties.Winner(shown.Choices, tie) : null, _pick))];
         }
         ShowConflicts();
+        Rule.Show(layer.Shared, layer.Ties.Count);
         Summary = Formats.Format(Formats.BodySlideSummary, layer.Plan.Builds.Count);
         Problems = [.. layer.Plan.Problems.Where(p => p is not OutfitsTied || IsCustom).Select(BodySlideText.Of)];
         Settings.Show(layer);
@@ -285,6 +284,11 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(Conflicts));
         }
     }
+
+    private IReadOnlyList<(OutfitsTied Tie, OutfitId Winner)> WinnersBy(TieRule rule) =>
+        _outfits is { } outfits && _layer is { } layer ? [.. Ties.By(outfits.Data, outfits.Outfits.Folder, layer.Ties, rule)] : [];
+
+    private void Settle(IReadOnlyList<(OutfitsTied Tie, OutfitId Winner)> winners) => _change(c => winners.Aggregate(c, (settled, w) => Ties.Settle(settled, w.Tie, w.Winner)));
 
     private static string Alike(OutfitsTied tie) => string.Join('\n', tie.Outfits.Select(o => $"{o.Id.File}\t{o.Id.Name}").Prepend(tie.Output));
 

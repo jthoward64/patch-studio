@@ -97,6 +97,50 @@ public sealed class BuildPlanTests : IDisposable
         Ties.Grouped(data, kept).ShouldBeSameAs(kept);
     }
 
+    [Theory]
+    [InlineData(null, null, true, "HIMBO Hat")]
+    [InlineData(null, null, false, null)]
+    [InlineData(BodyType.Himbo, null, false, "HIMBO Hat")]
+    [InlineData(BodyType.Unp, null, true, null)]
+    // two mods have one for it
+    [InlineData(BodyType.ThreeBA, null, false, null)]
+    [InlineData(BodyType.ThreeBA, null, true, "3BA Fur Hat")]
+    // both of one mod
+    [InlineData(BodyType.Cbbe, null, true, null)]
+    [InlineData(BodyType.Cbbe, true, false, "CBBE Hat (Physics)")]
+    [InlineData(BodyType.Cbbe, false, false, "CBBE Hat")]
+    // physics does not have one mod win over another
+    [InlineData(BodyType.ThreeBA, true, false, null)]
+    [InlineData(BodyType.ThreeBA, true, true, "3BA Fur Hat")]
+    public void ATieIsSettledByBodyThenPhysicsWithinAModThenModOrder(BodyType? body, bool? physics, bool order, string? winner)
+    {
+        _mods.Sets("Mod", "low.osp", string.Concat(new List<string> { "CBBE Hat", "CBBE Hat (Physics)", "3BA Hat SMP" }.Select(n => BodySlideMods.Set(n, "hat"))));
+        _mods.Sets("Mid", "mid.osp", BodySlideMods.Set("3BA Fur Hat", "hat"));
+        _mods.Sets("High", "high.osp", BodySlideMods.Set("HIMBO Hat", "hat"));
+        var data = _mods.Load("+High\n+Mid\n+Mod\n");
+        var outfits = BodySlideData.Read(data);
+        var tie = new OutfitsTied("l", "meshes/hat", [.. outfits.Outfits.Where(o => o.Output == "meshes/hat")]);
+
+        tie.Outfits.Count.ShouldBe(5);
+        Ties.By(data, outfits.Folder, [tie], new(body, physics, order)).Select(t => t.Winner.Name).ShouldBe(winner is null ? [] : [winner]);
+    }
+
+    [Theory]
+    [InlineData("CBBE Vanilla - Body (Physics)", true)]
+    [InlineData("Dress_HDT-SMP", true)]
+    [InlineData("Darlene_Jacket_Phy", true)]
+    [InlineData("Dress HDTSMP", true)]
+    [InlineData("Robes NoHDT", false)]
+    [InlineData("Robes (No Physics)", false)]
+    [InlineData("Robes non-physics", false)]
+    [InlineData("Metaphysics Robes", null)]
+    [InlineData("Dress", null)]
+    public void AnOutfitsNameTellsItsPhysics(string name, bool? physics)
+    {
+        OutfitPhysics.Of(new("a.osp", name)).ShouldBe(physics);
+        OutfitPhysics.Of(new($"SMP/{name}.osp", "Dress")).ShouldBe(physics);
+    }
+
     [Fact]
     public void ABodyTypeHasItsOutfitsBuiltThoughNoGroupHasThemAndSharesFilesAsGroupsDo()
     {

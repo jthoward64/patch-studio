@@ -17,6 +17,8 @@ PatchStudio, so you do not need to install them.
 4. If you use a mod which changes body shapes in game, such as RaceMenu or OBody, tick **Build morphs**.
 5. If there is a number on the **Conflicts** tab, some outfits build the same file. Open the tab and choose which outfit
    to use for each file. **Use Mod Order** chooses for you, using the outfit from the last mod in your mod order.
+   If your mods have outfits for several bodies, click **Resolve by Body** instead and choose your **Body type**, and
+   whether you want physics. It shows how many conflicts it can resolve before you click **Resolve**.
    Files you have already chosen an outfit for stay in the list, so you can change your mind later, or tick **Unresolved
    only** to hide them. The magnifying glass selects the outfit so you can look at it in the 3D view.
 6. Right-click the layer and choose **Build**.

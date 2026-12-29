@@ -1,0 +1,37 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:PatchStudio.Resources"
+             xmlns:vm="using:PatchStudio.ViewModels.BodySlide"
+             x:Class="PatchStudio.Views.BodySlide.TieRuleView"
+             x:DataType="vm:TieRuleViewModel">
+  <StackPanel Spacing="8" MinWidth="260">
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+      <TextBlock Text="{x:Static res:Strings.OutfitBody}" VerticalAlignment="Center" />
+      <ComboBox Name="Body" Grid.Column="1" ItemsSource="{Binding Bodies}" SelectedItem="{Binding Body}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.OutfitBody}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:BodyOption">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <TextBlock Grid.Row="1" Text="{x:Static res:Strings.BodySlidePhysics}" VerticalAlignment="Center" />
+      <ComboBox Name="Physics" Grid.Row="1" Grid.Column="1" ItemsSource="{Binding PhysicsOptions}" SelectedItem="{Binding Physics}" HorizontalAlignment="Stretch"
+                ToolTip.Tip="{x:Static res:Strings.BodySlidePhysicsTip}" AutomationProperties.Name="{x:Static res:Strings.BodySlidePhysics}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PhysicsOption">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+    <CheckBox Name="ThenModOrder" IsChecked="{Binding ThenModOrder}" Content="{x:Static res:Strings.BodySlideThenModOrder}" ToolTip.Tip="{x:Static res:Strings.BodySlideThenModOrderTip}" />
+    <DockPanel>
+      <Button Name="Resolve" DockPanel.Dock="Right" IsEnabled="{Binding CanResolve}" Content="{x:Static res:Strings.BodySlideResolve}" Command="{Binding Resolve}" />
+      <TextBlock Name="Summary" Classes="secondary" Text="{Binding Summary}" VerticalAlignment="Center" />
+    </DockPanel>
+  </StackPanel>
+</UserControl>

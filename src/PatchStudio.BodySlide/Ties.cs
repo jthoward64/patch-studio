@@ -63,25 +63,36 @@ public static class Ties
         return choices.Outfits.IsSubsetOf(grouped) ? choices : choices with { Outfits = choices.Outfits.Where(grouped.Contains).ToHashSet() };
     }
 
-    /// <summary>The outfit of each tie whose project file is from the mod that wins over the others', as it would for a file they share; a tie within one
-    /// mod is left out.</summary>
+    /// <summary>The outfit of each tie a rule comes down to; a tie it leaves several of, or none, is left out.</summary>
     /// <param name="data">The modlist's data.</param>
     /// <param name="folder">The folder BodySlide keeps its projects in.</param>
     /// <param name="ties">The ties.</param>
-    public static IEnumerable<(OutfitsTied Tie, OutfitId Winner)> ByModOrder(GameData data, string folder, IEnumerable<OutfitsTied> ties)
+    /// <param name="rule">The rule.</param>
+    public static IEnumerable<(OutfitsTied Tie, OutfitId Winner)> By(GameData data, string folder, IEnumerable<OutfitsTied> ties, TieRule rule)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(ties);
+        ArgumentNullException.ThrowIfNull(rule);
         var order = data.Source.Layers.Index().ToDictionary(l => l.Item.Root, l => l.Index, StringComparer.Ordinal);
-        int At(OutfitId id) =>
+        // the mod its project file is from, higher for one that wins over others
+        int ModOf(OutfitId id) =>
             data.TryGet($"{folder}/SliderSets/{id.File}", out var file) && file.Source.Value is DataFile loose ? order.GetValueOrDefault(loose.Layer.Root, -1) : -1;
         foreach (var tie in ties)
         {
-            var highest = tie.Outfits.GroupBy(o => At(o.Id)).MaxBy(g => g.Key)!.ToList();
-            if (highest.Count == 1)
+            var mods = tie.Outfits.Where(o => rule.Body is null || o.Body == rule.Body).Select(o => o.Id).GroupBy(ModOf);
+            var left = (rule.Physics is { } physics ? mods.Select(m => (m.Key, Outfits: Nearest(m, physics))) : mods.Select(m => (m.Key, Outfits: m.ToList()))).ToList();
+            if (rule.ModOrder && left.Count > 1)
             {
-                yield return (tie, highest[0].Id);
+                left = [left.MaxBy(m => m.Key)];
+            }
+            if (left is [{ Outfits: [var winner] }])
+            {
+                yield return (tie, winner);
             }
         }
     }
+
+    // those that say so, else those that say nothing, else the opposite
+    private static List<OutfitId> Nearest(IEnumerable<OutfitId> outfits, bool physics) =>
+        [.. outfits.GroupBy(o => OutfitPhysics.Of(o) is { } has ? has == physics ? 0 : 2 : 1).MinBy(g => g.Key)!];
 }

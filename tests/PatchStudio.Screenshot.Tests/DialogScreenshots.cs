@@ -216,6 +216,7 @@ public sealed class DialogScreenshots
             Shots.Save(window, $"bodyslide-{page}-{theme}");
         }
         window.Close();
+        await Show(new Window { SizeToContent = SizeToContent.WidthAndHeight, Content = new Border { Padding = new(12), Child = new TieRuleView { DataContext = editor.Rule } } }, $"bodyslide-resolve-{theme}", theme).ConfigureAwait(true);
     });
 
     [Theory]

@@ -8043,4 +8043,37 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="OutfitBody" xml:space="preserve">
     <value>Tipo de cuerpo</value>
   </data>
+  <data name="BodySlideResolveBy" xml:space="preserve">
+    <value>Resolver por _cuerpo</value>
+  </data>
+  <data name="BodySlideResolveByTip" xml:space="preserve">
+    <value>Elegir atuendos por tipo de cuerpo, física y orden de mods</value>
+  </data>
+  <data name="BodySlideAny" xml:space="preserve">
+    <value>Cualquiera</value>
+  </data>
+  <data name="BodySlidePhysics" xml:space="preserve">
+    <value>Física</value>
+  </data>
+  <data name="BodySlidePhysicsWith" xml:space="preserve">
+    <value>Con física</value>
+  </data>
+  <data name="BodySlidePhysicsWithout" xml:space="preserve">
+    <value>Sin física</value>
+  </data>
+  <data name="BodySlidePhysicsTip" xml:space="preserve">
+    <value>Decide entre versiones del mismo mod, según sus nombres</value>
+  </data>
+  <data name="BodySlideThenModOrder" xml:space="preserve">
+    <value>Después, usar el orden de mods</value>
+  </data>
+  <data name="BodySlideThenModOrderTip" xml:space="preserve">
+    <value>Si quedan varios atuendos, elige el del mod que va último</value>
+  </data>
+  <data name="BodySlideResolves" xml:space="preserve">
+    <value>Resuelve {0} de {1}</value>
+  </data>
+  <data name="BodySlideResolve" xml:space="preserve">
+    <value>_Resolver</value>
+  </data>
 </root>

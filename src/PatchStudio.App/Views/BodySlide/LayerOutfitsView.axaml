@@ -93,6 +93,13 @@ SPDX-License-Identifier: GPL-3.0-only
             <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.BodySlideNoConflicts}" TextWrapping="Wrap" IsVisible="{Binding !HasShared}" />
             <DockPanel DockPanel.Dock="Top" IsVisible="{Binding HasShared}" Margin="0,0,0,6" HorizontalSpacing="{StaticResource ToolbarSpacing}">
               <Button Name="Settle" DockPanel.Dock="Right" IsEnabled="{Binding HasConflicts}" Content="{x:Static res:Strings.BodySlideSettle}" ToolTip.Tip="{x:Static res:Strings.BodySlideSettleTip}" Command="{Binding SettleTies}" />
+              <Button Name="ResolveBy" DockPanel.Dock="Right" IsEnabled="{Binding HasConflicts}" Content="{x:Static res:Strings.BodySlideResolveBy}" ToolTip.Tip="{x:Static res:Strings.BodySlideResolveByTip}">
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedRight">
+                    <local:TieRuleView DataContext="{Binding Rule}" />
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
               <CheckBox Name="OnlyUnsettled" DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding OnlyUnsettled}" Content="{x:Static res:Strings.BodySlideUnresolved}" />
               <TextBlock Text="{x:Static res:Strings.BodySlideConflictsIntro}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </DockPanel>

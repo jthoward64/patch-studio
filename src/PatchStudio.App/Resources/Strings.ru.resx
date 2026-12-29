@@ -8043,4 +8043,37 @@
   <data name="OutfitBody" xml:space="preserve">
     <value>Тип тела</value>
   </data>
+  <data name="BodySlideResolveBy" xml:space="preserve">
+    <value>Решить по _телу</value>
+  </data>
+  <data name="BodySlideResolveByTip" xml:space="preserve">
+    <value>Выбрать наряды по типу тела, физике и порядку модов</value>
+  </data>
+  <data name="BodySlideAny" xml:space="preserve">
+    <value>Любой вариант</value>
+  </data>
+  <data name="BodySlidePhysics" xml:space="preserve">
+    <value>Физика</value>
+  </data>
+  <data name="BodySlidePhysicsWith" xml:space="preserve">
+    <value>С физикой</value>
+  </data>
+  <data name="BodySlidePhysicsWithout" xml:space="preserve">
+    <value>Без физики</value>
+  </data>
+  <data name="BodySlidePhysicsTip" xml:space="preserve">
+    <value>Выбирает между версиями из одного мода по их названиям</value>
+  </data>
+  <data name="BodySlideThenModOrder" xml:space="preserve">
+    <value>Затем по порядку модов</value>
+  </data>
+  <data name="BodySlideThenModOrderTip" xml:space="preserve">
+    <value>Если осталось несколько нарядов, выбрать из мода, стоящего последним</value>
+  </data>
+  <data name="BodySlideResolves" xml:space="preserve">
+    <value>Решит {0} из {1}</value>
+  </data>
+  <data name="BodySlideResolve" xml:space="preserve">
+    <value>_Решить</value>
+  </data>
 </root>

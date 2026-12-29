@@ -8097,4 +8097,37 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="OutfitBody" xml:space="preserve">
     <value>Body type</value>
   </data>
+  <data name="BodySlideResolveBy" xml:space="preserve">
+    <value>Resolve by _Body</value>
+  </data>
+  <data name="BodySlideResolveByTip" xml:space="preserve">
+    <value>Pick outfits by body type, physics and mod order</value>
+  </data>
+  <data name="BodySlideAny" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="BodySlidePhysics" xml:space="preserve">
+    <value>Physics</value>
+  </data>
+  <data name="BodySlidePhysicsWith" xml:space="preserve">
+    <value>With physics</value>
+  </data>
+  <data name="BodySlidePhysicsWithout" xml:space="preserve">
+    <value>Without physics</value>
+  </data>
+  <data name="BodySlidePhysicsTip" xml:space="preserve">
+    <value>Decides between versions from the same mod, by their names</value>
+  </data>
+  <data name="BodySlideThenModOrder" xml:space="preserve">
+    <value>Then use mod order</value>
+  </data>
+  <data name="BodySlideThenModOrderTip" xml:space="preserve">
+    <value>If several outfits are left, pick the one from the mod that comes last</value>
+  </data>
+  <data name="BodySlideResolves" xml:space="preserve">
+    <value>Resolves {0} of {1}</value>
+  </data>
+  <data name="BodySlideResolve" xml:space="preserve">
+    <value>_Resolve</value>
+  </data>
 </root>

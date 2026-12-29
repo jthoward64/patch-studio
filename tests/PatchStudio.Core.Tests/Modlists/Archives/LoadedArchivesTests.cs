@@ -59,4 +59,22 @@ public sealed class LoadedArchivesTests
 
         archives.Select(a => a.Path).ShouldBe(["C - Long Name.bsa", "C - Long Name - Textures.bsa"]);
     }
+
+    [Theory]
+    [InlineData("Fallout4 - Meshes.ba2", new[] { "Fallout4 - Meshes.ba2", "Fallout4 - Other.ba2" })]
+    [InlineData("Fallout4 - Meshes.ba2, Fallout4 - Nvflex.ba2", new[] { "Fallout4 - Meshes.ba2", "Fallout4 - Nvflex.ba2", "Fallout4 - Other.ba2" })]
+    public void TheArchiveOfFallout4sFlexDebrisIsLoadedOnlyWhenTheIniListsIt(string listed, string[] loaded)
+    {
+        using var tree = new TempTree();
+        TestPlugins.Write(tree, "game/Data/Fallout4.esm");
+        foreach (var archive in new[] { "Fallout4 - Meshes.ba2", "Fallout4 - Nvflex.ba2", "Fallout4 - Other.ba2" })
+        {
+            tree.File("game/Data/" + archive);
+        }
+        tree.File("game/Fallout4_Default.ini", $"[Archive]\nsResourceArchiveList={listed}\n");
+        var source = DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.File("plugins.txt", ""), tree.Path("inis"));
+        var loose = DataFileIndex.Build(source);
+
+        LoadedArchives.Select(source, loose, PluginLoadOrder.Build(source, loose)).Select(a => a.Path).ShouldBe(loaded);
+    }
 }

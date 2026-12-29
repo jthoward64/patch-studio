@@ -12,6 +12,9 @@ namespace PatchStudio.Core.Modlists.Archives;
 /// <summary>Which archives the game loads, lowest priority first.</summary>
 internal static class LoadedArchives
 {
+    // the game opens it only with bNVFlexEnable on, which is off by default
+    private const string Flex = "Fallout4 - Nvflex.ba2";
+
     /// <returns>Archives listed in the game's INIs, then each active plugin's archives in load order.</returns>
     public static List<DataFile> Select(DataSource source, DataFileIndex loose, PluginLoadOrder order)
     {
@@ -25,6 +28,7 @@ internal static class LoadedArchives
         var fromIni = IniArchives(source).Where(available.ContainsKey).Select(name => available[name]);
         var fromPlugins = order.Active.SelectMany(plugin => byPlugin[plugin.ModKey.Name]
             .Where(a => Archive.IsApplicable(source.Release, plugin.ModKey, new FileName(a.Path)))
+            .Where(a => !a.Path.Equals(Flex, StringComparison.OrdinalIgnoreCase))
             .OrderBy(a => ArchiveNames.Suffix(a.Path, plugin.ModKey.Name), ArchiveSuffixOrder.Instance));
         return [.. fromIni.Concat(fromPlugins).DistinctBy(a => a.Path, StringComparer.OrdinalIgnoreCase)];
     }

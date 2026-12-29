@@ -6511,6 +6511,12 @@
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}：{2} 個地形區塊中有 {1} 個被略過，因為未安裝對應的地形 LOD 貼圖</value>
   </data>
+  <data name="EasyLodF4MissingTextures" xml:space="preserve">
+    <value>未安裝的 LOD 貼圖：{0}</value>
+  </data>
+  <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
+    <value>使用這些貼圖的物件部分已被略過。請安裝或啟用包含它們的模組（例如 TexGen 輸出），然後重新建置圖層。</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>草地快取(_G)…</value>
   </data>

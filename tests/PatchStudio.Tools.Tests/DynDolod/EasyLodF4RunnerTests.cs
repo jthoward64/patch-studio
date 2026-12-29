@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Projects;
+using PatchStudio.DynDolod;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
 using PatchStudio.ViewModels.DynDolod;
@@ -70,6 +71,17 @@ public sealed class EasyLodF4RunnerTests
         Problems().ShouldContain(tree.Path("gone.fos"));
         File.Exists(Made()).ShouldBeTrue();
     });
+
+    [Fact]
+    public void TexturesThatAreNotInstalledAreOneRowThatListsThem()
+    {
+        static NoticeRow[] Rows(params string[] missing) => [.. LodRunner.Made(new LodOutcome(null!, 5, [], []) { Missing = missing }, "LOD", Formats.EasyLodF4NoticeIntro).Notice?.Rows ?? []];
+
+        Rows().ShouldBeEmpty();
+        var row = Rows("textures/lod/a.dds", "textures/lod/b.dds").ShouldHaveSingleItem();
+        (row.Text, row.Help).ShouldBe(("LOD textures not installed: 2", Strings.EasyLodF4MissingTexturesHelp));
+        row.Details.ShouldBe(["textures/lod/a.dds", "textures/lod/b.dds"]);
+    }
 
     [Fact]
     public Task OnlyFallout4OffersIt() => Headless.Run(async () =>

@@ -52,6 +52,7 @@ internal static class LodRunner
             .. outcome.LeftOut.Select(m => new NoticeRow(Formats.Format(Formats.LodLeftOut, m))),
             .. outcome.Skipped.Select(w => new NoticeRow(Formats.Format(Formats.GrassSkipped, w))),
             .. outcome.Bare.Select(b => new NoticeRow(Formats.Format(Formats.EasyLodF4Bare, b.World, b.Tiles, b.Of))),
+            .. outcome.Missing.Count == 0 ? Array.Empty<NoticeRow>() : [new NoticeRow(Formats.Format(Formats.EasyLodF4MissingTextures, outcome.Missing.Count), Strings.EasyLodF4MissingTexturesHelp, Details: outcome.Missing)],
             .. outcome.Unread.Select(p => new NoticeRow(p)),
             .. outcome.Undrawn.Select(t => new NoticeRow(Formats.Format(Formats.LodliteUndrawn, t))),
             .. LodMessageGroups.Of(outcome.Messages).Select(Row),

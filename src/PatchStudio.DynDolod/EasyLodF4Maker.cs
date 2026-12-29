@@ -79,6 +79,7 @@ public sealed partial class EasyLodF4Maker(ProjectSession session, string cache)
         return outcome with
         {
             Bare = [.. reply!.Skipped.Select(s => new BareTerrain(s.World, s.Tiles, s.Of))],
+            Missing = reply.Missing,
             Step = followed is null ? outcome.Step : outcome.Step with { Run = outcome.Step.Run with { Settings = new Dictionary<string, object>(outcome.Step.Run.Settings, StringComparer.Ordinal) { [SaveRead] = followed } } },
         };
     }

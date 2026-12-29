@@ -24,6 +24,9 @@ public sealed record LodOutcome(GeneratedStep Step, int Files, IReadOnlyList<str
     /// <summary>The worlds whose terrain is not whole.</summary>
     public IReadOnlyList<BareTerrain> Bare { get; init; } = [];
 
+    /// <summary>The textures of objects that are not installed, by path in the data folder; the parts using them are left out.</summary>
+    public IReadOnlyList<string> Missing { get; init; } = [];
+
     /// <summary>The page DynDOLOD wrote of its messages, kept with the layer until its next run; null when it wrote none.</summary>
     public string? Summary { get; init; }
 

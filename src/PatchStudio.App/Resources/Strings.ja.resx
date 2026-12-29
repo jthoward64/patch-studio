@@ -6511,6 +6511,12 @@
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: {2} 個中 {1} 個の地形タイルを省略しました。対応する地形 LOD テクスチャがありません</value>
   </data>
+  <data name="EasyLodF4MissingTextures" xml:space="preserve">
+    <value>インストールされていない LOD テクスチャ: {0}</value>
+  </data>
+  <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
+    <value>これらを使うオブジェクトの部分は省略されました。TexGen の出力など、テクスチャを含む MOD をインストールするか有効にしてから、レイヤーをもう一度ビルドしてください。</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>草キャッシュ(_G)…</value>
   </data>

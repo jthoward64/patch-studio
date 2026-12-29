@@ -99,6 +99,8 @@ int patchstudio_build_lod(int32_t pluginCount,
 			told(to, PATCHSTUDIO_LOD_FOLDER, path.c_str(), 0, 0);
 		for (const auto& [world, tiles, of] : result.withoutTerrainTexture)
 			told(to, PATCHSTUDIO_LOD_SKIPPED, world.c_str(), static_cast<int32_t>(tiles), static_cast<int32_t>(of));
+		for (const auto& path : result.missingTextures)
+			told(to, PATCHSTUDIO_LOD_MISSING, path.c_str(), 0, 0);
 		*made = {static_cast<int32_t>(result.terrainTiles), static_cast<int32_t>(result.objectTiles), static_cast<int32_t>(last.writtenCount()),
 				 static_cast<int32_t>(last.keptCount()), static_cast<int32_t>(removed)};
 		std::fflush(stdout);

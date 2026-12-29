@@ -13,10 +13,11 @@ namespace PatchStudio.Lod.Helper;
 /// <param name="Kept">How many files of an earlier run still stand.</param>
 /// <param name="Removed">How many of its files went.</param>
 /// <param name="Skipped">The worlds with terrain tiles left out, as no texture is installed for them.</param>
+/// <param name="Missing">The textures of objects that are not installed, by path in the data folder; the parts using them are left out.</param>
 /// <param name="Files">The files of the data folder it looked for, there or not, by path in it.</param>
 /// <param name="Folders">The folders whose files it listed.</param>
 internal sealed record LodReply(
-    string? Problem, int TerrainTiles, int ObjectTiles, int Written, int Kept, int Removed, IReadOnlyList<SkippedTerrain> Skipped, IReadOnlyList<string> Files, IReadOnlyList<string> Folders);
+    string? Problem, int TerrainTiles, int ObjectTiles, int Written, int Kept, int Removed, IReadOnlyList<SkippedTerrain> Skipped, IReadOnlyList<string> Missing, IReadOnlyList<string> Files, IReadOnlyList<string> Folders);
 
 /// <param name="World">Its editor ID.</param>
 /// <param name="Tiles">How many were left out.</param>

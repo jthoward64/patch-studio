@@ -138,6 +138,22 @@ public sealed class EasyLodF4MakerTests : IDisposable
     }
 
     [Fact]
+    public void TexturesThatAreNotInstalledAreToldOfAlsoWhenNothingChanged()
+    {
+        var session = Open();
+        Build(session).Missing.ShouldBeEmpty();
+
+        File.Delete(_tree.Path("game/Data/World - Textures.ba2"));
+        session = Open(session.Project);
+        Build(session).Missing.ShouldBe(["textures/lod/rock_d.dds"]);
+        Build(session).Missing.ShouldBe(["textures/lod/rock_d.dds"]);
+        Said().ShouldNotContain("rebuilt");
+
+        Game(farBox: 1000);
+        Build(Open(session.Project)).Missing.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ASaveCountsByWhatItHolds()
     {
         var save = _tree.File("saves/one.fos", "no save");

@@ -30,9 +30,11 @@ struct patchstudio_lod_settings {
 constexpr int32_t PATCHSTUDIO_LOD_FILE = 0;
 constexpr int32_t PATCHSTUDIO_LOD_FOLDER = 1;
 constexpr int32_t PATCHSTUDIO_LOD_SKIPPED = 2;
+constexpr int32_t PATCHSTUDIO_LOD_MISSING = 3;
 
-// Told of a file or folder looked at, by data path, there or not, or of a world with terrain tiles left out as no
-// texture is installed for them; the text is good only until it returns.
+// Told of a file or folder looked at, by data path, there or not, of a world with terrain tiles left out as no texture is
+// installed for them, or of a texture that is not installed, whose parts of objects are left out; the text is good only
+// until it returns.
 //
 // tiles, of:  how many tiles were left out, and of how many
 extern "C" typedef void (*patchstudio_lod_told)(void* to, int32_t kind, const char* text, int32_t tiles, int32_t of);

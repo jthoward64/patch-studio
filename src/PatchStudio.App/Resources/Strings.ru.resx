@@ -6511,6 +6511,12 @@
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: пропущено участков рельефа: {1} из {2}, так как для них не установлена текстура LOD рельефа</value>
   </data>
+  <data name="EasyLodF4MissingTextures" xml:space="preserve">
+    <value>Не установлено текстур LOD: {0}</value>
+  </data>
+  <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
+    <value>Части объектов, которые их используют, пропущены. Установите или включите мод, из которого они взяты, например результат TexGen, и соберите слой заново.</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>_Кэш травы…</value>
   </data>

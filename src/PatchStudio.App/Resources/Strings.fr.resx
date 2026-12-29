@@ -6511,6 +6511,12 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0} : {1} tuiles de terrain sur {2} omises, car aucune texture de LOD de terrain n'est installée pour elles</value>
   </data>
+  <data name="EasyLodF4MissingTextures" xml:space="preserve">
+    <value>Textures de LOD non installées : {0}</value>
+  </data>
+  <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
+    <value>Les parties d'objets qui les utilisent ont été omises. Installez ou activez le mod dont elles proviennent, par exemple votre sortie de TexGen, puis générez à nouveau le calque.</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>Cache d’_herbe…</value>
   </data>

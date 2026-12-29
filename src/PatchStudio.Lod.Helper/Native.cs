@@ -14,7 +14,7 @@ internal static partial class Native
 {
     public static unsafe LodReply Build(Fallout4LodRequest request)
     {
-        var told = new Looked([], [], []);
+        var told = new Looked([], [], [], []);
         var problem = new byte[4096];
         var settings = Of(request.Settings);
         var to = GCHandle.Alloc(told);
@@ -28,7 +28,7 @@ internal static partial class Native
                 in settings, &Told, GCHandle.ToIntPtr(to), out var made, problem, problem.Length);
             return new(
                 failed == 0 ? null : Encoding.UTF8.GetString(problem.AsSpan(0, Array.IndexOf(problem, (byte)0))),
-                made.TerrainTiles, made.ObjectTiles, made.Written, made.Kept, made.Removed, told.Skipped, told.Files, told.Folders);
+                made.TerrainTiles, made.ObjectTiles, made.Written, made.Kept, made.Removed, told.Skipped, told.Missing, told.Files, told.Folders);
         }
         finally
         {
@@ -67,13 +67,16 @@ internal static partial class Native
             case 1:
                 looked.Folders.Add(named.Replace('\\', '/'));
                 break;
+            case 3:
+                looked.Missing.Add(named.Replace('\\', '/'));
+                break;
             default:
                 looked.Skipped.Add(new(named, tiles, of));
                 break;
         }
     }
 
-    private sealed record Looked(List<string> Files, List<string> Folders, List<SkippedTerrain> Skipped);
+    private sealed record Looked(List<string> Files, List<string> Folders, List<SkippedTerrain> Skipped, List<string> Missing);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Settings

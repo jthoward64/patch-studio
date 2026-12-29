@@ -6511,6 +6511,12 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: {1} de {2} piezas de terreno omitidas, porque no hay ninguna textura LOD de terreno instalada para ellas</value>
   </data>
+  <data name="EasyLodF4MissingTextures" xml:space="preserve">
+    <value>Texturas LOD sin instalar: {0}</value>
+  </data>
+  <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
+    <value>Se omitieron las partes de los objetos que las usan. Instala o activa el mod del que proceden, por ejemplo, tu salida de TexGen, y vuelve a generar la capa.</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>Caché de _hierba…</value>
   </data>

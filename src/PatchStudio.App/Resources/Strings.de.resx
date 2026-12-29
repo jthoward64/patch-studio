@@ -6511,6 +6511,12 @@ Der Code dort kann schon beim Bauen alles tun, was Sie auf diesem Computer tun k
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: {1} von {2} Geländekacheln ausgelassen, da für sie keine LOD-Geländetextur installiert ist</value>
   </data>
+  <data name="EasyLodF4MissingTextures" xml:space="preserve">
+    <value>Nicht installierte LOD-Texturen: {0}</value>
+  </data>
+  <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
+    <value>Die Teile von Objekten, die sie verwenden, wurden ausgelassen. Installieren oder aktivieren Sie die Mod, aus der sie stammen, etwa Ihre TexGen-Ausgabe, und bauen Sie die Ebene dann neu.</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>_Grascache…</value>
   </data>

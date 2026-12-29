@@ -6580,6 +6580,12 @@ The code there can do anything you can do on this computer, already while it is 
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: {1} of {2} terrain tiles left out, as no terrain LOD texture is installed for them</value>
   </data>
+  <data name="EasyLodF4MissingTextures" xml:space="preserve">
+    <value>LOD textures not installed: {0}</value>
+  </data>
+  <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
+    <value>The parts of objects that use them were left out. Install or enable the mod they are from, such as your TexGen output, then build the layer again.</value>
+  </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>_Grass Cache…</value>
   </data>

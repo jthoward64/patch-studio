@@ -11,8 +11,7 @@
 using namespace lodlite;
 namespace fs = std::filesystem;
 
-namespace {
-uint64_t StampOf(const fs::path& file, int64_t written, std::string_view name) {
+uint64_t GivenFiles::StampOf(const fs::path& file, int64_t written, std::string_view name) {
 	std::error_code error;
 	const uint64_t size = fs::file_size(file, error);
 	if (written == 0)
@@ -20,14 +19,13 @@ uint64_t StampOf(const fs::path& file, int64_t written, std::string_view name) {
 	// never 0, which means there is no such file
 	return Fnv().str(name).add(size).add(written).h | 1;
 }
-}
 
 void GivenFiles::AddLoose(std::string_view path, fs::path real, int64_t written) {
 	loose.insert_or_assign(vfs::normalizePath(path), Loose{std::move(real), written});
 }
 
 bool GivenFiles::AddArchive(const fs::path& path) {
-	auto opened = vfs::Ba2::open(path);
+	auto opened = GameArchive::open(path);
 	if (!opened)
 		return false;
 	const auto index = static_cast<uint32_t>(archives.size());

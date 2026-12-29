@@ -1,0 +1,8 @@
+{
+  "dependencies": [
+    "directxtex",
+    "lz4",
+    "nlohmann-json",
+    "zlib"
+  ]
+}

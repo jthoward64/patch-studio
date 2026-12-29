@@ -3,7 +3,8 @@
   <!-- SPDX-License-Identifier: GPL-3.0-only -->
   <!--
     compiles the CMake project in $(NativeSource) and ships its library, $(NativeName), beside the assembly;
-    built again when a file in it or in NativeInput changes; one with a vcpkg.json gets its libraries from the vcpkg that VCPKG_ROOT names
+    built again when a file in it or in NativeInput changes; one with a vcpkg.json gets its libraries from the vcpkg that VCPKG_ROOT names;
+    the libraries it loads that its build puts beside it, NativeBeside, are shipped too
   -->
   <PropertyGroup>
     <NativeBuild>$(MSBuildProjectDirectory)\obj\native</NativeBuild>
@@ -29,6 +30,7 @@
   <Target Name="ShipNative" AfterTargets="BuildNative" BeforeTargets="AssignTargetPaths">
     <ItemGroup>
       <None Include="$(NativeLibrary)" Link="$([System.IO.Path]::GetFileName('$(NativeLibrary)'))" CopyToOutputDirectory="PreserveNewest" />
+      <None Include="@(NativeBeside->'$(NativeBuild)/%(Identity)')" Link="%(NativeBeside.Identity)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
 </Project>

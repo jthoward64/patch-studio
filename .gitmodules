@@ -34,3 +34,8 @@
 [submodule "external/dxvk"]
 	path = external/dxvk
 	url = https://github.com/doitsujin/dxvk.git
+	ignore = untracked
+[submodule "lodlite"]
+	path = external/lodlite
+	url = https://github.com/jthoward64/lodlite.git
+	branch = linux-library

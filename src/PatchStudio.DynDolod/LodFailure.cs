@@ -24,6 +24,9 @@ public enum LodFailure
     /// <summary>The save it is to follow is gone.</summary>
     NoSave,
 
+    /// <summary>There is no graphics card it can draw with.</summary>
+    NoGraphics,
+
     /// <summary>The drive is full.</summary>
     NoRoom,
 }

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NativeName>patchstudio-lod-skyrim</NativeName>
+    <NativeSource>$(MSBuildThisFileDirectory)..\PatchStudio.Lod.Skyrim.Native</NativeSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PatchStudio.Lod.Helper" />
+  </ItemGroup>
+  <ItemGroup>
+    <NativeInput Include="..\PatchStudio.Lod.Native\**\*" />
+    <NativeInput Include="..\..\external\lodlite\CMakeLists.txt;..\..\external\lodlite\src\**\*;..\..\external\lodlite\third_party\**\*" />
+    <NativeInput Include="..\..\external\PGPatcher\external\nifly\src\**\*;..\..\external\PGPatcher\external\nifly\include\**\*" />
+  </ItemGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <NativeInput Include="..\..\external\dxvk\meson.build;..\..\external\dxvk\src\**\*" />
+    <NativeBeside Include="libdxvk_d3d11.so.0;libdxvk_dxgi.so.0" />
+  </ItemGroup>
+  <Import Project="..\..\build\NativeLibrary.targets" />
+</Project>

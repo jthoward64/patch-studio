@@ -7,17 +7,23 @@
   <ItemGroup>
     <Compile Include="..\PatchStudio.Lod.Helper\Fallout4LodRequest.cs" Link="Helper\Fallout4LodRequest.cs" />
     <Compile Include="..\PatchStudio.Lod.Helper\LodReply.cs" Link="Helper\LodReply.cs" />
+    <Compile Include="..\PatchStudio.Lod.Skyrim\SkyrimLodRequest.cs" Link="Helper\SkyrimLodRequest.cs" />
+    <Compile Include="..\PatchStudio.Lod.Skyrim\SkyrimLodReply.cs" Link="Helper\SkyrimLodReply.cs" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PatchStudio.Core.Tests" />
   </ItemGroup>
-  <!-- a layer is stale once EasyLODF4's commit changes -->
-  <Target Name="StampEasyLodF4" BeforeTargets="GetAssemblyAttributes">
+  <!-- a layer is stale once its generator's commit changes -->
+  <Target Name="StampGenerators" BeforeTargets="GetAssemblyAttributes">
     <Exec Command="git rev-parse HEAD" WorkingDirectory="$(MSBuildThisFileDirectory)..\..\external\EasyLODF4" ConsoleToMSBuild="true" StandardOutputImportance="low">
       <Output TaskParameter="ConsoleOutput" PropertyName="EasyLodF4Commit" />
     </Exec>
+    <Exec Command="git rev-parse HEAD" WorkingDirectory="$(MSBuildThisFileDirectory)..\..\external\lodlite" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="LodliteCommit" />
+    </Exec>
     <ItemGroup>
       <AssemblyMetadata Include="EasyLODF4" Value="$(EasyLodF4Commit)" />
+      <AssemblyMetadata Include="lodlite" Value="$(LodliteCommit)" />
     </ItemGroup>
   </Target>
 </Project>

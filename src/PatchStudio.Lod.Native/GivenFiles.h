@@ -3,8 +3,9 @@
 
 #pragma once
 
+#include "GameArchive.h"
+
 #include "vfs/AssetSource.h"
-#include "vfs/Ba2.h"
 
 #include <filesystem>
 #include <map>
@@ -31,16 +32,17 @@ public:
 	std::set<std::string> LookedAt() const;
 	std::set<std::string> Listed() const;
 
-private:
+protected:
 	struct Loose {
 		std::filesystem::path real;
 		int64_t written;
 	};
 	struct Archive {
-		lodlite::vfs::Ba2 files;
+		GameArchive files;
 		uint64_t stamp;
 	};
 
+	static uint64_t StampOf(const std::filesystem::path& file, int64_t written, std::string_view name);
 	std::string Look(std::string_view path) const;
 
 	std::unordered_map<std::string, Loose> loose;

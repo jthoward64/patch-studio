@@ -130,7 +130,7 @@ public sealed class LodHelperTests : IDisposable
         _worlds.Clear();
         var (output, run) = (_tree.Dir("out"), _tree.Dir($"runs/{Guid.NewGuid():N}"));
         return LodHelper.Run(
-            new([new("Test.esm", _tree.Path("Test.esm"))], _files, _archives, output, _tree.Dir("cache"), save, worlds ?? [], settings ?? new()),
+            new Fallout4LodRequest([new("Test.esm", _tree.Path("Test.esm"))], _files, _archives, output, _tree.Dir("cache"), save, worlds ?? [], settings ?? new()),
             run, _worlds.Add, null, _log, TestContext.Current.CancellationToken);
     }
 

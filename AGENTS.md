@@ -34,9 +34,12 @@ build tools are found with vswhere). previsibine's source is one too, built with
 makes precombines and previs; a rustup without a default toolchain is given stable. After bumping it, run
 `build/flatpak/generate-cargo-sources.py`, which rewrites the Flatpak's crate sources and, through cargo-about, the
 crates' notices in `build/notices/crates`. EasyLODF4's source is one too, built with CMake and vcpkg, and nifly from
-PGPatcher's submodule, into the library that makes Fallout 4's LOD. LOOT's Skyrim SE and Fallout 4 masterlists and its
-prelude are submodules too (`external/loot-*`), from which the build derives a table of Bash tags: it fails on a tag or
-condition it cannot read, so bump them only on purpose and review what the bump brings.
+PGPatcher's submodule, into the library that makes Fallout 4's LOD. lodlite's source is one too, built the same way into
+the library that makes Skyrim's; on Linux it draws trees through DXVK, a submodule with submodules of its own, which needs
+Meson, Ninja and glslang. A layer names the version of lodlite's SKSE plugin it needs from `kVersion` in
+`external/lodlite/src/lod/Build.h`, so bump lodlite only to a released version. LOOT's Skyrim SE and Fallout 4
+masterlists and its prelude are submodules too (`external/loot-*`), from which the build derives a table of Bash tags: it
+fails on a tag or condition it cannot read, so bump them only on purpose and review what the bump brings.
 
 Warnings are errors, with `AnalysisLevel` `latest-all` and code style enforced in the build. Fix the code rather than
 suppressing; a genuinely inapplicable rule gets a narrowly scoped suppression with a reason.

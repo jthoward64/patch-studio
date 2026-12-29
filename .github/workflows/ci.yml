@@ -47,6 +47,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y fuse3
+      # DXVK is built with Meson, and the LOD generators need the C++23 of GCC 14
+      - name: Install Meson and GCC 14
+        if: runner.os == 'Linux'
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y g++-14 glslang-tools meson ninja-build
+          echo "CC=gcc-14" >> "$GITHUB_ENV"
+          echo "CXX=g++-14" >> "$GITHUB_ENV"
       # PGPatcher is built with the runner's vcpkg
       - run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
         shell: bash

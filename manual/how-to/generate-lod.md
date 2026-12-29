@@ -4,6 +4,9 @@ For Skyrim SE, PatchStudio can generate a grass cache with FasterNGIO, terrain L
 grass LOD with DynDOLOD. Each tool gets its own layer. You can skip the grass cache or the terrain if you do not want
 them.
 
+lodlite is another way to generate terrain, object and tree LOD, without xLODGen or DynDOLOD (see [Generate LOD With
+lodlite](generate-lod-with-lodlite.md)).
+
 ## Before You Start
 
 - Install [xLODGen](https://dyndolod.info/Help/xLODGen) and [DynDOLOD](https://dyndolod.info/), and the mods DynDOLOD

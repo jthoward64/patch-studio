@@ -18,6 +18,7 @@ mod to use them in game. PatchStudio asks before it creates the mod.
 | [**Grass Cache…**](#grass-cache) | Skyrim SE | the grass cache for No Grass In Objects |
 | [**xLODGen…**](#xlodgen) | Skyrim SE | distant terrain |
 | [**DynDOLOD…**](#dyndolod) | Skyrim SE | distant objects, trees and grass |
+| [**lodlite…**](#lodlite) | Skyrim SE | distant terrain, objects and trees |
 | [**EasyLODF4…**](#easylodf4) | Fallout 4 | distant terrain, objects and grass |
 | [**Precombines and Previs…**](#precombines-and-previs) | Fallout 4 | precombined meshes and previs for the cells you choose |
 | [**Program…**](#program) | both | the output of another program, such as xEdit |
@@ -41,6 +42,7 @@ Some tools are included with PatchStudio. For others, PatchStudio runs the progr
 | [xLODGen](https://dyndolod.info/Help/xLODGen) | your `xLODGenx64.exe` |
 | [DynDOLOD](https://dyndolod.info/) | your `TexGenx64.exe` and `DynDOLODx64.exe` |
 | [EasyLODF4](https://github.com/eblettry/EasyLODF4) | included, compiled from EasyLODF4's source |
+| [lodlite](https://github.com/YoucefNabil/lodlite) | included, compiled from lodlite's source; you install its SKSE plugin |
 | [previsibine](https://github.com/jthoward64/previsibine-generator) | included, compiled from previsibine's source |
 
 NPC Appearance, Merged Lists and Restored Fields are features of PatchStudio, and do not use another program.
@@ -170,6 +172,28 @@ PatchStudio reuses the textures from your last TexGen run when it can. To genera
 With Fresh Textures** in the layer's menu.
 
 Disable any existing LOD output in your mod manager.
+
+## lodlite
+
+Generates terrain, object and tree LOD for Skyrim SE (see [Generate LOD With
+lodlite](../how-to/generate-lod-with-lodlite.md)). You do not need xLODGen, TexGen or DynDOLOD, and it adds no plugins to
+your load order.
+
+The game needs lodlite's SKSE plugin to show all of this LOD. PatchStudio tells you if the plugin is missing or is a
+different version from the one the LOD is made for.
+
+**Make LOD for objects without it** simplifies the full models of objects which have no LOD of their own. **Make LOD
+textures from full textures** does the work of TexGen, so that distant objects match your texture mods.
+
+**Show large references with lodlite's plugin** replaces the game's own large references, which can flicker. If you
+turn it off, the game shows them as usual.
+
+lodlite uses your graphics card to draw the trees. On Linux, the card needs a Vulkan driver.
+
+lodlite only generates what has changed since its last run. To generate everything again, choose **Generate All LOD
+Again** in the layer's menu.
+
+Use either lodlite or xLODGen and DynDOLOD, as they replace each other's files.
 
 ## EasyLODF4
 

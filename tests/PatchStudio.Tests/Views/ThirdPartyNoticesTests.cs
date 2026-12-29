@@ -114,7 +114,7 @@ public sealed partial class ThirdPartyNoticesTests
 
     // lz4 and zlib come with PGPatcher's; nifly and lodlite are under the app's own licence
     [Fact]
-    public void TheNoticesHoldTheLicencesOfWhatIsCompiledIntoTheDistantDetailLibrary()
+    public void TheNoticesHoldTheLicencesOfWhatIsCompiledIntoTheFallout4LodLibrary()
     {
         var root = Repo.Root();
         var source = Path.Combine(root, "external", "EasyLODF4");
@@ -126,6 +126,23 @@ public sealed partial class ThirdPartyNoticesTests
         var decoder = Lines(File.ReadAllText(Path.Combine(source, "third_party", "bcdec", "bcdec.h")));
         var from = decoder.IndexOf("Copyright (c) 2022 Sergii Kudlai", StringComparison.Ordinal);
         notices.ShouldContain(decoder[from..decoder.IndexOf("----", from, StringComparison.Ordinal)].Trim());
+    }
+
+    // lz4, zlib, DirectXTex and JSON for Modern C++ come with PGPatcher's; nifly is under the app's own licence
+    [Fact]
+    public void TheNoticesHoldTheLicencesOfWhatIsCompiledIntoTheSkyrimLodLibraryAndOfDxvkBesideIt()
+    {
+        var root = Repo.Root();
+        var external = Path.Combine(root, "external");
+        var notices = Lines(Notices());
+
+        Directory.GetDirectories(Path.Combine(external, "lodlite", "third_party")).Select(Path.GetFileName).ShouldBe(["directxtex", "meshoptimizer", "xatlas"], ignoreOrder: true);
+        Directory.GetDirectories(Path.Combine(external, "dxvk", "subprojects")).Select(Path.GetFileName).ShouldBe(["dxbc-spirv", "libdisplay-info"], ignoreOrder: true);
+        foreach (var text in (string[])["lodlite/third_party/xatlas/LICENSE", "lodlite/third_party/meshoptimizer/LICENSE.md", "dxvk/LICENSE", "dxvk/subprojects/dxbc-spirv/LICENSE", "dxvk/subprojects/libdisplay-info/LICENSE"])
+        {
+            var licence = Lines(File.ReadAllText(Path.Combine(external, text)));
+            notices.ShouldContain(licence[licence.IndexOf("Copyright", StringComparison.Ordinal)..].Trim(), customMessage: text);
+        }
     }
 
     private static string Lines(string text) => text.ReplaceLineEndings("\n");

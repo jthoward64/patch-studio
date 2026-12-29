@@ -73,7 +73,7 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             var order = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
             var plugins = BelowPlugins.Write(below, order, data.Language, kept.Below);
             // what its last run kept, its own plugins among it
-            var keep = session.BuildData?.Of(layer);
+            var keep = session.KeptOf(layer);
             var last = fresh || keep is null ? null : Last(built.Parts.GetValueOrDefault(key), keep);
 
             Dictionary<string, FolderFile> all;

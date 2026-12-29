@@ -391,18 +391,26 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>What the window and prompts call the project.</summary>
     public string DisplayName => Project.Name;
 
-    /// <summary>Renames the project, and gives its targets' files their names and its plugins their lower-range setting, and sets what the editor reads, as one undo step.</summary>
+    /// <summary>Renames the project, and gives its targets' files their names and its plugins their lower-range setting, and sets what the editor reads and
+    /// whether builds keep data, as one undo step; what they kept is deleted once they are not to.</summary>
     /// <param name="name">The project's name.</param>
     /// <param name="outputs">The name each target's file takes, by writer ID; a target not listed takes the project's name.</param>
     /// <param name="lowerRange">Whether created records may take IDs from 001; null for the game and header's rule.</param>
     /// <param name="pluginsOnly">Whether the modlist's installed framework rule files are left unread.</param>
     /// <param name="outfitPrefix">What the editor IDs of outfits created from proposals start with.</param>
-    public async Task ApplySettingsAsync(string name, IReadOnlyDictionary<string, string> outputs, bool? lowerRange, bool pluginsOnly, string outfitPrefix)
+    /// <param name="cacheBuildData">Whether builds of its layers keep what their next build can use.</param>
+    public async Task ApplySettingsAsync(string name, IReadOnlyDictionary<string, string> outputs, bool? lowerRange, bool pluginsOnly, string outfitPrefix, bool cacheBuildData)
     {
         await ChangeAsync((s, p) =>
         {
             s.Rename(name);
-            return s.Edit(project => project with { OutputNames = outputs, LowerRange = lowerRange, PluginsOnly = pluginsOnly, OutfitPrefix = outfitPrefix }, p);
+            var replay = s.Edit(
+                project => project with { OutputNames = outputs, LowerRange = lowerRange, PluginsOnly = pluginsOnly, OutfitPrefix = outfitPrefix, CacheBuildData = cacheBuildData }, p);
+            if (!cacheBuildData)
+            {
+                s.DropBuildData(s.Project);
+            }
+            return replay;
         }).ConfigureAwait(true);
         this.RaisePropertyChanged(nameof(DisplayName));
     }

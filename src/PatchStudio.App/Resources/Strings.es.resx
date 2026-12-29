@@ -4545,6 +4545,24 @@
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
     <value>Permite que nuevos registros y palabras clave usen estos ID; un plugin ya publicado con ellos puede entonces chocar con la próxima exportación</value>
   </data>
+  <data name="SettingsBuildData" xml:space="preserve">
+    <value>Guardar _en caché los datos de generación</value>
+  </data>
+  <data name="SettingsBuildDataTip" xml:space="preserve">
+    <value>Conservar los datos de cada generación para que la siguiente solo rehaga lo que cambió</value>
+  </data>
+  <data name="SettingsBuildDataSize" xml:space="preserve">
+    <value>{0} usados por este proyecto</value>
+  </data>
+  <data name="BuildDataDeleteTitle" xml:space="preserve">
+    <value>Eliminar datos de generación</value>
+  </data>
+  <data name="BuildDataDeleteIntro" xml:space="preserve">
+    <value>Se eliminarán los datos de generación guardados para este proyecto ({0}) y la próxima generación de cada capa puede tardar más. Esto no se puede deshacer.</value>
+  </data>
+  <data name="BuildDataDeleteConfirm" xml:space="preserve">
+    <value>_Eliminar</value>
+  </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>_Capas</value>
   </data>

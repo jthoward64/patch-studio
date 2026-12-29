@@ -199,8 +199,20 @@ public sealed class ProjectSession
     /// <summary>Where files of layers made now are kept until the project is saved, in its folder so saving only renames them.</summary>
     public string LayerRoot => Path.Combine(Folder, ProjectFolder.RunsFolder);
 
-    /// <summary>Where builds of its layers keep what their next build can use; null when nothing is kept.</summary>
+    /// <summary>What builds of its layers kept, whether or not they still do; null without a cache folder.</summary>
     public Caching.BuildData? BuildData => _opening.Options.Caches is { } caches ? new(caches, Project.Id) : null;
+
+    /// <summary>The folder a layer's build keeps what its next can use in; null when it is to keep nothing.</summary>
+    /// <param name="layer">The layer's ID.</param>
+    public string? KeptOf(string layer) => Project.CacheBuildData ? BuildData?.Of(layer) : null;
+
+    /// <summary>Deletes what builds kept that no layer's next build is to use.</summary>
+    /// <param name="project">The project as it now is.</param>
+    public void DropBuildData(Project project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        BuildData?.KeepOnly(project.CacheBuildData ? project.Layers.Select(l => l.Id) : []);
+    }
 
     /// <summary>Lets go of layers' files no project folder has; the session is not to be changed after.</summary>
     public void Close() => _history.Close();

@@ -4545,6 +4545,24 @@
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
     <value>Lässt neue Datensätze und Schlüsselwörter diese IDs nehmen; ein bereits damit veröffentlichtes Plugin kann dann mit dem nächsten Export kollidieren</value>
   </data>
+  <data name="SettingsBuildData" xml:space="preserve">
+    <value>_Build-Daten zwischenspeichern</value>
+  </data>
+  <data name="SettingsBuildDataTip" xml:space="preserve">
+    <value>Daten jedes Builds behalten, damit der nächste nur Geändertes neu baut</value>
+  </data>
+  <data name="SettingsBuildDataSize" xml:space="preserve">
+    <value>{0} von diesem Projekt belegt</value>
+  </data>
+  <data name="BuildDataDeleteTitle" xml:space="preserve">
+    <value>Build-Daten löschen</value>
+  </data>
+  <data name="BuildDataDeleteIntro" xml:space="preserve">
+    <value>Die für dieses Projekt aufbewahrten Build-Daten ({0}) werden gelöscht, und der nächste Build jeder Ebene kann länger dauern. Das kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="BuildDataDeleteConfirm" xml:space="preserve">
+    <value>_Löschen</value>
+  </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>E_benen</value>
   </data>

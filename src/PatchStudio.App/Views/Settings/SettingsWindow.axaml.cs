@@ -20,6 +20,8 @@ internal sealed partial class SettingsWindow : ReactiveWindow<SettingsViewModel>
             disposables(ViewModel.Cancel.Subscribe(_ => Close()));
             disposables(ViewModel.AskToApply.RegisterHandler(async context =>
                 context.SetOutput(await new SaveChangesWindow(context.Input).ShowDialog<bool?>(this).ConfigureAwait(true))));
+            disposables(ViewModel.AskFirst.RegisterHandler(async context =>
+                context.SetOutput(await new ConfirmWindow(context.Input).ShowDialog<bool>(this).ConfigureAwait(true))));
         });
     }
 }

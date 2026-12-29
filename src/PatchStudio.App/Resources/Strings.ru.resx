@@ -4545,6 +4545,24 @@
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
     <value>Позволяет новым записям и ключевым словам занять эти ID; уже выпущенный с ними plugin может тогда конфликтовать со следующим экспортом</value>
   </data>
+  <data name="SettingsBuildData" xml:space="preserve">
+    <value>Кэшировать _данные сборки</value>
+  </data>
+  <data name="SettingsBuildDataTip" xml:space="preserve">
+    <value>Сохранять данные каждой сборки, чтобы следующая переделывала только изменившееся</value>
+  </data>
+  <data name="SettingsBuildDataSize" xml:space="preserve">
+    <value>Занято этим проектом: {0}</value>
+  </data>
+  <data name="BuildDataDeleteTitle" xml:space="preserve">
+    <value>Удалить данные сборки</value>
+  </data>
+  <data name="BuildDataDeleteIntro" xml:space="preserve">
+    <value>Данные сборки, сохранённые для этого проекта ({0}), будут удалены, и следующая сборка каждого слоя может занять больше времени. Это действие нельзя отменить.</value>
+  </data>
+  <data name="BuildDataDeleteConfirm" xml:space="preserve">
+    <value>_Удалить</value>
+  </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>С_лои</value>
   </data>

@@ -3,12 +3,14 @@
 
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda.Plugins.Records;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Sources;
 using PatchStudio.Core.Modlists.Storage;
 using PatchStudio.Core.Patchers;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Settings;
 using PatchStudio.Resources;
 using PatchStudio.Settings;
@@ -133,6 +135,65 @@ public sealed class SettingsWindowTests
         canApply.ShouldBe(false);
         settings.IsDirty.ShouldBeFalse();
         window.Close();
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task TurningOffBuildDataAsksBeforeDeletingItAndCancellingAppliesNothingAndKeepsTheDialogOpen() => Headless.Run(async () =>
+    {
+        using var errors = BindingErrors.Capture();
+        using var game = new SkyrimMo2();
+        using var project = Projects.ProjectSetup.Open(game.Write(), options: SessionOptions.Default with { Caches = game.Tree.Path("caches") });
+        await Ui.Until(() => project.Session is not null, "the project to open").ConfigureAwait(true);
+        var data = project.Session!.BuildData!;
+        Directory.CreateDirectory(data.Of("1"));
+        await File.WriteAllBytesAsync(Path.Combine(data.Of("1"), "state.bin"), new byte[3 << 20], TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var gui = game.Tree.Path("gui.xml");
+        var general = new GeneralViewModel(GuiSettings.Load(gui), new CachesViewModel(game.Tree.Path("cache"), () => { }));
+        var page = new ProjectSettingsViewModel(project);
+        using var settings = new SettingsViewModel([general, page]);
+        var window = new SettingsWindow { ViewModel = settings };
+        async Task<Window> Asked()
+        {
+            await Ui.Until(() => window.OwnedWindows.Count == 1, "the question").ConfigureAwait(true);
+            return window.OwnedWindows[0];
+        }
+        static void Click(Window asked, string label) => Controls<Button>(asked).Single(b => Equals(b.Content, label)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        window.Show();
+        settings.Selected = page;
+        var size = SizeText.Of(3 << 20);
+        await Ui.Until(() => Texts(window).Contains(Formats.Format(Formats.SettingsBuildDataSize, size)), "the size beside the setting").ConfigureAwait(true);
+        var box = Controls<CheckBox>(window).Single(c => c.Name == "CacheBuildData");
+        box.IsChecked.ShouldBe(true);
+        box.IsChecked = false;
+        general.ReopenLastProject = false;
+        settings.Selected = general;
+
+        var cancelled = settings.Ok.Execute().ToTask();
+        var question = await Asked().ConfigureAwait(true);
+        settings.Selected.ShouldBe(page);
+        await Ui.Until(() => Texts(question).Contains(Formats.Format(Formats.BuildDataDeleteIntro, size)), "what is deleted").ConfigureAwait(true);
+        Click(question, Strings.ModlistsCancel);
+        (await cancelled.ConfigureAwait(true)).ShouldBeFalse();
+        window.IsVisible.ShouldBeTrue();
+        (settings.IsDirty, general.IsDirty, File.Exists(gui)).ShouldBe((true, true, false));
+        project.Project.CacheBuildData.ShouldBeTrue();
+        Directory.Exists(data.Of("1")).ShouldBeTrue();
+
+        var applied = settings.Apply.Execute().ToTask();
+        Click(await Asked().ConfigureAwait(true), Strings.BuildDataDeleteConfirm);
+        (await applied.ConfigureAwait(true)).ShouldBeTrue();
+        await Ui.Until(() => !project.Project.CacheBuildData && page.BuildDataSize.Length == 0, "the setting off and nothing kept").ConfigureAwait(true);
+        Directory.Exists(data.Of("1")).ShouldBeFalse();
+        (settings.IsDirty, project.IsDirty).ShouldBe((false, true));
+
+        page.CacheBuildData = true;
+        (await settings.Apply.Execute().ToTask().ConfigureAwait(true)).ShouldBeTrue();
+        await Ui.Until(() => project.Project.CacheBuildData, "the setting on").ConfigureAwait(true);
+        page.CacheBuildData = false;
+        (await settings.Ok.Execute().ToTask().ConfigureAwait(true)).ShouldBeTrue();
+        await Ui.Until(() => !window.IsVisible && !project.Project.CacheBuildData, "the dialog to close without asking").ConfigureAwait(true);
         errors.Logged.ShouldBeEmpty();
     });
 

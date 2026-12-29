@@ -4545,6 +4545,24 @@
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
     <value>新しいレコードとキーワードがこれらの ID を使えるようにします。これらの ID ですでに公開した plugin は次のエクスポートと衝突する場合があります</value>
   </data>
+  <data name="SettingsBuildData" xml:space="preserve">
+    <value>ビルドデータをキャッシュ(_B)</value>
+  </data>
+  <data name="SettingsBuildDataTip" xml:space="preserve">
+    <value>ビルドごとのデータを残し、次回は変更された部分だけをやり直します</value>
+  </data>
+  <data name="SettingsBuildDataSize" xml:space="preserve">
+    <value>このプロジェクトで {0} を使用中</value>
+  </data>
+  <data name="BuildDataDeleteTitle" xml:space="preserve">
+    <value>ビルドデータを削除</value>
+  </data>
+  <data name="BuildDataDeleteIntro" xml:space="preserve">
+    <value>このプロジェクト用に保存されたビルドデータ ({0}) を削除します。各レイヤーの次のビルドは時間が長くなる場合があります。この操作は元に戻せません。</value>
+  </data>
+  <data name="BuildDataDeleteConfirm" xml:space="preserve">
+    <value>削除(_D)</value>
+  </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>レイヤー(_A)</value>
   </data>

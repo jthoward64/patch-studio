@@ -300,6 +300,27 @@ public sealed class MeshPatcherTests : IDisposable
     }
 
     [Fact]
+    public void AProjectThatCachesNoBuildDataStartsEveryRunFromNothingAndKeepsItsLayersUpToDate()
+    {
+        var session = Open();
+        Run(session);
+        session.Edit(p => p with { CacheBuildData = false });
+        Status(session).ShouldBe(new(true, 3, null, false, false, false, false));
+        session.StalenessOf("m").Reasons.ShouldBeEmpty();
+        session.DropBuildData(session.Project);
+
+        Run(session).Files.ShouldBe(3);
+        Run(session).Files.ShouldBe(3);
+        Directory.Exists(session.BuildData!.Of("m")).ShouldBeFalse();
+        session.Edit(p => p with { CacheBuildData = true });
+        Run(session);
+        session.DropBuildData(session.Project);
+        Run(session);
+
+        Runs().ShouldBe(["fresh", "fresh", "fresh", "fresh", "update"]);
+    }
+
+    [Fact]
     public void ASessionThatKeepsNothingStartsEveryRunFromNothing()
     {
         var session = Open("+Mod\n", MeshPatching.Default, caches: false);

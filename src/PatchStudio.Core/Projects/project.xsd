@@ -57,6 +57,8 @@ SPDX-License-Identifier: GPL-3.0-only
       <xs:attribute name="lowerRange" type="xs:boolean"/>
       <!-- whether the modlist's installed framework rule files are left unread -->
       <xs:attribute name="pluginsOnly" type="xs:boolean"/>
+      <!-- whether builds of its layers keep what their next build can use -->
+      <xs:attribute name="cacheBuildData" type="xs:boolean" default="true"/>
       <xs:attribute name="outfitPrefix" type="xs:string"/>
     </xs:complexType>
   </xs:element>

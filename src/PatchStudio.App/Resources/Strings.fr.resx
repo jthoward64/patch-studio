@@ -4545,6 +4545,24 @@
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
     <value>Permet aux nouveaux enregistrements et mots-clés de prendre ces ID ; un plugin déjà publié avec eux peut alors entrer en conflit avec la prochaine exportation</value>
   </data>
+  <data name="SettingsBuildData" xml:space="preserve">
+    <value>_Mettre en cache les données de génération</value>
+  </data>
+  <data name="SettingsBuildDataTip" xml:space="preserve">
+    <value>Conserver les données de chaque génération pour que la suivante ne refasse que ce qui a changé</value>
+  </data>
+  <data name="SettingsBuildDataSize" xml:space="preserve">
+    <value>{0} utilisés par ce projet</value>
+  </data>
+  <data name="BuildDataDeleteTitle" xml:space="preserve">
+    <value>Supprimer les données de génération</value>
+  </data>
+  <data name="BuildDataDeleteIntro" xml:space="preserve">
+    <value>Les données de génération conservées pour ce projet ({0}) seront supprimées et la prochaine génération de chaque calque pourra être plus longue. Cette action est irréversible.</value>
+  </data>
+  <data name="BuildDataDeleteConfirm" xml:space="preserve">
+    <value>Su_pprimer</value>
+  </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>_Calques</value>
   </data>

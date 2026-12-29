@@ -14,6 +14,9 @@ internal interface ISettingsPage : INotifyPropertyChanged
     /// <summary>Whether the page holds changes not yet applied.</summary>
     bool IsDirty { get; }
 
+    /// <summary>What to ask the user before the page's changes are kept; null for nothing.</summary>
+    Task<Confirmation?> AskFirstAsync() => Task.FromResult<Confirmation?>(null);
+
     /// <summary>Keeps the page's changes.</summary>
     /// <returns>Why they could not be kept; null once they are.</returns>
     string? Apply();

@@ -28,6 +28,9 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
     /// <summary>Whether the editor leaves the modlist's installed framework rule files unread; the project's own framework layers still apply.</summary>
     public bool PluginsOnly { get; init; }
 
+    /// <summary>Whether builds of its layers keep what their next build can use.</summary>
+    public bool CacheBuildData { get; init; } = true;
+
     /// <summary>What the editor IDs of outfits created from proposals start with; empty for nothing.</summary>
     public string OutfitPrefix { get; init; } = "";
 
@@ -88,6 +91,7 @@ public sealed record Project(string Name, ModlistIdentity? Modlist, IReadOnlyLis
         && Modlist == other.Modlist
         && LowerRange == other.LowerRange
         && PluginsOnly == other.PluginsOnly
+        && CacheBuildData == other.CacheBuildData
         && OutfitPrefix == other.OutfitPrefix
         && LastExport == other.LastExport
         && Stack.SequenceEqual(other.Stack)

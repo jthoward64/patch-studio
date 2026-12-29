@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive;
+using PatchStudio.Core.Caching;
 using PatchStudio.Core.Export;
 using PatchStudio.Core.Projects;
 using PatchStudio.Logging;
@@ -43,6 +44,8 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         _kept = Kept.Of(settings);
         PluginsOnly = _kept.PluginsOnly;
         OutfitPrefix = _kept.OutfitPrefix;
+        CacheBuildData = _kept.CacheBuildData;
+        Measured = MeasureAsync();
         Name = _kept.Name;
         Outputs =
         [
@@ -119,6 +122,27 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         }
     }
 
+    /// <summary>Whether builds of the project's layers keep what their next build can use.</summary>
+    public bool CacheBuildData
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            this.RaisePropertyChanged(nameof(IsDirty));
+        }
+    }
+
+    /// <summary>How much the project's builds keep; empty until it is measured, or when nothing is kept.</summary>
+    public string BuildDataSize
+    {
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = "";
+
+    /// <summary>Ends once what the project's builds keep is measured, as it was found or as the last apply left it.</summary>
+    public Task Measured { get; private set; }
+
     /// <summary>Says how many IDs are kept for forms the project no longer has.</summary>
     public string Retired => _project.Session is { RetiredIds: > 0 and var count } ? Formats.Format(Formats.SettingsRetiredIds, count) : Strings.SettingsNoRetiredIds;
 
@@ -126,7 +150,13 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
     public ReactiveCommand<Unit, Unit> Reclaim { get; }
 
     public bool IsDirty => Name.Trim() != _kept.Name || LowerRange.Allowed != _kept.LowerRange || PluginsOnly != _kept.PluginsOnly || OutfitPrefix.Trim() != _kept.OutfitPrefix
+        || CacheBuildData != _kept.CacheBuildData
         || Outputs.Any(o => o.Name.Trim() != (_kept.Outputs.GetValueOrDefault(o.Target) ?? ""));
+
+    public async Task<Confirmation?> AskFirstAsync() =>
+        !CacheBuildData && _kept.CacheBuildData && await SizeAsync().ConfigureAwait(true) is > 0 and var size
+            ? new(Strings.BuildDataDeleteTitle, Formats.Format(Formats.BuildDataDeleteIntro, SizeText.Of(size)), Strings.BuildDataDeleteConfirm)
+            : null;
 
     public string? Apply()
     {
@@ -139,7 +169,7 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
             return Strings.SettingsOutfitPrefixInvalid;
         }
         KeepAsync(new(
-            name, Outputs.Where(o => o.Name.Trim().Length > 0).ToDictionary(o => o.Target, o => o.Name.Trim(), StringComparer.Ordinal), LowerRange.Allowed, PluginsOnly, OutfitPrefix.Trim())).Watched();
+            name, Outputs.Where(o => o.Name.Trim().Length > 0).ToDictionary(o => o.Target, o => o.Name.Trim(), StringComparer.Ordinal), LowerRange.Allowed, PluginsOnly, OutfitPrefix.Trim(), CacheBuildData)).Watched();
         return null;
     }
 
@@ -148,7 +178,8 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         Keep(applied);
         try
         {
-            await _project.ApplySettingsAsync(applied.Name, applied.Outputs, applied.LowerRange, applied.PluginsOnly, applied.OutfitPrefix).ConfigureAwait(true);
+            await _project.ApplySettingsAsync(applied.Name, applied.Outputs, applied.LowerRange, applied.PluginsOnly, applied.OutfitPrefix, applied.CacheBuildData).ConfigureAwait(true);
+            Measured = MeasureAsync();
         }
         catch
         {
@@ -157,14 +188,30 @@ internal sealed class ProjectSettingsViewModel : ReactiveObject, ISettingsPage
         }
     }
 
+    private async Task MeasureAsync() =>
+        BuildDataSize = await SizeAsync().ConfigureAwait(true) is > 0 and var size ? Formats.Format(Formats.SettingsBuildDataSize, SizeText.Of(size)) : "";
+
+    // nothing when it cannot be read
+    private Task<long> SizeAsync() => _project.Session?.BuildData is not { } data ? Task.FromResult(0L) : Task.Run(() =>
+    {
+        try
+        {
+            return CacheFolder.Size(data.Root);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return 0;
+        }
+    });
+
     private void Keep(Kept kept)
     {
         _kept = kept;
         this.RaisePropertyChanged(nameof(IsDirty));
     }
 
-    private sealed record Kept(string Name, IReadOnlyDictionary<string, string> Outputs, bool? LowerRange, bool PluginsOnly, string OutfitPrefix)
+    private sealed record Kept(string Name, IReadOnlyDictionary<string, string> Outputs, bool? LowerRange, bool PluginsOnly, string OutfitPrefix, bool CacheBuildData)
     {
-        public static Kept Of(Project project) => new(project.Name, project.OutputNames, project.LowerRange, project.PluginsOnly, project.OutfitPrefix);
+        public static Kept Of(Project project) => new(project.Name, project.OutputNames, project.LowerRange, project.PluginsOnly, project.OutfitPrefix, project.CacheBuildData);
     }
 }

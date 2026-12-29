@@ -18,8 +18,8 @@ internal sealed class SettingsViewModel : ReactiveObject, IDisposable
         (Pages, Selected) = (pages, pages[0]);
         var dirty = pages.Select(p => p.WhenAnyValue(x => x.IsDirty)).CombineLatest(all => all.Any(d => d));
         _dirty = dirty.Subscribe(d => IsDirty = d);
-        Apply = ReactiveCommand.Create(ApplyAll, dirty);
-        Ok = ReactiveCommand.Create(ApplyAll);
+        Apply = ReactiveCommand.CreateFromTask(ApplyAllAsync, dirty);
+        Ok = ReactiveCommand.CreateFromTask(ApplyAllAsync);
         RestoreDefaults = ReactiveCommand.Create(
             () => (Selected as IDefaultsPage)?.RestoreDefaults(),
             Observable.Switch(this.WhenAnyValue(m => m.Selected)
@@ -69,20 +69,34 @@ internal sealed class SettingsViewModel : ReactiveObject, IDisposable
     /// <summary>Asks the user whether to apply changes; null to keep the dialog open, true to apply, false to discard.</summary>
     public Interaction<string, bool?> AskToApply { get; } = new();
 
+    /// <summary>Asks the user whether to keep changes that delete something; the dialog stays open, with nothing kept, when not.</summary>
+    public Interaction<Confirmation, bool> AskFirst { get; } = new();
+
     /// <summary>Applies or discards changes not yet applied as the user chooses.</summary>
     /// <returns>False when the dialog stays open.</returns>
     public async Task<bool> ResolveUnappliedAsync() =>
         !IsDirty || await AskToApply.Handle(Strings.SettingsUnapplied).ConfigureAwait(true) switch
         {
             null => false,
-            true => ApplyAll(),
+            true => await ApplyAllAsync().ConfigureAwait(true),
             false => true,
         };
 
     public void Dispose() => _dirty.Dispose();
 
-    private bool ApplyAll()
+    private async Task<bool> ApplyAllAsync()
     {
+        foreach (var page in Pages.Where(p => p.IsDirty).ToList())
+        {
+            if (await page.AskFirstAsync().ConfigureAwait(true) is { } asked)
+            {
+                Selected = page;
+                if (!await AskFirst.AskAsync(asked).ConfigureAwait(true))
+                {
+                    return false;
+                }
+            }
+        }
         foreach (var page in Pages.Where(p => p.IsDirty))
         {
             if (page.Apply() is { } error)

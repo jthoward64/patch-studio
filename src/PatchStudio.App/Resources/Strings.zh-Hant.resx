@@ -4545,6 +4545,24 @@
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
     <value>讓新的記錄和關鍵字可以使用這些 ID；已用這些 ID 發布的 plugin 可能會與下次匯出衝突</value>
   </data>
+  <data name="SettingsBuildData" xml:space="preserve">
+    <value>快取建置資料(_B)</value>
+  </data>
+  <data name="SettingsBuildDataTip" xml:space="preserve">
+    <value>保留每次建置的資料，下次只重做有變更的部分</value>
+  </data>
+  <data name="SettingsBuildDataSize" xml:space="preserve">
+    <value>此專案已使用 {0}</value>
+  </data>
+  <data name="BuildDataDeleteTitle" xml:space="preserve">
+    <value>刪除建置資料</value>
+  </data>
+  <data name="BuildDataDeleteIntro" xml:space="preserve">
+    <value>將刪除為此專案保留的建置資料（{0}），各圖層的下次建置可能需要更長時間。此操作無法復原。</value>
+  </data>
+  <data name="BuildDataDeleteConfirm" xml:space="preserve">
+    <value>刪除(_D)</value>
+  </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>圖層(_A)</value>
   </data>

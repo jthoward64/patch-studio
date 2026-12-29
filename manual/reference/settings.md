@@ -22,7 +22,11 @@ These settings belong to the open project.
 | **Outfit prefix** | what new outfits' editor IDs start with |
 | **IDs from 001** | lets new records use form IDs below 800 |
 | **Load in editor** | whether installed patcher configs are read along with the plugins |
+| **Cache build data** | keeps data from each build so that the next one only redoes what changed |
 | **Reclaim IDs** | reuses the IDs of records you have removed |
+
+The space this project's build data takes is shown next to **Cache build data**. Turning the setting off deletes the
+data, and later builds may take longer.
 
 > [!TIP]
 > Reclaiming IDs can clash with a patch you have already released which uses them.

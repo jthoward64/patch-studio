@@ -16,6 +16,7 @@ internal static class ManifestXml
         new XAttribute("name", project.Name),
         project.LowerRange is { } lower ? new XAttribute("lowerRange", lower) : null,
         project.PluginsOnly ? new XAttribute("pluginsOnly", true) : null,
+        project.CacheBuildData ? null : new XAttribute("cacheBuildData", false),
         project.OutfitPrefix.Length > 0 ? new XAttribute("outfitPrefix", project.OutfitPrefix) : null,
         project.Modlist is { } modlist ? ModlistIdentityXml.ToXml(modlist) : null,
         project.OutputNames.Count == 0
@@ -79,6 +80,7 @@ internal static class ManifestXml
             OutputNames = outputs,
             LowerRange = (bool?)root.Attribute("lowerRange"),
             PluginsOnly = (bool?)root.Attribute("pluginsOnly") ?? false,
+            CacheBuildData = (bool?)root.Attribute("cacheBuildData") ?? true,
             OutfitPrefix = (string?)root.Attribute("outfitPrefix") ?? "",
             LastExport = Export(root.Element(Name("export"))),
         };

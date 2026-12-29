@@ -4596,6 +4596,24 @@
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
     <value>Reuse these IDs for new records and keywords. The next export may clash with released plugins that use them</value>
   </data>
+  <data name="SettingsBuildData" xml:space="preserve">
+    <value>Cache _build data</value>
+  </data>
+  <data name="SettingsBuildDataTip" xml:space="preserve">
+    <value>Keep data from each build so the next one redoes only what changed</value>
+  </data>
+  <data name="SettingsBuildDataSize" xml:space="preserve">
+    <value>{0} used by this project</value>
+  </data>
+  <data name="BuildDataDeleteTitle" xml:space="preserve">
+    <value>Delete Build Data</value>
+  </data>
+  <data name="BuildDataDeleteIntro" xml:space="preserve">
+    <value>The build data kept for this project ({0}) will be deleted, and the next build of each layer may take longer. This cannot be undone.</value>
+  </data>
+  <data name="BuildDataDeleteConfirm" xml:space="preserve">
+    <value>_Delete</value>
+  </data>
   <data name="MenuPanelLayers" xml:space="preserve">
     <value>L_ayers</value>
   </data>

@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <DataTemplate x:DataType="vm:OutputNameRow">
           <StackPanel Orientation="Horizontal" Margin="0,2">
             <TextBlock Text="{Binding Label}" Classes="label" MinWidth="{StaticResource FieldLabelWidth}" VerticalAlignment="Center" />
-            <TextBox Text="{Binding Name}" MinWidth="240" PlaceholderText="{Binding $parent[UserControl].((vm:ProjectSettingsViewModel)DataContext).Name}"
+            <TextBox Text="{Binding Name}" MinWidth="240" PlaceholderText="{Binding $parent[UserControl].((vm:ProjectSettingsViewModel)DataContext)?.Name}"
                      AutomationProperties.Name="{Binding Label}" />
           </StackPanel>
         </DataTemplate>
@@ -43,6 +43,11 @@ SPDX-License-Identifier: GPL-3.0-only
     <TextBlock Text="{x:Static res:Strings.ProjectLoad}" FontWeight="SemiBold" />
     <RadioButton GroupName="ProjectLoad" IsChecked="{Binding ReadsConfigs}" Content="{x:Static res:Strings.ProjectLoadConfigs}" />
     <RadioButton GroupName="ProjectLoad" IsChecked="{Binding PluginsOnly}" Content="{x:Static res:Strings.ProjectLoadPluginsOnly}" />
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <CheckBox x:Name="CacheBuildData" IsChecked="{Binding CacheBuildData}" Content="{x:Static res:Strings.SettingsBuildData}"
+                ToolTip.Tip="{x:Static res:Strings.SettingsBuildDataTip}" />
+      <TextBlock Classes="hint" Text="{Binding BuildDataSize}" VerticalAlignment="Center" />
+    </StackPanel>
     <StackPanel Orientation="Horizontal" Spacing="8">
       <TextBlock Text="{Binding Retired}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
       <Button Content="{x:Static res:Strings.SettingsReclaimIds}" Command="{Binding Reclaim}" ToolTip.Tip="{x:Static res:Strings.SettingsReclaimIdsTip}" />

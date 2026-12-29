@@ -34,7 +34,7 @@ public sealed class CreateOutfitsTests
         mod.Outfits.AddNew("PS_LeatherOutfitNoHelmet");
         using var project = ProjectSetup.Open(game.Write(), kind: "Armor");
         await Ui.Until(() => project.Session is not null && project.Records!.Rows.Count == 6, "the armors to be listed").ConfigureAwait(true);
-        await project.ApplySettingsAsync(project.Project.Name, project.Project.OutputNames, null, false, "PS_").ConfigureAwait(true);
+        await project.ApplySettingsAsync(project.Project.Name, project.Project.OutputNames, null, false, "PS_", true).ConfigureAwait(true);
         var row = project.Records!.Rows.Single(r => r.Record.FormKey == blackArmor.FormKey);
         ProjectSetup.Select(project, row);
         project.Records.ActsOnArmors(row).ShouldBeTrue();

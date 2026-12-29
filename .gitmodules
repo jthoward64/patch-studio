@@ -27,3 +27,7 @@
 [submodule "external/previsibine-generator"]
 	path = external/previsibine-generator
 	url = https://github.com/jthoward64/previsibine-generator.git
+[submodule "EasyLODF4"]
+	path = external/EasyLODF4
+	url = https://github.com/jthoward64/EasyLODF4.git
+	branch = linux-library

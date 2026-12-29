@@ -25,6 +25,7 @@ with credit. They are not covered by this repository's licence.
 | `fallout4/outfits/bathingsuit/` | [Wasteland Bathing Suits](https://www.nexusmods.com/fallout4/mods/13674), built on CBBE | jet4571 |
 | `fallout4/outfits/highschool/` | [JB - Highschool Heaven](https://www.nexusmods.com/fallout4/mods/8921) | Nightasy |
 | `fallout4/outfits/leggings/` | [Clothes Pack 2 by DonEb14n](https://www.nexusmods.com/fallout4/mods/50250) | DonEb14n |
+| `fallout4/lod/box.nif` | made for these tests | PatchStudio |
 
 ## Fonts
 

@@ -23,6 +23,7 @@
     <Project Path="src/PatchStudio.Tools/PatchStudio.Tools.csproj" />
     <Project Path="src/PatchStudio.DynDolod/PatchStudio.DynDolod.csproj" />
     <Project Path="src/PatchStudio.LipSync/PatchStudio.LipSync.csproj" />
+    <Project Path="src/PatchStudio.Lod.Helper/PatchStudio.Lod.Helper.csproj" />
     <Project Path="src/PatchStudio.Tools.Windows/PatchStudio.Tools.Windows.csproj" />
     <Project Path="src/PatchStudio.VirtualFolder.Helper/PatchStudio.VirtualFolder.Helper.csproj" />
     <Project Path="src/PatchStudio.VirtualFolder/PatchStudio.VirtualFolder.csproj" />

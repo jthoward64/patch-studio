@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NativeName>patchstudio-lod-fallout4</NativeName>
+    <NativeSource>$(MSBuildThisFileDirectory)..\PatchStudio.Lod.Fallout4.Native</NativeSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <NativeInput Include="..\..\external\EasyLODF4\CMakeLists.txt;..\..\external\EasyLODF4\src\core\**\*;..\..\external\EasyLODF4\src\fo4\**\*;..\..\external\EasyLODF4\src\lod\**\*;..\..\external\EasyLODF4\src\nif\**\*;..\..\external\EasyLODF4\third_party\meshoptimizer\**\*" />
+    <NativeInput Include="..\..\external\PGPatcher\external\nifly\src\**\*;..\..\external\PGPatcher\external\nifly\include\**\*" />
+  </ItemGroup>
+  <Import Project="..\..\build\NativeLibrary.targets" />
+</Project>

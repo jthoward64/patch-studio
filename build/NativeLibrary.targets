@@ -3,19 +3,26 @@
   <!-- SPDX-License-Identifier: GPL-3.0-only -->
   <!--
     compiles the CMake project in $(NativeSource) and ships its library, $(NativeName), beside the assembly;
-    built again when a file in it or in NativeInput changes
+    built again when a file in it or in NativeInput changes; one with a vcpkg.json gets its libraries from the vcpkg that VCPKG_ROOT names
   -->
   <PropertyGroup>
     <NativeBuild>$(MSBuildProjectDirectory)\obj\native</NativeBuild>
     <NativeLibrary Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(NativeBuild)\Release\$(NativeName).dll</NativeLibrary>
     <NativeLibrary Condition="!$([MSBuild]::IsOSPlatform('Windows'))">$(NativeBuild)\lib$(NativeName).so</NativeLibrary>
   </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(NativeSource)\vcpkg.json')">
+    <NativeVcpkg>true</NativeVcpkg>
+    <NativeTriplet Condition="$([MSBuild]::IsOSPlatform('Windows'))">x64-windows-static</NativeTriplet>
+    <NativeTriplet Condition="!$([MSBuild]::IsOSPlatform('Windows'))">x64-linux</NativeTriplet>
+    <NativeOptions>-DCMAKE_TOOLCHAIN_FILE=&quot;$(VCPKG_ROOT)/scripts/buildsystems/vcpkg.cmake&quot; -DVCPKG_TARGET_TRIPLET=$(NativeTriplet)</NativeOptions>
+  </PropertyGroup>
   <ItemGroup>
     <NativeInput Include="$(NativeSource)\**\*" />
   </ItemGroup>
   <Target Name="BuildNative" BeforeTargets="AssignTargetPaths" Inputs="@(NativeInput)" Outputs="$(NativeLibrary)">
+    <Error Condition="'$(NativeVcpkg)' == 'true' And '$(VCPKG_ROOT)' == ''" Text="$(NativeName) is built with vcpkg: set VCPKG_ROOT to a vcpkg checkout (https://github.com/microsoft/vcpkg)." />
     <!-- the compiler's warnings are about code that is not ours -->
-    <Exec Command="cmake -S &quot;$(NativeSource)&quot; -B &quot;$(NativeBuild)&quot; -DCMAKE_BUILD_TYPE=Release" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
+    <Exec Command="cmake -S &quot;$(NativeSource)&quot; -B &quot;$(NativeBuild)&quot; -DCMAKE_BUILD_TYPE=Release $(NativeOptions)" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
     <Exec Command="cmake --build &quot;$(NativeBuild)&quot; --config Release --parallel" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
     <Touch Files="$(NativeLibrary)" />
   </Target>

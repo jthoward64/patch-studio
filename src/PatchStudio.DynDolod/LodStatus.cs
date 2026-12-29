@@ -33,6 +33,7 @@ public sealed record LodStatus(WholeBuild? Built, bool Settings, bool Changed)
             { Settings: TerrainSettings } => LodSources.Terrain,
             { Settings: GrassSettings } => LodSources.Grass,
             { Settings: EasyLodF4Settings } => LodSources.Fallout4,
+            { Settings: LodliteSettings } => LodSources.Skyrim,
             _ => LodSources.Detail,
         };
         return new(built, session.StalenessOf(layer.Id).Reasons.Contains(StaleReason.Settings), (run.GetValueOrDefault(Read) as string) != LodInputs.Print(session, layer.Id, sources) || EasyLodF4Maker.SaveChanged(layer));

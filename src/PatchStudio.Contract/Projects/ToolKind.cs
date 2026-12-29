@@ -18,6 +18,9 @@ public enum ToolKind
     /// <summary>EasyLODF4, making distant terrain, objects and grass for Fallout 4.</summary>
     EasyLodF4,
 
+    /// <summary>lodlite, making distant terrain, objects and trees for Skyrim.</summary>
+    Lodlite,
+
     /// <summary>Pandora, patching behaviors.</summary>
     Pandora,
 

@@ -15,7 +15,7 @@ namespace PatchStudio.DynDolod;
 
 /// <summary>Makes distant terrain, objects and grass for a layer of a Fallout 4 project with EasyLODF4's code: over the modlist and the layers below, into the project's exported mod.</summary>
 /// <param name="session">The project.</param>
-/// <param name="cache">The folder it runs in, always at the same paths, as what is kept of a build goes by where that was written.</param>
+/// <param name="cache">The folder it runs in, as <see cref="HelperLod"/> takes it.</param>
 public sealed partial class EasyLodF4Maker(ProjectSession session, string cache)
 {
     private const string Name = "EasyLODF4";
@@ -23,12 +23,14 @@ public sealed partial class EasyLodF4Maker(ProjectSession session, string cache)
     // the setting of a run that keeps what the save it followed held
     private const string SaveRead = "save";
 
+    private static readonly HelperLod Helper = new(
+        Name, ToolGenerator.Of(ToolKind.EasyLodF4), typeof(EasyLodF4Maker).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == Name)?.Value ?? "", LodSources.Fallout4, LodStage.Distance);
+
     /// <summary>What its layers name their generator by.</summary>
-    public static string Generator { get; } = ToolGenerator.Of(ToolKind.EasyLodF4);
+    public static string Generator => Helper.Generator;
 
     /// <summary>The version it runs at: EasyLODF4's commit.</summary>
-    public static string Version { get; } =
-        typeof(EasyLodF4Maker).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == Name)?.Value ?? "";
+    public static string Version => Helper.Version;
 
     /// <summary>What EasyLODF4 made for a mod of its own.</summary>
     public static EarlierOutputs Earlier { get; } = new(Generator, path => Own().IsMatch(path.Replace('\\', '/')));
@@ -54,54 +56,29 @@ public sealed partial class EasyLodF4Maker(ProjectSession session, string cache)
         {
             throw new LodFailedException(LodFailure.NoSave, save);
         }
-        using var kept = LodRun.Hold(cache, host: null);
-        progress?.Report(new(LodStage.Preparing));
-        using var run = new LodRun(session, layer, mod, kept, LodSources.Fallout4, windows: null, log, cancel);
         var followed = settings.Save is null ? null : SavePrint.Of(settings.Save);
-        var keep = session.KeptOf(layer);
-        var last = !fresh && keep is not null && NextBuild.GoesOn(keep, run.Built) ? NextBuild.FilesOf(run.Built!, mod).ToList() : null;
-        // a run that is stopped leaves what was kept as it was
-        var memory = kept.Run("memory");
-        foreach (var (path, real) in last is null ? [] : NextBuild.Kept(keep!))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(memory, path))!);
-            File.Copy(real, Path.Combine(memory, path));
-        }
-
-        LodReply reply;
         List<string> notes = [];
-        Dictionary<string, FolderFile> files;
-        using (var output = ModlistFolder.Mount(last ?? [], kept.Run("output"), kept.Run("written")))
-        {
-            log?.Name(output.Folder, ToolFolder.Output);
-            var worlds = settings.Worlds ?? run.Worlds;
-            var begun = 0;
-            progress?.Report(new(LodStage.Distance));
-            reply = LodHelper.Run(
-                Request(run, settings, output.Folder, memory), kept.Run("asked"),
-                world => progress?.Report(new(LodStage.Distance, world, Math.Min(1, (double)begun++ / Math.Max(1, worlds.Count)))),
-                said =>
-                {
-                    if (Noted().Match(said) is { Success: true } note)
+        LodReply? reply = null;
+        var outcome = Helper.Run(
+            session, cache, layer, mod, fresh, settings.Worlds,
+            asked =>
+            {
+                reply = LodHelper.Run(
+                    Request(asked, settings), asked.Folder, asked.World,
+                    said =>
                     {
-                        notes.Add(note.Groups["told"].Value);
-                    }
-                },
-                log, cancel);
-            cancel.ThrowIfCancellationRequested();
-            files = NextBuild.After(last ?? [], output.Changes());
-        }
-
-        progress?.Report(new(LodStage.Taking));
-        run.Note(reply.Files, reply.Folders);
-        var outcome = run.Take(Name, Generator, Version, files, notes, cancel);
-        if (keep is not null)
-        {
-            NextBuild.Keep(keep, [.. NextBuild.Kept(memory)], outcome.Step.Run.Built!);
-        }
+                        if (Noted().Match(said) is { Success: true } note)
+                        {
+                            notes.Add(note.Groups["told"].Value);
+                        }
+                    },
+                    log, cancel);
+                return new(reply.Files, reply.Folders);
+            },
+            notes, progress, log, cancel);
         return outcome with
         {
-            Bare = [.. reply.Skipped.Select(s => new BareTerrain(s.World, s.Tiles, s.Of))],
+            Bare = [.. reply!.Skipped.Select(s => new BareTerrain(s.World, s.Tiles, s.Of))],
             Step = followed is null ? outcome.Step : outcome.Step with { Run = outcome.Step.Run with { Settings = new Dictionary<string, object>(outcome.Step.Run.Settings, StringComparer.Ordinal) { [SaveRead] = followed } } },
         };
     }
@@ -110,15 +87,16 @@ public sealed partial class EasyLodF4Maker(ProjectSession session, string cache)
     internal static bool SaveChanged(RulesLayer layer) =>
         layer is { Settings: EasyLodF4Settings { Save: { } save }, Run: { } run } && run.Settings.GetValueOrDefault(SaveRead) is string read && SavePrint.Changed(save, read);
 
-    private static Fallout4LodRequest Request(LodRun run, EasyLodF4Settings settings, string output, string memory)
+    private static Fallout4LodRequest Request(HelperLod.Asked asked, EasyLodF4Settings settings)
     {
+        var run = asked.Run;
         var files = run.Files.ToDictionary(f => f.Path, f => new GivenFile(f.File.Real, f.File.Written), StringComparer.OrdinalIgnoreCase);
         return new(
             [.. run.Plugins.Where(files.ContainsKey).Select(p => new GivenPlugin(p, files[p].Real))],
             files,
             [.. run.Data.Archives.Archives.Select(a => a.FullPath)],
-            output,
-            memory,
+            asked.Output,
+            asked.Memory,
             settings.Save,
             settings.Worlds ?? [],
             new(

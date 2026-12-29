@@ -12,6 +12,12 @@ namespace PatchStudio.DynDolod;
 /// <param name="Messages">Errors and warnings along the way, in their own words.</param>
 public sealed record LodOutcome(GeneratedStep Step, int Files, IReadOnlyList<string> LeftOut, IReadOnlyList<string> Messages)
 {
+    /// <summary>The plugins it could not read.</summary>
+    public IReadOnlyList<string> Unread { get; init; } = [];
+
+    /// <summary>The trees it could not draw.</summary>
+    public IReadOnlyList<string> Undrawn { get; init; } = [];
+
     /// <summary>The worlds it was to make something for and could not.</summary>
     public IReadOnlyList<string> Skipped { get; init; } = [];
 

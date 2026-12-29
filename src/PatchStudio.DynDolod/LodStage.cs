@@ -27,6 +27,9 @@ public enum LodStage
     /// <summary>EasyLODF4 is at work.</summary>
     Distance,
 
+    /// <summary>lodlite is at work.</summary>
+    DistantSkyrim,
+
     /// <summary>The user has TexGen and DynDOLOD open.</summary>
     Open,
 

@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Text.RegularExpressions;
+
 namespace PatchStudio.DynDolod;
 
 /// <summary>What of a modlist, apart from its plugins with worlds, something for far away is made from.</summary>
 /// <param name="Folders">The folders of its files.</param>
 /// <param name="Noted">Whether the files that count are those a run read or looked for, and what it listed in these folders; every file in them otherwise.</param>
 /// <param name="Types">The records Edits of layers below count for.</param>
-internal sealed record LodSources(IReadOnlyList<string> Folders, bool Noted, IReadOnlySet<string> Types)
+internal sealed partial record LodSources(IReadOnlyList<string> Folders, bool Noted, IReadOnlySet<string> Types)
 {
     /// <summary>For TexGen and DynDOLOD: the records that are placed in worlds or make them up.</summary>
     public static LodSources Detail { get; } = new(
@@ -40,8 +42,21 @@ internal sealed record LodSources(IReadOnlyList<string> Folders, bool Noted, IRe
         Groups = ["WRLD", "ACTI", "CONT", "DOOR", "FLOR", "FURN", "GRAS", "LIGH", "LTEX", "MSTT", "MSWP", "SCOL", "STAT", "TREE", "TXST"],
     };
 
+    /// <summary>For lodlite, which tells the files it looked for, but finds some by listing folders that hold far more.</summary>
+    public static LodSources Skyrim { get; } = new(
+        [], Noted: true,
+        new HashSet<string>(Detail.Types, StringComparer.Ordinal) { "Flora", "Location", "MaterialObject", "Quest", "Region", "TextureSet" })
+    {
+        Groups = ["WRLD", "ACTI", "CONT", "DOOR", "FLOR", "FURN", "LCTN", "LIGH", "LTEX", "MATO", "MSTT", "QUST", "REGN", "STAT", "TREE", "TXST"],
+        Finds = ForFarAway().IsMatch,
+        ReadsSettings = true,
+    };
+
     /// <summary>The groups of records that make a plugin count.</summary>
     public IReadOnlyList<string> Groups { get; init; } = ["WRLD"];
+
+    /// <summary>Whether a file counts, by path, also when no run told of it.</summary>
+    public Func<string, bool> Finds { get; init; } = _ => false;
 
     /// <summary>Whether it reads INI files beside the plugins.</summary>
     public bool ReadsSettings { get; init; }
@@ -55,4 +70,8 @@ internal sealed record LodSources(IReadOnlyList<string> Folders, bool Noted, IRe
         : ReadsSettings && path.EndsWith(".ini", StringComparison.OrdinalIgnoreCase);
 
     public bool Counts(string path) => Folders.Any(f => path.Equals(f, StringComparison.OrdinalIgnoreCase) || path.StartsWith(f + "/", StringComparison.OrdinalIgnoreCase));
+
+    // models and textures named for far away, and Base Object Swapper's files
+    [GeneratedRegex(@"^(?:(?!meshes/(?:terrain|lodlite)/)meshes/(?:dyndolod/.+|.*_lod[^/]*)\.nif|(?!textures/(?:terrain|lodlite)/)textures/(?:lod/.+|.*(?:_lod[^/]*|noalpha|lod|lod_n))\.dds|[^/]+_swap\.ini)$", RegexOptions.IgnoreCase)]
+    private static partial Regex ForFarAway();
 }

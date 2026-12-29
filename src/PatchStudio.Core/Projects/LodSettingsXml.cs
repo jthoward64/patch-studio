@@ -29,6 +29,9 @@ internal static class LodSettingsXml
         Rules = element.Element(Name("rules")) is { } rules ? [.. rules.Elements(Name("rule")).Select(r => r.Value)] : null,
     };
 
+    /// <summary>A setting as an attribute; null for one that is as it starts.</summary>
+    internal static XAttribute? Changed<T>(string name, T value, T start) => Equals(value, start) ? null : new XAttribute(name, value!);
+
     internal static XElement? Worlds(IReadOnlyList<string>? worlds) =>
         worlds is null ? null : new(Name("worlds"), worlds.Order(StringComparer.OrdinalIgnoreCase).Select(w => new XElement(Name("world"), new XAttribute("name", w))));
 

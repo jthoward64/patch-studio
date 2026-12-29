@@ -17,8 +17,8 @@ namespace PatchStudio.DynDolod;
 /// <summary>What of a modlist and the layers below distant detail is made from.</summary>
 internal static class LodInputs
 {
-    // in a mod that holds what DynDOLOD or TexGen made before
-    private static readonly string[] Marks = ["DynDOLOD.esp", "textures/DynDOLOD/LOD/TexGen_SSE.ini"];
+    // in a mod that holds what DynDOLOD, TexGen or lodlite made before
+    private static readonly string[] Marks = ["DynDOLOD.esp", "textures/DynDOLOD/LOD/TexGen_SSE.ini", "lodlite/output"];
 
     private const string WorldFiles = "lodsettings";
 
@@ -45,7 +45,7 @@ internal static class LodInputs
 
     /// <summary>Another once something changes that shows far away: plugins with records it counts, the Edits of the layers below, or files that count without a run noting them.</summary>
     public static string Print(ProjectSession session, string layer, LodSources sources) => Hash(string.Join('\n', new[] { Of(session.Records.Data).Print(sources), session.EditsBelow(layer, sources.Types) }
-        .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => !sources.Noted && sources.Counts(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
+        .Concat(session.FilesBelow(layer).SelectMany(f => f.List).Where(f => (!sources.Noted && sources.Counts(f.Key)) || sources.Finds(f.Key)).Select(f => $"{f.Key.ToUpperInvariant()}|{f.Value.Sha256}"))));
 
     /// <summary>The files a run depends on by what it looked at.</summary>
     public static ToolReads Noted(LodSources sources, IEnumerable<FolderReads> reads) => sources.Noted ? ToolReads.Of(reads, sources.Matters, sources.Counts) : new(false, [], []);
@@ -60,7 +60,7 @@ internal static class LodInputs
                 text[$"0{plugin.Place.ToString("d5", CultureInfo.InvariantCulture)}"] = Line(data, file.Path);
             }
         });
-        Parallel.ForEach(sources.Noted ? [] : sources.Folders.SelectMany(f => data.FilesUnder(f)), path => text["1" + path.ToUpperInvariant()] = Line(data, path));
+        Parallel.ForEach(sources.Noted ? data.FilesUnder("").Where(sources.Finds) : sources.Folders.SelectMany(f => data.FilesUnder(f)), path => text["1" + path.ToUpperInvariant()] = Line(data, path));
         // a plugin's place tells only which comes first
         return Hash(string.Join('\n', text.OrderBy(t => t.Key, StringComparer.Ordinal).Select(t => t.Value)));
     }

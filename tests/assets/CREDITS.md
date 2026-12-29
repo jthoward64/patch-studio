@@ -26,6 +26,7 @@ with credit. They are not covered by this repository's licence.
 | `fallout4/outfits/highschool/` | [JB - Highschool Heaven](https://www.nexusmods.com/fallout4/mods/8921) | Nightasy |
 | `fallout4/outfits/leggings/` | [Clothes Pack 2 by DonEb14n](https://www.nexusmods.com/fallout4/mods/50250) | DonEb14n |
 | `fallout4/lod/box.nif` | made for these tests | PatchStudio |
+| `skyrimse/lod/rock_lod.nif`, `skyrimse/lod/tree.nif` | made for these tests | PatchStudio |
 
 ## Fonts
 

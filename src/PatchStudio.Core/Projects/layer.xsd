@@ -17,6 +17,7 @@ SPDX-License-Identifier: GPL-3.0-only
         <xs:element name="xLodGen" type="p:XLodGen" minOccurs="0"/>
         <xs:element name="fasterNgio" type="p:FasterNgio" minOccurs="0"/>
         <xs:element name="easyLodF4" type="p:EasyLodF4" minOccurs="0"/>
+        <xs:element name="lodlite" type="p:Lodlite" minOccurs="0"/>
         <xs:element name="lipGenerator" type="p:LipGenerator" minOccurs="0"/>
         <xs:element name="xVaSynth" type="p:XVaSynth" minOccurs="0"/>
         <xs:element name="npcAppearance" type="p:NpcAppearance" minOccurs="0"/>
@@ -307,6 +308,24 @@ SPDX-License-Identifier: GPL-3.0-only
     <!-- the save file it follows -->
     <xs:attribute name="save" type="xs:string"/>
     <xs:attribute name="settlements" type="xs:boolean"/>
+  </xs:complexType>
+
+  <!-- how a lodlite layer makes distant terrain, objects and trees; what is not there is as lodlite starts -->
+  <xs:complexType name="Lodlite">
+    <xs:sequence>
+      <!-- the worlds it makes it for; every one without it -->
+      <xs:element name="worlds" type="p:LodWorlds" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="terrain" type="xs:boolean"/>
+    <xs:attribute name="vertexColors" type="xs:boolean"/>
+    <xs:attribute name="trees" type="xs:boolean"/>
+    <xs:attribute name="treeSize" type="xs:positiveInteger"/>
+    <xs:attribute name="generated" type="xs:boolean"/>
+    <xs:attribute name="atlas" type="xs:boolean"/>
+    <xs:attribute name="stitched" type="xs:boolean"/>
+    <xs:attribute name="map" type="xs:boolean"/>
+    <xs:attribute name="seasons" type="xs:boolean"/>
+    <xs:attribute name="largeReferences" type="xs:boolean"/>
   </xs:complexType>
 
   <!-- the mods, or the game's own folder, whose voice files a LipGenerator layer makes lip data for -->

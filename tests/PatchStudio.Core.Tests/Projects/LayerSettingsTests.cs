@@ -22,6 +22,7 @@ public sealed class LayerSettingsTests
         (TerrainSettings.Default, ToolKind.XLodGen, FileBuild.Together),
         (GrassSettings.Default, ToolKind.GrassCache, FileBuild.Together),
         (EasyLodF4Settings.Default, ToolKind.EasyLodF4, FileBuild.Together),
+        (LodliteSettings.Default, ToolKind.Lodlite, FileBuild.Together),
         (NpcFaceChoices.None, null, FileBuild.Together),
         (new DerivedSettings(DerivedLayer.MergedLists), null, FileBuild.None),
     ];

@@ -23,6 +23,7 @@ public sealed class ToolGenerator(GeneratorKind kind, Func<LayerRun, ILayerTool?
         [ToolKind.GrassCache] = "fasterngio",
         [ToolKind.XLodGen] = "xlodgen",
         [ToolKind.EasyLodF4] = "easylodf4",
+        [ToolKind.Lodlite] = "lodlite",
         [ToolKind.Pandora] = "pandora",
         [ToolKind.PgPatcher] = "pgpatcher",
         [ToolKind.BodySlide] = "bodyslide",

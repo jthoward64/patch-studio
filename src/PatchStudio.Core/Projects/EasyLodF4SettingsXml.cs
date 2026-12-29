@@ -15,19 +15,19 @@ internal static class EasyLodF4SettingsXml
 
     public static XElement ToXml(EasyLodF4Settings settings) => new(
         Name(Element),
-        Set("terrain", settings.Terrain, Start.Terrain),
-        Set("objects", settings.Objects, Start.Objects),
-        Set("generated", settings.Generated, Start.Generated),
-        Set("detail", settings.Detail, Start.Detail),
-        Set("textureSize", settings.TextureSize, Start.TextureSize),
-        Set("grass", settings.Grass, Start.Grass),
-        Set("grassSpacing", settings.GrassSpacing, Start.GrassSpacing),
-        Set("grassFullness", settings.GrassFullness, Start.GrassFullness),
-        Set("grassHeight", settings.GrassHeight, Start.GrassHeight),
-        Set("grassCarpet", settings.GrassCarpet, Start.GrassCarpet),
-        Set("grassDebris", settings.GrassDebris, Start.GrassDebris),
-        Set("save", settings.Save, Start.Save),
-        Set("settlements", settings.Settlements, Start.Settlements),
+        LodSettingsXml.Changed("terrain", settings.Terrain, Start.Terrain),
+        LodSettingsXml.Changed("objects", settings.Objects, Start.Objects),
+        LodSettingsXml.Changed("generated", settings.Generated, Start.Generated),
+        LodSettingsXml.Changed("detail", settings.Detail, Start.Detail),
+        LodSettingsXml.Changed("textureSize", settings.TextureSize, Start.TextureSize),
+        LodSettingsXml.Changed("grass", settings.Grass, Start.Grass),
+        LodSettingsXml.Changed("grassSpacing", settings.GrassSpacing, Start.GrassSpacing),
+        LodSettingsXml.Changed("grassFullness", settings.GrassFullness, Start.GrassFullness),
+        LodSettingsXml.Changed("grassHeight", settings.GrassHeight, Start.GrassHeight),
+        LodSettingsXml.Changed("grassCarpet", settings.GrassCarpet, Start.GrassCarpet),
+        LodSettingsXml.Changed("grassDebris", settings.GrassDebris, Start.GrassDebris),
+        LodSettingsXml.Changed("save", settings.Save, Start.Save),
+        LodSettingsXml.Changed("settlements", settings.Settlements, Start.Settlements),
         LodSettingsXml.Worlds(settings.Worlds));
 
     public static EasyLodF4Settings FromXml(XElement element) => new()
@@ -47,6 +47,4 @@ internal static class EasyLodF4SettingsXml
         Save = (string?)element.Attribute("save"),
         Settlements = (bool?)element.Attribute("settlements") ?? Start.Settlements,
     };
-
-    private static XAttribute? Set<T>(string name, T value, T start) => Equals(value, start) ? null : new XAttribute(name, value!);
 }

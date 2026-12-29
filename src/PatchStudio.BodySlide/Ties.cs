@@ -17,6 +17,26 @@ public static class Ties
         return choices with { Outfits = choices.Outfits.Except(tie.Outfits.Select(o => o.Id)).Append(winner).ToHashSet() };
     }
 
+    /// <summary>The outfits a layer that builds groups has for each file several of them write, whether one is picked or not.</summary>
+    /// <param name="data">What the modlist has.</param>
+    /// <param name="layer">The layer's ID.</param>
+    /// <param name="choices">The layer's choices.</param>
+    public static IEnumerable<OutfitsTied> Shared(BodySlideData data, string layer, OutfitChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(choices);
+        return choices.Groups.SelectMany(data.In).Concat(choices.Outfits.Select(data.Find).OfType<Outfit>()).DistinctBy(o => o.Id)
+            .GroupBy(o => o.Output, StringComparer.OrdinalIgnoreCase).Select(g => new OutfitsTied(layer, g.Key, [.. g])).Where(t => t.Outfits.Count > 1);
+    }
+
+    /// <summary>The outfit of a tie the choices have picked; null while it is not settled.</summary>
+    public static Outfit? Winner(OutfitChoices choices, OutfitsTied tie)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        ArgumentNullException.ThrowIfNull(tie);
+        return tie.Outfits.Where(o => choices.Outfits.Contains(o.Id)).ToList() is [var winner] ? winner : null;
+    }
+
     /// <summary>The choices with each outfit picked winning over the others a chosen group has for its file, where one alone of them is picked.</summary>
     /// <param name="data">What the modlist has.</param>
     /// <param name="choices">The choices.</param>
@@ -27,8 +47,7 @@ public static class Ties
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(choices);
         ArgumentNullException.ThrowIfNull(picked);
-        var settled = choices.Groups.SelectMany(data.In).DistinctBy(o => o.Id).GroupBy(o => o.Output, StringComparer.OrdinalIgnoreCase)
-            .Select(g => new OutfitsTied("", g.Key, [.. g])).Where(t => t.Outfits.Count > 1 && t.Outfits.Count(o => picked.Contains(o.Id)) == 1)
+        var settled = Shared(data, "", choices).Where(t => t.Outfits.Count(o => picked.Contains(o.Id)) == 1)
             .Aggregate(choices, (c, t) => Settle(c, t, t.Outfits.Single(o => picked.Contains(o.Id)).Id));
         return settled == choices ? choices : settled;
     }

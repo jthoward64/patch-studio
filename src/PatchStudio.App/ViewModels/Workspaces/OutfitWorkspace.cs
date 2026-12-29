@@ -51,7 +51,7 @@ internal sealed class OutfitWorkspace : IWorkspace, IDisposable
             added => _ = EditAsync((project, layer, outfits) => CustomOutfits.Add(project, outfits.Outfits, layer, added)),
             customized => _ = _layer is { } layer ? customize(layer.Id, customized) : Task.CompletedTask);
         _list = new(actions, readOnly);
-        _editor = new(actions, readOnly);
+        _editor = new(actions, _list.Find, readOnly);
         _subscriptions.Add(_list.WhenAnyValue(l => l.Selected, l => l.SelectedRows, (focused, rows) => (Focused: focused, Rows: rows)).Skip(1)
             .Subscribe(s => _editor.Settings.Select(s.Focused?.Outfit, [.. s.Rows.Select(r => r.Outfit.Id)])));
         _subscriptions.Add(_editor.Settings.Looks.Subscribe(async _ => await LookAsync().ConfigureAwait(true)));
@@ -214,7 +214,7 @@ internal sealed class OutfitWorkspace : IWorkspace, IDisposable
     private OutfitSettings? SettingsOf(OutfitRow row) => _shown?.Choices switch
     {
         { Custom: not null } => _editor.Settings.Of(row.Outfit.Id) is { } settings ? settings with { Morphs = false } : null,
-        { Preset: { } preset } when row.InLayer || row.IsTied => new() { Preset = preset },
+        { Preset: { } preset } when _shown.Offered.Contains(row.Outfit.Id) => new() { Preset = preset },
         _ => null,
     };
 }

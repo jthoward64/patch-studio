@@ -13,16 +13,19 @@ namespace PatchStudio.ViewModels.BodySlide;
 internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
 {
     private readonly Action<Func<OutfitChoices, OutfitChoices>> _change;
+    private readonly Action<OutfitsTied, Outfit> _pick;
     private ModlistOutfits? _outfits;
     private LayerOutfits? _layer;
     private IReadOnlyList<OutfitGroupRow> _groups = [];
+    private IReadOnlyList<TieRow> _shared = [];
     private bool _onlySupported;
     // the group last chosen or left by itself, where a range starts
     private string? _from;
 
     /// <param name="actions">What can be done to the active layer.</param>
+    /// <param name="find">Selects outfits in the list, the first in focus.</param>
     /// <param name="readOnly">Whether it cannot be changed.</param>
-    public LayerOutfitsViewModel(OutfitActions actions, bool readOnly)
+    public LayerOutfitsViewModel(OutfitActions actions, Action<IReadOnlyList<OutfitId>> find, bool readOnly)
     {
         (_change, IsReadOnly) = (actions.Change, readOnly);
         Settings = new(actions, readOnly);
@@ -34,6 +37,12 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
                 _change(c => winners.Aggregate(c, (settled, w) => Ties.Settle(settled, w.Tie, w.Winner)));
             }
         });
+        Find = ReactiveCommand.Create<TieRow>(row => find([.. (row.Picked is { } picked ? [picked] : row.Outfits).Select(o => o.Id)]));
+        _pick = (tie, winner) =>
+        {
+            _change(c => Ties.Settle(c, tie, winner.Id));
+            find([winner.Id]);
+        };
         ChooseShown = ReactiveCommand.Create(() => Choose(Groups, true));
         LeaveShown = ReactiveCommand.Create(() => Choose(Groups, false));
     }
@@ -124,12 +133,33 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     /// <summary>Leaves out every group shown.</summary>
     public ReactiveCommand<Unit, Unit> LeaveShown { get; }
 
-    /// <summary>The files several outfits of the layer write.</summary>
+    /// <summary>The files several outfits of the layer write, those settled included unless <see cref="OnlyUnsettled"/>.</summary>
     public IReadOnlyList<TieRow> Conflicts { get; private set; } = [];
 
-    public bool HasConflicts => Conflicts.Count > 0;
+    /// <summary>Narrows the conflicts to those without a pick.</summary>
+    public bool OnlyUnsettled
+    {
+        get;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref field, value);
+            ShowConflicts();
+        }
+    }
 
-    public string ConflictsTitle => HasConflicts ? Formats.Format(Formats.BodySlideConflictsCount, Conflicts.Count) : Strings.BodySlideConflicts;
+    /// <summary>Whether several outfits of the layer write one file, picked from or not.</summary>
+    public bool HasShared => _shared.Count > 0;
+
+    /// <summary>Whether a conflict has no pick.</summary>
+    public bool HasConflicts => _layer?.Ties.Count > 0;
+
+    /// <summary>Whether there were conflicts and each has a pick.</summary>
+    public bool AllSettled => HasShared && !HasConflicts;
+
+    public string ConflictsTitle => _layer is { Ties.Count: > 0 and var left } ? Formats.Format(Formats.BodySlideConflictsCount, left) : Strings.BodySlideConflicts;
+
+    /// <summary>Selects a conflict's picked outfit in the list, or all of them while none is.</summary>
+    public ReactiveCommand<TieRow, Unit> Find { get; }
 
     /// <summary>Picks, for each such file, the outfit of the mod that comes last.</summary>
     public ReactiveCommand<Unit, Unit> SettleTies { get; }
@@ -152,7 +182,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     /// <summary>Offers what the modlist has.</summary>
     public void Read(ModlistOutfits outfits)
     {
-        (_outfits, _groups) = (outfits, []);
+        (_outfits, _groups, _shared) = (outfits, [], []);
         this.RaisePropertyChanged(nameof(Presets));
         Settings.Read(outfits);
     }
@@ -161,6 +191,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     {
         Settings.Dispose();
         SettleTies.Dispose();
+        Find.Dispose();
         ChooseShown.Dispose();
         LeaveShown.Dispose();
     }
@@ -175,7 +206,12 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
         {
             this.RaisePropertyChanged(nameof(Groups));
         }
-        Conflicts = [.. layer.Ties.Select(t => new TieRow(t, (tie, winner) => _change(c => Ties.Settle(c, tie, winner.Id))))];
+        // the rows are kept as those of the groups are
+        if (!layer.Shared.Select(Alike).SequenceEqual(_shared.Select(r => Alike(r.Tie))))
+        {
+            _shared = [.. layer.Shared.Select(t => new TieRow(t, tie => _layer is { } shown ? Ties.Winner(shown.Choices, tie) : null, _pick))];
+        }
+        ShowConflicts();
         Summary = Formats.Format(Formats.BodySlideSummary, layer.Plan.Builds.Count);
         Problems = [.. layer.Plan.Problems.Where(p => p is not OutfitsTied || IsCustom).Select(BodySlideText.Of)];
         Settings.Show(layer);
@@ -190,7 +226,11 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
         {
             row.Refresh();
         }
-        foreach (var property in new[] { nameof(CanChange), nameof(IsCustom), nameof(Title), nameof(Preset), nameof(HasPreset), nameof(OnlySupported), nameof(Morphs), nameof(Conflicts), nameof(HasConflicts), nameof(ConflictsTitle), nameof(Summary), nameof(Problems) })
+        foreach (var row in _shared)
+        {
+            row.Refresh();
+        }
+        foreach (var property in new[] { nameof(CanChange), nameof(IsCustom), nameof(Title), nameof(Preset), nameof(HasPreset), nameof(OnlySupported), nameof(Morphs), nameof(HasShared), nameof(HasConflicts), nameof(AllSettled), nameof(ConflictsTitle), nameof(Summary), nameof(Problems) })
         {
             this.RaisePropertyChanged(property);
         }
@@ -210,6 +250,18 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(Groups));
         }
     }
+
+    private void ShowConflicts()
+    {
+        List<TieRow> rows = [.. _shared.Where(r => !OnlyUnsettled || r.Picked is null)];
+        if (!rows.SequenceEqual(Conflicts))
+        {
+            Conflicts = rows;
+            this.RaisePropertyChanged(nameof(Conflicts));
+        }
+    }
+
+    private static string Alike(OutfitsTied tie) => string.Join('\n', tie.Outfits.Select(o => $"{o.Id.File}\t{o.Id.Name}").Prepend(tie.Output));
 
     private Preset? ShapeOf(LayerOutfits? layer) => _outfits?.Outfits.Find(layer?.Choices.Preset);
 

@@ -8073,4 +8073,13 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="BodySlideGroupsNoneTip" xml:space="preserve">
     <value>Uncheck every group shown</value>
   </data>
+  <data name="BodySlideUnresolved" xml:space="preserve">
+    <value>Unresolved only</value>
+  </data>
+  <data name="BodySlideAllResolved" xml:space="preserve">
+    <value>All conflicts are resolved.</value>
+  </data>
+  <data name="BodySlideFindTip" xml:space="preserve">
+    <value>Select the picked outfit in the list, or all of them if none is picked</value>
+  </data>
 </root>

@@ -8019,4 +8019,13 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="BodySlideGroupsNoneTip" xml:space="preserve">
     <value>Décocher tous les groupes affichés</value>
   </data>
+  <data name="BodySlideUnresolved" xml:space="preserve">
+    <value>Non résolus uniquement</value>
+  </data>
+  <data name="BodySlideAllResolved" xml:space="preserve">
+    <value>Tous les conflits sont résolus.</value>
+  </data>
+  <data name="BodySlideFindTip" xml:space="preserve">
+    <value>Sélectionner la tenue choisie dans la liste, ou toutes si aucune n'est choisie</value>
+  </data>
 </root>

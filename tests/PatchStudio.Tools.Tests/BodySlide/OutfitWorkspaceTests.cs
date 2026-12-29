@@ -222,6 +222,102 @@ public sealed class OutfitWorkspaceTests
     });
 
     [Fact]
+    public Task APickedConflictStaysToBeChangedAndItsOutfitIsSelectedAndShownInThePreset() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        (editor.HasShared, editor.AllSettled).ShouldBe((false, false));
+        editor.Preset = editor.Presets.Single(p => p.Label == "Slim");
+        editor.Groups.Single(g => g.Name == "All").IsChosen = true;
+        await Ui.Until(() => editor.HasConflicts, "the conflict").ConfigureAwait(true);
+        var row = editor.Conflicts.ShouldHaveSingleItem();
+        row.Picked.ShouldBeNull();
+        await editor.Find.Execute(row).ToTask().ConfigureAwait(true);
+        list.SelectedRows.Select(r => r.File).ShouldBe(["earlier.osp", "later.osp"], ignoreOrder: true);
+
+        foreach (var pick in new[] { Earlier, Later, Earlier })
+        {
+            row.Picked = row.Outfits.Single(o => o.Id == pick);
+            await Ui.Until(() => Choices(project).Outfits.SetEquals([pick]) && row.Picked?.Id == pick, "the pick").ConfigureAwait(true);
+            editor.Conflicts.ShouldHaveSingleItem().ShouldBeSameAs(row);
+            (editor.HasConflicts, editor.AllSettled, editor.ConflictsTitle).ShouldBe((false, true, Strings.BodySlideConflicts));
+            (list.Selected!.Outfit.Id, list.SelectedRows.Count).ShouldBe((pick, 1));
+            project.Workspaces!.Current.Focused!.Look.ShouldNotBeNull();
+        }
+        // the one it was picked over is shown as it would be built
+        list.Selected = list.Rows.Single(r => r.File == "later.osp");
+        list.Selected.InLayer.ShouldBeFalse();
+        project.Workspaces!.Current.Focused!.Look.ShouldBeOfType<ViewModels.Workspaces.OutfitLook>().Settings.Preset.ShouldBe(Choices(project).Preset);
+        await editor.Find.Execute(row).ToTask().ConfigureAwait(true);
+        list.Selected.Outfit.Id.ShouldBe(Earlier);
+
+        editor.OnlyUnsettled = true;
+        editor.Conflicts.ShouldBeEmpty();
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        row.Picked!.Id.ShouldBe(Later);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        editor.Conflicts.ShouldBe([row]);
+        editor.HasConflicts.ShouldBeTrue();
+    });
+
+    [Fact]
+    public Task ScrollingThroughConflictsPicksNothingAndShowsEachPick() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        using var game = BodySlideGame.Make();
+        static string Sets(string kind) => $"""<SliderSetInfo version="1">{string.Concat(Enumerable.Range(0, 60).Select(i =>
+            $"""<SliderSet name="{kind} {i:00}"><DataFolder>S</DataFolder><SourceFile>s.nif</SourceFile><OutputPath>meshes</OutputPath><OutputFile>many{i:00}</OutputFile><Shape target="S">S</Shape></SliderSet>"""))}</SliderSetInfo>""";
+        game.Files("Earlier", "CalienteTools/BodySlide/SliderSets/one.osp", Sets("One"));
+        game.Files("Later", "CalienteTools/BodySlide/SliderSets/two.osp", Sets("Two"));
+        game.Files("Later", "CalienteTools/BodySlide/SliderGroups/many.xml",
+            $"""<SliderGroups><Group name="Many">{string.Concat(Enumerable.Range(0, 60).Select(i => $"""<Member name="One {i:00}"/><Member name="Two {i:00}"/>"""))}</Group></SliderGroups>""");
+        using var project = ProjectSetup.Open(game.Write());
+        var (list, editor) = await Added(project).ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 700, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        T? Find<T>(string name)
+            where T : Control => window.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
+        await Ui.Until(() => Find<TabControl>("Tabs") is not null, "the view").ConfigureAwait(true);
+        editor.Groups.Single(g => g.Name == "Many").IsChosen = true;
+        await Ui.Until(() => editor.Conflicts.Count == 60, "the conflicts").ConfigureAwait(true);
+        // every third left unsettled
+        foreach (var row in editor.Conflicts.Where((_, i) => i % 3 != 0))
+        {
+            row.Picked = row.Outfits[editor.Conflicts.ToList().IndexOf(row) % 2];
+        }
+        await Ui.Until(() => Choices(project).Outfits.Count == 40, "the picks").ConfigureAwait(true);
+        list.Selected = null;
+        var before = Choices(project);
+        Find<TabControl>("Tabs")!.SelectedIndex = 1;
+        List<ComboBox> Boxes() => [.. Find<ListBox>("Conflicts")!.GetVisualDescendants().OfType<ComboBox>().Where(b => b.IsEffectivelyVisible && b.DataContext is TieRow)];
+        await Ui.Until(() => Find<ListBox>("Conflicts") is not null && Boxes().Count > 0, "the conflicts listed").ConfigureAwait(true);
+        var seen = new HashSet<TieRow>();
+        foreach (var at in Enumerable.Range(0, 60).Concat(Enumerable.Range(0, 60).Reverse()))
+        {
+            Find<ListBox>("Conflicts")!.ScrollIntoView(at);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            foreach (var box in Boxes())
+            {
+                var row = (TieRow)box.DataContext!;
+                box.SelectedItem.ShouldBe(row.Picked, row.Output);
+                seen.Add(row);
+            }
+        }
+        seen.Count.ShouldBe(60);
+        Choices(project).ShouldBe(before);
+        list.Selected.ShouldBeNull();
+
+        var shown = Boxes().Select(b => (TieRow)b.DataContext!).First(r => r.Picked is not null);
+        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Find" && b.DataContext == shown);
+        button.Command!.Execute(button.CommandParameter);
+        await Ui.Until(() => Equals((Find<DataGrid>("Outfits")!.SelectedItem as OutfitRow)?.Outfit, shown.Picked), "the outfit selected").ConfigureAwait(true);
+        errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
+    });
+
+    [Fact]
     public Task EachLayerShowsItsOwnChoicesAndARecordLayerTheRecords() => Headless.Run(async () =>
     {
         using var game = BodySlideGame.Make();

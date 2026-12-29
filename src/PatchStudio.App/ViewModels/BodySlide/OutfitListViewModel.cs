@@ -151,6 +151,14 @@ internal sealed class OutfitListViewModel : ReactiveObject, IWorkspaceList, IRow
         SelectedRows = [.. rows.Where(r => selected.Contains(r.Outfit.Id))];
     }
 
+    /// <summary>Selects outfits, the first in focus, whether the list is narrowed to them or not.</summary>
+    public void Find(IReadOnlyList<OutfitId> outfits)
+    {
+        var rows = _rows.Items.Where(r => outfits.Contains(r.Outfit.Id)).OrderBy(r => outfits.Index().First(o => o.Item == r.Outfit.Id).Index).ToList();
+        Selected = rows.FirstOrDefault();
+        SelectedRows = rows;
+    }
+
     /// <summary>Marks the outfits the layer has.</summary>
     public void Show(LayerOutfits layer)
     {

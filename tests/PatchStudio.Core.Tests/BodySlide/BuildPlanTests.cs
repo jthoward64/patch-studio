@@ -72,6 +72,22 @@ public sealed class BuildPlanTests : IDisposable
     }
 
     [Fact]
+    public void ASharedFileKeepsAllItsOutfitsOnceOneIsPicked()
+    {
+        var (data, all) = (_mods.Read(), (OutfitChoices)Layer("l", "Slim", ["All"], []).Settings!);
+
+        var tie = Ties.Shared(data, "l", all).ShouldHaveSingleItem();
+        Ties.Winner(all, tie).ShouldBeNull();
+        var settled = Ties.Settle(all, tie, Dress);
+        var after = Ties.Shared(data, "l", settled).ShouldHaveSingleItem();
+        after.Outfits.Select(o => o.Id).ShouldBe([Dress, DressMen], ignoreOrder: true);
+        Ties.Winner(settled, after)!.Id.ShouldBe(Dress);
+        Ties.Settle(settled, after, DressMen).Outfits.ShouldBe([DressMen]);
+        Ties.Winner(all with { Outfits = new HashSet<OutfitId> { Dress, DressMen } }, after).ShouldBeNull();
+        Ties.Shared(data, "l", all with { Groups = new HashSet<string> { "Women" } }).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void AWinnerGoesWithTheLastGroupThatHasIt()
     {
         var data = _mods.Read();

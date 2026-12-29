@@ -8019,4 +8019,13 @@
   <data name="BodySlideGroupsNoneTip" xml:space="preserve">
     <value>表示中のグループをすべてオフにする</value>
   </data>
+  <data name="BodySlideUnresolved" xml:space="preserve">
+    <value>未解決のみ</value>
+  </data>
+  <data name="BodySlideAllResolved" xml:space="preserve">
+    <value>すべての競合が解決済みです。</value>
+  </data>
+  <data name="BodySlideFindTip" xml:space="preserve">
+    <value>選んだ衣装を一覧で選択（未選択の場合はすべて）</value>
+  </data>
 </root>

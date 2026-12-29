@@ -70,15 +70,17 @@ SPDX-License-Identifier: GPL-3.0-only
         </TabItem>
         <TabItem Header="{Binding ConflictsTitle}">
           <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.BodySlideNoConflicts}" TextWrapping="Wrap" IsVisible="{Binding !HasConflicts}" />
-            <DockPanel DockPanel.Dock="Top" IsVisible="{Binding HasConflicts}" Margin="0,0,0,6">
-              <Button Name="Settle" DockPanel.Dock="Right" Content="{x:Static res:Strings.BodySlideSettle}" ToolTip.Tip="{x:Static res:Strings.BodySlideSettleTip}" Command="{Binding SettleTies}" />
+            <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.BodySlideNoConflicts}" TextWrapping="Wrap" IsVisible="{Binding !HasShared}" />
+            <DockPanel DockPanel.Dock="Top" IsVisible="{Binding HasShared}" Margin="0,0,0,6" HorizontalSpacing="{StaticResource ToolbarSpacing}">
+              <Button Name="Settle" DockPanel.Dock="Right" IsEnabled="{Binding HasConflicts}" Content="{x:Static res:Strings.BodySlideSettle}" ToolTip.Tip="{x:Static res:Strings.BodySlideSettleTip}" Command="{Binding SettleTies}" />
+              <CheckBox Name="OnlyUnsettled" DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding OnlyUnsettled}" Content="{x:Static res:Strings.BodySlideUnresolved}" />
               <TextBlock Text="{x:Static res:Strings.BodySlideConflictsIntro}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </DockPanel>
+            <TextBlock Name="AllSettled" DockPanel.Dock="Top" Classes="secondary" Text="{x:Static res:Strings.BodySlideAllResolved}" TextWrapping="Wrap" Margin="0,0,0,6" IsVisible="{Binding AllSettled}" />
             <ListBox Name="Conflicts" ItemsSource="{Binding Conflicts}" AutomationProperties.Name="{x:Static res:Strings.BodySlideConflicts}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:TieRow">
-                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
                     <TextBlock Text="{Binding Output}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding Output}" VerticalAlignment="Center" />
                     <ComboBox Grid.Column="1" ItemsSource="{Binding Outfits}" SelectedItem="{Binding Picked}" PlaceholderText="{x:Static res:Strings.BodySlidePick}" HorizontalAlignment="Stretch"
                               AutomationProperties.Name="{Binding Output}">
@@ -91,6 +93,13 @@ SPDX-License-Identifier: GPL-3.0-only
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
+                    <Button Name="Find" Grid.Column="2" Theme="{DynamicResource BorderlessButton}" Padding="4,0" VerticalAlignment="Center"
+                            Command="{Binding $parent[UserControl].((vm:LayerOutfitsViewModel)DataContext).Find}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{x:Static res:Strings.BodySlideFindTip}" AutomationProperties.Name="{x:Static res:Strings.BodySlideFindTip}">
+                      <Viewbox Width="14" Height="14">
+                        <Path Classes="glyph" Data="{StaticResource FindIcon}" />
+                      </Viewbox>
+                    </Button>
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>

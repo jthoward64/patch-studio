@@ -11,5 +11,6 @@ SPDX-License-Identifier: GPL-3.0-only
   <StreamGeometry x:Key="InLayerIcon">M4 12.5L6 10.5 10 14.5 18.5 6 20.5 8 10 18.5Z</StreamGeometry>
   <StreamGeometry x:Key="FlagIconFlagged">M5 2.5H7V21.5H5ZM7 3.5H19L16 8 19 12.5H7Z</StreamGeometry>
   <StreamGeometry x:Key="NegatedIcon">F0 M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM12 4.5a7.5 7.5 0 0 0-5.9 12.13L16.63 6.1A7.47 7.47 0 0 0 12 4.5ZM17.9 7.37 7.37 17.9A7.5 7.5 0 0 0 17.9 7.37Z</StreamGeometry>
+  <StreamGeometry x:Key="FindIcon">F0 M10 3a7 7 0 1 1 0 14a7 7 0 1 1 0-14ZM10 5.2a4.8 4.8 0 1 0 0 9.6a4.8 4.8 0 1 0 0-9.6ZM14.2 15.8 15.8 14.2 21.3 19.7 19.7 21.3Z</StreamGeometry>
   <StreamGeometry x:Key="StarIcon">M12 2.1 14.59 9.04 21.99 9.36 16.18 13.96 18.17 21.09 12 17 5.83 21.09 7.82 13.96 2.01 9.36 9.41 9.04Z</StreamGeometry>
 </ResourceDictionary>

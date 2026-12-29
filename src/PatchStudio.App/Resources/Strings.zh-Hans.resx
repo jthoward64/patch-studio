@@ -8019,4 +8019,13 @@
   <data name="BodySlideGroupsNoneTip" xml:space="preserve">
     <value>取消勾选所有显示的分组</value>
   </data>
+  <data name="BodySlideUnresolved" xml:space="preserve">
+    <value>仅未解决</value>
+  </data>
+  <data name="BodySlideAllResolved" xml:space="preserve">
+    <value>所有冲突均已解决。</value>
+  </data>
+  <data name="BodySlideFindTip" xml:space="preserve">
+    <value>在列表中选中所选服装；未选择时选中全部</value>
+  </data>
 </root>

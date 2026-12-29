@@ -8019,4 +8019,13 @@
   <data name="BodySlideGroupsNoneTip" xml:space="preserve">
     <value>Снять отметку со всех показанных групп</value>
   </data>
+  <data name="BodySlideUnresolved" xml:space="preserve">
+    <value>Только нерешённые</value>
+  </data>
+  <data name="BodySlideAllResolved" xml:space="preserve">
+    <value>Все конфликты решены.</value>
+  </data>
+  <data name="BodySlideFindTip" xml:space="preserve">
+    <value>Выделить выбранный наряд в списке или все, если ни один не выбран</value>
+  </data>
 </root>

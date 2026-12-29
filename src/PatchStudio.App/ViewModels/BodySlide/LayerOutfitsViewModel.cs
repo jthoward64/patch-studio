@@ -17,6 +17,8 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     private LayerOutfits? _layer;
     private IReadOnlyList<OutfitGroupRow> _groups = [];
     private bool _onlySupported;
+    // the group last chosen or left by itself, where a range starts
+    private string? _from;
 
     /// <param name="actions">What can be done to the active layer.</param>
     /// <param name="readOnly">Whether it cannot be changed.</param>
@@ -32,16 +34,8 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
                 _change(c => winners.Aggregate(c, (settled, w) => Ties.Settle(settled, w.Tie, w.Winner)));
             }
         });
-        ChooseShown = ReactiveCommand.Create(() =>
-        {
-            List<string> shown = [.. Groups.Select(g => g.Name)];
-            _change(c => c with { Groups = c.Groups.Union(shown).ToHashSet(StringComparer.Ordinal) });
-        });
-        LeaveShown = ReactiveCommand.Create(() =>
-        {
-            List<string> shown = [.. Groups.Select(g => g.Name)];
-            _change(c => c with { Groups = c.Groups.Except(shown).ToHashSet(StringComparer.Ordinal) });
-        });
+        ChooseShown = ReactiveCommand.Create(() => Choose(Groups, true));
+        LeaveShown = ReactiveCommand.Create(() => Choose(Groups, false));
     }
 
     public bool IsReadOnly { get; }
@@ -146,6 +140,15 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     /// <summary>What else is wrong, a line each.</summary>
     public IReadOnlyList<string> Problems { get; private set; } = [];
 
+    /// <summary>Changes a group's choice, and gives each shown between it and the one last changed the same.</summary>
+    public void ChooseTo(OutfitGroupRow group)
+    {
+        List<OutfitGroupRow> shown = [.. Groups];
+        var (from, to) = (shown.FindIndex(g => g.Name == _from), shown.IndexOf(group));
+        _from = group.Name;
+        Choose(from < 0 || to < 0 ? [group] : shown[Math.Min(from, to)..(Math.Max(from, to) + 1)], !group.IsChosen);
+    }
+
     /// <summary>Offers what the modlist has.</summary>
     public void Read(ModlistOutfits outfits)
     {
@@ -203,12 +206,22 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
         List<string> names = [.. outfits.Outfits.Groups.Union(layer.Choices.Groups).Order(StringComparer.CurrentCultureIgnoreCase)];
         if (!names.SequenceEqual(_groups.Select(g => g.Name)))
         {
-            _groups = [.. names.Select(g => new OutfitGroupRow(g, outfits.Outfits.In(g).Count(), () => _layer?.Choices.Groups.Contains(g) ?? false, on => Choose(g, on)))];
+            _groups = [.. names.Select(g => new OutfitGroupRow(g, outfits.Outfits.In(g).Count(), () => _layer?.Choices.Groups.Contains(g) ?? false, ChooseOne))];
             this.RaisePropertyChanged(nameof(Groups));
         }
     }
 
     private Preset? ShapeOf(LayerOutfits? layer) => _outfits?.Outfits.Find(layer?.Choices.Preset);
 
-    private void Choose(string group, bool on) => _change(c => c with { Groups = on ? [.. c.Groups, group] : c.Groups.Where(g => g != group).ToHashSet(StringComparer.Ordinal) });
+    private void ChooseOne(OutfitGroupRow group, bool on)
+    {
+        _from = group.Name;
+        Choose([group], on);
+    }
+
+    private void Choose(IEnumerable<OutfitGroupRow> groups, bool on)
+    {
+        List<string> names = [.. groups.Select(g => g.Name)];
+        _change(c => c with { Groups = (on ? c.Groups.Union(names) : c.Groups.Except(names)).ToHashSet(StringComparer.Ordinal) });
+    }
 }

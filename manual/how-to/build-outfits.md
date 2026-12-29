@@ -10,7 +10,8 @@ PatchStudio, so you do not need to install them.
 2. Choose a **Preset**.
 3. Under **Groups**, tick the groups you want to build. Tick **Supports this preset** to list only the groups your preset
    is made for. **Select All** and **Select None** tick or untick every group in the list, so you can also search for a
-   body type first and select everything it finds.
+   body type first and select everything it finds. To tick several groups in a row, click the first one, then hold
+   **Shift** and click the last.
 4. If you use a mod which changes body shapes in game, such as RaceMenu or OBody, tick **Build morphs**.
 5. If there is a number on the **Conflicts** tab, some outfits build the same file. Open the tab and choose which outfit
    to use for each file. **Use Mod Order** chooses for you, using the outfit from the last mod in your mod order.

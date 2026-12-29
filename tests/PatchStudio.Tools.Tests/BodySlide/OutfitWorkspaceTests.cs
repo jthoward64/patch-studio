@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Reactive.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
@@ -176,6 +179,45 @@ public sealed class OutfitWorkspaceTests
         Press("ChooseShown");
         await Ui.Until(() => Choices(project).Groups.SetEquals(["Shoes"]), "only the group found chosen").ConfigureAwait(true);
         errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
+    });
+
+    [Fact]
+    public Task AShiftClickGivesTheGroupsListedUpToItItsNewChoiceInOneStep() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        var groups = string.Concat("ABCDEF".Select(g => $"""<Group name="{g}{(g == 'C' ? "" : " x")}"><Member name="Boots"/></Group>"""));
+        game.Files("Earlier", "CalienteTools/BodySlide/SliderGroups/g.xml", $"<SliderGroups>{groups}</SliderGroups>");
+        using var project = ProjectSetup.Open(game.Write());
+        var (_, editor) = await Added(project).ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        CheckBox? Box(string name) => window.GetVisualDescendants().OfType<LayerOutfitsView>().SingleOrDefault()?.GetVisualDescendants().OfType<CheckBox>().FirstOrDefault(c => Equals(c.Content, name));
+        async Task Click(string name, RawInputModifiers keys, params string[] chosen)
+        {
+            await Ui.Until(() => Box(name) is not null && !project.Busy!.Working, "the group").ConfigureAwait(true);
+            var at = Box(name)!.TranslatePoint(new Point(10, 10), window)!.Value;
+            window.MouseDown(at, MouseButton.Left, keys);
+            window.MouseUp(at, MouseButton.Left, keys);
+            await Ui.Until(() => Choices(project).Groups.SetEquals(chosen), $"{keys} {name}", () => string.Join(", ", Choices(project).Groups)).ConfigureAwait(true);
+            foreach (var row in editor.Groups)
+            {
+                Box(row.Name)!.IsChecked.ShouldBe(chosen.Contains(row.Name), row.Name);
+            }
+        }
+
+        await Click("B x", RawInputModifiers.Shift, "B x").ConfigureAwait(true);
+        await Click("E x", RawInputModifiers.Shift, "B x", "C", "D x", "E x").ConfigureAwait(true);
+        await Click("D x", RawInputModifiers.Shift, "B x", "C").ConfigureAwait(true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        Choices(project).Groups.Count.ShouldBe(4);
+        await Click("F x", RawInputModifiers.None, "B x", "C", "D x", "E x", "F x").ConfigureAwait(true);
+        await Click("F x", RawInputModifiers.None, "B x", "C", "D x", "E x").ConfigureAwait(true);
+
+        // one the search hides stays as it is
+        editor.GroupSearch = "x";
+        await Click("A x", RawInputModifiers.None, "A x", "B x", "C", "D x", "E x").ConfigureAwait(true);
+        await Click("E x", RawInputModifiers.Shift, "C").ConfigureAwait(true);
         window.Close();
     });
 

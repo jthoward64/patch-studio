@@ -10,7 +10,7 @@ namespace PatchStudio.ViewModels.BodySlide;
 /// <param name="count">How many outfits it has.</param>
 /// <param name="chosen">Whether it is chosen.</param>
 /// <param name="choose">Told when the user chooses it or not.</param>
-internal sealed class OutfitGroupRow(string name, int count, Func<bool> chosen, Action<bool> choose) : ReactiveObject
+internal sealed class OutfitGroupRow(string name, int count, Func<bool> chosen, Action<OutfitGroupRow, bool> choose) : ReactiveObject
 {
     public string Name => name;
 
@@ -19,7 +19,7 @@ internal sealed class OutfitGroupRow(string name, int count, Func<bool> chosen, 
     public bool IsChosen
     {
         get => chosen();
-        set => choose(value);
+        set => choose(this, value);
     }
 
     /// <summary>Shows the choice as it is now.</summary>

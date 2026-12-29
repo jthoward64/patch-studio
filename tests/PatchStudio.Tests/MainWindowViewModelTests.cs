@@ -604,6 +604,47 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task SavingAProjectDeletesTheBuildDataOfLayersItNoLongerHas() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(game.Tree.Path("Armory")));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        var project = main.Project!;
+        await project.EditAsync(p => p with { Layers = [.. p.Layers, new RulesLayer("extra", "Extra", EspWriter.Id)], Stack = [.. p.Stack, new LayerItem("extra")] }).ConfigureAwait(true);
+        var data = project.Session!.BuildData!;
+        try
+        {
+            var first = project.Project.Layers[0].Id;
+            foreach (var layer in new[] { first, "extra" })
+            {
+                Directory.CreateDirectory(data.Of(layer));
+                await File.WriteAllTextAsync(Path.Combine(data.Of(layer), "state.bin"), "x").ConfigureAwait(true);
+            }
+
+            await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+            Directory.Exists(data.Of("extra")).ShouldBeTrue();
+            await project.EditAsync(p => p with { Layers = [.. p.Layers.Where(l => l.Id != "extra")], Stack = [.. p.Stack.Where(i => i != new LayerItem("extra"))] }).ConfigureAwait(true);
+            Directory.Exists(data.Of("extra")).ShouldBeTrue();
+            await main.SaveProject.Execute().ToTask().ConfigureAwait(true);
+
+            Directory.Exists(data.Of("extra")).ShouldBeFalse();
+            File.Exists(Path.Combine(data.Of(first), "state.bin")).ShouldBeTrue();
+            project.IsDirty.ShouldBeFalse();
+        }
+        finally
+        {
+            project.Dispose();
+            if (Directory.Exists(data.Root))
+            {
+                Directory.Delete(data.Root, recursive: true);
+            }
+        }
+    });
+
+    [Fact]
     public Task TakingOffATraitTheLoadOrderGaveAndSavingCanBeUndone() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

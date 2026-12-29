@@ -5,7 +5,7 @@ using PatchStudio.Tools;
 
 namespace PatchStudio.PgPatcher;
 
-/// <summary>What PGPatcher's runs keep between them, at paths that stay the same, as its quick update goes by the game's folder. Any of it can be made
+/// <summary>Where PGPatcher runs, at paths that stay the same, as its quick update goes by the game's folder. Any of it can be made
 /// again.</summary>
 /// <param name="root">The folder.</param>
 /// <exception cref="PatchFailedException">Another PatchStudio uses it.</exception>
@@ -18,11 +18,6 @@ internal sealed class PatcherCache(string root) : IDisposable
 
     /// <summary>An empty folder that goes with this run.</summary>
     public string Run(string name) => _held.Run(name);
-
-    /// <summary>What PGPatcher kept from its last run for a layer, its own plugins among it.</summary>
-    /// <param name="project">The project.</param>
-    /// <param name="layer">The layer.</param>
-    public string State(Guid project, string layer) => Path.Combine(_held.Root, "state", $"{project:N}-{layer}");
 
     public void Dispose() => _held.Dispose();
 }

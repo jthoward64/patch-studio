@@ -729,6 +729,7 @@ internal sealed class MainWindowViewModel : ReactiveObject
         {
             ProjectFolder.Save(path, saving, overwrite);
             session?.KeepRecordTypes();
+            session?.BuildData?.KeepOnly(saving.Layers.Select(l => l.Id));
         }));
         try
         {

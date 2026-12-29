@@ -281,6 +281,40 @@ public sealed class MeshPatcherTests : IDisposable
     }
 
     [Fact]
+    public void ALayersLastRunIsUpdatedOnlyWhileItsBuildDataIsKept()
+    {
+        var session = Open();
+        Run(session);
+        Run(session);
+        var data = session.BuildData!;
+        Directory.EnumerateFiles(data.Of("m")).Select(Path.GetFileName).ShouldContain("PGPatcher_UpdateCache.bin");
+
+        data.KeepOnly(["r", "b", "m"]);
+        Run(session);
+        data.KeepOnly(["r", "b"]);
+        Directory.Exists(data.Of("m")).ShouldBeFalse();
+        Run(session);
+
+        Runs().ShouldBe(["fresh", "update", "update", "fresh"]);
+        Status(session).Broken.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ASessionThatKeepsNothingStartsEveryRunFromNothing()
+    {
+        var session = Open("+Mod\n", MeshPatching.Default, caches: false);
+
+        Run(session).Files.ShouldBe(3);
+        Run(session).Files.ShouldBe(3);
+
+        Runs().ShouldBe(["fresh", "fresh"]);
+        Status(session).ShouldBe(new(true, 3, null, false, false, false, false));
+        session.StalenessOf("m").Reasons.ShouldBeEmpty();
+        Directory.Exists(Tree.Path("caches")).ShouldBeFalse();
+        Leftovers().ShouldBeEmpty();
+    }
+
+    [Fact]
     public void ARunWritesNothingBesideTheProgram()
     {
         var before = Directory.EnumerateFiles(Tree.Path("apps"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToList();
@@ -320,7 +354,9 @@ public sealed class MeshPatcherTests : IDisposable
 
     private ProjectSession Open(params ProjectAction[] below) => Open("+Mod\n", MeshPatching.Default, below);
 
-    private ProjectSession Open(string modList, MeshPatching patching, params ProjectAction[] below)
+    private ProjectSession Open(string modList, MeshPatching patching, params ProjectAction[] below) => Open(modList, patching, true, below);
+
+    private ProjectSession Open(string modList, MeshPatching patching, bool caches, params ProjectAction[] below)
     {
         var session = new ProjectSession(
             _mods.Load(modList),
@@ -332,7 +368,7 @@ public sealed class MeshPatcherTests : IDisposable
                     new RulesLayer("m", "Meshes", EspWriter.Id) { Settings = patching },
                 ],
                 [new LayerItem("r"), new LayerItem("b"), new LayerItem("m")]), Tree.Path("project"),
-            []);
+            [], options: SessionOptions.Default with { Caches = caches ? Tree.Path("caches") : null });
         session.Activate("m");
         return session;
     }

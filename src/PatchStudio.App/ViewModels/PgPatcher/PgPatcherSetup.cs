@@ -11,7 +11,7 @@ internal sealed record PgPatcherSetup
     /// <summary>Its program.</summary>
     public PgPatcherProgram Program { get; init; } = PgPatcherProgram.Shipped;
 
-    /// <summary>Where what its runs keep is.</summary>
+    /// <summary>Where it runs.</summary>
     public string Cache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "pgpatcher");
 
     /// <summary>The version a run would have now; null when its program is not there.</summary>

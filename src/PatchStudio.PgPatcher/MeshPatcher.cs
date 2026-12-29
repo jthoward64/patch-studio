@@ -19,7 +19,7 @@ namespace PatchStudio.PgPatcher;
 /// <summary>Runs PGPatcher for a layer of a project, with no window shown: over the modlist and the layers below, into the project's exported mod.</summary>
 /// <param name="session">The project.</param>
 /// <param name="program">PGPatcher.</param>
-/// <param name="cache">Where what runs keep between them is, as <see cref="PatcherCache"/> has it.</param>
+/// <param name="cache">Where it runs, as <see cref="PatcherCache"/> has it.</param>
 /// <param name="outfits">Builds the project's outfits.</param>
 public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program, OutfitBuilder outfits, string cache)
 {
@@ -72,7 +72,9 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             var below = session.PluginBelow(layer);
             var order = data.LoadOrder.Active.Select(p => p.ModKey).ToList();
             var plugins = BelowPlugins.Write(below, order, data.Language, kept.Below);
-            var last = fresh ? null : Last(built.Parts.GetValueOrDefault(key), kept.State(session.Project.Id, layer));
+            // what its last run kept, its own plugins among it
+            var keep = session.BuildData?.Of(layer);
+            var last = fresh || keep is null ? null : Last(built.Parts.GetValueOrDefault(key), keep);
 
             Dictionary<string, FolderFile> all;
             PgLog patched;
@@ -125,7 +127,10 @@ public sealed class MeshPatcher(ProjectSession session, PgPatcherProgram program
             var records = PluginRecords.Of(session, layer, [.. state.Where(f => !Is(f.Key, UpdateCache)).Select(f => (f.Key, f.Value.Real))], shown, below);
             var part = Part(id, layer, meshes, built.Parts.GetValueOrDefault(key), mod, made.Location, cancel);
             WholeBuilds.Place(built, session.Project.Id, part, made.Location);
-            Keep(state, kept.State(session.Project.Id, layer), id);
+            if (keep is not null)
+            {
+                Keep(state, keep, id);
+            }
             var run = new LayerRun(
                 Generator, program.Version(),
                 new Dictionary<string, object>(StringComparer.Ordinal)

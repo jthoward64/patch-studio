@@ -31,3 +31,6 @@
 	path = external/EasyLODF4
 	url = https://github.com/jthoward64/EasyLODF4.git
 	branch = linux-library
+[submodule "external/dxvk"]
+	path = external/dxvk
+	url = https://github.com/doitsujin/dxvk.git

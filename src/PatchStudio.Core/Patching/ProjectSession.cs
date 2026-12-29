@@ -203,15 +203,22 @@ public sealed class ProjectSession
     public Caching.BuildData? BuildData => _opening.Options.Caches is { } caches ? new(caches, Project.Id) : null;
 
     /// <summary>The folder a layer's build keeps what its next can use in; null when it is to keep nothing.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    public string? KeptOf(string layer) => Project.CacheBuildData ? BuildData?.Of(layer) : null;
+    /// <param name="layer">The layer's ID; null for one that is still to be made.</param>
+    public string? KeptOf(string? layer) => Project.CacheBuildData ? BuildData?.Of(layer) : null;
 
     /// <summary>Deletes what builds kept that no layer's next build is to use.</summary>
     /// <param name="project">The project as it now is.</param>
     public void DropBuildData(Project project)
     {
         ArgumentNullException.ThrowIfNull(project);
-        BuildData?.KeepOnly(project.CacheBuildData ? project.Layers.Select(l => l.Id) : []);
+        if (project.CacheBuildData)
+        {
+            BuildData?.KeepOnly(project.Layers.Select(l => l.Id));
+        }
+        else
+        {
+            BuildData?.Clear();
+        }
     }
 
     /// <summary>Lets go of layers' files no project folder has; the session is not to be changed after.</summary>

@@ -49,7 +49,7 @@ public sealed class PrevisCellReaderTests
         var water = ModKey.FromFileName("Water.esm");
         over.Water.SetTo(new FormKey(water, 0x800));
 
-        Reader().Plugins(cell.FormKey).ShouldBe([_master.ModKey, _mod.ModKey, water], ignoreOrder: true);
+        Reader().Names(cell.FormKey).All.ShouldBe([_master.ModKey, _mod.ModKey, water], ignoreOrder: true);
     }
 
     [Fact]
@@ -65,13 +65,127 @@ public sealed class PrevisCellReaderTests
     }
 
     [Fact]
-    public void AFormOfAPluginOutsideTheMastersIsRefused()
+    public void AReferenceOfAPluginWithoutANumberIsUnnamedAndACellOfOneIsRefused()
     {
         var cell = Interior(_master);
-        Place(_mod, Override(_mod, cell), Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
+        var placed = Place(_mod, Override(_mod, cell), Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
+        var own = Interior(_mod);
+        var numbers = new PrevisNumbers([_master.ModKey, Patch]);
 
-        Should.Throw<ArgumentException>(() => Reader().Read(cell.FormKey, precombine: false, previs: false, new PrevisNumbers([_master.ModKey, Patch])))
-            .Message.ShouldContain("Mod.esp");
+        Reader().Read(cell.FormKey, precombine: false, previs: false, numbers).Refs.Single().FormId.ShouldBe(0xFF00_0000 | placed.FormKey.ID);
+        Should.Throw<ArgumentException>(() => Reader().Read(own.FormKey, precombine: false, previs: false, numbers)).Message.ShouldContain("Mod.esp");
+    }
+
+    [Fact]
+    public void OnlyPluginsOfFormsARunCanWriteNeedNumbers()
+    {
+        var keyword = new Keyword(_mod);
+        _mod.Keywords.Add(keyword);
+        var chair = new Furniture(_master) { Model = new Model { File = "Chair.nif" } };
+        _master.Furniture.Add(chair);
+        var wall = Static(_master, "Wall.nif");
+        var (furnished, built) = (Interior(_master), Interior(_master));
+        Place(_mod, Override(_mod, furnished), chair, new P3Float(0, 0, 0));
+        var linked = Place(_master, furnished, wall, new P3Float(0, 0, 0));
+        linked.LinkedReferences.Add(new LinkedReferences { KeywordOrReference = keyword.ToLink<IKeywordLinkedReferenceGetter>(), Reference = linked.ToLink<IPlacedGetter>() });
+        Place(_mod, Override(_mod, built), wall, new P3Float(0, 0, 0));
+        var reader = Reader();
+
+        var (apart, combined) = (reader.Names(furnished.FormKey), reader.Names(built.FormKey));
+
+        apart.All.ShouldBe([_master.ModKey, _mod.ModKey], ignoreOrder: true);
+        (apart.Written.Single(), apart.Combined.Count).ShouldBe((_master.ModKey, 0));
+        (combined.Written.Single(), combined.Combined.Single()).ShouldBe((_master.ModKey, _mod.ModKey));
+    }
+
+    [Fact]
+    public void AReferenceIsOnlyInTheCellItsLastPluginPutsItIn()
+    {
+        var wall = Static(_master, "Wall.nif");
+        var (from, to) = (Interior(_master), Interior(_master));
+        var moved = Place(_master, from, wall, new P3Float(0, 0, 0));
+        var world = Worldspace(_master);
+        var (near, far) = (Exterior(_master, world, 0, 0), Exterior(_master, world, 1, 0));
+        world.TopCell = new Cell(_master);
+        var walked = Place(_master, world.TopCell, wall, new P3Float(10, 10, 0), persistent: true);
+        Override(_mod, to).Temporary.Add(new PlacedObject(moved.FormKey, Fallout4Release.Fallout4) { Base = wall.ToNullableLink() });
+        var top = new Cell(world.TopCell.FormKey, Fallout4Release.Fallout4);
+        top.Persistent.Add(new PlacedObject(walked.FormKey, Fallout4Release.Fallout4) { Base = wall.ToNullableLink(), Position = new P3Float(4096 + 10, 10, 0) });
+        _mod.Worldspaces.Add(new Worldspace(world.FormKey, Fallout4Release.Fallout4) { TopCell = top });
+        var reader = Reader();
+
+        IEnumerable<uint> Refs(Cell cell) => reader.Read(cell.FormKey, precombine: true, previs: true, Masters).Refs.Select(r => r.FormId);
+
+        Refs(from).ShouldBeEmpty();
+        Refs(to).ShouldBe([moved.FormKey.ID]);
+        Refs(near).ShouldBeEmpty();
+        Refs(far).ShouldBe([walked.FormKey.ID]);
+    }
+
+    [Fact]
+    public void APartialVersionOfACellAddsItsReferencesAndNoneOfItsFields()
+    {
+        var world = Worldspace(_master);
+        var cell = Exterior(_master, world, 3, 4);
+        cell.CombinedMeshes = [0xABCD];
+        var over = new Cell(cell.FormKey, Fallout4Release.Fallout4) { MajorRecordFlagsRaw = 0x4000 };
+        _mod.Worldspaces.Add(new Worldspace(world.FormKey, Fallout4Release.Fallout4) { SubCells = [new WorldspaceBlock { Items = [new WorldspaceSubBlock { Items = [over] }] }] });
+        var added = Place(_mod, over, Static(_master, "Wall.nif"), new P3Float(0, 0, 0));
+
+        var read = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters);
+
+        (read.Exterior!.X, read.Exterior.Y).ShouldBe((3, 4));
+        read.Combined.ShouldBe([0xABCDu]);
+        read.Refs.Select(r => r.FormId).ShouldBe([(1u << 24) | added.FormKey.ID]);
+        CellPlaces.Of(Mods, Mods.ToImmutableLinkCache()).Places[cell.FormKey].ShouldBe(new PrevisPlace(world.FormKey, 3, 4));
+    }
+
+    [Fact]
+    public void ADeletedRoomMarkerIsNoRoom()
+    {
+        var room = Static(_master, "Room.nif");
+        room.EditorID = "RoomMarker";
+        var cell = Interior(_master);
+        PlacedObject Marker()
+        {
+            var marker = Place(_master, cell, room, new P3Float(0, 0, 0));
+            marker.Primitive = new PlacedPrimitive { Bounds = new P3Float(2, 2, 2) };
+            return marker;
+        }
+        var kept = Marker();
+        Marker().IsDeleted = true;
+
+        Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Markers.Select(m => m.FormId).ShouldBe([kept.FormKey.ID]);
+    }
+
+    [Fact]
+    public void ListedPhysicsReferencesAreThoseOfTheCellFoundByTheirLowBytesWhenThePluginIsNotTheirs()
+    {
+        var wall = Static(_master, "Wall.nif");
+        var cell = Interior(_master);
+        var (listed, byLoadOrder) = (Place(_master, cell, wall, new P3Float(0, 0, 0)), Place(_master, cell, wall, new P3Float(1, 0, 0)));
+        cell.PhysicsReferences =
+        [
+            listed.ToLink<IPlacedThingGetter>(), new FormLink<IPlacedThingGetter>(new FormKey(_mod.ModKey, byLoadOrder.FormKey.ID)),
+            new FormLink<IPlacedThingGetter>(new FormKey(_master.ModKey, 0xABCDE)), new FormLink<IPlacedThingGetter>(FormKey.Null),
+        ];
+
+        Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Physics.ShouldBe([listed.FormKey.ID, byLoadOrder.FormKey.ID]);
+    }
+
+    [Fact]
+    public void DeletedCellsAreNoneAndThoseTheGameUsesNoOrFewerFilesOfAreKnown()
+    {
+        var light = new Fallout4Mod(ModKey.FromFileName("Small.esl"), Fallout4Release.Fallout4);
+        var (gone, dark, small, plain) = (Interior(_master), Interior(_master), Interior(light), Interior(_master));
+        Override(_mod, gone).IsDeleted = true;
+        Override(_mod, dark).MajorRecordFlagsRaw = 0x80;
+        IReadOnlyList<IFallout4ModGetter> mods = [_master, light, _mod];
+
+        var cells = CellPlaces.Of(mods, mods.ToImmutableLinkCache());
+
+        cells.Places.Keys.ShouldBe([dark.FormKey, small.FormKey, plain.FormKey], ignoreOrder: true);
+        cells.Limits.ShouldBe(new Dictionary<FormKey, PrevisLimits> { [dark.FormKey] = PrevisLimits.NoPrevis, [small.FormKey] = PrevisLimits.Light }, ignoreOrder: true);
     }
 
     [Fact]
@@ -84,7 +198,7 @@ public sealed class PrevisCellReaderTests
         _mod.Worldspaces.Add(over);
         var later = Exterior(_mod, over, 1, 0);
 
-        var places = CellPlaces.Of(Mods, Mods.ToImmutableLinkCache());
+        var places = CellPlaces.Of(Mods, Mods.ToImmutableLinkCache()).Places;
 
         places.ShouldBe(new Dictionary<FormKey, PrevisPlace?> { [origin.FormKey] = new(world.FormKey, 0, 0), [later.FormKey] = new(world.FormKey, 1, 0) }, ignoreOrder: true);
         places.ShouldNotContainKey(crowded.FormKey);
@@ -127,6 +241,42 @@ public sealed class PrevisCellReaderTests
     }
 
     [Fact]
+    public void ACollectionsReferencesShareItsPartsAndOneWithAPartThatHasNoModelHasNone()
+    {
+        var swap = Swap(_master, ("a.bgsm", "b.bgsm", null));
+        var plank = Static(_master, "Plank.nif");
+        plank.Model!.MaterialSwap.SetTo(swap.FormKey);
+        plank.Model.ColorRemappingIndex = 0.5f;
+        var bare = new Static(_master);
+        _master.Statics.Add(bare);
+        StaticCollection Group(params Static[] parts)
+        {
+            var group = new StaticCollection(_master) { Model = new Model { File = "Group.nif" } };
+            group.Parts.AddRange(parts.Select(p => new StaticPart
+            {
+                Static = p.ToNullableLink<IStaticTargetGetter>(),
+                Placements = [new StaticPlacement { Position = new P3Float(1, 2, 3), Rotation = new P3Float(4, 5, 6), Scale = 2 }],
+            }));
+            _master.StaticCollections.Add(group);
+            return group;
+        }
+        var (whole, broken) = (Group(plank), Group(plank, bare));
+        var cell = Interior(_master);
+        Place(_master, cell, whole, new P3Float(0, 0, 0));
+        Place(_master, cell, whole, new P3Float(1, 0, 0));
+        Place(_master, cell, broken, new P3Float(2, 0, 0));
+
+        var refs = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs;
+
+        var part = refs[0].Parts.ShouldHaveSingleItem();
+        (part.Model, part.Remap).ShouldBe(("Plank.nif", 0.5f));
+        part.Swap.ShouldBe([new PrevisSubstitution("a.bgsm", "b.bgsm", null)]);
+        part.Placements.ShouldBe([new PrevisPlacement(new Vector3(1, 2, 3), new Vector3(4, 5, 6), 2)]);
+        refs[1].Parts.ShouldBeSameAs(refs[0].Parts);
+        refs[2].Parts.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void WhatKeepsAReferenceApartIsReadFromItsRecord()
     {
         var wall = Static(_master, "Wall.nif");
@@ -162,7 +312,7 @@ public sealed class PrevisCellReaderTests
 
         (read.FormId, read.Exterior!.WorldspaceId).ShouldBe(((1u << 24) | cell.FormKey.ID, (1u << 24) | world.FormKey.ID));
         read.Refs.Single().Linked.ShouldBe([(1u << 24) | keyword.FormKey.ID]);
-        Reader().Plugins(cell.FormKey).ShouldBe([_mod.ModKey]);
+        Reader().Names(cell.FormKey).All.ShouldBe([_mod.ModKey]);
     }
 
     [Fact]

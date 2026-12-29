@@ -23,7 +23,7 @@ public sealed class PrevisRunTests : IDisposable
     {
         var log = new ToolLog();
 
-        PrevisRun.Run("My Patch.esp", [], _ => null, Output, log, TestContext.Current.CancellationToken).ShouldBeEmpty();
+        Run("My Patch.esp", [], _ => null, log, TestContext.Current.CancellationToken).ShouldBeEmpty();
 
         Made().ShouldBe(["My Patch.cdx"]);
         log.Lines.ShouldBe(["My Patch.cdx"]);
@@ -33,11 +33,11 @@ public sealed class PrevisRunTests : IDisposable
     public void AClusterWithoutItsCentreCellFailsBeforeAnythingIsBuilt()
     {
         var reads = 0;
-        var e = Should.Throw<InvalidOperationException>(() => PrevisRun.Run("Patch.esp", [Cell(Centre + 1, -17, 15, refs: [])], _ =>
+        var e = Should.Throw<InvalidOperationException>(() => Run("Patch.esp", [Cell(Centre + 1, -17, 15, refs: [])], _ =>
         {
             Interlocked.Increment(ref reads);
             return null;
-        }, Output));
+        }));
 
         e.Message.ShouldContain("centre cell");
         reads.ShouldBe(0);
@@ -48,7 +48,7 @@ public sealed class PrevisRunTests : IDisposable
     {
         var cells = Cluster(precombine: true);
 
-        var e = Should.Throw<IOException>(() => PrevisRun.Run("Patch.esp", cells, _ => throw new IOException("disk gone"), Output));
+        var e = Should.Throw<IOException>(() => Run("Patch.esp", cells, _ => throw new IOException("disk gone")));
 
         e.Message.ShouldBe("disk gone");
     }
@@ -56,9 +56,11 @@ public sealed class PrevisRunTests : IDisposable
     [Fact]
     public void AFileThatCannotBeWrittenFailsTheRunWithItsOwnException()
     {
-        _tree.File("taken", "");
+        using var output = new PrevisOutput(Folder, PrevisBefore.None);
+        Directory.Delete(Path.Combine(Folder, "files"));
+        _tree.File("made/files", "");
 
-        Should.Throw<IOException>(() => PrevisRun.Run("Patch.esp", [], _ => null, _tree.Path("taken")));
+        Should.Throw<IOException>(() => PrevisRun.Run("Patch.esp", [], _ => null, output));
     }
 
     [Fact]
@@ -67,7 +69,7 @@ public sealed class PrevisRunTests : IDisposable
         using var cancel = new CancellationTokenSource();
         cancel.Cancel();
 
-        Should.Throw<OperationCanceledException>(() => PrevisRun.Run("Patch.esp", [], _ => null, Output, cancel: cancel.Token));
+        Should.Throw<OperationCanceledException>(() => Run("Patch.esp", [], _ => null, cancel: cancel.Token));
         Made().ShouldBeEmpty();
     }
 
@@ -80,11 +82,10 @@ public sealed class PrevisRunTests : IDisposable
     public void AFileIsLentWhole(int length)
     {
         byte[] bytes = [.. Enumerable.Range(0, length).Select(i => (byte)((i * 31) >> 5))];
-        Directory.CreateDirectory(Output);
-        var path = Path.Combine(Output, "file");
+        var path = _tree.File("file", "");
         File.WriteAllBytes(path, bytes);
 
-        using var lent = new LentFile(path);
+        using var lent = new LentFile(File.OpenRead(path));
 
         lent.Bytes.SequenceEqual(bytes).ShouldBeTrue();
     }
@@ -96,11 +97,11 @@ public sealed class PrevisRunTests : IDisposable
         IReadOnlyList<PrevisCellRecords> cells;
         try
         {
-            cells = PrevisRun.Run("Patch.esp", Cluster(precombine: false), path =>
+            cells = Run("Patch.esp", Cluster(precombine: false), path =>
             {
                 asked.Add(path);
                 return null;
-            }, Output, cancel: TestContext.Current.CancellationToken);
+            }, cancel: TestContext.Current.CancellationToken);
         }
         catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
         {
@@ -116,10 +117,52 @@ public sealed class PrevisRunTests : IDisposable
         cells.Where(c => c.FormId != Centre).ShouldAllBe(c => c.Physics != null && c.Physics.Count == 0);
     }
 
-    private string Output => _tree.Path("made");
+    [Fact]
+    public void ARunGoesOnFromOneThatDidNotEndAndGivesTheSameFiles()
+    {
+        var cells = Cluster(precombine: true);
+        const string Tome = "vis\\fallout4.esm\\0000de24.uvd";
+        try
+        {
+            Run("Patch.esp", cells, _ => null, cancel: TestContext.Current.CancellationToken);
+        }
+        catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
+        {
+            Assert.Skip(e.Message);
+            return;
+        }
+        var first = Files(Path.Combine(Folder, "files"));
+        _tree.File("made/files/vis/other.esm/00000001.uvd", "of cells no longer asked for");
+        var log = new ToolLog();
 
-    private IEnumerable<string> Made() =>
-        Directory.Exists(Output) ? Directory.EnumerateFiles(Output, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(Output, f).Replace('\\', '/')) : [];
+        using (var output = new PrevisOutput(Folder, PrevisBefore.None))
+        {
+            output.Notes.ShouldNotBeEmpty();
+            Should.Throw<IOException>(() => new PrevisOutput(Folder, PrevisBefore.None));
+            var made = PrevisRun.Run("Patch.esp", cells, _ => null, output, log, TestContext.Current.CancellationToken);
+            made.Kept.ShouldContain(Tome, StringComparer.OrdinalIgnoreCase);
+            output.Give(made.Kept, _tree.Path("given"));
+        }
+
+        log.Lines.ShouldContain($"Kept {Tome}", StringComparer.OrdinalIgnoreCase);
+        var given = Files(_tree.Path("given"));
+        given.Keys.ShouldBe(first.Keys, ignoreOrder: true);
+        given.ShouldAllBe(f => f.Value.SequenceEqual(first[f.Key]));
+        Directory.Exists(Folder).ShouldBeFalse();
+    }
+
+    private string Folder => _tree.Path("made");
+
+    private IReadOnlyList<PrevisCellRecords> Run(string plugin, IReadOnlyList<PrevisCell> cells, Func<string, Stream?> open, ToolLog? log = null, CancellationToken cancel = default)
+    {
+        using var output = new PrevisOutput(Folder, PrevisBefore.None);
+        return PrevisRun.Run(plugin, cells, open, output, log, cancel).Cells;
+    }
+
+    private Dictionary<string, byte[]>.KeyCollection Made() => Files(Path.Combine(Folder, "files")).Keys;
+
+    private static Dictionary<string, byte[]> Files(string folder) =>
+        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllBytes);
 
     // the 3 x 3 cells around (-18, 15), flat, with a chair in the middle one
     private static List<PrevisCell> Cluster(bool precombine)

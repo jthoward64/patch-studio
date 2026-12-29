@@ -24,4 +24,8 @@ namespace PatchStudio.Previsibine;
 public sealed record PrevisRef(
     uint FormId, PrevisBaseKind Kind, string Model, IReadOnlyList<PrevisSubstitution> Swap, float? Remap, Vector2? Leaf,
     Vector3 Position, Vector3 Rotation, float Scale, PrevisBounds? Bounds, uint RefFlags, uint BaseFlags, PrevisFacts Facts,
-    IReadOnlyList<uint> Linked, uint Room);
+    IReadOnlyList<uint> Linked, uint Room)
+{
+    /// <summary>A static collection's parts, one list for all its references; none for another base, or when a part has no model.</summary>
+    public IReadOnlyList<PrevisPart> Parts { get; init; } = [];
+}

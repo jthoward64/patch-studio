@@ -6,23 +6,24 @@ using System.Runtime.InteropServices;
 
 namespace PatchStudio.Previsibine;
 
-/// <summary>A file's bytes at an address until disposed; a large file's are mapped, so the system can drop them from memory.</summary>
+/// <summary>A file's bytes at an address until disposed; those of a large file on disk are mapped, so the system can drop them from memory.</summary>
 internal sealed unsafe class LentFile : IDisposable
 {
     private const long Large = 1 << 20;
     private readonly MemoryMappedFile? _map;
     private readonly MemoryMappedViewAccessor? _view;
 
-    public LentFile(string path)
+    /// <param name="file">The file from its start, which is closed.</param>
+    public LentFile(Stream file)
     {
-        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var closed = file;
         Length = (nuint)file.Length;
-        if (file.Length < Large)
+        if (file is not FileStream { Length: >= Large } disk)
         {
             At = (byte*)NativeMemory.Alloc(Length);
             try
             {
-                file.ReadExactly(new Span<byte>(At, (int)Length));
+                file.ReadExactly(new Span<byte>(At, checked((int)Length)));
             }
             catch
             {
@@ -31,8 +32,8 @@ internal sealed unsafe class LentFile : IDisposable
             }
             return;
         }
-        _map = MemoryMappedFile.CreateFromFile(file, null, 0, MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true);
-        _view = _map.CreateViewAccessor(0, file.Length, MemoryMappedFileAccess.Read);
+        _map = MemoryMappedFile.CreateFromFile(disk, null, 0, MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true);
+        _view = _map.CreateViewAccessor(0, disk.Length, MemoryMappedFileAccess.Read);
         byte* at = null;
         _view.SafeMemoryMappedViewHandle.AcquirePointer(ref at);
         At = at + _view.PointerOffset;

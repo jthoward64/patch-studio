@@ -19,73 +19,93 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
     private static readonly Cell.TranslationMask OwnCell = new(defaultOn: true) { Persistent = false, Temporary = false, Landscape = false, NavigationMeshes = false };
     private static readonly Worldspace.TranslationMask OwnWorld = new(defaultOn: true) { SubCells = false, TopCell = false };
     private readonly IReadOnlyList<IFallout4ModGetter> _mods = mods;
+    private readonly Lazy<Dictionary<FormKey, FormKey>> _movedTo = new(() => MovedTo(mods));
     private readonly Lazy<HashSet<FormKey>> _recipes = new(() => WorkshopAreas.Recipes(links));
     private readonly Dictionary<FormKey, WorldIndex> _worlds = [];
+    private readonly Dictionary<FormKey, IReadOnlyList<PrevisPart>> _parts = [];
 
-    /// <summary>The plugins whose forms a cell's read and its written override name: its own, its worldspace's, those of its references, markers and
-    /// terrain, and those the winning cell and worldspace link to.</summary>
+    /// <summary>The plugins whose forms a cell names.</summary>
     /// <param name="cell">The cell.</param>
     /// <exception cref="ArgumentException">The load order has no such cell.</exception>
-    public IReadOnlySet<ModKey> Plugins(FormKey cell)
+    public PrevisNames Names(FormKey cell)
     {
-        var named = new PluginsNamed();
+        var named = new PluginsNamed(_mods[0].ModKey);
         var read = Read(cell, precombine: false, previs: false, named);
-        named.Plugins.Add(cell.ModKey);
-        var links = _links.Resolve<ICellGetter>(cell).DeepCopy(OwnCell).EnumerateFormLinks();
+        var links = Winner(Versions(cell)).Record.DeepCopy(OwnCell).EnumerateFormLinks();
         if (read.Exterior is not null)
         {
-            var world = new FormKey(ModKey.FromFileName(read.Exterior.WorldspacePlugin), read.Exterior.WorldspaceId);
-            named.Plugins.Add(world.ModKey);
+            var world = new FormKey(ModKey.FromFileName(read.Exterior.WorldspacePlugin), read.Exterior.WorldspaceId & 0xFF_FFFF);
             links = links.Concat(_links.Resolve<IWorldspaceGetter>(world).DeepCopy(OwnWorld).EnumerateFormLinks());
         }
-        named.Plugins.UnionWith(links.Where(l => !l.IsNull).Select(l => l.FormKey.ModKey));
-        return named.Plugins;
+        named.All.UnionWith(links.Where(l => !l.IsNull).Select(l => l.FormKey.ModKey));
+        return new(named.All, named.Written, named.Combined);
     }
 
     /// <summary>Whether any plugin's version of a cell lists references its previs shows, its XPRI.</summary>
     /// <param name="cell">The cell.</param>
     public bool ListsPhysics(FormKey cell) =>
-        _links.ResolveAllContexts<ICell, ICellGetter>(cell).Any(c => c.Record.PhysicsReferences is { Count: > 0 });
+        _links.ResolveAllContexts<ICell, ICellGetter>(cell).Any(c => !CellPlaces.IsPartial(c.Record) && c.Record.PhysicsReferences is { Count: > 0 });
 
     /// <summary>A cell's winning record and references.</summary>
     /// <param name="cell">The cell.</param>
     /// <param name="precombine">Whether its combined meshes are built again; a tome it had no longer fits them.</param>
     /// <param name="previs">Whether its tome is built again; neither is only read, for a cluster beside it.</param>
     /// <param name="numbers">What its form ids are numbered by.</param>
-    /// <exception cref="ArgumentException">The load order has no such cell, or it names a form of a plugin outside them.</exception>
+    /// <exception cref="ArgumentException">The load order has no such cell, or a form the run writes whatever it builds is of a plugin without a number.</exception>
     public PrevisCell Read(FormKey cell, bool precombine, bool previs, PrevisNumbers numbers) => Read(cell, precombine, previs, (IFormNumbers)numbers);
 
     private PrevisCell Read(FormKey cell, bool precombine, bool previs, IFormNumbers ids)
     {
-        var contexts = _links.ResolveAllContexts<ICell, ICellGetter>(cell).ToList();
-        if (contexts.Count == 0)
-        {
-            throw new ArgumentException($"no cell {cell}", nameof(cell));
-        }
-        var winner = contexts[0].Record;
-        var world = winner.Grid is null ? null : World(contexts[0]);
+        var contexts = Versions(cell);
+        var won = Winner(contexts);
+        var winner = won.Record;
+        var world = winner.Grid is null ? null : World(won);
         var refs = new Dictionary<FormKey, IPlacedGetter>();
-        foreach (var ctx in Enumerable.Reverse(contexts))
+        foreach (var placed in Enumerable.Reverse(contexts).SelectMany(c => c.Record.Persistent.Concat(c.Record.Temporary)).Where(p => IsIn(p, cell))
+            .Concat(world is not null && winner.Grid is { } grid ? world.PersistentAt(grid.Point.X, grid.Point.Y) : []))
         {
-            foreach (var placed in ctx.Record.Persistent.Concat(ctx.Record.Temporary))
-            {
-                refs[placed.FormKey] = placed;
-            }
-        }
-        if (world is not null && winner.Grid is { } grid)
-        {
-            foreach (var (placed, _) in world.PersistentAt(grid.Point.X, grid.Point.Y))
-            {
-                refs[placed.FormKey] = placed;
-            }
+            refs[placed.FormKey] = placed;
         }
         var workshops = world?.Workshops ?? new WorkshopAreas(_links, _recipes.Value, [.. refs.Values.OfType<IPlacedObjectGetter>()]);
         return new PrevisCell(
-            ids.Of(cell), cell.ModKey.FileName, world is null ? null : Exterior(contexts.Select(c => c.Record), world, ids),
-            [.. refs.Values.Select(r => Marker(r, ids)).OfType<PrevisMarker>()],
+            ids.Of(cell), cell.ModKey.FileName, world is null ? null : Exterior(winner, contexts.Select(c => c.Record), world, ids),
+            world is null ? [.. refs.Values.Where(r => !r.IsDeleted).Select(r => Marker(r, ids)).OfType<PrevisMarker>()] : [],
             [.. refs.Values.Select(r => Ref(r, workshops, ids)).OfType<PrevisRef>()],
-            [.. (winner.PhysicsReferences ?? []).Select(r => ids.Of(r.FormKey))],
+            [.. Physics(winner, refs).Select(ids.Of)],
             [.. winner.CombinedMeshes ?? []], precombine, previs);
+    }
+
+    private List<IModContext<IFallout4Mod, IFallout4ModGetter, ICell, ICellGetter>> Versions(FormKey cell) =>
+        _links.ResolveAllContexts<ICell, ICellGetter>(cell).ToList() is { Count: > 0 } versions ? versions : throw new ArgumentException($"no cell {cell}", nameof(cell));
+
+    private static IModContext<IFallout4Mod, IFallout4ModGetter, ICell, ICellGetter> Winner(List<IModContext<IFallout4Mod, IFallout4ModGetter, ICell, ICellGetter>> versions) =>
+        versions.FirstOrDefault(v => !CellPlaces.IsPartial(v.Record)) ?? versions[0];
+
+    // by the last plugin that overrides each reference
+    private static Dictionary<FormKey, FormKey> MovedTo(IReadOnlyList<IFallout4ModGetter> mods)
+    {
+        var moved = new Dictionary<FormKey, FormKey>();
+        foreach (var (placed, cell) in mods.Skip(1).AsParallel().AsOrdered()
+            .Select(m => CellPlaces.In(m).SelectMany(c => c.Persistent.Concat(c.Temporary).Select(p => p.FormKey).Where(p => p.ModKey != m.ModKey).Select(p => (p, c.FormKey))).ToList())
+            .AsSequential().SelectMany(m => m))
+        {
+            moved[placed] = cell;
+        }
+        return moved;
+    }
+
+    private bool IsIn(IPlacedGetter placed, FormKey cell) => !_movedTo.Value.TryGetValue(placed.FormKey, out var at) || at == cell;
+
+    // pvb can write these ids by the load order in place of the masters, which leaves only their low 24 bits certain
+    private static IEnumerable<FormKey> Physics(ICellGetter cell, Dictionary<FormKey, IPlacedGetter> refs)
+    {
+        List<FormKey> listed = [.. (cell.PhysicsReferences ?? []).Select(r => r.FormKey).Where(k => !k.IsNull)];
+        if (listed.TrueForAll(refs.ContainsKey))
+        {
+            return listed;
+        }
+        var byId = refs.Keys.ToLookup(k => k.ID);
+        return listed.SelectMany(k => refs.ContainsKey(k) ? [k] : byId[k.ID]).Distinct();
     }
 
     private WorldIndex World(IModContext<IFallout4Mod, IFallout4ModGetter, ICell, ICellGetter> context)
@@ -93,16 +113,15 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         var key = CellPlaces.WorldOf(context) ?? throw new ArgumentException($"{context.Record.FormKey} has a grid and no worldspace");
         if (!_worlds.TryGetValue(key, out var index))
         {
-            _worlds[key] = index = new WorldIndex(_links, _mods, _links.Resolve<IWorldspaceGetter>(key), _recipes.Value);
+            _worlds[key] = index = new WorldIndex(_links, _mods, _links.Resolve<IWorldspaceGetter>(key), _recipes.Value, IsIn);
         }
         return index;
     }
 
-    private static PrevisExterior Exterior(IEnumerable<ICellGetter> versions, WorldIndex world, IFormNumbers ids)
+    private static PrevisExterior Exterior(ICellGetter winner, IEnumerable<ICellGetter> versions, WorldIndex world, IFormNumbers ids)
     {
-        var all = versions.ToList();
-        var grid = all[0].Grid!.Point;
-        var own = all.Select(c => c.Landscape).FirstOrDefault(l => l is not null);
+        var grid = winner.Grid!.Point;
+        var own = versions.Select(c => c.Landscape).FirstOrDefault(l => l is not null);
         var land = world.World.Flags.HasFlag(Worldspace.Flag.NoLandscape) ? null : own ?? world.ParentLandAt(grid.X, grid.Y);
         PrevisLand? terrain = null;
         if (land?.VertexHeightMap is { } vhgt)
@@ -116,7 +135,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
                     deltas[(y * map.Width) + x] = map[x, y];
                 }
             }
-            terrain = new PrevisLand(ids.Of(own?.FormKey ?? all[0].FormKey), vhgt.Offset, deltas);
+            terrain = new PrevisLand(ids.Of(own?.FormKey ?? winner.FormKey), vhgt.Offset, deltas);
         }
         var key = world.World.FormKey;
         return new PrevisExterior(ids.Of(key), key.ModKey.FileName, grid.X, grid.Y, terrain, world.World.LandDefaults?.DefaultLandHeight ?? 0);
@@ -132,7 +151,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         var box = primitive.Bounds / 2;
         return new PrevisMarker(
             ids.Of(marker.FormKey), kind.EditorID == "PortalMarker", (marker.Unknown & 1) != 0, V(marker.Position), V(marker.Rotation),
-            marker.Scale ?? 1f, V(box), [.. marker.LinkedRooms.Select(l => ids.Of(l.FormKey))]);
+            marker.Scale ?? 1f, V(box), [.. marker.LinkedRooms.Select(l => ids.Read(l.FormKey))]);
     }
 
     private PrevisRef? Ref(IPlacedGetter placed, WorkshopAreas workshops, IFormNumbers ids)
@@ -150,10 +169,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         }
         var po = placed as IPlacedObjectGetter;
         var swapKey = po?.MaterialSwap is { IsNull: false } own ? own.FormKey : model.MaterialSwap is { IsNull: false } inherited ? inherited.FormKey : (FormKey?)null;
-        IReadOnlyList<PrevisSubstitution> swap = swapKey is { } k && _links.TryResolve<IMaterialSwapGetter>(k, out var s)
-            ? [.. (s.Substitutions ?? []).Where(x => !string.IsNullOrEmpty(x.OriginalMaterial) && !string.IsNullOrEmpty(x.ReplacementMaterial))
-                .Select(x => new PrevisSubstitution(x.OriginalMaterial!, x.ReplacementMaterial!, x.ColorRemappingIndex))]
-            : [];
+        var swap = Swap(swapKey);
         var kind = baseRecord switch
         {
             IStaticGetter => PrevisBaseKind.Static,
@@ -181,14 +197,39 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         {
             facts |= PrevisFacts.Workshop;
         }
-        return new PrevisRef(
-            ids.Of(placed.FormKey), kind, path, swap, model.ColorRemappingIndex, leaf,
+        var read = new PrevisRef(
+            0, kind, path, swap, model.ColorRemappingIndex, leaf,
             at is null ? Vector3.Zero : V(at.Position), at is null ? Vector3.Zero : V(at.Rotation), ScaleOf(placed) ?? 1f,
             bounds is null ? null : new PrevisBounds(new Vector3(bounds.First.X, bounds.First.Y, bounds.First.Z), new Vector3(bounds.Second.X, bounds.Second.Y, bounds.Second.Z)),
             (uint)placed.MajorRecordFlagsRaw, (uint)(baseRecord?.MajorRecordFlagsRaw ?? 0), facts,
-            [.. (po?.LinkedReferences ?? []).Select(l => l.KeywordOrReference.IsNull ? 0 : ids.Of(l.KeywordOrReference.FormKey))],
-            po is null || po.MultiBoundReference.IsNull ? 0 : ids.Of(po.MultiBoundReference.FormKey));
+            [.. (po?.LinkedReferences ?? []).Select(l => ids.Read(l.KeywordOrReference.FormKey))],
+            po is null ? 0 : ids.Read(po.MultiBoundReference.FormKey))
+        {
+            Parts = baseRecord is IStaticCollectionGetter collection ? Parts(collection) : [],
+        };
+        return read with { FormId = ids.Reference(placed.FormKey, NativeInput.IsCombinable(read)) };
     }
+
+    private IReadOnlyList<PrevisSubstitution> Swap(FormKey? key) => key is { } k && _links.TryResolve<IMaterialSwapGetter>(k, out var swap)
+        ? [.. (swap.Substitutions ?? []).Where(x => !string.IsNullOrEmpty(x.OriginalMaterial) && !string.IsNullOrEmpty(x.ReplacementMaterial))
+            .Select(x => new PrevisSubstitution(x.OriginalMaterial!, x.ReplacementMaterial!, x.ColorRemappingIndex))]
+        : [];
+
+    private IReadOnlyList<PrevisPart> Parts(IStaticCollectionGetter collection)
+    {
+        if (!_parts.TryGetValue(collection.FormKey, out var parts))
+        {
+            var read = collection.Parts.Select(Part).ToList();
+            _parts[collection.FormKey] = parts = read.Contains(null) ? [] : [.. read.OfType<PrevisPart>()];
+        }
+        return parts;
+    }
+
+    private PrevisPart? Part(IStaticPartGetter part) =>
+        _links.TryResolve(part.Static.FormKey, part.Static.Type, out var made) && made is IModeledGetter { Model: { } model } && model.File?.GivenPath is { Length: > 0 } path
+            ? new PrevisPart(path, Swap(model.MaterialSwap.IsNull ? null : model.MaterialSwap.FormKey), model.ColorRemappingIndex,
+                [.. (part.Placements ?? []).Select(p => new PrevisPlacement(V(p.Position), V(p.Rotation), p.Scale))])
+            : null;
 
     private static Vector3 V(P3Float v) => new(v.X, v.Y, v.Z);
 

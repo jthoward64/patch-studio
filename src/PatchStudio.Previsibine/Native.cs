@@ -19,12 +19,18 @@ internal static unsafe partial class Native
     [LibraryImport("pvb", EntryPoint = "pvb_run")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool Run(PvbStr plugin, PvbCell* cells, nuint cellCount, PvbAssets* assets, PvbSink* files, PvbOption* options, nuint optionCount, PvbPrevious* previous, nint* result, nint* error);
+    public static partial bool Run(PvbPatch* patches, nuint patchCount, PvbAssets* assets, PvbOption* options, nuint optionCount, nint* result, nint* error);
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("pvb", EntryPoint = "pvb_ref_combinable")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool RefCombinable(PvbRef* reference);
 
     [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
     [LibraryImport("pvb", EntryPoint = "pvb_result_output")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
-    public static partial PvbOutput* ResultOutput(nint result);
+    public static partial PvbOutput* ResultOutput(nint result, nuint patch);
 
     [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
     [LibraryImport("pvb", EntryPoint = "pvb_result_free")]
@@ -56,6 +62,23 @@ internal static unsafe partial class Native
         public float Remap;
     }
 
+    public struct PvbPlacement
+    {
+        public fixed float Pos[3];
+        public fixed float Rot[3];
+        public float Scale;
+    }
+
+    public struct PvbPart
+    {
+        public PvbStr Model;
+        public PvbSubstitution* Swap;
+        public nuint SwapCount;
+        public float Remap;
+        public PvbPlacement* Placements;
+        public nuint PlacementCount;
+    }
+
     public struct PvbRef
     {
         public uint FormId;
@@ -75,6 +98,8 @@ internal static unsafe partial class Native
         public uint* Linked;
         public nuint LinkedCount;
         public uint Room;
+        public PvbPart* Parts;
+        public nuint PartCount;
     }
 
     public struct PvbMarker
@@ -140,6 +165,8 @@ internal static unsafe partial class Native
     {
         public nint Ctx;
         public delegate* unmanaged[Cdecl]<nint, PvbFile, byte> Write;
+        public delegate* unmanaged[Cdecl]<nint, byte*, nuint, byte> Note;
+        public delegate* unmanaged[Cdecl]<nint, PvbStr, void> Kept;
         public PvbAssets Written;
     }
 
@@ -153,7 +180,18 @@ internal static unsafe partial class Native
     {
         public byte* State;
         public nuint StateLen;
+        public byte* Notes;
+        public nuint NotesLen;
         public PvbAssets Output;
+    }
+
+    public struct PvbPatch
+    {
+        public PvbStr Plugin;
+        public PvbCell* Cells;
+        public nuint CellCount;
+        public PvbSink Files;
+        public PvbPrevious* Previous;
     }
 
     public struct PvbMesh

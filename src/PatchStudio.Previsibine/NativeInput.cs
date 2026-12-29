@@ -6,9 +6,13 @@ using System.Numerics;
 namespace PatchStudio.Previsibine;
 
 /// <summary>A run's cells as the C API takes them, absent values as NaN.</summary>
-internal static unsafe class NativeInput
+/// <param name="arena">What holds them.</param>
+internal sealed unsafe class NativeInput(NativeArena arena)
 {
-    public static Native.PvbCell Cell(NativeArena arena, PrevisCell cell)
+    // one list for every reference of a collection
+    private readonly Dictionary<IReadOnlyList<PrevisPart>, nint> _parts = [with(ReferenceEqualityComparer.Instance)];
+
+    public Native.PvbCell Cell(PrevisCell cell)
     {
         var exterior = cell.Exterior;
         var land = exterior?.Land;
@@ -25,9 +29,9 @@ internal static unsafe class NativeInput
             LandId = land?.FormId ?? 0,
             LandOffset = land?.Offset ?? 0,
             DefaultLand = exterior?.DefaultLand ?? 0,
-            Markers = arena.Array([.. cell.Markers.Select(m => Marker(arena, m))]),
+            Markers = arena.Array([.. cell.Markers.Select(Marker)]),
             MarkerCount = (nuint)cell.Markers.Count,
-            Refs = arena.Array([.. cell.Refs.Select(r => Ref(arena, r))]),
+            Refs = arena.Array([.. cell.Refs.Select(Ref)]),
             RefCount = (nuint)cell.Refs.Count,
             Physics = arena.Array(cell.Physics),
             PhysicsCount = (nuint)cell.Physics.Count,
@@ -38,7 +42,34 @@ internal static unsafe class NativeInput
         };
     }
 
-    private static Native.PvbMarker Marker(NativeArena arena, PrevisMarker marker)
+    /// <summary>Whether a run may combine a reference, by its kind, flags, facts and linked keywords.</summary>
+    public static bool IsCombinable(PrevisRef reference)
+    {
+        fixed (uint* linked = reference.Linked.ToArray())
+        {
+            var r = new Native.PvbRef
+            {
+                Kind = Kind(reference.Kind),
+                RefFlags = reference.RefFlags,
+                BaseFlags = reference.BaseFlags,
+                Facts = (uint)reference.Facts,
+                Linked = linked,
+                LinkedCount = (nuint)reference.Linked.Count,
+            };
+            return Native.RefCombinable(&r);
+        }
+    }
+
+    private static uint Kind(PrevisBaseKind kind) => kind switch
+    {
+        PrevisBaseKind.Static => Native.KindStatic,
+        PrevisBaseKind.StaticCollection => Native.KindStaticCollection,
+        PrevisBaseKind.Furniture => Native.KindFurniture,
+        PrevisBaseKind.Door => Native.KindDoor,
+        _ => Native.KindOther,
+    };
+
+    private Native.PvbMarker Marker(PrevisMarker marker)
     {
         var m = new Native.PvbMarker
         {
@@ -55,21 +86,14 @@ internal static unsafe class NativeInput
         return m;
     }
 
-    private static Native.PvbRef Ref(NativeArena arena, PrevisRef reference)
+    private Native.PvbRef Ref(PrevisRef reference)
     {
         var r = new Native.PvbRef
         {
             FormId = reference.FormId,
-            Kind = reference.Kind switch
-            {
-                PrevisBaseKind.Static => Native.KindStatic,
-                PrevisBaseKind.StaticCollection => Native.KindStaticCollection,
-                PrevisBaseKind.Furniture => Native.KindFurniture,
-                PrevisBaseKind.Door => Native.KindDoor,
-                _ => Native.KindOther,
-            },
+            Kind = Kind(reference.Kind),
             Model = arena.Str(reference.Model),
-            Swap = arena.Array([.. reference.Swap.Select(s => new Native.PvbSubstitution { From = arena.Str(s.From), To = arena.Str(s.To), Remap = s.Remap ?? float.NaN })]),
+            Swap = Swap(reference.Swap),
             SwapCount = (nuint)reference.Swap.Count,
             Remap = reference.Remap ?? float.NaN,
             Scale = reference.Scale,
@@ -79,6 +103,8 @@ internal static unsafe class NativeInput
             Linked = arena.Array(reference.Linked),
             LinkedCount = (nuint)reference.Linked.Count,
             Room = reference.Room,
+            Parts = Parts(reference.Parts),
+            PartCount = (nuint)reference.Parts.Count,
         };
         r.Leaf[0] = reference.Leaf?.X ?? float.NaN;
         r.Leaf[1] = reference.Leaf?.Y ?? float.NaN;
@@ -88,6 +114,40 @@ internal static unsafe class NativeInput
         Put(r.Obnd, bounds?.Min ?? new Vector3(float.NaN));
         Put(r.Obnd + 3, bounds?.Max ?? new Vector3(float.NaN));
         return r;
+    }
+
+    private Native.PvbSubstitution* Swap(IReadOnlyList<PrevisSubstitution> swap) =>
+        arena.Array([.. swap.Select(s => new Native.PvbSubstitution { From = arena.Str(s.From), To = arena.Str(s.To), Remap = s.Remap ?? float.NaN })]);
+
+    private Native.PvbPart* Parts(IReadOnlyList<PrevisPart> parts)
+    {
+        if (parts.Count == 0)
+        {
+            return null;
+        }
+        if (!_parts.TryGetValue(parts, out var made))
+        {
+            _parts[parts] = made = (nint)arena.Array([.. parts.Select(Part)]);
+        }
+        return (Native.PvbPart*)made;
+    }
+
+    private Native.PvbPart Part(PrevisPart part) => new()
+    {
+        Model = arena.Str(part.Model),
+        Swap = Swap(part.Swap),
+        SwapCount = (nuint)part.Swap.Count,
+        Remap = part.Remap ?? float.NaN,
+        Placements = arena.Array([.. part.Placements.Select(Placement)]),
+        PlacementCount = (nuint)part.Placements.Count,
+    };
+
+    private static Native.PvbPlacement Placement(PrevisPlacement placement)
+    {
+        var p = new Native.PvbPlacement { Scale = placement.Scale };
+        Put(p.Pos, placement.Position);
+        Put(p.Rot, placement.Rotation);
+        return p;
     }
 
     private static void Put(float* at, Vector3 v)

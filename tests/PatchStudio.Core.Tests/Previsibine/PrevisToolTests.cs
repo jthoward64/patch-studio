@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Numerics;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
+using NiflySharp;
+using NiflySharp.Blocks;
 using PatchStudio.Contract.Edits;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
@@ -163,6 +166,117 @@ public sealed class PrevisToolTests
         Run(session, PrevisCells.Broken)?.Records.Stored.Select(c => c.FormKey).ShouldBe([den]);
     }
 
+    [Fact]
+    public void ModelsInArchivesAreCombinedAsLooseOnesAre()
+    {
+        using var tree = new TempTree();
+        TestBa2.Write(Path.Combine(tree.Dir("game/Data"), "Base - Main.ba2"), [("Meshes\\Rocks\\box.nif", Slab())]);
+        var (session, _, den) = Open(tree, "box.nif");
+
+        if (Run(session, PrevisCells.Broken) is not { } output)
+        {
+            return;
+        }
+
+        var cell = output.Records.Stored.ShouldHaveSingleItem().ShouldBeAssignableTo<ICellGetter>().ShouldNotBeNull();
+        cell.FormKey.ShouldBe(den);
+        cell.CombinedMeshReferences.ShouldHaveSingleItem();
+        output.Files.List.Keys.ShouldContain(f => f.StartsWith($"meshes/precombined/base.esm/{den.ID:x8}_", StringComparison.OrdinalIgnoreCase) && f.EndsWith("_oc.nif", StringComparison.OrdinalIgnoreCase));
+        output.Run.Inputs.Files.ShouldContainKey("base - main.ba2");
+        output.Run.Inputs.Files["base - main.ba2"].ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void ABuildAgainKeepsTheFilesOfCellsThatDidNotChange()
+    {
+        using var tree = new TempTree();
+        var (session, hall, den) = Open(tree);
+        if (Run(session, PrevisCells.All) is not { } output)
+        {
+            return;
+        }
+        Take(session, output);
+        var (hallTome, denTome) = ($"Kept vis\\base.esm\\{hall.ID:x8}.uvd", $"Kept vis\\base.esm\\{den.ID:x8}.uvd");
+
+        var log = new ToolLog();
+        var same = Run(session, PrevisCells.All, "p", log)!;
+
+        log.Lines.ShouldContain(hallTome, StringComparer.OrdinalIgnoreCase);
+        log.Lines.ShouldContain(denTome, StringComparer.OrdinalIgnoreCase);
+        same.Files.List.ToDictionary(f => f.Key, f => f.Value.Sha256).ShouldBe(output.Files.List.ToDictionary(f => f.Key, f => f.Value.Sha256), ignoreOrder: true);
+        session.Rerun("p", same.Step());
+
+        session.Activate(session.Project.Layers[0].Id);
+        session.Do([new AddRule(new Edit(ChairIn(tree, hall), new SetField(RecordField.PositionX, 50)))]).Problems.ShouldBeEmpty();
+        var after = new ToolLog();
+        Run(session, PrevisCells.All, "p", after)!.Files.List.Keys.ShouldBe(output.Files.List.Keys, ignoreOrder: true);
+
+        after.Lines.ShouldContain(denTome, StringComparer.OrdinalIgnoreCase);
+        after.Lines.ShouldNotContain(hallTome, StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AStoppedBuildIsKeptAsideUntilTheNextOneEnds()
+    {
+        using var tree = new TempTree();
+        var (session, hall, den) = Open(tree);
+        using var stop = new CancellationTokenSource();
+        var log = new ToolLog();
+        var tome = "";
+        log.Added += (_, _) =>
+        {
+            if (log.Lines.FirstOrDefault(l => l.StartsWith("vis", StringComparison.Ordinal)) is { } first)
+            {
+                Interlocked.CompareExchange(ref tome, first, "");
+                stop.Cancel();
+            }
+        };
+        var left = Path.Combine(session.KeptOf(null)!, "previsibine");
+
+        Should.Throw<OperationCanceledException>(() => new ToolRunner(session, tree.Path("cache")).Run(new PrevisTool("Previs", PrevisCells.All), log: log, cancel: stop.Token));
+
+        Directory.EnumerateFiles(Path.Combine(left, "files"), "*", SearchOption.AllDirectories).ShouldNotBeEmpty();
+        session.DropBuildData(session.Project);
+        var next = new ToolLog();
+        if (Run(session, PrevisCells.All, log: next) is not { } output)
+        {
+            return;
+        }
+        next.Lines.ShouldContain("Continuing from a build that was stopped");
+        next.Lines.ShouldContain($"Kept {tome}");
+        output.Files.List.Keys.ShouldContain($"vis/base.esm/{hall.ID:x8}.uvd");
+        output.Files.List.Keys.ShouldContain($"vis/base.esm/{den.ID:x8}.uvd");
+        Directory.Exists(left).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void AProjectThatCachesNoBuildDataBuildsEverythingEachTime()
+    {
+        using var tree = new TempTree();
+        var (session, _, _) = Open(tree);
+        if (Run(session, PrevisCells.All) is not { } output)
+        {
+            return;
+        }
+        Take(session, output);
+        session.Edit(p => p with { CacheBuildData = false });
+        var log = new ToolLog();
+
+        var again = Run(session, PrevisCells.All, "p", log)!;
+
+        log.Lines.ShouldNotContain(l => l.StartsWith("Kept ", StringComparison.Ordinal));
+        again.Step().Hold().Dispose();
+        again.State.Count.ShouldBe(0);
+        session.DropBuildData(session.Project);
+        Directory.EnumerateFileSystemEntries(session.BuildData!.Root).ShouldBeEmpty();
+    }
+
+    private static FormKey ChairIn(TempTree tree, FormKey hall)
+    {
+        using var plugin = Fallout4Mod.CreateFromBinaryOverlay(tree.Path("game/Data/Base.esm"), Fallout4Release.Fallout4);
+        return plugin.EnumerateMajorRecords<ICellGetter>().Single(c => c.FormKey == hall).Temporary.Single().FormKey;
+    }
+
     private static void Take(ProjectSession session, ToolOutput output)
     {
         var step = output.Step();
@@ -185,14 +299,14 @@ public sealed class PrevisToolTests
     }
 
     // two interiors of Base.esm, both overridden by Mod.esp, a chair in the hall and in the den a precombined rock Mod.esp moves after the precombines
-    private static (ProjectSession Session, FormKey Hall, FormKey Den) Open(TempTree tree)
+    private static (ProjectSession Session, FormKey Hall, FormKey Den) Open(TempTree tree, string rockModel = "Rock.nif")
     {
         var master = new Fallout4Mod(ModKey.FromFileName("Base.esm"), Fallout4Release.Fallout4);
         var chair = new Furniture(master) { EditorID = "Chair", Model = new Model { File = "Furniture\\Chair.nif" } };
         master.Furniture.Add(chair);
         var hall = new Cell(master) { EditorID = "Hall", Flags = Cell.Flag.IsInteriorCell };
         hall.Temporary.Add(new PlacedObject(master) { Base = chair.ToNullableLink<IPlaceableObjectGetter>() });
-        var rock = new Static(master) { EditorID = "Rock", Model = new Model { File = "Rocks\\Rock.nif" } };
+        var rock = new Static(master) { EditorID = "Rock", Model = new Model { File = $"Rocks\\{rockModel}" } };
         master.Statics.Add(rock);
         var stone = new PlacedObject(master) { Base = rock.ToNullableLink<IPlaceableObjectGetter>(), VersionControl = 0x2000 };
         var den = new Cell(master) { EditorID = "Den", Flags = Cell.Flag.IsInteriorCell, Temporary = [stone] };
@@ -209,7 +323,7 @@ public sealed class PrevisToolTests
         mod.WriteToBinary(tree.Path("game/Data/Mod.esp"));
         tree.File("plugins.txt", "*Base.esm\n*Mod.esp\n");
         var data = GameData.Load(DataSource.FromGameData(GameRelease.Fallout4, tree.Path("game"), tree.Path("plugins.txt")));
-        return (new ProjectSession(data, Project.Of([], "My Patch"), tree.Path("project"), []), hall.FormKey, den.FormKey);
+        return (new ProjectSession(data, Project.Of([], "My Patch"), tree.Path("project"), [], options: SessionOptions.Default with { Caches = tree.Path("caches") }), hall.FormKey, den.FormKey);
     }
 
     private static void Precombined(Cell cell, PlacedObject placed)
@@ -217,5 +331,23 @@ public sealed class PrevisToolTests
         cell.PreCombinedFilesTimestamp = 0x3000;
         cell.CombinedMeshes = [0xABCD];
         cell.CombinedMeshReferences = [new CellCombinedMeshReference { Reference = placed.ToLink<IPlacedThingGetter>(), CombinedMesh = 0xABCD }];
+    }
+
+    private static byte[] Slab()
+    {
+        var nif = new NifFile();
+        nif.Create(NiVersion.GetFO4(), withRootNode: true);
+        var shape = new BSTriShape(
+            NiVersion.GetFO4(), [new(-64, -64, 0), new(64, -64, 0), new(64, 64, 0), new(-64, 64, 0)], [new(0, 1, 2), new(0, 2, 3)],
+            [new(0, 0), new(1, 0), new(1, 1), new(0, 1)], [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ])
+        {
+            Name = new NiStringRef("Slab"),
+            IsSkinned = false,
+            ShaderPropertyRef = new NiBlockRef<BSShaderProperty>(nif.AddBlock(new BSLightingShaderProperty())),
+        };
+        nif.Blocks.OfType<NiNode>().Single().Children.AddBlockRef(nif.AddBlock(shape));
+        using var stream = new MemoryStream();
+        nif.Save(stream);
+        return stream.ToArray();
     }
 }

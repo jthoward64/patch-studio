@@ -42,6 +42,10 @@ block.
 > PatchStudio skips a cell if it uses a record from a plugin which is not in your load order. Outdoors, this also applies
 > to the cells around it. The skipped cells and the missing plugins are listed in **Health Checks**.
 
+Cells added by a light plugin do not get precombined meshes, because the game does not find them. Indoors, they do not
+get previs either. A cell marked No Previs only gets precombined meshes. The cells which are skipped or get no previs are
+listed in the log while the layer is built.
+
 ## Use the Cells in Game
 
 1. Export the project to the same mod the files were saved to.
@@ -54,7 +58,14 @@ not be used in that cell.
 ## Rebuild After a Change
 
 Choose **Edit > Build All** to rebuild the layer after a change to your modlist (see [Update Outdated
-Layers](update-layers.md)). All of its cells are built again, not only the ones which changed.
+Layers](update-layers.md)). PatchStudio keeps the meshes and previs which would come out the same and only generates the
+rest.
+
+If you cancel a build, the next one continues from the previs which was already finished. This also works for a layer's
+first build.
+
+PatchStudio needs its data from the last build for this. If you turned off **Cache build data** in the project's
+settings, it generates everything each time (see [Settings](../reference/settings.md)).
 
 The files only work with a plugin of the name they were built for. If you rename your project or its plugin, the layer is
 marked as out of date, and you will need to build it again before you export.

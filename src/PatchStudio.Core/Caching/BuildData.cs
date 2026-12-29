@@ -12,21 +12,29 @@ public sealed class BuildData(string caches, Guid project)
     public string Root { get; } = Path.Combine(caches, "projects", project.ToString("N"));
 
     /// <summary>A layer's folder, which may not exist.</summary>
-    /// <param name="layer">The layer's ID.</param>
-    public string Of(string layer) => Path.Combine(Root, layer);
+    /// <param name="layer">The layer's ID; null for one that is still to be made.</param>
+    public string Of(string? layer) => Path.Combine(Root, layer ?? "new");
 
-    /// <summary>Deletes what is kept for any other layer; what cannot be deleted stays.</summary>
+    /// <summary>Deletes what is kept for any other layer that was made; what cannot be deleted stays.</summary>
     /// <param name="layers">The IDs of the project's layers.</param>
     public void KeepOnly(IEnumerable<string> layers)
+    {
+        var kept = layers.Append(null).Select(Of).ToHashSet(StringComparer.Ordinal);
+        Delete(f => !kept.Contains(f));
+    }
+
+    /// <summary>Deletes what is kept for every layer; what cannot be deleted stays.</summary>
+    public void Clear() => Delete(_ => true);
+
+    private void Delete(Func<string, bool> gone)
     {
         if (!Directory.Exists(Root))
         {
             return;
         }
-        var kept = layers.Select(Of).ToHashSet(StringComparer.Ordinal);
         try
         {
-            foreach (var folder in Directory.GetDirectories(Root).Where(f => !kept.Contains(f)))
+            foreach (var folder in Directory.GetDirectories(Root).Where(gone))
             {
                 if (CacheFolder.Clear(folder).Count == 0)
                 {

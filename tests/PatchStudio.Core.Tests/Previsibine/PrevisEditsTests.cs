@@ -50,10 +50,11 @@ public sealed class PrevisEditsTests
     {
         static PrevisCell Cell(uint id, string plugin) => new(id, plugin, null, [], [], [], [], Precombine: true, Previs: false);
         using var tree = new TempTree();
+        using var made = new PrevisOutput(tree.Path("made"), PrevisBefore.None);
 
-        var output = PrevisRun.Run("Previs.esp", [Cell(0x00DE24, "A.esm"), Cell(0x0100_DE24, "B.esm")], _ => null, tree.Path("made"), cancel: TestContext.Current.CancellationToken);
+        var output = PrevisRun.Run("Previs.esp", [Cell(0x00DE24, "A.esm"), Cell(0x0100_DE24, "B.esm")], _ => null, made, cancel: TestContext.Current.CancellationToken);
 
-        output.Select(c => c.FormId).ShouldBe([0x00DE24u, 0x0100_DE24u]);
+        output.Cells.Select(c => c.FormId).ShouldBe([0x00DE24u, 0x0100_DE24u]);
     }
 
     [Fact]

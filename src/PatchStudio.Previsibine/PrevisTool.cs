@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Concurrent;
 using System.Reflection;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Projects;
+using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Reading;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -70,7 +72,7 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
         {
             List<IFallout4ModGetter> mods = [.. opened.Cast<IFallout4ModGetter>(), (IFallout4ModGetter)run.Session.PluginBelow(run.Again).Plugin];
             var links = mods.ToImmutableLinkCache();
-            var places = CellPlaces.Of(mods, links);
+            var (places, limits) = CellPlaces.Of(mods, links);
             var wanted = cells switch
             {
                 PrevisCells.All => places.Keys,
@@ -79,26 +81,54 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
             };
             var reader = new PrevisCellReader(mods, links);
             var known = mods.Select((m, i) => (m.ModKey, i)).ToDictionary(p => p.ModKey, p => p.i);
-            var named = new Dictionary<FormKey, IReadOnlySet<ModKey>>();
-            IReadOnlySet<ModKey> Named(FormKey cell) => named.TryGetValue(cell, out var plugins) ? plugins : named[cell] = reader.Plugins(cell);
-            var plan = PrevisPlan.Of(wanted, places, c => Named(c).Where(m => !known.ContainsKey(m)));
+            var named = new Dictionary<FormKey, PrevisNames>();
+            PrevisNames Named(FormKey cell) => named.TryGetValue(cell, out var names) ? names : named[cell] = reader.Names(cell);
+            var plan = PrevisPlan.Of(wanted, places, limits, c => Named(c).All.Where(m => !known.ContainsKey(m)));
             _skipped = CellsSkipped.Rows(plan.Skipped);
             foreach (var (cell, plugins) in plan.Skipped)
             {
                 run.Log?.Add($"Skipped {cell}: {(plugins.Count > 0 ? $"needs {string.Join(", ", plugins)}" : "its cluster has no centre cell")}");
             }
-            if (plan.Jobs.Count == 0)
+            foreach (var cell in plan.Unusable)
+            {
+                run.Log?.Add($"Skipped {cell}: the game finds no files for cells that a light plugin adds");
+            }
+            foreach (var job in plan.Jobs.Where(j => j.Precombine && !j.Previs))
+            {
+                run.Log?.Add($"No previs for {job.Cell}: it is marked No Previs");
+            }
+            if (!plan.Jobs.Any(j => j.Built))
             {
                 throw new NothingMadeException("no cell to build") { Why = CellsSkipped.Of(name, Settings) };
             }
             run.Cancel.ThrowIfCancellationRequested();
             // the game takes number 0 for its own main file and looks for any other among every plugin
-            var numbers = new PrevisNumbers([.. plan.Jobs.SelectMany(j => Named(j.Cell)).Append(mods[0].ModKey).Distinct().OrderBy(m => known[m])]);
+            var written = plan.Jobs.SelectMany(j => j.Precombine ? Named(j.Cell).Written.Concat(Named(j.Cell).Combined) : Named(j.Cell).Written).Append(mods[0].ModKey).ToHashSet();
+            if (written.Count > PrevisNumbers.Most)
+            {
+                throw new ToolFailedException($"The cells hold records of {written.Count} plugins, and one build can take {PrevisNumbers.Most}. Build fewer cells.");
+            }
+            var numbers = new PrevisNumbers([.. written.OrderBy(m => known[m])]);
             var read = plan.Jobs.Select(j => reader.Read(j.Cell, j.Precombine, j.Previs, numbers)).ToList();
             run.Cancel.ThrowIfCancellationRequested();
-            var output = PrevisRun.Run(_plugin, read, path => Find(run.Data!, path), run.Output, run.Log, run.Cancel);
+            var keep = run.Session.KeptOf(run.Again);
+            using var last = keep is null ? null : Last(run)?.Content?.Pin();
+            using var output = Output(run, keep, last);
+            if (output.Notes.Count > 0)
+            {
+                run.Log?.Add("Continuing from a build that was stopped");
+            }
+            var archives = new ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            var made = PrevisRun.Run(_plugin, read, path => Open(run.Data!, data, archives, path), output, run.Log, run.Cancel);
+            output.Give(made.Kept, run.Output);
+            var state = Path.Combine(run.State, StateFile);
+            File.Delete(state);
+            if (keep is not null)
+            {
+                File.WriteAllBytes(state, [.. made.State]);
+            }
             List<FormKey> built = [.. plan.Jobs.Where(j => j.Built).Select(j => j.Cell)];
-            return PrevisEdits.Of(numbers, built, output, DateOnly.FromDateTime(DateTime.Now), built.Where(reader.ListsPhysics).ToHashSet());
+            return PrevisEdits.Of(numbers, built, made.Cells, DateOnly.FromDateTime(DateTime.Now), built.Where(reader.ListsPhysics).ToHashSet());
         }
         finally
         {
@@ -109,10 +139,54 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
         }
     }
 
-    // the data folder ignores case, as the game does
-    private static string? Find(string data, string path)
+    private const string StateFile = "previsibine.state";
+    private const string Unfinished = "previsibine";
+
+    private static LayerFiles? Last(ToolRun run) => run.Session.Project.Layers.FirstOrDefault(l => l.Id == run.Again)?.Files;
+
+    private static PrevisOutput Output(ToolRun run, string? keep, IPinnedContent? last)
     {
-        var full = Path.Combine(data, path.Replace('\\', '/'));
-        return File.Exists(full) ? full : null;
+        var before = Before(Path.Combine(run.State, StateFile), last is null ? null : Last(run), last);
+        var own = Path.Combine(run.Folder, Unfinished);
+        try
+        {
+            return new PrevisOutput(keep is null ? own : Path.Combine(keep, Unfinished), before);
+        }
+        catch (IOException) when (keep is not null)
+        {
+            // another PatchStudio builds in it
+            return new PrevisOutput(own, before);
+        }
+    }
+
+    private static PrevisBefore Before(string state, LayerFiles? files, IPinnedContent? last)
+    {
+        if (files is null || last is null || !File.Exists(state))
+        {
+            return PrevisBefore.None;
+        }
+        var made = files.List.Keys.ToDictionary(k => k, last.PathOf, StringComparer.OrdinalIgnoreCase);
+        return new(File.ReadAllBytes(state), path => made.GetValueOrDefault(path.Replace('\\', '/')) is { } real && File.Exists(real) ? real : null);
+    }
+
+    // the folder ignores case, as the game does, and shows archives as files; one looked for there in vain still counts as read
+    private static Stream? Open(string folder, GameData data, ConcurrentDictionary<string, bool> archives, string path)
+    {
+        var loose = Path.Combine(folder, path.Replace('\\', '/'));
+        if (File.Exists(loose))
+        {
+            return File.OpenRead(loose);
+        }
+        if (!data.Archives.TryGet(path, out var packed))
+        {
+            return null;
+        }
+        // a byte read in the folder notes the archive as an input
+        if (archives.TryAdd(packed.Archive.Path, true))
+        {
+            using var noted = File.OpenRead(Path.Combine(folder, packed.Archive.Path));
+            _ = noted.ReadByte();
+        }
+        return data.OpenRead(new GameFile(packed.Path, packed));
     }
 }

@@ -11,13 +11,14 @@ namespace PatchStudio.Previsibine;
 internal sealed class WorldIndex
 {
     public const float CellSize = 4096f;
-    private readonly Dictionary<(int, int), List<(IPlacedGetter, ModKey)>> _persistent = [];
+    private readonly ILookup<(int, int), IPlacedGetter> _persistent;
     private readonly Dictionary<(int, int), ILandscapeGetter> _parentLand = [];
 
-    public WorldIndex(ILinkCache<IFallout4Mod, IFallout4ModGetter> links, IReadOnlyList<IFallout4ModGetter> mods, IWorldspaceGetter world, IReadOnlySet<FormKey> recipes)
+    public WorldIndex(ILinkCache<IFallout4Mod, IFallout4ModGetter> links, IReadOnlyList<IFallout4ModGetter> mods, IWorldspaceGetter world, IReadOnlySet<FormKey> recipes, Func<IPlacedGetter, FormKey, bool> isIn)
     {
         World = world;
         var all = new Dictionary<FormKey, IPlacedObjectGetter>();
+        var persistent = new Dictionary<FormKey, IPlacedGetter>();
         foreach (var mod in mods)
         {
             var ws = mod.Worldspaces.FirstOrDefault(w => w.FormKey == world.FormKey);
@@ -25,17 +26,9 @@ internal sealed class WorldIndex
             {
                 continue;
             }
-            foreach (var placed in ws.TopCell?.Persistent ?? [])
+            foreach (var placed in (ws.TopCell?.Persistent ?? []).Where(p => p is IPositionRotationGetter && isIn(p, ws.TopCell!.FormKey)))
             {
-                if (placed is IPositionRotationGetter at)
-                {
-                    var key = (Grid(at.Position.X), Grid(at.Position.Y));
-                    if (!_persistent.TryGetValue(key, out var list))
-                    {
-                        _persistent[key] = list = [];
-                    }
-                    list.Add((placed, mod.ModKey));
-                }
+                persistent[placed.FormKey] = placed;
             }
             foreach (var cell in Cells(ws).Prepend(ws.TopCell))
             {
@@ -45,6 +38,7 @@ internal sealed class WorldIndex
                 }
             }
         }
+        _persistent = persistent.Values.ToLookup(p => ((IPositionRotationGetter)p).Position is var at ? (Grid(at.X), Grid(at.Y)) : default);
         Workshops = new WorkshopAreas(links, recipes, [.. all.Values]);
         var seen = new HashSet<FormKey> { world.FormKey };
         var at0 = world;
@@ -71,11 +65,11 @@ internal sealed class WorldIndex
 
     public WorkshopAreas Workshops { get; }
 
-    public IEnumerable<(IPlacedGetter Placed, ModKey Plugin)> PersistentAt(int x, int y) => _persistent.TryGetValue((x, y), out var list) ? list : [];
+    public IEnumerable<IPlacedGetter> PersistentAt(int x, int y) => _persistent[(x, y)];
 
     public ILandscapeGetter? ParentLandAt(int x, int y) => _parentLand.GetValueOrDefault((x, y));
 
     private static int Grid(float coordinate) => (int)MathF.Floor(coordinate / CellSize);
 
-    private static IEnumerable<ICellGetter> Cells(IWorldspaceGetter ws) => ws.SubCells.SelectMany(b => b.Items).SelectMany(s => s.Items);
+    public static IEnumerable<ICellGetter> Cells(IWorldspaceGetter ws) => ws.SubCells.SelectMany(b => b.Items).SelectMany(s => s.Items);
 }

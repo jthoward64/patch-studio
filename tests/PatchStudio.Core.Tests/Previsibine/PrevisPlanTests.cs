@@ -16,6 +16,7 @@ public sealed class PrevisPlanTests
     private static readonly FormKey World = new(Master, 0x100);
     private static readonly FormKey Other = new(Master, 0x200);
     private readonly Dictionary<FormKey, PrevisPlace?> _places = [];
+    private readonly Dictionary<FormKey, PrevisLimits> _limits = [];
     private uint _next = 0x1000;
 
     [Fact]
@@ -24,7 +25,7 @@ public sealed class PrevisPlanTests
         var hall = Cell(null);
         Grid(World, -4, 4);
 
-        PrevisPlan.Of([hall], _places, _ => []).Jobs.ShouldBe([new PrevisJob(hall, true, true)]);
+        PrevisPlan.Of([hall], _places, _limits, _ => []).Jobs.ShouldBe([new PrevisJob(hall, true, true)]);
     }
 
     [Fact]
@@ -33,7 +34,7 @@ public sealed class PrevisPlanTests
         var at = Grid(World, -5, 5);
         Grid(Other, -5, 5);
 
-        var jobs = PrevisPlan.Of([at[(1, 0)]], _places, _ => []).Jobs.ToDictionary(j => j.Cell);
+        var jobs = PrevisPlan.Of([at[(1, 0)]], _places, _limits, _ => []).Jobs.ToDictionary(j => j.Cell);
 
         jobs.Count.ShouldBe(25);
         jobs[at[(1, 0)]].ShouldBe(new PrevisJob(at[(1, 0)], true, true));
@@ -47,9 +48,9 @@ public sealed class PrevisPlanTests
     {
         var at = Grid(World, -8, 8);
 
-        Centre(PrevisPlan.Of([at[(-2, 0)]], _places, _ => []), at).ShouldBe((-3, 0));
-        Centre(PrevisPlan.Of([at[(2, -4)]], _places, _ => []), at).ShouldBe((3, -3));
-        Centre(PrevisPlan.Of([at[(-1, 1)]], _places, _ => []), at).ShouldBe((0, 0));
+        Centre(PrevisPlan.Of([at[(-2, 0)]], _places, _limits, _ => []), at).ShouldBe((-3, 0));
+        Centre(PrevisPlan.Of([at[(2, -4)]], _places, _limits, _ => []), at).ShouldBe((3, -3));
+        Centre(PrevisPlan.Of([at[(-1, 1)]], _places, _limits, _ => []), at).ShouldBe((0, 0));
     }
 
     [Fact]
@@ -58,7 +59,7 @@ public sealed class PrevisPlanTests
         var at = Grid(World, -8, 8);
         var hall = Cell(null);
 
-        var plan = PrevisPlan.Of([at[(0, 0)], at[(6, 0)], hall], _places, c => c == at[(-2, 2)] ? [Gone] : c == hall ? [Gone, Lost] : []);
+        var plan = PrevisPlan.Of([at[(0, 0)], at[(6, 0)], hall], _places, _limits, c => c == at[(-2, 2)] ? [Gone] : c == hall ? [Gone, Lost] : []);
 
         plan.Skipped.Keys.ShouldBe([at[(0, 0)], hall], ignoreOrder: true);
         plan.Skipped[at[(0, 0)]].ShouldBe([Gone]);
@@ -72,11 +73,40 @@ public sealed class PrevisPlanTests
         var at = Grid(World, -4, 4);
         _places.Remove(at[(0, 0)]);
 
-        var plan = PrevisPlan.Of([at[(1, 1)]], _places, _ => []);
+        var plan = PrevisPlan.Of([at[(1, 1)]], _places, _limits, _ => []);
 
         plan.Jobs.ShouldBeEmpty();
         plan.Skipped.ShouldHaveSingleItem().Key.ShouldBe(at[(1, 1)]);
         plan.Skipped[at[(1, 1)]].ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ACellMarkedNoPrevisGetsMeshesAloneAndItsClusterStillATome()
+    {
+        var at = Grid(World, -4, 4);
+        var hall = Cell(null);
+        _limits[hall] = _limits[at[(1, 1)]] = PrevisLimits.NoPrevis;
+
+        var jobs = PrevisPlan.Of([hall, at[(1, 1)]], _places, _limits, _ => []).Jobs.ToDictionary(j => j.Cell);
+
+        jobs[hall].ShouldBe(new PrevisJob(hall, true, false));
+        jobs[at[(1, 1)]].ShouldBe(new PrevisJob(at[(1, 1)], true, false));
+        jobs.Values.Count(j => j.Previs).ShouldBe(8);
+    }
+
+    [Fact]
+    public void ALightPluginsCellGetsNoMeshesAndNothingIsBuiltWhereTheTomeWouldBeNamedForOne()
+    {
+        var at = Grid(World, -4, 7);
+        var hall = Cell(null);
+        _limits[hall] = _limits[at[(1, 1)]] = _limits[at[(3, 3)]] = PrevisLimits.Light;
+
+        var plan = PrevisPlan.Of([hall, at[(1, 1)], at[(4, 4)]], _places, _limits, _ => []);
+
+        plan.Unusable.ShouldBe([hall, at[(4, 4)]], ignoreOrder: true);
+        plan.Skipped.ShouldBeEmpty();
+        plan.Jobs.ShouldNotContain(j => j.Precombine);
+        plan.Jobs.Count(j => j.Previs).ShouldBe(9);
     }
 
     private static (int, int) Centre(PrevisPlan plan, Dictionary<(int, int), FormKey> at)

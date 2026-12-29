@@ -10,11 +10,11 @@ using PatchStudio.Tools;
 namespace PatchStudio.Previsibine;
 
 /// <summary>Serves a run's file reads and takes the files it makes, on many threads at once.</summary>
-/// <param name="find">Where the game file of a data-relative path is; null when there is none.</param>
-/// <param name="output">The folder the files made go in.</param>
-/// <param name="log">Given the path of each file made; null for nowhere.</param>
+/// <param name="open">Opens the game file of a data-relative path; null when there is none.</param>
+/// <param name="output">Takes the files made, and has those of earlier runs.</param>
+/// <param name="log">Given the path of each file made or kept; null for nowhere.</param>
 /// <param name="cancel">Ends the run at the next file it makes.</param>
-internal sealed unsafe class FileHost(Func<string, string?> find, string output, ToolLog? log, CancellationToken cancel)
+internal sealed unsafe class FileHost(Func<string, Stream?> open, PrevisOutput output, ToolLog? log, CancellationToken cancel)
 {
     private ExceptionDispatchInfo? _failed;
 
@@ -27,34 +27,39 @@ internal sealed unsafe class FileHost(Func<string, string?> find, string output,
     {
         Ctx = GCHandle.ToIntPtr(self),
         Write = &Write,
+        Note = &Note,
+        Kept = &Kept,
         Written = new() { Ctx = GCHandle.ToIntPtr(self), Read = &ReadMade, Release = &Release },
     };
 
-    private string Made(string path) => Path.Combine(output, path.Replace('\\', '/'));
+    public static Native.PvbAssets Before(GCHandle self) => new() { Ctx = GCHandle.ToIntPtr(self), Read = &ReadBefore, Release = &Release };
 
-    private string? Found(string path) => find(path);
+    private FileStream Made(string path) => File.OpenRead(output.Made(path));
+
+    private FileStream? Left(string path) => output.Before(path) is { } left ? File.OpenRead(left) : null;
+
+    private Stream? Found(string path) => open(path);
 
     private void Take(Native.PvbFile file)
     {
         cancel.ThrowIfCancellationRequested();
         var path = file.Path.Text();
-        var target = Made(path);
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        using (var stream = File.Create(target))
-        {
-            stream.Write(new ReadOnlySpan<byte>(file.Data, checked((int)file.Len)));
-        }
+        output.Write(path, new ReadOnlySpan<byte>(file.Data, checked((int)file.Len)));
         log?.Add(path);
     }
 
+    private void Take(byte* notes, nuint length) => output.Note(new ReadOnlySpan<byte>(notes, checked((int)length)));
+
+    private void Keep(string path) => log?.Add($"Kept {path}");
+
     // an exception must not unwind into native code
     [SuppressMessage("Design", "CA1031", Justification = "It is rethrown once the call returns.")]
-    private static byte Guarded(nint ctx, Func<FileHost, bool> act)
+    private static byte Guarded(nint ctx, Func<FileHost, bool> act, bool always = false)
     {
         var host = (FileHost)GCHandle.FromIntPtr(ctx).Target!;
         try
         {
-            return host._failed is null && act(host) ? (byte)1 : (byte)0;
+            return (always || host._failed is null) && act(host) ? (byte)1 : (byte)0;
         }
         catch (Exception e)
         {
@@ -63,13 +68,13 @@ internal sealed unsafe class FileHost(Func<string, string?> find, string output,
         }
     }
 
-    private static bool Lend(string? path, Native.PvbBytes* to)
+    private static bool Lend(Stream? found, Native.PvbBytes* to)
     {
-        if (path is null)
+        if (found is null)
         {
             return false;
         }
-        var file = new LentFile(path);
+        var file = new LentFile(found);
         *to = new Native.PvbBytes { Ptr = file.At, Len = file.Length, Handle = GCHandle.ToIntPtr(GCHandle.Alloc(file)) };
         return true;
     }
@@ -79,6 +84,24 @@ internal sealed unsafe class FileHost(Func<string, string?> find, string output,
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static byte ReadMade(nint ctx, Native.PvbStr path, Native.PvbBytes* to) => Guarded(ctx, h => Lend(h.Made(path.Text()), to));
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte ReadBefore(nint ctx, Native.PvbStr path, Native.PvbBytes* to) => Guarded(ctx, h => Lend(h.Left(path.Text()), to));
+
+    // what notes tell of is already written, so a run that is stopping takes them too
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte Note(nint ctx, byte* notes, nuint length) => Guarded(ctx, h =>
+    {
+        h.Take(notes, length);
+        return true;
+    }, always: true);
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void Kept(nint ctx, Native.PvbStr path) => Guarded(ctx, h =>
+    {
+        h.Keep(path.Text());
+        return true;
+    });
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static byte Write(nint ctx, Native.PvbFile file) => Guarded(ctx, h =>

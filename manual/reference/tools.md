@@ -226,6 +226,8 @@ changes the cells you built.
 
 If you rename your project or its plugin, you will need to build the layer again.
 
+Building the layer again only generates what has changed since its last build, and continues a build you cancelled.
+
 ## Program
 
 Runs another program, such as xEdit, on your load order and any layers below. When you close the program, the files it

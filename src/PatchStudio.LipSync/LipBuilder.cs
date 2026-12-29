@@ -28,9 +28,10 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The project's mod.</param>
     /// <param name="progress">Told how many files were tried, of how many.</param>
+    /// <param name="log">Given each file that got no lip data; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>; what is in the mod by then stays.</param>
     /// <exception cref="LipFailedException">It cannot run, or it gives nothing.</exception>
-    public LipOutcome Build(string layer, string mod, IProgress<(int Done, int Total)>? progress = null, CancellationToken cancel = default)
+    public LipOutcome Build(string layer, string mod, IProgress<(int Done, int Total)>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         var built = session.BuildInto(mod);
         var status = LipStatus.Of(session).GetValueOrDefault(layer) ?? throw new ArgumentException($"No enabled layer {layer} makes lip data", nameof(layer));
@@ -59,6 +60,7 @@ public sealed class LipBuilder(ProjectSession session, LipProgram program, strin
                     foreach (var ((line, _), (_, ran)) in chunk.Zip(results).Where(r => r.Second.Path is null))
                     {
                         (ran ? nothing : failed).Add(line.Gap.File.Path);
+                        log?.Add($"{(ran ? "No lip data" : "Failed")}: {line.Gap.File.Path}");
                     }
                     made += results.Count(r => r.Path is not null) - problems.Count;
                 }

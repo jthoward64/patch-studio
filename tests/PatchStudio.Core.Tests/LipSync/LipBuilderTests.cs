@@ -54,8 +54,12 @@ public sealed class LipBuilderTests : IDisposable
         _modlist.Voice("Talk", "nick", 1, 3, ".xwm");
         _modlist.Voice("Talk", "nick", 2, null, ".xwm");
         var session = Open("Talk");
+        var log = new ToolLog();
 
-        Build(session).ShouldBe((1, 1));
+        Build(session, log: log).ShouldBe((1, 1));
+        var line = log.Lines.ShouldHaveSingleItem();
+        line.ShouldStartWith("No lip data: ");
+        line.ShouldEndWith("00000900_2.xwm", Case.Insensitive);
         (Status(session).Missing, Status(session).Nothing, Status(session).Files).ShouldBe((0, 1, 2));
         Build(session).ShouldBe((0, 0));
 
@@ -72,9 +76,12 @@ public sealed class LipBuilderTests : IDisposable
         _modlist.Tree.File("seen/broken", "Line 2");
         var session = Open("Talk");
 
-        Build(session).ShouldBe((1, 0));
+        var log = new ToolLog();
+        Build(session, log: log).ShouldBe((1, 0));
 
-        _failed.ShouldHaveSingleItem().ShouldEndWith("00000900_2.xwm", Case.Insensitive);
+        var failed = _failed.ShouldHaveSingleItem();
+        failed.ShouldEndWith("00000900_2.xwm", Case.Insensitive);
+        log.Lines.ShouldBe([$"Failed: {failed}"]);
         (Status(session).Missing, Status(session).Nothing).ShouldBe((1, 0));
         File.Delete(_modlist.Tree.Path("seen/broken"));
         Build(session).ShouldBe((1, 0));
@@ -195,9 +202,9 @@ public sealed class LipBuilderTests : IDisposable
         GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Lips", EspWriter.Id) { Settings = Choices(mods) }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
 
     /// <returns>How many files got lip data, and how many gave none.</returns>
-    private (int Made, int Nothing) Build(ProjectSession session, string layer = "l", Func<string, IWindowsHost>? host = null)
+    private (int Made, int Nothing) Build(ProjectSession session, string layer = "l", Func<string, IWindowsHost>? host = null, ToolLog? log = null)
     {
-        var outcome = new LipBuilder(session, new(_modlist.Program), _modlist.Tree.Path("cache"), host ?? (f => new ShellHost(f))).Build(layer, Mod, cancel: TestContext.Current.CancellationToken);
+        var outcome = new LipBuilder(session, new(_modlist.Program), _modlist.Tree.Path("cache"), host ?? (f => new ShellHost(f))).Build(layer, Mod, log: log, cancel: TestContext.Current.CancellationToken);
         outcome.Kept.ShouldBeEmpty();
         _failed = outcome.Failed;
         return (outcome.Made, outcome.Nothing.Count);

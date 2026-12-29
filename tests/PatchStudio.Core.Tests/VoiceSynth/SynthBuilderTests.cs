@@ -6,6 +6,7 @@ using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.LipSync;
+using PatchStudio.Tools;
 using PatchStudio.VoiceSynth;
 using Shouldly;
 
@@ -166,7 +167,11 @@ public sealed class SynthBuilderTests : IDisposable
         _ = _modlist.Says(Talk, "The last", "Bob");
         var session = Open(Everyone);
 
-        Build(session).ShouldBe((6, 2));
+        var log = new ToolLog();
+        Build(session, log: log).ShouldBe((6, 2));
+        log.Lines.Count.ShouldBe(8);
+        log.Lines.ShouldContain("Said MaleBoston: The last");
+        log.Lines.ShouldContain($"Failed MaleBoston: {FakeVoiceSynth.Mute}");
 
         _synth.Started.ShouldBe(2);
         (Status(session).Missing, Status(session).Nothing).ShouldBe((0, 2));
@@ -276,9 +281,9 @@ public sealed class SynthBuilderTests : IDisposable
     private ProjectSession Open(VoiceChoices choices) => new(
         GameData.Load(_modlist.Write().Open().Source), new Project("P", null, [new RulesLayer("l", "Voices", EspWriter.Id) { Settings = choices }], [new LayerItem("l")]), _modlist.Tree.Path("project"), []);
 
-    private (int Made, int Nothing) Build(ProjectSession session, CancellationToken? cancel = null)
+    private (int Made, int Nothing) Build(ProjectSession session, CancellationToken? cancel = null, ToolLog? log = null)
     {
-        var outcome = new SynthBuilder(session, new(_synth.Program), _modlist.Tree.Path("cache"), _synth.Host).Build("l", Mod, cancel: cancel ?? TestContext.Current.CancellationToken);
+        var outcome = new SynthBuilder(session, new(_synth.Program), _modlist.Tree.Path("cache"), _synth.Host).Build("l", Mod, log: log, cancel: cancel ?? TestContext.Current.CancellationToken);
         outcome.Kept.ShouldBeEmpty();
         return (outcome.Made, outcome.Nothing.Count);
     }

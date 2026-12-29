@@ -114,11 +114,11 @@ internal sealed class SynthRunner(
 
     protected override Task<bool> BuildAsync(string layer, CancellationToken batch) => RunAsync(
         layer,
-        (program, with) => (open, mod, progress, _, cancel) =>
+        (program, with) => (open, mod, progress, log, cancel) =>
         {
             progress.Report((Strings.SynthReading, null));
             var stages = new StageProgress<(int Done, int Total)>(progress, at => (Formats.Format(Formats.SynthBuilding, at.Done, at.Total), (double)at.Done / at.Total));
-            return Told(new SynthBuilder(open, program, with.Cache, with.Host).Build(layer, mod, stages, cancel));
+            return Told(new SynthBuilder(open, program, with.Cache, with.Host).Build(layer, mod, stages, log, cancel));
         },
         batch);
 }

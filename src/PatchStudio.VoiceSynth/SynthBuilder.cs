@@ -33,9 +33,10 @@ public sealed class SynthBuilder(ProjectSession session, SynthProgram program, s
     /// <param name="layer">The layer's ID.</param>
     /// <param name="mod">The project's mod.</param>
     /// <param name="progress">Told how many lines were said, of how many.</param>
+    /// <param name="log">Given each line as it is said, or nothing comes of it; null for nowhere.</param>
     /// <param name="cancel">Stops it with an <see cref="OperationCanceledException"/>; what was said by then is in the mod.</param>
     /// <exception cref="SynthFailedException">It cannot run, or it gives nothing.</exception>
-    public SynthOutcome Build(string layer, string mod, IProgress<(int Done, int Total)>? progress = null, CancellationToken cancel = default)
+    public SynthOutcome Build(string layer, string mod, IProgress<(int Done, int Total)>? progress = null, ToolLog? log = null, CancellationToken cancel = default)
     {
         var built = session.BuildInto(mod);
         var installed = program.Voices(session.Records.Data.Source.Release).ToDictionary(v => v.Id, StringComparer.Ordinal);
@@ -63,13 +64,13 @@ public sealed class SynthBuilder(ProjectSession session, SynthProgram program, s
         result.Place();
         if (left.Count > 0)
         {
-            Say(left, result, progress, cancel);
+            Say(left, result, progress, log, cancel);
         }
         result.Kept.AddRange(built.Place(session.Project.Id, mod, status.Gone.ToDictionary(g => g, _ => (BuiltPart?)null)));
         return new(result.Made, result.Nothing, result.Kept);
     }
 
-    private void Say(List<Speech> speeches, Placed result, IProgress<(int Done, int Total)>? progress, CancellationToken cancel)
+    private void Say(List<Speech> speeches, Placed result, IProgress<(int Done, int Total)>? progress, ToolLog? log, CancellationToken cancel)
     {
         var folders = Hold(speeches.Count);
         try
@@ -80,6 +81,7 @@ public sealed class SynthBuilder(ProjectSession session, SynthProgram program, s
                 foreach (var (speech, file) in new Speakers(program, folders).Say(speeches, cancel))
                 {
                     result.Add(speech, file);
+                    log?.Add($"{(file is null ? "Failed" : "Said")} {speech.Voice.Name}: {speech.Text.ReplaceLineEndings(" ")}");
                     any |= file is not null;
                     done++;
                     progress?.Report((done, speeches.Count));

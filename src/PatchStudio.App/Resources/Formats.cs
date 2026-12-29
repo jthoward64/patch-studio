@@ -439,6 +439,10 @@ internal static class Formats
     public static readonly CompositeFormat EasyLodF4World = CompositeFormat.Parse(Strings.EasyLodF4World);
     public static readonly CompositeFormat EasyLodF4NoSave = CompositeFormat.Parse(Strings.EasyLodF4NoSave);
     public static readonly CompositeFormat EasyLodF4NoticeIntro = CompositeFormat.Parse(Strings.EasyLodF4NoticeIntro);
+    public static readonly CompositeFormat LodliteNoticeIntro = CompositeFormat.Parse(Strings.LodliteNoticeIntro);
+    public static readonly CompositeFormat LodliteUndrawn = CompositeFormat.Parse(Strings.LodliteUndrawn);
+    public static readonly CompositeFormat LodlitePluginMissing = CompositeFormat.Parse(Strings.LodlitePluginMissing);
+    public static readonly CompositeFormat LodlitePluginOther = CompositeFormat.Parse(Strings.LodlitePluginOther);
     public static readonly CompositeFormat EasyLodF4Bare = CompositeFormat.Parse(Strings.EasyLodF4Bare);
     public static readonly CompositeFormat GrassWorld = CompositeFormat.Parse(Strings.GrassWorld);
     public static readonly CompositeFormat GrassNoticeIntro = CompositeFormat.Parse(Strings.GrassNoticeIntro);

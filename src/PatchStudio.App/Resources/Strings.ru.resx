@@ -6424,6 +6424,90 @@
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>Файлов LOD в моде: {0}. EasyLODF4 сообщил:</value>
   </data>
+  <data name="LodliteAdd" xml:space="preserve">
+    <value>l_odlite…</value>
+  </data>
+  <data name="LodliteAddTip" xml:space="preserve">
+    <value>Создать дальний рельеф, объекты и деревья (LOD) миров списка модов в новом слое, без DynDOLOD и xLODGen</value>
+  </data>
+  <data name="LodliteSettings" xml:space="preserve">
+    <value>Настройки lodlite…</value>
+  </data>
+  <data name="LodliteTitle" xml:space="preserve">
+    <value>Настройки lodlite</value>
+  </data>
+  <data name="LodliteTerrain" xml:space="preserve">
+    <value>_Рельеф</value>
+  </data>
+  <data name="LodliteVertexColors" xml:space="preserve">
+    <value>Нарисованные _цвета земли</value>
+  </data>
+  <data name="LodliteVertexColorsTip" xml:space="preserve">
+    <value>Нужен рельеф. Окрашивает его так же, как вблизи</value>
+  </data>
+  <data name="LodliteTrees" xml:space="preserve">
+    <value>Д_еревья</value>
+  </data>
+  <data name="LodliteTreeSize" xml:space="preserve">
+    <value>Размер текстур деревьев</value>
+  </data>
+  <data name="LodliteTreeSizeTip" xml:space="preserve">
+    <value>Пикселей по длинной стороне дерева</value>
+  </data>
+  <data name="LodliteGenerated" xml:space="preserve">
+    <value>Со_здавать LOD для объектов без него</value>
+  </data>
+  <data name="LodliteStitched" xml:space="preserve">
+    <value>Создавать текстуры _LOD из полных текстур</value>
+  </data>
+  <data name="LodliteStitchedTip" xml:space="preserve">
+    <value>Как TexGen, чтобы дальние объекты соответствовали вашим модам текстур</value>
+  </data>
+  <data name="LodliteAtlas" xml:space="preserve">
+    <value>Общие _листы текстур для объектов</value>
+  </data>
+  <data name="LodliteAtlasTip" xml:space="preserve">
+    <value>Быстрее в игре</value>
+  </data>
+  <data name="LodliteSeasons" xml:space="preserve">
+    <value>LOD для _каждого сезона</value>
+  </data>
+  <data name="LodliteSeasonsTip" xml:space="preserve">
+    <value>Только если установлен Seasons of Skyrim</value>
+  </data>
+  <data name="LodliteMap" xml:space="preserve">
+    <value>LOD _для модов 3D-карты</value>
+  </data>
+  <data name="LodliteMapTip" xml:space="preserve">
+    <value>Добавляет уровень 32, который видно только на карте</value>
+  </data>
+  <data name="LodliteLargeReferences" xml:space="preserve">
+    <value>_Показывать крупные объекты плагином lodlite</value>
+  </data>
+  <data name="LodliteLargeReferencesTip" xml:space="preserve">
+    <value>Устраняет мерцание крупных объектов в игре. Если выключено, их показывает игра</value>
+  </data>
+  <data name="LodliteGenerating" xml:space="preserve">
+    <value>Создание LOD с помощью lodlite…</value>
+  </data>
+  <data name="LodliteCrashed" xml:space="preserve">
+    <value>Сбой lodlite</value>
+  </data>
+  <data name="LodliteNoGraphics" xml:space="preserve">
+    <value>lodlite рисует деревья на видеокарте, но не нашёл подходящей</value>
+  </data>
+  <data name="LodliteNoticeIntro" xml:space="preserve">
+    <value>Файлов LOD в моде: {0}. Сообщения lodlite:</value>
+  </data>
+  <data name="LodliteUndrawn" xml:space="preserve">
+    <value>{0}: нет LOD дерева, так как lodlite не смог его нарисовать</value>
+  </data>
+  <data name="LodlitePluginMissing" xml:space="preserve">
+    <value>Установите также мод с плагином SKSE для lodlite версии {0}. Без него игра покажет только часть этого LOD</value>
+  </data>
+  <data name="LodlitePluginOther" xml:space="preserve">
+    <value>Установленный плагин SKSE для lodlite не той версии, для которой создаётся этот LOD. Установите версию {0}</value>
+  </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: пропущено участков рельефа: {1} из {2}, так как для них не установлена текстура LOD рельефа</value>
   </data>

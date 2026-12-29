@@ -58,8 +58,12 @@ public static class TestDll
     }
 
     /// <summary>SKSE's <c>SKSEPlugin_Version</c> data.</summary>
-    public static byte[] SkseData(uint independence, uint extendedIndependence, IReadOnlyList<Version> versions, Version? minimum = null) =>
-        VersionData(0x350, 0x308, independence, 0x304, extendedIndependence, 0x30C, versions, 0x34C, minimum, null, 0);
+    public static byte[] SkseData(uint independence, uint extendedIndependence, IReadOnlyList<Version> versions, Version? minimum = null, Version? plugin = null)
+    {
+        var data = VersionData(0x350, 0x308, independence, 0x304, extendedIndependence, 0x30C, versions, 0x34C, minimum, null, 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(4), Pack(plugin ?? new(1, 0, 0)));
+        return data;
+    }
 
     /// <summary>F4SE's <c>F4SEPlugin_Version</c> data.</summary>
     public static byte[] F4seData(uint address, uint structure, IReadOnlyList<Version> versions, Version? minimum = null, uint reservedBreaking = 0) =>

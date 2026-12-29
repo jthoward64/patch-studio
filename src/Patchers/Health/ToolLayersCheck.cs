@@ -19,6 +19,8 @@ internal sealed class ToolLayersCheck : IHealthCheck
         ["GrassCacheAbove"] = Strings.KindGrassCacheAbove,
         ["LodGrassOff"] = Strings.KindLodGrassOff,
         ["LodGrassNoCache"] = Strings.KindLodGrassNoCache,
+        ["LodTwice"] = Strings.KindLodTwice,
+        ["LodliteNoPlugin"] = Strings.KindLodliteNoPlugin,
     });
 
     public bool Live => true;
@@ -57,6 +59,15 @@ internal sealed class ToolLayersCheck : IHealthCheck
             {
                 findings.Add(new(HealthLevel.Warning, "LodGrassNoCache", new PatcherText(Strings.FormatLodGrassNoCache(lod.Name)), [new LayerSubject(lod.Id)],
                     new AddToolLayer(ToolKind.GrassCache)));
+            }
+        }
+        foreach (var lod in layers.Where(l => l.Tool == ToolKind.Lodlite))
+        {
+            findings.AddRange(layers.Where(l => l.Tool is ToolKind.DynDolod or ToolKind.XLodGen).Select(other =>
+                new Finding(HealthLevel.Warning, "LodTwice", new PatcherText(Strings.FormatLodTwice(lod.Name, other.Name)), [new LayerSubject(lod.Id), new LayerSubject(other.Id)])));
+            if (!ask.Modlist.ExtenderPlugins.Any(p => p.Name.Equals("lodlite.dll", StringComparison.OrdinalIgnoreCase)))
+            {
+                findings.Add(new(HealthLevel.Warning, "LodliteNoPlugin", new PatcherText(Strings.FormatLodliteNoPlugin(lod.Name)), [new LayerSubject(lod.Id)]));
             }
         }
         return findings.Count == 0 ? HealthResult.Ok(Strings.CheckToolsOk) : new HealthResult(Strings.CheckToolsFound, findings);

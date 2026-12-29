@@ -115,7 +115,10 @@ internal static class ExtenderPluginReader
             BinaryPrimitives.ReadUInt32LittleEndian(data[layout.ExtendedIndependence..]),
             versions,
             minimum == 0 ? null : Unpack(minimum),
-            layout.ReservedBreaking is { } reserved ? BinaryPrimitives.ReadUInt32LittleEndian(data[reserved..]) : 0);
+            layout.ReservedBreaking is { } reserved ? BinaryPrimitives.ReadUInt32LittleEndian(data[reserved..]) : 0)
+        {
+            Plugin = Unpack(BinaryPrimitives.ReadUInt32LittleEndian(data[4..])),
+        };
     }
 
     // the extenders' packing: major 8 bits, minor 8, build 12, then 4 that name the store

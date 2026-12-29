@@ -384,6 +384,18 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>Le calque DynDOLOD {0} a l'herbe activée, mais il n'y a aucun cache d'herbe dans la liste de mods ni dans les calques du dessous, il ne fait donc aucun LOD d'herbe.</value>
   </data>
+  <data name="LodTwice" xml:space="preserve">
+    <value>Les calques {0} et {1} créent tous deux des LOD pour les mêmes mondes, et les fichiers de l'un remplacent ceux de l'autre ; désactivez-en un.</value>
+  </data>
+  <data name="LodliteNoPlugin" xml:space="preserve">
+    <value>Le calque {0} est créé par lodlite, mais son plugin SKSE n'est pas dans la liste de mods : le jeu n'affiche donc qu'une partie de ses LOD ; installez ce plugin.</value>
+  </data>
+  <data name="KindLodTwice" xml:space="preserve">
+    <value>LOD créés deux fois</value>
+  </data>
+  <data name="KindLodliteNoPlugin" xml:space="preserve">
+    <value>Plugin de lodlite absent</value>
+  </data>
   <data name="CheckMergesName" xml:space="preserve">
     <value>Listes fusionnées</value>
   </data>

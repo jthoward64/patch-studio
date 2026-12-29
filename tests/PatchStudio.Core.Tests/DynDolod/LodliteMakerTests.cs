@@ -151,6 +151,19 @@ public sealed class LodliteMakerTests : IDisposable
         LodInputs.Of(data).Left.ShouldBe(["Made"]);
     }
 
+    [Fact]
+    public void ThePluginOfAModlistIsFoundWithItsVersion()
+    {
+        Version? Found() => LodlitePlugin.In(Open().Records.Data);
+
+        LodlitePlugin.Wanted.ShouldBe(new Version(0, 10, 0));
+        Found().ShouldBeNull();
+        _tree.File("game/Data/SKSE/Plugins/lodlite.dll", TestDll.Plugin("SKSE", TestDll.SkseData(5, 2, [], plugin: new(0, 9, 1, 0))));
+        Found().ShouldBe(new Version(0, 9, 1));
+        _tree.File("game/Data/SKSE/Plugins/lodlite.dll", TestDll.Plugin("SKSE", TestDll.SkseData(5, 2, [], plugin: new(0, 10, 0, 0))));
+        Found().ShouldBe(LodlitePlugin.Wanted);
+    }
+
     private LodOutcome Build(ProjectSession session, bool fresh = false)
     {
         _said = _log.Lines.Count;

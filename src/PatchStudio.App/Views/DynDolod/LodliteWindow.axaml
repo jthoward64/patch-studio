@@ -1,0 +1,56 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:tools="using:PatchStudio.Views.Tools"
+        xmlns:toolsvm="using:PatchStudio.ViewModels.Tools"
+        xmlns:vm="using:PatchStudio.ViewModels.DynDolod"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.DynDolod.LodliteWindow"
+        x:DataType="vm:LodliteViewModel"
+        c:SettingAnchor.Highlight="{Binding Saving.Highlight}"
+        Title="{x:Static res:Strings.LodliteTitle}"
+        Width="620" Height="560" MinWidth="480" MinHeight="400"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="{StaticResource DialogFooterMargin}">
+      <Button Name="AddAndBuild" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.ToolAddAndBuild}" Click="Build" IsEnabled="{Binding Worlds.HasAny}"
+              IsVisible="{Binding Saving.Adding}" IsDefault="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="AddOnly" Content="{x:Static res:Strings.ToolAddOnly}" Click="Save" IsEnabled="{Binding Worlds.HasAny}" IsVisible="{Binding Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Name="Use" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{x:Static res:Strings.PgPatcherSave}" Click="Save" IsEnabled="{Binding Worlds.HasAny}"
+              IsVisible="{Binding !Saving.Adding}" IsDefault="{Binding !Saving.Adding}" MinWidth="{StaticResource DialogButtonWidth}" />
+      <Button Content="{x:Static res:Strings.ModlistsCancel}" Click="Cancel" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+    </StackPanel>
+    <c:PoweredBy DockPanel.Dock="Bottom" Tool="{x:Static toolsvm:ToolCredit.Lodlite}" Margin="0,8,0,0" />
+    <TextBlock Name="PluginWarning" DockPanel.Dock="Top" Classes="warning" Text="{Binding Warning, StringFormat='⚠ {0}'}" TextWrapping="Wrap"
+               IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,0,8" />
+    <TabControl Name="Tabs">
+      <TabItem Header="{x:Static res:Strings.LodOptions}">
+        <ScrollViewer>
+          <StackPanel Spacing="8" Margin="0,8,12,0">
+            <CheckBox Name="Terrain" IsChecked="{Binding Terrain}" Content="{x:Static res:Strings.LodliteTerrain}" />
+            <CheckBox Name="VertexColors" IsChecked="{Binding VertexColors}" Content="{x:Static res:Strings.LodliteVertexColors}" IsEnabled="{Binding Terrain}" ToolTip.Tip="{x:Static res:Strings.LodliteVertexColorsTip}" ToolTip.ShowOnDisabled="True" Margin="28,0,0,0" />
+            <CheckBox Name="Trees" IsChecked="{Binding Trees}" Content="{x:Static res:Strings.LodliteTrees}" />
+            <StackPanel Spacing="4" IsEnabled="{Binding Trees}" Margin="28,0,0,0">
+              <TextBlock Text="{x:Static res:Strings.LodliteTreeSize}" />
+              <ComboBox Name="TreeSize" ItemsSource="{Binding TreeSizes}" SelectedItem="{Binding TreeSize}" DisplayMemberBinding="{Binding Name}" MinWidth="160" ToolTip.Tip="{x:Static res:Strings.LodliteTreeSizeTip}"
+                        AutomationProperties.Name="{x:Static res:Strings.LodliteTreeSize}" />
+            </StackPanel>
+            <CheckBox Name="Generated" IsChecked="{Binding Generated}" Content="{x:Static res:Strings.LodliteGenerated}" ToolTip.Tip="{x:Static res:Strings.EasyLodF4GeneratedTip}" />
+            <CheckBox Name="Stitched" IsChecked="{Binding Stitched}" Content="{x:Static res:Strings.LodliteStitched}" ToolTip.Tip="{x:Static res:Strings.LodliteStitchedTip}" />
+            <CheckBox Name="Atlas" IsChecked="{Binding Atlas}" Content="{x:Static res:Strings.LodliteAtlas}" ToolTip.Tip="{x:Static res:Strings.LodliteAtlasTip}" />
+            <CheckBox Name="Seasons" IsChecked="{Binding Seasons}" Content="{x:Static res:Strings.LodliteSeasons}" ToolTip.Tip="{x:Static res:Strings.LodliteSeasonsTip}" />
+            <CheckBox Name="Map" IsChecked="{Binding Map}" Content="{x:Static res:Strings.LodliteMap}" ToolTip.Tip="{x:Static res:Strings.LodliteMapTip}" />
+            <CheckBox Name="LargeReferences" IsChecked="{Binding LargeReferences}" Content="{x:Static res:Strings.LodliteLargeReferences}" ToolTip.Tip="{x:Static res:Strings.LodliteLargeReferencesTip}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="{x:Static res:Strings.LodWorlds}">
+        <tools:WorldChoiceView DataContext="{Binding Worlds}" />
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

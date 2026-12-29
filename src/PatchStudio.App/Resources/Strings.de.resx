@@ -6424,6 +6424,90 @@ Der Code dort kann schon beim Bauen alles tun, was Sie auf diesem Computer tun k
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>LOD-Dateien in der Mod: {0}. EasyLODF4 meldete:</value>
   </data>
+  <data name="LodliteAdd" xml:space="preserve">
+    <value>l_odlite…</value>
+  </data>
+  <data name="LodliteAddTip" xml:space="preserve">
+    <value>Erstellt fernes Gelände, ferne Objekte und ferne Bäume (LOD) für die Welten der Modliste in einer neuen Ebene, ohne DynDOLOD oder xLODGen</value>
+  </data>
+  <data name="LodliteSettings" xml:space="preserve">
+    <value>lodlite-Einstellungen…</value>
+  </data>
+  <data name="LodliteTitle" xml:space="preserve">
+    <value>lodlite-Einstellungen</value>
+  </data>
+  <data name="LodliteTerrain" xml:space="preserve">
+    <value>Gel_ände</value>
+  </data>
+  <data name="LodliteVertexColors" xml:space="preserve">
+    <value>Au_fgemalte Bodenfarben</value>
+  </data>
+  <data name="LodliteVertexColorsTip" xml:space="preserve">
+    <value>Benötigt Gelände. Tönt es wie aus der Nähe</value>
+  </data>
+  <data name="LodliteTrees" xml:space="preserve">
+    <value>Bä_ume</value>
+  </data>
+  <data name="LodliteTreeSize" xml:space="preserve">
+    <value>Größe der Baumtexturen</value>
+  </data>
+  <data name="LodliteTreeSizeTip" xml:space="preserve">
+    <value>Pixel entlang der längsten Seite eines Baums</value>
+  </data>
+  <data name="LodliteGenerated" xml:space="preserve">
+    <value>LOD für _Objekte ohne LOD erstellen</value>
+  </data>
+  <data name="LodliteStitched" xml:space="preserve">
+    <value>LOD-Texturen aus _vollen Texturen erstellen</value>
+  </data>
+  <data name="LodliteStitchedTip" xml:space="preserve">
+    <value>Wie TexGen, damit ferne Objekte zu Ihren Texturmods passen</value>
+  </data>
+  <data name="LodliteAtlas" xml:space="preserve">
+    <value>_Texturbögen für Objekte gemeinsam verwenden</value>
+  </data>
+  <data name="LodliteAtlasTip" xml:space="preserve">
+    <value>Schneller im Spiel</value>
+  </data>
+  <data name="LodliteSeasons" xml:space="preserve">
+    <value>LOD für _jede Jahreszeit</value>
+  </data>
+  <data name="LodliteSeasonsTip" xml:space="preserve">
+    <value>Nur mit installiertem Seasons of Skyrim</value>
+  </data>
+  <data name="LodliteMap" xml:space="preserve">
+    <value>LOD für 3D-Karten-_Mods</value>
+  </data>
+  <data name="LodliteMapTip" xml:space="preserve">
+    <value>Fügt Stufe 32 hinzu, die nur die Karte zeigt</value>
+  </data>
+  <data name="LodliteLargeReferences" xml:space="preserve">
+    <value>_Große Referenzen mit dem Plugin von lodlite anzeigen</value>
+  </data>
+  <data name="LodliteLargeReferencesTip" xml:space="preserve">
+    <value>Vermeidet das Flackern großer Referenzen im Spiel. Aus überlässt sie dem Spiel</value>
+  </data>
+  <data name="LodliteGenerating" xml:space="preserve">
+    <value>LOD werden mit lodlite erzeugt…</value>
+  </data>
+  <data name="LodliteCrashed" xml:space="preserve">
+    <value>lodlite ist abgestürzt</value>
+  </data>
+  <data name="LodliteNoGraphics" xml:space="preserve">
+    <value>lodlite zeichnet Bäume mit der Grafikkarte und hat keine nutzbare gefunden</value>
+  </data>
+  <data name="LodliteNoticeIntro" xml:space="preserve">
+    <value>LOD-Dateien in der Mod: {0}. lodlite meldete:</value>
+  </data>
+  <data name="LodliteUndrawn" xml:space="preserve">
+    <value>{0}: kein Baum-LOD, da lodlite den Baum nicht zeichnen konnte</value>
+  </data>
+  <data name="LodlitePluginMissing" xml:space="preserve">
+    <value>Installieren Sie auch die Mod mit dem SKSE-Plugin von lodlite, Version {0}. Ohne es zeigt das Spiel nur einen Teil dieser LOD</value>
+  </data>
+  <data name="LodlitePluginOther" xml:space="preserve">
+    <value>Das installierte SKSE-Plugin von lodlite hat eine andere Version als die, für die diese LOD erstellt werden. Installieren Sie Version {0}</value>
+  </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: {1} von {2} Geländekacheln ausgelassen, da für sie keine LOD-Geländetextur installiert ist</value>
   </data>

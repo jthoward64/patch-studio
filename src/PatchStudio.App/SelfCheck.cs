@@ -33,7 +33,7 @@ internal static class SelfCheck
             ("BodySlide", _ => OutfitCheck.Run()),
             ("Pandora", BehaviorCheck.Run),
             ("PGPatcher", _ => PgPatcherCheck.Run()),
-            ("EasyLODF4", LodCheck.Run),
+            ("EasyLODF4 and lodlite", LodCheck.Run),
             ("SVG icons", _ => SvgCheck.Run()),
             ("Mounted folder", ToolCheck.Mount),
             ("Windows tools", _ => ToolCheck.Windows()),

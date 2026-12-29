@@ -6424,6 +6424,90 @@
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>模组中的 LOD 文件：{0}。EasyLODF4 报告：</value>
   </data>
+  <data name="LodliteAdd" xml:space="preserve">
+    <value>lodlite(_O)…</value>
+  </data>
+  <data name="LodliteAddTip" xml:space="preserve">
+    <value>为模组列表中的世界生成远处的地形、物体和树木 (LOD) 并放入新图层，无需 DynDOLOD 或 xLODGen</value>
+  </data>
+  <data name="LodliteSettings" xml:space="preserve">
+    <value>lodlite 设置…</value>
+  </data>
+  <data name="LodliteTitle" xml:space="preserve">
+    <value>lodlite 设置</value>
+  </data>
+  <data name="LodliteTerrain" xml:space="preserve">
+    <value>地形(_E)</value>
+  </data>
+  <data name="LodliteVertexColors" xml:space="preserve">
+    <value>地面绘制的颜色(_P)</value>
+  </data>
+  <data name="LodliteVertexColorsTip" xml:space="preserve">
+    <value>需要地形。使其色调与近处一致</value>
+  </data>
+  <data name="LodliteTrees" xml:space="preserve">
+    <value>树木(_T)</value>
+  </data>
+  <data name="LodliteTreeSize" xml:space="preserve">
+    <value>树木贴图大小</value>
+  </data>
+  <data name="LodliteTreeSizeTip" xml:space="preserve">
+    <value>树木最长边的像素数</value>
+  </data>
+  <data name="LodliteGenerated" xml:space="preserve">
+    <value>为没有 LOD 的物体生成 LOD(_W)</value>
+  </data>
+  <data name="LodliteStitched" xml:space="preserve">
+    <value>由完整贴图生成 LOD 贴图(_K)</value>
+  </data>
+  <data name="LodliteStitchedTip" xml:space="preserve">
+    <value>与 TexGen 相同，使远处物体与你的贴图模组一致</value>
+  </data>
+  <data name="LodliteAtlas" xml:space="preserve">
+    <value>物体共用贴图集(_H)</value>
+  </data>
+  <data name="LodliteAtlasTip" xml:space="preserve">
+    <value>在游戏中更快</value>
+  </data>
+  <data name="LodliteSeasons" xml:space="preserve">
+    <value>每个季节的 LOD(_F)</value>
+  </data>
+  <data name="LodliteSeasonsTip" xml:space="preserve">
+    <value>仅在安装了 Seasons of Skyrim 时</value>
+  </data>
+  <data name="LodliteMap" xml:space="preserve">
+    <value>用于 3D 地图模组的 LOD(_M)</value>
+  </data>
+  <data name="LodliteMapTip" xml:space="preserve">
+    <value>添加仅在地图上显示的 32 级</value>
+  </data>
+  <data name="LodliteLargeReferences" xml:space="preserve">
+    <value>用 lodlite 插件显示大型引用(_R)</value>
+  </data>
+  <data name="LodliteLargeReferencesTip" xml:space="preserve">
+    <value>避免游戏中大型引用的闪烁。关闭则交给游戏处理</value>
+  </data>
+  <data name="LodliteGenerating" xml:space="preserve">
+    <value>正在用 lodlite 生成 LOD…</value>
+  </data>
+  <data name="LodliteCrashed" xml:space="preserve">
+    <value>lodlite 已崩溃</value>
+  </data>
+  <data name="LodliteNoGraphics" xml:space="preserve">
+    <value>lodlite 用显卡绘制树木，但没有找到可用的显卡</value>
+  </data>
+  <data name="LodliteNoticeIntro" xml:space="preserve">
+    <value>模组中的 LOD 文件：{0}。lodlite 报告：</value>
+  </data>
+  <data name="LodliteUndrawn" xml:space="preserve">
+    <value>{0}：lodlite 无法绘制，因此没有树木 LOD</value>
+  </data>
+  <data name="LodlitePluginMissing" xml:space="preserve">
+    <value>还需安装包含 lodlite SKSE 插件（版本 {0}）的模组。没有它，游戏只会显示部分 LOD</value>
+  </data>
+  <data name="LodlitePluginOther" xml:space="preserve">
+    <value>已安装的 lodlite SKSE 插件与此 LOD 所对应的版本不同。请安装版本 {0}</value>
+  </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}：{2} 个地形区块中有 {1} 个被略过，因为未安装对应的地形 LOD 贴图</value>
   </data>

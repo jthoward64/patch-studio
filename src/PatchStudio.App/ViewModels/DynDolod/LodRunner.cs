@@ -26,7 +26,7 @@ internal static class LodRunner
     /// <summary>How each enabled one stands, by ID.</summary>
     /// <remarks>Reads the files it built and the modlist's; not for the UI thread.</remarks>
     public static IReadOnlyDictionary<string, LayerBuild> States(ProjectSession open) =>
-        open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is LodSettings or TerrainSettings or GrassSettings or EasyLodF4Settings).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
+        open.Project.Enabled(open.LayerOrder).Where(l => l.Settings is LodSettings or TerrainSettings or GrassSettings or EasyLodF4Settings or LodliteSettings).ToDictionary(l => l.Id, l => StateOf(l, LodStatus.Of(open, l)), StringComparer.Ordinal);
 
     private static LayerBuild StateOf(RulesLayer layer, LodStatus status) => LayerBuild.Of(
         status.Built is { } built ? Formats.Format(Formats.PandoraDetail, layer.Run!.Ran.LocalDateTime, built.Files) : null,
@@ -42,14 +42,18 @@ internal static class LodRunner
     /// <param name="outcome">What the run gave.</param>
     /// <param name="title">The notice's title.</param>
     /// <param name="intro">What comes before what was reported, with how many files were made.</param>
-    public static LayerMade Made(LodOutcome outcome, string title, System.Text.CompositeFormat intro)
+    /// <param name="warning">What the user is to know of besides; null for nothing.</param>
+    public static LayerMade Made(LodOutcome outcome, string title, System.Text.CompositeFormat intro, string? warning = null)
     {
         NoticeRow[] rows =
         [
+            .. warning is null ? Array.Empty<NoticeRow>() : [new NoticeRow(warning)],
             .. outcome.TexturesFrom is { } from ? [new NoticeRow(Formats.Format(Formats.LodTexturesFrom, from.LocalDateTime))] : Array.Empty<NoticeRow>(),
             .. outcome.LeftOut.Select(m => new NoticeRow(Formats.Format(Formats.LodLeftOut, m))),
             .. outcome.Skipped.Select(w => new NoticeRow(Formats.Format(Formats.GrassSkipped, w))),
             .. outcome.Bare.Select(b => new NoticeRow(Formats.Format(Formats.EasyLodF4Bare, b.World, b.Tiles, b.Of))),
+            .. outcome.Unread.Select(p => new NoticeRow(p)),
+            .. outcome.Undrawn.Select(t => new NoticeRow(Formats.Format(Formats.LodliteUndrawn, t))),
             .. LodMessageGroups.Of(outcome.Messages).Select(Row),
         ];
         var link = outcome.Summary is { } summary ? new NoticeLink(Strings.LodOpenSummary, new Uri(summary)) : null;

@@ -384,6 +384,18 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>В слое DynDOLOD {0} трава включена, но ни в списке модов, ни в слоях ниже нет кэша травы, поэтому он не создаёт LOD травы.</value>
   </data>
+  <data name="LodTwice" xml:space="preserve">
+    <value>Слои {0} и {1} создают LOD для одних и тех же миров, и файлы одного заменяют файлы другого; выключите один из них.</value>
+  </data>
+  <data name="LodliteNoPlugin" xml:space="preserve">
+    <value>Слой {0} создан lodlite, но его плагина SKSE нет в списке модов, поэтому игра покажет только часть LOD; установите его.</value>
+  </data>
+  <data name="KindLodTwice" xml:space="preserve">
+    <value>LOD создан дважды</value>
+  </data>
+  <data name="KindLodliteNoPlugin" xml:space="preserve">
+    <value>Нет плагина lodlite</value>
+  </data>
   <data name="CheckMergesName" xml:space="preserve">
     <value>Объединённые списки</value>
   </data>

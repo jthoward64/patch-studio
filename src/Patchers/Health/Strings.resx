@@ -387,6 +387,18 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>The DynDOLOD layer {0} has grass on, but there is no grass cache in the modlist or the layers below, so it makes no grass LOD.</value>
   </data>
+  <data name="LodTwice" xml:space="preserve">
+    <value>The layers {0} and {1} both make LOD for the same worlds, and the files of one replace the other's; turn one off.</value>
+  </data>
+  <data name="LodliteNoPlugin" xml:space="preserve">
+    <value>The layer {0} is made by lodlite, but lodlite's SKSE plugin is not in the modlist, so the game shows only part of its LOD; install it.</value>
+  </data>
+  <data name="KindLodTwice" xml:space="preserve">
+    <value>LOD Made Twice</value>
+  </data>
+  <data name="KindLodliteNoPlugin" xml:space="preserve">
+    <value>No lodlite Plugin</value>
+  </data>
   <data name="CheckMergesName" xml:space="preserve">
     <value>Merged Lists</value>
   </data>

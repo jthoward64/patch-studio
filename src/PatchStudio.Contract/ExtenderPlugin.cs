@@ -19,4 +19,8 @@ public sealed record ExtenderPlugin(string Name, Machine Machine, DateTimeOffset
 /// <param name="CompatibleVersions">The game versions it lists.</param>
 /// <param name="MinimumExtender">The oldest script extender it needs; null when it names none.</param>
 /// <param name="ReservedBreaking">F4SE's <c>reservedBreaking</c>, set by plugins built for a future breaking change; 0 for SKSE.</param>
-public sealed record ExtenderVersionData(uint Independence, uint ExtendedIndependence, IReadOnlyList<Version> CompatibleVersions, Version? MinimumExtender, uint ReservedBreaking);
+public sealed record ExtenderVersionData(uint Independence, uint ExtendedIndependence, IReadOnlyList<Version> CompatibleVersions, Version? MinimumExtender, uint ReservedBreaking)
+{
+    /// <summary>The plugin's own version.</summary>
+    public Version? Plugin { get; init; }
+}

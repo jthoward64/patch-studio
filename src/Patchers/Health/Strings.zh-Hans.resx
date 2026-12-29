@@ -384,6 +384,18 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>DynDOLOD 图层 {0} 开启了草，但模组列表和下方图层中都没有草地缓存，因此不会生成草地 LOD。</value>
   </data>
+  <data name="LodTwice" xml:space="preserve">
+    <value>图层 {0} 和 {1} 都为相同的世界生成 LOD，其中一个的文件会替换另一个的；请关闭其中一个。</value>
+  </data>
+  <data name="LodliteNoPlugin" xml:space="preserve">
+    <value>图层 {0} 由 lodlite 生成，但模组列表中没有它的 SKSE 插件，因此游戏只会显示部分 LOD；请安装它。</value>
+  </data>
+  <data name="KindLodTwice" xml:space="preserve">
+    <value>LOD 重复生成</value>
+  </data>
+  <data name="KindLodliteNoPlugin" xml:space="preserve">
+    <value>缺少 lodlite 插件</value>
+  </data>
   <data name="CheckMergesName" xml:space="preserve">
     <value>合并列表</value>
   </data>

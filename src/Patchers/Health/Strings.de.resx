@@ -384,6 +384,18 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>Die DynDOLOD-Ebene {0} hat Gras eingeschaltet, aber in der Modliste und den Ebenen darunter gibt es keinen Grascache, daher erstellt sie kein Gras-LOD.</value>
   </data>
+  <data name="LodTwice" xml:space="preserve">
+    <value>Die Ebenen {0} und {1} erstellen beide LOD für dieselben Welten, und die Dateien der einen ersetzen die der anderen; schalten Sie eine aus.</value>
+  </data>
+  <data name="LodliteNoPlugin" xml:space="preserve">
+    <value>Die Ebene {0} wird von lodlite erstellt, aber dessen SKSE-Plugin ist nicht in der Modliste, daher zeigt das Spiel nur einen Teil ihrer LOD; installieren Sie es.</value>
+  </data>
+  <data name="KindLodTwice" xml:space="preserve">
+    <value>LOD doppelt erstellt</value>
+  </data>
+  <data name="KindLodliteNoPlugin" xml:space="preserve">
+    <value>Kein lodlite-Plugin</value>
+  </data>
   <data name="CheckMergesName" xml:space="preserve">
     <value>Zusammengeführte Listen</value>
   </data>

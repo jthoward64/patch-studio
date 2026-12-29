@@ -50,6 +50,18 @@ public sealed class ToolLayersTests
     }
 
     [Fact]
+    public void LodliteNeedsItsPluginAndNoOtherLod()
+    {
+        var (lodlite, detail, terrain) = (Tool("l", "Far", ToolKind.Lodlite), Tool("d", "Detail", ToolKind.DynDolod), Tool("x", "Ground", ToolKind.XLodGen));
+
+        Codes(false, lodlite, detail, terrain).Select(c => c.Code).ShouldBe(["LodTwice", "LodTwice", "LodliteNoPlugin"]);
+        Codes(false, lodlite)[0].Text.ShouldBe("The layer Far is made by lodlite, but lodlite's SKSE plugin is not in the modlist, so the game shows only part of its LOD; install it.");
+        Codes(false, lodlite with { Enabled = false }, detail).ShouldBeEmpty();
+        CodesOf(new Cached(false) { Extending = ["Lodlite.dll"] }, lodlite, Grass).ShouldBeEmpty();
+        CodesOf(new Cached(false) { Extending = ["lodlite.dll"] }, detail, lodlite)[0].Text.ShouldBe("The layers Far and Detail both make LOD for the same worlds, and the files of one replace the other's; turn one off.");
+    }
+
+    [Fact]
     public void WithNoToolLayersOrNothingWrongItIsOk()
     {
         var modlist = new Cached(false);
@@ -63,9 +75,10 @@ public sealed class ToolLayersTests
 
     private static ProjectLayer Tool(string id, string name, ToolKind tool) => new(id, name, "esp", true, GeneratorKind.Tool, tool);
 
-    private static IReadOnlyList<(string Code, string Text, FindingAction? Action)> Codes(bool cached, params ProjectLayer[] layers)
+    private static IReadOnlyList<(string Code, string Text, FindingAction? Action)> Codes(bool cached, params ProjectLayer[] layers) => CodesOf(new Cached(cached), layers);
+
+    private static IReadOnlyList<(string Code, string Text, FindingAction? Action)> CodesOf(Cached modlist, params ProjectLayer[] layers)
     {
-        var modlist = new Cached(cached);
         var result = BuiltPatchers.Open("health", modlist).HealthChecks.Single(c => c.Info.Name == "tools").RunNamed(new HealthAsk(modlist, new FakeMachine(), new FakeProject(layers)));
         return [.. result.Findings.Select(f => (f.Code, ((PatcherText)f.Problem).Text, f.Action))];
     }
@@ -73,6 +86,10 @@ public sealed class ToolLayersTests
     private sealed class Cached(bool cached)
         : ForwardedModlist(new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE)))
     {
+        public IReadOnlyList<string> Extending { get; init; } = [];
+
+        public override IReadOnlyList<ExtenderPlugin> ExtenderPlugins => [.. Extending.Select(p => new ExtenderPlugin(p, System.Reflection.PortableExecutable.Machine.Amd64, default, false, null))];
+
         public override IEnumerable<string> FilesUnder(string folder, bool nested = true) =>
             cached && folder == "grass" ? ["grass/Tamriel_0_0.cgid"] : base.FilesUnder(folder, nested);
     }

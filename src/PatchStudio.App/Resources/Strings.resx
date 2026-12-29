@@ -6493,6 +6493,90 @@ The code there can do anything you can do on this computer, already while it is 
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>LOD files in the mod: {0}. EasyLODF4 reported:</value>
   </data>
+  <data name="LodliteAdd" xml:space="preserve">
+    <value>l_odlite…</value>
+  </data>
+  <data name="LodliteAddTip" xml:space="preserve">
+    <value>Make distant terrain, objects and trees (LOD) for the modlist's worlds into a new layer, without DynDOLOD or xLODGen</value>
+  </data>
+  <data name="LodliteSettings" xml:space="preserve">
+    <value>lodlite Settings…</value>
+  </data>
+  <data name="LodliteTitle" xml:space="preserve">
+    <value>lodlite Settings</value>
+  </data>
+  <data name="LodliteTerrain" xml:space="preserve">
+    <value>T_errain</value>
+  </data>
+  <data name="LodliteVertexColors" xml:space="preserve">
+    <value>_Painted ground colors</value>
+  </data>
+  <data name="LodliteVertexColorsTip" xml:space="preserve">
+    <value>Needs terrain. Tints it as the land is tinted up close</value>
+  </data>
+  <data name="LodliteTrees" xml:space="preserve">
+    <value>_Trees</value>
+  </data>
+  <data name="LodliteTreeSize" xml:space="preserve">
+    <value>Tree texture size</value>
+  </data>
+  <data name="LodliteTreeSizeTip" xml:space="preserve">
+    <value>Pixels along a tree's longest side</value>
+  </data>
+  <data name="LodliteGenerated" xml:space="preserve">
+    <value>Make LOD for objects _without it</value>
+  </data>
+  <data name="LodliteStitched" xml:space="preserve">
+    <value>Ma_ke LOD textures from full textures</value>
+  </data>
+  <data name="LodliteStitchedTip" xml:space="preserve">
+    <value>As TexGen does, so that distant objects match your texture mods</value>
+  </data>
+  <data name="LodliteAtlas" xml:space="preserve">
+    <value>S_hare texture sheets between objects</value>
+  </data>
+  <data name="LodliteAtlasTip" xml:space="preserve">
+    <value>Faster in game</value>
+  </data>
+  <data name="LodliteSeasons" xml:space="preserve">
+    <value>LOD _for each season</value>
+  </data>
+  <data name="LodliteSeasonsTip" xml:space="preserve">
+    <value>Only with Seasons of Skyrim installed</value>
+  </data>
+  <data name="LodliteMap" xml:space="preserve">
+    <value>LOD for 3D _map mods</value>
+  </data>
+  <data name="LodliteMapTip" xml:space="preserve">
+    <value>Adds level 32, which only the map shows</value>
+  </data>
+  <data name="LodliteLargeReferences" xml:space="preserve">
+    <value>Show large _references with lodlite's plugin</value>
+  </data>
+  <data name="LodliteLargeReferencesTip" xml:space="preserve">
+    <value>Avoids the game's flickering large references. Off leaves them to the game</value>
+  </data>
+  <data name="LodliteGenerating" xml:space="preserve">
+    <value>Generating LOD with lodlite…</value>
+  </data>
+  <data name="LodliteCrashed" xml:space="preserve">
+    <value>lodlite crashed</value>
+  </data>
+  <data name="LodliteNoGraphics" xml:space="preserve">
+    <value>lodlite draws trees with the graphics card, and found none it can use</value>
+  </data>
+  <data name="LodliteNoticeIntro" xml:space="preserve">
+    <value>LOD files in the mod: {0}. lodlite reported:</value>
+  </data>
+  <data name="LodliteUndrawn" xml:space="preserve">
+    <value>{0}: no tree LOD, as lodlite could not draw it</value>
+  </data>
+  <data name="LodlitePluginMissing" xml:space="preserve">
+    <value>Also install the mod with lodlite's SKSE plugin, version {0}. Without it the game shows only part of this LOD</value>
+  </data>
+  <data name="LodlitePluginOther" xml:space="preserve">
+    <value>The installed SKSE plugin of lodlite is another version than this LOD is made for. Install version {0}</value>
+  </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: {1} of {2} terrain tiles left out, as no terrain LOD texture is installed for them</value>
   </data>

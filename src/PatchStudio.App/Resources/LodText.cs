@@ -18,8 +18,9 @@ internal static class LodText
         LodStage.Open => Strings.LodOpen,
         LodStage.Terrain when progress.World is { } world => Formats.Format(Formats.TerrainWorld, world),
         LodStage.Terrain => Strings.TerrainGenerating,
-        LodStage.Distance when progress.World is { } world => Formats.Format(Formats.EasyLodF4World, world),
+        LodStage.Distance or LodStage.DistantSkyrim when progress.World is { } world => Formats.Format(Formats.EasyLodF4World, world),
         LodStage.Distance => Strings.EasyLodF4Generating,
+        LodStage.DistantSkyrim => Strings.LodliteGenerating,
         LodStage.TerrainOpen => Strings.TerrainOpen,
         _ => Strings.LodTaking,
     };
@@ -30,6 +31,7 @@ internal static class LodText
         LodFailure.NoTexGen => Strings.LodNoTexGen,
         LodFailure.Running => Strings.LodRunning,
         LodFailure.NoRoom => Strings.LodNoRoom,
+        LodFailure.NoGraphics => Strings.LodliteNoGraphics,
         LodFailure.Crashed => Strings.TerrainCrashed,
         LodFailure.NoSave => Formats.Format(Formats.EasyLodF4NoSave, failed.Said),
         _ => ToolFailureText.Behind(Strings.LodStopped, failed),

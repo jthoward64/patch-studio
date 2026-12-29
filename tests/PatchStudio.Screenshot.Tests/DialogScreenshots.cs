@@ -327,6 +327,18 @@ public sealed class DialogScreenshots
 
     [Theory]
     [MemberData(nameof(Themes))]
+    public Task LodliteSettings(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        var window = new LodliteWindow(new LodliteViewModel(["DLC2SolstheimWorld", "SkuldafnWorld", "Tamriel"], Core.Projects.LodliteSettings.Default, PatchStudio.Resources.Formats.Format(PatchStudio.Resources.Formats.LodlitePluginMissing, "0.10.0"))) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        await Ui.Until(() => window.GetVisualDescendants().OfType<ComboBox>().Count() == 1, "the options").ConfigureAwait(true);
+        Shots.Save(window, $"lodlite-{theme}");
+        window.Close();
+    });
+
+    [Theory]
+    [MemberData(nameof(Themes))]
     public Task XLodGenSettings(string theme) => Headless.Run(async () =>
     {
         Shots.Folder();

@@ -6424,6 +6424,90 @@
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>MOD 内の LOD ファイル: {0}。EasyLODF4 の報告:</value>
   </data>
+  <data name="LodliteAdd" xml:space="preserve">
+    <value>lodlite(_O)…</value>
+  </data>
+  <data name="LodliteAddTip" xml:space="preserve">
+    <value>MOD リストのワールドの遠くの地形、オブジェクト、木 (LOD) を、DynDOLOD や xLODGen なしで新しいレイヤーに作成します</value>
+  </data>
+  <data name="LodliteSettings" xml:space="preserve">
+    <value>lodlite の設定…</value>
+  </data>
+  <data name="LodliteTitle" xml:space="preserve">
+    <value>lodlite の設定</value>
+  </data>
+  <data name="LodliteTerrain" xml:space="preserve">
+    <value>地形(_E)</value>
+  </data>
+  <data name="LodliteVertexColors" xml:space="preserve">
+    <value>地面に塗られた色(_P)</value>
+  </data>
+  <data name="LodliteVertexColorsTip" xml:space="preserve">
+    <value>地形が必要です。近くで見たときと同じ色合いにします</value>
+  </data>
+  <data name="LodliteTrees" xml:space="preserve">
+    <value>木(_T)</value>
+  </data>
+  <data name="LodliteTreeSize" xml:space="preserve">
+    <value>木のテクスチャサイズ</value>
+  </data>
+  <data name="LodliteTreeSizeTip" xml:space="preserve">
+    <value>木の最も長い辺のピクセル数</value>
+  </data>
+  <data name="LodliteGenerated" xml:space="preserve">
+    <value>LOD のないオブジェクトの LOD を作成(_W)</value>
+  </data>
+  <data name="LodliteStitched" xml:space="preserve">
+    <value>元のテクスチャから LOD テクスチャを作成(_K)</value>
+  </data>
+  <data name="LodliteStitchedTip" xml:space="preserve">
+    <value>TexGen と同様に、遠くのオブジェクトをテクスチャ MOD に合わせます</value>
+  </data>
+  <data name="LodliteAtlas" xml:space="preserve">
+    <value>オブジェクト間でテクスチャシートを共有(_H)</value>
+  </data>
+  <data name="LodliteAtlasTip" xml:space="preserve">
+    <value>ゲーム内で速くなります</value>
+  </data>
+  <data name="LodliteSeasons" xml:space="preserve">
+    <value>季節ごとの LOD(_F)</value>
+  </data>
+  <data name="LodliteSeasonsTip" xml:space="preserve">
+    <value>Seasons of Skyrim がインストールされている場合のみ</value>
+  </data>
+  <data name="LodliteMap" xml:space="preserve">
+    <value>3D マップ MOD 用の LOD(_M)</value>
+  </data>
+  <data name="LodliteMapTip" xml:space="preserve">
+    <value>マップにのみ表示されるレベル 32 を追加します</value>
+  </data>
+  <data name="LodliteLargeReferences" xml:space="preserve">
+    <value>大きな参照を lodlite のプラグインで表示(_R)</value>
+  </data>
+  <data name="LodliteLargeReferencesTip" xml:space="preserve">
+    <value>ゲームの大きな参照のちらつきを防ぎます。オフの場合はゲームに任せます</value>
+  </data>
+  <data name="LodliteGenerating" xml:space="preserve">
+    <value>lodlite で LOD を生成中…</value>
+  </data>
+  <data name="LodliteCrashed" xml:space="preserve">
+    <value>lodlite がクラッシュしました</value>
+  </data>
+  <data name="LodliteNoGraphics" xml:space="preserve">
+    <value>lodlite は木の描画にグラフィックカードを使いますが、使えるものが見つかりませんでした</value>
+  </data>
+  <data name="LodliteNoticeIntro" xml:space="preserve">
+    <value>MOD 内の LOD ファイル: {0}。lodlite の報告:</value>
+  </data>
+  <data name="LodliteUndrawn" xml:space="preserve">
+    <value>{0}: lodlite が描画できなかったため、木の LOD がありません</value>
+  </data>
+  <data name="LodlitePluginMissing" xml:space="preserve">
+    <value>lodlite の SKSE プラグイン (バージョン {0}) の MOD もインストールしてください。ないとゲームでは LOD の一部しか表示されません</value>
+  </data>
+  <data name="LodlitePluginOther" xml:space="preserve">
+    <value>インストールされている lodlite の SKSE プラグインは、この LOD の対象と異なるバージョンです。バージョン {0} をインストールしてください</value>
+  </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: {2} 個中 {1} 個の地形タイルを省略しました。対応する地形 LOD テクスチャがありません</value>
   </data>

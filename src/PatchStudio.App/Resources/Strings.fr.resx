@@ -6424,6 +6424,90 @@ Le code qui s’y trouve peut faire tout ce que vous pouvez faire sur cet ordina
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>Fichiers de LOD dans le mod : {0}. EasyLODF4 a signalé :</value>
   </data>
+  <data name="LodliteAdd" xml:space="preserve">
+    <value>l_odlite…</value>
+  </data>
+  <data name="LodliteAddTip" xml:space="preserve">
+    <value>Crée le terrain, les objets et les arbres lointains (LOD) des mondes de la liste de mods dans une nouvelle couche, sans DynDOLOD ni xLODGen</value>
+  </data>
+  <data name="LodliteSettings" xml:space="preserve">
+    <value>Réglages de lodlite…</value>
+  </data>
+  <data name="LodliteTitle" xml:space="preserve">
+    <value>Réglages de lodlite</value>
+  </data>
+  <data name="LodliteTerrain" xml:space="preserve">
+    <value>Terra_in</value>
+  </data>
+  <data name="LodliteVertexColors" xml:space="preserve">
+    <value>_Couleurs peintes du sol</value>
+  </data>
+  <data name="LodliteVertexColorsTip" xml:space="preserve">
+    <value>Nécessite le terrain. Le teinte comme il l'est de près</value>
+  </data>
+  <data name="LodliteTrees" xml:space="preserve">
+    <value>A_rbres</value>
+  </data>
+  <data name="LodliteTreeSize" xml:space="preserve">
+    <value>Taille des textures d'arbres</value>
+  </data>
+  <data name="LodliteTreeSizeTip" xml:space="preserve">
+    <value>Pixels sur le plus grand côté d'un arbre</value>
+  </data>
+  <data name="LodliteGenerated" xml:space="preserve">
+    <value>Créer des LOD pour les objets _qui n'en ont pas</value>
+  </data>
+  <data name="LodliteStitched" xml:space="preserve">
+    <value>Créer les textures de LOD _à partir des textures complètes</value>
+  </data>
+  <data name="LodliteStitchedTip" xml:space="preserve">
+    <value>Comme TexGen, pour que les objets lointains correspondent à vos mods de textures</value>
+  </data>
+  <data name="LodliteAtlas" xml:space="preserve">
+    <value>Partager des planches de textures entre _objets</value>
+  </data>
+  <data name="LodliteAtlasTip" xml:space="preserve">
+    <value>Plus rapide en jeu</value>
+  </data>
+  <data name="LodliteSeasons" xml:space="preserve">
+    <value>_LOD pour chaque saison</value>
+  </data>
+  <data name="LodliteSeasonsTip" xml:space="preserve">
+    <value>Seulement avec Seasons of Skyrim installé</value>
+  </data>
+  <data name="LodliteMap" xml:space="preserve">
+    <value>LOD po_ur les mods de carte 3D</value>
+  </data>
+  <data name="LodliteMapTip" xml:space="preserve">
+    <value>Ajoute le niveau 32, que seule la carte affiche</value>
+  </data>
+  <data name="LodliteLargeReferences" xml:space="preserve">
+    <value>_Afficher les grandes références avec le plugin de lodlite</value>
+  </data>
+  <data name="LodliteLargeReferencesTip" xml:space="preserve">
+    <value>Évite le scintillement des grandes références du jeu. Désactivé les laisse au jeu</value>
+  </data>
+  <data name="LodliteGenerating" xml:space="preserve">
+    <value>Génération des LOD avec lodlite…</value>
+  </data>
+  <data name="LodliteCrashed" xml:space="preserve">
+    <value>lodlite a planté</value>
+  </data>
+  <data name="LodliteNoGraphics" xml:space="preserve">
+    <value>lodlite dessine les arbres avec la carte graphique et n'en a trouvé aucune utilisable</value>
+  </data>
+  <data name="LodliteNoticeIntro" xml:space="preserve">
+    <value>Fichiers LOD dans le mod : {0}. lodlite a signalé :</value>
+  </data>
+  <data name="LodliteUndrawn" xml:space="preserve">
+    <value>{0} : pas de LOD d'arbre, car lodlite n'a pas pu le dessiner</value>
+  </data>
+  <data name="LodlitePluginMissing" xml:space="preserve">
+    <value>Installez aussi le mod contenant le plugin SKSE de lodlite, version {0}. Sans lui, le jeu n'affiche qu'une partie de ces LOD</value>
+  </data>
+  <data name="LodlitePluginOther" xml:space="preserve">
+    <value>Le plugin SKSE de lodlite installé n'est pas de la version pour laquelle ces LOD sont faits. Installez la version {0}</value>
+  </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0} : {1} tuiles de terrain sur {2} omises, car aucune texture de LOD de terrain n'est installée pour elles</value>
   </data>

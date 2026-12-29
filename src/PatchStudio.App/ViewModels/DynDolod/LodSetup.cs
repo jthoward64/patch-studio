@@ -28,6 +28,9 @@ internal sealed record LodSetup(IReadOnlyList<string> Applications)
     /// <summary>Where EasyLODF4 runs.</summary>
     public string EasyLodF4Cache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "easylodf4");
 
+    /// <summary>Where lodlite runs.</summary>
+    public string LodliteCache { get; init; } = Path.Combine(Core.Caching.CacheFolder.Root, "lodlite");
+
     /// <summary>What runs Windows programs, keeping its files in the folder it is given.</summary>
     public Func<string, IWindowsHost> Host { get; init; } = WindowsHosts.For;
 

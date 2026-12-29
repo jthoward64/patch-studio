@@ -384,6 +384,18 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>La capa de DynDOLOD {0} tiene la hierba activada, pero no hay caché de hierba en la lista de mods ni en las capas de abajo, así que no hace LOD de hierba.</value>
   </data>
+  <data name="LodTwice" xml:space="preserve">
+    <value>Las capas {0} y {1} crean LOD para los mismos mundos, y los archivos de una sustituyen a los de la otra; desactive una.</value>
+  </data>
+  <data name="LodliteNoPlugin" xml:space="preserve">
+    <value>La capa {0} la crea lodlite, pero su plugin SKSE no está en la lista de mods, así que el juego muestra solo parte de su LOD; instálelo.</value>
+  </data>
+  <data name="KindLodTwice" xml:space="preserve">
+    <value>LOD creado dos veces</value>
+  </data>
+  <data name="KindLodliteNoPlugin" xml:space="preserve">
+    <value>Falta el plugin de lodlite</value>
+  </data>
   <data name="CheckMergesName" xml:space="preserve">
     <value>Listas fusionadas</value>
   </data>

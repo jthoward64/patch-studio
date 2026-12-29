@@ -12,7 +12,8 @@ namespace PatchStudio.ViewModels.DynDolod;
 /// <param name="Terrain">Runs xLODGen.</param>
 /// <param name="Grass">Runs FasterNGIO.</param>
 /// <param name="Distance">Runs EasyLODF4.</param>
-internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRunner Grass, ILodRunner Distance) : ILayerBuilder
+/// <param name="Lodlite">Runs lodlite.</param>
+internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRunner Grass, ILodRunner Distance, ILodRunner Lodlite) : ILayerBuilder
 {
     bool ILayerBuilder.Unattended => true;
 
@@ -27,6 +28,7 @@ internal sealed record LodRunners(ILodRunner Detail, ILodRunner Terrain, ILodRun
         { Settings: TerrainSettings } => Terrain,
         { Settings: GrassSettings } => Grass,
         { Settings: EasyLodF4Settings } => Distance,
+        { Settings: LodliteSettings } => Lodlite,
         _ => null,
     };
 }

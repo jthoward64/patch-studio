@@ -17,7 +17,7 @@ public sealed class ExtenderPluginReaderTests
     public void ReadsEachExtendersVersionDataAtItsOwnOffsetsAndOnlyFromSixtyFourBitPluginsThatExportIt()
     {
         using var tree = new TempTree();
-        File.WriteAllBytes(tree.Path("Skse.dll"), TestDll.Plugin("SKSE", TestDll.SkseData(5, 2, [new(1, 6, 640, 0), new(1, 6, 1170, 2)], new(2, 2, 6, 0)), built: Built));
+        File.WriteAllBytes(tree.Path("Skse.dll"), TestDll.Plugin("SKSE", TestDll.SkseData(5, 2, [new(1, 6, 640, 0), new(1, 6, 1170, 2)], new(2, 2, 6, 0), new(0, 10, 0, 0)), built: Built));
         File.WriteAllBytes(tree.Path("F4se.dll"), TestDll.Plugin("F4SE", TestDll.F4seData(4, 1, [new(1, 10, 163, 0)], null, reservedBreaking: 8)));
         File.WriteAllBytes(tree.Path("Query.dll"), TestDll.Plugin("SKSE", null, query: true));
         File.WriteAllBytes(tree.Path("Old.dll"), TestDll.Plugin("SKSE", TestDll.SkseData(1, 0, []), machine: Machine.I386));
@@ -28,6 +28,7 @@ public sealed class ExtenderPluginReaderTests
         (skse.Name, skse.Machine, skse.Built, skse.HasQuery).ShouldBe(("Skse.dll", Machine.Amd64, Built, false));
         var data = skse.VersionData.ShouldNotBeNull();
         (data.Independence, data.ExtendedIndependence, data.MinimumExtender, data.ReservedBreaking).ShouldBe((5u, 2u, new Version(2, 2, 6, 0), 0u));
+        data.Plugin.ShouldBe(new Version(0, 10, 0, 0));
         data.CompatibleVersions.ShouldBe([new(1, 6, 640, 0), new(1, 6, 1170, 2)]);
         var f4se = Read(tree, "F4se.dll", GameRelease.Fallout4).ShouldNotBeNull().VersionData.ShouldNotBeNull();
         (f4se.Independence, f4se.ExtendedIndependence, f4se.CompatibleVersions.ShouldHaveSingleItem(), f4se.MinimumExtender, f4se.ReservedBreaking)

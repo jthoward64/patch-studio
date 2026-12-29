@@ -21,7 +21,12 @@
     <Exec Command="git rev-parse HEAD" WorkingDirectory="$(MSBuildThisFileDirectory)..\..\external\lodlite" ConsoleToMSBuild="true" StandardOutputImportance="low">
       <Output TaskParameter="ConsoleOutput" PropertyName="LodliteCommit" />
     </Exec>
+    <PropertyGroup>
+      <LodlitePlugin>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\external\lodlite\src\lod\Build.h'))</LodlitePlugin>
+      <LodlitePlugin>$([System.Text.RegularExpressions.Regex]::Replace($(LodlitePlugin), '(?s)^.*kVersion = "([0-9.]+)".*$', '$1'))</LodlitePlugin>
+    </PropertyGroup>
     <ItemGroup>
+      <AssemblyMetadata Include="lodlitePlugin" Value="$(LodlitePlugin)" />
       <AssemblyMetadata Include="EasyLODF4" Value="$(EasyLodF4Commit)" />
       <AssemblyMetadata Include="lodlite" Value="$(LodliteCommit)" />
     </ItemGroup>

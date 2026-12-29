@@ -30,7 +30,7 @@ constexpr int32_t PATCHSTUDIO_LOD_FOLDER = 1;
 constexpr int32_t PATCHSTUDIO_LOD_UNREAD = 2;
 constexpr int32_t PATCHSTUDIO_LOD_UNDRAWN = 3;
 
-// Told of a file or folder looked at, by data path, there or not, of a plugin that could not be read, or of a tree
+// Told of a file or folder looked at, by data path, there or not, of what is wrong with a plugin, or of a tree
 // that could not be drawn; the text is good only until it returns.
 extern "C" typedef void (*patchstudio_skyrim_lod_told)(void* to, int32_t kind, const char* text);
 

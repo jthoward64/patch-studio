@@ -384,6 +384,18 @@
   <data name="LodGrassNoCache" xml:space="preserve">
     <value>DynDOLOD のレイヤー {0} は草がオンですが、Mod リストにも下のレイヤーにも草キャッシュがないため、草の LOD を作りません。</value>
   </data>
+  <data name="LodTwice" xml:space="preserve">
+    <value>レイヤー {0} と {1} はどちらも同じワールドの LOD を作成し、一方のファイルが他方を置き換えます。どちらかをオフにしてください。</value>
+  </data>
+  <data name="LodliteNoPlugin" xml:space="preserve">
+    <value>レイヤー {0} は lodlite が作成しますが、その SKSE プラグインが MOD リストにないため、ゲームでは LOD の一部しか表示されません。インストールしてください。</value>
+  </data>
+  <data name="KindLodTwice" xml:space="preserve">
+    <value>LOD の重複作成</value>
+  </data>
+  <data name="KindLodliteNoPlugin" xml:space="preserve">
+    <value>lodlite プラグインなし</value>
+  </data>
   <data name="CheckMergesName" xml:space="preserve">
     <value>統合リスト</value>
   </data>

@@ -9,7 +9,7 @@ namespace PatchStudio.Lod.Skyrim;
 /// <param name="Problem">Why nothing was made; null when it was.</param>
 /// <param name="NoGraphics">Whether that is for want of a graphics card to draw with.</param>
 /// <param name="Built">How many worlds were not up to date.</param>
-/// <param name="Unread">The plugins that could not be read.</param>
+/// <param name="Unread">What was wrong with plugins, in lodlite's words.</param>
 /// <param name="Undrawn">The trees that could not be drawn.</param>
 /// <param name="Files">The files of the data folder it looked for, there or not, by path in it.</param>
 /// <param name="Folders">The folders whose files it listed; empty for the data folder itself.</param>

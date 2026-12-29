@@ -8007,4 +8007,16 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="PrecombinedReference" xml:space="preserve">
     <value>Dans un maillage précombiné. Les changements d'apparence peuvent ne pas se voir en jeu</value>
   </data>
+  <data name="BodySlideGroupsSupported" xml:space="preserve">
+    <value>Prend en charge ce préréglage</value>
+  </data>
+  <data name="BodySlideGroupsSupportedTip" xml:space="preserve">
+    <value>Afficher uniquement les groupes pour lesquels le préréglage de la couche est conçu</value>
+  </data>
+  <data name="BodySlideGroupsAllTip" xml:space="preserve">
+    <value>Cocher tous les groupes affichés</value>
+  </data>
+  <data name="BodySlideGroupsNoneTip" xml:space="preserve">
+    <value>Décocher tous les groupes affichés</value>
+  </data>
 </root>

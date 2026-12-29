@@ -133,6 +133,53 @@ public sealed class OutfitWorkspaceTests
     });
 
     [Fact]
+    public Task TheGroupsShownNarrowToThePresetsAndAreChosenOrLeftInOneStep() => Headless.Run(async () =>
+    {
+        using var errors = Views.BindingErrors.Capture();
+        using var game = BodySlideGame.Make();
+        using var project = ProjectSetup.Open(game.Write());
+        var (_, editor) = await Added(project).ConfigureAwait(true);
+        var window = new Window { Width = 1600, Height = 900, Content = new ProjectView { DataContext = project } };
+        window.Show();
+        T? Find<T>(string name)
+            where T : Control => window.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
+        string[] Listed() => [.. Find<ListBox>("Groups")!.GetVisualDescendants().OfType<CheckBox>().Select(c => (string)c.Content!)];
+        void Press(string button) => Find<Button>(button)!.Command!.Execute(null);
+        await Ui.Until(() => Find<ListBox>("Groups") is not null && Listed().Length == 2, "the groups").ConfigureAwait(true);
+        var only = Find<CheckBox>("OnlySupported")!;
+        only.IsEffectivelyEnabled.ShouldBeFalse();
+
+        editor.Preset = editor.Presets.Single(p => p.Label == "Wide");
+        await Ui.Until(() => only.IsEffectivelyEnabled, "the preset").ConfigureAwait(true);
+        Listed().ShouldBe(["All", "Shoes"]);
+        only.IsChecked = true;
+        await Ui.Until(() => Listed() is ["Shoes"], "the groups of Wide").ConfigureAwait(true);
+        Press("ChooseShown");
+        await Ui.Until(() => Choices(project).Groups.SetEquals(["Shoes"]), "the groups shown chosen").ConfigureAwait(true);
+
+        // the narrowing follows the preset
+        editor.Preset = editor.Presets.Single(p => p.Label == "Slim");
+        await Ui.Until(() => Listed() is ["All"], "the groups of Slim").ConfigureAwait(true);
+        Press("LeaveShown");
+        only.IsChecked = false;
+        await Ui.Until(() => Listed().Length == 2, "every group").ConfigureAwait(true);
+        Choices(project).Groups.ShouldBe(["Shoes"]);
+
+        Press("LeaveShown");
+        await Ui.Until(() => Choices(project).Groups.Count == 0, "no group").ConfigureAwait(true);
+        Press("ChooseShown");
+        await Ui.Until(() => Choices(project).Groups.Count == 2, "every group chosen").ConfigureAwait(true);
+        await project.Undo.Execute().ToTask().ConfigureAwait(true);
+        Choices(project).Groups.ShouldBeEmpty();
+
+        editor.GroupSearch = "sho";
+        Press("ChooseShown");
+        await Ui.Until(() => Choices(project).Groups.SetEquals(["Shoes"]), "only the group found chosen").ConfigureAwait(true);
+        errors.Logged.Where(e => !e.Contains("DockCapability", StringComparison.Ordinal)).Distinct().ShouldBeEmpty();
+        window.Close();
+    });
+
+    [Fact]
     public Task EachLayerShowsItsOwnChoicesAndARecordLayerTheRecords() => Headless.Run(async () =>
     {
         using var game = BodySlideGame.Make();

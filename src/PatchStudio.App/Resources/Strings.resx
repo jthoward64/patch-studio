@@ -8061,4 +8061,16 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="PrecombinedReference" xml:space="preserve">
     <value>In a precombined mesh. Changes to how it looks may not show in game</value>
   </data>
+  <data name="BodySlideGroupsSupported" xml:space="preserve">
+    <value>Supports this preset</value>
+  </data>
+  <data name="BodySlideGroupsSupportedTip" xml:space="preserve">
+    <value>Show only the groups the layer's preset is made for</value>
+  </data>
+  <data name="BodySlideGroupsAllTip" xml:space="preserve">
+    <value>Check every group shown</value>
+  </data>
+  <data name="BodySlideGroupsNoneTip" xml:space="preserve">
+    <value>Uncheck every group shown</value>
+  </data>
 </root>

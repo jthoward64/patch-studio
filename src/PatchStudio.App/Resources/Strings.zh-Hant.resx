@@ -8007,4 +8007,16 @@
   <data name="PrecombinedReference" xml:space="preserve">
     <value>在預先合併網格中。外觀變更在遊戲中可能看不到</value>
   </data>
+  <data name="BodySlideGroupsSupported" xml:space="preserve">
+    <value>支援此預設集</value>
+  </data>
+  <data name="BodySlideGroupsSupportedTip" xml:space="preserve">
+    <value>僅顯示圖層預設集所適用的群組</value>
+  </data>
+  <data name="BodySlideGroupsAllTip" xml:space="preserve">
+    <value>勾選所有顯示的群組</value>
+  </data>
+  <data name="BodySlideGroupsNoneTip" xml:space="preserve">
+    <value>取消勾選所有顯示的群組</value>
+  </data>
 </root>

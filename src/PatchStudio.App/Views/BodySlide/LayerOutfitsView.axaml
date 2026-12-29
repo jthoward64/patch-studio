@@ -46,8 +46,16 @@ SPDX-License-Identifier: GPL-3.0-only
       <TabControl Name="Tabs" IsEnabled="{Binding CanChange}" IsVisible="{Binding !IsCustom}">
         <TabItem Header="{x:Static res:Strings.BodySlideGroups}">
           <DockPanel>
-            <TextBox Name="GroupSearch" DockPanel.Dock="Top" Margin="0,0,0,6" Text="{Binding GroupSearch}" PlaceholderText="{x:Static res:Strings.BodySlideGroupSearch}"
-                     AutomationProperties.Name="{x:Static res:Strings.BodySlideGroupSearch}" />
+            <DockPanel DockPanel.Dock="Top" HorizontalSpacing="{StaticResource ToolbarSpacing}" Margin="0,0,0,6">
+              <CheckBox Name="OnlySupported" DockPanel.Dock="Right" VerticalAlignment="Center" IsChecked="{Binding OnlySupported}" IsEnabled="{Binding HasPreset}"
+                        Content="{x:Static res:Strings.BodySlideGroupsSupported}" ToolTip.Tip="{x:Static res:Strings.BodySlideGroupsSupportedTip}" ToolTip.ShowOnDisabled="True" />
+              <TextBox Name="GroupSearch" Text="{Binding GroupSearch}" PlaceholderText="{x:Static res:Strings.BodySlideGroupSearch}"
+                       AutomationProperties.Name="{x:Static res:Strings.BodySlideGroupSearch}" />
+            </DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="{StaticResource ToolbarSpacing}" Margin="0,0,0,6">
+              <Button Name="ChooseShown" Content="{x:Static res:Strings.LodAll}" ToolTip.Tip="{x:Static res:Strings.BodySlideGroupsAllTip}" Command="{Binding ChooseShown}" />
+              <Button Name="LeaveShown" Content="{x:Static res:Strings.LodNone}" ToolTip.Tip="{x:Static res:Strings.BodySlideGroupsNoneTip}" Command="{Binding LeaveShown}" />
+            </StackPanel>
             <ListBox Name="Groups" ItemsSource="{Binding Groups}" AutomationProperties.Name="{x:Static res:Strings.BodySlideGroups}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:OutfitGroupRow">

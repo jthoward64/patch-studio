@@ -16,6 +16,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     private ModlistOutfits? _outfits;
     private LayerOutfits? _layer;
     private IReadOnlyList<OutfitGroupRow> _groups = [];
+    private bool _onlySupported;
 
     /// <param name="actions">What can be done to the active layer.</param>
     /// <param name="readOnly">Whether it cannot be changed.</param>
@@ -30,6 +31,16 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
                 List<(OutfitsTied Tie, OutfitId Winner)> winners = [.. Ties.ByModOrder(outfits.Data, outfits.Outfits.Folder, layer.Ties)];
                 _change(c => winners.Aggregate(c, (settled, w) => Ties.Settle(settled, w.Tie, w.Winner)));
             }
+        });
+        ChooseShown = ReactiveCommand.Create(() =>
+        {
+            List<string> shown = [.. Groups.Select(g => g.Name)];
+            _change(c => c with { Groups = c.Groups.Union(shown).ToHashSet(StringComparer.Ordinal) });
+        });
+        LeaveShown = ReactiveCommand.Create(() =>
+        {
+            List<string> shown = [.. Groups.Select(g => g.Name)];
+            _change(c => c with { Groups = c.Groups.Except(shown).ToHashSet(StringComparer.Ordinal) });
         });
     }
 
@@ -85,8 +96,39 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
         }
     } = "";
 
-    /// <summary>The modlist's groups, with any the layer has that are gone from it.</summary>
-    public IReadOnlyList<OutfitGroupRow> Groups => [.. _groups.Where(g => g.Name.Contains(GroupSearch.Trim(), StringComparison.CurrentCultureIgnoreCase))];
+    /// <summary>Whether the layer has a preset to narrow the groups by.</summary>
+    public bool HasPreset => ShapeOf(_layer) is not null;
+
+    /// <summary>Narrows the groups to those the layer's preset is meant for; off without one.</summary>
+    public bool OnlySupported
+    {
+        get => _onlySupported && HasPreset;
+        set
+        {
+            if (value != OnlySupported)
+            {
+                _onlySupported = value;
+                this.RaisePropertyChanged();
+                this.RaisePropertyChanged(nameof(Groups));
+            }
+        }
+    }
+
+    /// <summary>The modlist's groups, with any the layer has that are gone from it, as narrowed.</summary>
+    public IReadOnlyList<OutfitGroupRow> Groups
+    {
+        get
+        {
+            var supported = OnlySupported ? ShapeOf(_layer)!.Groups : null;
+            return [.. _groups.Where(g => g.Name.Contains(GroupSearch.Trim(), StringComparison.CurrentCultureIgnoreCase) && supported?.Contains(g.Name) != false)];
+        }
+    }
+
+    /// <summary>Chooses every group shown.</summary>
+    public ReactiveCommand<Unit, Unit> ChooseShown { get; }
+
+    /// <summary>Leaves out every group shown.</summary>
+    public ReactiveCommand<Unit, Unit> LeaveShown { get; }
 
     /// <summary>The files several outfits of the layer write.</summary>
     public IReadOnlyList<TieRow> Conflicts { get; private set; } = [];
@@ -116,13 +158,20 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
     {
         Settings.Dispose();
         SettleTies.Dispose();
+        ChooseShown.Dispose();
+        LeaveShown.Dispose();
     }
 
     /// <summary>Shows the layer as it stands.</summary>
     public void Show(LayerOutfits layer)
     {
+        var shape = ShapeOf(_layer);
         _layer = layer;
         ShowGroups(layer);
+        if (_onlySupported && shape != ShapeOf(layer))
+        {
+            this.RaisePropertyChanged(nameof(Groups));
+        }
         Conflicts = [.. layer.Ties.Select(t => new TieRow(t, (tie, winner) => _change(c => Ties.Settle(c, tie, winner.Id))))];
         Summary = Formats.Format(Formats.BodySlideSummary, layer.Plan.Builds.Count);
         Problems = [.. layer.Plan.Problems.Where(p => p is not OutfitsTied || IsCustom).Select(BodySlideText.Of)];
@@ -138,7 +187,7 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
         {
             row.Refresh();
         }
-        foreach (var property in new[] { nameof(CanChange), nameof(IsCustom), nameof(Title), nameof(Preset), nameof(Morphs), nameof(Conflicts), nameof(HasConflicts), nameof(ConflictsTitle), nameof(Summary), nameof(Problems) })
+        foreach (var property in new[] { nameof(CanChange), nameof(IsCustom), nameof(Title), nameof(Preset), nameof(HasPreset), nameof(OnlySupported), nameof(Morphs), nameof(Conflicts), nameof(HasConflicts), nameof(ConflictsTitle), nameof(Summary), nameof(Problems) })
         {
             this.RaisePropertyChanged(property);
         }
@@ -158,6 +207,8 @@ internal sealed class LayerOutfitsViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(Groups));
         }
     }
+
+    private Preset? ShapeOf(LayerOutfits? layer) => _outfits?.Outfits.Find(layer?.Choices.Preset);
 
     private void Choose(string group, bool on) => _change(c => c with { Groups = on ? [.. c.Groups, group] : c.Groups.Where(g => g != group).ToHashSet(StringComparer.Ordinal) });
 }

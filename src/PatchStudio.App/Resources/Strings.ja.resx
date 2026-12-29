@@ -8007,4 +8007,16 @@
   <data name="PrecombinedReference" xml:space="preserve">
     <value>事前結合メッシュ内にあります。見た目の変更はゲーム内で反映されない場合があります</value>
   </data>
+  <data name="BodySlideGroupsSupported" xml:space="preserve">
+    <value>このプリセットに対応</value>
+  </data>
+  <data name="BodySlideGroupsSupportedTip" xml:space="preserve">
+    <value>レイヤーのプリセットが対象とするグループのみを表示</value>
+  </data>
+  <data name="BodySlideGroupsAllTip" xml:space="preserve">
+    <value>表示中のグループをすべてオンにする</value>
+  </data>
+  <data name="BodySlideGroupsNoneTip" xml:space="preserve">
+    <value>表示中のグループをすべてオフにする</value>
+  </data>
 </root>

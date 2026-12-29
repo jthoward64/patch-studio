@@ -8007,4 +8007,16 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="PrecombinedReference" xml:space="preserve">
     <value>In einem vorkombinierten Mesh. Änderungen am Aussehen sind im Spiel eventuell nicht zu sehen</value>
   </data>
+  <data name="BodySlideGroupsSupported" xml:space="preserve">
+    <value>Unterstützt dieses Preset</value>
+  </data>
+  <data name="BodySlideGroupsSupportedTip" xml:space="preserve">
+    <value>Nur Gruppen zeigen, für die das Preset der Ebene gemacht ist</value>
+  </data>
+  <data name="BodySlideGroupsAllTip" xml:space="preserve">
+    <value>Alle angezeigten Gruppen ankreuzen</value>
+  </data>
+  <data name="BodySlideGroupsNoneTip" xml:space="preserve">
+    <value>Alle angezeigten Gruppen abwählen</value>
+  </data>
 </root>

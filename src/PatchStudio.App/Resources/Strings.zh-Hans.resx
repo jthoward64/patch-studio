@@ -8007,4 +8007,16 @@
   <data name="PrecombinedReference" xml:space="preserve">
     <value>在预组合网格中。外观更改在游戏中可能看不到</value>
   </data>
+  <data name="BodySlideGroupsSupported" xml:space="preserve">
+    <value>支持此预设</value>
+  </data>
+  <data name="BodySlideGroupsSupportedTip" xml:space="preserve">
+    <value>仅显示图层预设所适用的分组</value>
+  </data>
+  <data name="BodySlideGroupsAllTip" xml:space="preserve">
+    <value>勾选所有显示的分组</value>
+  </data>
+  <data name="BodySlideGroupsNoneTip" xml:space="preserve">
+    <value>取消勾选所有显示的分组</value>
+  </data>
 </root>

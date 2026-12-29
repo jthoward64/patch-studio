@@ -18,6 +18,8 @@
   href: build-outfits.md
 - name: Generate Grass and LOD
   href: generate-lod.md
+- name: Generate LOD for Fallout 4
+  href: generate-fallout-4-lod.md
 - name: Rebuild Precombines and Previs
   href: rebuild-previs.md
 - name: Run Synthesis Patchers

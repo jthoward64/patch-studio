@@ -18,6 +18,7 @@ mod to use them in game. PatchStudio asks before it creates the mod.
 | [**Grass Cache…**](#grass-cache) | Skyrim SE | the grass cache for No Grass In Objects |
 | [**xLODGen…**](#xlodgen) | Skyrim SE | distant terrain |
 | [**DynDOLOD…**](#dyndolod) | Skyrim SE | distant objects, trees and grass |
+| [**EasyLODF4…**](#easylodf4) | Fallout 4 | distant terrain, objects and grass |
 | [**Precombines and Previs…**](#precombines-and-previs) | Fallout 4 | precombined meshes and previs for the cells you choose |
 | [**Program…**](#program) | both | the output of another program, such as xEdit |
 
@@ -39,6 +40,7 @@ Some tools are included with PatchStudio. For others, PatchStudio runs the progr
 | [FasterNGIO](https://github.com/panthuncia/FasterNGIO) | the FasterNGIO command line program, either downloaded by PatchStudio or your own copy |
 | [xLODGen](https://dyndolod.info/Help/xLODGen) | your `xLODGenx64.exe` |
 | [DynDOLOD](https://dyndolod.info/) | your `TexGenx64.exe` and `DynDOLODx64.exe` |
+| [EasyLODF4](https://github.com/eblettry/EasyLODF4) | included, compiled from EasyLODF4's source |
 | [previsibine](https://github.com/jthoward64/previsibine-generator) | included, compiled from previsibine's source |
 
 NPC Appearance, Merged Lists and Restored Fields are features of PatchStudio, and do not use another program.
@@ -168,6 +170,24 @@ PatchStudio reuses the textures from your last TexGen run when it can. To genera
 With Fresh Textures** in the layer's menu.
 
 Disable any existing LOD output in your mod manager.
+
+## EasyLODF4
+
+Generates terrain, object and grass LOD for Fallout 4 (see [Generate LOD for Fallout
+4](../how-to/generate-fallout-4-lod.md)). You do not need the Creation Kit or xLODGen.
+
+EasyLODF4 does not make terrain textures. Where no terrain LOD texture is installed, the terrain is left out, and
+PatchStudio tells you how much of each world that affects.
+
+**Make LOD for large objects without it** simplifies the full models of large objects which have no LOD of their own.
+**Quality** sets how detailed those are. Grass is drawn together with the objects, so you need **Objects** ticked for
+it.
+
+You can choose a save under **Save to follow**. The LOD then matches the quests you have finished, the objects you have
+scrapped and what you built in your settlements. The layer becomes outdated when that save changes.
+
+EasyLODF4 only generates what has changed since its last run. To generate everything again, choose **Generate All LOD
+Again** in the layer's menu.
 
 ## Precombines and Previs
 

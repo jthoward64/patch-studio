@@ -43,8 +43,8 @@ so that it does not overwrite work you did in them. To update one of those, righ
 Right-click the layer and choose **Build**, or click its marker. If a layer below it also needs to be built, PatchStudio
 asks what to do. **Rebuild First** builds the lower layers too, and **Run Anyway** builds only the one you chose.
 
-PGPatcher and DynDOLOD reuse some of their earlier work to save time. To build everything again, right-click the layer
-and choose **Patch Meshes From Scratch** or **Generate LOD With Fresh Textures**.
+PGPatcher, DynDOLOD and EasyLODF4 reuse some of their earlier work to save time. To build everything again, right-click
+the layer and choose **Patch Meshes From Scratch**, **Generate LOD With Fresh Textures** or **Generate All LOD Again**.
 
 ## After Changing Your Modlist
 

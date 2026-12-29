@@ -4,6 +4,7 @@
 using System.Numerics;
 using PatchStudio.BodySlide;
 using PatchStudio.Core.Projects;
+using PatchStudio.Tools;
 using Shouldly;
 using static PatchStudio.Core.Tests.BodySlide.BodySlideMods;
 
@@ -72,14 +73,17 @@ public sealed class OutfitRunTests : IDisposable
     [InlineData(3000, false)]
     [InlineData(20000, false)]
     [InlineData(40000, false)]
-    public void ABrokenMeshLeavesTheOthersBuilt(int length, bool told)
+    public void ABrokenMeshLeavesTheOthersBuiltAndTheLogNamesEach(int length, bool told)
     {
         _mods.Mesh("Shape/broken.nif", Boots[..length]);
         _mods.Sets("Mod", "a.osp", RealSet("Broken", "broken", "").Replace("shape.nif", "broken.nif", StringComparison.Ordinal) + RealSet("Boots", "boots", ""));
 
-        var reasons = Build(Choice(new("a.osp", "Broken"), new(0, 0)), Choice(new("a.osp", "Boots"), new(0, 0)));
+        var log = new ToolLog();
+
+        var reasons = Build(log, Choice(new("a.osp", "Broken"), new(0, 0)), Choice(new("a.osp", "Boots"), new(0, 0)));
 
         reasons.ShouldBe([told ? "Unable to load input nif: broken.nif" : null, null]);
+        log.Lines.ShouldBe([told ? "Failed Broken: Unable to load input nif: broken.nif" : "Built Broken", "Built Boots"], ignoreOrder: true);
     }
 
     [Fact]
@@ -137,8 +141,10 @@ public sealed class OutfitRunTests : IDisposable
             "l", data.Find(c.Id)!, new Preset(new("p.xml", "P"), [], new Dictionary<string, SliderValue> { ["Height"] = c.Value }), c.Morphs, c.Zaps))];
     }
 
-    private string?[] Build(params Chosen[] chosen) =>
-        [.. new OutfitRun(_mods.Load(), _mods.Tree.Dir("cache")).Build(Builds(chosen), Output, cancel: TestContext.Current.CancellationToken).Select(r => r.Reason)];
+    private string?[] Build(params Chosen[] chosen) => Build(null, chosen);
+
+    private string?[] Build(ToolLog? log, params Chosen[] chosen) =>
+        [.. new OutfitRun(_mods.Load(), _mods.Tree.Dir("cache")).Build(Builds(chosen), Output, log: log, cancel: TestContext.Current.CancellationToken).Select(r => r.Reason)];
 
     private float Moved(string path, List<Vector3> before) => Vertices(File.OpenRead(Path.Combine(Output, path)))[0].Z - before[0].Z;
 }

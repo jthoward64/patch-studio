@@ -58,7 +58,7 @@ SPDX-License-Identifier: GPL-3.0-only
                     <TextBlock x:Name="TimeLeft" Classes="secondary" Text="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Time}"
                                IsVisible="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Time, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <StackPanel x:Name="WorkLog" x:DataType="vm:ToolLogView" Spacing="8" DataContext="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Log}"
-                                IsVisible="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Log, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                IsVisible="{Binding $parent[UserControl].((vm:ProjectViewModel)DataContext).Busy.Log?.Newest, Converter={x:Static ObjectConverters.IsNotNull}}">
                       <TextBlock x:Name="NewestLogLine" Classes="secondary" FontFamily="monospace" TextTrimming="CharacterEllipsis" MaxLines="1"
                                  Text="{Binding Folded}" IsVisible="{Binding Folded, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <Expander Header="{x:Static res:Strings.BusyLog}" HorizontalAlignment="Stretch" IsExpanded="{Binding Open, Mode=TwoWay}">

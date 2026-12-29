@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using PatchStudio.Previsibine;
+using PatchStudio.Tools;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.Previsibine;
@@ -18,11 +19,14 @@ public sealed class PrevisRunTests : IDisposable
     public void Dispose() => _tree.Dispose();
 
     [Fact]
-    public void NothingToBuildWritesOnlyThePluginsIndex()
+    public void NothingToBuildWritesAndLogsOnlyThePluginsIndex()
     {
-        PrevisRun.Run("My Patch.esp", [], _ => null, Output, TestContext.Current.CancellationToken).ShouldBeEmpty();
+        var log = new ToolLog();
+
+        PrevisRun.Run("My Patch.esp", [], _ => null, Output, log, TestContext.Current.CancellationToken).ShouldBeEmpty();
 
         Made().ShouldBe(["My Patch.cdx"]);
+        log.Lines.ShouldBe(["My Patch.cdx"]);
     }
 
     [Fact]
@@ -63,7 +67,7 @@ public sealed class PrevisRunTests : IDisposable
         using var cancel = new CancellationTokenSource();
         cancel.Cancel();
 
-        Should.Throw<OperationCanceledException>(() => PrevisRun.Run("Patch.esp", [], _ => null, Output, cancel.Token));
+        Should.Throw<OperationCanceledException>(() => PrevisRun.Run("Patch.esp", [], _ => null, Output, cancel: cancel.Token));
         Made().ShouldBeEmpty();
     }
 
@@ -96,7 +100,7 @@ public sealed class PrevisRunTests : IDisposable
             {
                 asked.Add(path);
                 return null;
-            }, Output, TestContext.Current.CancellationToken);
+            }, Output, cancel: TestContext.Current.CancellationToken);
         }
         catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
         {

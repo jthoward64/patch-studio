@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Runtime.InteropServices;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Previsibine;
 
@@ -13,11 +14,12 @@ public static unsafe class PrevisRun
     /// <param name="cells">Every cell to build, and for an exterior cluster all cells in it and the ring around it, its centre included.</param>
     /// <param name="find">Where the game file of a data-relative path is, resolved as the game does; null for none. Called on many threads at once.</param>
     /// <param name="output">The folder the files are written into as they are finished; of no use when the run fails.</param>
+    /// <param name="log">Given the path of each file as it is finished; null for nowhere.</param>
     /// <param name="cancel">Stops it at the next file it finishes.</param>
     /// <returns>What each built cell's record gets, in the order given.</returns>
     /// <exception cref="InvalidOperationException">previsibine failed.</exception>
     /// <remarks>Exceptions of <paramref name="find"/> and of writing are rethrown once the run has ended.</remarks>
-    public static IReadOnlyList<PrevisCellRecords> Run(string plugin, IReadOnlyList<PrevisCell> cells, Func<string, string?> find, string output, CancellationToken cancel = default)
+    public static IReadOnlyList<PrevisCellRecords> Run(string plugin, IReadOnlyList<PrevisCell> cells, Func<string, string?> find, string output, ToolLog? log = null, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(plugin);
         ArgumentNullException.ThrowIfNull(cells);
@@ -25,7 +27,7 @@ public static unsafe class PrevisRun
         ArgumentNullException.ThrowIfNull(output);
         using var arena = new NativeArena();
         var native = arena.Array([.. cells.Select(c => NativeInput.Cell(arena, c))]);
-        var host = new FileHost(find, output, cancel);
+        var host = new FileHost(find, output, log, cancel);
         var self = GCHandle.Alloc(host);
         try
         {

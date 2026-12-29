@@ -5,14 +5,16 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
+using PatchStudio.Tools;
 
 namespace PatchStudio.Previsibine;
 
 /// <summary>Serves a run's file reads and takes the files it makes, on many threads at once.</summary>
 /// <param name="find">Where the game file of a data-relative path is; null when there is none.</param>
 /// <param name="output">The folder the files made go in.</param>
+/// <param name="log">Given the path of each file made; null for nowhere.</param>
 /// <param name="cancel">Ends the run at the next file it makes.</param>
-internal sealed unsafe class FileHost(Func<string, string?> find, string output, CancellationToken cancel)
+internal sealed unsafe class FileHost(Func<string, string?> find, string output, ToolLog? log, CancellationToken cancel)
 {
     private ExceptionDispatchInfo? _failed;
 
@@ -35,10 +37,14 @@ internal sealed unsafe class FileHost(Func<string, string?> find, string output,
     private void Take(Native.PvbFile file)
     {
         cancel.ThrowIfCancellationRequested();
-        var target = Made(file.Path.Text());
+        var path = file.Path.Text();
+        var target = Made(path);
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        using var stream = File.Create(target);
-        stream.Write(new ReadOnlySpan<byte>(file.Data, checked((int)file.Len)));
+        using (var stream = File.Create(target))
+        {
+            stream.Write(new ReadOnlySpan<byte>(file.Data, checked((int)file.Len)));
+        }
+        log?.Add(path);
     }
 
     // an exception must not unwind into native code

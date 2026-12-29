@@ -99,7 +99,9 @@ public sealed class PrevisToolTests
         session.Do([new AddRule(new Edit(hall, new SetLink(RecordLink.Location, gone)))]);
         var skipped = new CellsSkipped("Previs", [hall], [gone.ModKey]);
 
-        Should.Throw<NothingMadeException>(() => Run(session, PrevisCells.Project)).Why.ShouldBe([skipped]);
+        var log = new ToolLog();
+        Should.Throw<NothingMadeException>(() => Run(session, PrevisCells.Project, log: log)).Why.ShouldBe([skipped]);
+        log.Lines.ShouldBe([$"Skipped {hall}: needs Gone.esp"]);
 
         if (Run(session, PrevisCells.All) is not { } output)
         {
@@ -168,12 +170,12 @@ public sealed class PrevisToolTests
         session.Generate("p", step).Problems.ShouldBeEmpty();
     }
 
-    private static ToolOutput? Run(ProjectSession session, PrevisCells cells, string? again = null)
+    private static ToolOutput? Run(ProjectSession session, PrevisCells cells, string? again = null, ToolLog? log = null)
     {
         try
         {
             return new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache"))
-                .Run(new PrevisTool("Previs", cells), again, cancel: TestContext.Current.CancellationToken);
+                .Run(new PrevisTool("Previs", cells), again, log: log, cancel: TestContext.Current.CancellationToken);
         }
         catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
         {

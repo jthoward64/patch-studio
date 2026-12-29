@@ -83,6 +83,10 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
             IReadOnlySet<ModKey> Named(FormKey cell) => named.TryGetValue(cell, out var plugins) ? plugins : named[cell] = reader.Plugins(cell);
             var plan = PrevisPlan.Of(wanted, places, c => Named(c).Where(m => !known.ContainsKey(m)));
             _skipped = CellsSkipped.Rows(plan.Skipped);
+            foreach (var (cell, plugins) in plan.Skipped)
+            {
+                run.Log?.Add($"Skipped {cell}: {(plugins.Count > 0 ? $"needs {string.Join(", ", plugins)}" : "its cluster has no centre cell")}");
+            }
             if (plan.Jobs.Count == 0)
             {
                 throw new NothingMadeException("no cell to build") { Why = CellsSkipped.Of(name, Settings) };
@@ -92,7 +96,7 @@ public sealed class PrevisTool(string name, PrevisCells cells) : ITool
             var numbers = new PrevisNumbers([.. plan.Jobs.SelectMany(j => Named(j.Cell)).Append(mods[0].ModKey).Distinct().OrderBy(m => known[m])]);
             var read = plan.Jobs.Select(j => reader.Read(j.Cell, j.Precombine, j.Previs, numbers)).ToList();
             run.Cancel.ThrowIfCancellationRequested();
-            var output = PrevisRun.Run(_plugin, read, path => Find(run.Data!, path), run.Output, run.Cancel);
+            var output = PrevisRun.Run(_plugin, read, path => Find(run.Data!, path), run.Output, run.Log, run.Cancel);
             List<FormKey> built = [.. plan.Jobs.Where(j => j.Built).Select(j => j.Cell)];
             return PrevisEdits.Of(numbers, built, output, DateOnly.FromDateTime(DateTime.Now), built.Where(reader.ListsPhysics).ToHashSet());
         }

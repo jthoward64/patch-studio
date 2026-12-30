@@ -56,7 +56,7 @@ internal sealed class InspectorRowViewModel
     {
         var expandable = field.Children.Count > 0 || layers.Count > 1;
         return new InspectorRowViewModel(
-            Named(field), depth, Shown(FieldText.Effective(field)), layers[field.SetBy], field.Changed, isLayer: false, expandable, expanded, toggle)
+            FieldText.Label(field), depth, Shown(FieldText.Effective(field)), layers[field.SetBy], field.Changed, isLayer: false, expandable, expanded, toggle)
         {
             ExpandTip = field.Children.Count > 0 ? Strings.InspectorToggleFields : expandable ? Strings.InspectorToggleLayers : null,
         };
@@ -68,9 +68,6 @@ internal sealed class InspectorRowViewModel
         {
             Overridden = FieldText.OverriddenAt(field, layer),
         };
-
-    // a list entry named by its value has no label of its own
-    private static string Named(InspectedField field) => FieldNames.Of(field.Name) is { Length: > 0 } name ? name : FieldText.LastHeld(field) ?? "";
 
     private static string Shown(string? value) => value ?? Strings.InspectorNotSet;
 }

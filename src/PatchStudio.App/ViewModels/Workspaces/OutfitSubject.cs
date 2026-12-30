@@ -33,6 +33,8 @@ internal sealed class OutfitSubject(Outfit outfit, ModlistOutfits outfits, Proje
 
     public Task<InspectedRecord?> InspectAsync() => Task.FromResult<InspectedRecord?>(null);
 
+    public Task<InspectedRecord?> CompareAsync() => Task.FromResult<InspectedRecord?>(null);
+
     public async Task<RecordPreviews> PreviewAsync()
     {
         var membership = outfits.Memberships[outfit.Id];

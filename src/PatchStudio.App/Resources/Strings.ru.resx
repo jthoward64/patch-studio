@@ -8336,4 +8336,22 @@
   <data name="BodySlideResolve" xml:space="preserve">
     <value>_Решить</value>
   </data>
+  <data name="CompareVersions" xml:space="preserve">
+    <value>Сравнить версии</value>
+  </data>
+  <data name="CompareVersionsTip" xml:space="preserve">
+    <value>Показать рядом, какой делает запись каждый plugin и слой</value>
+  </data>
+  <data name="CompareWith" xml:space="preserve">
+    <value>С «{0}»</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>Жирный: изменено здесь</value>
+  </data>
+  <data name="CompareLost" xml:space="preserve">
+    <value>Красный: позже изменено снова</value>
+  </data>
+  <data name="CompareOffered" xml:space="preserve">
+    <value>Последние столбцы: что даст слой, который можно добавить</value>
+  </data>
 </root>

@@ -41,9 +41,10 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     /// <param name="canAct">Whether the project can be changed now.</param>
     /// <param name="machine">The computer.</param>
     /// <param name="builds">How the project's built layers stand, by ID; not called on the UI thread.</param>
+    /// <param name="compare">Sets a record's versions side by side.</param>
     public HealthViewModel(
         IObservable<ProjectSession?> sessions, Func<FindingAction, Task> carryOut, Func<IReadOnlyList<ProjectAction>, Task> act, IObservable<bool> canAct, IMachine machine,
-        Func<ProjectSession, IReadOnlyDictionary<string, Tools.LayerBuild>> builds)
+        Func<ProjectSession, IReadOnlyDictionary<string, Tools.LayerBuild>> builds, Action<RecordSubject> compare)
     {
         (_machine, _builds) = (machine, builds);
         List = new(layer => _session?.Project.Layers.FirstOrDefault(l => l.Id == layer)?.Name, ProgressOf);
@@ -56,6 +57,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
             },
             canAct);
         ChooseRecords = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => carryOut(new SelectRecords(row.Records)), canAct);
+        Compare = ReactiveCommand.Create<SubjectRowViewModel>(row => compare(row.Record!));
         Acknowledge = ReactiveCommand.CreateFromTask<FindingRowViewModel>(row => AcknowledgeAsync(act, [row]), canAct);
         AcknowledgeAll = ReactiveCommand.CreateFromTask<HealthGroupItem>(group => AcknowledgeAsync(act, group.Open), canAct);
         IgnoreKind = ReactiveCommand.CreateFromTask<(string Check, string Code)>(kind => act([new AcknowledgeFindings([new CodeAcknowledged(kind.Check, kind.Code)])]), canAct);
@@ -174,6 +176,9 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
 
     /// <summary>Selects the records a finding lists in the record list.</summary>
     public ReactiveCommand<FindingRowViewModel, Unit> ChooseRecords { get; }
+
+    /// <summary>Sets a record's versions side by side.</summary>
+    public ReactiveCommand<SubjectRowViewModel, Unit> Compare { get; }
 
     /// <summary>Sets a finding aside until what it is about changes.</summary>
     public ReactiveCommand<FindingRowViewModel, Unit> Acknowledge { get; }

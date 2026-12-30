@@ -8336,4 +8336,22 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="BodySlideResolve" xml:space="preserve">
     <value>_Lösen</value>
   </data>
+  <data name="CompareVersions" xml:space="preserve">
+    <value>Versionen vergleichen</value>
+  </data>
+  <data name="CompareVersionsTip" xml:space="preserve">
+    <value>Zeigt nebeneinander, was jedes Plugin und jede Ebene aus dem Record macht</value>
+  </data>
+  <data name="CompareWith" xml:space="preserve">
+    <value>Mit {0}</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>Fett: hier geändert</value>
+  </data>
+  <data name="CompareLost" xml:space="preserve">
+    <value>Rot: später erneut geändert</value>
+  </data>
+  <data name="CompareOffered" xml:space="preserve">
+    <value>Letzte Spalten: was eine hinzufügbare Ebene ergäbe</value>
+  </data>
 </root>

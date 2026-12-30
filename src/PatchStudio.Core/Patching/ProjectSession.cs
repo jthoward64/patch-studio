@@ -999,11 +999,13 @@ public sealed class ProjectSession
     /// runtime framework that changes it.</summary>
     /// <param name="record">The record, read earlier through <see cref="Contexts"/> or resolution.</param>
     /// <param name="editsName">The name of Edits no layer of the project's holds.</param>
-    public RecordLayers Layers(FormKey record, string editsName)
+    /// <param name="offered">Names a derived layer the project lacks, to add what each would make of the record last; none is added when null.</param>
+    public RecordLayers Layers(FormKey record, string editsName, Func<DerivedLayer, string>? offered = null)
     {
         var keywords = new PreviewKeywords(Modlist);
         var layers = new List<(string, IMajorRecordGetter)>();
         var decided = new Dictionary<int, IMajorRecordGetter>();
+        var added = 0;
         if (_records.Known(record) is { } context)
         {
             var state = _history.State;
@@ -1012,10 +1014,10 @@ public sealed class ProjectSession
             {
                 if (edits.Any(e => Patching.OverriddenEdits.BuildsOn(e.Change)))
                 {
-                    decided[layers.Count] = EditPreview.Of(context, [.. applied, .. edits.Where(e => !Patching.OverriddenEdits.BuildsOn(e.Change))], Modlist, keywords);
+                    decided[layers.Count] = EditPreview.Of(context, [.. applied, .. edits.Where(e => !Patching.OverriddenEdits.BuildsOn(e.Change))], Modlist, keywords, _export.Carrier);
                 }
                 applied.AddRange(edits);
-                layers.Add((name, EditPreview.Of(context, [.. applied], Modlist, keywords)));
+                layers.Add((name, EditPreview.Of(context, [.. applied], Modlist, keywords, _export.Carrier)));
             }
             // the project's plugin Edits layer by layer, then each framework in the order the chain runs them, as the game applies them
             var names = state.Project.Layers.ToDictionary(l => l.Id, l => l.Name, StringComparer.Ordinal);
@@ -1023,12 +1025,26 @@ public sealed class ProjectSession
             {
                 Add(layer.Key is { } id && names.TryGetValue(id, out var name) ? name : editsName, [.. layer.Select(e => e.Edit)]);
             }
-            foreach (var stage in RuntimeEffects(state, context).GroupBy(e => e.Origin switch { RuntimeOrigin runtime => runtime.Framework, LayerOrigin layer => layer.Runtime.Framework, _ => "" }))
+            var planned = layers.Count > 0 ? layers[^1].Item2 : context.Record;
+            var effects = RuntimeEffects(state, context).ToList();
+            foreach (var stage in effects.GroupBy(e => e.Origin switch { RuntimeOrigin runtime => runtime.Framework, LayerOrigin layer => layer.Runtime.Framework, _ => "" }))
             {
                 Add(stage.Key, [.. stage.Select(e => e.Edit)]);
             }
+            if (offered is not null && Catalog(Records.Kind(context.RecordType)).Find(record) is { } summary)
+            {
+                var had = state.Project.Enabled(LayerOrder).Select(l => (l.Settings as DerivedSettings)?.Kind).ToHashSet();
+                foreach (var (kind, write) in DerivedPreview.Of(Records.Data, summary).Where(d => !had.Contains(d.Layer)))
+                {
+                    // a new layer is the project's last, and frameworks change what it leaves
+                    var made = (IMajorRecord)RecordCopy.WithoutChildren(planned);
+                    write(made);
+                    layers.Add((offered(kind), EditPreview.Of(new RecordContext(made, context.RecordType, context.Plugin, Modlist.FindKeyword), [.. effects.Select(e => e.Edit)], Modlist, keywords)));
+                    added++;
+                }
+            }
         }
-        return new RecordLayers(layers, form => Modlist.KeywordEditorId(form) ?? keywords.EditorId(form), decided);
+        return new RecordLayers(layers, form => Modlist.KeywordEditorId(form) ?? keywords.EditorId(form), decided) { Offered = added };
     }
 
     /// <summary>How mods show the record once runtime frameworks and the project's Edits apply; previews that show nothing are left out.</summary>

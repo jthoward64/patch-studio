@@ -8336,4 +8336,22 @@
   <data name="BodySlideResolve" xml:space="preserve">
     <value>解决(_R)</value>
   </data>
+  <data name="CompareVersions" xml:space="preserve">
+    <value>比较版本</value>
+  </data>
+  <data name="CompareVersionsTip" xml:space="preserve">
+    <value>并排显示每个 plugin 和图层中的记录内容</value>
+  </data>
+  <data name="CompareWith" xml:space="preserve">
+    <value>加上{0}</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>粗体：在此更改</value>
+  </data>
+  <data name="CompareLost" xml:space="preserve">
+    <value>红色：之后再次更改</value>
+  </data>
+  <data name="CompareOffered" xml:space="preserve">
+    <value>最后几列：可添加的图层会给出的结果</value>
+  </data>
 </root>

@@ -8390,4 +8390,22 @@ The program can do anything you can do on this computer. Run it only if you trus
   <data name="BodySlideResolve" xml:space="preserve">
     <value>_Resolve</value>
   </data>
+  <data name="CompareVersions" xml:space="preserve">
+    <value>Compare Versions</value>
+  </data>
+  <data name="CompareVersionsTip" xml:space="preserve">
+    <value>Show what each plugin and layer makes of the record, side by side</value>
+  </data>
+  <data name="CompareWith" xml:space="preserve">
+    <value>With {0}</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>Bold: changed here</value>
+  </data>
+  <data name="CompareLost" xml:space="preserve">
+    <value>Red: changed again later</value>
+  </data>
+  <data name="CompareOffered" xml:space="preserve">
+    <value>Last columns: what a layer you can add would give</value>
+  </data>
 </root>

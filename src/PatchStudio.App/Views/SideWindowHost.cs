@@ -6,13 +6,16 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using PatchStudio.ViewModels.Projects;
 
-namespace PatchStudio.Views.Health;
+namespace PatchStudio.Views;
 
-/// <summary>Keeps at most one Health Checks window over the main one, which stays usable, for as long as its project is shown.</summary>
+/// <summary>Keeps at most one window of a kind over the main one, which stays usable, for as long as its project is shown.</summary>
 /// <param name="owner">The window it stands over; null when there is none.</param>
-internal sealed class HealthWindowHost(Func<Window?> owner)
+/// <param name="opens">Given a project and what shows the window, calls that whenever the project asks for it, until disposed.</param>
+/// <param name="make">Makes the project's window.</param>
+/// <param name="closed">Told when it closes.</param>
+internal sealed class SideWindowHost(Func<Window?> owner, Func<ProjectViewModel, Action, IDisposable> opens, Func<ProjectViewModel, Window> make, Action<ProjectViewModel> closed)
 {
-    private HealthWindow? _window;
+    private Window? _window;
     private IDisposable _opening = Disposable.Empty;
 
     /// <summary>Closes the last project's window and opens this one's whenever it asks.</summary>
@@ -21,7 +24,7 @@ internal sealed class HealthWindowHost(Func<Window?> owner)
     {
         _opening.Dispose();
         _window?.Close();
-        _opening = project is null ? Disposable.Empty : project.Health.Open.Subscribe(_ => Show(project));
+        _opening = project is null ? Disposable.Empty : opens(project, () => Show(project));
     }
 
     private void Show(ProjectViewModel project)
@@ -39,7 +42,7 @@ internal sealed class HealthWindowHost(Func<Window?> owner)
         {
             return;
         }
-        var window = _window = new HealthWindow(project.Health);
+        var window = _window = make(project);
         window.KeyBindings.AddRange([
             new KeyBinding { Gesture = KeyGesture.Parse("Ctrl+Z"), Command = project.Undo },
             new KeyBinding { Gesture = KeyGesture.Parse("Ctrl+Shift+Z"), Command = project.Redo },
@@ -47,7 +50,7 @@ internal sealed class HealthWindowHost(Func<Window?> owner)
         ]);
         window.Closed += (_, _) =>
         {
-            project.Health.List.Close();
+            closed(project);
             _window = null;
         };
         window.Show(over);

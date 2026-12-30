@@ -15,6 +15,7 @@ using Dock.Model.Controls;
 using Dock.Model.Core;
 using PatchStudio.Resources;
 using PatchStudio.Views.Health;
+using PatchStudio.Views.Inspection;
 using PatchStudio.Views.Projects.Panels;
 using PatchStudio.ViewModels.Projects;
 
@@ -27,7 +28,7 @@ internal sealed partial class ProjectView : UserControl
     // the layouts of the project last laid out, which its layout is saved to
     private LayoutLibrary? _layouts;
     private Window? _window;
-    private readonly HealthWindowHost _health;
+    private readonly SideWindowHost[] _windows;
 
     static ProjectView()
     {
@@ -38,7 +39,11 @@ internal sealed partial class ProjectView : UserControl
     public ProjectView()
     {
         InitializeComponent();
-        _health = new(() => _window);
+        _windows =
+        [
+            new(() => _window, (p, show) => p.Health.Open.Subscribe(_ => show()), p => new HealthWindow(p.Health), p => p.Health.List.Close()),
+            new(() => _window, (p, show) => p.Compare?.Open.Subscribe(_ => show()) ?? Disposable.Empty, p => new CompareWindow(p.Compare!), p => p.Compare!.Close()),
+        ];
         // the hold takes keys too, before any panel sees them
         AddHandler(KeyDownEvent, HeldKey, RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, Held, RoutingStrategies.Tunnel);
@@ -46,21 +51,29 @@ internal sealed partial class ProjectView : UserControl
         {
             Save();
             Lay(DataContext as ProjectViewModel, null);
-            _health.Follow(DataContext as ProjectViewModel);
+            FollowWindows(DataContext as ProjectViewModel);
         };
         // before the window tears its controls down, which empties the layout
         AttachedToVisualTree += (_, _) =>
         {
             _window = TopLevel.GetTopLevel(this) as Window;
             _window?.Closing += SaveOnClosing;
-            _health.Follow(DataContext as ProjectViewModel);
+            FollowWindows(DataContext as ProjectViewModel);
         };
         DetachedFromVisualTree += (_, _) =>
         {
-            _health.Follow(null);
+            FollowWindows(null);
             _window?.Closing -= SaveOnClosing;
             _window = null;
         };
+    }
+
+    private void FollowWindows(ProjectViewModel? project)
+    {
+        foreach (var window in _windows)
+        {
+            window.Follow(project);
+        }
     }
 
     private void SaveOnClosing(object? sender, WindowClosingEventArgs e) => Save();

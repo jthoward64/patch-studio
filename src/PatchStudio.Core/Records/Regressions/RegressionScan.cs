@@ -20,7 +20,8 @@ internal static class RegressionScan
     /// export is passed over.
     /// </summary>
     /// <param name="data">The modlist's data.</param>
-    public static IReadOnlyList<Regression> Of(GameData data)
+    /// <param name="only">The one record to check; every one when null.</param>
+    public static IReadOnlyList<Regression> Of(GameData data, RecordSummary? only = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         var release = data.Source.Release;
@@ -30,7 +31,7 @@ internal static class RegressionScan
             data, RegressionKind.For(release), k => k.Getter, 3, mod => (mod.ModKey, Tags: tags.Value.For(mod), Exported: ProjectStamp.Read(PluginHeaders.Description(mod) ?? "") is not null,
                 Masters: mod.MasterReferences.Select(m => m.Master).ToHashSet()),
             (kind, record) => kind.Partial(record) ? null : Slim(release, kind, record),
-            holders => holders.SkipLast(1).Any(h => !based.Contains(h)));
+            holders => holders.SkipLast(1).Any(h => !based.Contains(h)), only);
         List<Regression> found = [];
         foreach (var chain in chains)
         {

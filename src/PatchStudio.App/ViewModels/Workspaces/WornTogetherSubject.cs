@@ -29,6 +29,8 @@ internal sealed class WornTogetherSubject(RecordKind kind, IReadOnlyList<RecordS
 
     public Task<InspectedRecord?> InspectAsync() => Task.FromResult<InspectedRecord?>(null);
 
+    public Task<InspectedRecord?> CompareAsync() => Task.FromResult<InspectedRecord?>(null);
+
     public Task<RecordPreviews> PreviewAsync() => Task.FromResult(new RecordPreviews(false, []));
 
     public async Task<IReadOnlyList<ModelInfo>> ModelsAsync() => [.. (await Task.WhenAll(armors.Select(a => queries.ModelsAsync(kind, a))).ConfigureAwait(false)).SelectMany(m => m)];

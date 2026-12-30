@@ -33,6 +33,8 @@ internal sealed class NpcOptionSubject(RecordSubject npc, NpcOption option, Form
 
     public Task<InspectedRecord?> InspectAsync() => npc.InspectAsync();
 
+    public Task<InspectedRecord?> CompareAsync() => npc.CompareAsync();
+
     public Task<RecordPreviews> PreviewAsync() => npc.PreviewAsync();
 
     public async Task<IReadOnlyList<ModelInfo>> ModelsAsync() => await _files.Value.ConfigureAwait(false) is { Head: { } head } ? [await queries.ModelAsync(head).ConfigureAwait(false)] : [];

@@ -47,6 +47,9 @@ SPDX-License-Identifier: GPL-3.0-only
                   </Panel>
                 </Button>
                 <TextBlock DockPanel.Dock="Left" Text="•" Width="22" TextAlignment="Center" IsVisible="{Binding !HasDetails}" />
+                <Button DockPanel.Dock="Right" Theme="{DynamicResource BorderlessButton}" VerticalAlignment="Top" Content="{x:Static res:Strings.CompareVersions}"
+                        ToolTip.Tip="{x:Static res:Strings.CompareVersionsTip}" IsVisible="{Binding Record, Converter={x:Static ObjectConverters.IsNotNull}}" CommandParameter="{Binding}"
+                        Command="{Binding $parent[Window].((vm:HealthViewModel)DataContext).Compare}" />
                 <SelectableTextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
               </DockPanel>
               <ItemsControl ItemsSource="{Binding Details}" IsVisible="{Binding IsExpanded}" Margin="22,0,0,0">

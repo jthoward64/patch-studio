@@ -41,7 +41,7 @@ internal sealed class SessionExport
         _release = data.Source.Release;
         _plugin = new EspWriter(_release, data.LoadOrder, data.Language, keys => resolver.Resolve(keys, [addons]), new Modlists.Reading.PluginReader(data).Open,
             new PluginIds(() => _state().Project.Ids, () => _state().Project.LowerRange), project: () => _state().Project.Id,
-            stored: (record, carry) => Carrier(_state(), record, carry));
+            stored: Carrier);
         OneLayout = [_plugin];
     }
 
@@ -106,7 +106,9 @@ internal sealed class SessionExport
         return RuleExports.Lift(ExportPlan.For(targets, _records.KnownRecords()), state.Replay.Matched, _records.Of, _modlist);
     }
 
-    // the record as a layer carrying that value of the field onto it stores it
+    /// <summary>The record as the layer carrying that value of the field onto it stores it; null when none does.</summary>
+    public IMajorRecordGetter? Carrier(FormKey record, CarryField carry) => Carrier(_state(), record, carry);
+
     private IMajorRecordGetter? Carrier(SessionState state, FormKey record, CarryField carry) =>
         state.Replay.AllOn[record].LastOrDefault(e => carry.Equals(e.Edit.Change))?.Origin.Own()?.Layer is { } layer
             && state.Project.Layers.FirstOrDefault(l => l.Id == layer) is { } held

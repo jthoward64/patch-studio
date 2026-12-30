@@ -8336,4 +8336,22 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="BodySlideResolve" xml:space="preserve">
     <value>_Résoudre</value>
   </data>
+  <data name="CompareVersions" xml:space="preserve">
+    <value>Comparer les versions</value>
+  </data>
+  <data name="CompareVersionsTip" xml:space="preserve">
+    <value>Affiche côte à côte ce que chaque plugin et chaque calque fait de l'enregistrement</value>
+  </data>
+  <data name="CompareWith" xml:space="preserve">
+    <value>Avec {0}</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>Gras : modifié ici</value>
+  </data>
+  <data name="CompareLost" xml:space="preserve">
+    <value>Rouge : modifié de nouveau ensuite</value>
+  </data>
+  <data name="CompareOffered" xml:space="preserve">
+    <value>Dernières colonnes : ce que donnerait un calque que vous pouvez ajouter</value>
+  </data>
 </root>

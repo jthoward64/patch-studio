@@ -25,7 +25,7 @@ public static class RecordInspection
             var (children, childSignatures) = Merge([.. nodes.Select(n => n?.Children)], decidedNodes.ToDictionary(d => d.Key, d => d.Value?.Children));
             var signature = nodes.Select((n, i) => n is null ? 0 : HashCode.Combine(n.Value, n.Error, Combine(childSignatures, i), Order(n))).ToArray();
             IReadOnlyList<string?>? decidedValues = decidedNodes.Count == 0 ? null : [.. nodes.Select((n, i) => decidedNodes.TryGetValue(i, out var d) ? d?.Value : n?.Value)];
-            fields.Add(new InspectedField(name, [.. nodes.Select(n => n?.Value)], [.. nodes.Select(n => n?.Error)], LastChange(signature), children, decidedValues));
+            fields.Add(new InspectedField(name, [.. nodes.Select(n => n?.Value)], [.. nodes.Select(n => n?.Error)], LastChange(signature), children, decidedValues) { Form = nodes.Select(n => n?.Form).FirstOrDefault(f => f is not null) });
             signatures.Add(signature);
         }
         return (fields, [.. signatures]);

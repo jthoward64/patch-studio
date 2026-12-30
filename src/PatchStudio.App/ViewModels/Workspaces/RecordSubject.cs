@@ -28,6 +28,8 @@ internal sealed class RecordSubject(RecordKind kind, RecordSummary record, Proje
 
     public async Task<InspectedRecord?> InspectAsync() => await queries.InspectAsync(kind, record).ConfigureAwait(false);
 
+    public async Task<InspectedRecord?> CompareAsync() => await queries.CompareAsync(kind, record).ConfigureAwait(false);
+
     public Task<RecordPreviews> PreviewAsync() => queries.PreviewAsync(kind, record);
 
     public Task<IReadOnlyList<ModelInfo>> ModelsAsync() => queries.ModelsAsync(kind, record);

@@ -1,0 +1,58 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+SPDX-License-Identifier: GPL-3.0-only
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatchStudio.ViewModels.Inspection"
+        xmlns:res="using:PatchStudio.Resources"
+        xmlns:c="using:PatchStudio.Views.Controls"
+        x:Class="PatchStudio.Views.Inspection.CompareWindow"
+        x:DataType="vm:CompareViewModel"
+        Title="{x:Static res:Strings.CompareVersions}"
+        Width="1200" Height="640" MinWidth="500" MinHeight="300"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="{StaticResource DialogPadding}">
+    <DockPanel DockPanel.Dock="Bottom" Margin="{StaticResource DialogFooterMargin}">
+      <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.ExportClose}" Click="CloseClicked" IsCancel="True" MinWidth="{StaticResource DialogButtonWidth}" />
+      <WrapPanel ItemSpacing="16" VerticalAlignment="Center">
+        <TextBlock Text="{x:Static res:Strings.CompareChanged}" FontWeight="Bold" />
+        <TextBlock Text="{x:Static res:Strings.CompareLost}" Classes="danger" />
+        <TextBlock Text="{x:Static res:Strings.CompareOffered}" Classes="secondary" IsVisible="{Binding Offers}" />
+      </WrapPanel>
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
+      <SelectableTextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
+      <WrapPanel ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
+        <TextBox Width="240" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.InspectorSearch}" AutomationProperties.Name="{x:Static res:Strings.InspectorSearch}" />
+        <CheckBox Content="{x:Static res:Strings.InspectorChangedOnly}" IsChecked="{Binding ChangedOnly}" />
+        <CheckBox Content="{x:Static res:Strings.InspectorHideHousekeeping}" IsChecked="{Binding HideHousekeeping}" />
+      </WrapPanel>
+      <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{Binding Empty}" Classes="hint" TextWrapping="Wrap" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <DataGrid Name="Fields" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" FrozenColumnCount="1" HorizontalScrollBarVisibility="Auto"
+              GridLinesVisibility="All" HeadersVisibility="Column" CanUserResizeColumns="True" CanUserReorderColumns="False" CanUserSortColumns="False">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="{x:Static res:Strings.ColumnField}" Width="240" MinWidth="80" x:DataType="vm:CompareRowViewModel">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:CompareRowViewModel">
+              <DockPanel Margin="{Binding Indent}" VerticalAlignment="Center">
+                <Button DockPanel.Dock="Left" Theme="{DynamicResource BorderlessButton}" Width="22" Padding="0" Command="{Binding Toggle}" IsVisible="{Binding CanExpand}"
+                        ToolTip.Tip="{x:Static res:Strings.InspectorToggleFields}" AutomationProperties.Name="{x:Static res:Strings.InspectorToggleFields}">
+                  <Panel>
+                    <TextBlock Text="▾" IsVisible="{Binding Expanded}" />
+                    <TextBlock Text="▸" IsVisible="{Binding !Expanded}" />
+                  </Panel>
+                </Button>
+                <Panel DockPanel.Dock="Left" Width="22" IsVisible="{Binding !CanExpand}" />
+                <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>

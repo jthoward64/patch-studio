@@ -28,6 +28,9 @@ internal interface ISubject
     /// <returns>Its fields; null when it has none, not being a record.</returns>
     Task<InspectedRecord?> InspectAsync();
 
+    /// <returns>Its fields with every form named, and with what each layer that would fix it gives; null when it has none, not being a record.</returns>
+    Task<InspectedRecord?> CompareAsync();
+
     Task<RecordPreviews> PreviewAsync();
 
     /// <summary>Its meshes with their shapes and textures.</summary>

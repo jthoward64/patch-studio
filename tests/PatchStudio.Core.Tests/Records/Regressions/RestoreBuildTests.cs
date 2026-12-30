@@ -6,6 +6,7 @@ using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Export;
+using PatchStudio.Core.Inspection;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
@@ -59,6 +60,24 @@ public sealed class RestoreBuildTests
         (records, written.Music.IsNull, written.Flags.HasFlag(Cell.Flag.PublicArea)).ShouldBe((1, true, true));
         var none = candidates.Aggregate(FieldPicks.Default, (p, c) => p.With(c.Pick, c.Tagged, picked: false));
         DerivedBuilds.Run(session, session.Project.Layers[0] with { Settings = new DerivedSettings(DerivedLayer.RestoredFields) { Picks = none } }).Records.ShouldBe(0);
+    }
+
+    [Fact]
+    public void WhatTheLayerWouldGiveIsShownLastOnlyWhileTheProjectLacksItAsTheLayerGivesIt()
+    {
+        using var tree = new TempTree();
+        var (session, hall, _) = Open(tree, FieldPicks.Default);
+        session.Rerun("r", DerivedBuilds.Run(session, session.Project.Layers[0]).Step);
+        var without = new ProjectSession(session.Records.Data, new Project("P", null, [], []), tree.Path("other"), []);
+        _ = (session.Resolved([hall]), without.Resolved([hall]));
+
+        var built = session.Layers(hall, "Edits", l => $"With {l}");
+        var offered = without.Layers(hall, "Edits", l => $"With {l}");
+
+        (built.Offered, string.Join('|', built.Layers.Select(l => l.Name))).ShouldBe((0, "Restored Fields"));
+        (offered.Offered, string.Join('|', offered.Layers.Select(l => l.Name))).ShouldBe((1, "With RestoredFields"));
+        RecordInspection.Compare([RecordFields.Read(offered.Layers[^1].Record), RecordFields.Read(built.Layers[^1].Record)]).Where(f => f.Changed).ShouldBeEmpty();
+        without.Layers(hall, "Edits").Layers.ShouldBeEmpty();
     }
 
     private static (ProjectSession Session, FormKey Hall, FormKey Tune) Open(TempTree tree, FieldPicks picks)

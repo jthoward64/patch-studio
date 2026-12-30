@@ -387,6 +387,8 @@ internal sealed partial class RecordListView : UserControl
 
     private void AddToLootLists(object? sender, RoutedEventArgs e) => _list?.AddToLootLists.Run(_menuRow);
 
+    private void Compare(object? sender, RoutedEventArgs e) => _list?.Compare.Run(_menuRow);
+
     private void RunRecipes(object? sender, RoutedEventArgs e) => _list?.RunRecipes.Run(_menuRow);
 
     private void Keep(RecordRowViewModel? row) => _list?.KeepTraits.Run(row);

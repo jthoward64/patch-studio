@@ -10,4 +10,8 @@ namespace PatchStudio.Core.Inspection;
 /// <param name="Value">A simple value as text; null for a container or an unset field.</param>
 /// <param name="Children">The fields of a sub-object, or the entries of a list.</param>
 /// <param name="Error">Why the field could not be read, when it could not.</param>
-public sealed record FieldNode(string Name, string? Value, IReadOnlyList<FieldNode> Children, Problem? Error = null);
+public sealed record FieldNode(string Name, string? Value, IReadOnlyList<FieldNode> Children, Problem? Error = null)
+{
+    /// <summary>The form telling a list entry of several values from the others; null for any other node.</summary>
+    public string? Form { get; init; }
+}

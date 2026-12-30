@@ -31,21 +31,12 @@ public static class RecordInspector
         {
             layers[record.Overrides.Count + i] = RecordFields.Read(after[i].Record);
         }
-        return new InspectedRecord(
+        var inspected = new InspectedRecord(
             record.FormKey,
             [.. record.Overrides.Select(p => p.FileName.String), .. after.Select(a => a.Name)],
-            [.. RecordInspection.Compare(layers, decided?.ToDictionary(d => record.Overrides.Count + d.Key, d => (IReadOnlyList<FieldNode>?)RecordFields.Read(d.Value))).Select(f => Named(f, name))]);
+            RecordInspection.Compare(layers, decided?.ToDictionary(d => record.Overrides.Count + d.Key, d => (IReadOnlyList<FieldNode>?)RecordFields.Read(d.Value))));
+        return name is null ? inspected : inspected.Named(name);
     }
-
-    private static InspectedField Named(InspectedField field, Func<FormKey, string?>? name) =>
-        name is null ? field : field with
-        {
-            Values = [.. field.Values.Select(v => Named(v, name))],
-            Decided = field.Decided is null ? null : [.. field.Decided.Select(v => Named(v, name))],
-            Children = [.. field.Children.Select(c => Named(c, name))],
-        };
-
-    private static string? Named(string? value, Func<FormKey, string?> name) => FormKey.TryFactory(value) is { } form && name(form) is { } named ? $"{named} ({value})" : value;
 
     private static IReadOnlyList<FieldNode>? ReadLayer(PluginReader reader, ModKey plugin, RecordKind kind, FormKey key)
     {

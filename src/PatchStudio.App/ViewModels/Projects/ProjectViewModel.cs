@@ -173,7 +173,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             canStart.CombineLatest(BuildAll.IsExecuting, (start, building) => start && !building), _bodySlide, _pgPatcher, _pandora, _lod, _programs, ShowHealthOfAsync, _npcAppearance, _derived, _lips, _synth, _previs);
         CarryOut = ReactiveCommand.CreateFromTask<Contract.Health.FindingAction>(new Health.FindingActions(Layers, () => Records, RunRecipesOn, Act, ShowProblems, machine, npcs => Workspaces?.Of<PatchStudio.ViewModels.Workspaces.NpcWorkspace>()?.ShowFaceGen(npcs)).CarryOutAsync, canStart);
         Health = new Health.HealthViewModel(
-            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), canStart, machine, _builders.States);
+            this.WhenAnyValue(p => p.Session).Merge(_changed.Select(_ => Session)).Merge(_rebuilt.Select(_ => Session)), action => CarryOut.Execute(action).ToTask(), actions => Act.Execute(actions).ToTask(), canStart, machine, _builders.States, CompareRecord);
         _subscriptions.Add(Health.WhenAnyValue(h => h.Layers).Subscribe(Layers.ShowHealth));
         // a change the Editor makes to the selection, which stays listed through it
         ReactiveCommand<T, Unit> Editing<T>(Func<T, Task> change)
@@ -213,6 +213,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
                 Clears = records => Session is { } open ? ProjectEdits.Clear(open.Project, open.LayerOrder, records) : null,
             };
             Inspector = new InspectorViewModel();
+            Compare = new CompareViewModel();
+            _subscriptions.Add(Records.Compare.WhereNotNull().Subscribe(row => Compare.Open.Run(new Workspaces.RecordSubject(row.Kind, row.Record, queries))));
+            _subscriptions.Add(_changed.Select(_ => Session).Merge(_rebuilt.Select(_ => Session)).WhereNotNull().Subscribe(Compare.Follow));
             // opening first, then runtime frameworks' work, then work the user started, then a change being applied, then a run of builds between its
             // steps, then the record list reading its records; within a run of builds its steps stop the whole run
             Busy = new BusyOverlay(Observable.CombineLatest(
@@ -726,6 +729,9 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     /// <summary>The selected record's fields; null when the modlist cannot be read.</summary>
     public InspectorViewModel? Inspector { get; }
 
+    /// <summary>A record's versions side by side, in a window of their own.</summary>
+    public CompareViewModel? Compare { get; }
+
     /// <summary>Work the window is shaded for; null without a modlist.</summary>
     public BusyOverlay? Busy
     {
@@ -829,6 +835,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             tab.Dispose();
         }
         Inspector?.Dispose();
+        Compare?.Dispose();
         Previews?.Dispose();
         Panels?.Dispose();
         Records?.Dispose();
@@ -973,6 +980,7 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
             await Workspaces!.MoveAsync().ConfigureAwait(true);
             var focused = Workspaces.Current.Focused;
             Inspector!.Move(focused);
+            Compare!.Follow(session);
             Previews!.Move(focused);
             var showing = Panels!.Showing;
             Panels.Move(await Task.Run(() => showing.Select(s => s.In(session)).OfType<ISubject>().ToDictionary(s => s.Key)).ConfigureAwait(true));
@@ -1463,6 +1471,18 @@ internal sealed class ProjectViewModel : ReactiveObject, IProblemList, IDisposab
     }
 
     private static BusyWork? Within(BusyWork? run, BusyWork? step) => run is null ? step : step is null ? run : step with { Cancel = run.Cancel };
+
+    private async void CompareRecord(Contract.Health.RecordSubject record)
+    {
+        if (Session is { } session && _queries is { } queries
+            && await Task.Run(() => session.Records.Kinds.FirstOrDefault(k => k.Name == record.RecordType) is { } kind && session.Catalog(kind).Find(record.Record) is { } found
+                ? new Workspaces.RecordSubject(kind, found, queries) : null).ConfigureAwait(true) is { } subject)
+        {
+            Compare!.Open.Run(subject);
+            return;
+        }
+        ShowProblems([Strings.HealthFixGone]);
+    }
 
     private void ShowProblems(string[] problems)
     {

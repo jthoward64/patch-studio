@@ -40,6 +40,8 @@ internal sealed class FakeSubject(string name) : ISubject
 
     public async Task<InspectedRecord?> InspectAsync() => await Inspected!().ConfigureAwait(true);
 
+    public Task<InspectedRecord?> CompareAsync() => InspectAsync();
+
     public Task<RecordPreviews> PreviewAsync() => Previewed!();
 
     public Task<IReadOnlyList<ModelInfo>> ModelsAsync() => Task.FromResult(Models);

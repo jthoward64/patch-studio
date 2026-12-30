@@ -8336,4 +8336,22 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="BodySlideResolve" xml:space="preserve">
     <value>_Resolver</value>
   </data>
+  <data name="CompareVersions" xml:space="preserve">
+    <value>Comparar versiones</value>
+  </data>
+  <data name="CompareVersionsTip" xml:space="preserve">
+    <value>Muestra en paralelo cómo deja el registro cada plugin y capa</value>
+  </data>
+  <data name="CompareWith" xml:space="preserve">
+    <value>Con {0}</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>Negrita: cambiado aquí</value>
+  </data>
+  <data name="CompareLost" xml:space="preserve">
+    <value>Rojo: vuelve a cambiar después</value>
+  </data>
+  <data name="CompareOffered" xml:space="preserve">
+    <value>Últimas columnas: lo que daría una capa que puedes añadir</value>
+  </data>
 </root>

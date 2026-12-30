@@ -40,7 +40,7 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
             var details = finding.Details.ToLookup(d => d.About, d => DetailRow.Of(d, forms));
             var rows = finding.Problem is FrameworkLinesUnread unread
                 ? DetailRow.Reasons(unread, l => texts[l])
-                : [.. finding.Subjects.Select((s, i) => new SubjectRowViewModel(named[i], [.. details[s]]))];
+                : [.. finding.Subjects.Select((s, i) => new SubjectRowViewModel(named[i], [.. details[s]], s as RecordSubject))];
             var row = new FindingRowViewModel(
                 check.Check.Name, finding, key, MarkOf(acknowledged.Covering(check.Check.Name, finding)), named, rows, KindOf(check.Check.Info, finding.Code));
             return finding.Problem.Rule?.Source is { } source

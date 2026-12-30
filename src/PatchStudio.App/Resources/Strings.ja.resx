@@ -8336,4 +8336,22 @@
   <data name="BodySlideResolve" xml:space="preserve">
     <value>解決(_R)</value>
   </data>
+  <data name="CompareVersions" xml:space="preserve">
+    <value>バージョンを比較</value>
+  </data>
+  <data name="CompareVersionsTip" xml:space="preserve">
+    <value>各 plugin とレイヤーでのレコードの内容を並べて表示</value>
+  </data>
+  <data name="CompareWith" xml:space="preserve">
+    <value>{0} を追加した場合</value>
+  </data>
+  <data name="CompareChanged" xml:space="preserve">
+    <value>太字：ここで変更</value>
+  </data>
+  <data name="CompareLost" xml:space="preserve">
+    <value>赤：後で再び変更</value>
+  </data>
+  <data name="CompareOffered" xml:space="preserve">
+    <value>最後の列：追加できるレイヤーの結果</value>
+  </data>
 </root>

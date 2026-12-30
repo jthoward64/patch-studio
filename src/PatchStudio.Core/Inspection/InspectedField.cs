@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 
 namespace PatchStudio.Core.Inspection;
@@ -16,6 +17,20 @@ namespace PatchStudio.Core.Inspection;
 public sealed record InspectedField(
     string Name, IReadOnlyList<string?> Values, IReadOnlyList<Problem?> Errors, int SetBy, IReadOnlyList<InspectedField> Children, IReadOnlyList<string?>? Decided = null)
 {
+    /// <summary>The form telling a list entry of several values from the others; null for any other field.</summary>
+    public string? Form { get; init; }
+
     /// <summary>A plugin after the origin changed it.</summary>
     public bool Changed => SetBy > 0;
+
+    /// <summary>The field with each value that is a form named before it.</summary>
+    /// <param name="name">A form's name; null for one left as it is.</param>
+    public InspectedField Named(Func<FormKey, string?> name) => this with
+    {
+        Values = [.. Values.Select(v => Named(v, name))],
+        Decided = Decided is null ? null : [.. Decided.Select(v => Named(v, name))],
+        Children = [.. Children.Select(c => c.Named(name))],
+    };
+
+    private static string? Named(string? value, Func<FormKey, string?> name) => FormKey.TryFactory(value) is { } form && name(form) is { } named ? $"{named} ({value})" : value;
 }

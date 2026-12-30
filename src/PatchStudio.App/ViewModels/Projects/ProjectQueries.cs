@@ -58,6 +58,19 @@ internal sealed class ProjectQueries(Func<Task<ProjectSession>> opening)
         }).ConfigureAwait(false);
     }
 
+    public async Task<InspectedRecord> CompareAsync(RecordKind kind, RecordSummary record)
+    {
+        var session = await opening().ConfigureAwait(false);
+        return await Task.Run(() =>
+        {
+            session.Contexts(kind, [record]);
+            var layers = session.Layers(record.FormKey, Strings.EditsLayer, l => Formats.Format(Formats.CompareWith, DerivedLayerTexts.For(l).Name));
+            var read = RecordInspector.Read(session.Records.Data, kind, record, layers.Layers, decided: layers.Decided) with { Offered = layers.Offered };
+            var names = session.Resolved(read.Forms).ToDictionary(r => r.FormKey, r => r.Name is { Length: > 0 } name ? name : r.EditorId);
+            return read.Named(f => names.GetValueOrDefault(f) ?? layers.KeywordName(f));
+        }).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<ModelInfo>> ModelsAsync(RecordKind kind, RecordSummary record)
     {
         var session = await opening().ConfigureAwait(false);

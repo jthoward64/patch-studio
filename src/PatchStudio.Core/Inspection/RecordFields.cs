@@ -43,17 +43,32 @@ public static class RecordFields
         _ => [],
     };
 
-    // a list of simple values, such as keywords, is matched across plugins by value; one of sub-objects by position
+    // where sub-objects hold the form that tells one from another in its list, with what else does
+    private static readonly string[][] Keys = [["Data.Reference", "Data.Level"], ["Item.Item"], ["Faction"], ["Perk"], ["BaseEffect"], ["Component"]];
+
+    // a list of simple values, such as keywords, is matched across plugins by value; one of sub-objects by the form each holds, else by position
     private static List<FieldNode> Entries(List<FieldNode> entries)
     {
         if (entries.Any(e => e.Children.Count > 0 || e.Error is not null))
         {
-            return entries;
+            return Keys.Select(k => entries.Select(e => KeyOf(e, k)).ToList()).FirstOrDefault(k => k.TrueForAll(v => v is not null)) is { } keys
+                ? Matched([.. entries.Zip(keys, (e, k) => e with { Form = k!.Value.Form })], [.. keys.Select(k => string.Join(' ', k!.Value.Others.Prepend(k.Value.Form)))])
+                : entries;
         }
+        return Matched(entries, [.. entries.Select(e => e.Value ?? "")]);
+    }
+
+    private static (string Form, IEnumerable<string?> Others)? KeyOf(FieldNode entry, string[] paths) =>
+        At(entry, paths[0]) is { } form ? (form, paths.Skip(1).Select(p => At(entry, p))) : null;
+
+    private static string? At(FieldNode node, string path) =>
+        path.Split('.').Aggregate((FieldNode?)node, (at, name) => at?.Children.FirstOrDefault(c => c.Name == name))?.Value;
+
+    private static List<FieldNode> Matched(List<FieldNode> entries, List<string> keys)
+    {
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
-        return [.. entries.Select(e =>
+        return [.. entries.Zip(keys, (e, value) =>
         {
-            var value = e.Value ?? "";
             var occurrence = seen[value] = seen.GetValueOrDefault(value) + 1;
             return e with { Name = occurrence == 1 ? $"[{value}]" : $"[{value}]#{occurrence}" };
         })];

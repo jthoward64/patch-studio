@@ -15,7 +15,8 @@ internal static class MergeScan
 
     /// <summary>Those whose merge differs from the winner's version, by type and then record; a plugin that cannot be read is left out.</summary>
     /// <param name="data">The modlist's data.</param>
-    public static IReadOnlyList<MergedRecord> Of(GameData data)
+    /// <param name="only">The one record to merge; every one when null.</param>
+    public static IReadOnlyList<MergedRecord> Of(GameData data, RecordSummary? only = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         var kinds = MergeKind.For(data.Source.Release);
@@ -23,7 +24,7 @@ internal static class MergeScan
         var chains = OverrideChains.Of(
             data, kinds, k => k.Getter, 3,
             mod => new Holder(mod.ModKey, mod.MasterReferences.Select(m => m.Master).ToHashSet(), tags.Value.For(mod)),
-            (kind, record) => (Entries: kind.Entries(record), Fields: kind.Fields?.Invoke(record)));
+            (kind, record) => (Entries: kind.Entries(record), Fields: kind.Fields?.Invoke(record)), only: only);
         List<MergedRecord> merged = [];
         foreach (var chain in chains)
         {

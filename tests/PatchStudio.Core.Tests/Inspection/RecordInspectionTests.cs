@@ -76,6 +76,22 @@ public sealed class RecordInspectionTests
     }
 
     [Fact]
+    public void AnEntryAddedAheadOfOthersInALeveledListLeavesThemUnchangedAndOnlyItIsNew()
+    {
+        var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);
+        LeveledItem With(params (uint Item, short Level, short Count)[] entries) => new(key, SkyrimRelease.SkyrimSE)
+        {
+            Entries = [.. entries.Select(e => new LeveledItemEntry { Data = new() { Reference = new FormLink<IItemGetter>(new FormKey(ModKey.FromFileName("Base.esm"), e.Item)), Level = e.Level, Count = e.Count } })],
+        };
+
+        var entries = RecordInspection.Compare([RecordFields.Read(With((1, 1, 1), (2, 1, 1), (2, 5, 1))), RecordFields.Read(With((3, 1, 1), (1, 1, 1), (2, 1, 1), (2, 5, 4)))])
+            .Single(f => f.Name == "Entries").Children;
+
+        entries.Select(e => (e.Name, e.SetBy, New: e.Children.Single(c => c.Name == "Data").Children.All(d => d.Values[0] is null))).ShouldBe(
+            [("[000001:Base.esm 1]", 0, false), ("[000002:Base.esm 1]", 0, false), ("[000002:Base.esm 5]", 1, false), ("[000003:Base.esm 1]", 1, true)]);
+    }
+
+    [Fact]
     public void ARepeatedValueInAListIsKeptApart()
     {
         var key = new FormKey(ModKey.FromFileName("Base.esm"), 0x800);

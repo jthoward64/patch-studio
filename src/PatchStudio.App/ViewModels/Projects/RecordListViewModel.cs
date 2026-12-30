@@ -93,6 +93,7 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         DeleteRecords = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ReplaceLinks = ReactiveCommand.Create<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>>(ActedOn);
         ReplaceEverywhere = ReactiveCommand.Create<RecordRowViewModel?, RecordRowViewModel?>(row => row);
+        Compare = ReactiveCommand.Create<RecordRowViewModel?, RecordRowViewModel?>(row => row ?? Selected);
         Filters = new RecordFilters(lookups, slotNames, slotGroups, error => Error = error);
         ClearNarrowing = ReactiveCommand.Create(() =>
         {
@@ -581,6 +582,9 @@ internal sealed class RecordListViewModel : ReactiveObject, IWorkspaceList, IRow
         _revealing = Kind == kind || Kind?.IsAll == true ? (kind, record) : null;
         RevealListed();
     }
+
+    /// <summary>Asks for the row's versions, or the focused one's, to be set side by side.</summary>
+    public ReactiveCommand<RecordRowViewModel?, RecordRowViewModel?> Compare { get; }
 
     /// <summary>Asks for a new location for the cells acted on.</summary>
     public ReactiveCommand<RecordRowViewModel?, IReadOnlyList<RecordRowViewModel>> NewLocation { get; }

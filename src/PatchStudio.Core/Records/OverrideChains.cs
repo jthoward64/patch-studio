@@ -26,9 +26,10 @@ internal static class OverrideChains
     /// <param name="plugin">What is read of a plugin holding a wanted record, while it is open.</param>
     /// <param name="read">What is read of one version, while its plugin is open.</param>
     /// <param name="holders">Whether a record is read, given the plugins holding it in load order; every record with enough versions when null.</param>
+    /// <param name="only">The one record to read, with the plugins holding it; every record when null.</param>
     public static IReadOnlyList<OverrideChain<TKind, TPlugin, TValue>> Of<TKind, TPlugin, TValue>(
         GameData data, IReadOnlyList<TKind> kinds, Func<TKind, Type> getter, int least, Func<IModGetter, TPlugin> plugin, Func<TKind, IMajorRecordGetter, TValue> read,
-        Func<IReadOnlyList<ModKey>, bool>? holders = null)
+        Func<IReadOnlyList<ModKey>, bool>? holders = null, RecordSummary? only = null)
         where TKind : notnull
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -37,10 +38,10 @@ internal static class OverrideChains
             return [];
         }
         var reader = new PluginReader(data);
-        var active = data.LoadOrder.Active.ToList();
+        var active = data.LoadOrder.Active.Where(p => only?.Overrides.Contains(p.ModKey) is not false).ToList();
         // read into an array and counted on one thread: a parallel GroupBy holds pool threads until every partition has one
         var keys = new List<(TKind Kind, FormKey Record)>[active.Count];
-        Parallel.For(0, active.Count, i => keys[i] = Untrusted.Run(() => Keys(reader, active[i], kinds, getter)).TryGet(out var read, out _) ? read : []);
+        Parallel.For(0, active.Count, i => keys[i] = Untrusted.Run(() => Keys(reader, active[i], kinds, getter)).TryGet(out var read, out _) ? [.. read.Where(k => only is null || k.Item2 == only.FormKey)] : []);
         var wanted = Wanted(keys, least, holders is null ? null : h => holders([.. h.Select(i => active[i].ModKey)]));
         if (wanted.Count == 0)
         {

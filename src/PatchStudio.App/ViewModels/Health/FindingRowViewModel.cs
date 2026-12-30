@@ -12,13 +12,13 @@ namespace PatchStudio.ViewModels.Health;
 /// <param name="Finding">The finding.</param>
 /// <param name="Key">Tells it from the check's other findings of its kind: what it is about, and which of those about the same it is.</param>
 /// <param name="Mark">Whether the user set it aside, so it neither colours the button nor counts.</param>
-/// <param name="Named">What it is about, each by name.</param>
+/// <param name="Subjects">What it is about, each by name with what is wrong with it.</param>
 /// <param name="Kind">Its kind's name; null when it has none.</param>
 /// <param name="Place">Where its rule was read, file and line; null for a rule of the project's own or none.</param>
 /// <param name="Line">That line as written; null with no place.</param>
 /// <param name="File">That file on disk to open; null when it is not loose.</param>
 internal sealed record FindingRowViewModel(
-    string Check, Finding Finding, string Key, FindingMark Mark, IReadOnlyList<string> Named, string? Kind = null, string? Place = null, string? Line = null, string? File = null)
+    string Check, Finding Finding, string Key, FindingMark Mark, IReadOnlyList<SubjectRowViewModel> Subjects, string? Kind = null, string? Place = null, string? Line = null, string? File = null)
 {
     public bool IsAcknowledged => Mark != FindingMark.None;
 
@@ -28,13 +28,13 @@ internal sealed record FindingRowViewModel(
     public (string Check, string Code) Ignoring => (Check, Finding.Code);
 
     /// <summary>What is at fault, or the whole text when no one thing is.</summary>
-    public string Label => Place ?? (HasCulprit ? Named[0] : Text);
+    public string Label => Place ?? (HasCulprit ? Subjects[0].Name : Text);
 
     /// <summary>How many things it covers beside what is at fault; null for none.</summary>
-    public int? Covered => HasCulprit && Named.Count > 1 ? Named.Count - 1 : null;
+    public int? Covered => HasCulprit && Subjects.Count > 1 ? Subjects.Count - 1 : null;
 
-    /// <summary>What it is about, a name a line, to copy; null when it names nothing.</summary>
-    public string? SubjectList => Named.Count == 0 ? null : string.Join('\n', Named);
+    /// <summary>What it is about, a name a line with its details under it, to copy; null when it names nothing.</summary>
+    public string? SubjectList => Subjects.Count == 0 ? null : string.Join('\n', Subjects.Select(s => s.Listed));
 
     public string Glyph => HealthGlyph.Of(Finding.Level);
 

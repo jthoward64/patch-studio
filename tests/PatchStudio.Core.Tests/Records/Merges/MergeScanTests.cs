@@ -4,6 +4,7 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using PatchStudio.Contract;
 using PatchStudio.Core.Records.Merges;
 using Shouldly;
 
@@ -27,7 +28,7 @@ public sealed class MergeScanTests
         merged.Record.ShouldBe(list.FormKey);
         merged.Kind.RecordType.ShouldBe("LeveledItem");
         merged.Winner.ShouldBe(winner.ModKey);
-        merged.Added.ShouldBe([c.FormKey]);
+        merged.Added.ShouldBe([new MergedEntry(c.FormKey, lower.ModKey)]);
         merged.Removed.ShouldBeEmpty();
         merged.Entries.Select(e => ((LeveledItemEntry)e).Data!.Reference.FormKey).ShouldBe([a.FormKey, b.FormKey, c.FormKey, d.FormKey]);
     }
@@ -44,7 +45,7 @@ public sealed class MergeScanTests
 
         var merged = MergeScan.Of(SetArmors.Data(tree, _base, delev, winner)).ShouldHaveSingleItem();
 
-        merged.Removed.ShouldBe([b.FormKey]);
+        merged.Removed.ShouldBe([new MergedEntry(b.FormKey, delev.ModKey)]);
         merged.Added.ShouldBeEmpty();
     }
 
@@ -74,7 +75,7 @@ public sealed class MergeScanTests
         var merged = MergeScan.Of(SetArmors.Data(tree, _base, lower, winner)).ShouldHaveSingleItem();
 
         merged.Kind.RecordType.ShouldBe("Container");
-        merged.Added.ShouldBe([b.FormKey]);
+        merged.Added.ShouldBe([new MergedEntry(b.FormKey, lower.ModKey)]);
         merged.Entries.Select(e => ((ContainerEntry)e).Item.Item.FormKey).ShouldBe([a.FormKey, c.FormKey, b.FormKey]);
     }
 

@@ -118,19 +118,19 @@
     <value>{0} nécessite {1}, qui se charge après lui. Placez {1} au-dessus de {0}.</value>
   </data>
   <data name="CheckLinksName" xml:space="preserve">
-    <value>Liens</value>
+    <value>Références non résolues</value>
   </data>
   <data name="CheckLinksDescription" xml:space="preserve">
-    <value>Records gagnants qui pointent vers des records qu'aucun plugin actif ne fournit</value>
+    <value>Enregistrements qui font référence à des enregistrements absents de l'ordre de chargement</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Tous les liens des records gagnants se résolvent.</value>
+    <value>Toutes les références des enregistrements se résolvent.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
-    <value>Certains records gagnants pointent vers des records absents.</value>
+    <value>Certains enregistrements font référence à des enregistrements absents de l'ordre de chargement.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Des enregistrements gagnants pointent vers des formulaires de {0} qu'aucun plugin actif ne fournit ({1}) : {2}.</value>
+    <value>Des enregistrements font référence à des enregistrements de {0} qui n'existent pas dans l'ordre de chargement ({1}).</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} sur {1} emplacements de plugins complets et {2} sur {3} légers utilisés.</value>
@@ -397,40 +397,40 @@
     <value>Plugin de lodlite absent</value>
   </data>
   <data name="CheckMergesName" xml:space="preserve">
-    <value>Listes fusionnées</value>
+    <value>Conflits de listes à niveaux et d'inventaires</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>Listes à niveaux, conteneurs et inventaires de PNJ que deux plugins ou plus modifient, dont le plugin gagnant omet ce que les autres ajoutent ou retirent</value>
+    <value>Listes à niveaux, conteneurs et inventaires de PNJ que deux plugins ou plus modifient, dont le dernier abandonne les changements des autres</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
-    <value>Chaque liste à niveaux, conteneur et inventaire de PNJ que deux plugins ou plus modifient garde ce que chacun ajoute ou retire.</value>
+    <value>Chaque liste à niveaux, conteneur et inventaire de PNJ garde les changements de tous les plugins qui le modifient.</value>
   </data>
   <data name="CheckMergesFound" xml:space="preserve">
-    <value>Certaines listes à niveaux, certains conteneurs ou inventaires de PNJ perdent ce qu'un plugin ajoute ou retire au profit d'un autre qui l'emporte.</value>
+    <value>Certaines listes à niveaux, certains conteneurs ou inventaires de PNJ perdent des changements parce qu'un plugin ultérieur les écrase.</value>
   </data>
   <data name="CheckMergesLayered" xml:space="preserve">
     <value>Le projet fusionne les listes à niveaux, conteneurs et inventaires de PNJ dans un calque de listes fusionnées.</value>
   </data>
   <data name="ListsUnmerged" xml:space="preserve">
-    <value>{0} l'emporte sur des listes à niveaux, conteneurs ou inventaires de PNJ que d'autres plugins modifient aussi, sans ce qu'ils ajoutent ou retirent ({1}). Un calque de listes fusionnées les fusionne comme Wrye Bash.</value>
+    <value>{0} écrase des listes à niveaux, conteneurs ou inventaires de PNJ et abandonne les changements d'autres plugins ({1}). Un calque de listes fusionnées les combine comme Wrye Bash.</value>
   </data>
   <data name="CheckRegressionsName" xml:space="preserve">
-    <value>Champs rétablis</value>
+    <value>Changements annulés</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Enregistrements dont le plugin gagnant remet un champ à la valeur du jeu de base après qu'un plugin inférieur l'a changé exprès, comme l'éclairage ou la musique d'une cellule</value>
+    <value>Enregistrements où un plugin ultérieur ramène le changement d'un plugin antérieur à la valeur du jeu de base, comme l'éclairage ou la musique d'une cellule</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
-    <value>Aucun plugin gagnant ne rétablit un champ qu'un plugin inférieur a changé exprès.</value>
+    <value>Aucun plugin n'annule les changements d'un plugin antérieur.</value>
   </data>
   <data name="CheckRegressionsFound" xml:space="preserve">
-    <value>Certains plugins gagnants rétablissent des champs que des plugins inférieurs ont changés exprès.</value>
+    <value>Certains plugins annulent les changements de plugins antérieurs.</value>
   </data>
   <data name="CheckRegressionsLayered" xml:space="preserve">
-    <value>Le projet redonne dans un calque Champs restaurés les champs que les plugins gagnants rétablissent.</value>
+    <value>Le projet restaure les changements annulés dans un calque Champs restaurés.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} gagne des enregistrements et rétablit des champs que des plugins inférieurs ont changés exprès ({1}) : {2}. Un calque Champs restaurés les redonne.</value>
+    <value>{0} écrase des enregistrements et ramène les changements de plugins antérieurs aux valeurs du jeu de base ({1}) : {2}. Un calque Champs restaurés les restaure.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>Visages des PNJ</value>

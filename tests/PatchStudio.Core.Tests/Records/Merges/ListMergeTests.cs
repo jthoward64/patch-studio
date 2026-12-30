@@ -11,7 +11,7 @@ namespace PatchStudio.Core.Tests.Records.Merges;
 
 public sealed class ListMergeTests
 {
-    private static IReadOnlyList<E> Merge(params MergeVersion<E>[] chain) => ListMerge.Of(chain, e => e.Form, e => e.Level);
+    private static IReadOnlyList<E> Merge(params MergeVersion<E>[] chain) => ListMerge.Of(chain, e => e.Form, e => e.Level).Entries;
 
     [Fact]
     public void AnUntaggedPluginAddsFormsNotListedButItsChangesToListedOnesAreLost()
@@ -33,6 +33,21 @@ public sealed class ListMergeTests
             V("Later.esp", ["Skyrim.esm"], [], new E(1), new E(2), new E(3)));
 
         merged.ShouldBe([new E(1), new E(3)]);
+    }
+
+    [Fact]
+    public void AFormTakenOutIsPutDownToTheLastDelevPluginTakingItOut()
+    {
+        MergeVersion<E>[] chain =
+        [
+            Origin(new E(1), new E(2), new E(3)),
+            V("First.esp", ["Skyrim.esm"], [ListMerge.Delev], new E(1), new E(3)),
+            V("Second.esp", ["Skyrim.esm"], [ListMerge.Delev], new E(1), new E(2)),
+            V("Winner.esp", ["Skyrim.esm"], [], new E(1), new E(2), new E(3)),
+        ];
+
+        ListMerge.Of(chain, e => e.Form, e => e.Level).RemovedBy.ShouldBe(
+            new Dictionary<FormKey, ModKey> { [new E(2).Form] = ModKey.FromFileName("First.esp"), [new E(3).Form] = ModKey.FromFileName("Second.esp") }, ignoreOrder: true);
     }
 
     [Fact]

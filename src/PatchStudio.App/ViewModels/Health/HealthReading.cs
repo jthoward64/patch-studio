@@ -31,11 +31,13 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
         var names = SubjectNames.Of(session, [
             .. state.Checks.SelectMany(c => c.Findings).SelectMany(f => f.Subjects),
             .. session.Project.Acknowledged.OfType<FindingAcknowledged>().SelectMany(a => a.Stamps.Keys)]);
+        var forms = SubjectNames.Forms(session, state.Checks.SelectMany(c => c.Findings).SelectMany(f => f.Details).SelectMany(DetailRow.Forms));
         var lines = new RuleLines(session.Modlist);
         FindingRowViewModel Row(CheckState check, Finding finding, string key)
         {
+            var details = finding.Details.ToLookup(d => d.About, d => DetailRow.Of(d, forms));
             var row = new FindingRowViewModel(
-                check.Check.Name, finding, key, MarkOf(acknowledged.Covering(check.Check.Name, finding)), [.. finding.Subjects.Select(s => names[s])], KindOf(check.Check.Info, finding.Code));
+                check.Check.Name, finding, key, MarkOf(acknowledged.Covering(check.Check.Name, finding)), [.. finding.Subjects.Select(s => new SubjectRowViewModel(names[s], [.. details[s]]))], KindOf(check.Check.Info, finding.Code));
             return finding.Problem.Rule?.Source is { } source
                 ? row with { Place = source.ToString(), Line = lines.Of(source), File = session.Modlist.Data.LoosePath(source.Path) }
                 : row;

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using Mutagen.Bethesda.Plugins;
+using PatchStudio.Contract;
 using PatchStudio.Core.Modlists;
 using PatchStudio.Core.Modlists.Bash;
 
@@ -38,7 +39,7 @@ internal static class MergeScan
     private static MergedRecord? Merge(MergeKind kind, FormKey record, IReadOnlyList<MergeVersion<object>> chain, Dictionary<MergeVersion<object>, ListFields?> fields)
     {
         var winner = chain[^1];
-        var entries = kind.Level is { } level ? ListMerge.Of(chain, kind.Form, level) : InventoryMerge.Of(chain, kind.Form);
+        var (entries, removedBy) = kind.Level is { } level ? ListMerge.Of(chain, kind.Form, level) : InventoryMerge.Of(chain, kind.Form);
         var merged = kind.Fields is null ? null : ListMerge.Fields(chain, v => fields[v]!);
         if (entries.SequenceEqual(winner.Entries) && Equals(merged, fields[winner]))
         {
@@ -46,6 +47,13 @@ internal static class MergeScan
         }
         var had = winner.Entries.Select(kind.Form).ToHashSet();
         var has = entries.Select(kind.Form).ToHashSet();
-        return new(record, kind, winner.Plugin, entries, merged, [.. has.Where(f => !had.Contains(f))], [.. had.Where(f => !has.Contains(f))]);
+        return new(
+            record, kind, winner.Plugin, entries, merged,
+            [.. entries.DistinctBy(kind.Form).Where(e => !had.Contains(kind.Form(e))).Select(e => new MergedEntry(kind.Form(e), Giver(chain, e)))],
+            [.. had.Where(f => !has.Contains(f)).Select(f => new MergedEntry(f, removedBy[f]))]);
     }
+
+    // entries equal by value may come from several plugins, so the one the merge took is told by reference
+    private static ModKey Giver(IReadOnlyList<MergeVersion<object>> chain, object entry) =>
+        chain.First(v => v.Entries.Contains(entry, ReferenceEqualityComparer.Instance)).Plugin;
 }

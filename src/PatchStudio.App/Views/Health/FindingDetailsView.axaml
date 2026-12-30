@@ -6,7 +6,6 @@ SPDX-License-Identifier: GPL-3.0-only
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:h="using:PatchStudio.Views.Health"
              xmlns:res="using:PatchStudio.Resources"
-             xmlns:sys="using:System"
              xmlns:vm="using:PatchStudio.ViewModels.Health"
              x:Class="PatchStudio.Views.Health.FindingDetailsView"
              x:DataType="vm:FindingItem">
@@ -32,16 +31,35 @@ SPDX-License-Identifier: GPL-3.0-only
       </WrapPanel>
       <SelectableTextBlock Classes="secondary" Text="{Binding Row.Place}" TextWrapping="Wrap" IsVisible="{Binding Row.Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <SelectableTextBlock Text="{Binding Row.Line}" FontFamily="monospace" TextWrapping="Wrap" IsVisible="{Binding Row.Line, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <ItemsControl Name="Subjects" ItemsSource="{Binding Row.Named}">
+      <ItemsControl Name="Subjects" ItemsSource="{Binding Row.Subjects}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="sys:String">
-            <DockPanel>
-              <TextBlock Text="•" Width="14" />
-              <SelectableTextBlock Text="{Binding}" TextWrapping="Wrap" />
-            </DockPanel>
+          <DataTemplate x:DataType="vm:SubjectRowViewModel">
+            <StackPanel>
+              <DockPanel>
+                <Button DockPanel.Dock="Left" Theme="{DynamicResource BorderlessButton}" Width="22" Padding="0" VerticalAlignment="Top" Click="ToggleClicked" IsVisible="{Binding HasDetails}"
+                        ToolTip.Tip="{x:Static res:Strings.HealthToggleDetails}" AutomationProperties.Name="{x:Static res:Strings.HealthToggleDetails}">
+                  <Panel>
+                    <TextBlock Text="▾" IsVisible="{Binding IsExpanded}" />
+                    <TextBlock Text="▸" IsVisible="{Binding !IsExpanded}" />
+                  </Panel>
+                </Button>
+                <TextBlock DockPanel.Dock="Left" Text="•" Width="22" TextAlignment="Center" IsVisible="{Binding !HasDetails}" />
+                <SelectableTextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
+              <ItemsControl ItemsSource="{Binding Details}" IsVisible="{Binding IsExpanded}" Margin="22,0,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DetailRow">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Left" Text="{Binding Mark}" Width="14" Classes.success="{Binding IsGain}" Classes.danger="{Binding IsLoss}" />
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

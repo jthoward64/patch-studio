@@ -118,19 +118,19 @@
     <value>{0} 需要 {1}，但它在其后加载。请将 {1} 移到 {0} 之上。</value>
   </data>
   <data name="CheckLinksName" xml:space="preserve">
-    <value>链接</value>
+    <value>未解析的引用</value>
   </data>
   <data name="CheckLinksDescription" xml:space="preserve">
-    <value>链接到任何活动 plugin 都没有的 record 的胜出 record</value>
+    <value>引用了加载顺序中不存在的记录的记录</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>所有胜出 record 上的链接均可解析。</value>
+    <value>所有记录的引用均可解析。</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
-    <value>部分胜出 record 链接到不存在的 record。</value>
+    <value>部分记录引用了加载顺序中不存在的记录。</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>胜出的记录链接到任何活动 plugin 都没有的 {0} 表单（{1}）：{2}。</value>
+    <value>有记录引用了 {0} 中在加载顺序里不存在的记录（{1}）。</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>已使用 {1} 个完整 plugin 槽位中的 {0} 个，{3} 个轻量 plugin 槽位中的 {2} 个。</value>
@@ -397,40 +397,40 @@
     <value>缺少 lodlite 插件</value>
   </data>
   <data name="CheckMergesName" xml:space="preserve">
-    <value>合并列表</value>
+    <value>等级列表和物品栏冲突</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>两个或更多 plugin 修改的等级列表、容器和 NPC 物品栏，其胜出的 plugin 漏掉了其他 plugin 添加或移除的内容</value>
+    <value>两个或更多 plugin 编辑的等级列表、容器和 NPC 物品栏，其中最后一个丢弃了其他 plugin 的更改</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
-    <value>两个或更多 plugin 修改的每个等级列表、容器和 NPC 物品栏都保留了各自添加或移除的内容。</value>
+    <value>每个等级列表、容器和 NPC 物品栏都保留了编辑它的所有 plugin 的更改。</value>
   </data>
   <data name="CheckMergesFound" xml:space="preserve">
-    <value>某些等级列表、容器或 NPC 物品栏中，一个 plugin 添加或移除的内容被胜出的另一个 plugin 丢掉了。</value>
+    <value>某些等级列表、容器或 NPC 物品栏因被后加载的 plugin 覆盖而丢失了更改。</value>
   </data>
   <data name="CheckMergesLayered" xml:space="preserve">
     <value>项目在合并列表图层中合并等级列表、容器和 NPC 物品栏。</value>
   </data>
   <data name="ListsUnmerged" xml:space="preserve">
-    <value>{0} 在其他 plugin 也修改的等级列表、容器或 NPC 物品栏中胜出，却漏掉了它们添加或移除的内容（{1}）。合并列表图层会像 Wrye Bash 一样合并它们。</value>
+    <value>{0} 覆盖了等级列表、容器或 NPC 物品栏，并丢弃了其他 plugin 的更改（{1}）。合并列表图层会像 Wrye Bash 一样合并它们。</value>
   </data>
   <data name="CheckRegressionsName" xml:space="preserve">
-    <value>被还原的字段</value>
+    <value>被还原的更改</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>下方 plugin 有意修改的字段被胜出的 plugin 还原为基础游戏值的记录，例如单元格的光照或音乐</value>
+    <value>先加载的 plugin 所做的更改被后加载的 plugin 还原为基础游戏值的记录，例如单元格的光照或音乐</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
-    <value>没有胜出的 plugin 还原下方 plugin 有意修改的字段。</value>
+    <value>没有 plugin 还原先加载的 plugin 的更改。</value>
   </data>
   <data name="CheckRegressionsFound" xml:space="preserve">
-    <value>有些胜出的 plugin 还原了下方 plugin 有意修改的字段。</value>
+    <value>有些 plugin 还原了先加载的 plugin 的更改。</value>
   </data>
   <data name="CheckRegressionsLayered" xml:space="preserve">
-    <value>项目在“恢复的字段”图层中恢复了胜出 plugin 还原的字段。</value>
+    <value>项目在“恢复的字段”图层中恢复了被还原的更改。</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} 胜出记录并还原了下方 plugin 有意修改的字段（{1}）：{2}。“恢复的字段”图层可将其恢复。</value>
+    <value>{0} 覆盖了记录，并将先加载的 plugin 的更改还原为基础游戏值（{1}）：{2}。“恢复的字段”图层可将其恢复。</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>NPC 脸部</value>

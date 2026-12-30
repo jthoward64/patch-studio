@@ -4950,6 +4950,30 @@
   <data name="HealthCopyList" xml:space="preserve">
     <value>Copiar _lista</value>
   </data>
+  <data name="HealthDetailDropped" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="HealthDetailKept" xml:space="preserve">
+    <value>{0}, quitado por {1}</value>
+  </data>
+  <data name="HealthDetailEntriesDiffer" xml:space="preserve">
+    <value>Los mismos objetos, con otros niveles, cantidades o ajustes de la lista</value>
+  </data>
+  <data name="HealthDetailFieldValue" xml:space="preserve">
+    <value>{0}: {1}, era {2} en {3}</value>
+  </data>
+  <data name="HealthDetailListField" xml:space="preserve">
+    <value>{0}: falta {1} (último en añadir: {2})</value>
+  </data>
+  <data name="HealthDetailField" xml:space="preserve">
+    <value>{0}: cambio de {1} revertido</value>
+  </data>
+  <data name="HealthDetailMissing" xml:space="preserve">
+    <value>Falta: {0}</value>
+  </data>
+  <data name="HealthToggleDetails" xml:space="preserve">
+    <value>Mostrar u ocultar detalles</value>
+  </data>
   <data name="HealthShowAll" xml:space="preserve">
     <value>Mostrar _todo</value>
   </data>

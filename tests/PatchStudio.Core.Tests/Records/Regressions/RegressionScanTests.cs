@@ -25,10 +25,14 @@ public sealed class RegressionScanTests
         var lower = Override("Lower.esp", hall, c => c.Music.SetTo(tune));
         var winner = Override("Winner.esp", hall, c => c.Name = "Great Hall");
 
-        var found = RegressionScan.Of(SetArmors.Data(tree, _base, lower, winner)).ShouldHaveSingleItem();
+        var data = SetArmors.Data(tree, _base, lower, winner);
+        var found = RegressionScan.Of(data).ShouldHaveSingleItem();
 
         (found.Record, found.Kind.RecordType, found.Winner).ShouldBe((hall.FormKey, "Cell", winner.ModKey));
         found.Fields.Select(f => (f.Field.Name, f.Setter)).ShouldBe([("Music", lower.ModKey)]);
+        var told = new ProjectSession(data, Project.Of([]), "", []).Modlist.Regressions().ShouldHaveSingleItem().Fields.ShouldHaveSingleItem();
+        told.Now.ShouldBeNull();
+        told.Restored.ShouldBe(tune.FormKey);
     }
 
     [Fact]

@@ -14,14 +14,15 @@ internal static class RestoredFieldText
 {
     public static string Label(RestoreCandidate candidate) => FieldNames.Of(candidate.Pick.Field);
 
-    /// <summary>A value as <see cref="RestoreCandidate"/> holds it.</summary>
-    public static string Value(object? value) => value switch
+    /// <param name="value">A value as <see cref="RestoreCandidate"/> holds it.</param>
+    /// <param name="formName">A form's name; its FormKey when null.</param>
+    public static string Value(object? value, Func<FormKey, string>? formName = null) => value switch
     {
         null => Strings.RestoredFieldsEmpty,
         bool on => on ? Strings.RestoredFieldsOn : Strings.RestoredFieldsOff,
-        FormKey form => form.ToString(),
+        FormKey form => formName?.Invoke(form) ?? form.ToString(),
         string text => text,
-        IEnumerable list => list.Cast<object?>().ToList() is { Count: > 0 } items ? Punctuation.List(items.Select(Value)) : Strings.RestoredFieldsEmpty,
+        IEnumerable list => list.Cast<object?>().ToList() is { Count: > 0 } items ? Punctuation.List(items.Select(i => Value(i, formName))) : Strings.RestoredFieldsEmpty,
         IFormattable number => number.ToString(null, CultureInfo.CurrentCulture),
         _ => Strings.RestoredFieldsOwnValues,
     };

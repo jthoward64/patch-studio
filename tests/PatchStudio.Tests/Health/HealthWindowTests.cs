@@ -4,9 +4,11 @@
 using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Mutagen.Bethesda;
+using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
 using PatchStudio.Core.Projects;
@@ -140,6 +142,44 @@ public sealed class HealthWindowTests
         await Ui.Until(() => running.Progress == CheckProgress.None, "the check done").ConfigureAwait(true);
         Settle();
         spinner.IsEffectivelyVisible.ShouldBeFalse();
+        main.Close();
+        errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task ASubjectsDetailsShowUnderItUntilHiddenAndTheSearchFindsThem() => Headless.Run(async () =>
+    {
+        using var game = Game();
+        var culprit = new ModSubject("Culprit");
+        var form = FormKey.Factory("000ABC:Missing.esp");
+        var lost = new Finding(HealthLevel.Warning, "lost", new PatcherText("Lost"), [culprit, new ModSubject("Bystander")])
+        {
+            Details = [new EntryDropped(culprit, form, ModKey.FromFileName("Adds.esp")), new EntryKept(culprit, form, ModKey.FromFileName("Takes.esp"))],
+        };
+        using var project = Open(game, new FakeCheck("c", true, _ => new("t", [lost, Finding(HealthLevel.Warning, "lost", "other")])));
+        var main = Show(project);
+        using var errors = Views.BindingErrors.Capture();
+        var window = await OpenAsync(project, main, 1).ConfigureAwait(true);
+        var list = project.Health.List;
+        list.Search = "adds.esp";
+        Settle();
+        list.Selected = list.Items.OfType<FindingItem>().ShouldHaveSingleItem();
+        Settle();
+        var details = window.FindControl<ContentControl>("Details")!;
+        string[] Shown() => [.. details.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)).Select(t => t.Text!)];
+        string[] lines = [$"{form} from Adds.esp", $"{form}, removed by Takes.esp"];
+        Shown().Where(t => lines.Contains(t)).ShouldBe(lines);
+        var mark = details.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Text is "+" or "-").ToList();
+        mark.Select(t => (t.Text, t.Classes.Contains("success"), t.Classes.Contains("danger"))).ShouldBe([("+", true, false), ("-", false, true)]);
+
+        var toggle = details.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && b.DataContext is SubjectRowViewModel);
+        toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle();
+        Shown().ShouldNotContain(lines[0]);
+        Shown().ShouldContain("Culprit");
+        toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Settle();
+        Shown().Where(t => lines.Contains(t)).ShouldBe(lines);
         main.Close();
         errors.Logged.ShouldBeEmpty();
     });

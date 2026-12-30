@@ -21,7 +21,7 @@ internal static class InventoryMerge
     /// <summary>The merged entries: the winner's, then each plugin's changes in load order.</summary>
     /// <param name="chain">The versions in load order, the origin first.</param>
     /// <param name="form">The form an entry gives.</param>
-    public static IReadOnlyList<T> Of<T>(IReadOnlyList<MergeVersion<T>> chain, Func<T, FormKey> form)
+    public static MergeResult<T> Of<T>(IReadOnlyList<MergeVersion<T>> chain, Func<T, FormKey> form)
         where T : notnull
     {
         ArgumentNullException.ThrowIfNull(chain);
@@ -40,7 +40,18 @@ internal static class InventoryMerge
                 deltas.Add(kept);
             }
         }
-        return deltas.Aggregate(chain[^1].Entries.ToList(), (entries, delta) => Apply(delta, entries, form));
+        var merged = chain[^1].Entries.ToList();
+        Dictionary<FormKey, ModKey> removedBy = [];
+        foreach (var delta in deltas)
+        {
+            var applied = Apply(delta, merged, form);
+            foreach (var gone in merged.Select(form).Except(applied.Select(form)))
+            {
+                removedBy[gone] = delta.From;
+            }
+            merged = applied;
+        }
+        return new(merged, removedBy);
     }
 
     private static (List<T> Removed, List<(T, int)> Added, List<(T, T)> Changed) Diff<T>(List<T> master, IReadOnlyList<T> mod, Func<T, FormKey> form)

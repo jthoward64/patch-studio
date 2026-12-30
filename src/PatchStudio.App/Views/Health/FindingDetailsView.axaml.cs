@@ -13,6 +13,14 @@ internal sealed partial class FindingDetailsView : UserControl
 {
     public FindingDetailsView() => InitializeComponent();
 
+    private void ToggleClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SubjectRowViewModel row })
+        {
+            row.IsExpanded = !row.IsExpanded;
+        }
+    }
+
     private async void CopyListClicked(object? sender, RoutedEventArgs e)
     {
         if (DataContext is FindingItem { Row.SubjectList: { } list } && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)

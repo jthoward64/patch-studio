@@ -118,19 +118,19 @@
     <value>{0} needs {1}, which loads after it. Move {1} above {0}.</value>
   </data>
   <data name="CheckLinksName" xml:space="preserve">
-    <value>Links</value>
+    <value>Unresolved References</value>
   </data>
   <data name="CheckLinksDescription" xml:space="preserve">
-    <value>Winning records that link to records no active plugin gives</value>
+    <value>Records that reference records missing from the load order</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Every link on a winning record resolves.</value>
+    <value>Every record's references resolve.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
-    <value>Some winning records link to records that are not there.</value>
+    <value>Some records reference records missing from the load order.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Winning records link to forms of {0} that no active plugin gives ({1}): {2}.</value>
+    <value>Records reference records from {0} that don't exist in the load order ({1}).</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} of {1} full and {2} of {3} light plugin slots used.</value>
@@ -400,40 +400,40 @@
     <value>No lodlite Plugin</value>
   </data>
   <data name="CheckMergesName" xml:space="preserve">
-    <value>Merged Lists</value>
+    <value>Leveled List and Inventory Conflicts</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>Leveled lists, containers and NPC inventories that two or more plugins change, whose winning plugin leaves out what the others add or take out</value>
+    <value>Leveled lists, containers and NPC inventories two or more plugins edit, where the last one drops the others' changes</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
-    <value>Every leveled list, container and NPC inventory two or more plugins change keeps what each of them adds or takes out.</value>
+    <value>Every leveled list, container and NPC inventory keeps the changes of each plugin that edits it.</value>
   </data>
   <data name="CheckMergesFound" xml:space="preserve">
-    <value>Some leveled lists, containers or NPC inventories lose what one plugin adds or takes out to another that wins them.</value>
+    <value>Some leveled lists, containers or NPC inventories lose changes because a later plugin overrides them.</value>
   </data>
   <data name="CheckMergesLayered" xml:space="preserve">
     <value>The project merges leveled lists, containers and NPC inventories in a Merged Lists layer.</value>
   </data>
   <data name="ListsUnmerged" xml:space="preserve">
-    <value>{0} wins leveled lists, containers or NPC inventories other plugins also change, without what they add or take out ({1}). A Merged Lists layer merges them as Wrye Bash does.</value>
+    <value>{0} overrides leveled lists, containers or NPC inventories and drops other plugins' changes ({1}). A Merged Lists layer combines them as Wrye Bash does.</value>
   </data>
   <data name="CheckRegressionsName" xml:space="preserve">
-    <value>Fields Put Back</value>
+    <value>Reverted Changes</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Records whose winning plugin puts a field back to the base game's value after a lower plugin changed it on purpose, such as a cell's lighting or music</value>
+    <value>Records where a later plugin reverts an earlier plugin's change to the base game's value, such as a cell's lighting or music</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
-    <value>No winning plugin puts back a field a lower plugin changed on purpose.</value>
+    <value>No plugin reverts an earlier plugin's changes.</value>
   </data>
   <data name="CheckRegressionsFound" xml:space="preserve">
-    <value>Some winning plugins put back fields that lower plugins changed on purpose.</value>
+    <value>Some plugins revert earlier plugins' changes.</value>
   </data>
   <data name="CheckRegressionsLayered" xml:space="preserve">
-    <value>The project gives back the fields winning plugins put back in a Restored Fields layer.</value>
+    <value>The project restores reverted changes in a Restored Fields layer.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} wins records and puts back fields lower plugins changed on purpose ({1}): {2}. A Restored Fields layer gives them back.</value>
+    <value>{0} overrides records and reverts earlier plugins' changes to the base game's values ({1}): {2}. A Restored Fields layer restores them.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>NPC Faces</value>

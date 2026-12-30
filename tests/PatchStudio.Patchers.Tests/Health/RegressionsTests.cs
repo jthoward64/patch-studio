@@ -26,19 +26,25 @@ public sealed class RegressionsTests
     ];
 
     [Fact]
-    public void EachWinningPluginIsAWarningNamingTheFieldsItPutsBackOnceAndOfferingARestoredFieldsLayer()
+    public void EachWinningPluginIsAWarningNamingTheFieldsItRevertsOnceAndOfferingARestoredFieldsLayer()
     {
         var result = Run(Regressed, null);
 
-        result.Text.ShouldBe("Some winning plugins put back fields that lower plugins changed on purpose.");
+        result.Text.ShouldBe("Some plugins revert earlier plugins' changes.");
         result.Findings.Select(f => (f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
         [
-            ("FieldsRegressed", "Patch.esp wins records and puts back fields lower plugins changed on purpose (2): Music, Public area, Regions. A Restored Fields layer gives them back.",
+            ("FieldsRegressed", "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (2): Music, Public area, Regions. A Restored Fields layer restores them.",
                 new AddGeneratedLayer(GeneratorKind.RestoredFields)),
-            ("FieldsRegressed", "Other.esp wins records and puts back fields lower plugins changed on purpose (1): SomethingNew. A Restored Fields layer gives them back.",
+            ("FieldsRegressed", "Other.esp overrides records and reverts earlier plugins' changes to the base game's values (1): SomethingNew. A Restored Fields layer restores them.",
                 new AddGeneratedLayer(GeneratorKind.RestoredFields)),
         ]);
         result.Findings[0].Subjects.ShouldBe([new PluginSubject(Patch), new RecordSubject(new FormKey(Base, 0x10), "Cell"), new RecordSubject(new FormKey(Base, 0x11), "Cell")]);
+        var (first, second) = (new RecordSubject(new FormKey(Base, 0x10), "Cell"), new RecordSubject(new FormKey(Base, 0x11), "Cell"));
+        result.Findings[0].Details.ShouldBe(
+        [
+            new FieldReverted(first, new("Music", "Music", Lower)), new FieldReverted(first, new("PublicArea", "Public area", Lower)),
+            new FieldReverted(second, new("Music", "Music", Lower)), new FieldReverted(second, new("Regions", "Regions", Lower)),
+        ]);
     }
 
     [Fact]
@@ -48,8 +54,8 @@ public sealed class RegressionsTests
 
         result.Findings.Select(f => (f.Level, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
-            (HealthLevel.Warning, "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Music. A Restored Fields layer gives them back."),
-            (HealthLevel.Info, "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Regions. A Restored Fields layer gives them back."),
+            (HealthLevel.Warning, "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (1): Music. A Restored Fields layer restores them."),
+            (HealthLevel.Info, "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (1): Regions. A Restored Fields layer restores them."),
         ]);
         Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Regions", "Regions", Other, Tagged: false)])], null).Level.ShouldBe(HealthLevel.Info);
     }
@@ -61,18 +67,18 @@ public sealed class RegressionsTests
         var result = Run([new(new FormKey(Base, 0x10), "Cell", Patch, [.. fields.Select(f => new RegressedField(f, f, Lower))])], null);
 
         ((PatcherText)result.Findings.Single().Problem).Text.ShouldBe(
-            "Patch.esp wins records and puts back fields lower plugins changed on purpose (1): Music, Regions, Water, Lighting, Location and 2 more. A Restored Fields layer gives them back.");
+            "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (1): Music, Regions, Water, Lighting, Location and 2 more. A Restored Fields layer restores them.");
     }
 
     [Fact]
     public void AnEnabledRestoredFieldsLayerQuietsItAndWithNothingFoundItIsOk()
     {
         var layered = Run(Regressed, [new ProjectLayer("r", "Restored Fields", "esp", true, GeneratorKind.RestoredFields)]);
-        (layered.Findings.Count, layered.Text).ShouldBe((0, "The project gives back the fields winning plugins put back in a Restored Fields layer."));
+        (layered.Findings.Count, layered.Text).ShouldBe((0, "The project restores reverted changes in a Restored Fields layer."));
         Run(Regressed, [new ProjectLayer("m", "Merged Lists", "esp", true, GeneratorKind.MergedLists)]).Findings.Count.ShouldBe(2);
 
         var clean = Run([], []);
-        (clean.Findings.Count, clean.Text).ShouldBe((0, "No winning plugin puts back a field a lower plugin changed on purpose."));
+        (clean.Findings.Count, clean.Text).ShouldBe((0, "No plugin reverts an earlier plugin's changes."));
     }
 
     private static HealthResult Run(IReadOnlyList<RegressedRecord> regressed, IReadOnlyList<ProjectLayer>? layers)

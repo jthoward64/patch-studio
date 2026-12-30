@@ -17,7 +17,7 @@ public sealed class LinksTests
     private static readonly ModKey Gone = ModKey.FromFileName("Gone.esp");
 
     [Fact]
-    public void EachTargetPluginIsOneWarningCountingItsRecordsOnceAndNamingTheFirstFiveForms()
+    public void EachTargetPluginIsOneWarningCountingItsRecordsOnceAndGivingEachRecordTheFormsItLacks()
     {
         var first = new FormKey(Mod, 0x801);
         var second = new FormKey(Mod, 0x802);
@@ -31,15 +31,17 @@ public sealed class LinksTests
 
         var result = Run(links);
 
-        result.Text.ShouldBe("Some winning records link to records that are not there.");
+        result.Text.ShouldBe("Some records reference records missing from the load order.");
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
         [
             (HealthLevel.Warning, "Unresolved",
-                "Winning records link to forms of Skyrim.esm that no active plugin gives (2): 000900:Skyrim.esm, 000901:Skyrim.esm, 000A00:Skyrim.esm, 000A01:Skyrim.esm, 000A02:Skyrim.esm and 2 more.",
+                "Records reference records from Skyrim.esm that don't exist in the load order (2).",
                 null),
-            (HealthLevel.Warning, "Unresolved", "Winning records link to forms of Gone.esp that no active plugin gives (1): 000800:Gone.esp.", null),
+            (HealthLevel.Warning, "Unresolved", "Records reference records from Gone.esp that don't exist in the load order (1).", null),
         ]);
         result.Findings[0].Subjects.ShouldBe([new PluginSubject(Base), new RecordSubject(first, "Armor"), new RecordSubject(second, "Weapon")]);
+        result.Findings[0].Details.ShouldBe(links.Take(7).Select(l => new TargetMissing(new RecordSubject(l.Record, l.RecordType), l.Target)));
+        result.Findings[1].Details.ShouldBe([new TargetMissing(new RecordSubject(second, "Weapon"), new FormKey(Gone, 0x800))]);
         Run([]).Findings.ShouldBeEmpty();
     }
 

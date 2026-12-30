@@ -4950,6 +4950,30 @@
   <data name="HealthCopyList" xml:space="preserve">
     <value>Коп_ировать список</value>
   </data>
+  <data name="HealthDetailDropped" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="HealthDetailKept" xml:space="preserve">
+    <value>{0}, убрано в {1}</value>
+  </data>
+  <data name="HealthDetailEntriesDiffer" xml:space="preserve">
+    <value>Те же предметы, но с другими уровнями, количеством или настройками списка</value>
+  </data>
+  <data name="HealthDetailFieldValue" xml:space="preserve">
+    <value>{0}: {1}, было {2} в {3}</value>
+  </data>
+  <data name="HealthDetailListField" xml:space="preserve">
+    <value>{0}: не хватает {1} (последнее добавление: {2})</value>
+  </data>
+  <data name="HealthDetailField" xml:space="preserve">
+    <value>{0}: изменение из {1} отменено</value>
+  </data>
+  <data name="HealthDetailMissing" xml:space="preserve">
+    <value>Отсутствует: {0}</value>
+  </data>
+  <data name="HealthToggleDetails" xml:space="preserve">
+    <value>Показать или скрыть подробности</value>
+  </data>
   <data name="HealthShowAll" xml:space="preserve">
     <value>_Показать все</value>
   </data>

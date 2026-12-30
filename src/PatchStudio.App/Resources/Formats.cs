@@ -546,6 +546,12 @@ internal static class Formats
     public static readonly CompositeFormat ProblemRecordGone = CompositeFormat.Parse(Strings.ProblemRecordGone);
     public static readonly CompositeFormat ProblemCannotCreate = CompositeFormat.Parse(Strings.ProblemCannotCreate);
     public static readonly CompositeFormat HealthOnlyLayer = CompositeFormat.Parse(Strings.HealthOnlyLayer);
+    public static readonly CompositeFormat HealthDetailDropped = CompositeFormat.Parse(Strings.HealthDetailDropped);
+    public static readonly CompositeFormat HealthDetailKept = CompositeFormat.Parse(Strings.HealthDetailKept);
+    public static readonly CompositeFormat HealthDetailFieldValue = CompositeFormat.Parse(Strings.HealthDetailFieldValue);
+    public static readonly CompositeFormat HealthDetailListField = CompositeFormat.Parse(Strings.HealthDetailListField);
+    public static readonly CompositeFormat HealthDetailField = CompositeFormat.Parse(Strings.HealthDetailField);
+    public static readonly CompositeFormat HealthDetailMissing = CompositeFormat.Parse(Strings.HealthDetailMissing);
     public static readonly CompositeFormat HealthAcknowledgeAll = CompositeFormat.Parse(Strings.HealthAcknowledgeAll);
 
     public static readonly CompositeFormat HealthUnusedCheck = CompositeFormat.Parse(Strings.HealthUnusedCheck);

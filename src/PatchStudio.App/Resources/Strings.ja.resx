@@ -4950,6 +4950,30 @@
   <data name="HealthCopyList" xml:space="preserve">
     <value>リストをコピー(_L)</value>
   </data>
+  <data name="HealthDetailDropped" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="HealthDetailKept" xml:space="preserve">
+    <value>{0}（{1} が削除）</value>
+  </data>
+  <data name="HealthDetailEntriesDiffer" xml:space="preserve">
+    <value>アイテムは同じですが、レベル、個数、リストの設定が異なります</value>
+  </data>
+  <data name="HealthDetailFieldValue" xml:space="preserve">
+    <value>{0}：{1}（{3} では {2}）</value>
+  </data>
+  <data name="HealthDetailListField" xml:space="preserve">
+    <value>{0}：{1} がありません（最後に追加したのは {2}）</value>
+  </data>
+  <data name="HealthDetailField" xml:space="preserve">
+    <value>{0}：{1} の変更が元に戻されています</value>
+  </data>
+  <data name="HealthDetailMissing" xml:space="preserve">
+    <value>見つかりません：{0}</value>
+  </data>
+  <data name="HealthToggleDetails" xml:space="preserve">
+    <value>詳細の表示を切り替え</value>
+  </data>
   <data name="HealthShowAll" xml:space="preserve">
     <value>すべて表示(_A)</value>
   </data>

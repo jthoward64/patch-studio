@@ -118,19 +118,19 @@
     <value>{0} benötigt {1}, das danach geladen wird. Verschieben Sie {1} über {0}.</value>
   </data>
   <data name="CheckLinksName" xml:space="preserve">
-    <value>Verknüpfungen</value>
+    <value>Nicht aufgelöste Verweise</value>
   </data>
   <data name="CheckLinksDescription" xml:space="preserve">
-    <value>Gewinnende Records, die auf Records verweisen, die kein aktives Plugin liefert</value>
+    <value>Datensätze, die auf Datensätze verweisen, die in der Ladereihenfolge fehlen</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Alle Verknüpfungen gewinnender Records lassen sich auflösen.</value>
+    <value>Alle Verweise der Datensätze lassen sich auflösen.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
-    <value>Einige gewinnende Records verweisen auf Records, die es nicht gibt.</value>
+    <value>Einige Datensätze verweisen auf Datensätze, die in der Ladereihenfolge fehlen.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Gewinnende Datensätze verweisen auf Formulare von {0}, die kein aktives Plugin liefert ({1}): {2}.</value>
+    <value>Datensätze verweisen auf Datensätze aus {0}, die es in der Ladereihenfolge nicht gibt ({1}).</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} von {1} vollen und {2} von {3} leichten Plugin-Plätzen belegt.</value>
@@ -397,40 +397,40 @@
     <value>Kein lodlite-Plugin</value>
   </data>
   <data name="CheckMergesName" xml:space="preserve">
-    <value>Zusammengeführte Listen</value>
+    <value>Konflikte bei Levellisten und Inventaren</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>Levellisten, Behälter und NPC-Inventare, die zwei oder mehr Plugins ändern und deren gewinnendes Plugin auslässt, was die anderen hinzufügen oder entfernen</value>
+    <value>Levellisten, Behälter und NPC-Inventare, die zwei oder mehr Plugins bearbeiten und bei denen das letzte die Änderungen der anderen verwirft</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
-    <value>Jede Levelliste, jeder Behälter und jedes NPC-Inventar, das zwei oder mehr Plugins ändern, behält, was jedes davon hinzufügt oder entfernt.</value>
+    <value>Jede Levelliste, jeder Behälter und jedes NPC-Inventar behält die Änderungen aller Plugins, die sie bearbeiten.</value>
   </data>
   <data name="CheckMergesFound" xml:space="preserve">
-    <value>Einige Levellisten, Behälter oder NPC-Inventare verlieren, was ein Plugin hinzufügt oder entfernt, an ein anderes, das gewinnt.</value>
+    <value>Einige Levellisten, Behälter oder NPC-Inventare verlieren Änderungen, weil ein späteres Plugin sie überschreibt.</value>
   </data>
   <data name="CheckMergesLayered" xml:space="preserve">
     <value>Das Projekt führt Levellisten, Behälter und NPC-Inventare in einer Ebene für zusammengeführte Listen zusammen.</value>
   </data>
   <data name="ListsUnmerged" xml:space="preserve">
-    <value>{0} gewinnt Levellisten, Behälter oder NPC-Inventare, die auch andere Plugins ändern, ohne das, was diese hinzufügen oder entfernen ({1}). Eine Ebene für zusammengeführte Listen führt sie wie Wrye Bash zusammen.</value>
+    <value>{0} überschreibt Levellisten, Behälter oder NPC-Inventare und verwirft die Änderungen anderer Plugins ({1}). Eine Ebene für zusammengeführte Listen führt sie wie Wrye Bash zusammen.</value>
   </data>
   <data name="CheckRegressionsName" xml:space="preserve">
-    <value>Zurückgesetzte Felder</value>
+    <value>Rückgängig gemachte Änderungen</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Datensätze, deren gewinnendes Plugin ein Feld auf den Wert des Grundspiels zurücksetzt, nachdem ein tieferes Plugin es absichtlich geändert hat, etwa die Beleuchtung oder Musik einer Zelle</value>
+    <value>Datensätze, bei denen ein späteres Plugin die Änderung eines früheren auf den Wert des Grundspiels zurücksetzt, etwa die Beleuchtung oder Musik einer Zelle</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
-    <value>Kein gewinnendes Plugin setzt ein Feld zurück, das ein tieferes Plugin absichtlich geändert hat.</value>
+    <value>Kein Plugin macht Änderungen eines früheren Plugins rückgängig.</value>
   </data>
   <data name="CheckRegressionsFound" xml:space="preserve">
-    <value>Einige gewinnende Plugins setzen Felder zurück, die tiefere Plugins absichtlich geändert haben.</value>
+    <value>Einige Plugins machen Änderungen früherer Plugins rückgängig.</value>
   </data>
   <data name="CheckRegressionsLayered" xml:space="preserve">
-    <value>Das Projekt gibt die von gewinnenden Plugins zurückgesetzten Felder in einer Ebene „Wiederhergestellte Felder“ zurück.</value>
+    <value>Das Projekt stellt rückgängig gemachte Änderungen in einer Ebene „Wiederhergestellte Felder“ wieder her.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} gewinnt Datensätze und setzt Felder zurück, die tiefere Plugins absichtlich geändert haben ({1}): {2}. Eine Ebene „Wiederhergestellte Felder“ gibt sie zurück.</value>
+    <value>{0} überschreibt Datensätze und setzt Änderungen früherer Plugins auf die Werte des Grundspiels zurück ({1}): {2}. Eine Ebene „Wiederhergestellte Felder“ stellt sie wieder her.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>NPC-Gesichter</value>

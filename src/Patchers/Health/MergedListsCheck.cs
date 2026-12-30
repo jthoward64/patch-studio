@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
 using PatchStudio.Contract.Projects;
 
@@ -19,5 +20,10 @@ internal sealed class MergedListsCheck : IHealthCheck
 
     public HealthResult Run(HealthAsk ask) => Findings.Run(
         ask, () => ask.Modlist.MergedLists(), m => m.Winner, m => new RecordSubject(m.Record, m.RecordType),
-        (winner, lists) => Strings.FormatListsUnmerged(winner.FileName.String, lists.Count));
+        (winner, lists) => Strings.FormatListsUnmerged(winner.FileName.String, lists.Count), Details);
+
+    private static IEnumerable<SubjectDetail> Details(MergedList list, RecordSubject record) =>
+        list.Added.Count + list.Removed.Count == 0
+            ? [new EntriesDiffer(record)]
+            : [.. list.Added.Select(e => new EntryDropped(record, e.Form, e.Plugin)), .. list.Removed.Select(e => new EntryKept(record, e.Form, e.Plugin))];
 }

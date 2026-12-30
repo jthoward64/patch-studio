@@ -13,9 +13,13 @@ namespace PatchStudio.Contract.Health;
 /// <param name="Action">What fixes it; null when nothing the host can do does.</param>
 public sealed record Finding(HealthLevel Level, string Code, Problem Problem, IReadOnlyList<Subject> Subjects, FindingAction? Action = null)
 {
+    /// <summary>What is wrong with each subject, for those with more to say than their name.</summary>
+    public IReadOnlyList<SubjectDetail> Details { get; init; } = [];
+
     /// <inheritdoc/>
     public bool Equals(Finding? other) =>
-        other is not null && Level == other.Level && Code == other.Code && Problem.Equals(other.Problem) && Subjects.SequenceEqual(other.Subjects) && Equals(Action, other.Action);
+        other is not null && Level == other.Level && Code == other.Code && Problem.Equals(other.Problem) && Subjects.SequenceEqual(other.Subjects) && Equals(Action, other.Action)
+        && Details.SequenceEqual(other.Details);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Level, Code, Problem, Subjects.Count, Action);

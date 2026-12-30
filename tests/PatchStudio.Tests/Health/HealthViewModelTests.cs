@@ -100,6 +100,32 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
+    public Task AnAcknowledgedFindingStaysSoWhenOnlyItsDetailsChange() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var plain = game.Mod("Armory").Armors.AddNew("Plain");
+        var about = new RecordSubject(plain.FormKey, "Armor");
+        var plugin = ModKey.FromFileName("First.esp");
+        var check = new FakeCheck("asked", live: false, _ => new HealthResult("One", [
+            new Finding(HealthLevel.Warning, "lost", new PatcherText("Lost"), [about]) { Details = [new EntryDropped(about, plain.FormKey, plugin)] }]));
+        using var project = ProjectSetup.Open(game.Write(), patchers: [new FakePatcher("p", [], checks: [check])]);
+        var health = project.Health;
+        await Ui.Until(() => health.Checks.Count == 1, "the check listed", () => health.Message ?? "").ConfigureAwait(true);
+        async Task<FindingRowViewModel> RunAsync(string listed)
+        {
+            await health.Run.Execute(health.Checks[0]).ToTask().ConfigureAwait(true);
+            await Ui.Until(() => health.Checks[0].Findings is [{ SubjectList: var list }] && list == listed, listed, () => health.Message ?? "").ConfigureAwait(true);
+            return health.Checks[0].Findings[0];
+        }
+        await health.Acknowledge.Execute(await RunAsync("Plain\n  + Plain from First.esp").ConfigureAwait(true)).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => health.Checks[0].Findings[0].IsAcknowledged, "the finding acknowledged").ConfigureAwait(true);
+
+        plugin = ModKey.FromFileName("Second.esp");
+
+        (await RunAsync("Plain\n  + Plain from Second.esp").ConfigureAwait(true)).IsAcknowledged.ShouldBeTrue();
+    });
+
+    [Fact]
     public Task ARuleNamingARecordTheModlistLacksIsARulesFindingWhoseFixTakesTheRuleOut() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();
@@ -163,7 +189,7 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Links()!.Findings.Count == 1, "the record's finding", () => health.Message ?? "").ConfigureAwait(true);
 
         var row = Links()!.Findings[0];
-        (Links()!.Glyph, row.Text, row.SubjectList).ShouldBe(("⚠", $"Winning records link to forms of Skyrim.esm that no active plugin gives (1): {gone}.", "Skyrim.esm\nPlain"));
+        (Links()!.Glyph, row.Text, row.SubjectList).ShouldBe(("⚠", "Records reference records from Skyrim.esm that don't exist in the load order (1).", $"Skyrim.esm\nPlain\n  • Missing: {gone}"));
         row.Finding.Action.ShouldBeNull();
     });
 
@@ -480,6 +506,7 @@ public sealed class HealthViewModelTests
         var finding = Merges()!.Findings.Single().Finding;
         (finding.Code, finding.Action).ShouldBe(("ListsUnmerged", new AddGeneratedLayer(Contract.Projects.GeneratorKind.MergedLists)));
         finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(list.FormKey, "LeveledItem")]);
+        Merges()!.Findings.Single().SubjectList.ShouldBe("Winner.esp\nLoot\n  + C from Lower.esp");
         await health.CarryOut.Execute(Merges()!.Findings.Single()).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Settings is DerivedSettings { Kind: DerivedLayer.MergedLists } && l.Run is not null), "the Merged Lists layer built", () => string.Join("; ", project.Problems)).ConfigureAwait(true);
 
@@ -516,12 +543,13 @@ public sealed class HealthViewModelTests
         CheckRowViewModel? Regressions() => health.Checks.FirstOrDefault(r => r.Name == "health:regressions");
         await Ui.Until(() => Regressions() is not null, "the regressions check", () => health.Message ?? "").ConfigureAwait(true);
         await health.Run.Execute(Regressions()!).ToTask().ConfigureAwait(true);
-        await Ui.Until(() => Regressions()!.Findings.Count == 1, "the cell Winner.esp puts back", () => health.Message ?? "").ConfigureAwait(true);
+        await Ui.Until(() => Regressions()!.Findings.Count == 1, "the cell Winner.esp reverts", () => health.Message ?? "").ConfigureAwait(true);
 
         var finding = Regressions()!.Findings.Single().Finding;
         (finding.Code, finding.Level, finding.Action).ShouldBe(("FieldsRegressed", HealthLevel.Info, new AddGeneratedLayer(Contract.Projects.GeneratorKind.RestoredFields)));
         (Regressions()!.Glyph, health.Worst, health.IsOk).ShouldBe(("ℹ", HealthLevel.Ok, true));
         finding.Subjects.ShouldBe([new PluginSubject(winner.ModKey), new RecordSubject(hall.FormKey, "Cell")]);
+        Regressions()!.Findings.Single().SubjectList.ShouldBe("Winner.esp\nGreat Hall\n  • Music: none, was Tune in Lower.esp");
         List<(bool? On, string Glyph, string Now, string Restored)> offered = [];
         using var picking = project.AskRestoredFields.RegisterHandler(context =>
         {

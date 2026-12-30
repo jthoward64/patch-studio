@@ -10,6 +10,6 @@ namespace PatchStudio.Contract;
 /// <param name="Record">The record.</param>
 /// <param name="RecordType">The record's type's name, such as <c>LeveledItem</c>.</param>
 /// <param name="Winner">The plugin whose version the load order uses.</param>
-/// <param name="Added">The forms the merge gives that the winner does not.</param>
-/// <param name="Removed">The forms the winner gives that the merge does not.</param>
-public sealed record MergedList(FormKey Record, string RecordType, ModKey Winner, IReadOnlyList<FormKey> Added, IReadOnlyList<FormKey> Removed);
+/// <param name="Added">The forms the merge gives that the winner does not, each with the plugin giving it.</param>
+/// <param name="Removed">The forms the winner gives that the merge does not, each with the plugin taking it out.</param>
+public sealed record MergedList(FormKey Record, string RecordType, ModKey Winner, IReadOnlyList<MergedEntry> Added, IReadOnlyList<MergedEntry> Removed);

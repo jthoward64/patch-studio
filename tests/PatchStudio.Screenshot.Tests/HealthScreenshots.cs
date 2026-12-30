@@ -67,4 +67,37 @@ public sealed class HealthScreenshots
         gate.Release();
         window.Close();
     });
+
+    [Theory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public Task AFindingWithDetailsUnderItsRecords(string theme) => Headless.Run(async () =>
+    {
+        Shots.Folder();
+        using var game = Armory.Write();
+        static FormKey Form(uint id) => new(ModKey.FromFileName("Loot.esp"), id);
+        static ModKey Plugin(string name) => ModKey.FromFileName(name);
+        FileSubject bandit = new("LootBanditWeapon15"), chest = new("TreasBanditChest"), boss = new("LItemBanditBossSword"), hall = new("WhiterunDragonsreach");
+        var lost = new Finding(HealthLevel.Warning, "lost", new PatcherText("Loot.esp overrides records and drops other plugins' changes (4)."), [new PluginSubject(Plugin("Loot.esp")), bandit, chest, boss, hall])
+        {
+            Details =
+            [
+                new EntryDropped(bandit, Form(0x801), Plugin("Immersive Weapons.esp")), new EntryDropped(bandit, Form(0x802), Plugin("Heavy Armory.esp")),
+                new EntryKept(bandit, Form(0x803), Plugin("Unleveled Loot.esp")), new EntriesDiffer(chest),
+                new FieldReverted(hall, new("Music", "Music", Plugin("Lighting Overhaul.esp"), Restored: Form(0x804))),
+                new FieldReverted(hall, new("Regions", "Regions", Plugin("A Weather Mod With a Long Name.esp"), Restored: new List<object?> { Form(0x805), Form(0x806), Form(0x807) })),
+            ],
+        };
+        using var project = ProjectSetup.Open(game.Write(), patchers: [new FakePatcher("p", [], checks: [new FakeCheck("Conflicts", true, _ => new("Some changes are lost.", [lost]))])]);
+        var health = project.Health;
+        await Ui.Until(() => health.Checks.Count == 1, "the check").ConfigureAwait(true);
+        await health.Open.Execute(null).ToTask().ConfigureAwait(true);
+        var window = new HealthWindow(health) { RequestedThemeVariant = Shots.Theme(theme) };
+        window.Show();
+        health.List.Selected = health.List.Items.OfType<FindingItem>().Single();
+        health.Checks[0].Findings[0].Subjects[2].IsExpanded = false;
+        await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
+        Shots.Save(window, $"health-details-{theme}");
+        window.Close();
+    });
 }

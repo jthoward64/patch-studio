@@ -8,6 +8,9 @@ Each check lists its findings, grouped by kind. Select one to read about it. Som
 as **Open Record** or **Move Layer**. **Select Records** selects the records it is about. **Copy List** copies what is
 listed.
 
+Some findings list what is wrong with each record under its name, such as the items a leveled list is missing and the
+plugin that added them. Click the arrow beside a record to hide or show this.
+
 A mark beside a layer in the [Layers](layers.md) panel means there are findings about it. Click it to list only those,
 and **Show All** to see the rest again.
 
@@ -22,8 +25,8 @@ These checks run when you open a project, and run again if something changes.
 | **Script Extender** | DLL plugins which need the script extender or Address Library when it is not installed, or which are for a different version of the game |
 | **Installed Frameworks** | rules for a framework you do not have installed, and frameworks installed without any rules |
 | **Installed Rules** | rules PatchStudio cannot show the result of, such as ones with a random chance |
-| **Merged Lists** | leveled lists, containers and NPC inventories where one plugin removes items another plugin added |
-| **Fields Put Back** | changes one plugin made which another plugin set back to the base game's value |
+| **Leveled List and Inventory Conflicts** | leveled lists, containers and NPC inventories which lose the changes of one plugin because another overrides them |
+| **Reverted Changes** | changes one plugin made which a later plugin reverts to the base game's value |
 | **BodySlide Outfits** | outfits whose meshes have not been built |
 | **Out-of-Date Layers** | layers which need to be built again |
 | **Tool Layers** | tool layers with an order or settings which cause them to miss the output of another tool |
@@ -35,8 +38,8 @@ These checks run when you open a project, and run again if something changes.
 | **Scripts** | scripts for a different version of the game, or which are known to break saving (Fallout 4) |
 | **Loose Files** | previs and animation files which should be packed in an archive (Fallout 4) |
 
-PatchStudio can fix **Merged Lists** and **Fields Put Back** for you, with a [Merged Lists](tools.md#merged-lists) or
-[Restored Fields](tools.md#restored-fields) layer.
+PatchStudio can fix **Leveled List and Inventory Conflicts** with a [Merged Lists](tools.md#merged-lists) layer, and
+**Reverted Changes** with a [Restored Fields](tools.md#restored-fields) layer.
 
 ## Checks You Start
 
@@ -45,7 +48,7 @@ slower.
 
 | Check | What it looks for |
 | --- | --- |
-| **Links** | winning records that link to records no active plugin has |
+| **Unresolved References** | records which reference records missing from your load order |
 | **Light Plugins** | light plugins with form IDs they cannot hold, and full plugins which could be light |
 | **Dirty Edits** | plugins which delete records of their masters or carry them unchanged |
 | **NPC Faces** | NPCs the game draws with a dark face |

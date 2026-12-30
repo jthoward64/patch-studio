@@ -21,12 +21,13 @@ internal static class ListMerge
     /// <param name="chain">The versions in load order, the origin first.</param>
     /// <param name="form">The form an entry gives.</param>
     /// <param name="level">The level an entry needs.</param>
-    public static IReadOnlyList<T> Of<T>(IReadOnlyList<MergeVersion<T>> chain, Func<T, FormKey> form, Func<T, int> level)
+    public static MergeResult<T> Of<T>(IReadOnlyList<MergeVersion<T>> chain, Func<T, FormKey> form, Func<T, int> level)
     {
         ArgumentNullException.ThrowIfNull(chain);
         var entries = chain[0].Entries.ToList();
         var items = entries.Select(form).ToHashSet();
         var added = false;
+        Dictionary<FormKey, ModKey> removedBy = [];
         foreach (var version in chain.Skip(1))
         {
             var own = version.Entries.Select(form).ToHashSet();
@@ -34,6 +35,10 @@ internal static class ListMerge
             var de = version.Tags.Contains(Delev) ? Masters(chain, version, form).Where(f => !own.Contains(f)).ToHashSet() : [];
             if (de.Count > 0 || re.Count > 0)
             {
+                foreach (var gone in entries.Select(form).Where(de.Contains))
+                {
+                    removedBy[gone] = version.Plugin;
+                }
                 entries.RemoveAll(e => de.Contains(form(e)) || re.Contains(form(e)));
                 items.UnionWith(de);
                 items.ExceptWith(re);
@@ -43,7 +48,7 @@ internal static class ListMerge
             items.UnionWith(fresh.Select(form));
             added |= fresh.Count > 0;
         }
-        return added ? [.. entries.OrderBy(level)] : entries;
+        return new(added ? [.. entries.OrderBy(level)] : entries, removedBy);
     }
 
     /// <summary>The list's own fields merged the same way: a Relev plugin's replace them whole, any other's replace those it sets and add its flags.</summary>

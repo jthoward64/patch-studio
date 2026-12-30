@@ -118,19 +118,19 @@
     <value>{0} necesita {1}, que se carga después. Mueve {1} por encima de {0}.</value>
   </data>
   <data name="CheckLinksName" xml:space="preserve">
-    <value>Vínculos</value>
+    <value>Referencias sin resolver</value>
   </data>
   <data name="CheckLinksDescription" xml:space="preserve">
-    <value>Records ganadores que enlazan a records que ningún plugin activo aporta</value>
+    <value>Registros que hacen referencia a registros que faltan en el orden de carga</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Todos los vínculos de los records ganadores se resuelven.</value>
+    <value>Todas las referencias de los registros se resuelven.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
-    <value>Algunos records ganadores enlazan a records que no existen.</value>
+    <value>Algunos registros hacen referencia a registros que faltan en el orden de carga.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Registros ganadores enlazan a formularios de {0} que ningún plugin activo aporta ({1}): {2}.</value>
+    <value>Hay registros que hacen referencia a registros de {0} que no existen en el orden de carga ({1}).</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} de {1} espacios de plugins completos y {2} de {3} ligeros en uso.</value>
@@ -397,40 +397,40 @@
     <value>Falta el plugin de lodlite</value>
   </data>
   <data name="CheckMergesName" xml:space="preserve">
-    <value>Listas fusionadas</value>
+    <value>Conflictos de listas por nivel e inventarios</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>Listas por nivel, contenedores e inventarios de PNJ que cambian dos o más plugins, cuyo plugin ganador omite lo que los demás añaden o quitan</value>
+    <value>Listas por nivel, contenedores e inventarios de PNJ que editan dos o más plugins, donde el último descarta los cambios de los demás</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
-    <value>Cada lista por nivel, contenedor e inventario de PNJ que cambian dos o más plugins conserva lo que cada uno añade o quita.</value>
+    <value>Cada lista por nivel, contenedor e inventario de PNJ conserva los cambios de todos los plugins que lo editan.</value>
   </data>
   <data name="CheckMergesFound" xml:space="preserve">
-    <value>Algunas listas por nivel, contenedores o inventarios de PNJ pierden lo que un plugin añade o quita frente a otro que los gana.</value>
+    <value>Algunas listas por nivel, contenedores o inventarios de PNJ pierden cambios porque un plugin posterior los sobrescribe.</value>
   </data>
   <data name="CheckMergesLayered" xml:space="preserve">
     <value>El proyecto fusiona listas por nivel, contenedores e inventarios de PNJ en una capa de listas fusionadas.</value>
   </data>
   <data name="ListsUnmerged" xml:space="preserve">
-    <value>{0} gana listas por nivel, contenedores o inventarios de PNJ que otros plugins también cambian, sin lo que estos añaden o quitan ({1}). Una capa de listas fusionadas los fusiona como Wrye Bash.</value>
+    <value>{0} sobrescribe listas por nivel, contenedores o inventarios de PNJ y descarta los cambios de otros plugins ({1}). Una capa de listas fusionadas los combina como Wrye Bash.</value>
   </data>
   <data name="CheckRegressionsName" xml:space="preserve">
-    <value>Campos revertidos</value>
+    <value>Cambios revertidos</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Registros cuyo plugin ganador devuelve un campo al valor del juego base después de que un plugin inferior lo cambiara a propósito, como la iluminación o la música de una celda</value>
+    <value>Registros en los que un plugin posterior revierte el cambio de un plugin anterior al valor del juego base, como la iluminación o la música de una celda</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
-    <value>Ningún plugin ganador revierte un campo que un plugin inferior cambió a propósito.</value>
+    <value>Ningún plugin revierte los cambios de un plugin anterior.</value>
   </data>
   <data name="CheckRegressionsFound" xml:space="preserve">
-    <value>Algunos plugins ganadores revierten campos que plugins inferiores cambiaron a propósito.</value>
+    <value>Algunos plugins revierten los cambios de plugins anteriores.</value>
   </data>
   <data name="CheckRegressionsLayered" xml:space="preserve">
-    <value>El proyecto restituye en una capa de campos restaurados los campos que revierten los plugins ganadores.</value>
+    <value>El proyecto restaura los cambios revertidos en una capa de campos restaurados.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} gana registros y revierte campos que plugins inferiores cambiaron a propósito ({1}): {2}. Una capa de campos restaurados los restituye.</value>
+    <value>{0} sobrescribe registros y revierte los cambios de plugins anteriores a los valores del juego base ({1}): {2}. Una capa de campos restaurados los restaura.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>Caras de PNJ</value>

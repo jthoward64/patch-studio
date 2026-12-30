@@ -118,19 +118,19 @@
     <value>{0} требует {1}, который загружается позже. Переместите {1} выше {0}.</value>
   </data>
   <data name="CheckLinksName" xml:space="preserve">
-    <value>Ссылки</value>
+    <value>Неразрешённые ссылки</value>
   </data>
   <data name="CheckLinksDescription" xml:space="preserve">
-    <value>Побеждающие records со ссылками на records, которых нет ни в одном активном plugin</value>
+    <value>Записи, которые ссылаются на записи, отсутствующие в порядке загрузки</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Все ссылки побеждающих records разрешаются.</value>
+    <value>Все ссылки записей разрешаются.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
-    <value>Некоторые побеждающие records ссылаются на отсутствующие records.</value>
+    <value>Некоторые записи ссылаются на записи, отсутствующие в порядке загрузки.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Побеждающие записи ссылаются на формы {0}, которых нет ни в одном активном plugin ({1}): {2}.</value>
+    <value>Записи ссылаются на записи из {0}, которых нет в порядке загрузки ({1}).</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>Занято {0} из {1} полных и {2} из {3} лёгких слотов plugins.</value>
@@ -397,40 +397,40 @@
     <value>Нет плагина lodlite</value>
   </data>
   <data name="CheckMergesName" xml:space="preserve">
-    <value>Объединённые списки</value>
+    <value>Конфликты уровневых списков и инвентарей</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>Уровневые списки, контейнеры и инвентари NPC, которые меняют два plugin или больше, и выигрывающий plugin упускает то, что добавляют или убирают другие</value>
+    <value>Уровневые списки, контейнеры и инвентари NPC, которые изменяют два plugin или больше, где последний отбрасывает изменения остальных</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
-    <value>Каждый уровневый список, контейнер и инвентарь NPC, который меняют два plugin или больше, сохраняет то, что каждый из них добавляет или убирает.</value>
+    <value>Каждый уровневый список, контейнер и инвентарь NPC сохраняет изменения всех plugin, которые его изменяют.</value>
   </data>
   <data name="CheckMergesFound" xml:space="preserve">
-    <value>Некоторые уровневые списки, контейнеры или инвентари NPC теряют то, что добавляет или убирает один plugin, из-за другого, который выигрывает.</value>
+    <value>Некоторые уровневые списки, контейнеры или инвентари NPC теряют изменения, потому что их перезаписывает более поздний plugin.</value>
   </data>
   <data name="CheckMergesLayered" xml:space="preserve">
     <value>Проект объединяет уровневые списки, контейнеры и инвентари NPC в слое объединённых списков.</value>
   </data>
   <data name="ListsUnmerged" xml:space="preserve">
-    <value>{0} выигрывает уровневые списки, контейнеры или инвентари NPC, которые меняют и другие plugin, без того, что они добавляют или убирают ({1}). Слой объединённых списков объединяет их, как Wrye Bash.</value>
+    <value>{0} перезаписывает уровневые списки, контейнеры или инвентари NPC и отбрасывает изменения других plugin ({1}). Слой объединённых списков объединяет их, как Wrye Bash.</value>
   </data>
   <data name="CheckRegressionsName" xml:space="preserve">
-    <value>Возвращённые поля</value>
+    <value>Отменённые изменения</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Записи, чей побеждающий plugin возвращает поле к значению базовой игры после того, как нижний plugin намеренно его изменил, например освещение или музыку ячейки</value>
+    <value>Записи, в которых более поздний plugin возвращает изменение более раннего plugin к значению базовой игры, например освещение или музыку ячейки</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
-    <value>Ни один побеждающий plugin не возвращает поле, намеренно изменённое нижним plugin.</value>
+    <value>Ни один plugin не отменяет изменения более раннего plugin.</value>
   </data>
   <data name="CheckRegressionsFound" xml:space="preserve">
-    <value>Некоторые побеждающие plugin возвращают поля, намеренно изменённые нижними plugin.</value>
+    <value>Некоторые plugin отменяют изменения более ранних plugin.</value>
   </data>
   <data name="CheckRegressionsLayered" xml:space="preserve">
-    <value>Проект возвращает поля, которые сбрасывают побеждающие plugin, в слое восстановленных полей.</value>
+    <value>Проект восстанавливает отменённые изменения в слое восстановленных полей.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} побеждает в записях и возвращает поля, намеренно изменённые нижними plugin ({1}): {2}. Слой восстановленных полей возвращает их.</value>
+    <value>{0} перезаписывает записи и возвращает изменения более ранних plugin к значениям базовой игры ({1}): {2}. Слой восстановленных полей восстанавливает их.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>Лица NPC</value>

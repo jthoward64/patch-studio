@@ -118,19 +118,19 @@
     <value>{0}には{1}が必要ですが、後に読み込まれます。{1}を{0}より上に移動してください。</value>
   </data>
   <data name="CheckLinksName" xml:space="preserve">
-    <value>リンク</value>
+    <value>未解決の参照</value>
   </data>
   <data name="CheckLinksDescription" xml:space="preserve">
-    <value>有効なpluginのどれにもないrecordにリンクしている勝ち残りのrecord</value>
+    <value>ロードオーダーにないレコードを参照しているレコード</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>勝ち残りのrecordのリンクはすべて解決されます。</value>
+    <value>レコードの参照はすべて解決されます。</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
-    <value>存在しないrecordにリンクしている勝ち残りのrecordがあります。</value>
+    <value>ロードオーダーにないレコードを参照しているレコードがあります。</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>勝っているレコードが、有効なpluginのどれにもない{0}のフォームにリンクしています（{1}）：{2}。</value>
+    <value>ロードオーダーに存在しない {0} のレコードを参照しているレコードがあります（{1}）。</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>通常pluginスロット{1}個中{0}個、ライトpluginスロット{3}個中{2}個を使用中。</value>
@@ -397,40 +397,40 @@
     <value>lodlite プラグインなし</value>
   </data>
   <data name="CheckMergesName" xml:space="preserve">
-    <value>統合リスト</value>
+    <value>レベルリストとインベントリの競合</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>2 つ以上の plugin が変更するレベルリスト、コンテナ、NPC のインベントリで、勝つ plugin がほかの plugin の追加や削除を含まないもの</value>
+    <value>2 つ以上の plugin が編集するレベルリスト、コンテナ、NPC のインベントリで、最後の plugin がほかの変更を捨てているもの</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
-    <value>2 つ以上の plugin が変更するレベルリスト、コンテナ、NPC のインベントリはすべて、それぞれの追加と削除を保っています。</value>
+    <value>レベルリスト、コンテナ、NPC のインベントリはすべて、編集する各 plugin の変更を保っています。</value>
   </data>
   <data name="CheckMergesFound" xml:space="preserve">
-    <value>一部のレベルリスト、コンテナ、NPC のインベントリで、ある plugin の追加や削除が、勝つ別の plugin によって失われています。</value>
+    <value>一部のレベルリスト、コンテナ、NPC のインベントリで、後の plugin の上書きによって変更が失われています。</value>
   </data>
   <data name="CheckMergesLayered" xml:space="preserve">
     <value>プロジェクトは統合リストのレイヤーでレベルリスト、コンテナ、NPC のインベントリを統合しています。</value>
   </data>
   <data name="ListsUnmerged" xml:space="preserve">
-    <value>{0} は、ほかの plugin も変更するレベルリスト、コンテナ、NPC のインベントリで勝ちますが、それらの追加や削除を含みません（{1}）。統合リストのレイヤーが Wrye Bash と同じように統合します。</value>
+    <value>{0} がレベルリスト、コンテナ、NPC のインベントリを上書きし、ほかの plugin の変更を捨てています（{1}）。統合リストのレイヤーが Wrye Bash と同じようにまとめます。</value>
   </data>
   <data name="CheckRegressionsName" xml:space="preserve">
-    <value>戻されたフィールド</value>
+    <value>元に戻された変更</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>下位の plugin が意図して変更したフィールドを、勝っている plugin がベースゲームの値に戻しているレコード (セルのライティングや音楽など)</value>
+    <value>前の plugin による変更を、後の plugin がベースゲームの値に戻しているレコード（セルのライティングや音楽など）</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
-    <value>下位の plugin が意図して変更したフィールドを戻している勝ち plugin はありません。</value>
+    <value>前の plugin の変更を元に戻している plugin はありません。</value>
   </data>
   <data name="CheckRegressionsFound" xml:space="preserve">
-    <value>下位の plugin が意図して変更したフィールドを戻している勝ち plugin があります。</value>
+    <value>前の plugin の変更を元に戻している plugin があります。</value>
   </data>
   <data name="CheckRegressionsLayered" xml:space="preserve">
-    <value>プロジェクトは、勝ち plugin が戻したフィールドを復元フィールドのレイヤーで元に戻しています。</value>
+    <value>プロジェクトは、元に戻された変更を復元フィールドのレイヤーで復元しています。</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} がレコードに勝ち、下位の plugin が意図して変更したフィールドを戻しています ({1}): {2}。復元フィールドのレイヤーで元に戻せます。</value>
+    <value>{0} がレコードを上書きし、前の plugin の変更をベースゲームの値に戻しています（{1}）：{2}。復元フィールドのレイヤーで復元できます。</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>NPCの顔</value>

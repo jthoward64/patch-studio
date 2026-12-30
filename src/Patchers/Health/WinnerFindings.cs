@@ -21,9 +21,11 @@ internal sealed record WinnerFindings(GeneratorKind Kind, string Code, string La
     /// <param name="winner">The plugin winning one.</param>
     /// <param name="subject">The record it is.</param>
     /// <param name="text">A winner's finding, given its records.</param>
+    /// <param name="details">What is wrong with one, given its record.</param>
     /// <param name="level">How much one matters; a warning when null.</param>
     public HealthResult Run<T>(
-        HealthAsk ask, Func<IReadOnlyList<T>> read, Func<T, ModKey> winner, Func<T, RecordSubject> subject, Func<ModKey, IReadOnlyList<T>, string> text, Func<T, HealthLevel>? level = null)
+        HealthAsk ask, Func<IReadOnlyList<T>> read, Func<T, ModKey> winner, Func<T, RecordSubject> subject, Func<ModKey, IReadOnlyList<T>, string> text,
+        Func<T, RecordSubject, IEnumerable<SubjectDetail>> details, Func<T, HealthLevel>? level = null)
     {
         ArgumentNullException.ThrowIfNull(ask);
         if (ask.Project.Layers.Any(l => l.Enabled && l.Made == Kind))
@@ -33,7 +35,10 @@ internal sealed record WinnerFindings(GeneratorKind Kind, string Code, string La
         List<Finding> findings =
         [
             .. read().GroupBy(f => (Winner: winner(f), Level: level?.Invoke(f) ?? HealthLevel.Warning)).OrderByDescending(g => g.Key.Level).Select(g => new Finding(
-                g.Key.Level, Code, new PatcherText(text(g.Key.Winner, [.. g])), [new PluginSubject(g.Key.Winner), .. g.Select(subject)], new AddGeneratedLayer(Kind))),
+                g.Key.Level, Code, new PatcherText(text(g.Key.Winner, [.. g])), [new PluginSubject(g.Key.Winner), .. g.Select(subject)], new AddGeneratedLayer(Kind))
+            {
+                Details = [.. g.SelectMany(f => details(f, subject(f)))],
+            }),
         ];
         return findings.Count == 0 ? HealthResult.Ok(Ok) : new HealthResult(Found, findings);
     }

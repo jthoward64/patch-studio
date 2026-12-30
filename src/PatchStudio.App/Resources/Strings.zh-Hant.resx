@@ -4950,6 +4950,30 @@
   <data name="HealthCopyList" xml:space="preserve">
     <value>複製清單(_L)</value>
   </data>
+  <data name="HealthDetailDropped" xml:space="preserve">
+    <value>{0}（來自 {1}）</value>
+  </data>
+  <data name="HealthDetailKept" xml:space="preserve">
+    <value>{0}（被 {1} 移除）</value>
+  </data>
+  <data name="HealthDetailEntriesDiffer" xml:space="preserve">
+    <value>物品相同，但等級、數量或列表設定不同</value>
+  </data>
+  <data name="HealthDetailFieldValue" xml:space="preserve">
+    <value>{0}：{1}，在 {3} 中為 {2}</value>
+  </data>
+  <data name="HealthDetailListField" xml:space="preserve">
+    <value>{0}：缺少 {1}（最後由 {2} 新增）</value>
+  </data>
+  <data name="HealthDetailField" xml:space="preserve">
+    <value>{0}：{1} 的變更被還原</value>
+  </data>
+  <data name="HealthDetailMissing" xml:space="preserve">
+    <value>遺失：{0}</value>
+  </data>
+  <data name="HealthToggleDetails" xml:space="preserve">
+    <value>顯示或隱藏詳細資料</value>
+  </data>
   <data name="HealthShowAll" xml:space="preserve">
     <value>全部顯示(_A)</value>
   </data>

@@ -55,7 +55,7 @@
     <value>Layers</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>What the layers stand in for that is still active, and what they cannot write</value>
+    <value>Files a layer replaces that are still active, and changes a layer cannot write</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
     <value>Every layer writes as it should.</value>
@@ -67,19 +67,19 @@
     <value>Rules</value>
   </data>
   <data name="CheckRulesDescription" xml:space="preserve">
-    <value>Rules reaching records the modlist no longer has, or none at all</value>
+    <value>Rules that match no records, or use records missing from the load order</value>
   </data>
   <data name="CheckRulesOk" xml:space="preserve">
-    <value>Every rule reaches its records.</value>
+    <value>Every rule matches records in the load order.</value>
   </data>
   <data name="CheckRulesFound" xml:space="preserve">
-    <value>Some rules reach nothing, or records that are gone.</value>
+    <value>Some rules match no records, or use records missing from the load order.</value>
   </data>
   <data name="CheckRecordsName" xml:space="preserve">
     <value>Records</value>
   </data>
   <data name="CheckRecordsDescription" xml:space="preserve">
-    <value>Records the project makes or needs that it cannot</value>
+    <value>New records that cannot be created, and changes that cannot be applied to a record</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
     <value>Every record the project makes is in order.</value>
@@ -148,31 +148,31 @@
     <value>Light Plugins</value>
   </data>
   <data name="CheckLightDescription" xml:space="preserve">
-    <value>Light plugins whose new records need form IDs a light plugin cannot hold, and full plugins whose new records would fit a light one</value>
+    <value>ESL-flagged plugins with form IDs outside the ESL range, and full plugins that can be ESL-flagged</value>
   </data>
   <data name="CheckLightOk" xml:space="preserve">
-    <value>No light plugin is out of range and no full plugin would fit a light slot.</value>
+    <value>No ESL-flagged plugin has form IDs outside the ESL range, and no full plugin can be ESL-flagged.</value>
   </data>
   <data name="CheckLightFound" xml:space="preserve">
-    <value>Some plugins could use a different slot.</value>
+    <value>Some plugins have form IDs outside the ESL range or can be ESL-flagged.</value>
   </data>
   <data name="LightOutOfRange" xml:space="preserve">
-    <value>{0} is light but its new records' form IDs run from {1} to {2}; a light plugin's must fall between {3} and {4}, so some of its records collide with other plugins'.</value>
+    <value>{0} is a light plugin (ESL), but its new records' form IDs run from {1} to {2}, outside the ESL range of {3} to {4}. Some of its records collide with other plugins'.</value>
   </data>
   <data name="LightCouldBe" xml:space="preserve">
-    <value>{0} could be flagged light to free a full slot. New records: {1}, all within a light plugin's form IDs.</value>
+    <value>{0} can be ESL-flagged to free a full plugin slot. New records: {1}, all with form IDs in the ESL range.</value>
   </data>
   <data name="CheckDirtyName" xml:space="preserve">
     <value>Dirty Edits</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>Plugins that delete records of their masters or carry them unchanged</value>
+    <value>Plugins with deleted records or records identical to master (ITMs)</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>No plugin deletes records of its masters or carries them unchanged.</value>
+    <value>No plugin has deleted or identical records.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Some plugins delete records of their masters or carry them unchanged.</value>
+    <value>Some plugins have deleted or identical records.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} deletes records of its masters ({1}). A deleted record another plugin still uses can break the game; cleaning the plugin in xEdit undeletes and disables placed ones.</value>
@@ -202,10 +202,10 @@
     <value>Records were compared with each plugin's last master that has them.</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} carries records unchanged from the plugins that add them ({1}), undoing any change plugins loading before it make to them. Run Full checks them against its masters.</value>
+    <value>{0} has records identical to the original ones ({1}), which revert any change from plugins loading before it. Run Full compares them with its masters.</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} carries records unchanged from its masters ({1}), undoing changes to them by plugins loading between it and those masters. Cleaning the plugin in xEdit removes them.</value>
+    <value>{0} has records identical to master ({1}), which revert changes from plugins loading between it and those masters. Cleaning the plugin in xEdit removes them.</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>{0} of {1} general and {2} of {3} texture archive slots used.</value>
@@ -346,16 +346,16 @@
     <value>{0} is out of date: {1}.</value>
   </data>
   <data name="CheckOutsideName" xml:space="preserve">
-    <value>Outside Outputs</value>
+    <value>Outdated Behavior Files</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>Output a program such as Pandora left in an enabled mod when run outside PatchStudio, made before what it reads changed.</value>
+    <value>Behavior files Pandora or a similar program generated outside PatchStudio before behavior patches were installed or removed</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
-    <value>No output made outside PatchStudio is out of step with the modlist.</value>
+    <value>No behavior files generated outside PatchStudio are out of date.</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>Some output made outside PatchStudio is out of step with the modlist: running the program again, or adding a layer for it, brings it up to date.</value>
+    <value>Some behavior files generated outside PatchStudio are out of date. Run the program again, or add a layer for it.</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>{0}'s output in {1} was made before these behavior patches were installed, so it leaves them out: {2}.</value>
@@ -436,19 +436,19 @@
     <value>{0} overrides records and reverts earlier plugins' changes to the base game's values ({1}): {2}. A Restored Fields layer restores them.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
-    <value>NPC Faces</value>
+    <value>Dark Face Bug</value>
   </data>
   <data name="CheckFaceGenDescription" xml:space="preserve">
-    <value>NPCs whose FaceGen mesh lacks a head part their record gives them, which the game draws with a dark face</value>
+    <value>NPCs whose FaceGen mesh does not match the head parts in their record, which gives them a dark face in game</value>
   </data>
   <data name="CheckFaceGenOk" xml:space="preserve">
-    <value>Every NPC's FaceGen mesh has its head parts.</value>
+    <value>Every NPC's FaceGen mesh matches their head parts.</value>
   </data>
   <data name="CheckFaceGenFound" xml:space="preserve">
-    <value>Some NPCs' FaceGen meshes were made for other head parts, so the game draws them with dark faces.</value>
+    <value>Some NPCs have dark faces in game, as their FaceGen meshes do not match their head parts.</value>
   </data>
   <data name="FaceGenMismatched" xml:space="preserve">
-    <value>{0} NPCs take head parts that {1}'s FaceGen meshes have no shape of: {2}.</value>
+    <value>{0} NPCs have dark faces in game, as their records use head parts missing from {1}'s FaceGen meshes: {2}.</value>
   </data>
   <data name="FaceGenUnreadable" xml:space="preserve">
     <value>{0} FaceGen meshes from {1} do not read.</value>
@@ -457,28 +457,28 @@
     <value>{0} in place of {1}</value>
   </data>
   <data name="FaceGenNoPlugin" xml:space="preserve">
-    <value>{0}, which no plugin gives</value>
+    <value>{0}, missing from the load order</value>
   </data>
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>an empty head part link</value>
   </data>
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
-    <value>NPCs, head parts or races in {0} cannot be read, so the check takes a lower plugin's version of those records instead.</value>
+    <value>NPCs, head parts or races in {0} cannot be read, so the check uses an earlier plugin's version of those records.</value>
   </data>
   <data name="CheckBodySlideName" xml:space="preserve">
     <value>BodySlide Outfits</value>
   </data>
   <data name="CheckBodySlideDescription" xml:space="preserve">
-    <value>Meshes BodySlide outfits build that no mod gives, and outfits and builds BodySlide leaves aside</value>
+    <value>BodySlide outfits with no built mesh, a mesh not built to your body or no source mesh, and built meshes no outfit uses</value>
   </data>
   <data name="CheckBodySlideOk" xml:space="preserve">
     <value>Every mesh a BodySlide outfit builds is in the modlist.</value>
   </data>
   <data name="CheckBodySlideFound" xml:space="preserve">
-    <value>Some meshes BodySlide outfits build are in no mod, so the game draws nothing for them.</value>
+    <value>Some BodySlide outfits have no built mesh, so they are invisible in game.</value>
   </data>
   <data name="BodySlideMissing" xml:space="preserve">
-    <value>No mod gives the meshes of {0} BodySlide outfits, so the game draws nothing for them: {1}.</value>
+    <value>{0} BodySlide outfits have no built mesh in any mod, so they are invisible in game: {1}.</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
     <value>{0} BodySlide outfits use the mesh their mod ships, not built to your body: {1}.</value>
@@ -502,22 +502,22 @@
     <value>Poor Fit</value>
   </data>
   <data name="CheckPoorFitDescription" xml:space="preserve">
-    <value>Armor the naked body shows through, as where it was made for another body</value>
+    <value>Armor the body clips through, often because it was made for another body</value>
   </data>
   <data name="CheckPoorFitOk" xml:space="preserve">
-    <value>No armor shows the naked body through.</value>
+    <value>The body does not clip through any armor.</value>
   </data>
   <data name="CheckPoorFitFound" xml:space="preserve">
-    <value>Some armors show the naked body through, as where they were made for another body.</value>
+    <value>The body clips through some armors, often because they were made for another body.</value>
   </data>
   <data name="CheckPoorFitNotMeasured" xml:space="preserve">
     <value>Mesh shape checks are off, so armor fit is not measured.</value>
   </data>
   <data name="PoorFitWomen" xml:space="preserve">
-    <value>Women's meshes of {0} armors from {1} show the naked body through.</value>
+    <value>The body clips through the women's meshes of {0} armors from {1}.</value>
   </data>
   <data name="PoorFitMen" xml:space="preserve">
-    <value>Men's meshes of {0} armors from {1} show the naked body through.</value>
+    <value>The body clips through the men's meshes of {0} armors from {1}.</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} BodySlide outfits build their meshes to your body.</value>
@@ -565,7 +565,7 @@
     <value>Some files that belong in an archive are loose.</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>{0} previs files from {1} are loose, so they win over every archive whatever the load order. Pack them into an archive.</value>
+    <value>{0} previs files from {1} are loose, so they override those in every archive whatever the load order. Pack them into an archive.</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>{0} AnimTextData files from {1} are loose, which is reported to crash the game. Pack them into an archive.</value>
@@ -592,7 +592,7 @@
     <value>{0} materials from {1} blend their alpha without being decals, which can leave their meshes invisible: {2}.</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
-    <value>{0} materials from {1} name textures that no mod or loaded archive gives: {2}.</value>
+    <value>{0} materials from {1} use textures missing from every mod and loaded archive: {2}.</value>
   </data>
   <data name="AssetsTextureSize" xml:space="preserve">
     <value>{0} textures from {1} are of a size that crashes the game. Width and height must be at most 16384 and, when compressed or a cubemap, multiples of 4: {2}.</value>
@@ -604,7 +604,7 @@
     <value>Voice Lines</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>Spoken lines that no mod gives a voice file for, which the game plays silent</value>
+    <value>Dialogue lines with no voice file, which play silent in game</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
     <value>No spoken line is without a voice file.</value>
@@ -622,7 +622,7 @@
     <value>{0} lines of {1} have a voice file for some of the voice types that can say them and none for the others.</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
-    <value>{0} voice files for lines of {1} have no lip data, so the speaker's mouth does not move.</value>
+    <value>{0} voice files for lines of {1} have no lip sync, so the speaker's mouth does not move.</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} reach themselves through templates or leveled list entries, so the check reads them without the link that closes the loop.</value>
@@ -631,7 +631,7 @@
     <value>The check could not work out who speaks {0} dialogue records, so it leaves their lines out.</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
-    <value>Dialogue, quests or actors in {0} cannot be read, so the check takes a lower plugin's version of those records instead.</value>
+    <value>Dialogue, quests or actors in {0} cannot be read, so the check uses an earlier plugin's version of those records.</value>
   </data>
   <data name="CheckFrameworksFailing" xml:space="preserve">
     <value>Some installed rules are invalid and make their framework fail.</value>
@@ -667,19 +667,19 @@
     <value>Old Form Version</value>
   </data>
   <data name="KindLightOutOfRange" xml:space="preserve">
-    <value>Form IDs out of Range</value>
+    <value>Form IDs Outside the ESL Range</value>
   </data>
   <data name="KindLightCouldBe" xml:space="preserve">
-    <value>Could Be Light</value>
+    <value>Can Be ESL-Flagged</value>
   </data>
   <data name="KindDeletedRecords" xml:space="preserve">
     <value>Deleted Records</value>
   </data>
   <data name="KindSameAsOrigin" xml:space="preserve">
-    <value>Unchanged from the Origin</value>
+    <value>Identical to Original Record</value>
   </data>
   <data name="KindSameAsMaster" xml:space="preserve">
-    <value>Unchanged from a Master</value>
+    <value>Identical to Master (ITM)</value>
   </data>
   <data name="KindArchiveNotLoaded" xml:space="preserve">
     <value>Not Loaded</value>
@@ -751,7 +751,7 @@
     <value>No Grass Cache</value>
   </data>
   <data name="KindFaceGenMismatched" xml:space="preserve">
-    <value>Head Parts without a Shape</value>
+    <value>Mismatched FaceGen</value>
   </data>
   <data name="KindFaceGenUnreadable" xml:space="preserve">
     <value>Unreadable FaceGen Meshes</value>
@@ -760,7 +760,7 @@
     <value>Unreadable Plugins</value>
   </data>
   <data name="KindBodySlideMissing" xml:space="preserve">
-    <value>Missing Meshes</value>
+    <value>Meshes Not Built</value>
   </data>
   <data name="KindBodySlideShipped" xml:space="preserve">
     <value>Not Built to Your Body</value>
@@ -820,7 +820,7 @@
     <value>Partly Voiced</value>
   </data>
   <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
-    <value>No Lip Data</value>
+    <value>No Lip Sync</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>Looping Records</value>
@@ -856,7 +856,7 @@
     <value>precombines turned off</value>
   </data>
   <data name="PrevisKindFromBelow" xml:space="preserve">
-    <value>combined references from a lower plugin</value>
+    <value>combined references from an earlier plugin</value>
   </data>
   <data name="PrevisKindGameOff" xml:space="preserve">
     <value>precombines the game turns off</value>
@@ -892,7 +892,7 @@
     <value>outdated previs</value>
   </data>
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
-    <value>previs references from a lower plugin</value>
+    <value>previs references from an earlier plugin</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
     <value>{0} adds objects to cells ({1}) that are not in their precombined meshes, up to {2} in one cell. The game draws each by itself, which costs performance. Rebuilding the cells' precombines combines them.</value>

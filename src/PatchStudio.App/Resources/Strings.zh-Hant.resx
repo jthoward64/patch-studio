@@ -5071,7 +5071,7 @@
     <value>不會匯出的修改項</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>誤報的檔案</value>
+    <value>框架不讀取的檔案</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>已不在 modlist 中的記錄</value>
@@ -7041,7 +7041,7 @@
     <value>恢復的欄位(_R)</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>在新圖層中恢復勝出 plugin 還原的、下方 plugin 有意修改的每個欄位，例如儲存格的光照或音樂</value>
+    <value>在新圖層中恢復先載入的 plugin 的變更中被後載入的 plugin 還原的部分，例如儲存格的光照或音樂</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>正在恢復欄位…</value>
@@ -7056,13 +7056,13 @@
     <value>選擇欄位(_F)…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>這些是下方 plugin 有意修改、卻被勝出的 plugin 還原的欄位。勾選的欄位會恢復下方 plugin 的值。其 plugin 帶有對應 Wrye Bash 標籤的欄位（⚠）預設勾選，其餘（ℹ）預設不勾選。</value>
+    <value>先載入的 plugin 的這些變更被後載入的 plugin 還原。勾選欄位會恢復先載入的 plugin 的值。其 plugin 帶有對應 Wrye Bash 標籤的欄位（⚠）預設勾選，其餘（ℹ）預設不勾選。</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>搜尋 plugin、記錄和欄位</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>沒有勝出的 plugin 還原下方 plugin 修改的欄位</value>
+    <value>沒有 plugin 還原先載入的 plugin 的變更</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
     <value>{1} 筆記錄中的 {0} 個欄位，恢復 {2} 個</value>
@@ -7071,7 +7071,7 @@
     <value>目前：{0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} 的值：{0}</value>
+    <value>由 {1} 變更為：{0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0}（{1}）</value>

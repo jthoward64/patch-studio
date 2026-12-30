@@ -55,7 +55,7 @@
     <value>Capas</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>Lo que las capas sustituyen y sigue activo, y lo que no pueden escribir</value>
+    <value>Archivos que una capa reemplaza y siguen activos, y cambios que una capa no puede escribir</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
     <value>Todas las capas escriben como deben.</value>
@@ -67,19 +67,19 @@
     <value>Reglas</value>
   </data>
   <data name="CheckRulesDescription" xml:space="preserve">
-    <value>Reglas que alcanzan registros que la lista de mods ya no tiene, o ninguno</value>
+    <value>Reglas que no coinciden con ningún registro o usan registros que faltan en el orden de carga</value>
   </data>
   <data name="CheckRulesOk" xml:space="preserve">
-    <value>Todas las reglas alcanzan sus registros.</value>
+    <value>Cada regla coincide con registros del orden de carga.</value>
   </data>
   <data name="CheckRulesFound" xml:space="preserve">
-    <value>Algunas reglas no alcanzan nada o alcanzan registros que ya no están.</value>
+    <value>Algunas reglas no coinciden con ningún registro o usan registros que faltan en el orden de carga.</value>
   </data>
   <data name="CheckRecordsName" xml:space="preserve">
     <value>Registros</value>
   </data>
   <data name="CheckRecordsDescription" xml:space="preserve">
-    <value>Registros que el proyecto crea o necesita y no puede</value>
+    <value>Registros nuevos que no se pueden crear y cambios que no se pueden aplicar a un registro</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
     <value>Todos los registros que crea el proyecto están en orden.</value>
@@ -148,31 +148,31 @@
     <value>Plugins ligeros</value>
   </data>
   <data name="CheckLightDescription" xml:space="preserve">
-    <value>Plugins ligeros cuyos records nuevos necesitan FormIDs que un plugin ligero no admite, y plugins completos cuyos records nuevos cabrían en uno ligero</value>
+    <value>Plugins marcados como ESL con FormIDs fuera del rango ESL, y plugins completos que se pueden marcar como ESL</value>
   </data>
   <data name="CheckLightOk" xml:space="preserve">
-    <value>Ningún plugin ligero está fuera de rango y ningún plugin completo cabría en un espacio ligero.</value>
+    <value>Ningún plugin marcado como ESL tiene FormIDs fuera del rango ESL, y ningún plugin completo se puede marcar como ESL.</value>
   </data>
   <data name="CheckLightFound" xml:space="preserve">
-    <value>Algunos plugins podrían usar otro tipo de espacio.</value>
+    <value>Algunos plugins tienen FormIDs fuera del rango ESL o se pueden marcar como ESL.</value>
   </data>
   <data name="LightOutOfRange" xml:space="preserve">
-    <value>{0} es ligero, pero los FormIDs de sus records nuevos van de {1} a {2}; los de un plugin ligero deben estar entre {3} y {4}, así que algunos de sus records chocan con los de otros plugins.</value>
+    <value>{0} es un plugin ligero (ESL), pero los FormIDs de sus records nuevos van de {1} a {2}, fuera del rango ESL de {3} a {4}. Algunos de sus records chocan con los de otros plugins.</value>
   </data>
   <data name="LightCouldBe" xml:space="preserve">
-    <value>{0} podría marcarse como ligero para liberar un espacio completo. Records nuevos: {1}, todos dentro de los FormIDs de un plugin ligero.</value>
+    <value>{0} se puede marcar como ESL para liberar un espacio de plugin completo. Records nuevos: {1}, todos con FormIDs en el rango ESL.</value>
   </data>
   <data name="CheckDirtyName" xml:space="preserve">
     <value>Ediciones sucias</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>Plugins que eliminan records de sus masters o los incluyen sin cambios</value>
+    <value>Plugins con records eliminados o idénticos al master (ITM)</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Ningún plugin elimina records de sus masters ni los incluye sin cambios.</value>
+    <value>Ningún plugin tiene records eliminados o idénticos.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Algunos plugins eliminan records de sus masters o los incluyen sin cambios.</value>
+    <value>Algunos plugins tienen records eliminados o idénticos.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} elimina records de sus masters ({1}). Un record eliminado que otro plugin aún usa puede romper el juego; limpiar el plugin en xEdit restaura y desactiva los colocados.</value>
@@ -202,10 +202,10 @@
     <value>Los records se compararon con el último master de cada plugin que los tiene.</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} incluye records sin cambios de los plugins que los añaden ({1}), deshaciendo cualquier cambio que les hagan los plugins que cargan antes. Ejecutar completo los compara con sus masters.</value>
+    <value>{0} tiene records idénticos a los originales ({1}), que revierten cualquier cambio de los plugins que cargan antes. Ejecutar completo los compara con sus masters.</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} incluye records sin cambios de sus masters ({1}), deshaciendo los cambios que les hacen los plugins que cargan entre él y esos masters. Limpiar el plugin en xEdit los elimina.</value>
+    <value>{0} tiene records idénticos al master ({1}), que revierten los cambios de los plugins que cargan entre él y esos masters. Limpiar el plugin en xEdit los elimina.</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>Se usan {0} de {1} espacios de archivos comprimidos generales y {2} de {3} de texturas.</value>
@@ -343,16 +343,16 @@
     <value>{0} está desactualizada: {1}.</value>
   </data>
   <data name="CheckOutsideName" xml:space="preserve">
-    <value>Salidas externas</value>
+    <value>Archivos de comportamiento desactualizados</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>Salida que un programa como Pandora dejó en un mod activado al ejecutarse fuera de PatchStudio, creada antes de que cambiara lo que lee.</value>
+    <value>Archivos de comportamiento que Pandora u otro programa similar generó fuera de PatchStudio antes de que se instalaran o quitaran parches de comportamiento</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
-    <value>Ninguna salida creada fuera de PatchStudio está desfasada respecto a la lista de mods.</value>
+    <value>Ningún archivo de comportamiento generado fuera de PatchStudio está desactualizado.</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>Parte de la salida creada fuera de PatchStudio está desfasada respecto a la lista de mods: ejecutar el programa de nuevo, o añadir una capa para él, la pone al día.</value>
+    <value>Algunos archivos de comportamiento generados fuera de PatchStudio están desactualizados. Vuelve a ejecutar el programa o añade una capa para él.</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>La salida de {0} en {1} se creó antes de instalar estos parches de comportamiento, así que no los incluye: {2}.</value>
@@ -433,19 +433,19 @@
     <value>{0} sobrescribe registros y revierte los cambios de plugins anteriores a los valores del juego base ({1}): {2}. Una capa de campos restaurados los restaura.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
-    <value>Caras de PNJ</value>
+    <value>Error de la cara oscura</value>
   </data>
   <data name="CheckFaceGenDescription" xml:space="preserve">
-    <value>PNJ cuya malla FaceGen no tiene una parte de la cabeza que su registro les da, que el juego dibuja con la cara oscura</value>
+    <value>PNJ cuya malla FaceGen no coincide con las partes de la cabeza de su registro, por lo que tienen la cara oscura en el juego</value>
   </data>
   <data name="CheckFaceGenOk" xml:space="preserve">
-    <value>La malla FaceGen de cada PNJ tiene sus partes de la cabeza.</value>
+    <value>La malla FaceGen de cada PNJ coincide con sus partes de la cabeza.</value>
   </data>
   <data name="CheckFaceGenFound" xml:space="preserve">
-    <value>Las mallas FaceGen de algunos PNJ se hicieron para otras partes de la cabeza, así que el juego los dibuja con la cara oscura.</value>
+    <value>Algunos PNJ tienen la cara oscura en el juego, porque sus mallas FaceGen no coinciden con sus partes de la cabeza.</value>
   </data>
   <data name="FaceGenMismatched" xml:space="preserve">
-    <value>{0} PNJ llevan partes de la cabeza de las que las mallas FaceGen de {1} no tienen forma: {2}.</value>
+    <value>{0} PNJ tienen la cara oscura en el juego, porque sus registros usan partes de la cabeza que faltan en las mallas FaceGen de {1}: {2}.</value>
   </data>
   <data name="FaceGenUnreadable" xml:space="preserve">
     <value>{0} mallas FaceGen de {1} no se pueden leer.</value>
@@ -454,28 +454,28 @@
     <value>{0} en lugar de {1}</value>
   </data>
   <data name="FaceGenNoPlugin" xml:space="preserve">
-    <value>{0}, que ningún plugin da</value>
+    <value>{0}, que falta en el orden de carga</value>
   </data>
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>un enlace vacío de parte de la cabeza</value>
   </data>
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
-    <value>No se pueden leer los PNJ, partes de la cabeza o razas de {0}, así que la comprobación toma en su lugar la versión de esos registros de un plugin inferior.</value>
+    <value>No se pueden leer los PNJ, partes de la cabeza o razas de {0}, así que la comprobación usa la versión de esos registros de un plugin anterior.</value>
   </data>
   <data name="CheckBodySlideName" xml:space="preserve">
     <value>Atuendos de BodySlide</value>
   </data>
   <data name="CheckBodySlideDescription" xml:space="preserve">
-    <value>Mallas que construyen los atuendos de BodySlide y que ningún mod da, y los atuendos y construcciones que BodySlide deja de lado</value>
+    <value>Atuendos de BodySlide sin malla construida, con una malla no adaptada a tu cuerpo o sin malla de origen, y mallas construidas que ningún atuendo usa</value>
   </data>
   <data name="CheckBodySlideOk" xml:space="preserve">
     <value>Cada malla que construye un atuendo de BodySlide está en la lista de mods.</value>
   </data>
   <data name="CheckBodySlideFound" xml:space="preserve">
-    <value>Algunas mallas que construyen los atuendos de BodySlide no están en ningún mod, así que el juego no dibuja nada para ellas.</value>
+    <value>Algunos atuendos de BodySlide no tienen malla construida, así que son invisibles en el juego.</value>
   </data>
   <data name="BodySlideMissing" xml:space="preserve">
-    <value>Ningún mod da las mallas de {0} atuendos de BodySlide, así que el juego no dibuja nada para ellos: {1}.</value>
+    <value>{0} atuendos de BodySlide no tienen malla construida en ningún mod, así que son invisibles en el juego: {1}.</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
     <value>{0} atuendos de BodySlide usan la malla que trae su mod, no construida para tu cuerpo: {1}.</value>
@@ -499,22 +499,22 @@
     <value>Mal ajuste</value>
   </data>
   <data name="CheckPoorFitDescription" xml:space="preserve">
-    <value>Armaduras a través de las que se ve el cuerpo desnudo, como cuando se hicieron para otro cuerpo</value>
+    <value>Armaduras que el cuerpo atraviesa, a menudo porque se hicieron para otro cuerpo</value>
   </data>
   <data name="CheckPoorFitOk" xml:space="preserve">
-    <value>Ninguna armadura deja ver el cuerpo desnudo.</value>
+    <value>El cuerpo no atraviesa ninguna armadura.</value>
   </data>
   <data name="CheckPoorFitFound" xml:space="preserve">
-    <value>Algunas armaduras dejan ver el cuerpo desnudo, como cuando se hicieron para otro cuerpo.</value>
+    <value>El cuerpo atraviesa algunas armaduras, a menudo porque se hicieron para otro cuerpo.</value>
   </data>
   <data name="CheckPoorFitNotMeasured" xml:space="preserve">
     <value>Las comprobaciones de forma de malla están desactivadas, así que no se mide el ajuste de las armaduras.</value>
   </data>
   <data name="PoorFitWomen" xml:space="preserve">
-    <value>Las mallas femeninas de {0} armaduras de {1} dejan ver el cuerpo desnudo.</value>
+    <value>El cuerpo atraviesa las mallas femeninas de {0} armaduras de {1}.</value>
   </data>
   <data name="PoorFitMen" xml:space="preserve">
-    <value>Las mallas masculinas de {0} armaduras de {1} dejan ver el cuerpo desnudo.</value>
+    <value>El cuerpo atraviesa las mallas masculinas de {0} armaduras de {1}.</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} atuendos de BodySlide construyen sus mallas para tu cuerpo.</value>
@@ -562,7 +562,7 @@
     <value>Algunos archivos que deberían estar en un archivo comprimido están sueltos.</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>{0} archivos previs de {1} están sueltos, así que se imponen a todos los archivos comprimidos sea cual sea el orden de carga. Empaquétalos en un archivo comprimido.</value>
+    <value>{0} archivos previs de {1} están sueltos, así que sobrescriben los de todos los archivos comprimidos sea cual sea el orden de carga. Empaquétalos en un archivo comprimido.</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>{0} archivos AnimTextData de {1} están sueltos, lo que según se informa cierra el juego inesperadamente. Empaquétalos en un archivo comprimido.</value>
@@ -589,7 +589,7 @@
     <value>{0} materiales de {1} mezclan su alfa sin ser calcomanías, lo que puede dejar invisibles sus mallas: {2}.</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
-    <value>{0} materiales de {1} nombran texturas que no da ningún mod ni archivo comprimido cargado: {2}.</value>
+    <value>{0} materiales de {1} usan texturas que no están en ningún mod ni archivo comprimido cargado: {2}.</value>
   </data>
   <data name="AssetsTextureSize" xml:space="preserve">
     <value>{0} texturas de {1} tienen un tamaño que cierra el juego. El ancho y el alto deben ser como máximo 16384 y, si están comprimidas o son un cubemap, múltiplos de 4: {2}.</value>
@@ -601,7 +601,7 @@
     <value>Líneas de voz</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>Líneas habladas para las que ningún mod da un archivo de voz, que el juego reproduce en silencio</value>
+    <value>Líneas de diálogo sin archivo de voz, que se reproducen en silencio en el juego</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
     <value>Ninguna línea hablada carece de archivo de voz.</value>
@@ -619,7 +619,7 @@
     <value>{0} líneas de {1} tienen archivo de voz para algunos de los tipos de voz que pueden decirlas y ninguno para los demás.</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
-    <value>{0} archivos de voz de líneas de {1} no tienen datos labiales, así que la boca de quien habla no se mueve.</value>
+    <value>{0} archivos de voz de líneas de {1} no tienen sincronización labial, así que la boca de quien habla no se mueve.</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} llegan a sí mismos a través de plantillas o entradas de listas por nivel, así que la comprobación los lee sin el enlace que cierra el bucle.</value>
@@ -628,7 +628,7 @@
     <value>La comprobación no pudo determinar quién dice {0} registros de diálogo, así que deja fuera sus líneas.</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
-    <value>No se pueden leer los diálogos, misiones o actores de {0}, así que la comprobación toma en su lugar la versión de esos registros de un plugin inferior.</value>
+    <value>No se pueden leer los diálogos, misiones o actores de {0}, así que la comprobación usa la versión de esos registros de un plugin anterior.</value>
   </data>
   <data name="DefenderName" xml:space="preserve">
     <value>Antivirus</value>
@@ -667,19 +667,19 @@
     <value>Versión de Form antigua</value>
   </data>
   <data name="KindLightOutOfRange" xml:space="preserve">
-    <value>FormIDs fuera de rango</value>
+    <value>FormIDs fuera del rango ESL</value>
   </data>
   <data name="KindLightCouldBe" xml:space="preserve">
-    <value>Podrían ser ligeros</value>
+    <value>Se pueden marcar como ESL</value>
   </data>
   <data name="KindDeletedRecords" xml:space="preserve">
     <value>Records eliminados</value>
   </data>
   <data name="KindSameAsOrigin" xml:space="preserve">
-    <value>Sin cambios respecto al origen</value>
+    <value>Idénticos al record original</value>
   </data>
   <data name="KindSameAsMaster" xml:space="preserve">
-    <value>Sin cambios respecto a un master</value>
+    <value>Idénticos al master (ITM)</value>
   </data>
   <data name="KindArchiveNotLoaded" xml:space="preserve">
     <value>No cargados</value>
@@ -751,7 +751,7 @@
     <value>Sin caché de hierba</value>
   </data>
   <data name="KindFaceGenMismatched" xml:space="preserve">
-    <value>Partes de la cabeza sin forma</value>
+    <value>FaceGen que no coincide</value>
   </data>
   <data name="KindFaceGenUnreadable" xml:space="preserve">
     <value>Mallas FaceGen ilegibles</value>
@@ -760,7 +760,7 @@
     <value>Plugins ilegibles</value>
   </data>
   <data name="KindBodySlideMissing" xml:space="preserve">
-    <value>Mallas ausentes</value>
+    <value>Mallas sin construir</value>
   </data>
   <data name="KindBodySlideShipped" xml:space="preserve">
     <value>No construidos para tu cuerpo</value>
@@ -820,7 +820,7 @@
     <value>Con voz parcial</value>
   </data>
   <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
-    <value>Sin datos labiales</value>
+    <value>Sin sincronización labial</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>Registros en bucle</value>
@@ -856,7 +856,7 @@
     <value>precombines desactivados</value>
   </data>
   <data name="PrevisKindFromBelow" xml:space="preserve">
-    <value>referencias combinadas de un plugin inferior</value>
+    <value>referencias combinadas de un plugin anterior</value>
   </data>
   <data name="PrevisKindGameOff" xml:space="preserve">
     <value>precombines que el juego desactiva</value>
@@ -892,7 +892,7 @@
     <value>previs desfasado</value>
   </data>
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
-    <value>referencias de previs de un plugin inferior</value>
+    <value>referencias previs de un plugin anterior</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
     <value>{0} añade a celdas ({1}) objetos que no están en sus meshes precombinados, hasta {2} en una celda. El juego dibuja cada uno por separado, lo que cuesta rendimiento. Volver a generar los precombines de las celdas los combina.</value>

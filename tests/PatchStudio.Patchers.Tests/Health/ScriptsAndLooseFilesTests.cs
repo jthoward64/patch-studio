@@ -106,7 +106,7 @@ public sealed class ScriptsAndLooseFilesTests
 
         result.Findings.Select(f => (f.Level, f.Code, f.Subjects.Count)).ShouldBe(
             [(HealthLevel.Warning, "JsonMaterial", 2), (HealthLevel.Info, "MissingTexture", 3), (HealthLevel.Problem, "TextureSize", 2)]);
-        ((PatcherText)result.Findings[1].Problem).Text.ShouldBe("2 materials from Mod name textures that no mod or loaded archive gives: textures/x.dds, textures/y.dds.");
+        ((PatcherText)result.Findings[1].Problem).Text.ShouldBe("2 materials from Mod use textures missing from every mod and loaded archive: textures/x.dds, textures/y.dds.");
         ((PatcherText)result.Findings[2].Problem).Text.ShouldContain("Textures/odd.dds (1023x512)");
     }
 

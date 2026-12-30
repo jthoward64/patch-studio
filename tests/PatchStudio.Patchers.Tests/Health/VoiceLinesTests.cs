@@ -60,10 +60,10 @@ public sealed class VoiceLinesTests
         [
             (HealthLevel.Info, "PartlyVoiced", "1 lines of Follower.esp have a voice file for some of the voice types that can say them and none for the others."),
             (HealthLevel.Info, "PartlyVoiced", "3 lines of Skyrim.esm have a voice file for some of the voice types that can say them and none for the others."),
-            (HealthLevel.Info, "WithoutLip", "2 voice files for lines of Follower.esp have no lip data, so the speaker's mouth does not move."),
+            (HealthLevel.Info, "WithoutLip", "2 voice files for lines of Follower.esp have no lip sync, so the speaker's mouth does not move."),
             (HealthLevel.Info, "Looping", $"{Halt}, {Hello} reach themselves through templates or leveled list entries, so the check reads them without the link that closes the loop."),
             (HealthLevel.Info, "Unsolved", "The check could not work out who speaks 1 dialogue records, so it leaves their lines out."),
-            (HealthLevel.Info, "PluginsUnreadable", "Dialogue, quests or actors in Follower.esp cannot be read, so the check takes a lower plugin's version of those records instead."),
+            (HealthLevel.Info, "PluginsUnreadable", "Dialogue, quests or actors in Follower.esp cannot be read, so the check uses an earlier plugin's version of those records."),
         ]);
         result.Findings.Select(f => f.Subjects).ShouldBe(
         [

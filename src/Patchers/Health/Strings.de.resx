@@ -55,7 +55,7 @@
     <value>Ebenen</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>Was die Ebenen ersetzen und noch aktiv ist, und was sie nicht schreiben können</value>
+    <value>Dateien, die eine Ebene ersetzt und die noch aktiv sind, und Änderungen, die eine Ebene nicht schreiben kann</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
     <value>Jede Ebene schreibt, wie sie soll.</value>
@@ -67,19 +67,19 @@
     <value>Regeln</value>
   </data>
   <data name="CheckRulesDescription" xml:space="preserve">
-    <value>Regeln, die Datensätze treffen, die die Modliste nicht mehr hat, oder gar keine</value>
+    <value>Regeln, die auf keine Datensätze zutreffen oder Datensätze nutzen, die in der Ladereihenfolge fehlen</value>
   </data>
   <data name="CheckRulesOk" xml:space="preserve">
-    <value>Jede Regel trifft ihre Datensätze.</value>
+    <value>Jede Regel trifft auf Datensätze der Ladereihenfolge zu.</value>
   </data>
   <data name="CheckRulesFound" xml:space="preserve">
-    <value>Einige Regeln treffen nichts oder Datensätze, die fehlen.</value>
+    <value>Einige Regeln treffen auf keine Datensätze zu oder nutzen Datensätze, die in der Ladereihenfolge fehlen.</value>
   </data>
   <data name="CheckRecordsName" xml:space="preserve">
     <value>Datensätze</value>
   </data>
   <data name="CheckRecordsDescription" xml:space="preserve">
-    <value>Datensätze, die das Projekt anlegt oder braucht, aber nicht kann</value>
+    <value>Neue Datensätze, die nicht angelegt werden können, und Änderungen, die sich nicht auf einen Datensatz anwenden lassen</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
     <value>Jeder Datensatz des Projekts ist in Ordnung.</value>
@@ -148,31 +148,31 @@
     <value>Leichte Plugins</value>
   </data>
   <data name="CheckLightDescription" xml:space="preserve">
-    <value>Leichte Plugins, deren neue Records FormIDs brauchen, die ein leichtes Plugin nicht fassen kann, und volle Plugins, deren neue Records in ein leichtes passen würden</value>
+    <value>Als ESL markierte Plugins mit FormIDs außerhalb des ESL-Bereichs und volle Plugins, die als ESL markiert werden können</value>
   </data>
   <data name="CheckLightOk" xml:space="preserve">
-    <value>Kein leichtes Plugin liegt außerhalb des Bereichs, und kein volles Plugin würde auf einen leichten Platz passen.</value>
+    <value>Kein als ESL markiertes Plugin hat FormIDs außerhalb des ESL-Bereichs, und kein volles Plugin kann als ESL markiert werden.</value>
   </data>
   <data name="CheckLightFound" xml:space="preserve">
-    <value>Einige Plugins könnten eine andere Art Platz nutzen.</value>
+    <value>Einige Plugins haben FormIDs außerhalb des ESL-Bereichs oder können als ESL markiert werden.</value>
   </data>
   <data name="LightOutOfRange" xml:space="preserve">
-    <value>{0} ist leicht, aber die FormIDs seiner neuen Records reichen von {1} bis {2}; die eines leichten Plugins müssen zwischen {3} und {4} liegen, daher kollidieren einige seiner Records mit denen anderer Plugins.</value>
+    <value>{0} ist ein leichtes Plugin (ESL), aber die FormIDs seiner neuen Records reichen von {1} bis {2}, außerhalb des ESL-Bereichs von {3} bis {4}. Einige seiner Records kollidieren mit denen anderer Plugins.</value>
   </data>
   <data name="LightCouldBe" xml:space="preserve">
-    <value>{0} könnte als leicht markiert werden, um einen vollen Platz frei zu machen. Neue Records: {1}, alle innerhalb der FormIDs eines leichten Plugins.</value>
+    <value>{0} kann als ESL markiert werden, um einen vollen Plugin-Platz frei zu machen. Neue Records: {1}, alle mit FormIDs im ESL-Bereich.</value>
   </data>
   <data name="CheckDirtyName" xml:space="preserve">
     <value>Unsaubere Änderungen</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>Plugins, die Records ihrer Master löschen oder unverändert übernehmen</value>
+    <value>Plugins mit gelöschten Records oder mit Records, die mit dem Master identisch sind (ITM)</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Kein Plugin löscht Records seiner Master oder übernimmt sie unverändert.</value>
+    <value>Kein Plugin hat gelöschte oder identische Records.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Einige Plugins löschen Records ihrer Master oder übernehmen sie unverändert.</value>
+    <value>Einige Plugins haben gelöschte oder identische Records.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} löscht Records seiner Master ({1}). Ein gelöschter Record, den ein anderes Plugin noch nutzt, kann das Spiel stören; das Bereinigen des Plugins in xEdit stellt platzierte wieder her und deaktiviert sie.</value>
@@ -202,10 +202,10 @@
     <value>Records wurden mit dem letzten Master jedes Plugins verglichen, der sie enthält.</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} übernimmt Records unverändert aus den Plugins, die sie hinzufügen ({1}), und macht so jede Änderung früher geladener Plugins daran rückgängig. Vollständig ausführen vergleicht sie mit seinen Mastern.</value>
+    <value>{0} hat Records, die mit den ursprünglichen identisch sind ({1}) und jede Änderung früher geladener Plugins rückgängig machen. Vollständig ausführen vergleicht sie mit seinen Mastern.</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} übernimmt Records unverändert von seinen Mastern ({1}) und macht Änderungen von Plugins, die zwischen ihm und diesen Mastern geladen werden, rückgängig. Das Bereinigen des Plugins in xEdit entfernt sie.</value>
+    <value>{0} hat Records, die mit dem Master identisch sind ({1}) und Änderungen von Plugins, die zwischen ihm und diesen Mastern geladen werden, rückgängig machen. Das Bereinigen des Plugins in xEdit entfernt sie.</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>{0} von {1} Plätzen für allgemeine und {2} von {3} für Textur-Archive belegt.</value>
@@ -343,16 +343,16 @@
     <value>{0} ist veraltet: {1}.</value>
   </data>
   <data name="CheckOutsideName" xml:space="preserve">
-    <value>Externe Ausgaben</value>
+    <value>Veraltete Verhaltensdateien</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>Ausgabe, die ein Programm wie Pandora außerhalb von PatchStudio in einer aktivierten Mod hinterlassen hat, erstellt, bevor sich änderte, was es liest.</value>
+    <value>Verhaltensdateien, die Pandora oder ein ähnliches Programm außerhalb von PatchStudio erzeugt hat, bevor Verhaltens-Patches installiert oder entfernt wurden</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
-    <value>Keine außerhalb von PatchStudio erstellte Ausgabe passt nicht mehr zur Modliste.</value>
+    <value>Keine außerhalb von PatchStudio erzeugten Verhaltensdateien sind veraltet.</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>Einige außerhalb von PatchStudio erstellte Ausgaben passen nicht mehr zur Modliste: Das Programm erneut auszuführen oder eine Ebene dafür hinzuzufügen, bringt sie auf den neuesten Stand.</value>
+    <value>Einige außerhalb von PatchStudio erzeugte Verhaltensdateien sind veraltet. Führe das Programm erneut aus oder füge eine Ebene dafür hinzu.</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>Die Ausgabe von {0} in {1} wurde erstellt, bevor diese Verhaltenspatches installiert wurden, daher fehlen sie darin: {2}.</value>
@@ -433,19 +433,19 @@
     <value>{0} überschreibt Datensätze und setzt Änderungen früherer Plugins auf die Werte des Grundspiels zurück ({1}): {2}. Eine Ebene „Wiederhergestellte Felder“ stellt sie wieder her.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
-    <value>NPC-Gesichter</value>
+    <value>Dark-Face-Bug</value>
   </data>
   <data name="CheckFaceGenDescription" xml:space="preserve">
-    <value>NPCs, deren FaceGen-Mesh ein Kopfteil fehlt, das ihr Datensatz ihnen gibt, was das Spiel mit dunklem Gesicht zeichnet</value>
+    <value>NPCs, deren FaceGen-Mesh nicht zu den Kopfteilen in ihrem Datensatz passt, wodurch sie im Spiel ein dunkles Gesicht haben</value>
   </data>
   <data name="CheckFaceGenOk" xml:space="preserve">
-    <value>Das FaceGen-Mesh jedes NPCs hat seine Kopfteile.</value>
+    <value>Das FaceGen-Mesh jedes NPCs passt zu seinen Kopfteilen.</value>
   </data>
   <data name="CheckFaceGenFound" xml:space="preserve">
-    <value>Die FaceGen-Meshes einiger NPCs wurden für andere Kopfteile gemacht, daher zeichnet das Spiel sie mit dunklem Gesicht.</value>
+    <value>Einige NPCs haben im Spiel dunkle Gesichter, weil ihre FaceGen-Meshes nicht zu ihren Kopfteilen passen.</value>
   </data>
   <data name="FaceGenMismatched" xml:space="preserve">
-    <value>{0} NPCs nutzen Kopfteile, für die die FaceGen-Meshes von {1} keine Form haben: {2}.</value>
+    <value>{0} NPCs haben im Spiel dunkle Gesichter, weil ihre Datensätze Kopfteile nutzen, die in den FaceGen-Meshes von {1} fehlen: {2}.</value>
   </data>
   <data name="FaceGenUnreadable" xml:space="preserve">
     <value>{0} FaceGen-Meshes aus {1} lassen sich nicht lesen.</value>
@@ -454,28 +454,28 @@
     <value>{0} statt {1}</value>
   </data>
   <data name="FaceGenNoPlugin" xml:space="preserve">
-    <value>{0}, das kein Plugin gibt</value>
+    <value>{0}, das in der Ladereihenfolge fehlt</value>
   </data>
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>ein leerer Kopfteil-Verweis</value>
   </data>
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
-    <value>NPCs, Kopfteile oder Rassen in {0} lassen sich nicht lesen, daher nimmt die Prüfung stattdessen die Version dieser Datensätze aus einem tieferen Plugin.</value>
+    <value>NPCs, Kopfteile oder Rassen in {0} lassen sich nicht lesen, daher nutzt die Prüfung die Version dieser Datensätze aus einem früheren Plugin.</value>
   </data>
   <data name="CheckBodySlideName" xml:space="preserve">
     <value>BodySlide-Outfits</value>
   </data>
   <data name="CheckBodySlideDescription" xml:space="preserve">
-    <value>Meshes, die BodySlide-Outfits bauen und die keine Mod liefert, sowie Outfits und Builds, die BodySlide beiseitelässt</value>
+    <value>BodySlide-Outfits ohne gebautes Mesh, mit einem nicht für deinen Körper gebauten Mesh oder ohne Quell-Mesh sowie gebaute Meshes, die kein Outfit nutzt</value>
   </data>
   <data name="CheckBodySlideOk" xml:space="preserve">
     <value>Jedes Mesh, das ein BodySlide-Outfit baut, ist in der Modliste.</value>
   </data>
   <data name="CheckBodySlideFound" xml:space="preserve">
-    <value>Einige Meshes, die BodySlide-Outfits bauen, sind in keiner Mod, daher zeichnet das Spiel für sie nichts.</value>
+    <value>Einige BodySlide-Outfits haben kein gebautes Mesh und sind daher im Spiel unsichtbar.</value>
   </data>
   <data name="BodySlideMissing" xml:space="preserve">
-    <value>Keine Mod liefert die Meshes von {0} BodySlide-Outfits, daher zeichnet das Spiel für sie nichts: {1}.</value>
+    <value>{0} BodySlide-Outfits haben in keiner Mod ein gebautes Mesh und sind daher im Spiel unsichtbar: {1}.</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
     <value>{0} BodySlide-Outfits nutzen das Mesh, das ihre Mod mitbringt, nicht für deinen Körper gebaut: {1}.</value>
@@ -499,22 +499,22 @@
     <value>Schlechte Passform</value>
   </data>
   <data name="CheckPoorFitDescription" xml:space="preserve">
-    <value>Rüstungen, durch die der nackte Körper scheint, etwa weil sie für einen anderen Körper gemacht wurden</value>
+    <value>Rüstungen, durch die der Körper clippt, oft weil sie für einen anderen Körper gemacht wurden</value>
   </data>
   <data name="CheckPoorFitOk" xml:space="preserve">
-    <value>Durch keine Rüstung scheint der nackte Körper.</value>
+    <value>Der Körper clippt durch keine Rüstung.</value>
   </data>
   <data name="CheckPoorFitFound" xml:space="preserve">
-    <value>Durch einige Rüstungen scheint der nackte Körper, etwa weil sie für einen anderen Körper gemacht wurden.</value>
+    <value>Der Körper clippt durch einige Rüstungen, oft weil sie für einen anderen Körper gemacht wurden.</value>
   </data>
   <data name="CheckPoorFitNotMeasured" xml:space="preserve">
     <value>Mesh-Form-Prüfungen sind aus, daher wird die Passform von Rüstungen nicht gemessen.</value>
   </data>
   <data name="PoorFitWomen" xml:space="preserve">
-    <value>Durch die Frauen-Meshes von {0} Rüstungen aus {1} scheint der nackte Körper.</value>
+    <value>Der Körper clippt durch die Frauen-Meshes von {0} Rüstungen aus {1}.</value>
   </data>
   <data name="PoorFitMen" xml:space="preserve">
-    <value>Durch die Männer-Meshes von {0} Rüstungen aus {1} scheint der nackte Körper.</value>
+    <value>Der Körper clippt durch die Männer-Meshes von {0} Rüstungen aus {1}.</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} BodySlide-Outfits bauen ihre Meshes für deinen Körper.</value>
@@ -562,7 +562,7 @@
     <value>Einige Dateien, die in ein Archiv gehören, sind lose.</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>{0} Previs-Dateien aus {1} sind lose und setzen sich daher unabhängig von der Ladereihenfolge gegen jedes Archiv durch. Packe sie in ein Archiv.</value>
+    <value>{0} Previs-Dateien aus {1} sind lose und überschreiben daher unabhängig von der Ladereihenfolge die in jedem Archiv. Packe sie in ein Archiv.</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>{0} AnimTextData-Dateien aus {1} sind lose, was Berichten zufolge das Spiel abstürzen lässt. Packe sie in ein Archiv.</value>
@@ -589,7 +589,7 @@
     <value>{0} Materialien aus {1} überblenden ihr Alpha, ohne Decals zu sein, wodurch ihre Meshes unsichtbar sein können: {2}.</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
-    <value>{0} Materialien aus {1} nennen Texturen, die keine Mod und kein geladenes Archiv liefert: {2}.</value>
+    <value>{0} Materialien aus {1} nutzen Texturen, die in jeder Mod und jedem geladenen Archiv fehlen: {2}.</value>
   </data>
   <data name="AssetsTextureSize" xml:space="preserve">
     <value>{0} Texturen aus {1} haben eine Größe, die das Spiel abstürzen lässt. Breite und Höhe dürfen höchstens 16384 sein und müssen bei komprimierten Texturen und Cubemaps Vielfache von 4 sein: {2}.</value>
@@ -601,7 +601,7 @@
     <value>Sprachzeilen</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>Gesprochene Zeilen, für die kein Mod eine Sprachdatei liefert und die das Spiel stumm abspielt</value>
+    <value>Dialogzeilen ohne Sprachdatei, die im Spiel stumm bleiben</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
     <value>Keine gesprochene Zeile ist ohne Sprachdatei.</value>
@@ -619,7 +619,7 @@
     <value>{0} Zeilen von {1} haben eine Sprachdatei für einige der Stimmtypen, die sie sprechen können, und keine für die übrigen.</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
-    <value>{0} Sprachdateien für Zeilen von {1} haben keine Lippendaten, daher bewegt sich der Mund der sprechenden Figur nicht.</value>
+    <value>{0} Sprachdateien für Zeilen von {1} haben keine Lippensynchronisation, daher bewegt sich der Mund der sprechenden Figur nicht.</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} erreichen sich selbst über Vorlagen oder Einträge von Levellisten, daher liest die Prüfung sie ohne die Verknüpfung, die die Schleife schließt.</value>
@@ -628,7 +628,7 @@
     <value>Die Prüfung konnte nicht ermitteln, wer {0} Dialogdatensätze spricht, daher lässt sie deren Zeilen aus.</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
-    <value>Dialoge, Quests oder Akteure in {0} lassen sich nicht lesen, daher nimmt die Prüfung stattdessen die Version dieser Datensätze aus einem tieferen Plugin.</value>
+    <value>Dialoge, Quests oder Akteure in {0} lassen sich nicht lesen, daher nutzt die Prüfung die Version dieser Datensätze aus einem früheren Plugin.</value>
   </data>
   <data name="DefenderName" xml:space="preserve">
     <value>Antivirus</value>
@@ -667,19 +667,19 @@
     <value>Alte Formversion</value>
   </data>
   <data name="KindLightOutOfRange" xml:space="preserve">
-    <value>FormIDs außerhalb des Bereichs</value>
+    <value>FormIDs außerhalb des ESL-Bereichs</value>
   </data>
   <data name="KindLightCouldBe" xml:space="preserve">
-    <value>Könnten leicht sein</value>
+    <value>Als ESL markierbar</value>
   </data>
   <data name="KindDeletedRecords" xml:space="preserve">
     <value>Gelöschte Records</value>
   </data>
   <data name="KindSameAsOrigin" xml:space="preserve">
-    <value>Unverändert gegenüber dem Ursprung</value>
+    <value>Identisch mit dem ursprünglichen Record</value>
   </data>
   <data name="KindSameAsMaster" xml:space="preserve">
-    <value>Unverändert gegenüber einem Master</value>
+    <value>Identisch mit dem Master (ITM)</value>
   </data>
   <data name="KindArchiveNotLoaded" xml:space="preserve">
     <value>Nicht geladen</value>
@@ -751,7 +751,7 @@
     <value>Kein Grascache</value>
   </data>
   <data name="KindFaceGenMismatched" xml:space="preserve">
-    <value>Kopfteile ohne Form</value>
+    <value>Nicht passendes FaceGen</value>
   </data>
   <data name="KindFaceGenUnreadable" xml:space="preserve">
     <value>Nicht lesbare FaceGen-Meshes</value>
@@ -760,7 +760,7 @@
     <value>Nicht lesbare Plugins</value>
   </data>
   <data name="KindBodySlideMissing" xml:space="preserve">
-    <value>Fehlende Meshes</value>
+    <value>Nicht gebaute Meshes</value>
   </data>
   <data name="KindBodySlideShipped" xml:space="preserve">
     <value>Nicht für deinen Körper gebaut</value>
@@ -820,7 +820,7 @@
     <value>Teilweise vertont</value>
   </data>
   <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
-    <value>Ohne Lippendaten</value>
+    <value>Keine Lippensynchronisation</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>Records in Schleifen</value>
@@ -856,7 +856,7 @@
     <value>Precombines abgeschaltet</value>
   </data>
   <data name="PrevisKindFromBelow" xml:space="preserve">
-    <value>kombinierte Referenzen aus einem tieferen Plugin</value>
+    <value>kombinierte Referenzen aus einem früheren Plugin</value>
   </data>
   <data name="PrevisKindGameOff" xml:space="preserve">
     <value>Precombines, die das Spiel abschaltet</value>
@@ -892,7 +892,7 @@
     <value>veraltetes Previs</value>
   </data>
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
-    <value>Previs-Referenzen aus einem tieferen Plugin</value>
+    <value>Previs-Referenzen aus einem früheren Plugin</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
     <value>{0} fügt Zellen ({1}) Objekte hinzu, die nicht in deren vorkombinierten Meshes sind, bis zu {2} in einer Zelle. Das Spiel zeichnet jedes einzeln, was Leistung kostet. Werden die Precombines der Zellen neu gebaut, werden sie kombiniert.</value>

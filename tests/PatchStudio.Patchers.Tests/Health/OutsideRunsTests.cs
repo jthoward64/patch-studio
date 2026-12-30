@@ -28,7 +28,7 @@ public sealed class OutsideRunsTests
                 $"{new ModSubject("Behaviors Output")}", new AddToolLayer(ToolKind.Pandora))]);
         Check(Stale, new FakeProject([new ProjectLayer("p", "Behaviors", "pandora", false, GeneratorKind.Tool, ToolKind.Pandora)])).Findings.ShouldBeEmpty();
         var current = Check(Stale with { RanWith = ["one", "two", "three"] }, new FakeProject([]));
-        (current.Findings.Count, current.Text).ShouldBe((0, "No output made outside PatchStudio is out of step with the modlist."));
+        (current.Findings.Count, current.Text).ShouldBe((0, "No behavior files generated outside PatchStudio are out of date."));
     }
 
     private static HealthResult Check(OutsideRun run, IProjectView project)

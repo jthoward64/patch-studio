@@ -55,7 +55,7 @@
     <value>圖層</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>圖層所取代但仍處於啟用狀態的內容，以及圖層無法寫入的內容</value>
+    <value>被圖層取代但仍處於啟用狀態的檔案，以及圖層無法寫入的變更</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
     <value>每個圖層都按應有方式寫入。</value>
@@ -67,19 +67,19 @@
     <value>規則</value>
   </data>
   <data name="CheckRulesDescription" xml:space="preserve">
-    <value>涉及模組清單中已不存在的記錄或不涉及任何記錄的規則</value>
+    <value>不符合任何記錄，或使用載入順序中缺少的記錄的規則</value>
   </data>
   <data name="CheckRulesOk" xml:space="preserve">
-    <value>每條規則都涉及其記錄。</value>
+    <value>每條規則都符合載入順序中的記錄。</value>
   </data>
   <data name="CheckRulesFound" xml:space="preserve">
-    <value>部分規則不涉及任何內容，或涉及已不存在的記錄。</value>
+    <value>部分規則不符合任何記錄，或使用載入順序中缺少的記錄。</value>
   </data>
   <data name="CheckRecordsName" xml:space="preserve">
     <value>記錄</value>
   </data>
   <data name="CheckRecordsDescription" xml:space="preserve">
-    <value>專案建立或需要但無法做到的記錄</value>
+    <value>無法建立的新記錄，以及無法套用到記錄的變更</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
     <value>專案建立的所有記錄均正常。</value>
@@ -148,31 +148,31 @@
     <value>輕量 plugin</value>
   </data>
   <data name="CheckLightDescription" xml:space="preserve">
-    <value>新 record 需要輕量 plugin 無法容納的 FormID 的輕量 plugin，以及新 record 可放入輕量 plugin 的完整 plugin</value>
+    <value>FormID 超出 ESL 範圍的 ESL 標記 plugin，以及可以標記為 ESL 的完整 plugin</value>
   </data>
   <data name="CheckLightOk" xml:space="preserve">
-    <value>沒有超出範圍的輕量 plugin，也沒有可放入輕量槽位的完整 plugin。</value>
+    <value>沒有 ESL 標記的 plugin 的 FormID 超出 ESL 範圍，也沒有可以標記為 ESL 的完整 plugin。</value>
   </data>
   <data name="CheckLightFound" xml:space="preserve">
-    <value>部分 plugin 可以使用其他類型的槽位。</value>
+    <value>部分 plugin 的 FormID 超出 ESL 範圍，或可以標記為 ESL。</value>
   </data>
   <data name="LightOutOfRange" xml:space="preserve">
-    <value>{0} 是輕量 plugin，但其新 record 的 FormID 從 {1} 到 {2}；輕量 plugin 的 FormID 必須在 {3} 與 {4} 之間，因此其部分 record 會與其他 plugin 的衝突。</value>
+    <value>{0} 是輕量 plugin（ESL），但其新 record 的 FormID 從 {1} 到 {2}，超出 ESL 範圍 {3} 到 {4}。其部分 record 會與其他 plugin 的衝突。</value>
   </data>
   <data name="LightCouldBe" xml:space="preserve">
-    <value>{0} 可以標記為輕量以騰出一個完整槽位。新 record：{1} 個，均在輕量 plugin 的 FormID 範圍內。</value>
+    <value>{0} 可以標記為 ESL 以騰出一個完整 plugin 槽位。新 record：{1} 個，FormID 均在 ESL 範圍內。</value>
   </data>
   <data name="CheckDirtyName" xml:space="preserve">
     <value>髒編輯</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>刪除其 master 中的 record 或原樣包含它們的 plugin</value>
+    <value>含有已刪除的 record 或與 master 相同的 record（ITM）的 plugin</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>沒有 plugin 刪除其 master 中的 record 或原樣包含它們。</value>
+    <value>沒有 plugin 含有已刪除或相同的 record。</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>部分 plugin 刪除了其 master 中的 record 或原樣包含它們。</value>
+    <value>部分 plugin 含有已刪除或相同的 record。</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0} 刪除了其 master 中的 record：{1} 個。仍被其他 plugin 使用的已刪除 record 可能破壞遊戲；在 xEdit 中清理該 plugin 會還原並停用已放置的 record。</value>
@@ -202,10 +202,10 @@
     <value>record 已與每個 plugin 中包含它們的最後一個 master 比較。</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} 原樣包含來自新增它們的 plugin 的 record（{1} 個），會撤銷在它之前載入的 plugin 對其所做的任何變更。「完整執行」會將它們與其 master 比較。</value>
+    <value>{0} 含有與原始 record 相同的 record（{1} 個），會還原在它之前載入的 plugin 所做的任何變更。「完整執行」會將它們與其 master 比較。</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} 原樣包含其 master 中的 record（{1} 個），會撤銷在它與這些 master 之間載入的 plugin 對其所做的變更。在 xEdit 中清理該 plugin 會移除它們。</value>
+    <value>{0} 含有與 master 相同的 record（{1} 個），會還原在它與這些 master 之間載入的 plugin 所做的變更。在 xEdit 中清理該 plugin 會移除它們。</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>已使用 {1} 個一般封存檔位中的 {0} 個，{3} 個材質封存檔位中的 {2} 個。</value>
@@ -343,16 +343,16 @@
     <value>{0} 已過時：{1}。</value>
   </data>
   <data name="CheckOutsideName" xml:space="preserve">
-    <value>外部輸出</value>
+    <value>過期的行為檔案</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>在 PatchStudio 之外執行的 Pandora 等程式留在已啟用 Mod 中、在其讀取內容變更前產生的輸出。</value>
+    <value>Pandora 或類似程式在 PatchStudio 之外產生、且早於行為修補安裝或移除的行為檔案</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
-    <value>沒有在 PatchStudio 之外產生且與模組清單不一致的輸出。</value>
+    <value>在 PatchStudio 之外產生的行為檔案均未過期。</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>部分在 PatchStudio 之外產生的輸出與模組清單不一致：重新執行該程式或為其新增圖層即可更新。</value>
+    <value>部分在 PatchStudio 之外產生的行為檔案已過期。請重新執行該程式，或為其新增圖層。</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>{1} 中 {0} 的輸出是在安裝這些行為修補之前產生的，因此不包含它們：{2}。</value>
@@ -433,19 +433,19 @@
     <value>{0} 覆寫了記錄，並將先載入的 plugin 的變更還原為基礎遊戲值（{1}）：{2}。「恢復的欄位」圖層可將其恢復。</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
-    <value>NPC 臉部</value>
+    <value>黑臉問題</value>
   </data>
   <data name="CheckFaceGenDescription" xml:space="preserve">
-    <value>FaceGen 網格缺少其記錄所給頭部部件的 NPC，遊戲會將其臉部畫得發黑</value>
+    <value>FaceGen 網格與其記錄中的頭部部件不相符、因而在遊戲中出現黑臉的 NPC</value>
   </data>
   <data name="CheckFaceGenOk" xml:space="preserve">
-    <value>每個 NPC 的 FaceGen 網格都有其頭部部件。</value>
+    <value>每個 NPC 的 FaceGen 網格都與其頭部部件相符。</value>
   </data>
   <data name="CheckFaceGenFound" xml:space="preserve">
-    <value>部分 NPC 的 FaceGen 網格為其他頭部部件產生，遊戲會將其臉部畫得發黑。</value>
+    <value>部分 NPC 的 FaceGen 網格與其頭部部件不相符，因此在遊戲中出現黑臉。</value>
   </data>
   <data name="FaceGenMismatched" xml:space="preserve">
-    <value>{0} 個 NPC 使用了 {1} 的 FaceGen 網格中沒有形狀的頭部部件：{2}。</value>
+    <value>{0} 個 NPC 在遊戲中出現黑臉，因為其記錄使用的頭部部件不在 {1} 的 FaceGen 網格中：{2}。</value>
   </data>
   <data name="FaceGenUnreadable" xml:space="preserve">
     <value>{1} 中有 {0} 個 FaceGen 網格無法讀取。</value>
@@ -454,28 +454,28 @@
     <value>{0} 代替 {1}</value>
   </data>
   <data name="FaceGenNoPlugin" xml:space="preserve">
-    <value>{0}（沒有 plugin 提供）</value>
+    <value>載入順序中缺少的 {0}</value>
   </data>
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>空的頭部部件連結</value>
   </data>
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
-    <value>無法讀取 {0} 中的 NPC、頭部部件或種族，因此檢查改用較低 plugin 中這些記錄的版本。</value>
+    <value>無法讀取 {0} 中的 NPC、頭部部件或種族，因此檢查改用先載入的 plugin 中這些記錄的版本。</value>
   </data>
   <data name="CheckBodySlideName" xml:space="preserve">
     <value>BodySlide 服裝</value>
   </data>
   <data name="CheckBodySlideDescription" xml:space="preserve">
-    <value>BodySlide 服裝產生但沒有模組提供的網格，以及 BodySlide 擱置的服裝和產生結果</value>
+    <value>沒有已產生網格、網格未依你的身體產生或缺少來源網格的 BodySlide 服裝，以及沒有服裝使用的已產生網格</value>
   </data>
   <data name="CheckBodySlideOk" xml:space="preserve">
     <value>BodySlide 服裝產生的每個網格都在模組清單中。</value>
   </data>
   <data name="CheckBodySlideFound" xml:space="preserve">
-    <value>部分 BodySlide 服裝產生的網格不在任何模組中，遊戲不會為其繪製任何內容。</value>
+    <value>部分 BodySlide 服裝沒有已產生的網格，因此在遊戲中不可見。</value>
   </data>
   <data name="BodySlideMissing" xml:space="preserve">
-    <value>沒有模組提供 {0} 套 BodySlide 服裝的網格，遊戲不會為其繪製任何內容：{1}。</value>
+    <value>{0} 套 BodySlide 服裝在任何模組中都沒有已產生的網格，因此在遊戲中不可見：{1}。</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
     <value>{0} 套 BodySlide 服裝使用其模組附帶的網格，未按你的體型產生：{1}。</value>
@@ -499,22 +499,22 @@
     <value>貼合不佳</value>
   </data>
   <data name="CheckPoorFitDescription" xml:space="preserve">
-    <value>裸露身體從中穿出的護甲，例如為其他身體製作的護甲</value>
+    <value>身體會穿模的護甲，通常是因為為其他身體製作</value>
   </data>
   <data name="CheckPoorFitOk" xml:space="preserve">
-    <value>沒有護甲讓裸露身體穿出。</value>
+    <value>沒有護甲出現身體穿模。</value>
   </data>
   <data name="CheckPoorFitFound" xml:space="preserve">
-    <value>部分護甲讓裸露身體穿出，例如為其他身體製作的護甲。</value>
+    <value>部分護甲出現身體穿模，通常是因為為其他身體製作。</value>
   </data>
   <data name="CheckPoorFitNotMeasured" xml:space="preserve">
     <value>網格形狀檢查已關閉，因此不測量護甲貼合度。</value>
   </data>
   <data name="PoorFitWomen" xml:space="preserve">
-    <value>來自 {1} 的 {0} 件護甲的女性網格讓裸露身體穿出。</value>
+    <value>來自 {1} 的 {0} 件護甲的女性網格出現身體穿模。</value>
   </data>
   <data name="PoorFitMen" xml:space="preserve">
-    <value>來自 {1} 的 {0} 件護甲的男性網格讓裸露身體穿出。</value>
+    <value>來自 {1} 的 {0} 件護甲的男性網格出現身體穿模。</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} 套 BodySlide 服裝可按你的體型產生其網格。</value>
@@ -562,7 +562,7 @@
     <value>部分應放在封存檔中的檔案是散裝的。</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>來自 {1} 的 {0} 個 previs 檔案是散裝的，因此無論載入順序如何都會覆蓋所有封存檔。請將它們打包到封存檔中。</value>
+    <value>來自 {1} 的 {0} 個 previs 檔案是散裝的，因此無論載入順序如何都會覆寫所有封存檔中的檔案。請將它們打包到封存檔中。</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>來自 {1} 的 {0} 個 AnimTextData 檔案是散裝的，據回報會導致遊戲當機。請將它們打包到封存檔中。</value>
@@ -589,7 +589,7 @@
     <value>來自 {1} 的 {0} 個材質使用 Alpha 混合卻不是貼花，這可能使其網格不可見：{2}。</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
-    <value>來自 {1} 的 {0} 個材質引用了任何模組或已載入封存檔都未提供的紋理：{2}。</value>
+    <value>來自 {1} 的 {0} 個材質使用了任何模組和已載入封存檔中都沒有的紋理：{2}。</value>
   </data>
   <data name="AssetsTextureSize" xml:space="preserve">
     <value>來自 {1} 的 {0} 個紋理的尺寸會使遊戲當機。寬和高不得超過 16384，壓縮紋理或立方體貼圖還必須是 4 的倍數：{2}。</value>
@@ -601,7 +601,7 @@
     <value>語音台詞</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>沒有任何模組提供語音檔、遊戲會靜音播放的台詞</value>
+    <value>沒有語音檔、在遊戲中靜音的台詞</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
     <value>沒有缺少語音檔的台詞。</value>
@@ -619,7 +619,7 @@
     <value>{1} 有 {0} 句台詞只對部分可說該台詞的語音類型提供了語音檔，其餘沒有。</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
-    <value>{1} 的台詞有 {0} 個語音檔沒有嘴形資料，因此說話者的嘴巴不會動。</value>
+    <value>{1} 的台詞有 {0} 個語音檔沒有嘴形同步，因此說話者的嘴巴不會動。</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} 透過範本或等級列表項目指回自身，因此檢查在讀取時忽略閉合迴圈的連結。</value>
@@ -628,7 +628,7 @@
     <value>檢查無法判斷 {0} 筆對話記錄由誰說出，因此不計入其台詞。</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
-    <value>無法讀取 {0} 中的對話、任務或角色，因此檢查改用較低 plugin 中這些記錄的版本。</value>
+    <value>無法讀取 {0} 中的對話、任務或角色，因此檢查改用先載入的 plugin 中這些記錄的版本。</value>
   </data>
   <data name="DefenderName" xml:space="preserve">
     <value>防毒軟體</value>
@@ -667,19 +667,19 @@
     <value>舊 Form 版本</value>
   </data>
   <data name="KindLightOutOfRange" xml:space="preserve">
-    <value>FormID 超出範圍</value>
+    <value>FormID 超出 ESL 範圍</value>
   </data>
   <data name="KindLightCouldBe" xml:space="preserve">
-    <value>可設為輕量</value>
+    <value>可標記為 ESL</value>
   </data>
   <data name="KindDeletedRecords" xml:space="preserve">
     <value>已刪除的 record</value>
   </data>
   <data name="KindSameAsOrigin" xml:space="preserve">
-    <value>與來源相同</value>
+    <value>與原始 record 相同</value>
   </data>
   <data name="KindSameAsMaster" xml:space="preserve">
-    <value>與 master 相同</value>
+    <value>與 master 相同（ITM）</value>
   </data>
   <data name="KindArchiveNotLoaded" xml:space="preserve">
     <value>未載入</value>
@@ -751,7 +751,7 @@
     <value>沒有草地快取</value>
   </data>
   <data name="KindFaceGenMismatched" xml:space="preserve">
-    <value>沒有形狀的頭部部件</value>
+    <value>不相符的 FaceGen</value>
   </data>
   <data name="KindFaceGenUnreadable" xml:space="preserve">
     <value>無法讀取的 FaceGen 網格</value>
@@ -760,7 +760,7 @@
     <value>無法讀取的 plugin</value>
   </data>
   <data name="KindBodySlideMissing" xml:space="preserve">
-    <value>缺少網格</value>
+    <value>未產生的網格</value>
   </data>
   <data name="KindBodySlideShipped" xml:space="preserve">
     <value>未按你的體型產生</value>
@@ -820,7 +820,7 @@
     <value>部分有語音</value>
   </data>
   <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
-    <value>沒有嘴形資料</value>
+    <value>無嘴形同步</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>循環的記錄</value>
@@ -856,7 +856,7 @@
     <value>precombines 已關閉</value>
   </data>
   <data name="PrevisKindFromBelow" xml:space="preserve">
-    <value>來自較低 plugin 的合併參照</value>
+    <value>來自先載入的 plugin 的合併參照</value>
   </data>
   <data name="PrevisKindGameOff" xml:space="preserve">
     <value>遊戲關閉的 precombines</value>
@@ -892,7 +892,7 @@
     <value>過時的 previs</value>
   </data>
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
-    <value>來自較低 plugin 的 previs 參照</value>
+    <value>來自先載入的 plugin 的 previs 參照</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
     <value>{0} 向儲存格（{1}）新增了不在其預合併網格中的物件，單一儲存格最多 {2} 個。遊戲會逐一繪製它們，影響效能。重新建置這些儲存格的 precombines 會將它們合併。</value>

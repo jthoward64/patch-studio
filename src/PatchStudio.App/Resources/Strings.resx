@@ -5122,7 +5122,7 @@
     <value>Edits Left Out of the Export</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>Misreported Files</value>
+    <value>Files Frameworks Do Not Read</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>Records No Longer in the Modlist</value>
@@ -7095,7 +7095,7 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>_Restored Fields</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>Give back each field a winning plugin puts back after a lower plugin changed it on purpose, such as a cell's lighting or music, in a new layer</value>
+    <value>Restore earlier plugins' changes that a later plugin reverts, such as a cell's lighting or music, in a new layer</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>Restoring fields…</value>
@@ -7110,22 +7110,22 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>Choose _Fields…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>These are fields a winning plugin puts back after a lower plugin changed them on purpose. A ticked field gets the lower plugin's value back. Fields whose plugin carries Wrye Bash's tag for them (⚠) start ticked; the others (ℹ) start unticked.</value>
+    <value>A later plugin reverts these changes from earlier plugins. Ticking a field restores the earlier plugin's value. Fields whose plugin has Wrye Bash's tag for them (⚠) start ticked; the others (ℹ) start unticked.</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>Search plugins, records and fields</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>No winning plugin puts back a field a lower plugin changed</value>
+    <value>No plugin reverts an earlier plugin's changes</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>Fields: {0}, in records: {1}, given back: {2}</value>
+    <value>Fields: {0}, in records: {1}, restored: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Now: {0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} gave: {0}</value>
+    <value>Changed by {1} to: {0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0} ({1})</value>

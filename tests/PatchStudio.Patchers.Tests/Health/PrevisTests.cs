@@ -56,7 +56,7 @@ public sealed class PrevisTests
     [InlineData(PrevisFaultKind.PrevisOlder, "outdated previs")]
     [InlineData(PrevisFaultKind.PrevisForOther, "outdated previs")]
     [InlineData(PrevisFaultKind.LandAfterPrevis, "outdated previs")]
-    [InlineData(PrevisFaultKind.PrevisFromBelow, "previs references from a lower plugin")]
+    [InlineData(PrevisFaultKind.PrevisFromBelow, "previs references from an earlier plugin")]
     public void PrevisThatNoLongerFitsItsCellsIsAProblemAPrevisLayerFixes(PrevisFaultKind kind, string named)
     {
         var finding = Run([new(Hall, kind, Houses)], []).Findings.ShouldHaveSingleItem();

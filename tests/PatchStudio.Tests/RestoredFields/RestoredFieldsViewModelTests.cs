@@ -36,11 +36,11 @@ public sealed class RestoredFieldsViewModelTests
         winner.Children[0].Label.ShouldBe("000802:Skyrim.esm");
         hall.Children.Cast<FieldPickNode>().Select(f => (f.Label, f.IsOn, f.Glyph, f.Now, f.Restored)).ShouldBe(
         [
-            ("Music", true, "⚠", "Now: none", "Lighting.esp gave: 000901:Skyrim.esm"),
-            ("Public area", false, "ℹ", "Now: off", "Lighting.esp gave: on"),
+            ("Music", true, "⚠", "Now: none", "Changed by Lighting.esp to: 000901:Skyrim.esm"),
+            ("Public area", false, "ℹ", "Now: off", "Changed by Lighting.esp to: on"),
         ]);
-        ((FieldPickNode)((GroupPickNode)winner.Children[0]).Children.Single()).Restored.ShouldBe("Lighting.esp gave: 000901:Skyrim.esm, 000802:Skyrim.esm");
-        (picker.Summary, picker.Picks).ShouldBe(("Fields: 3, in records: 2, given back: 1", FieldPicks.Default));
+        ((FieldPickNode)((GroupPickNode)winner.Children[0]).Children.Single()).Restored.ShouldBe("Changed by Lighting.esp to: 000901:Skyrim.esm, 000802:Skyrim.esm");
+        (picker.Summary, picker.Picks).ShouldBe(("Fields: 3, in records: 2, restored: 1", FieldPicks.Default));
     }
 
     [Fact]
@@ -53,10 +53,10 @@ public sealed class RestoredFieldsViewModelTests
 
         hall.IsOn = true;
 
-        (hall.IsOn, winner.IsOn, picker.Summary).ShouldBe((true, null, "Fields: 3, in records: 2, given back: 2"));
+        (hall.IsOn, winner.IsOn, picker.Summary).ShouldBe((true, null, "Fields: 3, in records: 2, restored: 2"));
         (picker.Picks.On.Single(), picker.Picks.Off.Count).ShouldBe((new FieldPick(Hall, "PublicArea"), 0));
         winner.IsOn = false;
-        (picker.Picks.On.Count, picker.Picks.Off.Single(), picker.Summary).ShouldBe((0, new FieldPick(Hall, "Music"), "Fields: 3, in records: 2, given back: 0"));
+        (picker.Picks.On.Count, picker.Picks.Off.Single(), picker.Summary).ShouldBe((0, new FieldPick(Hall, "Music"), "Fields: 3, in records: 2, restored: 0"));
     }
 
     [Fact]

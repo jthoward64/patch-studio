@@ -5071,7 +5071,7 @@
     <value>エクスポートから除外される編集</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>報告と食い違うファイル</value>
+    <value>フレームワークが読み込まないファイル</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>モッドリストにもうないレコード</value>
@@ -7041,7 +7041,7 @@
     <value>復元フィールド(_R)</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>下位の plugin が意図して変更したのに勝ち plugin が戻しているフィールド (セルのライティングや音楽など) を、新しいレイヤーで元に戻します</value>
+    <value>後の plugin が元に戻している前の plugin の変更 (セルのライティングや音楽など) を、新しいレイヤーで復元します</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>フィールドを復元しています…</value>
@@ -7056,22 +7056,22 @@
     <value>フィールドを選択(_F)…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>下位の plugin が意図して変更したのに、勝っている plugin が戻しているフィールドです。チェックしたフィールドには下位の plugin の値が戻ります。plugin が対応する Wrye Bash タグを持つフィールド (⚠) は最初からチェックされ、それ以外 (ℹ) はチェックされていません。</value>
+    <value>前の plugin によるこれらの変更は、後の plugin が元に戻しています。フィールドをチェックすると前の plugin の値を復元します。plugin が対応する Wrye Bash タグを持つフィールド (⚠) は最初からチェックされ、それ以外 (ℹ) はチェックされていません。</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>plugin、レコード、フィールドを検索</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>下位の plugin が変更したフィールドを戻している勝ち plugin はありません</value>
+    <value>前の plugin の変更を元に戻している plugin はありません</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>{1} 件のレコードに {0} 個のフィールド、{2} 個を元に戻す</value>
+    <value>{1} 件のレコードに {0} 個のフィールド、{2} 個を復元</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>現在: {0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} の値: {0}</value>
+    <value>{1} による変更: {0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0} ({1})</value>

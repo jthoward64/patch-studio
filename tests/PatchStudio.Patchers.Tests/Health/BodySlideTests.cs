@@ -27,10 +27,10 @@ public sealed class BodySlideTests
     {
         var result = Run(Built, null);
 
-        result.Text.ShouldBe("Some meshes BodySlide outfits build are in no mod, so the game draws nothing for them.");
+        result.Text.ShouldBe("Some BodySlide outfits have no built mesh, so they are invisible in game.");
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
-            (HealthLevel.Warning, "MeshMissing", "No mod gives the meshes of 2 BodySlide outfits, so the game draws nothing for them: Boots, Gone."),
+            (HealthLevel.Warning, "MeshMissing", "2 BodySlide outfits have no built mesh in any mod, so they are invisible in game: Boots, Gone."),
             (HealthLevel.Info, "MeshShipped", "1 BodySlide outfits use the mesh their mod ships, not built to your body: Cape."),
             (HealthLevel.Info, "NoSource", "1 BodySlide outfits lack the mesh they are built from, so BodySlide cannot build them: Gone."),
             (HealthLevel.Info, "Leftovers", "1 meshes in BodySlide Output are built by no BodySlide outfit: meshes/old.nif."),

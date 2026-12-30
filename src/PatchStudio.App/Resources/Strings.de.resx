@@ -5071,7 +5071,7 @@
     <value>Beim Export ausgelassene Edits</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>Falsch gemeldete Dateien</value>
+    <value>Dateien, die Frameworks nicht lesen</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>Records, die nicht mehr in der Modliste sind</value>
@@ -7041,7 +7041,7 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
     <value>_Wiederhergestellte Felder</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>Jedes Feld, das ein gewinnendes Plugin zurücksetzt, nachdem ein tieferes Plugin es absichtlich geändert hat, etwa die Beleuchtung oder Musik einer Zelle, in einer neuen Ebene zurückgeben</value>
+    <value>Änderungen früherer Plugins, die ein späteres Plugin zurücksetzt, etwa die Beleuchtung oder Musik einer Zelle, in einer neuen Ebene wiederherstellen</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>Felder werden wiederhergestellt…</value>
@@ -7056,22 +7056,22 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
     <value>_Felder wählen…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>Dies sind Felder, die ein gewinnendes Plugin zurücksetzt, nachdem ein tieferes Plugin sie absichtlich geändert hat. Ein angehaktes Feld erhält den Wert des tieferen Plugins zurück. Felder, deren Plugin das passende Wrye-Bash-Tag trägt (⚠), sind anfangs angehakt, die übrigen (ℹ) nicht.</value>
+    <value>Ein späteres Plugin setzt diese Änderungen früherer Plugins zurück. Ein angehaktes Feld erhält wieder den Wert des früheren Plugins. Felder, deren Plugin das passende Wrye-Bash-Tag trägt (⚠), sind anfangs angehakt, die übrigen (ℹ) nicht.</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>Plugins, Datensätze und Felder durchsuchen</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>Kein gewinnendes Plugin setzt ein Feld zurück, das ein tieferes Plugin geändert hat</value>
+    <value>Kein Plugin setzt Änderungen eines früheren Plugins zurück</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>Felder: {0}, in Datensätzen: {1}, zurückgegeben: {2}</value>
+    <value>Felder: {0}, in Datensätzen: {1}, wiederhergestellt: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Jetzt: {0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} setzte: {0}</value>
+    <value>Von {1} geändert in: {0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0} ({1})</value>

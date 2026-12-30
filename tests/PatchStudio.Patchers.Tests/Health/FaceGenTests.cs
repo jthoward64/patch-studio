@@ -32,11 +32,11 @@ public sealed class FaceGenTests
     {
         var result = Run(Mismatched, [new ProjectLayer("faces", "NPC Appearance", "esp", true, GeneratorKind.NpcAppearance)]);
 
-        result.Text.ShouldBe("Some NPCs' FaceGen meshes were made for other head parts, so the game draws them with dark faces.");
+        result.Text.ShouldBe("Some NPCs have dark faces in game, as their FaceGen meshes do not match their head parts.");
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
             (HealthLevel.Warning, "Mismatched",
-                $"2 NPCs take head parts that FaceGen Pack's FaceGen meshes have no shape of: EyesB in place of EyesA, MouthDefault, {Gone}, which no plugin gives, an empty head part link."),
+                $"2 NPCs have dark faces in game, as their records use head parts missing from FaceGen Pack's FaceGen meshes: EyesB in place of EyesA, MouthDefault, {Gone}, missing from the load order, an empty head part link."),
             (HealthLevel.Warning, "Unreadable", "1 FaceGen meshes from Broken Faces do not read."),
         ]);
         result.Findings.Select(f => f.Action).OfType<OpenNpcAppearance>().Select(a => (a.Layer, string.Join(' ', a.Npcs))).ShouldBe(
@@ -51,7 +51,7 @@ public sealed class FaceGenTests
         Run(Mismatched, null).Findings.ShouldAllBe(f => f.Action == null);
 
         var clean = Run([], []);
-        (clean.Findings.Count, clean.Text).ShouldBe((0, "Every NPC's FaceGen mesh has its head parts."));
+        (clean.Findings.Count, clean.Text).ShouldBe((0, "Every NPC's FaceGen mesh matches their head parts."));
     }
 
     [Fact]
@@ -59,10 +59,10 @@ public sealed class FaceGenTests
     {
         var result = Run([], null, [Eyes]);
 
-        (result.Level, result.Text).ShouldBe((HealthLevel.Info, "Every NPC's FaceGen mesh has its head parts."));
+        (result.Level, result.Text).ShouldBe((HealthLevel.Info, "Every NPC's FaceGen mesh matches their head parts."));
         var finding = result.Findings.Single();
         (finding.Code, ((PatcherText)finding.Problem).Text).ShouldBe(
-            ("PluginsUnreadable", "NPCs, head parts or races in Eyes.esp cannot be read, so the check takes a lower plugin's version of those records instead."));
+            ("PluginsUnreadable", "NPCs, head parts or races in Eyes.esp cannot be read, so the check uses an earlier plugin's version of those records."));
         finding.Subjects.ShouldBe([new PluginSubject(Eyes)]);
         Run(Mismatched, null, [Eyes]).Findings.Select(f => f.Level).ShouldBe([HealthLevel.Warning, HealthLevel.Warning, HealthLevel.Info]);
     }

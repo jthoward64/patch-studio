@@ -5071,7 +5071,7 @@
     <value>不会导出的修改</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>误报的文件</value>
+    <value>框架不读取的文件</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>已不在模组列表中的记录</value>
@@ -7041,7 +7041,7 @@
     <value>恢复的字段(_R)</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>在新图层中恢复胜出 plugin 还原的、下方 plugin 有意修改的每个字段，例如单元格的光照或音乐</value>
+    <value>在新图层中恢复先加载的 plugin 的更改中被后加载的 plugin 还原的部分，例如单元格的光照或音乐</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>正在恢复字段…</value>
@@ -7056,13 +7056,13 @@
     <value>选择字段(_F)…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>这些是下方 plugin 有意修改、却被胜出的 plugin 还原的字段。勾选的字段会恢复下方 plugin 的值。其 plugin 带有对应 Wrye Bash 标签的字段（⚠）默认勾选，其余（ℹ）默认不勾选。</value>
+    <value>先加载的 plugin 的这些更改被后加载的 plugin 还原。勾选字段会恢复先加载的 plugin 的值。其 plugin 带有对应 Wrye Bash 标签的字段（⚠）默认勾选，其余（ℹ）默认不勾选。</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>搜索 plugin、记录和字段</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>没有胜出的 plugin 还原下方 plugin 修改的字段</value>
+    <value>没有 plugin 还原先加载的 plugin 的更改</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
     <value>{1} 条记录中的 {0} 个字段，恢复 {2} 个</value>
@@ -7071,7 +7071,7 @@
     <value>当前：{0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} 的值：{0}</value>
+    <value>由 {1} 更改为：{0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0}（{1}）</value>

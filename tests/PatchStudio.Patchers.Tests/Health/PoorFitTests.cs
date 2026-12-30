@@ -41,13 +41,13 @@ public sealed class PoorFitTests
 
         var result = Run(armors, builds);
 
-        result.Text.ShouldBe("Some armors show the naked body through, as where they were made for another body.");
+        result.Text.ShouldBe("The body clips through some armors, often because they were made for another body.");
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text, f.Action is ChooseOutfits)).ShouldBe(
         [
-            (HealthLevel.Info, "PoorFitWomen", "Women's meshes of 2 armors from Armors show the naked body through. 2 BodySlide outfits build their meshes to your body.",
+            (HealthLevel.Info, "PoorFitWomen", "The body clips through the women's meshes of 2 armors from Armors. 2 BodySlide outfits build their meshes to your body.",
                 true),
-            (HealthLevel.Info, "PoorFitWomen", "Women's meshes of 1 armors from Robes show the naked body through.", false),
-            (HealthLevel.Info, "PoorFitMen", "Men's meshes of 1 armors from Armors show the naked body through.", false),
+            (HealthLevel.Info, "PoorFitWomen", "The body clips through the women's meshes of 1 armors from Robes.", false),
+            (HealthLevel.Info, "PoorFitMen", "The body clips through the men's meshes of 1 armors from Armors.", false),
         ]);
         ((ChooseOutfits)result.Findings[0].Action!).Outfits.ShouldBe([new("a.osp", "Cuirass"), new("b.osp", "Cuirass Too")]);
         result.Findings[0].Subjects.ShouldBe([new ModSubject("Armors"), new RecordSubject(Cuirass, "Armor"), new RecordSubject(Boots, "Armor")]);
@@ -58,7 +58,7 @@ public sealed class PoorFitTests
     {
         Run(null, null).ShouldSatisfyAllConditions(
             r => r.Text.ShouldBe("Mesh shape checks are off, so armor fit is not measured."), r => r.Findings.ShouldBeEmpty());
-        Run([], null).Text.ShouldBe("No armor shows the naked body through.");
+        Run([], null).Text.ShouldBe("The body does not clip through any armor.");
     }
 
     private static HealthResult Run(IReadOnlyList<PoorFitArmor>? armors, BodySlideBuilds? builds)

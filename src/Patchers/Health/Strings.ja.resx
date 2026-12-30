@@ -55,7 +55,7 @@
     <value>レイヤー</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>レイヤーが置き換えるもののうちまだ有効なもの、およびレイヤーが書き込めないもの</value>
+    <value>レイヤーが置き換えるのにまだ有効なファイルと、レイヤーが書き込めない変更</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
     <value>すべてのレイヤーが正しく書き込みます。</value>
@@ -67,19 +67,19 @@
     <value>ルール</value>
   </data>
   <data name="CheckRulesDescription" xml:space="preserve">
-    <value>Mod リストにもうないレコードに及ぶ、または何にも及ばないルール</value>
+    <value>どのレコードにも一致しない、またはロードオーダーにないレコードを使うルール</value>
   </data>
   <data name="CheckRulesOk" xml:space="preserve">
-    <value>すべてのルールが対象のレコードに及びます。</value>
+    <value>すべてのルールがロードオーダーのレコードに一致します。</value>
   </data>
   <data name="CheckRulesFound" xml:space="preserve">
-    <value>何にも及ばない、または消えたレコードに及ぶルールがあります。</value>
+    <value>一部のルールは、どのレコードにも一致しないか、ロードオーダーにないレコードを使っています。</value>
   </data>
   <data name="CheckRecordsName" xml:space="preserve">
     <value>レコード</value>
   </data>
   <data name="CheckRecordsDescription" xml:space="preserve">
-    <value>プロジェクトが作成または必要とするが、できないレコード</value>
+    <value>作成できない新しいレコードと、レコードに適用できない変更</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
     <value>プロジェクトが作成するレコードはすべて正常です。</value>
@@ -148,31 +148,31 @@
     <value>ライトplugin</value>
   </data>
   <data name="CheckLightDescription" xml:space="preserve">
-    <value>新しいrecordにライトpluginでは持てないFormIDが必要なライトplugin、および新しいrecordがライトpluginに収まる通常plugin</value>
+    <value>ESLフラグ付きでFormIDがESLの範囲外にあるplugin、およびESLフラグを付けられる通常plugin</value>
   </data>
   <data name="CheckLightOk" xml:space="preserve">
-    <value>範囲外のライトpluginはなく、ライトスロットに収まる通常pluginもありません。</value>
+    <value>ESLの範囲外のFormIDを持つESLフラグ付きpluginはなく、ESLフラグを付けられる通常pluginもありません。</value>
   </data>
   <data name="CheckLightFound" xml:space="preserve">
-    <value>別の種類のスロットを使えるpluginがあります。</value>
+    <value>一部のpluginは、FormIDがESLの範囲外にあるか、ESLフラグを付けられます。</value>
   </data>
   <data name="LightOutOfRange" xml:space="preserve">
-    <value>{0}はライトpluginですが、新しいrecordのFormIDが{1}から{2}までです。ライトpluginのFormIDは{3}から{4}の間でなければならないため、一部のrecordが他のpluginと衝突します。</value>
+    <value>{0}はライトplugin（ESL）ですが、新しいrecordのFormIDは{1}から{2}までで、ESLの範囲{3}から{4}を外れています。一部のrecordが他のpluginと衝突します。</value>
   </data>
   <data name="LightCouldBe" xml:space="preserve">
-    <value>{0}はライトpluginとしてフラグを付ければ通常スロットが1つ空きます。新しいrecord：{1}個、すべてライトpluginのFormIDの範囲内です。</value>
+    <value>{0}はESLフラグを付けると通常pluginのスロットが1つ空きます。新しいrecord：{1}個、FormIDはすべてESLの範囲内です。</value>
   </data>
   <data name="CheckDirtyName" xml:space="preserve">
     <value>ダーティな編集</value>
   </data>
   <data name="CheckDirtyDescription" xml:space="preserve">
-    <value>masterのrecordを削除している、または変更せずに含んでいるplugin</value>
+    <value>削除されたrecord、またはmasterと同一のrecord（ITM）を含むplugin</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>masterのrecordを削除したり、変更せずに含んだりしているpluginはありません。</value>
+    <value>削除されたrecordや同一のrecordを含むpluginはありません。</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>masterのrecordを削除したり、変更せずに含んだりしているpluginがあります。</value>
+    <value>一部のpluginに、削除されたrecordや同一のrecordが含まれています。</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
     <value>{0}はmasterのrecordを削除しています：{1}個。他のpluginがまだ使う削除済みrecordはゲームを壊すことがあります。xEditでpluginをクリーニングすると、配置されたものは復元されて無効化されます。</value>
@@ -202,10 +202,10 @@
     <value>recordは各pluginのmasterのうち、それを持つ最後のものと比較されました。</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0}は、recordを追加したpluginから変更せずに含んでいます（{1}個）。先に読み込まれるpluginによる変更は取り消されます。「完全に実行」でmasterと比較できます。</value>
+    <value>{0}には元のrecordと同一のrecordがあり（{1}個）、先に読み込まれるpluginによる変更を取り消します。「完全に実行」でmasterと比較できます。</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0}はmasterのrecordを変更せずに含んでいます（{1}個）。そのmasterとの間に読み込まれるpluginによる変更は取り消されます。xEditでpluginをクリーニングすると削除されます。</value>
+    <value>{0}にはmasterと同一のrecordがあり（{1}個）、そのmasterとの間に読み込まれるpluginによる変更を取り消します。xEditでpluginをクリーニングすると削除されます。</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>一般アーカイブの枠を{1}個中{0}個、テクスチャアーカイブの枠を{3}個中{2}個使用しています。</value>
@@ -343,16 +343,16 @@
     <value>{0}は古くなっています: {1}。</value>
   </data>
   <data name="CheckOutsideName" xml:space="preserve">
-    <value>外部の出力</value>
+    <value>古いビヘイビアファイル</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>PatchStudioの外で実行したPandoraなどのプログラムが有効なModに残した出力のうち、読み込む内容が変わる前に作られたもの。</value>
+    <value>ビヘイビアパッチが導入または削除される前に、PandoraなどのプログラムがPatchStudioの外で生成したビヘイビアファイル</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
-    <value>PatchStudioの外で作られた出力に、Mod リストと食い違うものはありません。</value>
+    <value>PatchStudioの外で生成されたビヘイビアファイルに、古いものはありません。</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>PatchStudioの外で作られた出力の一部がMod リストと食い違っています。プログラムを再実行するか、そのレイヤーを追加すると最新になります。</value>
+    <value>PatchStudioの外で生成されたビヘイビアファイルの一部が古くなっています。プログラムをもう一度実行するか、そのレイヤーを追加してください。</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>{1}にある{0}の出力は、これらの動作パッチをインストールする前に作られたため、含まれていません: {2}。</value>
@@ -433,19 +433,19 @@
     <value>{0} がレコードを上書きし、前の plugin の変更をベースゲームの値に戻しています（{1}）：{2}。復元フィールドのレイヤーで復元できます。</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
-    <value>NPCの顔</value>
+    <value>顔が黒くなるバグ</value>
   </data>
   <data name="CheckFaceGenDescription" xml:space="preserve">
-    <value>レコードが与える頭部パーツが FaceGen メッシュにない NPC。ゲームでは顔が暗く描かれます</value>
+    <value>FaceGen メッシュがレコードの頭部パーツと一致せず、ゲームで顔が黒くなる NPC</value>
   </data>
   <data name="CheckFaceGenOk" xml:space="preserve">
-    <value>すべての NPC の FaceGen メッシュに頭部パーツがあります。</value>
+    <value>すべての NPC の FaceGen メッシュが頭部パーツと一致しています。</value>
   </data>
   <data name="CheckFaceGenFound" xml:space="preserve">
-    <value>一部の NPC の FaceGen メッシュは別の頭部パーツ用に作られているため、ゲームでは顔が暗く描かれます。</value>
+    <value>一部の NPC は FaceGen メッシュが頭部パーツと一致しないため、ゲームで顔が黒くなります。</value>
   </data>
   <data name="FaceGenMismatched" xml:space="preserve">
-    <value>{1} の FaceGen メッシュに形状がない頭部パーツを使う NPC が {0} 体あります: {2}。</value>
+    <value>{0} 体の NPC は、レコードが使う頭部パーツが {1} の FaceGen メッシュにないため、ゲームで顔が黒くなります: {2}。</value>
   </data>
   <data name="FaceGenUnreadable" xml:space="preserve">
     <value>{1} の FaceGen メッシュのうち {0} 個が読み込めません。</value>
@@ -454,28 +454,28 @@
     <value>{1} の代わりに {0}</value>
   </data>
   <data name="FaceGenNoPlugin" xml:space="preserve">
-    <value>{0}（どの plugin にもありません）</value>
+    <value>ロードオーダーにない {0}</value>
   </data>
   <data name="FaceGenEmptyLink" xml:space="preserve">
     <value>空の頭部パーツリンク</value>
   </data>
   <data name="FaceGenPluginsUnreadable" xml:space="preserve">
-    <value>{0} の NPC、頭部パーツ、種族を読み込めないため、チェックは代わりに下位の plugin にあるそれらのレコードを使います。</value>
+    <value>{0} の NPC、頭部パーツ、種族を読み込めないため、チェックは前の plugin にあるそれらのレコードを使います。</value>
   </data>
   <data name="CheckBodySlideName" xml:space="preserve">
     <value>BodySlide の衣装</value>
   </data>
   <data name="CheckBodySlideDescription" xml:space="preserve">
-    <value>BodySlide の衣装がビルドするのにどの MOD にもないメッシュと、BodySlide が使わない衣装やビルド</value>
+    <value>ビルド済みメッシュがない、体型に合わせてビルドされていない、または元のメッシュがない BodySlide の衣装と、どの衣装も使わないビルド済みメッシュ</value>
   </data>
   <data name="CheckBodySlideOk" xml:space="preserve">
     <value>BodySlide の衣装がビルドするメッシュはすべて MOD リストにあります。</value>
   </data>
   <data name="CheckBodySlideFound" xml:space="preserve">
-    <value>BodySlide の衣装がビルドするメッシュの一部がどの MOD にもないため、ゲームでは何も描かれません。</value>
+    <value>一部の BodySlide の衣装にビルド済みメッシュがないため、ゲームで見えません。</value>
   </data>
   <data name="BodySlideMissing" xml:space="preserve">
-    <value>{0} 個の BodySlide の衣装のメッシュをどの MOD も提供していないため、ゲームでは何も描かれません: {1}。</value>
+    <value>{0} 個の BodySlide の衣装は、どの MOD にもビルド済みメッシュがないため、ゲームで見えません: {1}。</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
     <value>{0} 個の BodySlide の衣装が、体型に合わせてビルドされていない MOD 付属のメッシュを使っています: {1}。</value>
@@ -499,22 +499,22 @@
     <value>合わない装備</value>
   </data>
   <data name="CheckPoorFitDescription" xml:space="preserve">
-    <value>別の体型向けに作られたなどで、裸の体が透けて見える防具</value>
+    <value>体が突き抜ける防具。多くは別の体型向けに作られたものです</value>
   </data>
   <data name="CheckPoorFitOk" xml:space="preserve">
-    <value>裸の体が透けて見える防具はありません。</value>
+    <value>体が突き抜ける防具はありません。</value>
   </data>
   <data name="CheckPoorFitFound" xml:space="preserve">
-    <value>別の体型向けに作られたなどで、裸の体が透けて見える防具があります。</value>
+    <value>一部の防具で体が突き抜けます。多くは別の体型向けに作られたためです。</value>
   </data>
   <data name="CheckPoorFitNotMeasured" xml:space="preserve">
     <value>メッシュ形状チェックがオフのため、防具の合い具合は測定されません。</value>
   </data>
   <data name="PoorFitWomen" xml:space="preserve">
-    <value>{1} の防具 {0} 個の女性用メッシュから裸の体が透けて見えます。</value>
+    <value>{1} の防具 {0} 個の女性用メッシュで体が突き抜けます。</value>
   </data>
   <data name="PoorFitMen" xml:space="preserve">
-    <value>{1} の防具 {0} 個の男性用メッシュから裸の体が透けて見えます。</value>
+    <value>{1} の防具 {0} 個の男性用メッシュで体が突き抜けます。</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
     <value>{0} 個の BodySlide の衣装がそのメッシュを体型に合わせてビルドします。</value>
@@ -562,7 +562,7 @@
     <value>アーカイブに入れるべきファイルの一部がルーズのままです。</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>{1}の{0}個のprevisファイルがルーズのため、ロードオーダーに関係なくすべてのアーカイブより優先されます。アーカイブにまとめてください。</value>
+    <value>{1}の{0}個のprevisファイルがルーズのため、ロードオーダーに関係なくすべてのアーカイブのものを上書きします。アーカイブにまとめてください。</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>{1}の{0}個のAnimTextDataファイルがルーズです。ゲームがクラッシュするとの報告があります。アーカイブにまとめてください。</value>
@@ -589,7 +589,7 @@
     <value>{1}の{0}個のマテリアルは、デカールでないのにアルファをブレンドするため、メッシュが見えなくなることがあります: {2}。</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
-    <value>{1}の{0}個のマテリアルが、どのMODにも読み込まれるアーカイブにもないテクスチャを指定しています: {2}。</value>
+    <value>{1}の{0}個のマテリアルが、どのMODにも読み込まれるアーカイブにもないテクスチャを使っています: {2}。</value>
   </data>
   <data name="AssetsTextureSize" xml:space="preserve">
     <value>{1}の{0}個のテクスチャは、ゲームをクラッシュさせるサイズです。幅と高さは16384以下で、圧縮テクスチャやキューブマップでは4の倍数である必要があります: {2}。</value>
@@ -601,7 +601,7 @@
     <value>音声セリフ</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>どの MOD も音声ファイルを提供しておらず、ゲームが無音で再生するセリフ</value>
+    <value>音声ファイルがなく、ゲームで無音になるセリフ</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
     <value>音声ファイルのないセリフはありません。</value>
@@ -619,7 +619,7 @@
     <value>{1} のセリフ {0} 件は、話せる声のタイプの一部にだけ音声ファイルがあり、残りにはありません。</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
-    <value>{1} のセリフの音声ファイル {0} 件にはリップデータがないため、話し手の口が動きません。</value>
+    <value>{1} のセリフの音声ファイル {0} 件にはリップシンクがないため、話し手の口が動きません。</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
     <value>{0} はテンプレートまたはレベルリストの項目を通じて自分自身に戻るため、チェックはループを閉じるリンクを除いて読み込みます。</value>
@@ -628,7 +628,7 @@
     <value>{0} 件の会話レコードは誰が話すかを判定できなかったため、そのセリフは対象外です。</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
-    <value>{0} の会話、クエスト、アクターを読み込めないため、チェックは代わりに下位の plugin にあるそれらのレコードを使います。</value>
+    <value>{0} の会話、クエスト、アクターを読み込めないため、チェックは前の plugin にあるそれらのレコードを使います。</value>
   </data>
   <data name="DefenderName" xml:space="preserve">
     <value>ウイルス対策</value>
@@ -667,19 +667,19 @@
     <value>古いFormバージョン</value>
   </data>
   <data name="KindLightOutOfRange" xml:space="preserve">
-    <value>範囲外のFormID</value>
+    <value>ESLの範囲外のFormID</value>
   </data>
   <data name="KindLightCouldBe" xml:space="preserve">
-    <value>ライトにできるもの</value>
+    <value>ESLフラグを付けられるもの</value>
   </data>
   <data name="KindDeletedRecords" xml:space="preserve">
     <value>削除されたrecord</value>
   </data>
   <data name="KindSameAsOrigin" xml:space="preserve">
-    <value>追加元から変更なし</value>
+    <value>元のrecordと同一</value>
   </data>
   <data name="KindSameAsMaster" xml:space="preserve">
-    <value>masterから変更なし</value>
+    <value>masterと同一（ITM）</value>
   </data>
   <data name="KindArchiveNotLoaded" xml:space="preserve">
     <value>読み込まれないもの</value>
@@ -751,7 +751,7 @@
     <value>草キャッシュなし</value>
   </data>
   <data name="KindFaceGenMismatched" xml:space="preserve">
-    <value>形状のない頭部パーツ</value>
+    <value>一致しない FaceGen</value>
   </data>
   <data name="KindFaceGenUnreadable" xml:space="preserve">
     <value>読み込めないFaceGenメッシュ</value>
@@ -760,7 +760,7 @@
     <value>読み込めないplugin</value>
   </data>
   <data name="KindBodySlideMissing" xml:space="preserve">
-    <value>メッシュの欠落</value>
+    <value>ビルドされていないメッシュ</value>
   </data>
   <data name="KindBodySlideShipped" xml:space="preserve">
     <value>体型に合わせていないもの</value>
@@ -820,7 +820,7 @@
     <value>一部のみ音声あり</value>
   </data>
   <data name="KindVoiceLinesWithoutLip" xml:space="preserve">
-    <value>リップデータなし</value>
+    <value>リップシンクなし</value>
   </data>
   <data name="KindVoiceLinesLooping" xml:space="preserve">
     <value>循環するレコード</value>
@@ -856,7 +856,7 @@
     <value>precombines の無効化</value>
   </data>
   <data name="PrevisKindFromBelow" xml:space="preserve">
-    <value>下位の plugin の結合参照</value>
+    <value>前の plugin の結合参照</value>
   </data>
   <data name="PrevisKindGameOff" xml:space="preserve">
     <value>ゲームが無効にする precombines</value>
@@ -892,7 +892,7 @@
     <value>古い previs</value>
   </data>
   <data name="PrevisKindPrevisFromBelow" xml:space="preserve">
-    <value>下位の plugin の previs 参照</value>
+    <value>前の plugin の previs 参照</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
     <value>{0} は、プリコンバインメッシュに含まれないオブジェクトをセルに追加しています（{1}）。1 つのセルに最大 {2} 個あります。ゲームはそれぞれを個別に描画するため、パフォーマンスが下がります。セルの precombines を作り直すと結合されます。</value>

@@ -5071,7 +5071,7 @@
     <value>Ediciones fuera de la exportación</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>Archivos mal informados</value>
+    <value>Archivos que los frameworks no leen</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>Registros que ya no están en la modlist</value>
@@ -7041,7 +7041,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>_Campos restaurados</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>Restituir en una capa nueva cada campo que un plugin ganador revierte después de que un plugin inferior lo cambiara a propósito, como la iluminación o la música de una celda</value>
+    <value>Restaurar en una capa nueva los cambios de plugins anteriores que un plugin posterior revierte, como la iluminación o la música de una celda</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>Restaurando campos…</value>
@@ -7056,22 +7056,22 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Elegir _campos…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>Estos son campos que un plugin ganador revierte después de que un plugin inferior los cambiara a propósito. Un campo marcado recupera el valor del plugin inferior. Los campos cuyo plugin lleva la etiqueta de Wrye Bash correspondiente (⚠) empiezan marcados; los demás (ℹ), sin marcar.</value>
+    <value>Un plugin posterior revierte estos cambios de plugins anteriores. Marcar un campo restaura el valor del plugin anterior. Los campos cuyo plugin lleva la etiqueta de Wrye Bash correspondiente (⚠) empiezan marcados; los demás (ℹ), sin marcar.</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>Buscar plugins, registros y campos</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>Ningún plugin ganador revierte un campo que un plugin inferior cambió</value>
+    <value>Ningún plugin revierte los cambios de un plugin anterior</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>Campos: {0}, en registros: {1}, restituidos: {2}</value>
+    <value>Campos: {0}, en registros: {1}, restaurados: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Ahora: {0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} dio: {0}</value>
+    <value>Cambiado por {1} a: {0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0} ({1})</value>

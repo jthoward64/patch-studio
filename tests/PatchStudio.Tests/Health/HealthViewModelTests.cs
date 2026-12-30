@@ -240,9 +240,9 @@ public sealed class HealthViewModelTests
         await health.Run.Execute(Check("light")!).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Check("light")!.Findings.Count == 3, "the light plugins' findings", () => health.Message ?? "").ConfigureAwait(true);
         Check("light")!.Findings.Select(f => (f.Finding.Level, f.Finding.Code, f.Text)).ShouldBe([
-            (HealthLevel.Problem, "OutOfRange", "Small.esp is light but its new records' form IDs run from 001000 to 001000; a light plugin's must fall between 000 and FFF, so some of its records collide with other plugins'."),
-            (HealthLevel.Warning, "CouldBeLight", "Armory.esp could be flagged light to free a full slot. New records: 1, all within a light plugin's form IDs."),
-            (HealthLevel.Warning, "CouldBeLight", "Old.esp could be flagged light to free a full slot. New records: 0, all within a light plugin's form IDs.")]);
+            (HealthLevel.Problem, "OutOfRange", "Small.esp is a light plugin (ESL), but its new records' form IDs run from 001000 to 001000, outside the ESL range of 000 to FFF. Some of its records collide with other plugins'."),
+            (HealthLevel.Warning, "CouldBeLight", "Armory.esp can be ESL-flagged to free a full plugin slot. New records: 1, all with form IDs in the ESL range."),
+            (HealthLevel.Warning, "CouldBeLight", "Old.esp can be ESL-flagged to free a full plugin slot. New records: 0, all with form IDs in the ESL range.")]);
     });
 
     [Fact]
@@ -311,7 +311,7 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Dirty()!.Findings.Count == 1, "the origin comparison", () => health.Message ?? "").ConfigureAwait(true);
         var origin = Dirty()!.Findings[0];
         (origin.Finding.Code, origin.SubjectList).ShouldBe(("SameAsOrigin", "Patch.esp\nPlain\nFancy"));
-        origin.Text.ShouldStartWith("Patch.esp carries records unchanged from the plugins that add them (2)", Case.Sensitive);
+        origin.Text.ShouldStartWith("Patch.esp has records identical to the original ones (2)", Case.Sensitive);
         origin.Records.ShouldBe([plain.FormKey, fancy.FormKey]);
         await health.ChooseRecords.Execute(origin).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Records!.SelectedRows.Count == 2, "the finding's records selected").ConfigureAwait(true);
@@ -322,8 +322,8 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Dirty()!.Findings is [{ Finding.Code: "SameAsMaster" }], "the full comparison", () => health.Message ?? "").ConfigureAwait(true);
         var full = Dirty()!.Findings.ShouldHaveSingleItem();
         (full.SubjectList, full.Text).ShouldBe(("Patch.esp\nFancy",
-            "Patch.esp carries records unchanged from its masters (1), undoing changes to them by plugins loading between it and those masters. Cleaning the plugin in xEdit removes them."));
-        Dirty()!.Text.ShouldBe("Some plugins delete records of their masters or carry them unchanged. Records were compared with each plugin's last master that has them.");
+            "Patch.esp has records identical to master (1), which revert changes from plugins loading between it and those masters. Cleaning the plugin in xEdit removes them."));
+        Dirty()!.Text.ShouldBe("Some plugins have deleted or identical records. Records were compared with each plugin's last master that has them.");
     });
 
     [Fact]
@@ -466,7 +466,7 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Built()?.Findings.Count > 0, "the BodySlide findings", () => health.Message ?? "").ConfigureAwait(true);
 
         Built()!.Findings.Select(f => (f.Finding.Code, f.SubjectList, f.Text, f.Finding.Action)).ShouldBe([
-            ("MeshMissing", "Output", "No mod gives the meshes of 1 BodySlide outfits, so the game draws nothing for them: Boots.", new AddToolLayer(Contract.Projects.ToolKind.BodySlide)),
+            ("MeshMissing", "Output", "1 BodySlide outfits have no built mesh in any mod, so they are invisible in game: Boots.", new AddToolLayer(Contract.Projects.ToolKind.BodySlide)),
             ("Leftovers", "Output\nmeshes/old_0.nif", "1 meshes in Output are built by no BodySlide outfit: meshes/old_0.nif.", null)]);
     });
 
@@ -585,7 +585,7 @@ public sealed class HealthViewModelTests
         await health.CarryOut.Execute(Regressions()!.Findings.Single()).ToTask().ConfigureAwait(true);
         await Ui.Until(() => project.Session!.Project.Layers.Any(l => l.Settings is DerivedSettings { Kind: DerivedLayer.RestoredFields } && l.Run is not null), "the Restored Fields layer built",
             () => string.Join("; ", project.Problems)).ConfigureAwait(true);
-        offered.ShouldBe([(false, "ℹ", "Now: none", $"Lower.esp gave: {tune.FormKey}")]);
+        offered.ShouldBe([(false, "ℹ", "Now: none", $"Changed by Lower.esp to: {tune.FormKey}")]);
         var layer = project.Session!.Project.Layers.Single(l => l.Settings is DerivedSettings { Kind: DerivedLayer.RestoredFields });
         (((DerivedSettings)layer.Settings!).Picks.On.Single(), ((DerivedSettings)layer.Settings!).Picks.Off.Count).ShouldBe((new FieldPick(hall.FormKey, "Music"), 0));
 

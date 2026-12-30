@@ -5071,7 +5071,7 @@
     <value>Modifications exclues de l'exportation</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>Fichiers mal signalés</value>
+    <value>Fichiers que les frameworks ne lisent pas</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>Enregistrements qui ne sont plus dans la modlist</value>
@@ -7041,7 +7041,7 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>Champs _restaurés</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>Redonner dans un nouveau calque chaque champ qu'un plugin gagnant rétablit après qu'un plugin inférieur l'a changé exprès, comme l'éclairage ou la musique d'une cellule</value>
+    <value>Restaurer dans un nouveau calque les changements de plugins antérieurs qu'un plugin ultérieur annule, comme l'éclairage ou la musique d'une cellule</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>Restauration des champs…</value>
@@ -7056,22 +7056,22 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
     <value>Choisir les _champs…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>Voici les champs qu'un plugin gagnant rétablit après qu'un plugin inférieur les a changés exprès. Un champ coché retrouve la valeur du plugin inférieur. Les champs dont le plugin porte l'étiquette Wrye Bash correspondante (⚠) sont cochés au départ ; les autres (ℹ) ne le sont pas.</value>
+    <value>Un plugin ultérieur annule ces changements de plugins antérieurs. Cocher un champ restaure la valeur du plugin antérieur. Les champs dont le plugin porte l'étiquette Wrye Bash correspondante (⚠) sont cochés au départ ; les autres (ℹ) ne le sont pas.</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>Rechercher des plugins, enregistrements et champs</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>Aucun plugin gagnant ne rétablit un champ qu'un plugin inférieur a changé</value>
+    <value>Aucun plugin n'annule les changements d'un plugin antérieur</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>Champs : {0}, dans enregistrements : {1}, redonnés : {2}</value>
+    <value>Champs : {0}, dans enregistrements : {1}, restaurés : {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Actuellement : {0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} donnait : {0}</value>
+    <value>Changé par {1} en : {0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0} ({1})</value>

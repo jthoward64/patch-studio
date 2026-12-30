@@ -5071,7 +5071,7 @@
     <value>Правки, не попадающие в экспорт</value>
   </data>
   <data name="HealthKindFilesDiffer" xml:space="preserve">
-    <value>Неверно указанные файлы</value>
+    <value>Файлы, которые не читают фреймворки</value>
   </data>
   <data name="HealthKindRecordGone" xml:space="preserve">
     <value>Записи, которых больше нет в модлисте</value>
@@ -7041,7 +7041,7 @@
     <value>_Восстановленные поля</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>Вернуть в новом слое каждое поле, которое побеждающий plugin сбрасывает после намеренного изменения нижним plugin, например освещение или музыку ячейки</value>
+    <value>Восстановить в новом слое изменения более ранних plugins, которые отменяет более поздний plugin, например освещение или музыку ячейки</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>Восстановление полей…</value>
@@ -7056,22 +7056,22 @@
     <value>Выбрать _поля…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>Это поля, которые побеждающий plugin возвращает после того, как нижний plugin намеренно их изменил. Отмеченное поле получает обратно значение нижнего plugin. Поля, чей plugin несёт соответствующий тег Wrye Bash (⚠), изначально отмечены, остальные (ℹ) нет.</value>
+    <value>Более поздний plugin отменяет эти изменения более ранних plugins. Отметка поля восстанавливает значение более раннего plugin. Поля, чей plugin несёт соответствующий тег Wrye Bash (⚠), изначально отмечены, остальные (ℹ) нет.</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>Поиск plugin, записей и полей</value>
   </data>
   <data name="RestoredFieldsNone" xml:space="preserve">
-    <value>Ни один побеждающий plugin не возвращает поле, изменённое нижним plugin</value>
+    <value>Ни один plugin не отменяет изменения более раннего plugin</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>Полей: {0} в записях: {1}, возвращено: {2}</value>
+    <value>Полей: {0} в записях: {1}, восстановлено: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Сейчас: {0}</value>
   </data>
   <data name="RestoredFieldsFrom" xml:space="preserve">
-    <value>{1} задавал: {0}</value>
+    <value>Изменено в {1} на: {0}</value>
   </data>
   <data name="RestoredFieldsRecord" xml:space="preserve">
     <value>{0} ({1})</value>

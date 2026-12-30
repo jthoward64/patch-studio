@@ -161,7 +161,7 @@ internal sealed class BodySlideRunner(
     private static LayerBuild StateOf(string layer, BuildStatus status, IReadOnlyDictionary<string, BuiltPart> parts)
     {
         var wanted = status.Plan.Builds.Where(b => b.Layer == layer).ToList();
-        var wrong = status.Plan.Problems.Where(p => p.Layer == layer).ToList();
+        var wrong = status.Plan.Problems.Where(p => p.Layer == layer && p.Stops).ToList();
         var (todo, gone) = (status.Todo.Count(t => t.Build.Layer == layer), status.Gone.Count(g => parts[g].Layer == layer));
         var there = wanted.Count(b => parts.GetValueOrDefault(b.Outfit.Output) is { Files.Count: > 0 });
         List<string> reasons =
@@ -174,7 +174,7 @@ internal sealed class BodySlideRunner(
         ];
         var tag = todo > 0 && there == 0 ? Strings.LayerNotBuilt
             : todo > 0 || gone > 0 ? Strings.BodySlideOutOfDate
-            : wrong.Exists(p => p.Stops) ? Strings.BodySlideIncomplete
+            : wrong.Count > 0 ? Strings.BodySlideIncomplete
             : null;
         return new(Formats.Format(Formats.BodySlideDetail, wanted.Count - todo, wanted.Count), tag, reasons.Count > 0 ? string.Join('\n', reasons) : null);
     }

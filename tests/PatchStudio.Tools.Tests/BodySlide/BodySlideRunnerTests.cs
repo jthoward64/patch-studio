@@ -66,4 +66,29 @@ public sealed class BodySlideRunnerTests
         ExportedMods.ProjectOf(mod).ShouldBe(project.Session!.Project.Id);
         Directory.GetFiles(game.Tree.Path("MO2/mods/Test")).ShouldHaveSingleItem();
     });
+
+    [Fact]
+    public Task OutfitsMissingSliderFilesDoNotHideWhatIsNotBuilt() => Headless.Run(async () =>
+    {
+        using var game = BodySlideGame.Make();
+        const int Hats = 7;
+        static string Set(string name, string source) =>
+            $"""<SliderSet name="{name}"><DataFolder>S</DataFolder><SourceFile>{source}</SourceFile><OutputPath>meshes</OutputPath><OutputFile>{name}</OutputFile><Shape target="S">S</Shape><Slider name="Waist"><Data target="S" local="true">gone.bsd</Data></Slider></SliderSet>""";
+        string[] hats = [.. Enumerable.Range(0, Hats).Select(i => $"Hat {i}")];
+        game.Files("Later", "CalienteTools/BodySlide/SliderSets/more.osp", $"""<SliderSetInfo version="1">{string.Concat(hats.Select(h => Set(h, "s.nif")))}{Set("Shirt", "gone.nif")}</SliderSetInfo>""");
+        game.Files("Later", "CalienteTools/BodySlide/SliderGroups/more.xml", $"""<SliderGroups><Group name="Worn">{string.Concat(hats.Append("Shirt").Select(n => $"""<Member name="{n}"/>"""))}</Group></SliderGroups>""");
+        using var project = ProjectSetup.Open(game.Write());
+        await Ui.Until(() => project.Session is not null, "the project").ConfigureAwait(true);
+        LayerRow? Row() => project.Layers.Sections.SelectMany(s => s.Children).OfType<LayerRow>().SingleOrDefault(r => r.IsBodySlide);
+        await project.Layers.AddBodySlide.Execute().ToTask().ConfigureAwait(true);
+        var editor = project.Workspaces!.Current.Editor.ShouldBeOfType<LayerOutfitsViewModel>();
+        await Ui.Until(() => editor.CanChange, "the outfits read").ConfigureAwait(true);
+
+        editor.Groups.Single(g => g.Name == "Worn").IsChosen = true;
+        editor.Preset = editor.Presets.Single(p => p.Label == "Slim");
+
+        string[] expected = [Formats.Format(Formats.BodySlideTodo, Hats, Hats), Formats.Format(Formats.BodySlideMeshGone, "Shirt")];
+        await Ui.Until(() => Row()?.Build?.Reasons == string.Join('\n', expected), "only what is not built", () => Row()?.Build?.ToString() ?? "no row").ConfigureAwait(true);
+        editor.Problems.ShouldContain(Formats.Format(Formats.BodySlideSlidersGone, hats[0], 1));
+    });
 }

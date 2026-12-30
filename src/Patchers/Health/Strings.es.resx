@@ -31,13 +31,13 @@
     <value>Reglas instaladas</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Líneas de reglas instaladas cuyo resultado PatchStudio no muestra: las que no entiende, las que hacen fallar a su framework o que este omite, y las que se deciden al azar en el juego.</value>
+    <value>Reglas instaladas cuyo resultado PatchStudio no puede mostrar: no compatibles, no válidas, aleatorias y omitidas</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
-    <value>Se leen todas las líneas de reglas instaladas.</value>
+    <value>Ninguna regla instalada es incompatible, no válida, aleatoria u omitida.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>PatchStudio no entiende algunas líneas de reglas instaladas.</value>
+    <value>PatchStudio no es compatible con algunas reglas instaladas.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Orden de carga de la salida</value>
@@ -634,10 +634,10 @@
     <value>Antivirus</value>
   </data>
   <data name="CheckFrameworksFailing" xml:space="preserve">
-    <value>Algunas líneas de reglas instaladas hacen fallar a su framework.</value>
+    <value>Algunas reglas instaladas no son válidas y hacen fallar a su framework.</value>
   </data>
   <data name="CheckFrameworksNoted" xml:space="preserve">
-    <value>Algunas líneas de reglas instaladas se deciden al azar en el juego o su framework las omite.</value>
+    <value>Algunas reglas instaladas son aleatorias o su framework las omite.</value>
   </data>
   <data name="KindPluginNotInstalled" xml:space="preserve">
     <value>No instalados</value>

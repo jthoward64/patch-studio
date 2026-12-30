@@ -70,7 +70,7 @@ internal sealed class RobCoRules
         {
             if (folder.AbortsReading(text))
             {
-                _problems.Add(UnreadReason.Failing(Strings.UnreadableNumberInFile), source.ToString());
+                _problems.Add(UnreadReason.Failing(Strings.UnreadableNumberInFile), source);
                 return false;
             }
         }
@@ -78,7 +78,7 @@ internal sealed class RobCoRules
         {
             if (folder.AbortsApplying(text))
             {
-                _problems.Add(UnreadReason.Failing(Strings.UnreadableNumber), source.ToString());
+                _problems.Add(UnreadReason.Failing(Strings.UnreadableNumber), source);
                 return false;
             }
             foreach (var rule in folder.Read(new RobCoLineReader(text, modlist)))
@@ -86,7 +86,7 @@ internal sealed class RobCoRules
                 read.Add(rule with { Source = source });
                 foreach (var problem in RuleProblems.Of(rule))
                 {
-                    _problems.Add(problem, source.ToString());
+                    _problems.Add(problem, source);
                 }
             }
         }

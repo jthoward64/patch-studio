@@ -5044,16 +5044,16 @@
     <value>Неоткрытые patchers</value>
   </data>
   <data name="HealthKindLinesUnsupported" xml:space="preserve">
-    <value>Строки, которые PatchStudio не понимает</value>
+    <value>Неподдерживаемые правила</value>
   </data>
   <data name="HealthKindLinesFailing" xml:space="preserve">
-    <value>Строки со сбоем</value>
+    <value>Недопустимые правила</value>
   </data>
   <data name="HealthKindLinesRandom" xml:space="preserve">
-    <value>Строки, решаемые случайно</value>
+    <value>Случайные правила</value>
   </data>
   <data name="HealthKindLinesSkipped" xml:space="preserve">
-    <value>Пропускаемые строки</value>
+    <value>Пропускаемые правила</value>
   </data>
   <data name="HealthKindPluginsAfter" xml:space="preserve">
     <value>Plugins, загружаемые после вывода</value>
@@ -7854,20 +7854,16 @@
     <value>не выбирается</value>
   </data>
   <data name="ProblemLinesUnsupported" xml:space="preserve">
-    <value>PatchStudio не понимает некоторые строки {0}:
-{1}</value>
+    <value>PatchStudio не поддерживает некоторые правила {0} ({1}), поэтому не показывает, что они делают.</value>
   </data>
   <data name="ProblemLinesFailing" xml:space="preserve">
-    <value>{0} даёт сбой на некоторых строках:
-{1}</value>
+    <value>{0} даёт сбой на некоторых недопустимых правилах ({1}).</value>
   </data>
   <data name="ProblemLinesRandom" xml:space="preserve">
-    <value>{0} решает некоторые строки в игре случайно:
-{1}</value>
+    <value>{0} решает некоторые правила в игре случайно ({1}), поэтому PatchStudio не показывает, что они делают.</value>
   </data>
   <data name="ProblemLinesSkipped" xml:space="preserve">
-    <value>{0} сам пропускает некоторые строки:
-{1}</value>
+    <value>{0} пропускает некоторые правила ({1}).</value>
   </data>
   <data name="LipsAdd" xml:space="preserve">
     <value>_LipGenerator…</value>

@@ -73,13 +73,13 @@ internal sealed class SkyPatcherRules
         }
     }
 
-    private sealed record Parsed(IReadOnlyList<Rule> Rules, IReadOnlyList<(UnreadReason Problem, string Source)> Problems);
+    private sealed record Parsed(IReadOnlyList<Rule> Rules, IReadOnlyList<(UnreadReason Problem, RuleSource Source)> Problems);
 
     private static Parsed Parse(IModlistContext modlist, SkyPatcherFolder folder, string path, bool editorIds)
     {
         var lines = RuleText.Read(modlist, path).Split('\n');
         List<Rule> rules = [];
-        List<(UnreadReason, string)> problems = [];
+        List<(UnreadReason, RuleSource)> problems = [];
         for (var i = 0; i < lines.Length; i++)
         {
             if (SkyPatcherText.Parse(lines[i]) is not { } text)
@@ -90,7 +90,7 @@ internal sealed class SkyPatcherRules
             foreach (var rule in folder.Read(new SkyPatcherLineReader(text, modlist, editorIds)))
             {
                 rules.Add(rule with { Source = source });
-                problems.AddRange(RuleProblems.Of(rule).Select(p => (p, source.ToString())));
+                problems.AddRange(RuleProblems.Of(rule).Select(p => (p, source)));
             }
         }
         return new Parsed(rules, problems);

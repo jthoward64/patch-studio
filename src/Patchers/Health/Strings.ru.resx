@@ -31,13 +31,13 @@
     <value>Установленные правила</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Строки установленных правил, результат которых PatchStudio не показывает: непонятные ему, те, на которых фреймворк даёт сбой или которые он пропускает, и те, что решаются в игре случайно.</value>
+    <value>Установленные правила, результат которых PatchStudio не может показать: неподдерживаемые, недопустимые, случайные и пропускаемые</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
-    <value>Все строки установленных правил читаются.</value>
+    <value>Среди установленных правил нет неподдерживаемых, недопустимых, случайных или пропускаемых.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>PatchStudio не понимает некоторые строки установленных правил.</value>
+    <value>PatchStudio не поддерживает некоторые установленные правила.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Порядок загрузки вывода</value>
@@ -634,10 +634,10 @@
     <value>Антивирус</value>
   </data>
   <data name="CheckFrameworksFailing" xml:space="preserve">
-    <value>Некоторые строки установленных правил вызывают сбой своего фреймворка.</value>
+    <value>Некоторые установленные правила недопустимы и вызывают сбой своего фреймворка.</value>
   </data>
   <data name="CheckFrameworksNoted" xml:space="preserve">
-    <value>Некоторые строки установленных правил решаются в игре случайно или пропускаются своим фреймворком.</value>
+    <value>Некоторые установленные правила случайны или пропускаются своим фреймворком.</value>
   </data>
   <data name="KindPluginNotInstalled" xml:space="preserve">
     <value>Не установлены</value>

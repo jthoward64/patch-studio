@@ -151,7 +151,7 @@ public sealed class SkyPatcherActorRulesTests
         Of(nord).ShouldBe([Adds(human)]);
         Of(altmer).ShouldBeEmpty();
         Of(keyed).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("keywordToAddIfKeywordsEIDDoesNotContain");
+        layer.Problems.Told().ShouldHaveSingleItem().ShouldContain("keywordToAddIfKeywordsEIDDoesNotContain");
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public sealed class SkyPatcherActorRulesTests
         var layer = Layer();
 
         layer.ExpandDeclared(_modlist.Context(cell)).Select(e => e.Change).ShouldBe([new SetName("Tavern")]);
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("fogNear", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("fogNear", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -260,8 +260,8 @@ public sealed class SkyPatcherActorRulesTests
         Of(cells[1]).ShouldBe([new SetLink(RecordLink.Music, null)]);
         Of(cells[2]).ShouldBeEmpty();
         Of(cells[3]).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("waterHeight", StringComparison.Ordinal));
-        layer.Problems.Select(p => p.Text).ShouldNotContain(p => p.Contains("encounterZone", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("waterHeight", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldNotContain(p => p.Contains("encounterZone", StringComparison.Ordinal));
         Changes(Tweaked(), cells[3]).ShouldBe([new SetLink(RecordLink.EncounterZone, zone.FormKey)]);
     }
 
@@ -280,7 +280,7 @@ public sealed class SkyPatcherActorRulesTests
         IReadOnlyList<Change> Of(Cell cell) => [.. layer.ExpandDeclared(_modlist.Context(cell)).Select(e => e.Change)];
         Of(hall).ShouldBe([new SetRecordFlag(RecordFlagKind.PublicArea, true), new SetRecordFlag(RecordFlagKind.ShowSky, false)], ignoreOrder: true);
         Of(yard).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("setCellFlags", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("setCellFlags", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -329,7 +329,7 @@ public sealed class SkyPatcherActorRulesTests
         Of(refs[1]).ShouldBeEmpty();
         Of(refs[2]).ShouldBeEmpty();
         Of(refs[3]).ShouldBeEmpty();
-        Layer().Problems.Select(p => p.Text).ShouldNotContain(p => p.Contains("replaceBaseObject", StringComparison.Ordinal));
+        Layer().Problems.Told().ShouldNotContain(p => p.Contains("replaceBaseObject", StringComparison.Ordinal));
         Changes(Tweaked(), refs[2]).ShouldBe([new SetLink(RecordLink.BaseObject, rock.FormKey)]);
     }
 

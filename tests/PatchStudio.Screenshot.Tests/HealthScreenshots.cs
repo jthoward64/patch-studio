@@ -95,7 +95,7 @@ public sealed class HealthScreenshots
         var window = new HealthWindow(health) { RequestedThemeVariant = Shots.Theme(theme) };
         window.Show();
         health.List.Selected = health.List.Items.OfType<FindingItem>().Single();
-        health.Checks[0].Findings[0].Subjects[2].IsExpanded = false;
+        health.Checks[0].Findings[0].Rows[2].IsExpanded = false;
         await Ui.Until(() => window.IsVisible, "the window").ConfigureAwait(true);
         Shots.Save(window, $"health-details-{theme}");
         window.Close();

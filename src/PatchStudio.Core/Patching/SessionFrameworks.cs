@@ -125,8 +125,7 @@ internal sealed class SessionFrameworks
     public IReadOnlyList<FrameworkLinesUnread> BaselineProblems =>
     [
         .. Patchers.RuntimeLayers.SelectMany(l => ProblemsOf(l).GroupBy(p => p.Kind).OrderBy(g => g.Key)
-            .Select(g => new FrameworkLinesUnread(
-                l.Info.Name, g.Key, [.. g.Select(p => p.Text)], [.. g.SelectMany(p => p.Files).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal)]))),
+            .Select(g => new FrameworkLinesUnread(l.Info.Name, g.Key, [.. g]))),
     ];
 
     /// <summary>The runtime frameworks run, by name, in the order they patch.</summary>
@@ -240,7 +239,7 @@ internal sealed class SessionFrameworks
             log.LayerRead(layer.Info.Name, (Untrusted.Try(() => layer.Rules) ?? []).Count, problems.Count);
             foreach (var problem in problems)
             {
-                log.LayerProblem(layer.Info.Name, problem.Text);
+                log.LayerProblem(layer.Info.Name, $"{problem.Text}: {string.Join("; ", problem.Lines)}");
             }
         }
     }

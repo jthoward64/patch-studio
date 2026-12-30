@@ -45,9 +45,6 @@
   <data name="TranslationConflicting" xml:space="preserve">
     <value>unterschiedlich übersetzt durch {0}, das SKSE-Plugins selbst in einer hier unbekannten Reihenfolge lesen</value>
   </data>
-  <data name="ProblemLogLine" xml:space="preserve">
-    <value>{0}: {1} Zeilen, etwa {2}</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>Filter, die PatchStudio nicht auswertet ({0}), daher trifft die Zeile keinen Record, der davon abhängt</value>
   </data>

@@ -50,9 +50,9 @@ public sealed class HealthPatcherTests
     }
 
     [Theory]
-    [InlineData("PatchStudio doesn't understand", UnreadKind.Random, UnreadKind.Failing, UnreadKind.Unsupported)]
+    [InlineData("PatchStudio doesn't support", UnreadKind.Random, UnreadKind.Failing, UnreadKind.Unsupported)]
     [InlineData("framework fail", UnreadKind.Skipped, UnreadKind.Failing)]
-    [InlineData("decided by chance", UnreadKind.Random, UnreadKind.Skipped)]
+    [InlineData("random or skipped", UnreadKind.Random, UnreadKind.Skipped)]
     public void TheInstalledRulesLineNamesTheWorstKindOfLineFound(string says, params UnreadKind[] kinds)
     {
         var modlist = new TestModlist(GameRelease.SkyrimSE, new Skyrim.SkyrimMod(ModKey.FromFileName("Skyrim.esm"), Skyrim.SkyrimRelease.SkyrimSE));

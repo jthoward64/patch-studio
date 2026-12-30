@@ -126,7 +126,7 @@ public sealed class KidRulesTests
         var layer = Layer();
 
         layer.ExpandDeclared(_modlist.Context(_helmet)).Select(e => ((RuntimeKeyword)((AddKeyword)e.Change).Keyword).EditorId).ShouldBe(["PS_Group"]);
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("A_KID.ini:1", StringComparison.Ordinal) && p.Contains("A_KID.ini:3", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("A_KID.ini:1", StringComparison.Ordinal) && p.Contains("A_KID.ini:3", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -336,7 +336,7 @@ public sealed class KidRulesTests
         Added().ShouldBe(["PS_Armor"]);
         layer.ExpandDeclared(_modlist.Context(ward)).ShouldBeEmpty();
         layer.Problems.Count.ShouldBe(2);
-        layer.Problems.ShouldContain(p => p.Text.Contains("(actorValue)", StringComparison.Ordinal) && p.Text.Contains("A_KID.ini:2", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.Text.Contains("(archetype)", StringComparison.Ordinal) && p.Text.Contains("A_KID.ini:3", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("(actorValue)", StringComparison.Ordinal) && p.Contains("A_KID.ini:2", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("(archetype)", StringComparison.Ordinal) && p.Contains("A_KID.ini:3", StringComparison.Ordinal));
     }
 }

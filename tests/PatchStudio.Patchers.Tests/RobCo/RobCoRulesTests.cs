@@ -284,7 +284,7 @@ public sealed class RobCoRulesTests
         Changes(other).ShouldBeEmpty();
         Changes(suppressor).ShouldBe([new SetLink(RecordLink.AttachPoint, muzzle.FormKey)]);
         Changes(scope).ShouldBeEmpty();
-        Layer().Problems.Select(p => p.Text).ShouldContain(p => p.Contains("setAttachPoint", StringComparison.Ordinal));
+        Layer().Problems.Told().ShouldContain(p => p.Contains("setAttachPoint", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class RobCoRulesTests
         // b goes, and formint without its fifth part does not add it back
         Changes(weaponMod).ShouldBe([Adds(_a), new RemoveKeyword(new KeywordForm(_b.FormKey))], ignoreOrder: true);
         Changes(npcMod).ShouldBeEmpty();
-        var problems = Layer().Problems.Select(p => p.Text).ToList();
+        var problems = Layer().Problems.Told().ToList();
         problems.ShouldContain(p => p.Contains("oModPropertiesToAdd", StringComparison.Ordinal));
         problems.ShouldNotContain(p => p.Contains("removeOModPropertiesForm", StringComparison.Ordinal));
     }
@@ -453,7 +453,7 @@ public sealed class RobCoRulesTests
         ], ignoreOrder: true);
         Changes(vestMod).ShouldBe([new AddObjectModProperty(new ObjectModProperty("Rating", ObjectModValueType.Number, ObjectModFunction.Add, 5))]);
         Changes(botMod).ShouldBeEmpty();
-        Layer().Problems.Select(p => p.Text).ShouldContain(p => p.Contains("oModPropertiesToAdd", StringComparison.Ordinal));
+        Layer().Problems.Told().ShouldContain(p => p.Contains("oModPropertiesToAdd", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -543,7 +543,7 @@ public sealed class RobCoRulesTests
 
         layer.ExpandDeclared(_modlist.Context(gun)).Select(e => e.Change).ShouldBe([new SetField(RecordField.Weight, 3)]);
         layer.ExpandDeclared(_modlist.Context(vest)).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("no line of its file", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("no line of its file", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -560,7 +560,7 @@ public sealed class RobCoRulesTests
         var layer = Layer();
 
         layer.ExpandDeclared(_modlist.Context(raider)).Select(e => e.Change).ShouldBe([Adds(_a)]);
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("npc/a.ini:2", StringComparison.Ordinal) && p.Contains("no later line or folder applies", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("npc/a.ini:2", StringComparison.Ordinal) && p.Contains("no later line or folder applies", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -656,7 +656,7 @@ public sealed class RobCoRulesTests
             new SetLink(RecordLink.Class, soldier.FormKey),
         ], ignoreOrder: true);
         layer.ExpandDeclared(_modlist.Context(hermit)).Select(e => e.Change).ShouldBe([new SetLink(RecordLink.DeathItem, loot.FormKey)]);
-        layer.Problems.Select(p => p.Text).ShouldBe([$"unsupported actions (factionsToAdd); not applied: 1 lines, such as {Root}/npc/a.ini:2"]);
+        layer.Problems.Told().ShouldBe([$"unsupported actions (factionsToAdd); not applied: {Root}/npc/a.ini:2"]);
     }
 
     [Fact]
@@ -745,8 +745,8 @@ public sealed class RobCoRulesTests
         layer.ExpandDeclared(_modlist.Context(settler)).ShouldBeEmpty();
         var possible = layer.Matches(_modlist.Context(human)).ShouldHaveSingleItem();
         (possible.Decided, possible.Roll!.Percent).ShouldBe((false, 50));
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("raceKeyword");
-        layer.Problems.Select(p => p.Text).ShouldContain(p => p.Contains("raceKeyword", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldHaveSingleItem().ShouldContain("raceKeyword");
+        layer.Problems.Told().ShouldContain(p => p.Contains("raceKeyword", StringComparison.Ordinal));
     }
 
     [Fact]

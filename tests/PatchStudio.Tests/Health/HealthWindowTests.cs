@@ -11,6 +11,7 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
+using PatchStudio.Core.Patching;
 using PatchStudio.Core.Projects;
 using PatchStudio.Resources;
 using PatchStudio.Tests.Projects;
@@ -182,6 +183,34 @@ public sealed class HealthWindowTests
         Shown().Where(t => lines.Contains(t)).ShouldBe(lines);
         main.Close();
         errors.Logged.ShouldBeEmpty();
+    });
+
+    [Fact]
+    public Task AReasonWithThousandsOfRulesShowsOnlyThoseInViewDownToTheLast() => Headless.Run(async () =>
+    {
+        const int Count = 5000;
+        using var game = Game();
+        game.Files("Rules", "many.ini", string.Join('\n', Enumerable.Range(1, Count).Select(i => $"rule {i}")));
+        var unread = new FrameworkLinesUnread("SPID", UnreadKind.Skipped, [new(UnreadKind.Skipped, "bad filter", [.. Enumerable.Range(1, Count).Select(i => new RuleSource("many.ini", i))])]);
+        using var project = Open(game, new FakeCheck("c", true, _ => new("t", [new(HealthLevel.Warning, "many", unread, [new FileSubject("many.ini")])])));
+        var main = Show(project);
+        var window = await OpenAsync(project, main, 1).ConfigureAwait(true);
+        project.Health.List.Selected = project.Health.List.Items.OfType<FindingItem>().ShouldHaveSingleItem();
+        Settle();
+        var details = window.FindControl<ContentControl>("Details")!;
+        string[] Shown() => [.. details.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && t.Text?.StartsWith("rule ", StringComparison.Ordinal) == true).Select(t => t.Text!)];
+        Shown().ShouldContain("rule 1");
+        Shown().Length.ShouldBeLessThan(200);
+
+        var scroll = details.GetVisualDescendants().OfType<ScrollViewer>().First();
+        for (var i = 0; i < 20 && !Shown().Contains($"rule {Count}"); i++)
+        {
+            scroll.ScrollToEnd();
+            Settle();
+        }
+        Shown().ShouldContain($"rule {Count}");
+        Shown().Length.ShouldBeLessThan(200);
+        main.Close();
     });
 
     private static SkyrimMo2 Game()

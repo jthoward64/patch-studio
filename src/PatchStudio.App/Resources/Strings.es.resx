@@ -5044,16 +5044,16 @@
     <value>Patchers sin abrir</value>
   </data>
   <data name="HealthKindLinesUnsupported" xml:space="preserve">
-    <value>Líneas que PatchStudio no entiende</value>
+    <value>Reglas no compatibles</value>
   </data>
   <data name="HealthKindLinesFailing" xml:space="preserve">
-    <value>Líneas que fallan</value>
+    <value>Reglas no válidas</value>
   </data>
   <data name="HealthKindLinesRandom" xml:space="preserve">
-    <value>Líneas decididas al azar</value>
+    <value>Reglas aleatorias</value>
   </data>
   <data name="HealthKindLinesSkipped" xml:space="preserve">
-    <value>Líneas omitidas</value>
+    <value>Reglas omitidas</value>
   </data>
   <data name="HealthKindPluginsAfter" xml:space="preserve">
     <value>Plugins que cargan después de la salida</value>
@@ -7854,20 +7854,16 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>sin tirada</value>
   </data>
   <data name="ProblemLinesUnsupported" xml:space="preserve">
-    <value>PatchStudio no entiende algunas líneas de {0}:
-{1}</value>
+    <value>PatchStudio no es compatible con algunas reglas de {0} ({1}), así que no muestra lo que hacen.</value>
   </data>
   <data name="ProblemLinesFailing" xml:space="preserve">
-    <value>{0} falla con algunas líneas:
-{1}</value>
+    <value>{0} falla con algunas reglas no válidas ({1}).</value>
   </data>
   <data name="ProblemLinesRandom" xml:space="preserve">
-    <value>{0} decide algunas líneas al azar en el juego:
-{1}</value>
+    <value>{0} decide algunas reglas al azar en el juego ({1}), así que PatchStudio no muestra lo que hacen.</value>
   </data>
   <data name="ProblemLinesSkipped" xml:space="preserve">
-    <value>{0} omite por sí mismo algunas líneas:
-{1}</value>
+    <value>{0} omite algunas reglas ({1}).</value>
   </data>
   <data name="LipsAdd" xml:space="preserve">
     <value>_LipGenerator…</value>

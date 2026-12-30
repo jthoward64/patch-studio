@@ -31,7 +31,7 @@ SPDX-License-Identifier: GPL-3.0-only
       </WrapPanel>
       <SelectableTextBlock Classes="secondary" Text="{Binding Row.Place}" TextWrapping="Wrap" IsVisible="{Binding Row.Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <SelectableTextBlock Text="{Binding Row.Line}" FontFamily="monospace" TextWrapping="Wrap" IsVisible="{Binding Row.Line, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <ItemsControl Name="Subjects" ItemsSource="{Binding Row.Subjects}">
+      <ItemsControl Name="Subjects" ItemsSource="{Binding Row.Rows}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
@@ -50,11 +50,18 @@ SPDX-License-Identifier: GPL-3.0-only
                 <SelectableTextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
               </DockPanel>
               <ItemsControl ItemsSource="{Binding Details}" IsVisible="{Binding IsExpanded}" Margin="22,0,0,0">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:DetailRow">
                     <DockPanel>
                       <TextBlock DockPanel.Dock="Left" Text="{Binding Mark}" Width="14" Classes.success="{Binding IsGain}" Classes.danger="{Binding IsLoss}" />
-                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                      <StackPanel>
+                        <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                        <SelectableTextBlock Classes="secondary" Text="{Binding Code}" FontFamily="monospace" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"
+                                             IsVisible="{Binding Code, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
                     </DockPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -45,7 +45,7 @@ public sealed class ProblemTextTests
         new RuleReadsDifferently(3, Kid, [new EffectHasKeyword(new KeywordForm(Guild))], [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
         new TraitMissing("sakr:Heavy"), new TraitsFailed("Kid", Sword, "Weapon", new Failed("bad trait")), new LayerCannotExpress("Keywords", Kid, [new Edit(Sword, new SetName("Blade"))]), new LayerSupersedes("SkyPatcher", [new Superseded(SupersededKind.File, "SKSE/Plugins/SkyPatcher/armor/a.ini", SupersededReason.Imported) { Mod = "Tweaks" }], 3), new WrittenFilesDiffer("Keywords", ["a_KID.ini"]), new GeneratedKeepsType("Run", Kid),
         new PluginsAfterProject(ModKey.FromFileName("Armor Patch.esp"), [ModKey.FromFileName("Later.esp")]), new RecordGone(Sword), new RuleWithoutTargets(), new CannotCreate(Sword, "PS_Den", "Location"), new PrecombinedEdits([Sword], 1), new CellsSkipped("Previs", [Sword], [Sword.ModKey]), new CellsSkipped("Previs", [Sword], []),
-        .. Enum.GetValues<UnreadKind>().Select(k => new FrameworkLinesUnread("SPID", k, ["line 3: no such form", "line 9: bad filter"], ["a_DISTR.ini"])), new PatcherNotOpened("Kid", new Failed("Access denied")),
+        .. Enum.GetValues<UnreadKind>().Select(k => new FrameworkLinesUnread("SPID", k, [new(k, "no such form", [new("a_DISTR.ini", 3)])])), new PatcherNotOpened("Kid", new Failed("Access denied")),
         .. Enum.GetValues<CarriedKind>().Select(k => new Carried("Armor", new CarriedChange(k, "Weight"), 2)),
     ];
 
@@ -74,6 +74,13 @@ public sealed class ProblemTextTests
         ProblemText.Of(new RecordGone(Sword)).ShouldBe($"Record {Sword}: no longer in the modlist; project changes to it are skipped");
         ProblemText.Of(new CannotCreate(Sword, "PS_Den", "Location")).ShouldBe("PS_Den: not created; Location records cannot be created in a plugin");
     }
+
+    [Fact]
+    public void AFrameworksUnreadLinesAreCountedOnceEachHoweverManyReasonsTheyHave() =>
+        ProblemText.Of(new FrameworkLinesUnread("SPID", UnreadKind.Skipped, [
+                new(UnreadKind.Skipped, "bad filter", [new("a_DISTR.ini", 3), new("a_DISTR.ini", 4)]), new(UnreadKind.Skipped, "no such form", [new("a_DISTR.ini", 3)]),
+            ]))
+            .ShouldBe("SPID skips some rules (2).");
 
     [Fact]
     public void WhatALayerSupersedesIsNamedWithTheModInstallingItWhenOneDoes() =>

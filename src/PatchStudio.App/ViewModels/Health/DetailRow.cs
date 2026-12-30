@@ -5,6 +5,7 @@ using System.Collections;
 using Mutagen.Bethesda.Plugins;
 using PatchStudio.Contract;
 using PatchStudio.Contract.Health;
+using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
 using PatchStudio.ViewModels.RestoredFields;
 
@@ -13,7 +14,8 @@ namespace PatchStudio.ViewModels.Health;
 /// <summary>What is wrong with one thing a finding is about, in words.</summary>
 /// <param name="Mark">What fixing it does to the record: + gives it something, - takes something out, • anything else.</param>
 /// <param name="Text">The words.</param>
-internal sealed record DetailRow(string Mark, string Text)
+/// <param name="Code">The rule as its file has it; null or empty for none.</param>
+internal sealed record DetailRow(string Mark, string Text, string? Code = null)
 {
     private const string Gains = "+";
 
@@ -24,6 +26,15 @@ internal sealed record DetailRow(string Mark, string Text)
     public bool IsGain => Mark == Gains;
 
     public bool IsLoss => Mark == Loses;
+
+    /// <summary>Why each of a framework's lines is not reproduced, a row a reason with the lines under it.</summary>
+    /// <param name="unread">The lines.</param>
+    /// <param name="text">A line as its file has it.</param>
+    public static IReadOnlyList<SubjectRowViewModel> Reasons(FrameworkLinesUnread unread, Func<RuleSource, string> text) =>
+    [
+        .. unread.Reasons.Select(r => new SubjectRowViewModel(
+            Punctuation.Qualified(Punctuation.Sentence(r.Text), r.Lines.Count), [.. r.Lines.Select(l => new DetailRow(Other, l.ToString(), text(l)))])),
+    ];
 
     /// <param name="detail">The detail.</param>
     /// <param name="formName">A form's name.</param>

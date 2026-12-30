@@ -60,7 +60,7 @@ public sealed class SpidRuntimeLayerTests
         Keywords(layer, modlist, bandit).ShouldBe(["SPID_C", "SPID_D", "SPID_G", "SPID_H"], ignoreOrder: true);
         layer.ExpandDeclared(modlist.Context(guard)).Select(e => e.Change).OfType<DistributeItem>().ShouldBe([new DistributeItem(gold.FormKey, Count: 5)]);
         layer.Expand(modlist.Context(player)).ShouldBeEmpty();
-        layer.Problems.Select(p => p.Text).Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
+        layer.Problems.Told().Select(p => p[..p.IndexOf(':', StringComparison.Ordinal)]).ShouldBe(
         [
             "per-actor count range, not simulated",
             "linked or death distribution, not simulated",
@@ -391,11 +391,7 @@ public sealed class SpidRuntimeLayerTests
         var problem = BuiltPatchers.Open("spid", modlist).RuntimeLayers.ShouldHaveSingleItem().Problems.ShouldHaveSingleItem();
 
         problem.Kind.ShouldBe(UnreadKind.Skipped);
-        problem.Files.ShouldBe(["A_DISTR.ini"]);
-        foreach (var line in (int[])[2, 3, 4])
-        {
-            problem.Text.ShouldContain($"A_DISTR.ini:{line}", Case.Sensitive);
-        }
+        problem.Lines.ShouldBe([new("A_DISTR.ini", 2), new("A_DISTR.ini", 3), new("A_DISTR.ini", 4)]);
     }
 
     [Fact]

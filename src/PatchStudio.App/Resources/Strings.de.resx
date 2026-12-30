@@ -5044,16 +5044,16 @@
     <value>Nicht geöffnete Patcher</value>
   </data>
   <data name="HealthKindLinesUnsupported" xml:space="preserve">
-    <value>Zeilen, die PatchStudio nicht versteht</value>
+    <value>Nicht unterstützte Regeln</value>
   </data>
   <data name="HealthKindLinesFailing" xml:space="preserve">
-    <value>Scheiternde Zeilen</value>
+    <value>Ungültige Regeln</value>
   </data>
   <data name="HealthKindLinesRandom" xml:space="preserve">
-    <value>Dem Zufall überlassene Zeilen</value>
+    <value>Zufällige Regeln</value>
   </data>
   <data name="HealthKindLinesSkipped" xml:space="preserve">
-    <value>Übersprungene Zeilen</value>
+    <value>Übersprungene Regeln</value>
   </data>
   <data name="HealthKindPluginsAfter" xml:space="preserve">
     <value>Nach der Ausgabe geladene Plugins</value>
@@ -7854,20 +7854,16 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
     <value>nicht gewürfelt</value>
   </data>
   <data name="ProblemLinesUnsupported" xml:space="preserve">
-    <value>PatchStudio versteht einige Zeilen von {0} nicht:
-{1}</value>
+    <value>PatchStudio unterstützt einige Regeln von {0} nicht ({1}) und zeigt daher nicht, was sie bewirken.</value>
   </data>
   <data name="ProblemLinesFailing" xml:space="preserve">
-    <value>{0} scheitert an einigen Zeilen:
-{1}</value>
+    <value>{0} scheitert an einigen ungültigen Regeln ({1}).</value>
   </data>
   <data name="ProblemLinesRandom" xml:space="preserve">
-    <value>{0} entscheidet im Spiel über einige Zeilen nach Zufall:
-{1}</value>
+    <value>{0} entscheidet im Spiel über einige Regeln nach Zufall ({1}), daher zeigt PatchStudio nicht, was sie bewirken.</value>
   </data>
   <data name="ProblemLinesSkipped" xml:space="preserve">
-    <value>{0} überspringt einige Zeilen selbst:
-{1}</value>
+    <value>{0} überspringt einige Regeln ({1}).</value>
   </data>
   <data name="LipsAdd" xml:space="preserve">
     <value>_LipGenerator…</value>

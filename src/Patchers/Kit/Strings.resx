@@ -45,9 +45,6 @@
   <data name="TranslationConflicting" xml:space="preserve">
     <value>conflicting translations in {0}; SKSE plugin read order unknown</value>
   </data>
-  <data name="ProblemLogLine" xml:space="preserve">
-    <value>{0}: {1} lines, such as {2}</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>unsupported filters ({0}); line matches no record that depends on them</value>
   </data>

@@ -5044,16 +5044,16 @@
     <value>無法開啟的 patcher</value>
   </data>
   <data name="HealthKindLinesUnsupported" xml:space="preserve">
-    <value>PatchStudio 無法理解的行</value>
+    <value>不支援的規則</value>
   </data>
   <data name="HealthKindLinesFailing" xml:space="preserve">
-    <value>出錯的行</value>
+    <value>無效的規則</value>
   </data>
   <data name="HealthKindLinesRandom" xml:space="preserve">
-    <value>隨機決定的行</value>
+    <value>隨機規則</value>
   </data>
   <data name="HealthKindLinesSkipped" xml:space="preserve">
-    <value>被略過的行</value>
+    <value>被略過的規則</value>
   </data>
   <data name="HealthKindPluginsAfter" xml:space="preserve">
     <value>在輸出之後載入的 plugin</value>
@@ -7854,20 +7854,16 @@
     <value>不隨機</value>
   </data>
   <data name="ProblemLinesUnsupported" xml:space="preserve">
-    <value>PatchStudio 無法理解部分 {0} 規則行：
-{1}</value>
+    <value>PatchStudio 不支援部分 {0} 規則（{1}），因此不顯示其效果。</value>
   </data>
   <data name="ProblemLinesFailing" xml:space="preserve">
-    <value>{0} 在部分行上出錯：
-{1}</value>
+    <value>{0} 在部分無效規則上出錯（{1}）。</value>
   </data>
   <data name="ProblemLinesRandom" xml:space="preserve">
-    <value>{0} 在遊戲中隨機決定部分行：
-{1}</value>
+    <value>{0} 在遊戲中隨機決定部分規則（{1}），因此 PatchStudio 不顯示其效果。</value>
   </data>
   <data name="ProblemLinesSkipped" xml:space="preserve">
-    <value>{0} 自身會略過部分行：
-{1}</value>
+    <value>{0} 會略過部分規則（{1}）。</value>
   </data>
   <data name="LipsAdd" xml:space="preserve">
     <value>LipGenerator(_L)…</value>

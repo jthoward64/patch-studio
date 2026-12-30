@@ -5044,16 +5044,16 @@
     <value>開けなかったpatcher</value>
   </data>
   <data name="HealthKindLinesUnsupported" xml:space="preserve">
-    <value>PatchStudioが理解できない行</value>
+    <value>非対応のルール</value>
   </data>
   <data name="HealthKindLinesFailing" xml:space="preserve">
-    <value>失敗する行</value>
+    <value>無効なルール</value>
   </data>
   <data name="HealthKindLinesRandom" xml:space="preserve">
-    <value>確率で決まる行</value>
+    <value>ランダムなルール</value>
   </data>
   <data name="HealthKindLinesSkipped" xml:space="preserve">
-    <value>スキップされる行</value>
+    <value>スキップされるルール</value>
   </data>
   <data name="HealthKindPluginsAfter" xml:space="preserve">
     <value>出力より後に読み込まれるplugin</value>
@@ -7854,20 +7854,16 @@
     <value>ランダムなし</value>
   </data>
   <data name="ProblemLinesUnsupported" xml:space="preserve">
-    <value>PatchStudio は {0} の一部の行を理解できません:
-{1}</value>
+    <value>PatchStudio は {0} の一部のルール（{1}）に対応していないため、その結果を表示しません。</value>
   </data>
   <data name="ProblemLinesFailing" xml:space="preserve">
-    <value>{0} は一部の行で失敗します:
-{1}</value>
+    <value>{0} は一部の無効なルール（{1}）で失敗します。</value>
   </data>
   <data name="ProblemLinesRandom" xml:space="preserve">
-    <value>{0} は一部の行をゲーム内で確率によって決めます:
-{1}</value>
+    <value>{0} は一部のルール（{1}）をゲーム内でランダムに決めるため、PatchStudio はその結果を表示しません。</value>
   </data>
   <data name="ProblemLinesSkipped" xml:space="preserve">
-    <value>{0} は一部の行を自らスキップします:
-{1}</value>
+    <value>{0} は一部のルール（{1}）をスキップします。</value>
   </data>
   <data name="LipsAdd" xml:space="preserve">
     <value>LipGenerator(_L)…</value>

@@ -183,8 +183,8 @@ public sealed class KidRuntimeLayerTests
         Added(town).ShouldBe(["PS_InHold"]);
         Added(inn).ShouldBe(["PS_InHold"]);
         layer.Problems.Count.ShouldBe(2);
-        layer.Problems.ShouldContain(p => p.Text.Contains("relatedForm", StringComparison.Ordinal) && p.Text.Contains("A_KID.ini:1", StringComparison.Ordinal));
-        layer.Problems.ShouldContain(p => p.Kind == UnreadKind.Skipped && p.Text.Contains("A_KID.ini:7", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("relatedForm", StringComparison.Ordinal) && p.Contains("A_KID.ini:1", StringComparison.Ordinal));
+        layer.Problems.ShouldContain(p => p.Kind == UnreadKind.Skipped && p.Lines.Contains(new RuleSource("A_KID.ini", 7)));
     }
 
     [Fact]
@@ -244,7 +244,7 @@ public sealed class KidRuntimeLayerTests
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe([new Edit(helmet.FormKey, new AddKeyword(new RuntimeKeyword("PS_FromPlugin")))]);
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldStartWith("invalid or missing filters");
+        layer.Problems.Told().ShouldHaveSingleItem().ShouldStartWith("invalid or missing filters");
     }
 
     [Fact]
@@ -326,7 +326,7 @@ public sealed class KidRuntimeLayerTests
         Added(petty).ShouldBeEmpty();
         Added(flames).ShouldBe(["PS_Concentration"]);
         Added(fire).ShouldBe(["PS_Hostile"]);
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(traits)");
+        layer.Problems.Told().ShouldHaveSingleItem().ShouldContain("(traits)");
     }
 
     [Fact]
@@ -346,7 +346,7 @@ public sealed class KidRuntimeLayerTests
 
         layer.ExpandDeclared(modlist.Context(helmet)).Select(e => e.Change).ShouldBe([new AddKeyword(new RuntimeKeyword("PS_ByRuntimeId"))]);
         layer.ExpandDeclared(modlist.Context(boots)).Select(e => e.Change).ShouldBe([new AddKeyword(new KeywordForm(marker.FormKey))]);
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("(runtimeFormId)");
+        layer.Problems.Told().ShouldHaveSingleItem().ShouldContain("(runtimeFormId)");
     }
 
     [Fact]
@@ -362,7 +362,7 @@ public sealed class KidRuntimeLayerTests
         var layer = BuiltPatchers.Open("kid", modlist).RuntimeLayers.ShouldHaveSingleItem();
 
         layer.ExpandDeclared(modlist.Context(helmet)).ShouldBe([new Edit(helmet.FormKey, new AddKeyword(new RuntimeKeyword("Bee")))]);
-        layer.Problems.Select(p => p.Text).ShouldHaveSingleItem().ShouldContain("runtime form ID");
+        layer.Problems.Told().ShouldHaveSingleItem().ShouldContain("runtime form ID");
     }
 
     [Fact]

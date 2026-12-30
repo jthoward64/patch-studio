@@ -21,6 +21,13 @@ public enum UnreadKind
 
 /// <summary>Rule lines a runtime layer does not reproduce, for one reason.</summary>
 /// <param name="Kind">The kind of reason.</param>
-/// <param name="Text">The reason, how many lines it is for and where some of them are, as the framework's patcher words it.</param>
-/// <param name="Files">The files holding the lines, as data folder paths.</param>
-public sealed record UnreadLines(UnreadKind Kind, string Text, IReadOnlyList<string> Files);
+/// <param name="Text">The reason, as the framework's patcher words it.</param>
+/// <param name="Lines">Every line it is for, by file and line.</param>
+public sealed record UnreadLines(UnreadKind Kind, string Text, IReadOnlyList<RuleSource> Lines)
+{
+    /// <inheritdoc/>
+    public bool Equals(UnreadLines? other) => other is not null && Kind == other.Kind && Text == other.Text && Lines.SequenceEqual(other.Lines);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Kind, Text, Lines.Count);
+}

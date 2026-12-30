@@ -31,13 +31,13 @@
     <value>已安裝的規則</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>PatchStudio 不顯示其結果的已安裝規則行：它無法理解的、其框架會出錯或略過的，以及在遊戲中隨機決定的。</value>
+    <value>PatchStudio 無法顯示其結果的已安裝規則：不支援的、無效的、隨機的和被略過的</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
-    <value>所有已安裝的規則行均可讀取。</value>
+    <value>沒有不支援、無效、隨機或被略過的已安裝規則。</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>PatchStudio 無法理解部分已安裝的規則行。</value>
+    <value>PatchStudio 不支援部分已安裝的規則。</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>輸出的載入順序</value>
@@ -634,10 +634,10 @@
     <value>防毒軟體</value>
   </data>
   <data name="CheckFrameworksFailing" xml:space="preserve">
-    <value>部分已安裝的規則行會使其框架出錯。</value>
+    <value>部分已安裝的規則無效，會使其框架出錯。</value>
   </data>
   <data name="CheckFrameworksNoted" xml:space="preserve">
-    <value>部分已安裝的規則行在遊戲中隨機決定，或被其框架略過。</value>
+    <value>部分已安裝的規則是隨機的，或被其框架略過。</value>
   </data>
   <data name="KindPluginNotInstalled" xml:space="preserve">
     <value>未安裝</value>

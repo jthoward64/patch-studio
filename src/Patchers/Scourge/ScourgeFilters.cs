@@ -24,7 +24,7 @@ internal static class ScourgeFilters
         {
             if (Root(modlist, file) is not { } root)
             {
-                problems.Add(UnreadReason.Skipped(Strings.ProblemFile), file);
+                problems.Add(UnreadReason.Skipped(Strings.ProblemFile), new RuleSource(file, 0));
                 continue;
             }
             foreach (var (key, node) in root.Children)
@@ -32,12 +32,12 @@ internal static class ScourgeFilters
                 var source = new RuleSource(file, Line(key));
                 if (node is not YamlMappingNode filter || Filter(filter, source, modlist, problems) is not { } read)
                 {
-                    problems.Add(UnreadReason.Skipped(Strings.ProblemFilter), source.ToString());
+                    problems.Add(UnreadReason.Skipped(Strings.ProblemFilter), source);
                     continue;
                 }
                 if (!read.Kept)
                 {
-                    problems.Add(UnreadReason.Skipped(Strings.ProblemDropped), source.ToString());
+                    problems.Add(UnreadReason.Skipped(Strings.ProblemDropped), source);
                     continue;
                 }
                 filters.Add(read);
@@ -103,7 +103,7 @@ internal static class ScourgeFilters
         }
         if (male is null || female is null)
         {
-            problems.Add(UnreadReason.Unsupported(Strings.ProblemGenderUndefined), source.ToString());
+            problems.Add(UnreadReason.Unsupported(Strings.ProblemGenderUndefined), source);
         }
         return new ScourgeFilter(globals, source, forms, races, factions, keywords, male, female, mults);
     }
@@ -123,7 +123,7 @@ internal static class ScourgeFilters
         List<FormKey> found = [];
         foreach (var entry in entries.Children)
         {
-            var at = new RuleSource(source.Path, Line(entry)).ToString();
+            var at = new RuleSource(source.Path, Line(entry));
             if (entry is not YamlMappingNode fields)
             {
                 return null;
@@ -179,7 +179,7 @@ internal static class ScourgeFilters
         {
             if (ScourgeStats.Named(Scalar(key) ?? "") is not { } stat)
             {
-                problems.Add(UnreadReason.Skipped(Strings.ProblemStat), new RuleSource(source.Path, Line(key)).ToString());
+                problems.Add(UnreadReason.Skipped(Strings.ProblemStat), new RuleSource(source.Path, Line(key)));
                 continue;
             }
             if (Child(value, "Mult") is not { } mult)
@@ -209,7 +209,7 @@ internal static class ScourgeFilters
         }
         if (!Is(written, "false", "f", "0"))
         {
-            problems.Add(UnreadReason.Skipped(Strings.ProblemGender), new RuleSource(source.Path, Line(node)).ToString());
+            problems.Add(UnreadReason.Skipped(Strings.ProblemGender), new RuleSource(source.Path, Line(node)));
         }
         return false;
     }

@@ -31,13 +31,13 @@
     <value>Installed Rules</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Installed rule lines PatchStudio doesn't show the result of: ones it doesn't understand, ones their framework fails on or skips, and ones decided by chance in game.</value>
+    <value>Installed rules PatchStudio can't show the result of: unsupported, invalid, random and skipped ones</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
-    <value>Every installed rule line reads.</value>
+    <value>No installed rule is unsupported, invalid, random or skipped.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>PatchStudio doesn't understand some installed rule lines.</value>
+    <value>PatchStudio doesn't support some installed rules.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Output Load Order</value>
@@ -634,10 +634,10 @@
     <value>Dialogue, quests or actors in {0} cannot be read, so the check takes a lower plugin's version of those records instead.</value>
   </data>
   <data name="CheckFrameworksFailing" xml:space="preserve">
-    <value>Some installed rule lines make their framework fail.</value>
+    <value>Some installed rules are invalid and make their framework fail.</value>
   </data>
   <data name="CheckFrameworksNoted" xml:space="preserve">
-    <value>Some installed rule lines are decided by chance in game or skipped by their framework.</value>
+    <value>Some installed rules are random or skipped by their framework.</value>
   </data>
   <data name="KindPluginNotInstalled" xml:space="preserve">
     <value>Not Installed</value>

@@ -31,13 +31,13 @@
     <value>Installierte Regeln</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Installierte Regelzeilen, deren Ergebnis PatchStudio nicht zeigt: solche, die es nicht versteht, solche, an denen ihr Framework scheitert oder die es überspringt, und solche, über die im Spiel der Zufall entscheidet.</value>
+    <value>Installierte Regeln, deren Ergebnis PatchStudio nicht zeigen kann: nicht unterstützte, ungültige, zufällige und übersprungene</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
-    <value>Alle installierten Regelzeilen werden gelesen.</value>
+    <value>Keine installierte Regel ist nicht unterstützt, ungültig, zufällig oder übersprungen.</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>PatchStudio versteht einige installierte Regelzeilen nicht.</value>
+    <value>PatchStudio unterstützt einige installierte Regeln nicht.</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>Ladereihenfolge der Ausgabe</value>
@@ -634,10 +634,10 @@
     <value>Antivirus</value>
   </data>
   <data name="CheckFrameworksFailing" xml:space="preserve">
-    <value>An einigen installierten Regelzeilen scheitert ihr Framework.</value>
+    <value>Einige installierte Regeln sind ungültig und lassen ihr Framework scheitern.</value>
   </data>
   <data name="CheckFrameworksNoted" xml:space="preserve">
-    <value>Über einige installierte Regelzeilen entscheidet im Spiel der Zufall, oder ihr Framework überspringt sie.</value>
+    <value>Einige installierte Regeln sind zufällig oder werden von ihrem Framework übersprungen.</value>
   </data>
   <data name="KindPluginNotInstalled" xml:space="preserve">
     <value>Nicht installiert</value>

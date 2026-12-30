@@ -43,7 +43,7 @@ public static class ProjectProblems
             PatcherNotOpened => new(ProblemArea.Patchers, new(HealthLevel.Problem, code, problem, [])),
             FrameworkLinesUnread lines => new(ProblemArea.Frameworks, new(
                 lines.Kind is UnreadKind.Unsupported or UnreadKind.Failing ? HealthLevel.Warning : HealthLevel.Info, $"{code}.{lines.Kind}", problem,
-                [.. lines.Files.Select(f => new FileSubject(f))])),
+                [.. lines.Lines.Select(l => l.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).Select(f => new FileSubject(f))])),
             PluginsAfterProject after => new(ProblemArea.Output, new(HealthLevel.Problem, code, problem, [.. after.After.Select(p => new PluginSubject(p))])),
             LayerSupersedes supersedes => new(ProblemArea.Layers, new(
                 HealthLevel.Problem, $"{code}.{supersedes.Items[0].Reason}", problem, [.. onLayer, .. supersedes.Items.SelectMany(SubjectsOf).Distinct()])),

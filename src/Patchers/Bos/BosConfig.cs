@@ -37,12 +37,12 @@ internal sealed class BosConfig
     }
 
     // a file's lines BOS keeps, with why the others are left out
-    private sealed record FileLines(IReadOnlyList<BosLine> Lines, IReadOnlyList<(UnreadReason Problem, string Source)> Problems)
+    private sealed record FileLines(IReadOnlyList<BosLine> Lines, IReadOnlyList<(UnreadReason Problem, RuleSource Source)> Problems)
     {
         public static FileLines Of(IModlistContext modlist, string path, BosVersion version)
         {
             List<BosLine> lines = [];
-            List<(UnreadReason, string)> problems = [];
+            List<(UnreadReason, RuleSource)> problems = [];
             foreach (var section in BosIni.Read(modlist, path))
             {
                 Add(version, section, lines, problems);
@@ -51,7 +51,7 @@ internal sealed class BosConfig
         }
     }
 
-    private static void Add(BosVersion version, BosIniSection section, List<BosLine> lines, List<(UnreadReason Problem, string Source)> problems)
+    private static void Add(BosVersion version, BosIniSection section, List<BosLine> lines, List<(UnreadReason Problem, RuleSource Source)> problems)
     {
         // only the text between the first two | is read
         var parts = section.Name.Split('|');
@@ -61,7 +61,7 @@ internal sealed class BosConfig
             var line = new BosLine(version, source, kind, section.Name, parts.ElementAtOrDefault(1), text);
             if (Problem(line) is { } problem)
             {
-                problems.Add((problem, source.ToString()));
+                problems.Add((problem, source));
                 continue;
             }
             lines.Add(line);

@@ -39,9 +39,6 @@
   <data name="TranslationConflicting" xml:space="preserve">
     <value>переведено по-разному в {0}, которые plugin SKSE читают сами в порядке, неизвестном здесь</value>
   </data>
-  <data name="ProblemLogLine" xml:space="preserve">
-    <value>{0}: строк {1}, например {2}</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>фильтры, которые PatchStudio не вычисляет ({0}), поэтому строка не подходит ни к одной зависящей от них записи</value>
   </data>

@@ -12,6 +12,9 @@ internal static class Punctuation
 
     public static string List(params string[] items) => string.Join(Strings.ListSeparator, items);
 
+    /// <returns>The words with a capital first letter, to stand on their own.</returns>
+    public static string Sentence(string words) => words.Length == 0 ? words : char.ToUpper(words[0], CultureInfo.CurrentCulture) + words[1..];
+
     /// <returns>The text with the qualifier in brackets after it.</returns>
     public static string Qualified(object? text, object? qualifier) => Formats.Format(Formats.Qualified, text, qualifier);
 

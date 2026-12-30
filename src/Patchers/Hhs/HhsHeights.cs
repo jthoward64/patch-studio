@@ -113,7 +113,7 @@ internal sealed partial class HhsHeights
             }
             catch (JsonException)
             {
-                _problems.Add(UnreadReason.Skipped(Strings.ProblemJson), file);
+                _problems.Add(UnreadReason.Skipped(Strings.ProblemJson), new RuleSource(file, 0));
             }
         }
     }
@@ -123,7 +123,7 @@ internal sealed partial class HhsHeights
         var source = new RuleSource($"{file}#{group}", index + 1);
         if (Value(entry) is not { } value)
         {
-            _problems.Add(UnreadReason.Skipped(Strings.ProblemJsonValue), source.ToString());
+            _problems.Add(UnreadReason.Skipped(Strings.ProblemJsonValue), source);
             return;
         }
         if (entry.TryGetProperty("key", out var key) && key.ValueKind == JsonValueKind.String && key.GetString() is { Length: > 0 } mesh)
@@ -134,7 +134,7 @@ internal sealed partial class HhsHeights
         var gender = entry.TryGetProperty("gender", out var g) && g.ValueKind == JsonValueKind.Number && g.TryGetInt32(out var number) ? number : 0;
         if (gender == 3)
         {
-            _problems.Add(UnreadReason.Unsupported(Strings.ProblemObjectMod), source.ToString());
+            _problems.Add(UnreadReason.Unsupported(Strings.ProblemObjectMod), source);
             return;
         }
         if (Addon(group, entry) is not { } addon)

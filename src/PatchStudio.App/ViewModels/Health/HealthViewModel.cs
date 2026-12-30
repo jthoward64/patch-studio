@@ -29,6 +29,8 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     private ProjectSession? _session;
     // the state of the session's patchers, touched only by one request at a time
     private (PatcherSessions Patchers, HealthState State)? _state;
+    // likewise
+    private ShownRuleLines? _lines;
     private HealthReading? _reading;
     private readonly IMachine _machine;
     private readonly Func<ProjectSession, IReadOnlyDictionary<string, Tools.LayerBuild>> _builds;
@@ -250,7 +252,7 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
     {
         if (request.Session is not { } session)
         {
-            _state = null;
+            (_state, _lines) = (null, null);
             return null;
         }
         var state = _state is { } kept && ReferenceEquals(kept.Patchers, session.Patchers) ? kept.State : HealthState.Of(session.Patchers);
@@ -259,7 +261,11 @@ internal sealed class HealthViewModel : ReactiveObject, IDisposable
         state = request.Check is { } check ? state.Run(check, request.Thorough, session.Modlist, project, _machine) : state.Refresh(session.Modlist, project, _machine, cancel);
         _state = (session.Patchers, state);
         cancel.ThrowIfCancellationRequested();
-        return HealthReading.Of(session, state, project, _machine);
+        if (!ReferenceEquals(_lines?.Modlist, session.Modlist))
+        {
+            _lines = new(session.Modlist);
+        }
+        return HealthReading.Of(session, state, project, _machine, _lines!);
     }
 
     private void Show(HealthReading? reading, string? error)

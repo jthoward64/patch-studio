@@ -41,7 +41,7 @@ public static class RuleImport
         .. layers.SelectMany(written =>
         {
             var layer = written.Layer;
-            var problems = (Untrusted.Try(() => layer.Problems) ?? []).SelectMany(p => p.Files).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var problems = (Untrusted.Try(() => layer.Problems) ?? []).SelectMany(p => p.Lines).Select(l => l.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
             return (Untrusted.Try(() => layer.Rules) ?? [])
                 .Where(r => r.Source is not null)
                 .GroupBy(r => r.Source!.Path, StringComparer.OrdinalIgnoreCase)

@@ -83,7 +83,7 @@ internal sealed class KidRules
         }
         foreach (var problem in parsed.Problems)
         {
-            _problems.Add(problem, source.ToString());
+            _problems.Add(problem, source);
         }
     }
 
@@ -139,13 +139,13 @@ internal sealed class KidRules
         var tokens = parts[1].Split(',');
         if (tokens.Any(t => t.Length == 0))
         {
-            _problems.Add(UnreadReason.Skipped(Strings.EmptyExclusiveGroup), source.ToString());
+            _problems.Add(UnreadReason.Skipped(Strings.EmptyExclusiveGroup), source);
             return;
         }
         // an ID that cannot be read throws, and the line with it (FormData.cpp:6-17)
         if (tokens.Any(t => KidReference.Parse(t[0] == '-' ? t[1..] : t, modlist) is null))
         {
-            _problems.Add(UnreadReason.Skipped(Strings.UnparsableValue), source.ToString());
+            _problems.Add(UnreadReason.Skipped(Strings.UnparsableValue), source);
             return;
         }
         if (!_groups.TryGetValue(parts[0], out var group))

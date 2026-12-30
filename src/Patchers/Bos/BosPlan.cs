@@ -52,7 +52,7 @@ internal sealed class BosPlan
             // a material swap key matches any base carrying that swap in game, which records here do not say (F:src/Hooks.cpp:10-15)
             if (keys.Any(k => modlist.IsRecordType(k, "MaterialSwap") == true))
             {
-                problems.Add(UnreadReason.Unsupported(Strings.MaterialSwap), line.Source.ToString());
+                problems.Add(UnreadReason.Unsupported(Strings.MaterialSwap), line.Source);
                 continue;
             }
             foreach (var (key, entry) in Entries(line, keys, modlist, version))

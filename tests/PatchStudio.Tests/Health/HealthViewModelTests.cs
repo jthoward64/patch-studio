@@ -126,6 +126,29 @@ public sealed class HealthViewModelTests
     });
 
     [Fact]
+    public Task RulesAFrameworkSkipsAreListedUnderTheReasonEachWithItsFileLineAndText() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Plain");
+        game.Files("Rules", "A_DISTR.ini", "Keyword = PS_A|NONE\nKeyword = PS_B|NONE|NONE|high\nKeywrd = PS_C|NONE\n");
+        using var project = ProjectSetup.Open(game.Write());
+        var health = project.Health;
+        CheckRowViewModel? Rules() => health.Checks.FirstOrDefault(c => c.Name == "health:frameworks");
+        await Ui.Until(() => Rules()?.Findings.Count == 1, "the skipped rules", () => health.Message ?? "").ConfigureAwait(true);
+
+        var row = Rules()!.Findings[0];
+        (row.Finding.Code, row.Kind, row.Label, row.Covered).ShouldBe(("FrameworkLinesUnread.Skipped", "Skipped Rules", "A_DISTR.ini", null));
+        row.Text.ShouldEndWith("skips some rules (2).");
+        var reason = row.Rows.ShouldHaveSingleItem();
+        reason.Name.ShouldEndWith("(2)");
+        char.IsUpper(reason.Name[0]).ShouldBeTrue(reason.Name);
+        row.SubjectList.ShouldBe($"{reason.Name}\n  • A_DISTR.ini:2: Keyword = PS_B|NONE|NONE|high\n  • A_DISTR.ini:3: Keywrd = PS_C|NONE");
+        await health.Open.Execute(null).ToTask().ConfigureAwait(true);
+        health.List.Search = "ps_c";
+        health.List.Items.OfType<FindingItem>().ShouldHaveSingleItem().Row.ShouldBe(row);
+    });
+
+    [Fact]
     public Task ARuleNamingARecordTheModlistLacksIsARulesFindingWhoseFixTakesTheRuleOut() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2();

@@ -13,7 +13,7 @@ internal sealed record SpidGroupLine(RuleSource Source, string Name, IReadOnlyLi
 internal sealed class SpidConfig(SpidGame game)
 {
     private readonly ProblemLog _problems = new();
-    private readonly List<(UnreadReason Reason, string Where)> _noted = [];
+    private readonly List<(UnreadReason Reason, RuleSource Source)> _noted = [];
     private readonly List<SpidEntry> _entries = [];
     private readonly List<SpidCarried> _carried = [];
     private readonly List<SpidGroupLine> _groups = [];
@@ -48,9 +48,9 @@ internal sealed class SpidConfig(SpidGame game)
             config._entries.AddRange(file._entries);
             config._carried.AddRange(file._carried);
             config._groups.AddRange(file._groups);
-            foreach (var (reason, where) in file._noted)
+            foreach (var (reason, source) in file._noted)
             {
-                config.Note(reason, where);
+                config.Note(reason, source);
             }
         }
         return config;
@@ -73,16 +73,15 @@ internal sealed class SpidConfig(SpidGame game)
         return config;
     }
 
-    private void Note(UnreadReason reason, string where)
+    private void Note(UnreadReason reason, RuleSource source)
     {
-        _problems.Add(reason, where);
-        _noted.Add((reason, where));
+        _problems.Add(reason, source);
+        _noted.Add((reason, source));
     }
 
     // ExclusiveGroup, then Linked, then Death, then a regular type (LookupConfigs.cpp:124-138)
     private void Add(RuleSource source, string key, string value)
     {
-        var where = source.ToString();
         if (key == "ExclusiveGroup")
         {
             _carried.Add(new SpidCarried(source, key, value));
@@ -93,18 +92,18 @@ internal sealed class SpidConfig(SpidGame game)
         if (unprefixed.StartsWith("Linked", StringComparison.Ordinal) || game.Unmodified(key).StartsWith("Death", StringComparison.Ordinal))
         {
             _carried.Add(new SpidCarried(source, key, value));
-            Note(UnreadReason.Unsupported(Strings.LinkedOrDeath), where);
+            Note(UnreadReason.Unsupported(Strings.LinkedOrDeath), source);
             return;
         }
         if (SpidLineParser.Parse(key, value, source, game) is not { } entry)
         {
-            Note(UnreadReason.Skipped(Strings.UnreadableLine), where);
+            Note(UnreadReason.Skipped(Strings.UnreadableLine), source);
             return;
         }
         _entries.Add(entry);
         foreach (var reason in Undecided(entry))
         {
-            Note(reason, where);
+            Note(reason, source);
         }
     }
 
@@ -114,7 +113,7 @@ internal sealed class SpidConfig(SpidGame game)
         var sections = value.Split('|');
         if (sections.Length != 2 || sections[1].Length == 0)
         {
-            Note(UnreadReason.Skipped(Strings.UnreadableLine), source.ToString());
+            Note(UnreadReason.Skipped(Strings.UnreadableLine), source);
             return;
         }
         List<(SpidReference, bool)> forms = [];
@@ -123,7 +122,7 @@ internal sealed class SpidConfig(SpidGame game)
             var removed = piece.StartsWith('-', StringComparison.Ordinal);
             if (SpidReference.Parse(removed ? piece[1..] : piece) is not { } reference)
             {
-                Note(UnreadReason.Skipped(Strings.UnreadableLine), source.ToString());
+                Note(UnreadReason.Skipped(Strings.UnreadableLine), source);
                 return;
             }
             forms.Add((reference, removed));

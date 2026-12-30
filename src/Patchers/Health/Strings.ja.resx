@@ -31,13 +31,13 @@
     <value>インストール済みルール</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>PatchStudio が結果を表示しないインストール済みルール行。PatchStudio が理解できない行、フレームワークが失敗またはスキップする行、ゲーム内で確率によって決まる行です。</value>
+    <value>PatchStudio が結果を表示できないインストール済みルール（非対応、無効、ランダム、スキップ）</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
-    <value>インストール済みのルール行はすべて読み込めます。</value>
+    <value>非対応、無効、ランダム、スキップのインストール済みルールはありません。</value>
   </data>
   <data name="CheckFrameworksFound" xml:space="preserve">
-    <value>PatchStudio は一部のインストール済みルール行を理解できません。</value>
+    <value>PatchStudio は一部のインストール済みルールに対応していません。</value>
   </data>
   <data name="CheckOutputName" xml:space="preserve">
     <value>出力のロード順</value>
@@ -634,10 +634,10 @@
     <value>ウイルス対策</value>
   </data>
   <data name="CheckFrameworksFailing" xml:space="preserve">
-    <value>一部のインストール済みルール行でフレームワークが失敗します。</value>
+    <value>一部のインストール済みルールは無効で、フレームワークが失敗します。</value>
   </data>
   <data name="CheckFrameworksNoted" xml:space="preserve">
-    <value>一部のインストール済みルール行は、ゲーム内で確率によって決まるか、フレームワークがスキップします。</value>
+    <value>一部のインストール済みルールは、ランダムか、フレームワークにスキップされます。</value>
   </data>
   <data name="KindPluginNotInstalled" xml:space="preserve">
     <value>未インストール</value>

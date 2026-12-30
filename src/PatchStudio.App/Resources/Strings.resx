@@ -5095,16 +5095,16 @@
     <value>Patchers Not Opened</value>
   </data>
   <data name="HealthKindLinesUnsupported" xml:space="preserve">
-    <value>Lines PatchStudio Doesn't Understand</value>
+    <value>Unsupported Rules</value>
   </data>
   <data name="HealthKindLinesFailing" xml:space="preserve">
-    <value>Lines That Fail</value>
+    <value>Invalid Rules</value>
   </data>
   <data name="HealthKindLinesRandom" xml:space="preserve">
-    <value>Lines Left to Chance</value>
+    <value>Random Rules</value>
   </data>
   <data name="HealthKindLinesSkipped" xml:space="preserve">
-    <value>Skipped Lines</value>
+    <value>Skipped Rules</value>
   </data>
   <data name="HealthKindPluginsAfter" xml:space="preserve">
     <value>Plugins Loading after the Output</value>
@@ -7908,20 +7908,16 @@ The program can do anything you can do on this computer. Run it only if you trus
     <value>not rolled</value>
   </data>
   <data name="ProblemLinesUnsupported" xml:space="preserve">
-    <value>PatchStudio doesn't understand some {0} lines:
-{1}</value>
+    <value>PatchStudio doesn't support some {0} rules ({1}), so it doesn't show what they do.</value>
   </data>
   <data name="ProblemLinesFailing" xml:space="preserve">
-    <value>{0} fails on some lines:
-{1}</value>
+    <value>{0} fails on some invalid rules ({1}).</value>
   </data>
   <data name="ProblemLinesRandom" xml:space="preserve">
-    <value>{0} decides some lines by chance in game:
-{1}</value>
+    <value>{0} decides some rules by chance in game ({1}), so PatchStudio doesn't show what they do.</value>
   </data>
   <data name="ProblemLinesSkipped" xml:space="preserve">
-    <value>{0} skips some lines itself:
-{1}</value>
+    <value>{0} skips some rules ({1}).</value>
   </data>
   <data name="LipsAdd" xml:space="preserve">
     <value>_LipGenerator…</value>

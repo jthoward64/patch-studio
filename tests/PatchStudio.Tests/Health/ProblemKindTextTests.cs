@@ -16,7 +16,7 @@ public sealed class ProblemKindTextTests
     {
         string?[] names =
         [
-            .. Enum.GetValues<UnreadKind>().Select(k => ProblemKindText.Of(ProjectProblems.Of(new FrameworkLinesUnread("SPID", k, [], []), null).Finding.Code)),
+            .. Enum.GetValues<UnreadKind>().Select(k => ProblemKindText.Of(ProjectProblems.Of(new FrameworkLinesUnread("SPID", k, []), null).Finding.Code)),
             .. Enum.GetValues<SupersededReason>().Select(r => ProblemKindText.Of($"{nameof(LayerSupersedes)}.{r}")),
         ];
 

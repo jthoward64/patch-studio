@@ -117,7 +117,7 @@ internal static class ProblemText
                     UnreadKind.Skipped => Formats.ProblemLinesSkipped,
                     _ => throw new ArgumentOutOfRangeException(nameof(problem), p.Kind, null),
                 },
-                p.Framework, string.Join('\n', p.Lines)),
+                p.Framework, p.Lines.Count()),
             PatcherNotOpened p => Formats.Format(Formats.PatchersFailed, p.Patcher, Of(p.Error)),
             LayerCannotExpress p => Formats.Format(Formats.ProblemLayerCannotExpress, p.Layer, p.Edits.Count, WriterText.Name(p.Writer)),
             PluginsAfterProject p => Formats.Format(Formats.ProblemPluginsAfterProject, p.Plugin.FileName, Punctuation.List(p.After.Select(a => a.FileName.String))),

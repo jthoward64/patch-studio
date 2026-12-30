@@ -39,9 +39,6 @@
   <data name="TranslationConflicting" xml:space="preserve">
     <value>{0} 的翻譯內容不同,而 SKSE plugin 會自行讀取,此處不知其順序</value>
   </data>
-  <data name="ProblemLogLine" xml:space="preserve">
-    <value>{0}:{1} 行,例如 {2}</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>PatchStudio 不評估的篩選條件（{0}），因此該行不符合任何依賴它們的記錄</value>
   </data>

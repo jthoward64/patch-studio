@@ -28,7 +28,7 @@ internal sealed class ScourgeRuntimeLayer : RuleRunLayer
         var filters = ScourgeFilters.Read(modlist, _problems);
         foreach (var filter in filters.Where(f => !_globals.Has(f.GlobalString)))
         {
-            _problems.Add(UnreadReason.Skipped(Strings.FormatProblemNoGlobals(filter.GlobalString)), filter.Source.ToString());
+            _problems.Add(UnreadReason.Skipped(Strings.FormatProblemNoGlobals(filter.GlobalString)), filter.Source);
         }
         _filters = [.. filters.Select(f => (f, CompiledRule.Of(new Rule(f.Filter, Own(f), f.Source), modlist)))];
     }

@@ -45,9 +45,6 @@
   <data name="TranslationConflicting" xml:space="preserve">
     <value>由 {0} 以不同方式翻译，SKSE plugin 自行读取，顺序此处未知</value>
   </data>
-  <data name="ProblemLogLine" xml:space="preserve">
-    <value>{0}：{1} 行，例如 {2}</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>PatchStudio 不评估的筛选（{0}），因此该行不匹配任何依赖它们的记录</value>
   </data>

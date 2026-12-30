@@ -17,7 +17,7 @@ internal sealed record HealthFilter(IReadOnlyList<string> Search, string? Layer,
     /// <summary>Whether the search and layer take the finding, whatever its level.</summary>
     public bool Finds(CheckRowViewModel check, FindingRowViewModel finding) =>
         (Layer is null || finding.Finding.Subjects.Contains(new LayerSubject(Layer)))
-        && Search.All(w => Has(check.Title, w) || Has(finding.Kind, w) || Has(finding.Text, w) || Has(finding.Place, w) || Has(finding.Line, w) || finding.Subjects.Any(s => Has(s.Name, w) || s.Details.Any(d => Has(d.Text, w))));
+        && Search.All(w => Has(check.Title, w) || Has(finding.Kind, w) || Has(finding.Text, w) || Has(finding.Place, w) || Has(finding.Line, w) || finding.Named.Any(n => Has(n, w)) || finding.Rows.Any(r => Has(r.Name, w) || r.Details.Any(d => Has(d.Text, w) || Has(d.Code, w))));
 
     /// <summary>Whether a finding the search and layer take is listed.</summary>
     public bool Lists(FindingRowViewModel finding) => Levels.Contains(finding.Finding.Level) && (SetAside || !finding.IsAcknowledged);

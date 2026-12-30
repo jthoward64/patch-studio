@@ -42,9 +42,6 @@
   <data name="TranslationConflicting" xml:space="preserve">
     <value>{0}により異なる翻訳です（SKSE pluginが自身で読み込み、ここでは順序が不明です）</value>
   </data>
-  <data name="ProblemLogLine" xml:space="preserve">
-    <value>{0}：{1}行（例：{2}）</value>
-  </data>
   <data name="RuleFilters" xml:space="preserve">
     <value>PatchStudioが評価しないフィルター（{0}）。そのため、この行はそれに左右されるレコードには一致しません</value>
   </data>

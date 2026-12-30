@@ -6,7 +6,6 @@ using PatchStudio.Contract.Projects;
 using PatchStudio.Core.Health;
 using PatchStudio.Core.Patching;
 using PatchStudio.Resources;
-using PatchStudio.ViewModels.Projects;
 
 namespace PatchStudio.ViewModels.Health;
 
@@ -25,21 +24,27 @@ internal sealed record HealthReading(HealthState State, Acknowledged Acknowledge
     /// <param name="state">The checks and what they last found.</param>
     /// <param name="project">The project as the checks are asked through it.</param>
     /// <param name="machine">The computer.</param>
-    public static HealthReading Of(ProjectSession session, HealthState state, IProjectView project, IMachine machine)
+    /// <param name="lines">The text of installed rules' lines, those read before among it.</param>
+    public static HealthReading Of(ProjectSession session, HealthState state, IProjectView project, IMachine machine, ShownRuleLines lines)
     {
         var acknowledged = Acknowledged.Of(session.Project, session.Modlist);
+        List<Finding> found = [.. state.Checks.SelectMany(c => c.Findings)];
         var names = SubjectNames.Of(session, [
-            .. state.Checks.SelectMany(c => c.Findings).SelectMany(f => f.Subjects),
+            .. found.SelectMany(f => f.Subjects),
             .. session.Project.Acknowledged.OfType<FindingAcknowledged>().SelectMany(a => a.Stamps.Keys)]);
-        var forms = SubjectNames.Forms(session, state.Checks.SelectMany(c => c.Findings).SelectMany(f => f.Details).SelectMany(DetailRow.Forms));
-        var lines = new RuleLines(session.Modlist);
+        var forms = SubjectNames.Forms(session, found.SelectMany(f => f.Details).SelectMany(DetailRow.Forms));
+        var texts = lines.Of(found.Select(f => f.Problem).SelectMany(p => p is FrameworkLinesUnread unread ? unread.Lines : p.Rule?.Source is { } source ? [source] : []));
         FindingRowViewModel Row(CheckState check, Finding finding, string key)
         {
+            IReadOnlyList<string> named = [.. finding.Subjects.Select(s => names[s])];
             var details = finding.Details.ToLookup(d => d.About, d => DetailRow.Of(d, forms));
+            var rows = finding.Problem is FrameworkLinesUnread unread
+                ? DetailRow.Reasons(unread, l => texts[l])
+                : [.. finding.Subjects.Select((s, i) => new SubjectRowViewModel(named[i], [.. details[s]]))];
             var row = new FindingRowViewModel(
-                check.Check.Name, finding, key, MarkOf(acknowledged.Covering(check.Check.Name, finding)), [.. finding.Subjects.Select(s => new SubjectRowViewModel(names[s], [.. details[s]]))], KindOf(check.Check.Info, finding.Code));
+                check.Check.Name, finding, key, MarkOf(acknowledged.Covering(check.Check.Name, finding)), named, rows, KindOf(check.Check.Info, finding.Code));
             return finding.Problem.Rule?.Source is { } source
-                ? row with { Place = source.ToString(), Line = lines.Of(source), File = session.Modlist.Data.LoosePath(source.Path) }
+                ? row with { Place = source.ToString(), Line = texts[source], File = session.Modlist.Data.LoosePath(source.Path) }
                 : row;
         }
         List<CheckRowViewModel> checks =

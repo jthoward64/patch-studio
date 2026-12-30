@@ -62,12 +62,13 @@ internal sealed class MainWindowViewModel : ReactiveObject
         });
         OpenRecent = ReactiveCommand.CreateFromTask<string>(async path =>
         {
+            Status = null;
             if (await ResolveUnsavedAsync().ConfigureAwait(true))
             {
                 await OpenAsync(path).ConfigureAwait(true);
             }
         });
-        Rebind = ReactiveCommand.CreateFromTask(RebindAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
+        Rebind = ReactiveCommand.CreateFromTask(Afresh(RebindAsync), this.WhenAnyValue(m => m.Project).Select(p => p is not null));
         PatcherSummary = patchers.Failed.Count == 0 ? null : Formats.Format(Formats.PatcherSummary, patchers.Loaded.Count, patchers.Failed.Count);
         // work shading the project leaves only starting, opening or closing a project
         var busy = Observable.Switch(this.WhenAnyValue(m => m.Project).Select(p => p is null ? Observable.Return<BusyOverlay?>(null) : p.WhenAnyValue(x => x.Busy)));
@@ -76,18 +77,18 @@ internal sealed class MainWindowViewModel : ReactiveObject
         var canSave = this.WhenAnyValue(m => m.Project).Select(p => p is { ReadOnly: false }).CombineLatest(idle, (s, i) => s && i);
         OpenSettings = ReactiveCommand.CreateFromTask(ShowSettingsAsync, idle);
         About = ReactiveCommand.CreateFromTask(async () => await ShowAbout.Handle(Unit.Default).ConfigureAwait(true));
-        NewProject = ReactiveCommand.CreateFromTask(NewProjectAsync);
-        OpenProject = ReactiveCommand.CreateFromTask(OpenProjectAsync);
+        NewProject = ReactiveCommand.CreateFromTask(Afresh(NewProjectAsync));
+        OpenProject = ReactiveCommand.CreateFromTask(Afresh(OpenProjectAsync));
         ReopenLast = ReactiveCommand.CreateFromTask(ReopenLastAsync);
-        SaveProject = ReactiveCommand.CreateFromTask(SaveAsync, canSave);
-        CloseProject = ReactiveCommand.CreateFromTask(CloseProjectAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null));
-        ExportProjectZip = ReactiveCommand.CreateFromTask(ExportProjectZipAsync, this.WhenAnyValue(m => m.Project).Select(p => p is not null).CombineLatest(idle, (p, i) => p && i));
-        ImportProjectZip = ReactiveCommand.CreateFromTask(ImportProjectZipAsync);
-        ImportLayersZip = ReactiveCommand.CreateFromTask(ImportLayersZipAsync, canWork);
-        Export = ReactiveCommand.CreateFromTask(ExportAsync, canWork);
-        Import = ReactiveCommand.CreateFromTask(ImportAsync, canWork);
-        ImportRuleFolder = ReactiveCommand.CreateFromTask(ImportRuleFolderAsync, canWork);
-        ImportNpcChoices = ReactiveCommand.CreateFromTask(ImportNpcChoicesAsync, canWork);
+        SaveProject = ReactiveCommand.CreateFromTask(Afresh(SaveAsync), canSave);
+        CloseProject = ReactiveCommand.CreateFromTask(Afresh(CloseProjectAsync), this.WhenAnyValue(m => m.Project).Select(p => p is not null));
+        ExportProjectZip = ReactiveCommand.CreateFromTask(Afresh(ExportProjectZipAsync), this.WhenAnyValue(m => m.Project).Select(p => p is not null).CombineLatest(idle, (p, i) => p && i));
+        ImportProjectZip = ReactiveCommand.CreateFromTask(Afresh(ImportProjectZipAsync));
+        ImportLayersZip = ReactiveCommand.CreateFromTask(Afresh(ImportLayersZipAsync), canWork);
+        Export = ReactiveCommand.CreateFromTask(Afresh(ExportAsync), canWork);
+        Import = ReactiveCommand.CreateFromTask(Afresh(ImportAsync), canWork);
+        ImportRuleFolder = ReactiveCommand.CreateFromTask(Afresh(ImportRuleFolderAsync), canWork);
+        ImportNpcChoices = ReactiveCommand.CreateFromTask(Afresh(ImportNpcChoicesAsync), canWork);
         ReviewProblems = ReactiveCommand.CreateFromTask(async () =>
         {
             if (Project is { Problems.Count: > 0 } project)
@@ -123,9 +124,9 @@ internal sealed class MainWindowViewModel : ReactiveObject
                 ImportSources =
                 [
                     new(Strings.ImportPlugin, Import),
-                    .. rules.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(() => ImportRulesAsync(p), canWork))),
+                    .. rules.Select(p => new ImportSource(Formats.Format(Formats.ImportRules, p.Name), ReactiveCommand.CreateFromTask(Afresh(() => ImportRulesAsync(p)), canWork))),
                     .. rules.Count == 0 ? Array.Empty<ImportSource>() : [new ImportSource(Strings.ImportRuleFolder, ImportRuleFolder)],
-                    .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(() => ImportFromAsync(i), canWork))),
+                    .. importers.Select(i => new ImportSource(i.Info.Name + "…", ReactiveCommand.CreateFromTask(Afresh(() => ImportFromAsync(i)), canWork))),
                     new ImportSource(Strings.ImportNpcChoices, ImportNpcChoices),
                 ];
                 // a project's own entries listen to this window until disposed
@@ -199,6 +200,13 @@ internal sealed class MainWindowViewModel : ReactiveObject
             }
         }
     }
+
+    // what the user starts, first taking down what the last thing started said
+    private Func<Task> Afresh(Func<Task> run) => () =>
+    {
+        Status = null;
+        return run();
+    };
 
     /// <summary>Says a failure nothing else shows.</summary>
     public void ShowFailure(string text) => Status = new(text, StatusTone.Error);

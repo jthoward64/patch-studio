@@ -491,6 +491,63 @@ public sealed class MainWindowViewModelTests
     });
 
     [Fact]
+    public Task AFailedSaveIsNoLongerSaidOnceTheNextSaveGoesThrough() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2("ArmorHeavy");
+        var plate = game.Mod("Armory").Armors.AddNew("PlateCuirass");
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
+        var (folder, moved) = (game.Tree.Path("Armory"), game.Tree.Path("Moved"));
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.PickNewProjectFolder.RegisterHandler(context => context.SetOutput(folder));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project?.Session is not null, "the new project to open").ConfigureAwait(true);
+        await main.Project!.Act.Execute([new ApplyTrait("vanilla:ArmorHeavy", [plate.FormKey])]).ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.Project.IsDirty, "the change").ConfigureAwait(true);
+        Directory.Move(folder, moved);
+        ((ICommand)main.SaveProject).Execute(null);
+        await Ui.Until(() => main.Status is { Tone: StatusTone.Error }, "the refusal to show").ConfigureAwait(true);
+        Directory.Move(moved, folder);
+
+        ((ICommand)main.SaveProject).Execute(null);
+        await Ui.Until(() => !main.Project.IsDirty, "the save").ConfigureAwait(true);
+
+        main.Status.ShouldBeNull();
+        main.Project.Dispose();
+    });
+
+    [Fact]
+    public Task AFailureIsNoLongerSaidOnceAFrameworksImportOpens() => Headless.Run(async () =>
+    {
+        using var game = Import.RuleImportViewModelTests.Game();
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), Data(game.Write()));
+        NewProjects.CreateUnder(main, game.Tree.Root);
+        main.ChooseModlist.RegisterHandler(context => context.SetOutput(context.Input.Choices.Single().Modlist));
+        main.ShowRuleImport.RegisterHandler(context => context.SetOutput(Unit.Default));
+        await main.NewProject.Execute().ToTask().ConfigureAwait(true);
+        await Ui.Until(() => main.ImportSources.Count > 2, "the frameworks to be listed").ConfigureAwait(true);
+        main.ShowFailure("refused");
+
+        await main.ImportSources.Single(s => s.Label.StartsWith("SkyPatcher", StringComparison.Ordinal)).Open.Execute().ToTask().ConfigureAwait(true);
+
+        main.Status.ShouldBeNull();
+        main.Project!.Dispose();
+    });
+
+    [Fact]
+    public Task ASettingsFileThatCouldNotBeReadIsStillToldOnceTheLastProjectReopens() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        var data = Data(game.Write());
+        await File.WriteAllTextAsync(data.Presets, "<presets", TestContext.Current.CancellationToken).ConfigureAwait(true);
+        var main = new MainWindowViewModel(PatcherLoader.LoadAll(Path.Combine(AppContext.BaseDirectory, "patchers")), data);
+        var told = main.Status.ShouldNotBeNull();
+
+        await main.ReopenLast.Execute().ToTask().ConfigureAwait(true);
+
+        main.Status.ShouldBe(told);
+    });
+
+    [Fact]
     public Task TheProjectLastSavedReopensAtStartupUnlessTheUserTurnedThatOff() => Headless.Run(async () =>
     {
         using var game = new SkyrimMo2("ArmorHeavy");

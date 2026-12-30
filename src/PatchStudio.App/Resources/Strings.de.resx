@@ -8342,16 +8342,22 @@ Das Programm kann alles tun, was Sie auf diesem Computer tun können. Nur ausfü
   <data name="CompareVersionsTip" xml:space="preserve">
     <value>Zeigt nebeneinander, was jedes Plugin und jede Ebene aus dem Record macht</value>
   </data>
-  <data name="CompareWith" xml:space="preserve">
-    <value>Mit {0}</value>
+  <data name="CompareMergePreview" xml:space="preserve">
+    <value>Zusammenführungsvorschau</value>
+  </data>
+  <data name="CompareRestorePreview" xml:space="preserve">
+    <value>Wiederherstellungsvorschau</value>
+  </data>
+  <data name="CompareChangedOnly" xml:space="preserve">
+    <value>_Nur Geändertes</value>
+  </data>
+  <data name="CompareHideTechnical" xml:space="preserve">
+    <value>_Technische Felder ausblenden</value>
   </data>
   <data name="CompareChanged" xml:space="preserve">
     <value>Fett: hier geändert</value>
   </data>
   <data name="CompareLost" xml:space="preserve">
     <value>Rot: später erneut geändert</value>
-  </data>
-  <data name="CompareOffered" xml:space="preserve">
-    <value>Letzte Spalten: was eine hinzufügbare Ebene ergäbe</value>
   </data>
 </root>

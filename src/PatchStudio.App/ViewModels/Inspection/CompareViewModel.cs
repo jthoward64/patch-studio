@@ -37,13 +37,6 @@ internal sealed class CompareViewModel : RecordRowsViewModel<CompareRowViewModel
         private set => this.RaiseAndSetIfChanged(ref field, value);
     } = [];
 
-    /// <summary>Whether a column is a layer the project does not have.</summary>
-    public bool Offers
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
     /// <summary>Compares the record as the project and modlist now have it; nothing when it is gone or none is compared.</summary>
     public void Follow(Core.Patching.ProjectSession session)
     {
@@ -68,7 +61,6 @@ internal sealed class CompareViewModel : RecordRowsViewModel<CompareRowViewModel
         {
             Columns = columns;
         }
-        Offers = record is { Offered: > 0 };
     }
 
     // a list's entries are each summed up in a line until opened

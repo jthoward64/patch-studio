@@ -10,12 +10,13 @@ namespace PatchStudio.Resources;
 /// <param name="Name">A new layer's name.</param>
 /// <param name="Building">What a build says while it runs.</param>
 /// <param name="Detail">A built layer's state: when it was built, then how many records it holds.</param>
-internal sealed record DerivedLayerTexts(string Name, string Building, CompositeFormat Detail)
+/// <param name="Preview">What it would make of a record, while the project has no such layer.</param>
+internal sealed record DerivedLayerTexts(string Name, string Building, CompositeFormat Detail, string Preview)
 {
     public static DerivedLayerTexts For(DerivedLayer kind) => kind switch
     {
-        DerivedLayer.MergedLists => new(Strings.MergedListsName, Strings.MergedListsBuilding, Formats.MergedListsDetail),
-        DerivedLayer.RestoredFields => new(Strings.RestoredFieldsName, Strings.RestoredFieldsBuilding, Formats.RestoredFieldsDetail),
+        DerivedLayer.MergedLists => new(Strings.MergedListsName, Strings.MergedListsBuilding, Formats.MergedListsDetail, Strings.CompareMergePreview),
+        DerivedLayer.RestoredFields => new(Strings.RestoredFieldsName, Strings.RestoredFieldsBuilding, Formats.RestoredFieldsDetail, Strings.CompareRestorePreview),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 }

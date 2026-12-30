@@ -8342,16 +8342,22 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
   <data name="CompareVersionsTip" xml:space="preserve">
     <value>Muestra en paralelo cómo deja el registro cada plugin y capa</value>
   </data>
-  <data name="CompareWith" xml:space="preserve">
-    <value>Con {0}</value>
+  <data name="CompareMergePreview" xml:space="preserve">
+    <value>Vista previa de la fusión</value>
+  </data>
+  <data name="CompareRestorePreview" xml:space="preserve">
+    <value>Vista previa de la restauración</value>
+  </data>
+  <data name="CompareChangedOnly" xml:space="preserve">
+    <value>_Solo cambiados</value>
+  </data>
+  <data name="CompareHideTechnical" xml:space="preserve">
+    <value>_Ocultar campos técnicos</value>
   </data>
   <data name="CompareChanged" xml:space="preserve">
     <value>Negrita: cambiado aquí</value>
   </data>
   <data name="CompareLost" xml:space="preserve">
     <value>Rojo: vuelve a cambiar después</value>
-  </data>
-  <data name="CompareOffered" xml:space="preserve">
-    <value>Últimas columnas: lo que daría una capa que puedes añadir</value>
   </data>
 </root>

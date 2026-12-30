@@ -8342,16 +8342,22 @@
   <data name="CompareVersionsTip" xml:space="preserve">
     <value>Показать рядом, какой делает запись каждый plugin и слой</value>
   </data>
-  <data name="CompareWith" xml:space="preserve">
-    <value>С «{0}»</value>
+  <data name="CompareMergePreview" xml:space="preserve">
+    <value>Предпросмотр объединения</value>
+  </data>
+  <data name="CompareRestorePreview" xml:space="preserve">
+    <value>Предпросмотр восстановления</value>
+  </data>
+  <data name="CompareChangedOnly" xml:space="preserve">
+    <value>_Только изменённые</value>
+  </data>
+  <data name="CompareHideTechnical" xml:space="preserve">
+    <value>_Скрыть технические поля</value>
   </data>
   <data name="CompareChanged" xml:space="preserve">
     <value>Жирный: изменено здесь</value>
   </data>
   <data name="CompareLost" xml:space="preserve">
     <value>Красный: позже изменено снова</value>
-  </data>
-  <data name="CompareOffered" xml:space="preserve">
-    <value>Последние столбцы: что даст слой, который можно добавить</value>
   </data>
 </root>

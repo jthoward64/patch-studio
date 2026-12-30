@@ -8342,16 +8342,22 @@
   <data name="CompareVersionsTip" xml:space="preserve">
     <value>各 plugin とレイヤーでのレコードの内容を並べて表示</value>
   </data>
-  <data name="CompareWith" xml:space="preserve">
-    <value>{0} を追加した場合</value>
+  <data name="CompareMergePreview" xml:space="preserve">
+    <value>統合プレビュー</value>
+  </data>
+  <data name="CompareRestorePreview" xml:space="preserve">
+    <value>復元プレビュー</value>
+  </data>
+  <data name="CompareChangedOnly" xml:space="preserve">
+    <value>変更のみ (_H)</value>
+  </data>
+  <data name="CompareHideTechnical" xml:space="preserve">
+    <value>技術的なフィールドを隠す (_T)</value>
   </data>
   <data name="CompareChanged" xml:space="preserve">
     <value>太字：ここで変更</value>
   </data>
   <data name="CompareLost" xml:space="preserve">
     <value>赤：後で再び変更</value>
-  </data>
-  <data name="CompareOffered" xml:space="preserve">
-    <value>最後の列：追加できるレイヤーの結果</value>
   </data>
 </root>

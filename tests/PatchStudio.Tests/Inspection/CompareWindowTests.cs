@@ -53,7 +53,7 @@ public sealed class CompareWindowTests
         await Ui.Until(() => compare.Rows.Count > 0, "the list's versions", () => compare.Error ?? compare.Empty ?? "").ConfigureAwait(true);
         Settle();
 
-        compare.Columns.ShouldBe([new("Skyrim.esm", false), new("Axes.esp", false), new("Bows.esp", false), new("With Merged Lists", true)]);
+        compare.Columns.ShouldBe([new("Skyrim.esm", false), new("Axes.esp", false), new("Bows.esp", false), new("Merge Preview", true)]);
         var axes = compare.Rows.Single(r => r.Name.Contains("Fine Axe", StringComparison.Ordinal));
         axes.Cells.Select(c => (c.Text is not null, c.Changed, c.Lost)).ShouldBe([(false, false, false), (true, true, true), (false, true, true), (true, true, false)]);
         compare.Rows.Single(r => r.Name.Contains("Sword", StringComparison.Ordinal)).Cells.ShouldAllBe(c => c.Text != null && !c.Changed);
@@ -93,7 +93,7 @@ public sealed class CompareWindowTests
         await project.Act.Execute([new AddRule(new Edit(plate.FormKey, new SetField(RecordField.Value, 30)))]).ToTask().ConfigureAwait(true);
         await Ui.Until(() => compare.Columns.Count == 3, "the edit").ConfigureAwait(true);
         compare.Rows.ShouldHaveSingleItem().Cells.Select(c => (c.Text, c.Changed, c.Lost)).ShouldBe([("10", false, false), ("20", true, true), ("30", true, false)]);
-        compare.Offers.ShouldBeFalse();
+        compare.Columns.ShouldNotContain(c => c.Offered);
 
         var window = main.OwnedWindows.OfType<CompareWindow>().ShouldHaveSingleItem();
         project.Records.Compare.Execute(project.Records.Rows.Single(r => r.Record.FormKey == hood.FormKey)).Subscribe();

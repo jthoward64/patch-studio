@@ -8342,16 +8342,22 @@
   <data name="CompareVersionsTip" xml:space="preserve">
     <value>並排顯示每個 plugin 和圖層中的記錄內容</value>
   </data>
-  <data name="CompareWith" xml:space="preserve">
-    <value>加上{0}</value>
+  <data name="CompareMergePreview" xml:space="preserve">
+    <value>合併預覽</value>
+  </data>
+  <data name="CompareRestorePreview" xml:space="preserve">
+    <value>恢復預覽</value>
+  </data>
+  <data name="CompareChangedOnly" xml:space="preserve">
+    <value>僅顯示已變更 (_H)</value>
+  </data>
+  <data name="CompareHideTechnical" xml:space="preserve">
+    <value>隱藏技術欄位 (_T)</value>
   </data>
   <data name="CompareChanged" xml:space="preserve">
     <value>粗體：在此變更</value>
   </data>
   <data name="CompareLost" xml:space="preserve">
     <value>紅色：之後再次變更</value>
-  </data>
-  <data name="CompareOffered" xml:space="preserve">
-    <value>最後幾欄：可新增的圖層會給出的結果</value>
   </data>
 </root>

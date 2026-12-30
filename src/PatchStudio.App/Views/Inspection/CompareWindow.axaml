@@ -18,15 +18,14 @@ SPDX-License-Identifier: GPL-3.0-only
       <WrapPanel ItemSpacing="16" VerticalAlignment="Center">
         <TextBlock Text="{x:Static res:Strings.CompareChanged}" FontWeight="Bold" />
         <TextBlock Text="{x:Static res:Strings.CompareLost}" Classes="danger" />
-        <TextBlock Text="{x:Static res:Strings.CompareOffered}" Classes="secondary" IsVisible="{Binding Offers}" />
       </WrapPanel>
     </DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="{StaticResource ToolbarSpacing}" Margin="{StaticResource SectionMargin}">
       <SelectableTextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" />
       <WrapPanel ItemSpacing="{StaticResource ToolbarSpacing}" LineSpacing="{StaticResource ToolbarSpacing}">
         <TextBox Width="240" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.InspectorSearch}" AutomationProperties.Name="{x:Static res:Strings.InspectorSearch}" />
-        <CheckBox Content="{x:Static res:Strings.InspectorChangedOnly}" IsChecked="{Binding ChangedOnly}" />
-        <CheckBox Content="{x:Static res:Strings.InspectorHideHousekeeping}" IsChecked="{Binding HideHousekeeping}" />
+        <CheckBox Content="{x:Static res:Strings.CompareChangedOnly}" IsChecked="{Binding ChangedOnly}" />
+        <CheckBox Content="{x:Static res:Strings.CompareHideTechnical}" IsChecked="{Binding HideHousekeeping}" />
       </WrapPanel>
       <c:WorkingBar Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />

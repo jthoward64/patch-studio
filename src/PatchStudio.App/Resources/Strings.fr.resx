@@ -8342,16 +8342,22 @@ Le programme peut faire tout ce que vous pouvez faire sur cet ordinateur. Ne le 
   <data name="CompareVersionsTip" xml:space="preserve">
     <value>Affiche côte à côte ce que chaque plugin et chaque calque fait de l'enregistrement</value>
   </data>
-  <data name="CompareWith" xml:space="preserve">
-    <value>Avec {0}</value>
+  <data name="CompareMergePreview" xml:space="preserve">
+    <value>Aperçu de la fusion</value>
+  </data>
+  <data name="CompareRestorePreview" xml:space="preserve">
+    <value>Aperçu de la restauration</value>
+  </data>
+  <data name="CompareChangedOnly" xml:space="preserve">
+    <value>_Modifiés uniquement</value>
+  </data>
+  <data name="CompareHideTechnical" xml:space="preserve">
+    <value>M_asquer les champs techniques</value>
   </data>
   <data name="CompareChanged" xml:space="preserve">
     <value>Gras : modifié ici</value>
   </data>
   <data name="CompareLost" xml:space="preserve">
     <value>Rouge : modifié de nouveau ensuite</value>
-  </data>
-  <data name="CompareOffered" xml:space="preserve">
-    <value>Dernières colonnes : ce que donnerait un calque que vous pouvez ajouter</value>
   </data>
 </root>

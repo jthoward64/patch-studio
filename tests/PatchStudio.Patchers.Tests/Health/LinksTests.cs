@@ -35,9 +35,9 @@ public sealed class LinksTests
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
         [
             (HealthLevel.Warning, "Unresolved",
-                "Records reference records from Skyrim.esm that don't exist in the load order (2).",
+                "Some records (2) reference records from Skyrim.esm that are not in the load order.",
                 null),
-            (HealthLevel.Warning, "Unresolved", "Records reference records from Gone.esp that don't exist in the load order (1).", null),
+            (HealthLevel.Warning, "Unresolved", "Some records (1) reference records from Gone.esp that are not in the load order.", null),
         ]);
         result.Findings[0].Subjects.ShouldBe([new PluginSubject(Base), new RecordSubject(first, "Armor"), new RecordSubject(second, "Weapon")]);
         result.Findings[0].Details.ShouldBe(links.Take(7).Select(l => new TargetMissing(new RecordSubject(l.Record, l.RecordType), l.Target)));

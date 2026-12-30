@@ -44,7 +44,7 @@ public sealed class PoorFitTests
         result.Text.ShouldBe("The body clips through some armors, often because they were made for another body.");
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text, f.Action is ChooseOutfits)).ShouldBe(
         [
-            (HealthLevel.Info, "PoorFitWomen", "The body clips through the women's meshes of 2 armors from Armors. 2 BodySlide outfits build their meshes to your body.",
+            (HealthLevel.Info, "PoorFitWomen", "The body clips through the women's meshes of 2 armors from Armors. 2 BodySlide outfits can build meshes for these armors to your body.",
                 true),
             (HealthLevel.Info, "PoorFitWomen", "The body clips through the women's meshes of 1 armors from Robes.", false),
             (HealthLevel.Info, "PoorFitMen", "The body clips through the men's meshes of 1 armors from Armors.", false),

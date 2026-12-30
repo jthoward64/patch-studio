@@ -93,7 +93,7 @@ public sealed class MeshShapeModelTests
         var suggestions = Recipe(new FakeMeshShape { [PelvisFront] = 0.9, [Low] = 0 }, [Curtain]).Suggest(Armor(), RecipeAsks.Run()).ToList();
 
         suggestions.ShouldHaveSingleItem().Trait.ShouldBe("test:Curtain");
-        suggestions[0].Reason.ShouldBe("69% likely based on tagged outfits");
+        suggestions[0].Reason.ShouldBe("69% likely, based on tagged outfits");
         Recipe(new FakeMeshShape { [PelvisFront] = 0.1, [Low] = 1 }, [Curtain]).Suggest(Armor(), RecipeAsks.Run()).ShouldBeEmpty();
     }
 

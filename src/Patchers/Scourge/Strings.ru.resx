@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Диапазоны, из которых SCOURGE выбирает характеристики NPC, по его YAML-фильтрам и наборам Global</value>
+    <value>Диапазоны, из которых SCOURGE случайно выбирает характеристики NPC, по его YAML-фильтрам и наборам Global</value>
   </data>
   <data name="ProblemFile" xml:space="preserve">
-    <value>YAML-файл, который SCOURGE не может прочитать или который пуст; SCOURGE его пропускает</value>
+    <value>YAML-файл пуст или SCOURGE не может его прочитать; SCOURGE его пропускает</value>
   </data>
   <data name="ProblemFilter" xml:space="preserve">
     <value>фильтр, который SCOURGE не может прочитать; пропущен</value>
@@ -28,7 +28,7 @@
     <value>FormID, который SCOURGE не может прочитать; запись пропущена</value>
   </data>
   <data name="ProblemNotFound" xml:space="preserve">
-    <value>форма, которой нет в порядке загрузки или которая другого типа; запись пропущена</value>
+    <value>форма отсутствует в порядке загрузки или имеет неподходящий тип; запись пропущена</value>
   </data>
   <data name="ProblemStat" xml:space="preserve">
     <value>не характеристика, которую выбирает SCOURGE; пропущено</value>
@@ -37,15 +37,15 @@
     <value>значение пола, отличное от true и false; SCOURGE читает его как false</value>
   </data>
   <data name="ProblemGenderUndefined" xml:space="preserve">
-    <value>Gender задаёт только одно из Male и Female; SCOURGE оставляет другое неопределённым, поэтому для него фильтр не решён</value>
+    <value>Gender задаёт только одно из значений Male и Female; SCOURGE оставляет другое неопределённым, поэтому PatchStudio не может определить, подходит ли фильтр для этого пола</value>
   </data>
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>в порядке загрузки нет Global с именем SCOURGE_{0}_; фильтр не выбирает ни одной характеристики</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>YAML-файл SCOURGE с плагином его Globals и меню MCM, задающий диапазоны характеристик NPC</value>
+    <value>YAML-файл SCOURGE, который задаёт диапазоны характеристик NPC, с плагином для его Globals и меню MCM</value>
   </data>
   <data name="WriterOrder" xml:space="preserve">
-    <value>{0} читается после записанного файла, поэтому его фильтры побеждают для NPC, которых он тоже охватывает</value>
+    <value>SCOURGE читает экспортированный файл раньше, чем {0}, поэтому для NPC, подходящих под оба файла, действуют фильтры из {0}</value>
   </data>
 </root>

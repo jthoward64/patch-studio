@@ -214,6 +214,6 @@
     <value>Холодная броня</value>
   </data>
   <data name="MeshShapeDescription" xml:space="preserve">
-    <value>Холодная для брони тела, оставляющей руки открытыми</value>
+    <value>Ключевое слово «Холодная» для брони тела, оставляющей руки открытыми</value>
   </data>
 </root>

@@ -57,7 +57,7 @@ public sealed class EasyLodF4RunnerTests
         Problems().ShouldBeEmpty();
         worlds[0].ShouldBe([DistantWorld.Name]);
         (Found()!.IsLod, Found()!.CanBuild, Found()!.Name).ShouldBe((true, true, "EasyLODF4"));
-        told.ShouldBe([Strings.LodNoticeTitle, told[1], "TestWorld: 2 of 4 terrain tiles left out, as no terrain LOD texture is installed for them"]);
+        told.ShouldBe([Strings.LodNoticeTitle, told[1], "TestWorld: 2 of 4 terrain tiles were skipped, because no terrain LOD texture is installed for them"]);
 
         var written = File.GetLastWriteTimeUtc(Made());
         await project.Layers.BuildFreshLod.Execute(Found()!).ToTask().ConfigureAwait(true);

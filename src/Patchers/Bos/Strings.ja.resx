@@ -16,7 +16,7 @@
     <value>インストール済みの_SWAP.iniファイルによる、配置参照のベース置換・変形・フラグ</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
-    <value>マテリアルスワップを指定するキー。ベースがゲーム内で持つため、シミュレートしません</value>
+    <value>マテリアルスワップのキー。BOS がゲーム内で照合するため、シミュレートしません</value>
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>第2フィールドのない行。BOSは読み飛ばすため、除外します</value>

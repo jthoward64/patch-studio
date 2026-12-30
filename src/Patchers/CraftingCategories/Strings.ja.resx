@@ -22,7 +22,7 @@
     <value>セクションkeywordがありません</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>次の名前を持つ有効なpluginがないため適用されません：{0}。そのようなpluginがdataフォルダーにあれば、CraftingCategoriesは読み込みます。</value>
+    <value>一致する名前の有効なpluginがないため適用されません：{0}。ただし、CraftingCategories自体は、dataフォルダーにある無効なplugin用のファイルも読み込みます。</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>レシピで作成されるときに、SkyUIの作成メニューがアイテムを表示する場所。</value>

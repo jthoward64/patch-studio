@@ -16,10 +16,10 @@
     <value>已安裝的 DSD JSON 檔案給出的名稱、描述和其他文字</value>
   </data>
   <data name="ProblemByteOrderMark" xml:space="preserve">
-    <value>以位元組順序標記開頭的檔案，不知 DSD 是否讀取；已略過</value>
+    <value>檔案以位元組順序標記開頭，無法確定 DSD 能否讀取；已略過</value>
   </data>
   <data name="ProblemDebugInfo" xml:space="preserve">
-    <value>EnableDebugInfo 會在每段文字前加上執行時 FormID，這取決於載入順序；所有行皆被略過</value>
+    <value>EnableDebugInfo 已開啟，因此 DSD 會在每段文字前加上隨載入順序變動的執行時 FormID；所有行皆已略過</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>DSD 無法從中讀出數字的 form_id；DSD 會因此出錯，故略過該行</value>
@@ -28,13 +28,13 @@
     <value>索引過大，任何文字都不會有；已略過</value>
   </data>
   <data name="ProblemMerged" xml:space="preserve">
-    <value>未載入 plugin 的表單，MergeMapper 可能將其移入合併檔案；已略過</value>
+    <value>表單來自未載入的 plugin，MergeMapper 可能會在遊戲中將其重新導向；已略過</value>
   </data>
   <data name="ProblemQuestLog" xml:space="preserve">
-    <value>任務日誌條目，DSD 在遊戲中依任務目前階段比對；已略過</value>
+    <value>任務日誌條目，DSD 在遊戲中依任務的目前階段比對；已略過</value>
   </data>
   <data name="ProblemUnordered" xml:space="preserve">
-    <value>DSD 為同一文字一併保留並以不定順序套用的行，例如寫有其類型不用的索引的行；未定</value>
+    <value>有多行變更同一段文字，而 DSD 套用它們的順序不固定（例如行中寫有 DSD 不使用的索引時）；結果無法確定</value>
   </data>
   <data name="ProblemUnreadable" xml:space="preserve">
     <value>不是 DSD 所讀 JSON 的檔案（{0}）；DSD 會跳過它</value>

@@ -22,7 +22,7 @@
     <value>沒有區段關鍵字</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>未套用，因為沒有任何啟用的 plugin 具有這些名稱：{0}；若資料資料夾中有這類 plugin，CraftingCategories 便會讀取。</value>
+    <value>未套用，因為沒有任何啟用的 plugin 名稱與其相符：{0}。對於位於 Data 資料夾中但已停用的 plugin，CraftingCategories 本身也會讀取其檔案。</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>配方製作出該物品時，SkyUI 的製作選單將其列於何處。</value>

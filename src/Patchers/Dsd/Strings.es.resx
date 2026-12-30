@@ -16,10 +16,10 @@
     <value>Nombres, descripciones y otros textos de los archivos JSON de DSD instalados</value>
   </data>
   <data name="ProblemByteOrderMark" xml:space="preserve">
-    <value>un archivo que empieza con una marca de orden de bytes, que no se sabe si DSD lee; omitido</value>
+    <value>el archivo empieza con una marca de orden de bytes y no se sabe si DSD puede leerlo; omitido</value>
   </data>
   <data name="ProblemDebugInfo" xml:space="preserve">
-    <value>EnableDebugInfo antepone a cada texto su FormID en tiempo de ejecución, que depende del orden de carga; se omiten todas las líneas</value>
+    <value>EnableDebugInfo está activado, así que DSD antepone a cada texto un FormID en tiempo de ejecución que depende del orden de carga; se omiten todas las líneas</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>un form_id del que DSD no puede leer un número; DSD falla con él, así que se omite la línea</value>
@@ -28,13 +28,13 @@
     <value>un índice demasiado grande para cualquier texto; omitido</value>
   </data>
   <data name="ProblemMerged" xml:space="preserve">
-    <value>una forma de un plugin no cargado, que MergeMapper puede trasladar a una fusión; omitida</value>
+    <value>una forma de un plugin no cargado, que MergeMapper puede redirigir en el juego; omitida</value>
   </data>
   <data name="ProblemQuestLog" xml:space="preserve">
-    <value>una entrada del diario de misión, que DSD empareja por la etapa actual de la misión en el juego; omitida</value>
+    <value>una entrada del diario de misión, que DSD compara con la etapa actual de la misión en el juego; omitida</value>
   </data>
   <data name="ProblemUnordered" xml:space="preserve">
-    <value>líneas que DSD conserva juntas para un mismo texto y aplica sin orden fijo, como una escrita con un índice que su tipo no usa; sin decidir</value>
+    <value>varias líneas cambian el mismo texto y DSD las aplica sin un orden fijo (por ejemplo, cuando tienen un índice que DSD no usa); resultado desconocido</value>
   </data>
   <data name="ProblemUnreadable" xml:space="preserve">
     <value>un archivo que no es el JSON que lee DSD ({0}); DSD lo omite</value>

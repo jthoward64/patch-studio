@@ -22,7 +22,7 @@
     <value>没有部分关键字</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>未应用，因为没有活动的 plugin 含有它们的名称：{0}；若数据文件夹中有这样的 plugin，CraftingCategories 会读取它们。</value>
+    <value>未应用，因为没有名称匹配的活动 plugin：{0}。对于数据文件夹中已禁用的 plugin，CraftingCategories 本身也会读取相应的文件。</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>配方创建该物品时，SkyUI 的制作菜单列出它的位置。</value>

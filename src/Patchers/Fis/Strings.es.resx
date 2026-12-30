@@ -58,7 +58,7 @@
     <value>Regla de Complex Sorter {0} en [{1}]</value>
   </data>
   <data name="ReasonHandsOut" xml:space="preserve">
-    <value>Entrega {0}</value>
+    <value>Contiene {0}</value>
   </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Tiene la palabra clave {0}</value>
@@ -73,13 +73,13 @@
     <value>Ocupa las ranuras {0}, valor de armadura {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Una etiqueta para armaduras y armas sin etiqueta, según las reglas de Complex Sorter que incluyen los mods o, si no, según sus palabras clave, ranuras y valor de armadura</value>
+    <value>Etiqueta las armaduras y armas sin etiqueta con las reglas de Complex Sorter de los mods. Los objetos sin regla se etiquetan según sus palabras clave, ranuras y valor de armadura</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Etiquetas de FIS sugeridas</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>Da al objeto el nombre "[...] {0} ..." para que FallUI dibuje {1} en pequeño sobre el icono de su primera etiqueta.</value>
+    <value>Nombre del objeto: "[...] {0} ...". FallUI dibuja un icono pequeño de {1} sobre el icono de la primera etiqueta.</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0} segundo</value>
@@ -115,7 +115,7 @@
     <value>Usar las reglas propias de PatchStudio</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Donde ninguna regla de Complex Sorter etiqueta un objeto, etiquetarlo por sus ranuras, palabras clave y valor de armadura, los elementos de menú como dispositivos, y la comida y los objetos varios según lo que un modelo de objetos similares sepa con al menos un 80 % de seguridad</value>
+    <value>Etiqueta los objetos que no tienen una regla de Complex Sorter. Las armaduras y armas se etiquetan según sus ranuras, palabras clave y valor de armadura, y los elementos de menú, como dispositivos. La comida y los objetos varios reciben la etiqueta de los objetos similares cuando la probabilidad de que sea correcta es al menos del 80 %</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} de Complex Sorter da al registro esta palabra clave</value>
@@ -154,7 +154,7 @@
     <value>Regla de nombres para armas sin ella</value>
   </data>
   <data name="SettingEcoNamingDescription" xml:space="preserve">
-    <value>La regla de nombres de instancia común de ECO, para que sus etiquetas se vean en el nombre del objeto</value>
+    <value>La regla de nombres de instancia común de ECO, que muestra sus etiquetas en los nombres de los objetos</value>
   </data>
   <data name="MoveRecipesName" xml:space="preserve">
     <value>Recetas trasladadas a bancos de trabajo</value>
@@ -496,7 +496,7 @@
     <value>Banderas</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>aprendido de objetos similares: {0} probable</value>
+    <value>{0} probable, según objetos similares</value>
   </data>
   <data name="ReasonMenuItem" xml:space="preserve">
     <value>Un elemento de menú: sin valor, peso ni palabras clave</value>

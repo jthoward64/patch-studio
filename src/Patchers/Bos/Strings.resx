@@ -16,7 +16,7 @@
     <value>Base swaps, transforms and flags for placed references, from installed _SWAP.ini files</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
-    <value>material swap key, matched in game; not simulated</value>
+    <value>material swap key, which BOS matches in game; not simulated</value>
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>line without a second field, ignored by BOS; left out</value>

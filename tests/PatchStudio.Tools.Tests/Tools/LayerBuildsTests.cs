@@ -61,7 +61,7 @@ public sealed class LayerBuildsTests
 
         await project.ToolLayers.RunAsync("xEdit", null, _ => throw new ToolFailedException(ToolFailure.DidNotStart, new Win32Exception("permission denied"), "xEdit.exe"), game.Tree.Path("tools")).ConfigureAwait(true);
 
-        project.Problems.ShouldBe(["xEdit did not run: xEdit.exe did not start"]);
+        project.Problems.ShouldBe(["xEdit failed: xEdit.exe did not start"]);
         log.Text.ShouldContain("permission denied");
     });
 }

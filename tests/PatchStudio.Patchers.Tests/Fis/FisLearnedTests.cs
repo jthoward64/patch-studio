@@ -49,7 +49,7 @@ public sealed class FisLearnedTests
 
         var series = recipe.Suggest(modlist.Context(medallions[0]), RecipeAsk.Shown(modlist)).ShouldHaveSingleItem();
         series.Trait.ShouldBe("fis:Collectible");
-        series.Reason.ShouldEndWith("likely based on similar items");
+        series.Reason.ShouldEndWith("likely, based on similar items");
         new ItemSeries(modlist).Of(modlist.Context(medallions[0])).ShouldBe([5, 5, 5, 5]);
         new ItemSeries(modlist).Of(modlist.Context(single)).ShouldBe([0, 0, 0, 0]);
         recipe.Suggest(modlist.Context(single), RecipeAsk.Shown(modlist)).ShouldBeEmpty();

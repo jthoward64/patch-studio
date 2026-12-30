@@ -22,7 +22,7 @@
     <value>Règles</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>Lues dans l'ordre : une plage fixe les valeurs basse et haute, un nombre met l'écart à l'échelle. Un objet doit correspondre à au moins deux règles.</value>
+    <value>Appliquées dans l'ordre. Une plage fixe les valeurs basse et haute ; un nombre seul multiplie l'écart entre elles. Un objet n'est modifié que si au moins deux règles lui correspondent.</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>Condition</value>
@@ -46,7 +46,7 @@
     <value>Valeur</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>Une plage comme 7-14, ou un nombre comme 0.57 qui met l'écart à l'échelle</value>
+    <value>Une plage (comme 7-14), ou un nombre qui multiplie l'écart entre les valeurs basse et haute (comme 0.57)</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>Sinon</value>

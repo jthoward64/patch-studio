@@ -34,7 +34,7 @@
     <value>Else</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>On match, skip the following rules through the next one without Else</value>
+    <value>If this rule matches, skip the rules after it, up to and including the next one without Else</value>
   </data>
   <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
     <value>Exclude items from the game's plugins</value>
@@ -61,7 +61,7 @@
     <value>Multiplier</value>
   </data>
   <data name="ColumnMultiplierDescription" xml:space="preserve">
-    <value>Value multiplier on match, such as 2.5</value>
+    <value>Multiplies the item's value when the rule matches, such as 2.5</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
     <value>Ignore game items</value>

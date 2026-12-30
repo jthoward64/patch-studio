@@ -88,13 +88,13 @@ public sealed class ProblemTextTests
                 new Superseded(SupersededKind.File, "a_KID.ini", SupersededReason.Imported) { Mod = "Tweaks" },
                 new Superseded(SupersededKind.Plugin, "Patch.esp", SupersededReason.Imported),
             ], 3))
-            .ShouldBe("Layer Imported: imported files are still active and apply twice on 3 records. Disable them in the mod manager: "
+            .ShouldBe("Layer Imported: the files it was imported from are still active, so their changes apply twice on 3 records. Disable them in the mod manager: "
                 + Punctuation.List(["a_KID.ini in Tweaks", "Patch.esp"]));
 
     [Fact]
     public void AnEarlierOutputALayerMakesAnewIsNamedByItsMod() =>
         ProblemText.Of(new LayerSupersedes("LOD", [new Superseded(SupersededKind.Mod, "DynDOLOD Output", SupersededReason.EarlierOutput)], 0))
-            .ShouldBe("Layer LOD: the earlier output it makes anew is still active. Disable it in the mod manager: DynDOLOD Output");
+            .ShouldBe("Layer LOD: the earlier output that this layer replaces is still active. Disable it in the mod manager: DynDOLOD Output");
 
     [Fact]
     public void AGroupPluginAlsoHoldingPatchersTheProjectLacksNamesThem() =>
@@ -102,8 +102,8 @@ public sealed class ProblemTextTests
                 "Sorcerer",
                 [new Superseded(SupersededKind.Plugin, "Synthesis Gameplay.esp", SupersededReason.EarlierOutput) { Mod = "Synthesis Output", Lacking = ["SynWeaponKeywords", "Apothecary"] }],
                 0))
-            .ShouldBe("Layer Sorcerer: the earlier output it makes anew is still active. Disable it in the mod manager: Synthesis Gameplay.esp in Synthesis Output (also holds "
-                + Punctuation.List(["SynWeaponKeywords", "Apothecary"]) + ", which no layer of the project runs)");
+            .ShouldBe("Layer Sorcerer: the earlier output that this layer replaces is still active. Disable it in the mod manager: Synthesis Gameplay.esp in Synthesis Output (also contains output from patchers that have no layer in this project: "
+                + Punctuation.List(["SynWeaponKeywords", "Apothecary"]) + ")");
 
     [Fact]
     public void AFileFailingItsSchemaIsNamedWithTheLineAndColumnWhereItFailsWhenKnown()
@@ -125,7 +125,7 @@ public sealed class ProblemTextTests
                     [new DefinedIn("Dawnguard.esm", TextCase.Exact)]),
                 form => form == Guild ? "GuildKeyword" : "?")
             .ShouldBe(
-                "Rule over 3 records: KID reads it differently; current matches are the same, but records added later may not match; "
+                "Rule matching 3 records: KID reads the filter differently; it matches the same records now, but may match different ones among records added later; "
                 + "also tested in game: has keyword GuildKeyword, name is \"Guard\"; not tested in game: defined in Dawnguard.esm, matching case");
 
     [Fact]

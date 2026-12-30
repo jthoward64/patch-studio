@@ -28,7 +28,7 @@ One of:
 
 #### Armor material
 
-Determines the smithing perk that doubles tempering (such as Steel Smithing) and the matching set for Well Fitted and Custom Fit. Items normally have one.
+Determines the smithing perk that doubles tempering (such as Steel Smithing) and the matching set for Well Fitted and Custom Fit. An item normally has only one material keyword.
 
 <details>
 <summary>One of these 43</summary>
@@ -81,7 +81,7 @@ Determines the smithing perk that doubles tempering (such as Steel Smithing) and
 
 #### Clothing quality
 
-Unused by the base game; mods that judge how well dressed someone is may use them.
+Unused by the base game, but mods that judge how well dressed someone is may use these keywords.
 
 One of: Poor, Rich.
 
@@ -135,7 +135,7 @@ One of:
 
 #### Fists perk
 
-Determines Fists of Steel's extra unarmed damage. Heavy gauntlets with none of these get no bonus.
+Determines Fists of Steel's extra unarmed damage. Heavy gauntlets with none of these keywords get no bonus.
 
 One of: Daedric, Dragonplate, Dwarven, Ebony, Iron, Orcish, Steel, Steel Plate.
 
@@ -267,7 +267,7 @@ One of: Cave, Cave Ice, Dwarven Ruin, Military Camp, Military Fort, Nordic Ruin,
 
 #### Actor type
 
-Determines which actors spells, perks, kill moves and dialogue affect, such as Turn Undead and silver weapons (Undead) and Banish (Daedra).
+Determines which spells, perks, kill moves and dialogue affect the actor, such as Turn Undead and silver weapons (Undead) and Banish (Daedra).
 
 Any of:
 
@@ -683,7 +683,7 @@ Workbench keyword for the recipe. The recipe is listed only at workbenches with 
 
 ##### Furniture
 
-Idle animations actors play on the furniture.
+Determines which idle animations actors play on the furniture.
 
 Any of:
 
@@ -756,7 +756,7 @@ One of:
 
 #### Armor type
 
-Power marks power armor, checked by perks, critical hits and dialogue. Some guard dialogue checks Hat. Helmet is unused by the base game.
+Power marks power armor and is checked by perks, critical hits and dialogue. Some guard dialogue checks Hat. Helmet is unused by the base game.
 
 One of: Hat, Helmet, Power.
 
@@ -824,7 +824,7 @@ Determines weapon perks: Gunslinger (pistols), Rifleman (rifles), Commando (auto
 
 #### Mod association
 
-Determines compatible mods. Removing a keyword removes its mods from the workbench.
+Determines which weapon and armor mods fit the item. Removing a keyword removes its mods from the workbench.
 
 <details>
 <summary>Any of these 217</summary>
@@ -1055,7 +1055,7 @@ One of: Gun, Melee.
 
 #### VATS
 
-VATS kill cameras for the weapon.
+Determines which VATS kill cameras the weapon uses.
 
 Any of: Large Projectile, Laser Beam, Long Burst.
 
@@ -1069,7 +1069,7 @@ Any of: Atom Cat, Bo S, Ingram, Raider, Vault, Wastelander, Is Power Armor Frame
 
 #### Survival
 
-Used by Survival Mode for disease risk from food, thirst, hunger and clearing sleep effects.
+Tells Survival Mode which food carries a disease risk, which items quench thirst or add hunger, and which clear sleep effects.
 
 Any of:
 
@@ -1119,7 +1119,7 @@ Any of:
 
 #### Companion reaction
 
-Companions react when you use or take items with these, such as chems, drinks or pre-war valuables.
+Companions react when you use or take items with these keywords, such as chems, drinks or pre-war valuables.
 
 Any of: Chem Bad, Drink, Junk Container, Prewar Item.
 
@@ -1208,7 +1208,7 @@ Any of:
 
 #### Actor type
 
-Determines which actors perks, effects and dialogue affect.
+Determines which perks, effects and dialogue affect the actor.
 
 <details>
 <summary>Any of these 31</summary>

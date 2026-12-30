@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Ranges SCOURGE rolls NPCs' stats from, by its YAML filters and Global sets</value>
+    <value>The ranges SCOURGE uses to roll NPCs' stats, from its YAML filters and Global sets</value>
   </data>
   <data name="ProblemFile" xml:space="preserve">
-    <value>a YAML file SCOURGE cannot read, or an empty one; SCOURGE skips it</value>
+    <value>a YAML file that is empty or that SCOURGE cannot read; SCOURGE skips it</value>
   </data>
   <data name="ProblemFilter" xml:space="preserve">
     <value>a filter SCOURGE cannot read; left out</value>
@@ -28,7 +28,7 @@
     <value>a FormID SCOURGE cannot read; entry left out</value>
   </data>
   <data name="ProblemNotFound" xml:space="preserve">
-    <value>a form the load order lacks, or of another type; entry left out</value>
+    <value>a form that is missing from the load order or has the wrong type; entry left out</value>
   </data>
   <data name="ProblemStat" xml:space="preserve">
     <value>not a stat SCOURGE rolls; ignored</value>
@@ -37,15 +37,15 @@
     <value>a gender value other than true or false; SCOURGE reads it as false</value>
   </data>
   <data name="ProblemGenderUndefined" xml:space="preserve">
-    <value>Gender gives only one of Male and Female; SCOURGE leaves the other undefined, so the filter is undecided for it</value>
+    <value>Gender sets only one of Male and Female; SCOURGE leaves the other undefined, so PatchStudio cannot tell whether the filter matches that gender</value>
   </data>
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>no Globals named SCOURGE_{0}_ in the load order; the filter rolls no stat</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>A SCOURGE YAML file with a plugin of its Globals and an MCM menu, giving NPCs' stat ranges</value>
+    <value>A SCOURGE YAML file that sets NPCs' stat ranges, with a plugin for its Globals and an MCM menu</value>
   </data>
   <data name="WriterOrder" xml:space="preserve">
-    <value>{0} is read after the written file, so its filters win for the NPCs it also matches</value>
+    <value>SCOURGE reads the exported file before {0}, whose filters win for NPCs that both files match</value>
   </data>
 </root>

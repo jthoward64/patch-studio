@@ -22,7 +22,7 @@
     <value>Regeln</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>Der Reihe nach gelesen: Ein Bereich setzt den niedrigsten und höchsten Wert, eine Zahl skaliert die Spanne. Ein Gegenstand braucht mindestens zwei passende Regeln.</value>
+    <value>Werden der Reihe nach angewendet. Ein Bereich setzt den niedrigsten und höchsten Wert; eine einzelne Zahl multipliziert die Differenz zwischen beiden. Ein Gegenstand ändert sich nur, wenn mindestens zwei Regeln auf ihn passen.</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>Bedingung</value>
@@ -46,7 +46,7 @@
     <value>Wert</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>Ein Bereich wie 7-14 oder eine Zahl wie 0.57, die die Spanne skaliert</value>
+    <value>Ein Bereich (etwa 7-14) oder eine Zahl, mit der die Differenz zwischen niedrigem und hohem Wert multipliziert wird (etwa 0.57)</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>Sonst</value>

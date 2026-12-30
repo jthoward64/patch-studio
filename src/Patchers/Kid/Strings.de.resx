@@ -22,7 +22,7 @@
     <value>Schlüsselwörter aus installierten _KID.ini-Dateien</value>
   </data>
   <data name="RuntimeKeyword" xml:space="preserve">
-    <value>ein Schlüsselwort per Laufzeit-Formular-ID; es hängt von der Ladereihenfolge ab, daher wird die Zeile nicht simuliert</value>
+    <value>das Schlüsselwort ist eine Laufzeit-FormID, die von der Ladereihenfolge abhängt; Zeile nicht simuliert</value>
   </data>
   <data name="UnknownKeyword" xml:space="preserve">
     <value>ein Schlüsselwort, das KID weder finden noch erstellen kann, daher überspringt es die Zeile</value>

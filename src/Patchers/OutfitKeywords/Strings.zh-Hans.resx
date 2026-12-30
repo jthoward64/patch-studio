@@ -106,13 +106,13 @@
     <value>风格</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>*已在 AND 4 中移除* 穿上或脱下时不触发 AND 扫描</value>
+    <value>*已在 AND 4 中移除* 穿上或脱下此物品时不触发 AND 扫描</value>
   </data>
   <data name="NoteClothingUnderwear" xml:space="preserve">
-    <value>标记为内衣：未穿身体装备时，PASH 读取其 UW 关键字。仅当有插件定义该关键字时 PASH 才能识别。</value>
+    <value>内衣。如果有插件定义了此关键字，未穿身体装备时，PASH 会读取该物品的 UW 关键字。</value>
   </data>
   <data name="NoteAndNearlyNaked" xml:space="preserve">
-    <value>几乎不遮盖：只防止被判定为全裸。</value>
+    <value>几乎不遮盖身体，但穿戴者不会被判定为全裸。</value>
   </data>
   <data name="NoteAndChestCurtain" xml:space="preserve">
     <value>可能滑开的胸前布料（SMP）。没有胸部走光风险关键字时始终视为走光。</value>

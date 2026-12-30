@@ -32,8 +32,8 @@ public sealed class StaleLayersTests
         (finding.Level, finding.Code, finding.Subjects.ShouldHaveSingleItem(), finding.Action).ShouldBe(
             (HealthLevel.Warning, "LayerStale", new LayerSubject("s"), new RerunLayer("s")));
         ((PatcherText)finding.Problem).Text.ShouldBe("Armor Keywords is out of date: the load order changed, its settings changed.");
-        result.Text.ShouldBe("Some layers are out of date: building them again brings them up to date.");
-        Check(new FakeProject([fresh, hand], new Dictionary<string, Staleness>())).Text.ShouldBe("Every layer a generator or tool made is up to date.");
+        result.Text.ShouldBe("Some layers are out of date. Build them again to update them.");
+        Check(new FakeProject([fresh, hand], new Dictionary<string, Staleness>())).Text.ShouldBe("Every generator and tool layer is up to date.");
     }
 
     [Fact]

@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Rangos de los que SCOURGE tira los atributos de los PNJ, según sus filtros YAML y conjuntos de Globals</value>
+    <value>Los rangos que SCOURGE usa para sortear los atributos de los PNJ, tomados de sus filtros YAML y conjuntos de Globals</value>
   </data>
   <data name="ProblemFile" xml:space="preserve">
-    <value>un archivo YAML que SCOURGE no puede leer, o vacío; SCOURGE lo omite</value>
+    <value>un archivo YAML vacío o que SCOURGE no puede leer; SCOURGE lo omite</value>
   </data>
   <data name="ProblemFilter" xml:space="preserve">
     <value>un filtro que SCOURGE no puede leer; omitido</value>
@@ -28,7 +28,7 @@
     <value>un FormID que SCOURGE no puede leer; entrada omitida</value>
   </data>
   <data name="ProblemNotFound" xml:space="preserve">
-    <value>una forma que falta en el orden de carga, o de otro tipo; entrada omitida</value>
+    <value>una forma que falta en el orden de carga o es del tipo equivocado; entrada omitida</value>
   </data>
   <data name="ProblemStat" xml:space="preserve">
     <value>no es un atributo que SCOURGE tire; ignorado</value>
@@ -37,15 +37,15 @@
     <value>un valor de género distinto de true o false; SCOURGE lo lee como false</value>
   </data>
   <data name="ProblemGenderUndefined" xml:space="preserve">
-    <value>Gender da solo uno de Male y Female; SCOURGE deja el otro sin definir, así que el filtro queda sin decidir para él</value>
+    <value>Gender define solo uno de Male y Female; SCOURGE deja el otro sin definir, así que PatchStudio no puede saber si el filtro coincide con ese género</value>
   </data>
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>no hay Globals llamados SCOURGE_{0}_ en el orden de carga; el filtro no tira ningún atributo</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Un archivo YAML de SCOURGE con un plugin de sus Globals y un menú MCM, que da los rangos de las estadísticas de los NPC</value>
+    <value>Un archivo YAML de SCOURGE que define los rangos de los atributos de los PNJ, con un plugin para sus Globals y un menú MCM</value>
   </data>
   <data name="WriterOrder" xml:space="preserve">
-    <value>{0} se lee después del archivo escrito, así que sus filtros ganan para los NPC que también abarca</value>
+    <value>SCOURGE lee el archivo exportado antes que {0}, cuyos filtros prevalecen para los PNJ que coinciden con ambos archivos</value>
   </data>
 </root>

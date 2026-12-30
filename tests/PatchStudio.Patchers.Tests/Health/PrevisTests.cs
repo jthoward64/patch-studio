@@ -42,11 +42,11 @@ public sealed class PrevisTests
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
         [
             (HealthLevel.Problem, "PrevisBroken",
-                "Houses.esp breaks the precombined meshes or previs of cells (2): precombines the game turns off, missing meshes, changed combined references, deleted references still in previs. A Precombines and Previs layer building broken cells rebuilds them.",
+                "Houses.esp breaks the precombined meshes or previs of cells (2): precombines the game turns off, missing meshes, changed combined references, deleted references still in previs. To rebuild them, use a Precombines and Previs layer set to \"Cells the load order breaks\".",
                 new AddToolLayer(ToolKind.Previsibine)),
-            (HealthLevel.Warning, "PrevisTurnedOff", "Quiet.esp turns off the precombined meshes or previs of cells (1): previs turned off. This may be meant.", null),
+            (HealthLevel.Warning, "PrevisTurnedOff", "Quiet.esp turns off the precombined meshes or previs of cells (1): previs turned off. This may be intentional.", null),
             (HealthLevel.Warning, "PrevisLightPlugin", "Tiny.esl is a light plugin with precombined meshes for cells it adds (1). The game may not load them.", null),
-            (HealthLevel.Warning, "PrevisTurnedOff", "Tiny.esl turns off the precombined meshes or previs of cells (1): previs turned off. This may be meant.", null),
+            (HealthLevel.Warning, "PrevisTurnedOff", "Tiny.esl turns off the precombined meshes or previs of cells (1): previs turned off. This may be intentional.", null),
         ]);
         result.Findings[0].Subjects.ShouldBe([new PluginSubject(Houses), new RecordSubject(Hall, "Cell"), new RecordSubject(Den, "Cell")]);
     }
@@ -74,7 +74,7 @@ public sealed class PrevisTests
         var finding = result.Findings.ShouldHaveSingleItem();
         (finding.Level, finding.Code, finding.Action).ShouldBe((HealthLevel.Info, "PrevisUncombined", null));
         ((PatcherText)finding.Problem).Text.ShouldBe(
-            "Houses.esp adds objects to cells (2) that are not in their precombined meshes, up to 300 in one cell. The game draws each by itself, which costs performance. Rebuilding the cells' precombines combines them.");
+            "Houses.esp adds objects that are not in the precombined meshes of their cells (2), up to 300 in one cell. The game draws each object separately, which costs performance. Rebuilding the cells' precombines combines them.");
         finding.Subjects.ShouldBe([new PluginSubject(Houses), new RecordSubject(Den, "Cell"), new RecordSubject(Hall, "Cell")]);
     }
 

@@ -16,7 +16,7 @@
     <value>インストール済みのEdits.jsonから得た、ゲーム内でアーマーに付けられたkeyword</value>
   </data>
   <data name="Merged" xml:space="preserve">
-    <value>インストール済みのEdits.jsonにある{0}件のアーマーとマージされます。このファイルをインストールすると置き換えられます。</value>
+    <value>インストール済みのEdits.jsonにある{0}件のアーマーを含みます。このファイルをインストールすると、インストール済みのファイルを置き換えます。</value>
   </data>
   <data name="NoArmor" xml:space="preserve">
     <value>{0}：読み込まれたどのpluginにもないアーマーです</value>
@@ -28,9 +28,9 @@
     <value>インストール済みのEdits.jsonもそのバックアップも読み取れません</value>
   </data>
   <data name="UnreadableNotWritten" xml:space="preserve">
-    <value>インストール済みのEdits.jsonもそのバックアップも読み取れないため、それらを置き換えるものは何も書き出しません</value>
+    <value>インストール済みのEdits.jsonまたはそのバックアップを読み取れません。それらを置き換えないように、ファイルは書き出されませんでした。</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>インストール済みのものとマージしたEdits.json。インストールするとそのファイルを置き換えます。</value>
+    <value>インストール済みのファイルの内容を含むEdits.json。インストールするとそのファイルを置き換えます。</value>
   </data>
 </root>

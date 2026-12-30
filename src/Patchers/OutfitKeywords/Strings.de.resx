@@ -106,13 +106,13 @@
     <value>Clothing &amp; Armor Exposure Keyword Distribution, männlich</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>*In AND 4 entfernt* Löst beim An- oder Ablegen keine AND-Prüfung aus</value>
+    <value>*In AND 4 entfernt* Das An- oder Ablegen dieses Gegenstands löst keine AND-Prüfung aus</value>
   </data>
   <data name="NoteClothingUnderwear" xml:space="preserve">
-    <value>Kennzeichnet den Gegenstand als Unterwäsche: ohne getragenes Körperteil liest PASH seine UW-Schlüsselwörter. PASH erkennt es nur, wenn ein Plugin das Schlüsselwort definiert.</value>
+    <value>Unterwäsche. Wenn ein Plugin dieses Schlüsselwort definiert, liest PASH die UW-Schlüsselwörter des Gegenstands, sobald kein Körperteil getragen wird.</value>
   </data>
   <data name="NoteAndNearlyNaked" xml:space="preserve">
-    <value>Bedeckt fast nichts: verhindert nur, als völlig nackt zu gelten.</value>
+    <value>Bedeckt fast nichts, aber der Träger gilt nicht als völlig nackt.</value>
   </data>
   <data name="NoteAndChestCurtain" xml:space="preserve">
     <value>Brusttuch, das verrutschen kann (SMP). Ohne Brust-Blitzrisiko-Schlüsselwort gilt es immer als aufblitzend.</value>

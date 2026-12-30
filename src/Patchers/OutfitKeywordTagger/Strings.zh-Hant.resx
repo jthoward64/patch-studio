@@ -16,7 +16,7 @@
     <value>遊戲中標記於護甲上的關鍵字，來自已安裝的 Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
-    <value>已與已安裝 Edits.json 中的 {0} 件護甲合併；安裝此檔案會將其取代。</value>
+    <value>包含已安裝 Edits.json 中的 {0} 件護甲。安裝此檔案會取代已安裝的檔案。</value>
   </data>
   <data name="NoArmor" xml:space="preserve">
     <value>{0}：未載入任何 plugin 含有此護甲</value>
@@ -28,9 +28,9 @@
     <value>已安裝的 Edits.json 及其備份皆無法讀取</value>
   </data>
   <data name="UnreadableNotWritten" xml:space="preserve">
-    <value>已安裝的 Edits.json 及其備份皆無法讀取，因此不會寫入任何會取代它們的內容</value>
+    <value>無法讀取已安裝的 Edits.json 或其備份。為避免將其取代，未寫入任何檔案。</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Edits.json，與已安裝的合併；安裝時會取代該檔案。</value>
+    <value>包含已安裝檔案內容的 Edits.json，安裝時會取代該檔案。</value>
   </data>
 </root>

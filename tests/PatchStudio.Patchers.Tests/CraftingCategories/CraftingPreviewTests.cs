@@ -105,7 +105,7 @@ public sealed class CraftingPreviewTests
         var description = Preview(modlist).Info.Description!;
 
         description.ShouldContain("First.json cannot be parsed");
-        description.ShouldContain("Not applied, no active plugin with these names: Inactive.json");
+        description.ShouldContain("Not applied, because no active plugin has a matching name: Inactive.json");
     }
 
     private static EffectiveContext Effective(TestModlist modlist, IRecordContext record, params FormKey[] keywords) =>

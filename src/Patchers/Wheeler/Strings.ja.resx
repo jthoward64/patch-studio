@@ -13,16 +13,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="ByFormId" xml:space="preserve">
-    <value>そのform ID</value>
+    <value>form IDで一致</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}（Wheelerの順序でアイコンを持つ最初のkeyword）</value>
+    <value>{0}で一致（Wheelerの順序で、アイコンを持つ最初のkeyword）</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>一致するカスタムアイコンがありません</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>そのタイプ用のWheeler標準アイコン</value>
+    <value>このアイテムタイプ用のWheeler標準アイコン</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>アイテムに対してWheelerのホイールが表示するアイコン。{0}内のルーズファイルから取得します。</value>

@@ -46,16 +46,16 @@
     <value>conflicting translations in {0}; SKSE plugin read order unknown</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>unsupported filters ({0}); line matches no record that depends on them</value>
+    <value>unsupported filters ({0}); line not applied to records where the result depends on them</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
     <value>unsupported actions ({0}); not applied</value>
   </data>
   <data name="WriterSwitchOff" xml:space="preserve">
-    <value>{0}: {1} is disabled in {2}; {3} skips this folder</value>
+    <value>{0}: {3} skips this folder, because {1} is disabled in {2}</value>
   </data>
   <data name="WriterFeatureOff" xml:space="preserve">
-    <value>{0}: [Features] {1} is disabled in {2}; {3} does not apply this folder</value>
+    <value>{0}: {3} does not apply this folder, because [Features] {1} is disabled in {2}</value>
   </data>
   <data name="ReasonAlso" xml:space="preserve">
     <value>{0} (also: {1})</value>
@@ -364,7 +364,7 @@
     <value>{0} ({1})</value>
   </data>
   <data name="MeshShapeLearned" xml:space="preserve">
-    <value>{0} likely based on tagged outfits</value>
+    <value>{0} likely, based on tagged outfits</value>
   </data>
   <data name="TypeMeshShape" xml:space="preserve">
     <value>Mesh Shape</value>

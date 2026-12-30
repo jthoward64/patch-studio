@@ -13,16 +13,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ByFormId" xml:space="preserve">
-    <value>Son identifiant de forme</value>
+    <value>Correspond par identifiant de forme</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, le premier mot-clé avec une icône dans l'ordre de Wheeler</value>
+    <value>Correspond par {0}, le premier mot-clé de l'objet, dans l'ordre de Wheeler, qui a une icône</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Aucune icône personnalisée ne correspond</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>Icône propre de Wheeler pour son type</value>
+    <value>Icône par défaut de Wheeler pour ce type d'objet</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>L'icône que la roue de Wheeler affiche pour l'objet, d'après les fichiers libres dans {0}.</value>

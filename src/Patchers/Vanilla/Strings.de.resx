@@ -178,7 +178,7 @@
     <value>Lehrt einen Zauber</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>aus ähnlichen Gegenständen gelernt: {0} wahrscheinlich</value>
+    <value>zu {0} wahrscheinlich, anhand ähnlicher Gegenstände</value>
   </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Waffe</value>
@@ -214,6 +214,6 @@
     <value>Kalte Rüstung</value>
   </data>
   <data name="MeshShapeDescription" xml:space="preserve">
-    <value>Kalt für Körperrüstungen, die die Arme frei lassen</value>
+    <value>Schlüsselwort „Kalt“ für Körperrüstungen, die die Arme frei lassen</value>
   </data>
 </root>

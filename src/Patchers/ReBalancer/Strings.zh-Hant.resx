@@ -22,7 +22,7 @@
     <value>規則</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>依序讀取：範圍設定最低值與最高值，數字縮放其跨度。物品至少需要符合兩條規則。</value>
+    <value>依序套用。範圍設定最低值和最高值；單一數字則會乘以兩者的差距。物品至少符合兩條規則時才會變更。</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>條件</value>
@@ -46,13 +46,13 @@
     <value>值</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>如 7-14 的範圍，或如 0.57 的縮放跨度的數字</value>
+    <value>範圍（如 7-14），或用來乘以最低值與最高值之差的數字（如 0.57）</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>否則</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>此規則符合時，略過其後的規則，直到並包含下一條未勾選「否則」的規則</value>
+    <value>此規則符合時，略過其後的規則，直到下一條未勾選「否則」的規則為止（該條也略過）</value>
   </data>
   <data name="SettingIgnoreOnePoint" xml:space="preserve">
     <value>忽略 1 點的變化</value>

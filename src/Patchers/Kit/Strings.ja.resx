@@ -43,16 +43,16 @@
     <value>{0}により異なる翻訳です（SKSE pluginが自身で読み込み、ここでは順序が不明です）</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>PatchStudioが評価しないフィルター（{0}）。そのため、この行はそれに左右されるレコードには一致しません</value>
+    <value>対応していないフィルター（{0}）。結果がこれらに左右されるレコードには、この行は適用されません</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
     <value>PatchStudioが適用しないアクション（{0}）</value>
   </data>
   <data name="WriterSwitchOff" xml:space="preserve">
-    <value>{0}：{2}で{1}がオンになっていないため、{3}はこのフォルダーをスキップします</value>
+    <value>{0}：{2}で{1}が無効になっているため、{3}はこのフォルダーをスキップします</value>
   </data>
   <data name="WriterFeatureOff" xml:space="preserve">
-    <value>{0}：{2}で[Features] {1}がオンになっていないため、{3}はこのフォルダーを適用しません</value>
+    <value>{0}：{2}で[Features] {1}が無効になっているため、{3}はこのフォルダーを適用しません</value>
   </data>
   <data name="ReasonAlso" xml:space="preserve">
     <value>{0}（ほか：{1}）</value>
@@ -358,7 +358,7 @@
     <value>Skyrim</value>
   </data>
   <data name="MeshShapeLearned" xml:space="preserve">
-    <value>タグ付きの衣装から学習：可能性 {0}</value>
+    <value>タグ付きの衣装に基づく可能性 {0}</value>
   </data>
   <data name="TypeMeshShape" xml:space="preserve">
     <value>メッシュ形状</value>

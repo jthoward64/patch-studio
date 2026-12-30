@@ -16,7 +16,7 @@
     <value>Basistausch, Transformationen und Flags platzierter Referenzen aus installierten _SWAP.ini-Dateien</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
-    <value>ein Schlüssel für einen Materialaustausch, den Basisobjekte im Spiel mitbringen und der daher nicht simuliert wird</value>
+    <value>ein Schlüssel für einen Materialaustausch, den BOS erst im Spiel abgleicht; nicht simuliert</value>
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>eine Zeile ohne zweites Feld, die BOS überliest und die deshalb ausgelassen wird</value>

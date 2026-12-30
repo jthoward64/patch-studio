@@ -19,7 +19,7 @@
     <value>Patcheurs</value>
   </data>
   <data name="CheckPatchersDescription" xml:space="preserve">
-    <value>Chaque patcheur installé s'ouvre sur la liste de mods</value>
+    <value>Patcheurs installés qui ne s'ouvrent pas sur cette liste de mods</value>
   </data>
   <data name="CheckPatchersOk" xml:space="preserve">
     <value>Tous les patcheurs se sont ouverts.</value>
@@ -31,7 +31,7 @@
     <value>Règles installées</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Règles installées dont PatchStudio ne peut pas montrer le résultat : non prises en charge, non valides, aléatoires et ignorées</value>
+    <value>Règles installées dont PatchStudio ne peut pas montrer le résultat, car elles sont non prises en charge, non valides, aléatoires ou ignorées</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>Aucune règle installée n'est non prise en charge, non valide, aléatoire ou ignorée.</value>
@@ -43,7 +43,7 @@
     <value>Ordre de chargement de la sortie</value>
   </data>
   <data name="CheckOutputDescription" xml:space="preserve">
-    <value>Plugins chargés après celui du projet, qui peuvent annuler ses modifications</value>
+    <value>Plugins qui se chargent après celui que produit le projet et peuvent annuler ses modifications</value>
   </data>
   <data name="CheckOutputOk" xml:space="preserve">
     <value>Rien ne se charge après la sortie du projet.</value>
@@ -58,10 +58,10 @@
     <value>Fichiers qu'un calque remplace et qui sont encore actifs, et changements qu'un calque ne peut pas écrire</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
-    <value>Chaque calque écrit comme il faut.</value>
+    <value>Aucun calque n'a de problème.</value>
   </data>
   <data name="CheckLayersFound" xml:space="preserve">
-    <value>Certains calques méritent un coup d'œil.</value>
+    <value>Certains calques ont des problèmes.</value>
   </data>
   <data name="CheckRulesName" xml:space="preserve">
     <value>Règles</value>
@@ -82,22 +82,22 @@
     <value>Nouveaux enregistrements impossibles à créer et changements impossibles à appliquer à un enregistrement</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
-    <value>Chaque enregistrement créé par le projet est en ordre.</value>
+    <value>Aucun enregistrement du projet n'a de problème.</value>
   </data>
   <data name="CheckRecordsFound" xml:space="preserve">
-    <value>Certains enregistrements méritent un coup d'œil.</value>
+    <value>Certains enregistrements ont des problèmes.</value>
   </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>Plugins</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>Plugins activés que le jeu ne peut pas charger : absents, illisibles, dont un master n'est pas chargé avant eux ou au-delà du dernier emplacement ; et plugins enregistrés avec une version de Form plus ancienne</value>
+    <value>Plugins activés que le jeu ne peut pas charger, car ils ne sont pas installés, sont illisibles, n'ont pas tous leurs masters, se chargent avant un master ou dépassent la limite de plugins. Liste aussi les plugins enregistrés avec une version de Form plus ancienne</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
     <value>Tous les plugins activés se chargent. {0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>Certains plugins demandent un examen. {0}</value>
+    <value>Certains plugins ont des problèmes. {0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} est activé mais pas installé ; le jeu l'ignore.</value>
@@ -124,25 +124,25 @@
     <value>Enregistrements qui font référence à des enregistrements absents de l'ordre de chargement</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Toutes les références des enregistrements se résolvent.</value>
+    <value>Tous les enregistrements auxquels d'autres font référence sont dans l'ordre de chargement.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
     <value>Certains enregistrements font référence à des enregistrements absents de l'ordre de chargement.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Des enregistrements font référence à des enregistrements de {0} qui n'existent pas dans l'ordre de chargement ({1}).</value>
+    <value>Certains enregistrements ({1}) font référence à des enregistrements de {0} absents de l'ordre de chargement.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} sur {1} emplacements de plugins complets et {2} sur {3} légers utilisés.</value>
   </data>
   <data name="PluginsTooManyFull" xml:space="preserve">
-    <value>{0} plugins complets sont actifs et le jeu en charge au plus {1} ; ceux au-delà du dernier emplacement sont listés.</value>
+    <value>{0} plugins complets sont actifs, mais le jeu en charge au plus {1}. Les plugins au-delà de la limite sont listés.</value>
   </data>
   <data name="PluginsTooManyLight" xml:space="preserve">
-    <value>{0} plugins légers sont actifs et le jeu en charge au plus {1} ; ceux au-delà du dernier emplacement sont listés.</value>
+    <value>{0} plugins légers sont actifs, mais le jeu en charge au plus {1}. Les plugins au-delà de la limite sont listés.</value>
   </data>
   <data name="PluginOldFormVersion" xml:space="preserve">
-    <value>{0} est enregistré avec la version de Form {1}, plus ancienne que la {2} du jeu ; le réenregistrer dans le Creation Kit le met à jour.</value>
+    <value>{0} a été enregistré avec la version de Form {1}, plus ancienne que la version {2} du jeu. Pour le mettre à jour, réenregistrez-le dans le Creation Kit.</value>
   </data>
   <data name="CheckLightName" xml:space="preserve">
     <value>Plugins légers</value>
@@ -169,25 +169,25 @@
     <value>Plugins contenant des records supprimés ou identiques au master (ITM)</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Aucun plugin ne contient de records supprimés ou identiques.</value>
+    <value>Aucun plugin ne contient de records supprimés ou d'ITM.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Certains plugins contiennent des records supprimés ou identiques.</value>
+    <value>Certains plugins contiennent des records supprimés ou des ITM.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
-    <value>{0} supprime des records de ses masters ({1}). Un record supprimé qu'un autre plugin utilise encore peut casser le jeu ; nettoyer le plugin dans xEdit restaure et désactive ceux placés.</value>
+    <value>{0} supprime des records de ses masters ({1}). Si un autre plugin utilise encore un record supprimé, cela peut casser le jeu. Nettoyer le plugin dans xEdit restaure les records placés supprimés et les désactive à la place.</value>
   </data>
   <data name="CheckArchivesName" xml:space="preserve">
     <value>Archives</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Archives du dossier de données que le jeu ne charge pas, car aucun plugin actif ne porte leur nom et aucun INI ne les liste ; dans Fallout 4, plus d'archives d'un type que le jeu n'en charge, ou des archives que cette version du jeu ne peut pas lire</value>
+    <value>Archives du dossier de données que le jeu ne charge pas, car aucun plugin actif ne porte leur nom et aucun INI ne les liste. Dans Fallout 4, aussi les archives au-delà de la limite du jeu et celles que cette version du jeu ne peut pas lire</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
-    <value>{0} archives se chargent, et toutes celles du dossier de données en font partie.</value>
+    <value>Toutes les archives du dossier de données se chargent. Archives chargées : {0}.</value>
   </data>
   <data name="CheckArchivesFound" xml:space="preserve">
-    <value>{0} archives se chargent ; certaines du dossier de données non.</value>
+    <value>{0} archives se chargent, mais certaines archives du dossier de données ne se chargent pas.</value>
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} n'est pas chargée : aucun plugin actif ne porte son nom et aucun INI ne la liste, donc le jeu ne lit jamais ses fichiers.</value>
@@ -202,10 +202,10 @@
     <value>Les records ont été comparés au dernier master de chaque plugin qui les contient.</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} contient des records identiques aux originaux ({1}), qui annulent toute modification des plugins chargés avant lui. Lancer en entier les compare à ses masters.</value>
+    <value>{0} contient des records identiques aux originaux ({1}). Ils annulent les modifications de tout plugin chargé avant {0}. Lancer en entier les compare aux masters du plugin.</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} contient des records identiques au master ({1}), qui annulent les modifications des plugins chargés entre lui et ces masters. Nettoyer le plugin dans xEdit les retire.</value>
+    <value>{0} contient des records identiques au master ({1}). Ils annulent les modifications des plugins chargés entre le master et {0}. Nettoyer le plugin dans xEdit les retire.</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>{0} emplacements d'archives générales sur {1} et {2} de textures sur {3} utilisés.</value>
@@ -217,28 +217,28 @@
     <value>La version du jeu n'a pas pu être lue, donc l'ancienne limite, plus basse, est retenue.</value>
   </data>
   <data name="ArchivesTooManyGeneral" xml:space="preserve">
-    <value>{0} archives générales se chargent, plus que les {1} que prend cette version du jeu, qui peut donc planter au démarrage. Moins d'archives, ou une DLL qui relève la limite comme Addictol, règle le problème.</value>
+    <value>{0} archives générales se chargent, mais cette version du jeu en accepte au plus {1} et peut donc planter au démarrage. Pour corriger cela, utilisez moins d'archives ou installez une DLL qui relève la limite, comme Addictol.</value>
   </data>
   <data name="ArchivesTooManyTextures" xml:space="preserve">
-    <value>{0} archives de textures se chargent, plus que les {1} que prend cette version du jeu, qui peut donc planter au démarrage. Moins d'archives, ou une DLL qui relève la limite comme Addictol, règle le problème.</value>
+    <value>{0} archives de textures se chargent, mais cette version du jeu en accepte au plus {1} et peut donc planter au démarrage. Pour corriger cela, utilisez moins d'archives ou installez une DLL qui relève la limite, comme Addictol.</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Indique si votre antivirus, lorsqu'il s'agit de Microsoft Defender, analyse deux fois les fichiers que lisent les outils, ce qui peut bloquer DynDOLOD et d'autres outils pendant plusieurs minutes.</value>
+    <value>Indique si Microsoft Defender analyse deux fois chaque fichier que lit un outil, ce qui peut bloquer DynDOLOD et d'autres outils pendant plusieurs minutes. Les autres antivirus ne sont pas vérifiés.</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender n'analyse pas les fichiers à leur ouverture.</value>
   </data>
   <data name="DefenderExcluded" xml:space="preserve">
-    <value>Microsoft Defender laisse de côté l'assistant de dossier de PatchStudio.</value>
+    <value>Microsoft Defender n'analyse pas les fichiers qu'ouvre l'assistant de dossier de PatchStudio.</value>
   </data>
   <data name="DefenderScansHelper" xml:space="preserve">
-    <value>Microsoft Defender analyse ce qu'ouvre l'assistant de dossier de PatchStudio.</value>
+    <value>Microsoft Defender analyse les fichiers qu'ouvre l'assistant de dossier de PatchStudio.</value>
   </data>
   <data name="DefenderScansHelperProblem" xml:space="preserve">
-    <value>Microsoft Defender analyse deux fois chaque fichier qu'un outil lit : dans le dossier Data que PatchStudio prépare pour l'outil, puis quand l'assistant de dossier de PatchStudio ({0}) le lit dans son mod. Les deux analyses peuvent s'attendre l'une l'autre et bloquer DynDOLOD et d'autres outils pendant plusieurs minutes. Avec « Exclure l'assistant », Windows vous demande d'autoriser Microsoft Defender à laisser l'assistant de côté ; les fichiers qu'ouvrent les outils sont toujours analysés une fois, à leur ouverture. Un autre antivirus a besoin de la même exclusion de l'assistant.</value>
+    <value>Microsoft Defender analyse deux fois chaque fichier qu'un outil lit : une fois quand l'outil l'ouvre dans le dossier Data que PatchStudio prépare pour lui, et une autre quand l'assistant de dossier de PatchStudio ({0}) le lit dans son mod. Les deux analyses peuvent s'attendre l'une l'autre et bloquer DynDOLOD et d'autres outils pendant plusieurs minutes. Si vous choisissez « Exclure l'assistant », Windows vous demande d'autoriser Microsoft Defender à ignorer l'assistant. Les fichiers sont toujours analysés une fois, quand un outil les ouvre. Si vous utilisez un autre antivirus, excluez-y aussi l'assistant.</value>
   </data>
   <data name="FrameworkMissing" xml:space="preserve">
-    <value>Des règles {0} sont installées ({1}), mais pas {2}, donc le jeu ne les applique jamais.</value>
+    <value>Des règles {0} sont installées ({1}), mais elles n'ont aucun effet, car {2} n'est pas installé.</value>
   </data>
   <data name="FrameworkUnused" xml:space="preserve">
     <value>{0} est installé ({1}), mais aucune règle n'est installée pour lui, donc il ne fait rien.</value>
@@ -247,7 +247,7 @@
     <value>Script Extender</value>
   </data>
   <data name="CheckExtenderDescription" xml:space="preserve">
-    <value>Plugins DLL installés sans le script extender qui les charge, ou sans script extender ni Address Library pour la version du jeu</value>
+    <value>Plugins DLL qui ne peuvent pas se charger, ou script extender ou Address Library qui manque ou ne correspond pas à la version du jeu</value>
   </data>
   <data name="CheckExtenderNone" xml:space="preserve">
     <value>Ce jeu n'a pas de script extender à vérifier.</value>
@@ -268,7 +268,7 @@
     <value>{0} plugins DLL sont dans {1}, mais {2} n'est pas installé : {3} n'est pas dans le dossier du jeu, donc aucun ne se charge.</value>
   </data>
   <data name="ExtenderVersion" xml:space="preserve">
-    <value>{0} pour la version {1} du jeu n'est pas installé : le dossier du jeu a besoin de {2} et contient {3}. Les plugins faits pour {0} ne se chargent pas tant qu'il ne correspond pas.</value>
+    <value>{0} pour la version {1} du jeu n'est pas installé : le dossier du jeu a besoin de {2}, mais contient {3}. Les plugins faits pour {0} ne se chargent pas tant que vous n'avez pas installé la version qui correspond au jeu.</value>
   </data>
   <data name="ExtenderNoRuntime" xml:space="preserve">
     <value>aucune DLL de runtime</value>
@@ -283,13 +283,13 @@
     <value>Frameworks installés</value>
   </data>
   <data name="CheckInstalledDescription" xml:space="preserve">
-    <value>Règles installées pour un framework qui ne l'est pas, et frameworks installés sans rien pour eux</value>
+    <value>Règles dont le framework n'est pas installé, et frameworks installés qui n'ont aucune règle</value>
   </data>
   <data name="CheckInstalledOk" xml:space="preserve">
     <value>Chaque framework ayant des règles est installé, et chaque framework installé a des règles.</value>
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
-    <value>Certains frameworks méritent un coup d'œil.</value>
+    <value>Certains frameworks sont manquants ou n'ont aucune règle.</value>
   </data>
   <data name="DllThirtyTwoBit" xml:space="preserve">
     <value>{0} est une DLL 32 bits, que {1} ne peut pas charger.</value>
@@ -301,13 +301,13 @@
     <value>{0} est compilé pour les versions {1} du jeu, pas pour {2}, donc {3} ne le charge pas.</value>
   </data>
   <data name="DllOlderStructures" xml:space="preserve">
-    <value>{0} est compilé pour les structures du jeu antérieures à la version 1.6.629, donc {1} ne le charge pas sur {2}.</value>
+    <value>{0} est compilé pour les structures de données du jeu antérieures à la version 1.6.629, donc {1} ne le charge pas sur la version {2} du jeu.</value>
   </data>
   <data name="DllNewerStructures" xml:space="preserve">
-    <value>{0} est compilé pour les structures du jeu à partir de la version 1.6.629, donc {1} ne le charge pas sur {2}.</value>
+    <value>{0} est compilé pour les structures de données du jeu à partir de la version 1.6.629, donc {1} ne le charge pas sur la version {2} du jeu.</value>
   </data>
   <data name="DllExtenderTooOld" xml:space="preserve">
-    <value>{0} nécessite {1} {2} ou ultérieur, et {1} {3} est installé, donc {1} ne le charge pas.</value>
+    <value>{0} nécessite {1} {2} ou ultérieur, mais {1} {3} est installé, donc {1} ne le charge pas.</value>
   </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>ce qui l'a produit a changé</value>
@@ -337,7 +337,7 @@
     <value>Tous les calques créés par un générateur ou un outil sont à jour.</value>
   </data>
   <data name="CheckStaleFound" xml:space="preserve">
-    <value>Certains calques sont obsolètes : les générer à nouveau les met à jour.</value>
+    <value>Certains calques sont obsolètes. Générez-les à nouveau pour les mettre à jour.</value>
   </data>
   <data name="LayerStale" xml:space="preserve">
     <value>{0} est obsolète : {1}.</value>
@@ -346,13 +346,13 @@
     <value>Fichiers de comportement obsolètes</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>Fichiers de comportement que Pandora ou un programme similaire a générés hors de PatchStudio avant l'installation ou le retrait de patchs de comportement</value>
+    <value>Fichiers de comportement obsolètes, car des patchs de comportement ont été installés ou retirés après que Pandora ou un programme similaire les a générés hors de PatchStudio</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
     <value>Aucun fichier de comportement généré hors de PatchStudio n'est obsolète.</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>Certains fichiers de comportement générés hors de PatchStudio sont obsolètes. Relancez le programme ou ajoutez-lui un calque.</value>
+    <value>Certains fichiers de comportement générés hors de PatchStudio sont obsolètes. Relancez le programme qui les a créés ou ajoutez-lui un calque.</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>La sortie de {0} dans {1} a été créée avant l'installation de ces patchs de comportement, elle ne les inclut donc pas : {2}.</value>
@@ -364,19 +364,19 @@
     <value>Calques d'outils</value>
   </data>
   <data name="CheckToolsDescription" xml:space="preserve">
-    <value>Calques d'outils dans un ordre ou avec des réglages qui laissent de côté ce qu'un autre outil produit, comme PGPatcher sous BodySlide ou DynDOLOD sans le cache d'herbe.</value>
+    <value>Calques d'outils qui laissent de côté ce qu'un autre outil produit à cause de leur ordre ou de leurs réglages, comme PGPatcher sous BodySlide ou DynDOLOD sans le cache d'herbe.</value>
   </data>
   <data name="CheckToolsOk" xml:space="preserve">
-    <value>Chaque calque d'outil voit ce que produisent les outils du dessous.</value>
+    <value>Aucun calque d'outil ne laisse de côté ce qu'un autre outil produit.</value>
   </data>
   <data name="CheckToolsFound" xml:space="preserve">
     <value>Certains calques d'outils laissent de côté ce qu'un autre outil produit.</value>
   </data>
   <data name="PgPatcherBelowBodySlide" xml:space="preserve">
-    <value>Le calque PGPatcher {0} est sous le calque BodySlide {1}, il ne patche donc pas les maillages que BodySlide construit ; placez-le au-dessus.</value>
+    <value>Le calque PGPatcher {0} est sous le calque BodySlide {1}, il ne patche donc pas les maillages que BodySlide construit. Placez-le au-dessus du calque BodySlide.</value>
   </data>
   <data name="GrassCacheAbove" xml:space="preserve">
-    <value>Le calque de cache d'herbe {0} est au-dessus du calque DynDOLOD {1}, DynDOLOD ne le lit donc pas pour le LOD d'herbe ; placez-le en dessous.</value>
+    <value>Le calque de cache d'herbe {0} est au-dessus du calque DynDOLOD {1}, DynDOLOD ne l'utilise donc pas pour le LOD d'herbe. Placez-le sous le calque DynDOLOD.</value>
   </data>
   <data name="LodGrassOff" xml:space="preserve">
     <value>Le calque DynDOLOD {0} a l'herbe désactivée, il ne fait donc aucun LOD d'herbe à partir du cache d'herbe du dessous.</value>
@@ -385,10 +385,10 @@
     <value>Le calque DynDOLOD {0} a l'herbe activée, mais il n'y a aucun cache d'herbe dans la liste de mods ni dans les calques du dessous, il ne fait donc aucun LOD d'herbe.</value>
   </data>
   <data name="LodTwice" xml:space="preserve">
-    <value>Les calques {0} et {1} créent tous deux des LOD pour les mêmes mondes, et les fichiers de l'un remplacent ceux de l'autre ; désactivez-en un.</value>
+    <value>Les calques {0} et {1} créent tous deux des LOD pour les mêmes mondes, donc les fichiers de l'un écrasent ceux de l'autre. Désactivez l'un des deux.</value>
   </data>
   <data name="LodliteNoPlugin" xml:space="preserve">
-    <value>Le calque {0} est créé par lodlite, mais son plugin SKSE n'est pas dans la liste de mods : le jeu n'affiche donc qu'une partie de ses LOD ; installez ce plugin.</value>
+    <value>Le calque {0} est créé par lodlite, mais le plugin SKSE de lodlite n'est pas dans la liste de mods, donc le jeu n'affiche qu'une partie de ses LOD. Installez ce plugin.</value>
   </data>
   <data name="KindLodTwice" xml:space="preserve">
     <value>LOD créés deux fois</value>
@@ -400,7 +400,7 @@
     <value>Conflits de listes à niveaux et d'inventaires</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>Listes à niveaux, conteneurs et inventaires de PNJ que deux plugins ou plus modifient, dont le dernier abandonne les changements des autres</value>
+    <value>Listes à niveaux, conteneurs et inventaires de PNJ que deux plugins ou plus modifient, et où le dernier plugin supprime les changements des autres</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
     <value>Chaque liste à niveaux, conteneur et inventaire de PNJ garde les changements de tous les plugins qui le modifient.</value>
@@ -418,7 +418,7 @@
     <value>Changements annulés</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Enregistrements où un plugin ultérieur ramène le changement d'un plugin antérieur à la valeur du jeu de base, comme l'éclairage ou la musique d'une cellule</value>
+    <value>Enregistrements où un plugin ultérieur annule le changement d'un plugin antérieur en remettant la valeur du jeu de base, comme l'éclairage ou la musique d'une cellule</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
     <value>Aucun plugin n'annule les changements d'un plugin antérieur.</value>
@@ -430,7 +430,7 @@
     <value>Le projet restaure les changements annulés dans un calque Champs restaurés.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} écrase des enregistrements et ramène les changements de plugins antérieurs aux valeurs du jeu de base ({1}) : {2}. Un calque Champs restaurés les restaure.</value>
+    <value>{0} écrase des enregistrements et annule les changements de plugins antérieurs en remettant les valeurs du jeu de base ({1}) : {2}. Un calque Champs restaurés restaure ces changements.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>Bug du visage sombre</value>
@@ -448,7 +448,7 @@
     <value>{0} PNJ ont un visage sombre en jeu, car leurs enregistrements utilisent des parties de tête absentes des maillages FaceGen de {1} : {2}.</value>
   </data>
   <data name="FaceGenUnreadable" xml:space="preserve">
-    <value>{0} maillages FaceGen de {1} ne se lisent pas.</value>
+    <value>{0} maillages FaceGen de {1} sont illisibles.</value>
   </data>
   <data name="FaceGenInPlaceOf" xml:space="preserve">
     <value>{0} au lieu de {1}</value>
@@ -478,10 +478,10 @@
     <value>{0} tenues BodySlide n'ont de maillage construit dans aucun mod et sont donc invisibles en jeu : {1}.</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
-    <value>{0} tenues BodySlide utilisent le maillage fourni par leur mod, non construit pour votre corps : {1}.</value>
+    <value>{0} tenues BodySlide utilisent le maillage fourni avec leur mod, qui n'est pas construit pour votre corps : {1}.</value>
   </data>
   <data name="BodySlideNoSource" xml:space="preserve">
-    <value>{0} tenues BodySlide n'ont pas le maillage à partir duquel elles sont construites, donc BodySlide ne peut pas les construire : {1}.</value>
+    <value>Il manque à {0} tenues BodySlide leur maillage source, donc BodySlide ne peut pas les construire : {1}.</value>
   </data>
   <data name="BodySlideLeftovers" xml:space="preserve">
     <value>{0} maillages de {1} ne sont construits par aucune tenue BodySlide : {2}.</value>
@@ -517,7 +517,7 @@
     <value>Le corps traverse les maillages masculins de {0} armures de {1}.</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
-    <value>{0} tenues BodySlide construisent leurs maillages pour votre corps.</value>
+    <value>{0} tenues BodySlide peuvent construire les maillages de ces armures pour votre corps.</value>
   </data>
   <data name="ArchivesBackportMissing" xml:space="preserve">
     <value>{0} archives sont au format de la version 1.10.980 du jeu et des suivantes, que la version {1} ne peut pas lire sans {2} (Backported Archive2 Support System) : {3}.</value>
@@ -544,10 +544,10 @@
     <value>{0} scripts de F4SE venant de {1} sont faits pour une autre version du jeu que la {2} : {3}.</value>
   </data>
   <data name="ScriptsNotExtenders" xml:space="preserve">
-    <value>{0} scripts de F4SE sont remplacés par ceux de {1}, que F4SE ne fournit pas : {3}. Ils doivent être faits pour la version {2} du jeu.</value>
+    <value>{0} scripts de F4SE sont remplacés par des versions venant de {1} qui ne sont pas fournies avec F4SE : {3}. Vérifiez qu'elles sont faites pour la version {2} du jeu.</value>
   </data>
   <data name="ScriptBreaksSaving" xml:space="preserve">
-    <value>{0} venant de {1} est une version connue pour casser la sauvegarde du jeu. La page de HUD Caps sur Nexus en propose une corrigée dans ses commentaires épinglés.</value>
+    <value>{0} venant de {1} est une version connue pour casser la sauvegarde du jeu. Une version corrigée se trouve dans les commentaires épinglés de la page Nexus de HUD Caps.</value>
   </data>
   <data name="CheckLooseName" xml:space="preserve">
     <value>Fichiers libres</value>
@@ -562,7 +562,7 @@
     <value>Certains fichiers qui devraient être dans une archive sont libres.</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>{0} fichiers previs venant de {1} sont libres, donc ils écrasent ceux de toutes les archives quel que soit l'ordre de chargement. Mettez-les dans une archive.</value>
+    <value>{0} fichiers previs venant de {1} sont libres, donc ils écrasent les fichiers previs de toutes les archives, quel que soit l'ordre de chargement. Mettez-les dans une archive.</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>{0} fichiers AnimTextData venant de {1} sont libres, ce qui ferait planter le jeu d'après des signalements. Mettez-les dans une archive.</value>
@@ -571,10 +571,10 @@
     <value>Matériaux et textures</value>
   </data>
   <data name="CheckAssetsDescription" xml:space="preserve">
-    <value>Matériaux et textures de mods qui peuvent faire planter le jeu ou ne pas s'afficher, ou qui nomment des textures manquantes</value>
+    <value>Matériaux et textures de mods qui peuvent faire planter le jeu ou ne pas s'afficher, et matériaux qui utilisent des textures manquantes</value>
   </data>
   <data name="CheckAssetsOk" xml:space="preserve">
-    <value>Tous les matériaux et textures des mods se chargent, et toutes les textures que nomment leurs matériaux sont là.</value>
+    <value>Tous les matériaux et textures des mods se chargent, et aucun matériau n'utilise de texture manquante.</value>
   </data>
   <data name="CheckAssetsFound" xml:space="preserve">
     <value>Certains matériaux ou textures de mods peuvent ne pas se charger ou ne pas s'afficher comme il faut.</value>
@@ -583,10 +583,10 @@
     <value>{0} matériaux venant de {1} sont du texte JSON au lieu du format binaire du jeu. Leurs maillages peuvent ne pas s'afficher ou le jeu peut planter : {2}.</value>
   </data>
   <data name="AssetsLaterMaterial" xml:space="preserve">
-    <value>{0} matériaux venant de {1} sont au format de Fallout 76 ou d'un jeu ultérieur : leurs maillages ne s'affichent pas ou le jeu plante. {2}.</value>
+    <value>{0} matériaux venant de {1} sont au format de Fallout 76 ou d'un jeu ultérieur, donc leurs maillages ne s'affichent pas ou le jeu plante : {2}.</value>
   </data>
   <data name="AssetsBlendWithoutDecal" xml:space="preserve">
-    <value>{0} matériaux venant de {1} mélangent leur alpha sans être des décalques, ce qui peut rendre leurs maillages invisibles : {2}.</value>
+    <value>{0} matériaux venant de {1} utilisent le mélange alpha sans être des décalques, ce qui peut rendre leurs maillages invisibles : {2}.</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
     <value>{0} matériaux venant de {1} utilisent des textures absentes de tous les mods et archives chargées : {2}.</value>
@@ -601,31 +601,31 @@
     <value>Répliques vocales</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>Répliques sans fichier vocal, jouées en silence dans le jeu</value>
+    <value>Répliques sans fichier vocal, donc muettes en jeu</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
-    <value>Aucune réplique parlée n'est sans fichier vocal.</value>
+    <value>Chaque réplique parlée a un fichier vocal.</value>
   </data>
   <data name="CheckVoiceLinesFound" xml:space="preserve">
-    <value>Certaines répliques parlées n'ont pas de fichier vocal, donc le jeu les joue en silence.</value>
+    <value>Certaines répliques parlées n'ont pas de fichier vocal et sont donc muettes en jeu.</value>
   </data>
   <data name="VoiceLinesNoFile" xml:space="preserve">
     <value>{0} répliques de {1} n'ont pas de fichier vocal. Types de voix : {2}.</value>
   </data>
   <data name="VoiceLinesOtherName" xml:space="preserve">
-    <value>{0} répliques de {1} ont un fichier vocal sous un nom que le jeu ne cherche pas, comme {2} là où il cherche {3}.</value>
+    <value>{0} répliques de {1} ont un fichier vocal qui porte le mauvais nom, comme {2} au lieu de {3}.</value>
   </data>
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
-    <value>{0} répliques de {1} ont un fichier vocal pour certains des types de voix qui peuvent les dire et aucun pour les autres.</value>
+    <value>{0} répliques de {1} n'ont de fichiers vocaux que pour certains des types de voix qui peuvent les dire.</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
     <value>{0} fichiers vocaux de répliques de {1} n'ont pas de synchronisation labiale, donc la bouche du personnage qui parle ne bouge pas.</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
-    <value>{0} se rejoignent eux-mêmes par des modèles ou des entrées de listes à niveaux, donc la vérification les lit sans le lien qui ferme la boucle.</value>
+    <value>{0} forment une boucle en revenant à eux-mêmes par des modèles ou des entrées de listes à niveaux. La vérification ignore le lien qui ferme chaque boucle.</value>
   </data>
   <data name="VoiceLinesUnsolved" xml:space="preserve">
-    <value>La vérification n'a pas pu déterminer qui dit {0} enregistrements de dialogue, donc elle laisse leurs répliques de côté.</value>
+    <value>La vérification n'a pas pu déterminer qui dit {0} enregistrements de dialogue, donc elle n'a pas vérifié leurs répliques.</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>Les dialogues, quêtes ou acteurs de {0} ne peuvent pas être lus, donc la vérification utilise la version de ces enregistrements d'un plugin antérieur.</value>
@@ -832,7 +832,7 @@
     <value>Precombines and Previs</value>
   </data>
   <data name="CheckPrevisDescription" xml:space="preserve">
-    <value>Cellules dont des plugins cassent, désactivent ou laissent périmés les meshes précombinés ou le previs</value>
+    <value>Cellules dont les meshes précombinés ou le previs sont cassés, désactivés ou périmés à cause d'un plugin</value>
   </data>
   <data name="CheckPrevisOk" xml:space="preserve">
     <value>Aucun plugin ne casse ni ne désactive de meshes précombinés ou de previs.</value>
@@ -841,7 +841,7 @@
     <value>Des plugins cassent ou désactivent les meshes précombinés ou le previs de cellules.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} casse les meshes précombinés ou le previs de cellules ({1}) : {2}. Un calque Precombines and Previs qui génère les cellules cassées les régénère.</value>
+    <value>{0} casse les meshes précombinés ou le previs de cellules ({1}) : {2}. Pour les régénérer, utilisez un calque Precombines et previs réglé sur « Cellules que l'ordre de chargement casse ».</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} désactive les meshes précombinés ou le previs de cellules ({1}) : {2}. C'est peut-être voulu.</value>
@@ -877,10 +877,10 @@
     <value>Navmeshes supprimés</value>
   </data>
   <data name="DirtyNavmeshes" xml:space="preserve">
-    <value>{0} supprime des navmeshes de ses masters ({1}), ce qui peut casser le jeu là où les personnages les utilisent. Restaurez-les depuis le plugin qui les ajoute, ou utilisez un patch qui le fait ; le nettoyage dans xEdit ne couvre pas les navmeshes.</value>
+    <value>{0} supprime des navmeshes de ses masters ({1}), ce qui peut casser le jeu là où les personnages les utilisent. Restaurez-les depuis le plugin qui les ajoute, ou utilisez un patch qui les restaure. Nettoyer le plugin dans xEdit ne restaure pas les navmeshes.</value>
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
-    <value>Records qui pointent encore vers eux : {0}, listés à leur suite.</value>
+    <value>Records qui pointent encore vers eux : {0}, listés après les navmeshes.</value>
   </data>
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>références supprimées encore dans le previs</value>
@@ -895,6 +895,6 @@
     <value>références previs d'un plugin antérieur</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
-    <value>{0} ajoute à des cellules ({1}) des objets absents de leurs meshes précombinés, jusqu'à {2} dans une cellule. Le jeu dessine chacun séparément, ce qui coûte des performances. Régénérer les precombines des cellules les combine.</value>
+    <value>{0} ajoute des objets absents des meshes précombinés de leurs cellules ({1}), jusqu'à {2} dans une cellule. Le jeu dessine chaque objet séparément, ce qui coûte des performances. Régénérer les precombines des cellules les combine.</value>
   </data>
 </root>

@@ -86,8 +86,8 @@ public sealed class ReferencesTests
         chair.PossibleBases!.Split('\n').ShouldBe(
         [
             "Red (50% chance)",
-            "Green (one of 2, 40% chance, if no earlier line applies)",
-            "Blue (one of 2, 40% chance, if no earlier line applies)",
+            "Green (one of 2, 40% chance, if no line above applies)",
+            "Blue (one of 2, 40% chance, if no line above applies)",
             "Unchanged",
         ], ignoreOrder: true);
         var stool = references.Rows.Single(r => r.Base == "Stool");

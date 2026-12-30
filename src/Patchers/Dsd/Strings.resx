@@ -16,10 +16,10 @@
     <value>Names, descriptions and other texts from installed DSD JSON files</value>
   </data>
   <data name="ProblemByteOrderMark" xml:space="preserve">
-    <value>file starts with a byte order mark, DSD support unknown; left out</value>
+    <value>file starts with a byte order mark, and it is unknown whether DSD can read it; left out</value>
   </data>
   <data name="ProblemDebugInfo" xml:space="preserve">
-    <value>EnableDebugInfo prefixes each string with its load order dependent runtime form ID; all lines left out</value>
+    <value>EnableDebugInfo is on, so DSD starts each string with a runtime form ID that depends on load order; all lines left out</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>invalid form_id that DSD fails on; line left out</value>
@@ -28,13 +28,13 @@
     <value>index too large; left out</value>
   </data>
   <data name="ProblemMerged" xml:space="preserve">
-    <value>form from an unloaded plugin that MergeMapper may redirect; left out</value>
+    <value>form from a plugin that is not loaded, which MergeMapper may redirect in game; left out</value>
   </data>
   <data name="ProblemQuestLog" xml:space="preserve">
-    <value>quest log entry, matched by current quest stage in game; left out</value>
+    <value>quest log entry, which DSD matches by the current quest stage in game; left out</value>
   </data>
   <data name="ProblemUnordered" xml:space="preserve">
-    <value>multiple lines for one text, applied by DSD in no set order (for example, with an unused index); undecided</value>
+    <value>several lines change the same text, and DSD applies them in no set order (for example, when they have an index DSD does not use); result unknown</value>
   </data>
   <data name="ProblemUnreadable" xml:space="preserve">
     <value>invalid DSD JSON ({0}); skipped by DSD</value>

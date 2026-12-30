@@ -46,16 +46,16 @@
     <value>unterschiedlich übersetzt durch {0}, das SKSE-Plugins selbst in einer hier unbekannten Reihenfolge lesen</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>Filter, die PatchStudio nicht auswertet ({0}), daher trifft die Zeile keinen Record, der davon abhängt</value>
+    <value>nicht unterstützte Filter ({0}); die Zeile wird nicht auf Records angewendet, bei denen das Ergebnis davon abhängt</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
     <value>Aktionen, die PatchStudio nicht anwendet ({0})</value>
   </data>
   <data name="WriterSwitchOff" xml:space="preserve">
-    <value>{0}: {1} ist in {2} nicht aktiviert, daher überspringt {3} diesen Ordner</value>
+    <value>{0}: {3} überspringt diesen Ordner, weil {1} in {2} deaktiviert ist</value>
   </data>
   <data name="WriterFeatureOff" xml:space="preserve">
-    <value>{0}: [Features] {1} ist in {2} nicht aktiviert, daher wendet {3} diesen Ordner nicht an</value>
+    <value>{0}: {3} wendet diesen Ordner nicht an, weil [Features] {1} in {2} deaktiviert ist</value>
   </data>
   <data name="ReasonAlso" xml:space="preserve">
     <value>{0} (auch: {1})</value>
@@ -358,7 +358,7 @@
     <value>{0} ({1})</value>
   </data>
   <data name="MeshShapeLearned" xml:space="preserve">
-    <value>aus getaggten Outfits gelernt: {0} wahrscheinlich</value>
+    <value>{0} wahrscheinlich, basierend auf getaggten Outfits</value>
   </data>
   <data name="TypeMeshShape" xml:space="preserve">
     <value>Mesh-Form</value>

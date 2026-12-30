@@ -22,7 +22,7 @@
     <value>ルール</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>順に読み取ります。範囲は最小値と最大値を決め、数値は幅を拡大縮小します。アイテムには一致するルールが2つ以上必要です。</value>
+    <value>順に適用します。範囲は最小値と最大値を設定し、単独の数値はその差に掛ける倍率になります。2つ以上のルールに一致したアイテムだけが変更されます。</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>条件</value>
@@ -46,7 +46,7 @@
     <value>値</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>7-14 のような範囲、または幅を拡大縮小する 0.57 のような数値</value>
+    <value>範囲 (7-14 など)、または最小値と最大値の差に掛ける数値 (0.57 など)</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>それ以外</value>

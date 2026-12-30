@@ -22,7 +22,7 @@
     <value>Нет ключевого слова раздела</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>Не применено, так как ни у одного активного plugin нет их названий: {0}; CraftingCategories читает их, если такой plugin есть в папке данных.</value>
+    <value>Не применено, так как нет активных plugins с подходящими именами: {0}. Сам CraftingCategories читает также файлы для отключённых plugins, которые лежат в папке данных.</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>Где меню создания SkyUI показывает предмет, когда его создаёт рецепт.</value>

@@ -32,12 +32,12 @@ public sealed class FaceGenTests
     {
         var result = Run(Mismatched, [new ProjectLayer("faces", "NPC Appearance", "esp", true, GeneratorKind.NpcAppearance)]);
 
-        result.Text.ShouldBe("Some NPCs have dark faces in game, as their FaceGen meshes do not match their head parts.");
+        result.Text.ShouldBe("Some NPCs have dark faces in game because their FaceGen meshes do not match their head parts.");
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
             (HealthLevel.Warning, "Mismatched",
-                $"2 NPCs have dark faces in game, as their records use head parts missing from FaceGen Pack's FaceGen meshes: EyesB in place of EyesA, MouthDefault, {Gone}, missing from the load order, an empty head part link."),
-            (HealthLevel.Warning, "Unreadable", "1 FaceGen meshes from Broken Faces do not read."),
+                $"2 NPCs have dark faces in game because their records use head parts missing from FaceGen Pack's FaceGen meshes: EyesB in place of EyesA, MouthDefault, {Gone}, missing from the load order, an empty head part link."),
+            (HealthLevel.Warning, "Unreadable", "1 FaceGen meshes from Broken Faces cannot be read."),
         ]);
         result.Findings.Select(f => f.Action).OfType<OpenNpcAppearance>().Select(a => (a.Layer, string.Join(' ', a.Npcs))).ShouldBe(
             [("faces", $"{Lydia} {Faendal}"), ("faces", $"{Camilla}")]);

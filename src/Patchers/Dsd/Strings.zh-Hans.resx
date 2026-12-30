@@ -16,10 +16,10 @@
     <value>已安装的 DSD JSON 文件给出的名称、描述和其他文本</value>
   </data>
   <data name="ProblemByteOrderMark" xml:space="preserve">
-    <value>以字节顺序标记开头的文件，不知 DSD 是否读取；已略过</value>
+    <value>文件以字节顺序标记开头，不确定 DSD 能否读取；已略过</value>
   </data>
   <data name="ProblemDebugInfo" xml:space="preserve">
-    <value>EnableDebugInfo 会在每段文本前加上运行时 FormID，这取决于加载顺序；所有行均被略过</value>
+    <value>EnableDebugInfo 已开启，因此 DSD 会在每段文本前加上取决于加载顺序的运行时 FormID；所有行均被略过</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>DSD 无法从中读出数字的 form_id；DSD 会因此出错，故略过该行</value>
@@ -28,13 +28,13 @@
     <value>索引过大，任何文本都不会有；已略过</value>
   </data>
   <data name="ProblemMerged" xml:space="preserve">
-    <value>未加载 plugin 的表单，MergeMapper 可能将其移入合并文件；已略过</value>
+    <value>表单来自未加载的 plugin，MergeMapper 可能在游戏中将其重定向；已略过</value>
   </data>
   <data name="ProblemQuestLog" xml:space="preserve">
-    <value>任务日志条目，DSD 在游戏中按任务当前阶段匹配；已略过</value>
+    <value>任务日志条目，DSD 在游戏中按当前任务阶段匹配；已略过</value>
   </data>
   <data name="ProblemUnordered" xml:space="preserve">
-    <value>DSD 为同一文本一并保留并以不定顺序应用的行，例如写有其类型不用的索引的行；未定</value>
+    <value>多行更改同一文本，而 DSD 应用它们的顺序不固定（例如写有 DSD 不使用的索引时）；结果未知</value>
   </data>
   <data name="ProblemUnreadable" xml:space="preserve">
     <value>不是 DSD 所读 JSON 的文件（{0}）；DSD 会跳过它</value>

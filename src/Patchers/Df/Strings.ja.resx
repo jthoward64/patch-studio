@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>_DESC.iniファイルによるアイテムカードの説明。レコード自身の行、なければそのキーワードの行</value>
+    <value>_DESC.iniファイルによるアイテムカードの説明。まずレコードで照合し、なければキーワードで照合します</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Description Frameworkがアイテムカードに表示する説明を含む_DESC.ini</value>

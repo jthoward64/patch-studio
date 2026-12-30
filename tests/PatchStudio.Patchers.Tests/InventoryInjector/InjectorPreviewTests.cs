@@ -83,7 +83,7 @@ public sealed class InjectorPreviewTests
 
         var row = Preview(modlist).Show(Effective(modlist, modlist.Context(hood), [])).ShouldHaveSingleItem();
 
-        row.Label.ShouldBe("Not reproduced");
+        row.Label.ShouldBe("Not previewed");
         row.Value.ShouldBe("1 rule");
         row.Source.ShouldBe("First.json rule 1 tests value");
     }
@@ -210,7 +210,7 @@ public sealed class InjectorPreviewTests
         var description = Preview(modlist).Info.Description!;
 
         description.ShouldContain("First.json: cannot be parsed");
-        description.ShouldContain("Not applied (no active plugin with these names): Inactive.json");
+        description.ShouldContain("Not applied, because no active plugin has a matching name: Inactive.json");
     }
 
     [Fact]

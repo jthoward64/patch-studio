@@ -19,9 +19,9 @@
     <value>RobCo Patcher INI files, one folder per record type</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
-    <value>number unreadable by RobCo Patcher; no later line or folder applies</value>
+    <value>RobCo Patcher cannot read a number and stops here; later lines, files and folders are not applied</value>
   </data>
   <data name="UnreadableNumberInFile" xml:space="preserve">
-    <value>number unreadable by RobCo Patcher; no line of its file and no later file or folder applies</value>
+    <value>RobCo Patcher cannot read a number and stops; nothing in this file or in later files and folders is applied</value>
   </data>
 </root>

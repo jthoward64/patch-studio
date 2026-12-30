@@ -19,7 +19,7 @@
     <value>Патчеры</value>
   </data>
   <data name="CheckPatchersDescription" xml:space="preserve">
-    <value>Каждый установленный патчер открывается на списке модов</value>
+    <value>Установленные патчеры, которые не открываются с этим списком модов</value>
   </data>
   <data name="CheckPatchersOk" xml:space="preserve">
     <value>Все патчеры открылись.</value>
@@ -58,10 +58,10 @@
     <value>Файлы, которые слой заменяет, но которые ещё активны, и изменения, которые слой не может записать</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
-    <value>Каждый слой записывается как надо.</value>
+    <value>Проблем со слоями нет.</value>
   </data>
   <data name="CheckLayersFound" xml:space="preserve">
-    <value>Некоторые слои стоит проверить.</value>
+    <value>У некоторых слоёв есть проблемы.</value>
   </data>
   <data name="CheckRulesName" xml:space="preserve">
     <value>Правила</value>
@@ -82,22 +82,22 @@
     <value>Новые записи, которые нельзя создать, и изменения, которые нельзя применить к записи</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
-    <value>Все записи, создаваемые проектом, в порядке.</value>
+    <value>Проблем с записями проекта нет.</value>
   </data>
   <data name="CheckRecordsFound" xml:space="preserve">
-    <value>Некоторые записи стоит проверить.</value>
+    <value>У некоторых записей есть проблемы.</value>
   </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>Plugins</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>Включённые plugins, которые игра не может загрузить: не установлены, не читаются, их master не загружен раньше или они за последним слотом; и plugins, сохранённые со старой версией Form</value>
+    <value>Включённые plugins, которые игра не может загрузить: они не установлены, не читаются, у них нет нужного master, они загружаются раньше своего master или превышают предел числа plugins. Также показывает plugins, сохранённые со старой версией Form</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
     <value>Все включённые plugins загружаются. {0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>Некоторые plugins требуют внимания. {0}</value>
+    <value>У некоторых plugins есть проблемы. {0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} включён, но не установлен; игра его пропускает.</value>
@@ -124,25 +124,25 @@
     <value>Записи, которые ссылаются на записи, отсутствующие в порядке загрузки</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Все ссылки записей разрешаются.</value>
+    <value>Все записи, на которые ссылаются другие записи, есть в порядке загрузки.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
     <value>Некоторые записи ссылаются на записи, отсутствующие в порядке загрузки.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Записи ссылаются на записи из {0}, которых нет в порядке загрузки ({1}).</value>
+    <value>Записей, ссылающихся на записи из {0}, которых нет в порядке загрузки: {1}.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>Занято {0} из {1} полных и {2} из {3} лёгких слотов plugins.</value>
   </data>
   <data name="PluginsTooManyFull" xml:space="preserve">
-    <value>Активно {0} полных plugins, а игра загружает не более {1}; перечислены те, что за последним слотом.</value>
+    <value>Активно полных plugins: {0}, а игра загружает не более {1}. Ниже перечислены plugins сверх этого предела.</value>
   </data>
   <data name="PluginsTooManyLight" xml:space="preserve">
-    <value>Активно {0} лёгких plugins, а игра загружает не более {1}; перечислены те, что за последним слотом.</value>
+    <value>Активно лёгких plugins: {0}, а игра загружает не более {1}. Ниже перечислены plugins сверх этого предела.</value>
   </data>
   <data name="PluginOldFormVersion" xml:space="preserve">
-    <value>{0} сохранён с версией Form {1}, более старой, чем {2} у игры; пересохранение в Creation Kit обновит его.</value>
+    <value>{0} сохранён с версией Form {1}, а у игры более новая: {2}. Чтобы обновить её, пересохраните plugin в Creation Kit.</value>
   </data>
   <data name="CheckLightName" xml:space="preserve">
     <value>Лёгкие plugins</value>
@@ -169,25 +169,25 @@
     <value>Plugins с удалёнными records или с records, идентичными master (ITM)</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Ни в одном plugin нет удалённых или идентичных records.</value>
+    <value>Ни в одном plugin нет удалённых records или ITM.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>В некоторых plugins есть удалённые или идентичные records.</value>
+    <value>В некоторых plugins есть удалённые records или ITM.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
-    <value>{0} удаляет records своих masters ({1}). Удалённый record, который ещё использует другой plugin, может сломать игру; очистка plugin в xEdit восстанавливает и отключает размещённые.</value>
+    <value>{0} удаляет records своих masters ({1}). Если удалённый record ещё использует другой plugin, игра может сломаться. Очистка plugin в xEdit восстанавливает удалённые размещённые records и вместо удаления отключает их.</value>
   </data>
   <data name="CheckArchivesName" xml:space="preserve">
     <value>Архивы</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Архивы в папке данных, которые игра не загружает: ни один активный plugin не назван как они и ни один INI их не перечисляет; в Fallout 4 также больше архивов одного вида, чем загружает игра, или архивы, которые эта версия игры не может прочитать</value>
+    <value>Архивы в папке данных, которые игра не загружает, потому что нет активного plugin с таким же именем и они не указаны ни в одном INI. В Fallout 4 также архивы сверх предела игры и архивы, которые эта версия игры не может прочитать</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
-    <value>Загружается архивов: {0}, и все архивы в папке данных среди них.</value>
+    <value>Все архивы в папке данных загружаются. Загружено архивов: {0}.</value>
   </data>
   <data name="CheckArchivesFound" xml:space="preserve">
-    <value>Загружается архивов: {0}; некоторые в папке данных не загружаются.</value>
+    <value>Загружается архивов: {0}, но некоторые архивы в папке данных не загружаются.</value>
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} не загружается: ни один активный plugin не назван как он и ни один INI его не перечисляет, поэтому игра никогда не читает его файлы.</value>
@@ -202,10 +202,10 @@
     <value>Records сравнивались с последним master каждого plugin, в котором они есть.</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} содержит records, идентичные исходным ({1}), которые отменяют любые изменения из plugins, загружаемых раньше. «Запустить полностью» сверяет их с его masters.</value>
+    <value>{0} содержит records, идентичные исходным ({1}). Они отменяют изменения из всех plugins, которые загружаются раньше {0}. «Запустить полностью» сравнивает их с masters этого plugin.</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} содержит records, идентичные master ({1}), которые отменяют изменения из plugins, загружаемых между ним и этими masters. Очистка plugin в xEdit удаляет их.</value>
+    <value>{0} содержит records, идентичные master ({1}). Они отменяют изменения из plugins, которые загружаются между master и {0}. Очистка plugin в xEdit удаляет такие records.</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>Занято {0} из {1} мест для общих архивов и {2} из {3} для архивов текстур.</value>
@@ -217,28 +217,28 @@
     <value>Не удалось прочитать версию игры, поэтому принят прежний, более низкий предел.</value>
   </data>
   <data name="ArchivesTooManyGeneral" xml:space="preserve">
-    <value>Загружается общих архивов: {0}, больше {1}, которые принимает эта версия игры, поэтому она может вылетать при запуске. Помогут меньшее число архивов или DLL, поднимающая предел, например Addictol.</value>
+    <value>Загружается общих архивов: {0}, но эта версия игры поддерживает не более {1}, поэтому она может вылетать при запуске. Чтобы это исправить, сократите число архивов или установите DLL, которая поднимает предел, например Addictol.</value>
   </data>
   <data name="ArchivesTooManyTextures" xml:space="preserve">
-    <value>Загружается архивов текстур: {0}, больше {1}, которые принимает эта версия игры, поэтому она может вылетать при запуске. Помогут меньшее число архивов или DLL, поднимающая предел, например Addictol.</value>
+    <value>Загружается архивов текстур: {0}, но эта версия игры поддерживает не более {1}, поэтому она может вылетать при запуске. Чтобы это исправить, сократите число архивов или установите DLL, которая поднимает предел, например Addictol.</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Проверяет ли ваш антивирус, если это Microsoft Defender, дважды файлы, которые читают инструменты; это может задерживать DynDOLOD и другие инструменты на минуты.</value>
+    <value>Проверяет ли Microsoft Defender файлы дважды, когда их читает инструмент. Из-за этого DynDOLOD и другие инструменты могут зависать на несколько минут. Другие антивирусы не проверяются.</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender не проверяет файлы при открытии.</value>
   </data>
   <data name="DefenderExcluded" xml:space="preserve">
-    <value>Microsoft Defender не трогает помощник папок PatchStudio.</value>
+    <value>Microsoft Defender не проверяет файлы, которые открывает помощник папок PatchStudio.</value>
   </data>
   <data name="DefenderScansHelper" xml:space="preserve">
-    <value>Microsoft Defender проверяет то, что открывает помощник папок PatchStudio.</value>
+    <value>Microsoft Defender проверяет файлы, которые открывает помощник папок PatchStudio.</value>
   </data>
   <data name="DefenderScansHelperProblem" xml:space="preserve">
-    <value>Microsoft Defender проверяет каждый файл, который читает инструмент, дважды: в папке Data, которую PatchStudio готовит для инструмента, и снова, когда помощник папок PatchStudio ({0}) читает его из мода. Эти две проверки могут ждать друг друга и задерживать DynDOLOD и другие инструменты на минуты. С кнопкой «Исключить помощник» Windows попросит у вас разрешения, чтобы Microsoft Defender не трогал помощник; файлы, которые открывают инструменты, по-прежнему проверяются один раз, при открытии. Другому антивирусу нужно такое же исключение помощника.</value>
+    <value>Microsoft Defender проверяет файлы дважды, когда их читает инструмент: первый раз, когда инструмент открывает файл в папке данных, созданной для него PatchStudio, и второй, когда помощник папок PatchStudio ({0}) читает этот файл из мода. Эти проверки могут ждать друг друга, и тогда DynDOLOD и другие инструменты зависают на несколько минут. Если нажать «Исключить помощник», Windows попросит разрешить Microsoft Defender пропускать помощник. Файлы по-прежнему будут проверяться один раз, когда их открывает инструмент. Если у вас другой антивирус, добавьте помощник в исключения и там.</value>
   </data>
   <data name="FrameworkMissing" xml:space="preserve">
-    <value>Правила {0} установлены ({1}), но {2} нет, поэтому игра их никогда не применяет.</value>
+    <value>Правила {0} установлены ({1}), но не действуют, потому что {2} не установлен.</value>
   </data>
   <data name="FrameworkUnused" xml:space="preserve">
     <value>{0} установлен ({1}), но правил для него нет, поэтому он ничего не делает.</value>
@@ -247,7 +247,7 @@
     <value>Script Extender</value>
   </data>
   <data name="CheckExtenderDescription" xml:space="preserve">
-    <value>DLL-plugins, установленные без загружающего их script extender, или без script extender или Address Library для версии игры</value>
+    <value>DLL-plugins, которые не могут загрузиться, а также script extender или Address Library, если их нет или они не подходят к версии игры</value>
   </data>
   <data name="CheckExtenderNone" xml:space="preserve">
     <value>Для этой игры нет script extender для проверки.</value>
@@ -268,7 +268,7 @@
     <value>В {1} есть DLL-plugins ({0}), но {2} не установлен: {3} нет в папке игры, поэтому ни один не загружается.</value>
   </data>
   <data name="ExtenderVersion" xml:space="preserve">
-    <value>{0} для версии игры {1} не установлен: в папке игры нужен {2}, а есть {3}. Plugins для {0} не загрузятся, пока версия не совпадёт.</value>
+    <value>{0} для версии игры {1} не установлен: в папке игры нужен {2}, а там {3}. Plugins для {0} не будут загружаться, пока вы не установите версию, подходящую к игре.</value>
   </data>
   <data name="ExtenderNoRuntime" xml:space="preserve">
     <value>ни одной DLL runtime</value>
@@ -283,13 +283,13 @@
     <value>Установленные фреймворки</value>
   </data>
   <data name="CheckInstalledDescription" xml:space="preserve">
-    <value>Правила для неустановленного фреймворка и установленные фреймворки, для которых ничего нет</value>
+    <value>Правила, для которых не установлен фреймворк, и установленные фреймворки, для которых нет правил</value>
   </data>
   <data name="CheckInstalledOk" xml:space="preserve">
-    <value>Каждый фреймворк с правилами установлен, и у каждого установленного есть правила.</value>
+    <value>Все фреймворки, для которых есть правила, установлены, и для каждого установленного фреймворка есть правила.</value>
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
-    <value>Некоторые фреймворки стоит проверить.</value>
+    <value>Некоторые фреймворки не установлены или не имеют правил.</value>
   </data>
   <data name="DllThirtyTwoBit" xml:space="preserve">
     <value>{0} - 32-битная DLL, которую {1} не может загрузить.</value>
@@ -301,10 +301,10 @@
     <value>{0} собран для версий игры {1}, а не {2}, поэтому {3} его не загружает.</value>
   </data>
   <data name="DllOlderStructures" xml:space="preserve">
-    <value>{0} собран для структур игры до версии 1.6.629, поэтому {1} не загружает его на {2}.</value>
+    <value>{0} собран для структур данных игры до версии 1.6.629, поэтому {1} не загружает его в версии игры {2}.</value>
   </data>
   <data name="DllNewerStructures" xml:space="preserve">
-    <value>{0} собран для структур игры начиная с версии 1.6.629, поэтому {1} не загружает его на {2}.</value>
+    <value>{0} собран для структур данных игры версии 1.6.629 и новее, поэтому {1} не загружает его в версии игры {2}.</value>
   </data>
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} требует {1} {2} или новее, а установлен {1} {3}, поэтому {1} его не загружает.</value>
@@ -337,7 +337,7 @@
     <value>Все слои, созданные генератором или инструментом, актуальны.</value>
   </data>
   <data name="CheckStaleFound" xml:space="preserve">
-    <value>Некоторые слои устарели: повторная сборка обновит их.</value>
+    <value>Некоторые слои устарели. Соберите их заново, чтобы обновить.</value>
   </data>
   <data name="LayerStale" xml:space="preserve">
     <value>{0} устарел: {1}.</value>
@@ -346,13 +346,13 @@
     <value>Устаревшие файлы поведения</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>Файлы поведения, которые Pandora или похожая программа создала вне PatchStudio до установки или удаления патчей поведения</value>
+    <value>Файлы поведения, которые устарели, так как патчи поведения были установлены или удалены после того, как Pandora или похожая программа создала эти файлы вне PatchStudio</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
     <value>Нет устаревших файлов поведения, созданных вне PatchStudio.</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>Некоторые файлы поведения, созданные вне PatchStudio, устарели. Запустите программу снова или добавьте для неё слой.</value>
+    <value>Некоторые файлы поведения, созданные вне PatchStudio, устарели. Снова запустите программу, которая их создала, или добавьте для неё слой.</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>Результат {0} в {1} создан до установки этих патчей поведения, поэтому они в него не входят: {2}.</value>
@@ -364,19 +364,19 @@
     <value>Слои инструментов</value>
   </data>
   <data name="CheckToolsDescription" xml:space="preserve">
-    <value>Слои инструментов в таком порядке или с такими настройками, что они не учитывают созданное другим инструментом, например PGPatcher ниже BodySlide или DynDOLOD без кэша травы.</value>
+    <value>Слои инструментов, в которые из-за порядка или настроек не попадает то, что создаёт другой инструмент, например PGPatcher ниже BodySlide или DynDOLOD без кэша травы.</value>
   </data>
   <data name="CheckToolsOk" xml:space="preserve">
-    <value>Каждый слой инструмента видит то, что создают инструменты ниже.</value>
+    <value>Все слои инструментов учитывают то, что создают другие инструменты.</value>
   </data>
   <data name="CheckToolsFound" xml:space="preserve">
     <value>Некоторые слои инструментов не учитывают то, что создаёт другой инструмент.</value>
   </data>
   <data name="PgPatcherBelowBodySlide" xml:space="preserve">
-    <value>Слой PGPatcher {0} находится ниже слоя BodySlide {1}, поэтому не исправляет меши, которые собирает BodySlide; переместите его выше.</value>
+    <value>Слой PGPatcher {0} находится ниже слоя BodySlide {1}, поэтому он не патчит меши, которые собирает BodySlide. Переместите его выше слоя BodySlide.</value>
   </data>
   <data name="GrassCacheAbove" xml:space="preserve">
-    <value>Слой кэша травы {0} находится выше слоя DynDOLOD {1}, поэтому DynDOLOD не читает его для LOD травы; переместите его ниже.</value>
+    <value>Слой кэша травы {0} находится выше слоя DynDOLOD {1}, поэтому DynDOLOD не использует его для LOD травы. Переместите его ниже слоя DynDOLOD.</value>
   </data>
   <data name="LodGrassOff" xml:space="preserve">
     <value>В слое DynDOLOD {0} трава выключена, поэтому он не создаёт LOD травы из кэша травы ниже.</value>
@@ -385,10 +385,10 @@
     <value>В слое DynDOLOD {0} трава включена, но ни в списке модов, ни в слоях ниже нет кэша травы, поэтому он не создаёт LOD травы.</value>
   </data>
   <data name="LodTwice" xml:space="preserve">
-    <value>Слои {0} и {1} создают LOD для одних и тех же миров, и файлы одного заменяют файлы другого; выключите один из них.</value>
+    <value>Слои {0} и {1} создают LOD для одних и тех же миров, поэтому файлы одного перезаписывают файлы другого. Выключите один из них.</value>
   </data>
   <data name="LodliteNoPlugin" xml:space="preserve">
-    <value>Слой {0} создан lodlite, но его плагина SKSE нет в списке модов, поэтому игра покажет только часть LOD; установите его.</value>
+    <value>Слой {0} создан lodlite, но плагина SKSE для lodlite нет в списке модов, поэтому игра показывает только часть LOD. Установите этот плагин.</value>
   </data>
   <data name="KindLodTwice" xml:space="preserve">
     <value>LOD создан дважды</value>
@@ -400,7 +400,7 @@
     <value>Конфликты уровневых списков и инвентарей</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>Уровневые списки, контейнеры и инвентари NPC, которые изменяют два plugin или больше, где последний отбрасывает изменения остальных</value>
+    <value>Уровневые списки, контейнеры и инвентари NPC, которые меняют два plugin или больше, причём последний отбрасывает изменения остальных</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
     <value>Каждый уровневый список, контейнер и инвентарь NPC сохраняет изменения всех plugin, которые его изменяют.</value>
@@ -418,7 +418,7 @@
     <value>Отменённые изменения</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Записи, в которых более поздний plugin возвращает изменение более раннего plugin к значению базовой игры, например освещение или музыку ячейки</value>
+    <value>Записи, в которых более поздний plugin отменяет изменение более раннего, возвращая значение базовой игры, например освещение или музыку ячейки</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
     <value>Ни один plugin не отменяет изменения более раннего plugin.</value>
@@ -430,7 +430,7 @@
     <value>Проект восстанавливает отменённые изменения в слое восстановленных полей.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} перезаписывает записи и возвращает изменения более ранних plugin к значениям базовой игры ({1}): {2}. Слой восстановленных полей восстанавливает их.</value>
+    <value>{0} перезаписывает записи и отменяет изменения более ранних plugins, возвращая значения базовой игры ({1}): {2}. Слой «Восстановленные поля» восстанавливает эти изменения.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>Баг тёмных лиц</value>
@@ -445,7 +445,7 @@
     <value>У некоторых NPC в игре тёмные лица, так как их сетки FaceGen не совпадают с частями головы.</value>
   </data>
   <data name="FaceGenMismatched" xml:space="preserve">
-    <value>NPC с тёмными лицами в игре, так как их записи используют части головы, которых нет в сетках FaceGen из {1}: {0}; {2}.</value>
+    <value>NPC с тёмными лицами в игре: {0}. Их записи используют части головы, которых нет в сетках FaceGen из {1}: {2}.</value>
   </data>
   <data name="FaceGenUnreadable" xml:space="preserve">
     <value>Сетки FaceGen из {1}, которые не читаются: {0}.</value>
@@ -478,13 +478,13 @@
     <value>Наряды BodySlide, у которых ни в одном моде нет построенной сетки, поэтому в игре они невидимы ({0}): {1}.</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
-    <value>Наряды BodySlide, использующие сетку из своего мода, не собранную под ваше тело ({0}): {1}.</value>
+    <value>Наряды BodySlide, которые используют сетку из своего мода, не собранную под ваше тело ({0}): {1}.</value>
   </data>
   <data name="BodySlideNoSource" xml:space="preserve">
-    <value>Наряды BodySlide без сетки, из которой они строятся, поэтому BodySlide не может их собрать ({0}): {1}.</value>
+    <value>Наряды BodySlide, у которых нет исходной сетки, поэтому BodySlide не может их собрать ({0}): {1}.</value>
   </data>
   <data name="BodySlideLeftovers" xml:space="preserve">
-    <value>Сетки в {1}, которые не строит ни один наряд BodySlide ({0}): {2}.</value>
+    <value>Сетки в {1}, которые не собирает ни один наряд BodySlide ({0}): {2}.</value>
   </data>
   <data name="CheckBodySlideNone" xml:space="preserve">
     <value>В списке модов нет нарядов BodySlide.</value>
@@ -517,7 +517,7 @@
     <value>Тело проступает сквозь мужские сетки брони из {1} ({0}).</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
-    <value>Наряды BodySlide собирают их сетки под ваше тело ({0}).</value>
+    <value>Нарядов BodySlide, которые могут собрать сетки этой брони под ваше тело: {0}.</value>
   </data>
   <data name="ArchivesBackportMissing" xml:space="preserve">
     <value>Архивов в формате версии игры 1.10.980 и новее: {0}. Версия {1} не может прочитать их без {2} (Backported Archive2 Support System): {3}.</value>
@@ -541,13 +541,13 @@
     <value>Некоторые скрипты не подходят к этой версии игры или заведомо ломают сохранение.</value>
   </data>
   <data name="ScriptsOtherVersion" xml:space="preserve">
-    <value>Скриптов F4SE из {1}, созданных не для версии игры {2}: {0}; {3}.</value>
+    <value>Скрипты F4SE из {1}, созданные не для версии игры {2} ({0}): {3}.</value>
   </data>
   <data name="ScriptsNotExtenders" xml:space="preserve">
-    <value>Скриптов F4SE, заменённых скриптами из {1}, которых нет в F4SE: {0}; {3}. Они должны быть созданы для версии игры {2}.</value>
+    <value>Скрипты F4SE, заменённые версиями из {1}, которые не входят в F4SE ({0}): {3}. Убедитесь, что они созданы для версии игры {2}.</value>
   </data>
   <data name="ScriptBreaksSaving" xml:space="preserve">
-    <value>{0} из {1}: эта версия заведомо ломает сохранение игры. Исправленная есть в закреплённых комментариях на странице HUD Caps на Nexus.</value>
+    <value>Известно, что эта версия {0} из {1} ломает сохранение игры. Исправленная версия есть в закреплённых комментариях на странице HUD Caps на Nexus.</value>
   </data>
   <data name="CheckLooseName" xml:space="preserve">
     <value>Отдельные файлы</value>
@@ -562,7 +562,7 @@
     <value>Некоторые файлы, которые должны быть в архиве, лежат отдельно.</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>Отдельно лежащих файлов previs из {1}: {0}. Они перезаписывают файлы из любого архива при любом порядке загрузки. Упакуйте их в архив.</value>
+    <value>Файлы previs из {1} лежат отдельно, вне архива ({0}), поэтому они перезаписывают файлы previs из всех архивов при любом порядке загрузки. Упакуйте их в архив.</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>Отдельно лежащих файлов AnimTextData из {1}: {0}. По сообщениям, из-за этого игра вылетает. Упакуйте их в архив.</value>
@@ -571,10 +571,10 @@
     <value>Материалы и текстуры</value>
   </data>
   <data name="CheckAssetsDescription" xml:space="preserve">
-    <value>Материалы и текстуры из модов, из-за которых игра может вылететь, которые могут быть не видны или называют отсутствующие текстуры</value>
+    <value>Материалы и текстуры из модов, которые могут не отображаться или приводить к вылету игры, и материалы, которые используют отсутствующие текстуры</value>
   </data>
   <data name="CheckAssetsOk" xml:space="preserve">
-    <value>Все материалы и текстуры из модов загружаются, и все текстуры, названные в материалах, на месте.</value>
+    <value>Все материалы и текстуры из модов загружаются, и ни один материал не использует отсутствующую текстуру.</value>
   </data>
   <data name="CheckAssetsFound" xml:space="preserve">
     <value>Некоторые материалы или текстуры из модов могут не загрузиться или отображаться неправильно.</value>
@@ -583,10 +583,10 @@
     <value>Материалов из {1} в виде текста JSON вместо двоичного формата игры: {0}. Их сетки могут быть не видны, или игра может вылететь: {2}.</value>
   </data>
   <data name="AssetsLaterMaterial" xml:space="preserve">
-    <value>Материалов из {1} в формате Fallout 76 или более поздней игры: {0}. Их сетки не видны, или игра вылетает. {2}.</value>
+    <value>Материалы из {1} в формате Fallout 76 или более поздней игры ({0}), из-за которых их сетки не видны или игра вылетает: {2}.</value>
   </data>
   <data name="AssetsBlendWithoutDecal" xml:space="preserve">
-    <value>Материалов из {1}, которые смешивают альфа-канал, не будучи декалями: {0}. Из-за этого их сетки могут быть невидимы: {2}.</value>
+    <value>Материалы из {1}, которые используют альфа-смешивание, но не являются декалями ({0}), из-за чего их сетки могут быть невидимы: {2}.</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
     <value>Материалов из {1}, использующих текстуры, которых нет ни в одном моде или загруженном архиве: {0}; {2}.</value>
@@ -601,31 +601,31 @@
     <value>Озвучка реплик</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>Реплики без файла озвучки, которые в игре звучат беззвучно</value>
+    <value>Реплики без файла озвучки, которых не слышно в игре</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
-    <value>Нет реплик без файла озвучки.</value>
+    <value>У всех озвучиваемых реплик есть файл озвучки.</value>
   </data>
   <data name="CheckVoiceLinesFound" xml:space="preserve">
-    <value>У некоторых реплик нет файла озвучки, поэтому игра проигрывает их без звука.</value>
+    <value>У некоторых реплик нет файла озвучки, поэтому в игре их не слышно.</value>
   </data>
   <data name="VoiceLinesNoFile" xml:space="preserve">
     <value>Реплики из {1} без файла озвучки: {0}. Типы голосов: {2}.</value>
   </data>
   <data name="VoiceLinesOtherName" xml:space="preserve">
-    <value>Реплики из {1}, файл озвучки которых назван не так, как ищет игра: {0}; например, {2} там, где она ищет {3}.</value>
+    <value>Реплики из {1} с неверным именем файла озвучки: {0}. Например, {2} вместо {3}.</value>
   </data>
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
-    <value>Реплики из {1}, у которых файл озвучки есть для части типов голосов, способных их произнести, и нет для остальных: {0}.</value>
+    <value>Реплики из {1}, у которых есть файлы озвучки только для части типов голосов, способных их произнести: {0}.</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
     <value>Файлы озвучки реплик из {1} без синхронизации губ, поэтому рот говорящего не двигается: {0}.</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
-    <value>{0} приходят к самим себе через шаблоны или записи уровневых списков, поэтому проверка читает их без ссылки, замыкающей цикл.</value>
+    <value>{0}: шаблоны или записи уровневых списков замыкаются в цикл. Проверка не учитывает ссылку, замыкающую каждый цикл.</value>
   </data>
   <data name="VoiceLinesUnsolved" xml:space="preserve">
-    <value>Проверка не смогла определить, кто произносит диалоговые записи ({0}), поэтому их реплики не учитываются.</value>
+    <value>Проверка не смогла определить, кто произносит диалоговые записи ({0}), поэтому их реплики не проверены.</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>Диалоги, квесты или актёры в {0} не читаются, поэтому проверка использует версию этих записей из более раннего plugin.</value>
@@ -832,7 +832,7 @@
     <value>Precombines and Previs</value>
   </data>
   <data name="CheckPrevisDescription" xml:space="preserve">
-    <value>Ячейки, чьи предобъединённые меши или previs plugin ломают, отключают или оставляют устаревшими</value>
+    <value>Ячейки, в которых предобъединённые меши или previs сломаны, отключены или устарели из-за plugin</value>
   </data>
   <data name="CheckPrevisOk" xml:space="preserve">
     <value>Ни один plugin не ломает и не отключает предобъединённые меши или previs.</value>
@@ -841,7 +841,7 @@
     <value>Некоторые plugin ломают или отключают предобъединённые меши или previs ячеек.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} ломает предобъединённые меши или previs ячеек ({1}): {2}. Слой Precombines and Previs, собирающий сломанные ячейки, собирает их заново.</value>
+    <value>{0} ломает предобъединённые меши или previs ячеек ({1}): {2}. Чтобы собрать их заново, используйте слой Precombines и previs с настройкой «Ячейки, которые ломает порядок загрузки».</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} отключает предобъединённые меши или previs ячеек ({1}): {2}. Возможно, так задумано.</value>
@@ -877,10 +877,10 @@
     <value>Удалённые навмеши</value>
   </data>
   <data name="DirtyNavmeshes" xml:space="preserve">
-    <value>{0} удаляет навмеши своих masters ({1}), что может сломать игру там, где их используют персонажи. Восстановите их из plugin, который их добавляет, или используйте патч, который это делает; очистка в xEdit не затрагивает навмеши.</value>
+    <value>{0} удаляет навмеши своих masters ({1}), что может сломать игру там, где их используют персонажи. Восстановите их из plugin, который их добавляет, или используйте патч, который их восстанавливает. Очистка plugin в xEdit не восстанавливает навмеши.</value>
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
-    <value>Records, которые всё ещё на них указывают: {0}, перечислены после них.</value>
+    <value>Records, которые всё ещё на них указывают: {0}. Они перечислены после навмешей.</value>
   </data>
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>удалённые ссылки, оставшиеся в previs</value>
@@ -895,6 +895,6 @@
     <value>ссылки previs из более раннего plugin</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
-    <value>{0} добавляет в ячейки ({1}) объекты, которых нет в их предобъединённых мешах, до {2} в одной ячейке. Игра рисует каждый отдельно, что снижает производительность. Повторная сборка precombines этих ячеек объединит их.</value>
+    <value>{0} добавляет объекты, которых нет в предобъединённых мешах их ячеек ({1}), до {2} в одной ячейке. Игра рисует каждый такой объект отдельно, что снижает производительность. Повторная сборка precombines этих ячеек объединит их.</value>
   </data>
 </root>

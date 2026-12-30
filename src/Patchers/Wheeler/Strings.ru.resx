@@ -13,16 +13,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ByFormId" xml:space="preserve">
-    <value>Его form ID</value>
+    <value>Подобрано по form ID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, первое ключевое слово со значком в порядке Wheeler</value>
+    <value>Подобрано по {0}: это первое ключевое слово предмета в порядке Wheeler, у которого есть значок</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Нет подходящего своего значка</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>Собственный значок Wheeler для его типа</value>
+    <value>Стандартный значок Wheeler для этого типа предметов</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>Значок, который колесо Wheeler показывает для предмета, из обычных файлов в {0}.</value>

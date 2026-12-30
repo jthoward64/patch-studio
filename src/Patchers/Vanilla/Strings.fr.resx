@@ -175,7 +175,7 @@
     <value>Enseigne un sort</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>appris d'objets similaires : {0} probable</value>
+    <value>probable à {0}, d'après des objets similaires</value>
   </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Arme</value>
@@ -214,6 +214,6 @@
     <value>Armure froide</value>
   </data>
   <data name="MeshShapeDescription" xml:space="preserve">
-    <value>Froid pour les armures de corps qui laissent les bras nus</value>
+    <value>Mot-clé de froid pour les armures de corps qui laissent les bras nus</value>
   </data>
 </root>

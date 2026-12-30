@@ -118,16 +118,16 @@
     <value>Style</value>
   </data>
   <data name="HelpModesty" xml:space="preserve">
-    <value>Dynamic Feminine Female Modesty Animations makes a woman cover herself when her outfit leaves her exposed. Modesty marks covering pieces; No Modesty marks non-covering slot 32, 49 or 52 pieces. No Modesty Top, Bottom and All disable the animations while worn.</value>
+    <value>Dynamic Feminine Female Modesty Animations makes a woman cover herself when her outfit leaves her exposed. Modesty marks pieces that cover her; No Modesty marks slot 32, 49 or 52 pieces that do not. No Modesty Top, Bottom and All disable the animations while worn.</value>
   </data>
   <data name="HelpModestyWithAnd" xml:space="preserve">
-    <value>With Advanced Nudity Detection installed, its nudity state is used instead: blocking keywords have no effect, and body pieces with no AND keyword count as covering.</value>
+    <value>With Advanced Nudity Detection installed, the animations use its nudity state instead. Blocking keywords then have no effect, and body pieces with no AND keyword count as covering.</value>
   </data>
   <data name="HelpAnd" xml:space="preserve">
-    <value>Advanced Nudity Detection sets a nudity state (such as showing bra, topless or nude) from these, used by modesty, arousal, dialogue and undressing mods. Layers from bottom: underwear, armor, curtains. Each covers those beneath unless it flashes. Use one keyword per part: the plain one covers; see-through ones (T Low, T, T High) show what is under them 30, 50 or 70% of the time by default; No Cover counts as worn but covers nothing. Body (slot 32) pieces with no AND keyword count as covering everything.</value>
+    <value>Advanced Nudity Detection uses these keywords to set a nudity state (such as showing bra, topless or nude), which modesty, arousal, dialogue and undressing mods read. The layers, from the skin outward, are underwear, armor and curtains. Each layer covers the ones beneath it unless it flashes. Use one keyword per part. The plain keyword covers the part. The see-through keywords (T Low, T, T High) show what is under them 30, 50 or 70% of the time by default. No Cover counts as worn but covers nothing. Body (slot 32) pieces with no AND keyword count as covering everything.</value>
   </data>
   <data name="HelpAndMale" xml:space="preserve">
-    <value>Advanced Nudity Detection male keywords, with the same layers, see-through levels and No Cover as female. Body (slot 32) pieces with no AND keyword count as covering everything.</value>
+    <value>Advanced Nudity Detection keywords for men. The layers, see-through levels and No Cover work as they do for women. Body (slot 32) pieces with no AND keyword count as covering everything.</value>
   </data>
   <data name="HelpAndWithBare" xml:space="preserve">
     <value>With BARE, aroused characters remove items whose AND keywords do not fit their modesty stage. Items with no AND keyword are removed at the first stage.</value>
@@ -139,13 +139,13 @@
     <value>Combined pelvic and rear curtain. Requires a {0} and an {1} keyword; without them it always flashes and covers nothing.</value>
   </data>
   <data name="HelpAndFlashRisk" xml:space="preserve">
-    <value>Chance the curtain above slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.</value>
+    <value>Chance that the curtain over this part slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.</value>
   </data>
   <data name="HelpOrf" xml:space="preserve">
-    <value>Outfit Recognition Framework selects NPC comments on your outfit by these keywords. Add them to the main body piece, not boots, gloves or jewelry. More keywords give more varied comments. It also uses some AND, SexLab Aroused and TNG keywords.</value>
+    <value>Outfit Recognition Framework uses these keywords to choose what NPCs say about your outfit. Add them to the main body piece, not boots, gloves or jewelry. More keywords give more varied comments. The framework also uses some AND, SexLab Aroused and TNG keywords.</value>
   </data>
   <data name="HelpSla" xml:space="preserve">
-    <value>Tags used by other mods, such as BaboDialogue, to judge outfits. OSL Aroused uses only Erotic Armor: on a body piece, the wearer counts as naked and arouses onlookers as if nude.</value>
+    <value>Tags used by other mods, such as BaboDialogue, to judge outfits. OSL Aroused uses only Erotic Armor: when it is on a body piece, the wearer counts as naked and arouses onlookers as if nude.</value>
   </data>
   <data name="HelpLicenses" xml:space="preserve">
     <value>Licenses - Player Oppression uses these to decide which licenses an item requires. Ignore excludes the item from its checks.</value>
@@ -157,16 +157,16 @@
     <value>Exposed and covered areas, used by mods such as Piercings Auto Show and Hide to show or hide piercings. CAEKD has no effect alone. Body pieces with no CAEKD keyword count as covering everything. Covered overrides Exposed. Exposed applies on any worn item, so Exposed underwear shows piercings through clothes. UW keywords apply only to Clothing Underwear items worn without a body piece.</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>*Removed in AND 4* Don't trigger an AND scan on (un)equip</value>
+    <value>*Removed in AND 4* Equipping or unequipping this item does not trigger an AND scan</value>
   </data>
   <data name="NoteAndMicroskirt" xml:space="preserve">
-    <value>Covers nothing; only prevents counting as bottomless. No flash risk keyword needed.</value>
+    <value>Covers nothing, but the wearer does not count as bottomless. No flash risk keyword needed.</value>
   </data>
   <data name="NoteClothingUnderwear" xml:space="preserve">
-    <value>Underwear. PASH reads its UW keywords when no body item is worn, only if a plugin defines this keyword.</value>
+    <value>Underwear. If a plugin defines this keyword, PASH reads the item's UW keywords when no body item is worn.</value>
   </data>
   <data name="NoteAndNearlyNaked" xml:space="preserve">
-    <value>Covers almost nothing; only prevents counting as fully nude.</value>
+    <value>Covers almost nothing, but the wearer does not count as fully nude.</value>
   </data>
   <data name="NoteAndChestCurtain" xml:space="preserve">
     <value>Chest cloth that can slip open (SMP). Always flashes without a chest flash risk keyword.</value>

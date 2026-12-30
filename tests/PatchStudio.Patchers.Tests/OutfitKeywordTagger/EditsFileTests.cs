@@ -100,7 +100,7 @@ public sealed class EditsFileTests
         var result = session.Writers.ShouldHaveSingleItem().Write(new WriteRequest([new Edit(top.FormKey, new AddKeyword(new RuntimeKeyword("PS_X")))], records, modlist, new FolderFiles(output.Root), "Out"));
 
         result.Files.ShouldBeEmpty();
-        result.Problems.ShouldBe([new PatcherText("Cannot read the installed Edits.json or its backup; nothing written to avoid replacing them")]);
+        result.Problems.ShouldBe([new PatcherText("Cannot read the installed Edits.json or its backup. No file was written, to avoid replacing them.")]);
         File.Exists(output.Path(Path)).ShouldBeFalse();
         var imported = session.Importers.ShouldHaveSingleItem().Import();
         imported.Edits.ShouldBeEmpty();

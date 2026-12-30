@@ -28,7 +28,7 @@
     <value>Un .txt à côté de chaque maillage d'une armure avec la hauteur de talon dont HHS élève qui la porte</value>
   </data>
   <data name="WriterNoMesh" xml:space="preserve">
-    <value>{0} : chacun de ses maillages est porté par une autre armure ou reçoit une autre hauteur ; aucun fichier écrit</value>
+    <value>{0} : aucun fichier écrit, car chacun de ses maillages est aussi utilisé par une armure qui a une autre hauteur, ou aucune hauteur, dans cette exportation</value>
   </data>
   <data name="TraitHeelHeight" xml:space="preserve">
     <value>Hauteur du talon</value>
@@ -43,9 +43,9 @@
     <value>Chaussures de femme dont la hauteur HHS ne correspond pas au maillage</value>
   </data>
   <data name="ReasonFlat" xml:space="preserve">
-    <value>forme plate ; HHS élève de {0}</value>
+    <value>le maillage est plat, mais HHS élève le porteur de {0}</value>
   </data>
   <data name="ReasonHeels" xml:space="preserve">
-    <value>talons de forme haute de {0} ; HHS élève de {1}</value>
+    <value>les talons du maillage font {0} de haut, mais HHS élève le porteur de {1}</value>
   </data>
 </root>

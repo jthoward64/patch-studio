@@ -212,7 +212,7 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Links()!.Findings.Count == 1, "the record's finding", () => health.Message ?? "").ConfigureAwait(true);
 
         var row = Links()!.Findings[0];
-        (Links()!.Glyph, row.Text, row.SubjectList).ShouldBe(("⚠", "Records reference records from Skyrim.esm that don't exist in the load order (1).", $"Skyrim.esm\nPlain\n  • Missing: {gone}"));
+        (Links()!.Glyph, row.Text, row.SubjectList).ShouldBe(("⚠", "Some records (1) reference records from Skyrim.esm that are not in the load order.", $"Skyrim.esm\nPlain\n  • Missing: {gone}"));
         row.Finding.Action.ShouldBeNull();
     });
 
@@ -233,9 +233,9 @@ public sealed class HealthViewModelTests
         CheckRowViewModel? Check(string name) => health.Checks.FirstOrDefault(c => c.Name == $"health:{name}");
         await Ui.Until(() => Check("plugins")?.Findings.Count == 1 && Check("light") is not null, "the plugins' finding", () => health.Message ?? "").ConfigureAwait(true);
 
-        (Check("plugins")!.Glyph, Check("plugins")!.Text).ShouldBe(("⚠", "Some plugins need a look. 3 of 254 full and 2 of 4096 light plugin slots used."));
+        (Check("plugins")!.Glyph, Check("plugins")!.Text).ShouldBe(("⚠", "Some plugins have problems. 3 of 254 full and 2 of 4096 light plugin slots used."));
         Check("plugins")!.Findings.Select(f => (f.Finding.Code, f.Text, f.SubjectList)).ShouldBe([
-            ("OldFormVersion", "Old.esp is saved with form version 43, older than the game's 44; resaving it in the Creation Kit brings it up to date.", "Old.esp")]);
+            ("OldFormVersion", "Old.esp was saved with form version 43, which is older than the game's 44. To update it, resave it in the Creation Kit.", "Old.esp")]);
 
         await health.Run.Execute(Check("light")!).ToTask().ConfigureAwait(true);
         await Ui.Until(() => Check("light")!.Findings.Count == 3, "the light plugins' findings", () => health.Message ?? "").ConfigureAwait(true);
@@ -276,7 +276,7 @@ public sealed class HealthViewModelTests
         CheckRowViewModel? Archives() => health.Checks.FirstOrDefault(c => c.Name == "health:archives");
         await Ui.Until(() => Archives()?.Findings.Count == 1, "the archive's finding", () => health.Message ?? "").ConfigureAwait(true);
 
-        (Archives()!.Glyph, Archives()!.Text).ShouldBe(("⚠", "0 archives load; some in the data folder do not."));
+        (Archives()!.Glyph, Archives()!.Text).ShouldBe(("⚠", "0 archives load, but some archives in the data folder do not."));
         Archives()!.Findings.Select(f => (f.Finding.Code, f.Text, f.SubjectList)).ShouldBe([
             ("NoPlugin", "Orphan.bsa is not loaded: no active plugin is named after it and no INI lists it, so the game never reads its files.", "Orphan.bsa")]);
     });
@@ -322,8 +322,8 @@ public sealed class HealthViewModelTests
         await Ui.Until(() => Dirty()!.Findings is [{ Finding.Code: "SameAsMaster" }], "the full comparison", () => health.Message ?? "").ConfigureAwait(true);
         var full = Dirty()!.Findings.ShouldHaveSingleItem();
         (full.SubjectList, full.Text).ShouldBe(("Patch.esp\nFancy",
-            "Patch.esp has records identical to master (1), which revert changes from plugins loading between it and those masters. Cleaning the plugin in xEdit removes them."));
-        Dirty()!.Text.ShouldBe("Some plugins have deleted or identical records. Records were compared with each plugin's last master that has them.");
+            "Patch.esp has records identical to master (1). They revert changes from plugins that load between the master and Patch.esp. Cleaning the plugin in xEdit removes them."));
+        Dirty()!.Text.ShouldBe("Some plugins have deleted records or ITMs. Records were compared with each plugin's last master that has them.");
     });
 
     [Fact]
@@ -339,7 +339,7 @@ public sealed class HealthViewModelTests
 
         var row = Frameworks()!.Findings.ShouldHaveSingleItem();
         (row.Finding.Code, row.SubjectList).ShouldBe(("RulesWithoutFramework", "Armory_KID.ini"));
-        row.Text.ShouldEndWith("rules are installed (1), but SKSE/Plugins/po3_KeywordItemDistributor.dll is not, so the game never applies them.", Case.Sensitive);
+        row.Text.ShouldEndWith("rules are installed (1) but have no effect, because SKSE/Plugins/po3_KeywordItemDistributor.dll is not installed.", Case.Sensitive);
     });
 
     [Fact]
@@ -379,7 +379,7 @@ public sealed class HealthViewModelTests
         var health = project.Health;
         CheckRowViewModel? Stale() => health.Checks.FirstOrDefault(c => c.Name == "health:stale");
         await Ui.Until(() => Stale() is { Findings.Count: 0 }, "the fresh layer read", () => $"{health.Message}; {Stale()?.Text}").ConfigureAwait(true);
-        Stale()!.Text.ShouldBe("Every layer a generator or tool made is up to date.");
+        Stale()!.Text.ShouldBe("Every generator and tool layer is up to date.");
 
         var plugin = game.Tree.Path("MO2/mods/Armory/Armory.esp");
         File.SetLastWriteTimeUtc(plugin, File.GetLastWriteTimeUtc(plugin).AddMinutes(1));
@@ -467,7 +467,7 @@ public sealed class HealthViewModelTests
 
         Built()!.Findings.Select(f => (f.Finding.Code, f.SubjectList, f.Text, f.Finding.Action)).ShouldBe([
             ("MeshMissing", "Output", "1 BodySlide outfits have no built mesh in any mod, so they are invisible in game: Boots.", new AddToolLayer(Contract.Projects.ToolKind.BodySlide)),
-            ("Leftovers", "Output\nmeshes/old_0.nif", "1 meshes in Output are built by no BodySlide outfit: meshes/old_0.nif.", null)]);
+            ("Leftovers", "Output\nmeshes/old_0.nif", "1 meshes in Output are not built by any BodySlide outfit: meshes/old_0.nif.", null)]);
     });
 
     [Fact]

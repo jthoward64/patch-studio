@@ -40,16 +40,16 @@
     <value>traduit différemment par {0}, que des plugins SKSE lisent eux-mêmes dans un ordre inconnu ici</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>des filtres que PatchStudio n'évalue pas ({0}), la ligne ne cible donc aucun enregistrement qui en dépend</value>
+    <value>des filtres non pris en charge ({0}) ; la ligne n'est pas appliquée aux enregistrements pour lesquels le résultat en dépend</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
     <value>des actions que PatchStudio n'applique pas ({0})</value>
   </data>
   <data name="WriterSwitchOff" xml:space="preserve">
-    <value>{0} : {1} n'est pas activé dans {2}, donc {3} ignore ce dossier</value>
+    <value>{0} : {3} ignore ce dossier, car {1} est désactivé dans {2}</value>
   </data>
   <data name="WriterFeatureOff" xml:space="preserve">
-    <value>{0} : [Features] {1} n'est pas activé dans {2}, donc {3} n'applique pas ce dossier</value>
+    <value>{0} : {3} n'applique pas ce dossier, car [Features] {1} est désactivé dans {2}</value>
   </data>
   <data name="ReasonAlso" xml:space="preserve">
     <value>{0} (aussi : {1})</value>
@@ -358,7 +358,7 @@
     <value>Fallout 4</value>
   </data>
   <data name="MeshShapeLearned" xml:space="preserve">
-    <value>appris des tenues étiquetées : {0} probable</value>
+    <value>{0} probable, d'après les tenues étiquetées</value>
   </data>
   <data name="TypeMeshShape" xml:space="preserve">
     <value>Forme du maillage</value>

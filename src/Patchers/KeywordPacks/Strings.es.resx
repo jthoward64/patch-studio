@@ -46,7 +46,7 @@
     <value>Solución contra la calvicie</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle oculta la prenda de cabeza de este personaje en lugar de quitársela, para pelo llevado como peluca</value>
+    <value>Helmet Toggle oculta la prenda de cabeza de este PNJ en lugar de quitársela. Úsalo para los PNJ cuyo pelo es una peluca</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Sin encantar</value>

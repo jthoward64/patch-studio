@@ -49,7 +49,7 @@
     <value>秃头规避</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle 隐藏此角色的头饰而不是摘下，适用于作为假发佩戴的头发</value>
+    <value>Helmet Toggle 会隐藏此 NPC 的头饰而不是将其卸下。适用于头发是假发的 NPC</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>未附魔</value>

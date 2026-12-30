@@ -106,13 +106,13 @@
     <value>Стиль</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>*Удалено в AND 4* Не запускает проверку AND при надевании или снятии</value>
+    <value>*Удалено в AND 4* Надевание или снятие этого предмета не запускает проверку AND</value>
   </data>
   <data name="NoteClothingUnderwear" xml:space="preserve">
-    <value>Помечает предмет как бельё: без надетой одежды на тело PASH читает его ключевые слова UW. PASH видит его, только если плагин определяет ключевое слово.</value>
+    <value>Бельё. Если плагин определяет это ключевое слово, PASH читает ключевые слова UW предмета, когда на теле нет одежды.</value>
   </data>
   <data name="NoteAndNearlyNaked" xml:space="preserve">
-    <value>Почти ничего не закрывает: лишь не даёт считаться полностью голым.</value>
+    <value>Почти ничего не закрывает, но персонаж не считается полностью голым.</value>
   </data>
   <data name="NoteAndChestCurtain" xml:space="preserve">
     <value>Ткань на груди, которая может сползти (SMP). Без ключевого слова риска для груди всегда считается открытой.</value>

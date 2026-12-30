@@ -65,13 +65,13 @@ public sealed class ChangeTextTests
             words[every[13]].ShouldBe("Add to Factions: Guild at rank 2");
             words[every[15]].ShouldBe("Outfit: Rags|NONE (not simulated)");
             words[every[18]].ShouldBe("Give 2 × Iron Sword");
-            words[new RemoveItem(Sword, 5, null, 2, 2)].ShouldBe("Take out Iron Sword (Level at least 5, Count is 2)");
-            words[new RemoveItem(Sword, First: true)].ShouldBe("Take out Iron Sword (first entry)");
+            words[new RemoveItem(Sword, 5, null, 2, 2)].ShouldBe("Remove Iron Sword (Level at least 5, Count is 2)");
+            words[new RemoveItem(Sword, First: true)].ShouldBe("Remove Iron Sword (first entry)");
             words[new ClearItems()].ShouldBe($"Entries: {Strings.EditLinkNone}");
             ChangeText.Of(new DistributeItem(Sword, 3, 1, Once: true, ChanceNone: 25), _ => "Iron Sword").ShouldBe("Give if missing 1 × Iron Sword from level 3, 25% chance of none");
             words[new SwapObjectModPropertyForm(Sword, Guild)].ShouldBe("Swap property form Iron Sword → Guild");
             words[new ReplaceLinks(Sword, Guild)].ShouldBe("Replace links Iron Sword → Guild");
-            words[new RemoveFromFormList(Sword)].ShouldBe("Take out Iron Sword");
+            words[new RemoveFromFormList(Sword)].ShouldBe("Remove Iron Sword");
             words[new SetIngredient(Sword, 3)].ShouldBe("Recipe takes 3 × Iron Sword");
             words[new RemoveIngredient(Sword)].ShouldBe("Remove recipe item Iron Sword");
             words[new AddCondition(new RecordCondition("GetGlobalValue", Sword, "GreaterThanOrEqualTo", null, Guild, Or: true), First: true)]

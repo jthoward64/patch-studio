@@ -370,7 +370,7 @@
     <value>Даётся в игре: {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>Задано порядком загрузки, поэтому проект не может это убрать</value>
+    <value>Особенности, заданные порядком загрузки игры, нельзя убрать</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Даётся в игре: {0}, {1}, из {2}</value>
@@ -709,7 +709,7 @@
     <value>Проект изменён на диске</value>
   </data>
   <data name="OverwriteMessage" xml:space="preserve">
-    <value>После открытия или сохранения здесь {0} был сохранён в другом окне или изменён другой программой. При перезаписи эти изменения будут потеряны.</value>
+    <value>С тех пор как вы открыли или сохранили {0} здесь, его изменило другое окно или другая программа. При перезаписи эти изменения будут потеряны.</value>
   </data>
   <data name="OverwriteConfirm" xml:space="preserve">
     <value>_Перезаписать</value>
@@ -775,7 +775,7 @@
     <value>Выберите изменения для импорта</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>Выберите изменения для импорта. Файл, импортированный частично, продолжает работать в редакторе, поэтому его импортированные изменения применяются дважды, если проект не загружает только plugin.</value>
+    <value>Выберите изменения для импорта. Если импортировать только часть изменений файла, импортированные изменения применятся дважды, если в проекте не включена загрузка только plugin.</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>Изменения</value>
@@ -808,34 +808,34 @@
     <value>Импорт выбора NPC</value>
   </data>
   <data name="NpcChoicesReading" xml:space="preserve">
-    <value>Чтение файла и лиц из списка модов…</value>
+    <value>Чтение файла и лиц NPC из списка модов…</value>
   </data>
   <data name="NpcChoicesUnknown" xml:space="preserve">
-    <value>Этот файл не является ни профилем EasyNPC, ни файлом настроек, экспорта выбора или токена NPC Plugin Chooser 2.</value>
+    <value>Этот файл не является профилем EasyNPC, а также не является файлом настроек, файлом Export Choices или токеном из NPC Plugin Chooser 2.</value>
   </data>
   <data name="NpcChoicesFound" xml:space="preserve">
-    <value>{0} выбирает лица для NPC: {1}; можно взять: {2}.</value>
+    <value>{0} выбирает лица для NPC: {1}; можно импортировать: {2}.</value>
   </data>
   <data name="NpcChoicesOtherDefaults" xml:space="preserve">
-    <value>{0} берёт остальное у NPC (их {1}) из plugin, который не побеждает в порядке загрузки. Слой «Внешность NPC» выбирает только лица, поэтому остальное следует порядку загрузки.</value>
+    <value>Для части NPC ({1}) {0} берёт всё, кроме лица, из plugin, который не побеждает в порядке загрузки. Слой «Внешность NPC» выбирает только лица, поэтому всё остальное у этих NPC будет взято из побеждающего plugin.</value>
   </data>
   <data name="NpcChoicesHint" xml:space="preserve">
-    <value>Импорт добавляет новый слой «Внешность NPC» с этими лицами одним отменяемым шагом; соберите его, чтобы создать их.</value>
+    <value>Импорт добавляет новый слой «Внешность NPC» с этими лицами; его можно отменить одним шагом. Чтобы создать лица, соберите слой.</value>
   </data>
   <data name="NpcChoicesLayer" xml:space="preserve">
     <value>Внешность NPC ({0})</value>
   </data>
   <data name="NpcChoicesImported" xml:space="preserve">
-    <value>Добавлен слой {0}, выбирающий лица для NPC: {1}.</value>
+    <value>Добавлен слой {0} с лицами для NPC: {1}.</value>
   </data>
   <data name="NpcChoicesNoNpc" xml:space="preserve">
     <value>{0}: нет в порядке загрузки</value>
   </data>
   <data name="NpcChoicesNoFace" xml:space="preserve">
-    <value>{0}: в {1} нет собственного лица</value>
+    <value>{0}: в {1} нет лица для этого NPC</value>
   </data>
   <data name="NpcChoicesNoFaceGen" xml:space="preserve">
-    <value>{0}: в {1} нет FaceGen для него; взято с FaceGen из plugin</value>
+    <value>{0}: в {1} нет FaceGen для этого NPC; вместо него используется FaceGen из plugin</value>
   </data>
   <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
     <value>EasyNPC</value>
@@ -862,7 +862,7 @@
     <value>{0} не читает из него правил в этом порядке загрузки</value>
   </data>
   <data name="RuleImportFrameworkDecides" xml:space="preserve">
-    <value>Некоторые строки делают то, что может определить только фреймворк, например зависят от вероятности или фильтра, сохранённого как есть</value>
+    <value>Некоторые строки зависят от работы фреймворка в игре: например, в них есть вероятность или фильтр, который PatchStudio не может вычислить</value>
   </data>
   <data name="RuleImportUnreproducible" xml:space="preserve">
     <value>Некоторые строки невозможно воспроизвести</value>
@@ -886,7 +886,7 @@
     <value>Импорт правил из папки</value>
   </data>
   <data name="RuleFolderHelpText" xml:space="preserve">
-    <value>Выберите верхнюю папку mod, устроенную так, как она лежала бы в Data, с папками вроде SKSE или meshes и файлами вроде *_KID.ini. Каждый framework читает свои правила там, где ищет их в игре, поэтому во вложенной папке, например SKSE/Plugins/SkyPatcher/armor, их не найти.</value>
+    <value>Выберите папку мода с такой же структурой, как у папки данных. PatchStudio ищет правила каждого framework в той папке, из которой он читает их в игре, поэтому правила в других папках не будут найдены.</value>
   </data>
   <data name="RuleFolderHelpChoose" xml:space="preserve">
     <value>_Выбрать папку…</value>
@@ -964,7 +964,7 @@
     <value>Импорт из {0}</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>Импортированные изменения становятся собственными правками проекта и отменяются одним шагом. Mod продолжает применять свою копию в игре, пока его не отключат.</value>
+    <value>Изменения импортируются как правки и отменяются одним шагом. Исходный мод продолжает действовать, пока его не отключат в менеджере модов.</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
     <value>Импортировано правок: {0}.</value>
@@ -1012,7 +1012,7 @@
     <value>Сохранено как есть, не редактируется:</value>
   </data>
   <data name="ImportHint" xml:space="preserve">
-    <value>Каждая запись, которую переопределяет plugin, становится правками относительно версии перед ней в порядке загрузки.</value>
+    <value>Каждая запись, которую переопределяет plugin, сравнивается с предыдущей версией в порядке загрузки, и различия импортируются как правки.</value>
   </data>
   <data name="PanelRecords" xml:space="preserve">
     <value>Записи</value>
@@ -1075,7 +1075,7 @@
     <value>Ни один меш не отрисовывает эту запись.</value>
   </data>
   <data name="ModelTextureMissing" xml:space="preserve">
-    <value>Нет в папке данных.</value>
+    <value>Файл не найден в папке данных.</value>
   </data>
   <data name="PanelTexture" xml:space="preserve">
     <value>Текстура</value>
@@ -1138,7 +1138,7 @@
     <value>Наряд</value>
   </data>
   <data name="OutfitViewTip" xml:space="preserve">
-    <value>Указать, что представляют собой выбранные наряды, сразу во всех установленных словарях нарядов</value>
+    <value>Описать наряд один раз, чтобы задать его ключевые слова во всех установленных словарях нарядов</value>
   </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>Ни один установленный словарь нарядов не относится к выбранным записям.</value>
@@ -1213,7 +1213,7 @@
     <value>Прозрачная одежда, почти как без неё</value>
   </data>
   <data name="PresetStateTipLookCurtain" xml:space="preserve">
-    <value>Занавес на почти голом теле; без белья засвечивает</value>
+    <value>Занавес на голом теле; без белья может засвечивать</value>
   </data>
   <data name="PresetStateTipRubber" xml:space="preserve">
     <value>Облегающая резина или латекс</value>
@@ -1537,7 +1537,7 @@
     <value>Нет</value>
   </data>
   <data name="PresetsHelp" xml:space="preserve">
-    <value>Набор задаёт каждую часть как указано и снимает то, что проект поставил на неё раньше; части, оставленные как есть, не меняются. Ключевые слова, которые дают сами плагины, остаются.</value>
+    <value>Набор заменяет текущий выбор для тех особенностей, которые он задаёт. Остальные особенности не меняются.</value>
   </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>Нет в этом проекте: {0}</value>
@@ -1579,7 +1579,7 @@
     <value>_Заблокировать</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
-    <value>Показывать эту запись, даже когда выбрана другая</value>
+    <value>Продолжать показывать эту запись, когда выбрана другая</value>
   </data>
   <data name="TextureChoice" xml:space="preserve">
     <value>Текстура для просмотра</value>
@@ -1672,7 +1672,7 @@
     <value>Удалить то, что PatchStudio построил по вашим спискам модов, например измерения формы мешей; строится заново при необходимости</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
-    <value>Файлов используется и сохранено: {0}</value>
+    <value>Не удалось удалить файлы, так как они используются: {0}</value>
   </data>
   <data name="SexMale" xml:space="preserve">
     <value>Мужской</value>
@@ -1720,16 +1720,16 @@
     <value>Требовать совпадения текстур</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Считать записи построенными из одних мешей, только если совпадают и их замены текстур</value>
+    <value>Считать меши одинаковыми, только если совпадают и их замены текстур</value>
   </data>
   <data name="RecordsPossible" xml:space="preserve">
     <value>(возможно)</value>
   </data>
   <data name="RecordsPossibleTip" xml:space="preserve">
-    <value>Соответствие фильтрам игра определяет случайно</value>
+    <value>Подходит ли эта запись под фильтры, игра решает случайным образом</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
-    <value>В plugin: {0}</value>
+    <value>Имя в plugin: {0}</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
     <value>Показать только записи с этими мешами</value>
@@ -1741,7 +1741,7 @@
     <value>Показать только комплекты этой брони</value>
   </data>
   <data name="RecordsSameSetTip" xml:space="preserve">
-    <value>Показать только броню того же мода, сделанную для ношения с выбранной</value>
+    <value>Показать только броню из того же мода, которую носят вместе с выбранной</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Флаг</value>
@@ -1831,16 +1831,16 @@
     <value>_Пометить эти записи как подозрительные</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
-    <value>Не изменено в {0}: ни один установленный framework не может записать там это изменение</value>
+    <value>Не изменено в {0}: установленные framework не поддерживают это изменение</value>
   </data>
   <data name="EditSkippedMore" xml:space="preserve">
     <value>{0} и ещё {1}</value>
   </data>
   <data name="TraitsMissing" xml:space="preserve">
-    <value>Требуется {0}, который не установлен: пока его нет, в игре это ничего не делает</value>
+    <value>Требуется {0}, который не установлен; без него не действует в игре</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>Plugin требует {0} как master, который не установлен, поэтому он не загрузится. Файлы конфигурации пропускают всё, что из него взято.</value>
+    <value>Plugin не загрузится, так как не хватает master: {0}. Файлы конфигурации пропускают всё, что взято из этих plugin.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Отмена</value>
@@ -1852,7 +1852,7 @@
     <value>Создать наряды…</value>
   </data>
   <data name="RecordsCreateOutfitsTip" xml:space="preserve">
-    <value>Предложить целые наряды из комплектов выбранной брони</value>
+    <value>Предложить полные наряды на основе комплектов, в которые входит выбранная броня</value>
   </data>
   <data name="CreateOutfitsTitle" xml:space="preserve">
     <value>Создание нарядов</value>
@@ -1876,28 +1876,28 @@
     <value>Часть</value>
   </data>
   <data name="CreateOutfitsFilledTip" xml:space="preserve">
-    <value>*Из другой брони мода* В комплекте нет части для этого места</value>
+    <value>*Из другой брони мода* В комплекте нет вещи для этой части наряда</value>
   </data>
   <data name="CreateOutfitsMixed" xml:space="preserve">
     <value>С частями из другой брони мода</value>
   </data>
   <data name="CreateOutfitsEmpty" xml:space="preserve">
-    <value>Из этой брони нельзя составить наряд: она не входит ни в один комплект</value>
+    <value>Из этой брони нельзя составить наряд, так как она не входит ни в один комплект</value>
   </data>
   <data name="CreateOutfitsHint" xml:space="preserve">
-    <value>Каждый принятый наряд становится собственной записью Outfit проекта, которую никто не носит, пока её не раздадут</value>
+    <value>Каждый выбранный наряд добавляется в проект как новая запись Outfit. NPC не будут его носить, пока вы его не распределите</value>
   </data>
   <data name="CreateOutfitsCreate" xml:space="preserve">
     <value>_Создать</value>
   </data>
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
-    <value>Этот Editor ID уже у другого принятого наряда</value>
+    <value>Этот Editor ID уже есть у другого выбранного наряда</value>
   </data>
   <data name="CreateOutfitsHelmet" xml:space="preserve">
     <value>Шлем</value>
   </data>
   <data name="CreateOutfitsHelmetTip" xml:space="preserve">
-    <value>Как носится шлем: иногда, всегда, или всегда, а наряд без него берётся отдельным</value>
+    <value>Выберите, будет ли шлем входить в наряд иногда или всегда, либо создайте отдельные наряды со шлемом и без него</value>
   </data>
   <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
     <value>Иногда</value>
@@ -1915,19 +1915,19 @@
     <value>Шанс ничего должен быть целым числом от 0 до 100</value>
   </data>
   <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
-    <value>Отметьте хотя бы одну часть для роли самой брони</value>
+    <value>Выберите хотя бы одну часть в списке, где есть броня, на которой основан этот наряд</value>
   </data>
   <data name="CreateOutfitsJoin" xml:space="preserve">
-    <value>_Объединить взятые наряды по уровню</value>
+    <value>_Объединить выбранные наряды по уровню</value>
   </data>
   <data name="CreateOutfitsJoinTip" xml:space="preserve">
-    <value>Создать наряд, выбирающий один из взятых по уровню, каждый с уровня рядом с ним</value>
+    <value>Создать один наряд, который выбирает один из отмеченных нарядов по уровню, указанному рядом с каждым</value>
   </data>
   <data name="CreateOutfitsLevelTip" xml:space="preserve">
-    <value>Уровень, с которого этот наряд выбирается при объединении, предложенный по тому, где раздаются его части</value>
+    <value>Уровень, с которого объединённый наряд начинает выбирать этот. Предложенный уровень основан на том, где распределяются части наряда</value>
   </data>
   <data name="CreateOutfitsNameClash" xml:space="preserve">
-    <value>{0} уже является ID редактора другой записи</value>
+    <value>Editor ID {0} уже есть у другой записи</value>
   </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
@@ -1990,7 +1990,7 @@
     <value>шанс {0}%</value>
   </data>
   <data name="ReferencesFallback" xml:space="preserve">
-    <value>если не действует ни одна из предыдущих строк</value>
+    <value>если не подходит ни одна строка выше</value>
   </data>
   <data name="ReferencesUnchanged" xml:space="preserve">
     <value>Без изменений</value>
@@ -2404,7 +2404,7 @@
     <value>Определить в редакторе нельзя</value>
   </data>
   <data name="RulesNoChange" xml:space="preserve">
-    <value>Здесь ничего не меняет</value>
+    <value>Ничего не меняет</value>
   </data>
   <data name="RulesRecords" xml:space="preserve">
     <value>Записей: {0} из {1}</value>
@@ -2452,7 +2452,7 @@
     <value>Правила не установлены</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Убрать правки, сделанные вручную, у выбранных записей; изменения от особенностей и patcher остаются</value>
+    <value>Убрать у выбранных записей правки, сделанные вручную</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
     <value>Принять неконфликтующие предложения для выбранных записей и те, что из них следуют</value>
@@ -2533,7 +2533,7 @@
     <value>Убрать</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Правки выбранных записей: ваши, из особенностей и те, что framework вносят в игре</value>
+    <value>Показать правки выбранных записей: ручные, из особенностей и те, что framework вносят в игре</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>_Применить</value>
@@ -2614,10 +2614,10 @@
     <value>{0}: plugin не может переопределять записи {1}, поэтому её правки не экспортируются</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}: эта новая запись не записана, поэтому ссылки на неё очищены</value>
+    <value>{0}: эту новую запись не удалось записать, поэтому ссылки на неё очищены</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0}: не записан, так как на его месте файл, записанный не PatchStudio; выберите другую выходную папку или имя</value>
+    <value>{0}: не записан, так как там уже есть файл, записанный не PatchStudio; выберите другую выходную папку или имя</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
     <value>Не удалось записать {0} как текст Spriggit: {1}</value>
@@ -2632,13 +2632,13 @@
     <value>{0}: сбой: {1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>Правило для записей ({0}): записывается по одной записи, так как его правки идут в {1}; записи, добавленные позже, его не получат</value>
+    <value>Правило, под которое подходят записи ({0}): записывается в {1} отдельно для каждой записи; к записям, добавленным позже, не применяется</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>Правило для записей ({0}): записывается в {1} как записи, которые подходят сейчас; записи, добавленные позже, его не получат</value>
+    <value>Правило, под которое подходят записи ({0}): записывается в {1} только для записей, подходящих сейчас; к записям, добавленным позже, не применяется</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>Правило для записей ({0}): записывается в {1} по одной записи, так как {2}; записи, добавленные позже, его не получат</value>
+    <value>Правило, под которое подходят записи ({0}): записывается в {1} отдельно для каждой записи ({2}); к записям, добавленным позже, не применяется</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
     <value>его фильтр охватывает больше одного типа записей</value>
@@ -2647,10 +2647,10 @@
     <value>оно меняет каждую запись по-своему</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0} не может записать его фильтр или изменения</value>
+    <value>{0} не может записать фильтр или изменения правила</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>в игре оно подошло бы к записям: {0}, а не {1}, так как {2} читает его фильтр иначе или оно проверяет изменения, которые вовремя вносит только plugin</value>
+    <value>в игре одно общее правило подошло бы к другому числу записей ({0} вместо {1}), так как {2} читает фильтр иначе или фильтр проверяет изменения, которые успевают примениться, только если они в plugin</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Особенность {0}: не найдена; возможно, её patcher выключен или больше её не предлагает</value>
@@ -2707,7 +2707,7 @@
     <value>{0}: нет допустимой версии; возможно, файл повреждён</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0}: создан более новой версией PatchStudio, поэтому не перезаписывается; обновите PatchStudio или сохраните в другое место</value>
+    <value>{0}: не перезаписан, так как сохранён более новой версией PatchStudio. Обновите PatchStudio или сохраните в другое место</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
     <value>{0}: не удаётся прочитать модлист проекта; возможно, файл повреждён</value>
@@ -3064,7 +3064,7 @@
     <value>Записи</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>Что в итоге есть у NPC в игре и что им это дало. Изменения здесь попадают в проект.</value>
+    <value>Итоговые фракции, перки, заклинания, инвентарь и наряды выбранных NPC в игре и откуда взято каждое из них. Изменения, сделанные здесь, сохраняются в проекте.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Инвентарь</value>
@@ -3202,16 +3202,16 @@
     <value>{0} (носят {1})</value>
   </data>
   <data name="DistributeSuggestedJoinTip" xml:space="preserve">
-    <value>Изменяет {0}: он будет содержать один уровневый список, выбирающий его собственные вещи или вещи этого комплекта, и его носители наденут одно из двух</value>
+    <value>Изменяет {0} так, что его носители получают либо его собственные вещи, либо вещи этого наряда; выбирает уровневый список</value>
   </data>
   <data name="DistributeSuggestedWearTip" xml:space="preserve">
-    <value>Участники носят похожие комплекты: {0}</value>
+    <value>NPC из этой группы носят похожие наряды: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>Добавить в списки добычи…</value>
   </data>
   <data name="RecordsAddToLootListsTip" xml:space="preserve">
-    <value>Поместить выбранные предметы в новый уровневый список, добавляемый в отмеченные общие списки добычи</value>
+    <value>Создать уровневый список из выбранных предметов и добавить его в отмеченные общие списки добычи</value>
   </data>
   <data name="AddToLootListsTitle" xml:space="preserve">
     <value>Добавить в списки добычи</value>
@@ -3220,10 +3220,10 @@
     <value>Чтение списков добычи…</value>
   </data>
   <data name="AddToLootListsEmpty" xml:space="preserve">
-    <value>Ни один уровневый список не содержит списков предметов этого типа</value>
+    <value>Ни один уровневый список не содержит других уровневых списков с предметами этого типа</value>
   </data>
   <data name="AddToLootListsLevelTip" xml:space="preserve">
-    <value>Уровень, на котором новый список добавляется в каждый отмеченный список добычи; предметы в нём на уровне 1</value>
+    <value>Уровень, на котором новый список добавляется в каждый отмеченный список добычи. Предметы внутри нового списка имеют уровень 1</value>
   </data>
   <data name="AddToLootListsList" xml:space="preserve">
     <value>Список добычи</value>
@@ -3232,10 +3232,10 @@
     <value>Моды</value>
   </data>
   <data name="AddToLootListsModsTip" xml:space="preserve">
-    <value>Сколько плагинов, кроме его собственного, добавляют в список записи</value>
+    <value>Сколько plugin добавляют записи в этот список, не считая того, в котором он создан</value>
   </data>
   <data name="AddToLootListsHint" xml:space="preserve">
-    <value>Новый список является собственным уровневым списком проекта с предметами на уровне 1 и попадает по разу в каждый отмеченный список</value>
+    <value>Создаёт в проекте уровневый список с выбранными предметами на уровне 1 и добавляет его по одному разу в каждый отмеченный список добычи</value>
   </data>
   <data name="AddToLootListsAdd" xml:space="preserve">
     <value>_Добавить</value>
@@ -3247,7 +3247,7 @@
     <value>Запись</value>
   </data>
   <data name="PreviewRecordDescription" xml:space="preserve">
-    <value>Запись в том виде, в каком её оставляют плагины, фреймворки времени выполнения и Правки проекта</value>
+    <value>Значения записи после применения plugin, фреймворков времени выполнения и правок проекта</value>
   </data>
   <data name="PreviewRecordType" xml:space="preserve">
     <value>Тип записи</value>
@@ -3304,10 +3304,10 @@
     <value>{0} (удалено)</value>
   </data>
   <data name="ProblemRuleReadsDifferently" xml:space="preserve">
-    <value>Правило для записей ({0}): {1} читает его иначе, поэтому сейчас оно подходит к тем же записям, но может не подойти к добавленным позже</value>
+    <value>Правило, под которое подходят записи ({0}): {1} читает фильтр иначе; сейчас подходят те же записи, но среди добавленных позже могут подойти другие</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>Измерения формы мешей неполны для записей, которые используют эти меши. У записей, чей собственный меш не прочитался, нет предложений по форме меша.</value>
+    <value>Эти меши не удалось прочитать, поэтому измерения формы меша неполны для записей, которые их используют. Для записей, чей собственный меш не прочитался, нет предложений по форме меша.</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>Результаты запуска рецептов</value>
@@ -3445,7 +3445,7 @@
     <value>Благодарности</value>
   </data>
   <data name="AboutThanksIntro" xml:space="preserve">
-    <value>Программы, которые запускает PatchStudio, а также моды и скрипты, правилам которых он следует. Ничего из этого в него не входит.</value>
+    <value>Программы, которые запускает PatchStudio, а также моды и скрипты, правилам которых он следует. Ничто из этого не входит в состав PatchStudio.</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Укажите Editor ID</value>
@@ -3634,16 +3634,16 @@
     <value>В этой папке есть файлы, записанные не PatchStudio. Выберите пустую папку или папку, в которую PatchStudio уже экспортировал.</value>
   </data>
   <data name="ExportFolderOther" xml:space="preserve">
-    <value>В эту папку последним был экспортирован другой проект. При экспорте его файлы будут заменены.</value>
+    <value>В эту папку последним был экспортирован другой проект. При экспорте файлы того проекта будут заменены.</value>
   </data>
   <data name="ExportFolderOtherBuilt" xml:space="preserve">
-    <value>В эту папку последним был экспортирован другой проект, и единственная копия его собранных файлов хранится здесь. При экспорте его файлы будут заменены, а собранные удалены.</value>
+    <value>В эту папку последним был экспортирован другой проект, и здесь хранится единственная копия его собранных файлов. При экспорте экспортированные файлы того проекта будут заменены, а собранные удалены.</value>
   </data>
   <data name="ExportFolderUnreadable" xml:space="preserve">
     <value>Не удалось проверить эту папку, выберите другую: {0}</value>
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
-    <value>{0}: ничего не экспортировано, так как в папке есть файлы, записанные не PatchStudio; выберите пустую папку или папку, в которую PatchStudio уже экспортировал</value>
+    <value>{0}: ничего не экспортировано, так как в папке есть файлы, записанные не PatchStudio; выберите пустую папку или папку прежнего экспорта</value>
   </data>
   <data name="RecordsFilters" xml:space="preserve">
     <value>Фильтры</value>
@@ -3673,7 +3673,7 @@
     <value>{0}, исключено</value>
   </data>
   <data name="FacetToggleTip" xml:space="preserve">
-    <value>Щёлкните, чтобы оставить записи с ним, и ещё раз, чтобы перестать</value>
+    <value>Щёлкните, чтобы отфильтровать, и ещё раз, чтобы снять фильтр</value>
   </data>
   <data name="FacetTraitsOf" xml:space="preserve">
     <value>Особенности {0}</value>
@@ -3841,7 +3841,7 @@
     <value>_Разделить на несколько plugin</value>
   </data>
   <data name="ExportNeedsPlugins" xml:space="preserve">
-    <value>Нужно {0} plugin: {1} master больше предела в {2}</value>
+    <value>Нужно plugin: {0}; число master ({1}) превышает предел для одного plugin ({2})</value>
   </data>
   <data name="ExportLightPlugins" xml:space="preserve">
     <value>Пометить как _лёгкие plugin</value>
@@ -3862,16 +3862,16 @@
     <value>Очистить правки</value>
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
-    <value>Убрать всё, что проект делает с этими записями; правила для многих записей остаются</value>
+    <value>Убрать правки, сделанные для этих записей по отдельности; правила, под фильтр которых они подходят, остаются</value>
   </data>
   <data name="RecordsClearEditsNone" xml:space="preserve">
-    <value>Ни одно правило проекта не называет эти записи</value>
+    <value>Ни одно правило проекта не относится к этим записям по отдельности</value>
   </data>
   <data name="RecordsClearEditsRunOnly" xml:space="preserve">
-    <value>Эти записи называют только слои, созданные запуском, а они меняются только при повторном запуске: {0}</value>
+    <value>Эти записи меняют только слои, созданные запуском. Чтобы изменить эти правки, запустите слои снова: {0}</value>
   </data>
   <data name="RecordsClearEditsKept" xml:space="preserve">
-    <value>Слои, созданные запуском, меняются только при повторном запуске, поэтому эти слои сохраняют свои правки этих записей: {0}</value>
+    <value>Правки из этих слоёв, созданных запуском, сохранятся: {0}</value>
   </data>
   <data name="RecordsClearEditsConfirm" xml:space="preserve">
     <value>_Очистить остальное</value>
@@ -3904,10 +3904,10 @@
     <value>Лиф и низ с голой кожей между ними, поверх ничего</value>
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
-    <value>Почти ничего не закрывает; лишь не даёт считаться полностью голым</value>
+    <value>Почти ничего не закрывает, но не даёт считать персонажа полностью голым</value>
   </data>
   <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
-    <value>Считается, что ничего не надето: Advanced Nudity Detection не учитывает вещь, и персонаж может считаться обнажённым</value>
+    <value>Считается, что ничего не надето: Advanced Nudity Detection не учитывает эту вещь</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>Закрывает всё тело, под ним ничего не видно</value>
@@ -3934,16 +3934,16 @@
     <value>Просвечивает с первого взгляда</value>
   </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
-    <value>Верхняя вещь на груди, которая ничего не скрывает, например портупея: грудь видна, но не топлес</value>
+    <value>Верхняя вещь на груди, которая ничего не скрывает, например портупея. Считается, что грудь видна, но это не топлес</value>
   </data>
   <data name="PresetStateTipBraNoCover" xml:space="preserve">
-    <value>Бюстгальтер, который ничего не скрывает, например с открытыми чашками: виден как бюстгальтер, грудь видна, но не топлес</value>
+    <value>Бюстгальтер, который ничего не скрывает, например с открытыми чашками. Считается бюстгальтером с видимой грудью, а не топлесом</value>
   </data>
   <data name="PresetStateTipBottomNoCover" xml:space="preserve">
-    <value>Верхняя вещь на бёдрах, которая ничего не скрывает, например один пояс: всё видно, но не без низа</value>
+    <value>Верхняя вещь на бёдрах, которая ничего не скрывает, например один пояс. Считается, что низ виден, но не отсутствует</value>
   </data>
   <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
-    <value>Трусики, которые ничего не скрывают, например с разрезом: видны как бельё, но не без низа</value>
+    <value>Трусики, которые ничего не скрывают, например с разрезом. Считаются бельём, а не отсутствием низа</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>Крошечный лиф, едва закрывающий соски</value>
@@ -3961,7 +3961,7 @@
     <value>Низ, сзади скроенный как стринги</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>До колен или ниже; закрывает как низ. Если есть разрезы, добавьте занавески с низким риском</value>
+    <value>До колен или ниже; считается, что низ закрыт. Если есть расходящиеся разрезы, добавьте занавесы с низким риском</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>Выше колен</value>
@@ -4183,7 +4183,7 @@
     <value>Блестящие</value>
   </data>
   <data name="PresetStateTipChestOnly" xml:space="preserve">
-    <value>Закрывает только грудь, остальное тело сверху открыто</value>
+    <value>Закрывает только грудь, остальная верхняя часть тела открыта</value>
   </data>
   <data name="PresetStateTipSmall" xml:space="preserve">
     <value>Почти не закрывает грудь</value>
@@ -4219,7 +4219,7 @@
     <value>Блестящий материал, например латекс или кожа</value>
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
-    <value>По занимаемым слотам; ничего не записывается, пока вы это не выберете</value>
+    <value>Предложено по слотам тела, которые занимает предмет. Не записывается, пока вы это не выберете</value>
   </data>
   <data name="ApplySuggestionsName" xml:space="preserve">
     <value>Применить предложения</value>
@@ -4243,7 +4243,7 @@
     <value>Копировать с записей с теми же мешами</value>
   </data>
   <data name="MeshSiblingsDescription" xml:space="preserve">
-    <value>Особенности нарядов, которые проект дал другим записям с теми же мешами, где они совпадают</value>
+    <value>Копирует особенности наряда из других записей проекта с теми же мешами</value>
   </data>
   <data name="MeshSiblingsRecipe" xml:space="preserve">
     <value>Особенности нарядов с записей с теми же мешами</value>
@@ -4252,7 +4252,7 @@
     <value>Записей с теми же мешами, у которых оно есть: {0}</value>
   </data>
   <data name="MeshSiblingsDisagree" xml:space="preserve">
-    <value>{0}; расходятся в: {1}</value>
+    <value>{0}; у записей с теми же мешами различаются значения: {1}</value>
   </data>
   <data name="RecordsReplaceLinks" xml:space="preserve">
     <value>Заменить связи…</value>
@@ -4285,7 +4285,7 @@
     <value>Какие записи, связанные с {0}, должны быть связаны с другой записью вместо неё?</value>
   </data>
   <data name="ReplaceScopeBased" xml:space="preserve">
-    <value>Записи и её размещённые ссылки ({0})</value>
+    <value>Записи и ссылки, которые размещают её в мире ({0})</value>
   </data>
   <data name="ReplaceScopeEverything" xml:space="preserve">
     <value>Всё, что с ней связано, включая все размещённые ссылки ({0})</value>
@@ -4297,7 +4297,7 @@
     <value>Эти записи могут по-прежнему быть связаны с {0}:</value>
   </data>
   <data name="ReplaceLinksSkipped" xml:space="preserve">
-    <value>{0}: связь не может содержать {1}, или ни один установленный формат не может записать изменение</value>
+    <value>{0}: эта ссылка не может указывать на {1}, или ни один установленный формат не может записать изменение</value>
   </data>
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0}: не удалось прочитать: {1}</value>
@@ -4360,7 +4360,7 @@
     <value>{0}: папка проекта не найдена; ничего не сохранено</value>
   </data>
   <data name="ProblemProjectFilesChanged" xml:space="preserve">
-    <value>{0}: файл изменён извне после открытия или сохранения здесь; ничего не сохранено</value>
+    <value>{0}: файл изменился на диске с тех пор, как вы открыли или последний раз сохранили проект здесь; ничего не сохранено</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Сохраняемые шаги отмены</value>
@@ -4369,10 +4369,10 @@
     <value>*Со следующего открытого проекта.* Сверх этого числа самый старый шаг больше нельзя отменить</value>
   </data>
   <data name="ProblemPluginsAfterProject" xml:space="preserve">
-    <value>{0} загружается раньше {1}, которые перекрывают его в игре там, где меняют те же записи; переместите его в конец порядка загрузки</value>
+    <value>Plugin, которые загружаются после {0}, могут его переопределить: {1}. Переместите {0} в конец порядка загрузки</value>
   </data>
   <data name="ProblemLayerCannotExpress" xml:space="preserve">
-    <value>Слой {0}: правок, которые {2} не может записать, {1}; они не попадают в экспорт</value>
+    <value>Слой {0}: часть правок ({1}) не будет экспортирована, так как {2} не может их записать</value>
   </data>
   <data name="LayerOfferTitle" xml:space="preserve">
     <value>Выбор слоя</value>
@@ -4390,7 +4390,7 @@
     <value>Удалить запись</value>
   </data>
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
-    <value>Убрать из активного слоя созданные проектом записи вместе с его правилами только для них</value>
+    <value>Удалить из активного слоя созданные записи вместе с правилами, которые относятся только к ним</value>
   </data>
   <data name="PanelLayers" xml:space="preserve">
     <value>Слои</value>
@@ -4492,7 +4492,7 @@
     <value>_Изменить тип</value>
   </data>
   <data name="LayersRetypeIntro" xml:space="preserve">
-    <value>{0} не может вместить весь этот слой, поэтому {1} правил и {2} создаваемых им записей перейдут в новый слой {3} над ним.</value>
+    <value>{0} поддерживает не всё содержимое этого слоя. Правила ({1}) и созданные записи ({2}) перейдут в новый слой {3} над ним.</value>
   </data>
   <data name="SettingsProject" xml:space="preserve">
     <value>Проект</value>
@@ -4507,7 +4507,7 @@
     <value>Имена файлов</value>
   </data>
   <data name="SettingsOutputNamesHint" xml:space="preserve">
-    <value>Имя файла каждого типа в редакторе и при экспорте; пустое берёт имя проекта. Фреймворк читает свои файлы по порядку имён, поэтому имя определяет, где правила проекта окажутся среди установленных.</value>
+    <value>Имя файла для каждого типа в редакторе и при экспорте. Если оставить пустым, используется имя проекта. Фреймворки читают файлы по порядку имён, поэтому от имён зависит, какие правила читаются первыми.</value>
   </data>
   <data name="SettingsLowerRange" xml:space="preserve">
     <value>ID с 001</value>
@@ -4519,7 +4519,7 @@
     <value>Префикс наряда</value>
   </data>
   <data name="SettingsOutfitPrefixTip" xml:space="preserve">
-    <value>С чего начинаются Editor ID новых нарядов</value>
+    <value>Текст, который добавляется в начало Editor ID новых нарядов</value>
   </data>
   <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
     <value>Префикс наряда может содержать только буквы, цифры и знаки подчёркивания</value>
@@ -4543,7 +4543,7 @@
     <value>_Вернуть ID</value>
   </data>
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
-    <value>Позволяет новым записям и ключевым словам занять эти ID; уже выпущенный с ними plugin может тогда конфликтовать со следующим экспортом</value>
+    <value>Использовать эти ID повторно для новых записей и ключевых слов. Если вы уже выпустили plugin с этими ID, следующий экспорт может с ними конфликтовать</value>
   </data>
   <data name="SettingsBuildData" xml:space="preserve">
     <value>Кэшировать _данные сборки</value>
@@ -4567,7 +4567,7 @@
     <value>С_лои</value>
   </data>
   <data name="ProjectUnbound" xml:space="preserve">
-    <value>К этому проекту здесь не привязан модлист, поэтому он доступен только для чтения, пока вы не привяжете его через «Привязать к модлисту».</value>
+    <value>К этому проекту не привязан список модов. Проект доступен только для чтения, пока вы не привяжете список через «Привязать к модлисту».</value>
   </data>
   <data name="BindModlistTitle" xml:space="preserve">
     <value>Выбор модлиста для проекта</value>
@@ -4594,7 +4594,7 @@
     <value>{0} ({1})</value>
   </data>
   <data name="LayersAddHereTip" xml:space="preserve">
-    <value>Новый слой этого типа, становится активным</value>
+    <value>Добавить слой этого типа и сделать его активным</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>Что читает редактор</value>
@@ -4621,22 +4621,22 @@
     <value>Новый слой</value>
   </data>
   <data name="RunRecipesLayerTip" xml:space="preserve">
-    <value>Тип слоя, в который попадёт запуск; он ставится сразу над активным слоем, если тот того же типа</value>
+    <value>Тип слоя, в который попадут результаты. Новый слой ставится сразу над активным, если оба одного типа.</value>
   </data>
   <data name="LayerOfferRun" xml:space="preserve">
     <value>Слой выбранного типа не может вместить то, что делает этот запуск. Поместить запуск в:</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>Слой {0}: фреймворки пропускают файлы, о которых модуль записи сообщил неверно: {1}</value>
+    <value>Слой {0}: модуль записи сообщил неверный список файлов, поэтому фреймворки не читают эти файлы: {1}</value>
   </data>
   <data name="ProblemLayerSupersedes" xml:space="preserve">
-    <value>Слой {0} взял файлы, которые всё ещё активны в списке модов, поэтому игра снова применяет их к {1} записям. Отключите их в менеджере модов: {2}</value>
+    <value>Слой {0}: файлы, из которых он импортирован, всё ещё активны, поэтому их изменения применяются дважды (записей: {1}). Отключите их в менеджере модов: {2}</value>
   </data>
   <data name="ProblemEarlierOutputActive" xml:space="preserve">
-    <value>Слой {0}: прежний вывод, который он создаёт заново, всё ещё активен. Отключите его в менеджере модов: {1}</value>
+    <value>Слой {0}: прежний вывод, который заменяет этот слой, всё ещё активен. Отключите его в менеджере модов: {1}</value>
   </data>
   <data name="ProblemSupersededLacking" xml:space="preserve">
-    <value>{0} (также содержит {1}, который не запускает ни один слой проекта)</value>
+    <value>{0} (также содержит вывод патчеров, для которых в этом проекте нет слоя: {1})</value>
   </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} в {1}</value>
@@ -4645,7 +4645,7 @@
     <value>Убрать из его слоя</value>
   </data>
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
-    <value>Исключает правку из слоя, который её делает, что бы ни давали его правила или повторный запуск; отмена возвращает её</value>
+    <value>Убрать правку из её слоя и не возвращать при повторном запуске слоя. Можно отменить</value>
   </data>
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Перенести поле</value>
@@ -4717,13 +4717,13 @@
     <value>Не изменено в слое</value>
   </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
-    <value>Слой {0} создан запуском, и слой типа {1} не может вместить его целиком, поэтому тип не меняется.</value>
+    <value>Тип слоя {0} не изменён, так как тип {1} не может вместить всё его созданное содержимое.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
     <value>Патчер _Synthesis…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
-    <value>Собирает патчер Synthesis и запускает его на списке модов в новый слой Plugin</value>
+    <value>Собрать патчер Synthesis, запустить его на списке модов и поместить результат в новый слой Plugin</value>
   </data>
   <data name="SynthesisPickerTitle" xml:space="preserve">
     <value>Запуск патчера Synthesis</value>
@@ -4753,7 +4753,7 @@
     <value>Настройки Synthesis</value>
   </data>
   <data name="SynthesisConfigHint" xml:space="preserve">
-    <value>PipelineSettings.json вашего Synthesis, чтобы слой патчера мог назвать плагины Synthesis, которые он заменяет. Ваш менеджер модов не запускает Synthesis, найденный PatchStudio.</value>
+    <value>PatchStudio не нашёл Synthesis в вашем менеджере модов. Выберите PipelineSettings.json из папки Synthesis, чтобы PatchStudio мог определить, какие plugin Synthesis заменяет слой патчера.</value>
   </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>_Обзор…</value>
@@ -4786,7 +4786,7 @@
     <value>Не найдено</value>
   </data>
   <data name="SynthesisToolsMissingGit" xml:space="preserve">
-    <value>Не найдено; без него работают только патчеры из папки</value>
+    <value>Не найдено; без Git можно запускать только патчеры из папки</value>
   </data>
   <data name="SynthesisToolsOld" xml:space="preserve">
     <value>Версия {0} устарела; нужна {1} или новее</value>
@@ -4855,7 +4855,7 @@
     <value>_Выбрать</value>
   </data>
   <data name="SynthesisRecordFormat" xml:space="preserve">
-    <value>Запишите в виде 012E46:Skyrim.esm</value>
+    <value>Введите запись в виде 012E46:Skyrim.esm</value>
   </data>
   <data name="SynthesisRecordMissing" xml:space="preserve">
     <value>В модлисте нет подходящей записи</value>
@@ -4918,7 +4918,7 @@
     <value>_Снять отметку</value>
   </data>
   <data name="HealthUnusedHeading" xml:space="preserve">
-    <value>Отмечено или игнорируется, сейчас без совпадений</value>
+    <value>Отмеченные или игнорируемые находки, которых больше нет</value>
   </data>
   <data name="HealthForget" xml:space="preserve">
     <value>За_быть</value>
@@ -4942,10 +4942,10 @@
     <value>Всё в порядке</value>
   </data>
   <data name="HealthLevelWarning" xml:space="preserve">
-    <value>Кое-что стоит проверить</value>
+    <value>В некоторых проверках есть предупреждения</value>
   </data>
   <data name="HealthLevelProblem" xml:space="preserve">
-    <value>Что-то не так</value>
+    <value>Некоторые проверки нашли проблемы</value>
   </data>
   <data name="HealthCopyList" xml:space="preserve">
     <value>Коп_ировать список</value>
@@ -4981,7 +4981,7 @@
     <value>Находки по слою {0}</value>
   </data>
   <data name="HealthFixGone" xml:space="preserve">
-    <value>Это исправление больше нельзя выполнить: то, что оно называет, больше нет ни в проекте, ни в списке модов.</value>
+    <value>Это исправление больше нельзя применить, так как чего-то, к чему оно относится, больше нет в проекте или списке модов.</value>
   </data>
   <data name="HealthTitle" xml:space="preserve">
     <value>Проверки состояния</value>
@@ -4993,7 +4993,7 @@
     <value>Отметить все как просмотренные ({0})</value>
   </data>
   <data name="HealthAcknowledgeTip" xml:space="preserve">
-    <value>Скрывает это, пока не изменится то, о чём речь</value>
+    <value>Скрыть, пока не изменятся связанные с этим plugin, моды или файлы</value>
   </data>
   <data name="HealthIgnoreKind" xml:space="preserve">
     <value>_Игнорировать этот вид</value>
@@ -5002,7 +5002,7 @@
     <value>_Игнорировать эту проверку</value>
   </data>
   <data name="HealthIgnoreTip" xml:space="preserve">
-    <value>Скрывает их все навсегда, включая новые</value>
+    <value>Скрыть все такие находки, включая новые, пока вы не перестанете их игнорировать</value>
   </data>
   <data name="HealthStopIgnoring" xml:space="preserve">
     <value>_Больше не игнорировать</value>
@@ -5117,7 +5117,7 @@
 
 {1}
 
-Код оттуда уже во время сборки может делать на этом компьютере всё, что можете вы. Собирайте его, только если доверяете ему.</value>
+Его код может делать на этом компьютере всё, что можете вы, даже во время сборки. Собирайте его, только если доверяете ему.</value>
   </data>
   <data name="SynthesisSourceConfirm" xml:space="preserve">
     <value>_Всё равно собрать</value>
@@ -5126,13 +5126,13 @@
     <value>Сохранение проекта…</value>
   </data>
   <data name="EditsInOtherLayer" xml:space="preserve">
-    <value>Сделана в {0}: сделайте слой активным, чтобы изменить</value>
+    <value>Эта правка находится в слое {0}. Чтобы изменить её, сделайте этот слой активным</value>
   </data>
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>Повторный запуск {0}: добавлено записей {1}, потеряно {2}, изменено {3}. «Отмена» возвращает прежнее содержимое слоя; файлы модов, изменённые патчером на диске, останутся изменёнными.</value>
   </data>
   <data name="LayersReadOtherwise" xml:space="preserve">
-    <value>записей, которые её framework читает из записанного файла не так, как задумано правками: {0}</value>
+    <value>записей, которые framework читает не так, как задано их правками: {0}</value>
   </data>
   <data name="LayersMisread" xml:space="preserve">
     <value>Прочитан иначе</value>
@@ -5147,16 +5147,16 @@
     <value>Не найдено; установите WinFsp</value>
   </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
-    <value>{0}: не записан, так как копия слоя отсутствует; запустите слой снова</value>
+    <value>{0}: не записан, так как в слое нет копии этого файла. Запустите слой снова</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
-    <value>{0}: не записан, так как копия слоя изменилась после его запуска; запустите слой снова</value>
+    <value>{0}: не записан, так как копия файла в слое изменилась после запуска слоя. Запустите слой снова</value>
   </data>
   <data name="ToolRunning" xml:space="preserve">
     <value>Выполнение {0}…</value>
   </data>
   <data name="ToolFailed" xml:space="preserve">
-    <value>{0} не запустился: {1}</value>
+    <value>Ошибка {0}: {1}</value>
   </data>
   <data name="ToolGone" xml:space="preserve">
     <value>{0} не найден</value>
@@ -5168,7 +5168,7 @@
     <value>{0} не запускается</value>
   </data>
   <data name="ToolEndedEarly" xml:space="preserve">
-    <value>Программа завершилась, не ответив</value>
+    <value>Программа закрылась раньше, чем PatchStudio смог к ней подключиться</value>
   </data>
   <data name="ToolNotInstalled" xml:space="preserve">
     <value>Flatpak {0} не установлен</value>
@@ -5180,7 +5180,7 @@
     <value>Wine завершился до запуска всех программ</value>
   </data>
   <data name="ToolFolderMoved" xml:space="preserve">
-    <value>Папка {0} перемещена в {1}, за пределы вашей папки пользователя, поэтому программы меняли бы там ваши собственные файлы</value>
+    <value>Папка {0} перемещена в {1}, за пределы вашей папки пользователя. Программа не запущена, так как могла бы изменить там ваши собственные файлы</value>
   </data>
   <data name="ToolNoSdk" xml:space="preserve">
     <value>.NET SDK не найден</value>
@@ -5189,7 +5189,7 @@
     <value>Не удалось собрать {0}</value>
   </data>
   <data name="ToolWhichProject" xml:space="preserve">
-    <value>Неясно, какой файл проекта в {0} относится к патчеру (найдено: {1}). Добавьте патчер, указав его файл проекта</value>
+    <value>PatchStudio не может определить, какой файл проекта в {0} относится к патчеру (найдено: {1}). Добавьте патчер снова и укажите его файл проекта</value>
   </data>
   <data name="ToolNoGit" xml:space="preserve">
     <value>Git не найден</value>
@@ -5207,7 +5207,7 @@
     <value>Файлы модов изменены на диске</value>
   </data>
   <data name="ToolDeletedFiles" xml:space="preserve">
-    <value>{0} удалил файлы ({1}), которые слой не может убрать. Они остались в списке модов:</value>
+    <value>{0} удалил файлы ({1}), которые слой не может убрать, поэтому они остались в списке модов:</value>
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>Удалённые файлы сохранены</value>
@@ -5243,10 +5243,10 @@
     <value>Проект изменяет записи плагина, который больше не загружается. {0}</value>
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
-    <value>Его файлы всё ещё меняются. Если менеджер модов ещё работает, дождитесь окончания и запустите снова.</value>
+    <value>Файлы списка модов всё ещё меняются. Если менеджер модов ещё работает, дождитесь окончания и запустите снова.</value>
   </data>
   <data name="ModlistChangedGone" xml:space="preserve">
-    <value>Записи, которые меняет проект и которых больше нет в списке модов: {0}</value>
+    <value>Записи, которые изменены проектом, но которых больше нет в списке модов: {0}</value>
   </data>
   <data name="ModlistRefusedTitle" xml:space="preserve">
     <value>Список модов нельзя использовать</value>
@@ -5267,28 +5267,28 @@
     <value>папка Data, с которой он работал, перестала отвечать; запустите его снова</value>
   </data>
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
-    <value>{0}: оставлен как есть, так как изменён после сборки в PatchStudio; чтобы заменить его, удалите его из мода и соберите снова</value>
+    <value>{0}: оставлен без изменений, так как изменён после сборки в PatchStudio; чтобы заменить его, удалите его из мода и соберите снова</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}: в {1} его больше нет, поэтому выбранное оттуда лицо не собирается; оно остаётся таким, как задаёт порядок загрузки</value>
+    <value>{0}: выбранное лицо невозможно собрать, так как в {1} его больше нет; у NPC остаётся лицо из порядка загрузки</value>
   </data>
   <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
-    <value>{0}: лицо, выбранное из {1}, уже то, которое задаёт порядок загрузки; собирать нечего</value>
+    <value>{0}: лицо, выбранное из {1}, уже используется в порядке загрузки, поэтому собирать нечего</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
-    <value>{0}: его лицо ссылается на {1}, которого нет ни в одном plugin, поэтому оно остаётся таким, как задаёт порядок загрузки</value>
+    <value>{0}: выбранное лицо невозможно собрать, так как оно ссылается на {1}, которого нет ни в одном plugin; у NPC остаётся лицо из порядка загрузки</value>
   </data>
   <data name="ProblemFaceRaceKept" xml:space="preserve">
-    <value>{0}: сохраняет свою расу, так как {1} взята из {2}, который объединяется; чтобы дать ему эту расу, возьмите {2} как master</value>
+    <value>{0}: сохраняет свою расу, так как раса лица, {1}, взята из {2}, который объединяется; чтобы использовать эту расу, выберите «Оставить как master» для {2}</value>
   </data>
   <data name="ProblemFaceLinkCleared" xml:space="preserve">
     <value>{0}: ссылка на {1} очищена, так как эта запись из {2} не объединяется с лицом</value>
   </data>
   <data name="ProblemFaceGenMissing" xml:space="preserve">
-    <value>{0}: в {1} нет FaceGen для него; игра создаёт лицо при загрузке, из-за чего оно может потемнеть</value>
+    <value>{0}: в {1} нет FaceGen для этого NPC, поэтому игра создаёт лицо при загрузке, из-за чего оно может потемнеть</value>
   </data>
   <data name="ProblemFaceGenNone" xml:space="preserve">
-    <value>{0}: ни один мод не даёт FaceGen для него; игра создаёт лицо при загрузке, из-за чего оно может потемнеть</value>
+    <value>{0}: ни в одном моде нет FaceGen для этого NPC, поэтому игра создаёт лицо при загрузке, из-за чего оно может потемнеть</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Добавить слой нарядов, которые соберёт BodySlide</value>
@@ -5330,7 +5330,7 @@
     <value>_По порядку модов</value>
   </data>
   <data name="BodySlideSettleTip" xml:space="preserve">
-    <value>Выбрать наряд из мода, стоящего последним</value>
+    <value>Выбрать наряд из мода, стоящего последним в порядке модов</value>
   </data>
   <data name="BodySlidePick" xml:space="preserve">
     <value>Выберите наряд</value>
@@ -5384,7 +5384,7 @@
     <value>Не собрано: {0}. Собрано: {1}.</value>
   </data>
   <data name="BodySlideTodo" xml:space="preserve">
-    <value>Не собрано или изменено с тех пор: {0} из {1}</value>
+    <value>Не собрано или изменено после последней сборки: {0} из {1}</value>
   </data>
   <data name="BodySlideGone" xml:space="preserve">
     <value>Собрано, но больше не выбрано: {0}</value>
@@ -5462,7 +5462,7 @@
     <value>Преобразовывать parallax в complex material</value>
   </data>
   <data name="PgPatcherUpgradeTip" xml:space="preserve">
-    <value>Там, где это нужно мешу; требует Parallax и Complex material</value>
+    <value>Только там, где это нужно мешу; требует и Parallax, и Complex material</value>
   </data>
   <data name="PgPatcherFixLighting" xml:space="preserve">
     <value>Исправлять освещение мешей (только ENB)</value>
@@ -5474,7 +5474,7 @@
     <value>Отключать заранее пропатченные материалы</value>
   </data>
   <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
-    <value>Там, где нет нужных им текстур</value>
+    <value>Отключает их только там, где нет нужных им текстур</value>
   </data>
   <data name="PgPatcherFixSubsurface" xml:space="preserve">
     <value>Исправлять подповерхностное рассеивание игры</value>
@@ -5489,7 +5489,7 @@
     <value>Пересчитывать границы (PGPatcher 2.3 и новее)</value>
   </data>
   <data name="PgPatcherBoundsTip" xml:space="preserve">
-    <value>Пропатченных мешей, а также использующих их деревьев и травы</value>
+    <value>Обновляет границы пропатченных мешей, а также деревьев и травы, которые их используют</value>
   </data>
   <data name="PgPatcherMeshesHint" xml:space="preserve">
     <value>По одному пути к мешу на строку, например meshes/armor/*. Знак * заменяет любой текст.</value>
@@ -5501,7 +5501,7 @@
     <value>Никогда не патчить эти меши</value>
   </data>
   <data name="PgPatcherOrderIntro" xml:space="preserve">
-    <value>PGPatcher берёт текстуры мода, который побеждает в порядке модов. Добавьте исключение для мода, с которым нужно поступать иначе.</value>
+    <value>PGPatcher использует текстуры мода, который побеждает в порядке модов. Чтобы изменить это для какого-либо мода, добавьте исключение.</value>
   </data>
   <data name="PgPatcherAddMod" xml:space="preserve">
     <value>_Добавить исключение</value>
@@ -5513,7 +5513,7 @@
     <value>Выберите мод</value>
   </data>
   <data name="PgPatcherPlace" xml:space="preserve">
-    <value>Как с ним поступать</value>
+    <value>Что делает исключение</value>
   </data>
   <data name="PgPatcherWins" xml:space="preserve">
     <value>побеждает</value>
@@ -5525,7 +5525,7 @@
     <value>не учитывается</value>
   </data>
   <data name="PgPatcherModIncomplete" xml:space="preserve">
-    <value>Выберите для каждого исключения два разных мода или один, который не учитывать</value>
+    <value>Выберите для каждого исключения два разных мода или один мод, который не нужно учитывать</value>
   </data>
   <data name="PgPatcherModTwice" xml:space="preserve">
     <value>У {0} больше одного исключения</value>
@@ -5543,7 +5543,7 @@
     <value>Добавление пропатченных мешей в мод…</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
-    <value>PGPatcher уже запущен из другого PatchStudio</value>
+    <value>PGPatcher уже запущен в другой копии PatchStudio</value>
   </data>
   <data name="PgPatcherStopped" xml:space="preserve">
     <value>PGPatcher остановился, не закончив работу</value>
@@ -5555,13 +5555,13 @@
     <value>Пропатчено не всё</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
-    <value>Пропатченных файлов в моде: {0}. PGPatcher сообщил или не получил:</value>
+    <value>Пропатченных файлов в моде: {0}. Ошибки и пропущенные файлы:</value>
   </data>
   <data name="PgPatcherLeftOut" xml:space="preserve">
-    <value>{0}: пропущен, так как PGPatcher с ним не работает</value>
+    <value>{0}: пропущен, так как PGPatcher не работает, когда этот мод включён</value>
   </data>
   <data name="PgPatcherUnbuilt" xml:space="preserve">
-    <value>{0}: не пропатчен, так как наряд не удалось собрать</value>
+    <value>{0}: пропущен, так как наряд не удалось собрать</value>
   </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Запуск {0:g}, файлов: {1}, записей: {2}</value>
@@ -5570,10 +5570,10 @@
     <value>Неактуально</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
-    <value>Настройки слоя с тех пор изменились</value>
+    <value>Настройки слоя изменились после последней сборки</value>
   </data>
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
-    <value>Наряды ниже с тех пор изменились</value>
+    <value>Наряды ниже этого слоя изменились после его последней сборки</value>
   </data>
   <data name="ToolBroken" xml:space="preserve">
     <value>Некоторых пропатченных файлов больше нет в моде</value>
@@ -5585,7 +5585,7 @@
     <value>Ниже BodySlide</value>
   </data>
   <data name="PgPatcherHiddenReason" xml:space="preserve">
-    <value>Наряды слоя BodySlide выше не патчатся. Переместите этот слой выше него</value>
+    <value>Наряды из слоя BodySlide, который находится выше этого, не патчатся. Переместите этот слой выше слоя BodySlide</value>
   </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Применить патчи поведения из списка модов в новый слой</value>
@@ -5606,7 +5606,7 @@
     <value>Собраны не все лица</value>
   </data>
   <data name="NpcAppearanceNoticeIntro" xml:space="preserve">
-    <value>Файлов лиц в моде: {0}. Некоторые лица собраны иначе или не собраны:</value>
+    <value>Файлов лиц в моде: {0}. Некоторые лица не собраны или собраны с проблемами:</value>
   </data>
   <data name="NpcAppearanceDetail" xml:space="preserve">
     <value>Собрано {0:g}, выбрано NPC: {1}</value>
@@ -5690,13 +5690,13 @@
     <value>Раса меняется при слиянии</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen сделан для других частей головы</value>
+    <value>FaceGen не соответствует частям головы</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>Следует своему шаблону</value>
   </data>
   <data name="NpcLoadOrder" xml:space="preserve">
-    <value>Как задаёт порядок загрузки</value>
+    <value>Из порядка загрузки</value>
   </data>
   <data name="NpcNoneFocused" xml:space="preserve">
     <value>Выберите NPC, чтобы увидеть его лица</value>
@@ -5708,13 +5708,13 @@
     <value>Выбрано</value>
   </data>
   <data name="NpcOptionLoadOrder" xml:space="preserve">
-    <value>Из порядка загрузки</value>
+    <value>Используется в порядке загрузки</value>
   </data>
   <data name="NpcOptionWillBeRace" xml:space="preserve">
     <value>Сделано для {0}, при слиянии станет {1}</value>
   </data>
   <data name="NpcFaceGenOwn" xml:space="preserve">
-    <value>Из его мода</value>
+    <value>Из того же мода</value>
   </data>
   <data name="NpcFaceGenPack" xml:space="preserve">
     <value>Из {0}</value>
@@ -5729,28 +5729,28 @@
     <value>Дать NPC выбранное лицо</value>
   </data>
   <data name="NpcLeaveToLoadOrder" xml:space="preserve">
-    <value>Оставить по _порядку загрузки</value>
+    <value>Использовать лицо из _порядка загрузки</value>
   </data>
   <data name="NpcLeaveToLoadOrderTip" xml:space="preserve">
-    <value>Отменить выбранное для NPC лицо</value>
+    <value>Сбросить лицо, выбранное для NPC</value>
   </data>
   <data name="NpcChooseForAll" xml:space="preserve">
     <value>Выбрать этот мод для _каждого изменяемого им NPC</value>
   </data>
   <data name="NpcChooseForAllTip" xml:space="preserve">
-    <value>Дать каждому NPC, которому этот мод даёт лицо, это лицо</value>
+    <value>Использовать лица из этого мода для всех NPC, которых он изменяет</value>
   </data>
   <data name="NpcChooseAllTitle" xml:space="preserve">
     <value>Выбрать {0} для каждого NPC</value>
   </data>
   <data name="NpcChooseAllText" xml:space="preserve">
-    <value>{0} даёт лицо NPC: {1}. Для {2} из них выбрано другое лицо.</value>
+    <value>В {0} есть лица для NPC: {1}. Для {2} из них уже выбрано другое лицо.</value>
   </data>
   <data name="NpcChooseAllReplace" xml:space="preserve">
     <value>_Заменить и их</value>
   </data>
   <data name="NpcChooseAllKeep" xml:space="preserve">
-    <value>_Только NPC без выбора</value>
+    <value>_Только NPC без выбранного лица</value>
   </data>
   <data name="NpcTabOptions" xml:space="preserve">
     <value>Варианты</value>
@@ -5783,7 +5783,7 @@
     <value>Раса</value>
   </data>
   <data name="NpcFlagWarning" xml:space="preserve">
-    <value>Сборка предупреждает</value>
+    <value>Есть предупреждение сборки</value>
   </data>
   <data name="NpcWarningsFailed" xml:space="preserve">
     <value>Не удалось определить предупреждения: {0}</value>
@@ -5792,25 +5792,25 @@
     <value>Лицо {0} ({1})</value>
   </data>
   <data name="NpcOptionTakesRace" xml:space="preserve">
-    <value>Берёт его расу, {0}</value>
+    <value>Получает расу лица, {0}</value>
   </data>
   <data name="NpcOptionKeepsRace" xml:space="preserve">
     <value>Сохраняет свою расу, {0}</value>
   </data>
   <data name="NpcHeadPartsLeftOut" xml:space="preserve">
-    <value>Части головы не берутся, но FaceGen этого мода сделан из его собственных, поэтому лица из него могут не совпасть с головой в игре</value>
+    <value>Части головы из этого мода не берутся, но его FaceGen сделан с ними, поэтому лица из него могут не совпасть с головой в игре</value>
   </data>
   <data name="NpcFaceFrom" xml:space="preserve">
     <value>Лицо _другого NPC…</value>
   </data>
   <data name="NpcFaceFromTip" xml:space="preserve">
-    <value>Дать NPC лицо другого NPC, как его даёт plugin</value>
+    <value>Дать NPC лицо другого NPC из выбранного вами plugin</value>
   </data>
   <data name="NpcFaceFromTitle" xml:space="preserve">
     <value>Лицо другого NPC для {0}</value>
   </data>
   <data name="NpcFaceFromIntro" xml:space="preserve">
-    <value>Лицо каждого NPC показано так, как его даёт каждый plugin, включая plugin отключённых модов.</value>
+    <value>Показаны все варианты лица каждого NPC из всех plugin, включая plugin отключённых модов.</value>
   </data>
   <data name="NpcFaceFromSearch" xml:space="preserve">
     <value>Поиск по имени, Editor ID, plugin или моду</value>
@@ -5825,7 +5825,7 @@
     <value>Раса для лица {0}</value>
   </data>
   <data name="NpcFaceFromRaceText" xml:space="preserve">
-    <value>Лицо {1} сделано для {2}, а {0} - {3}. Без его расы лицо может плохо сидеть на теле; с ней {0} станет {2}.</value>
+    <value>Лицо {1} сделано для расы {2}, а раса {0} - {3}. Если {0} сохранит эту расу, лицо может не подойти к телу. Если {0} получит расу лица, в игре это будет {2}.</value>
   </data>
   <data name="NpcFaceFromTakeRace" xml:space="preserve">
     <value>_Взять его расу</value>
@@ -5855,7 +5855,7 @@
     <value>_Как в списке модов</value>
   </data>
   <data name="PandoraTheirsTip" xml:space="preserve">
-    <value>Патчи и порядок, с которыми автор списка модов запускал Pandora</value>
+    <value>Использовать патчи и порядок, с которыми автор списка модов запускал Pandora</value>
   </data>
   <data name="PandoraOnThere" xml:space="preserve">
     <value>Включён в {0}</value>
@@ -5870,7 +5870,7 @@
     <value>В списке модов нет патчей поведения</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>В {0} есть другой результат Pandora. Запуск этого слоя читает его, и он может перекрыть файлы этого слоя. Отключите или очистите его в менеджере модов.</value>
+    <value>В {0} есть другой результат Pandora. Pandora читает его при сборке этого слоя, и его файлы могут перекрыть файлы этого слоя. Отключите или очистите этот результат в менеджере модов.</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>Включён другой результат</value>
@@ -5888,7 +5888,7 @@
     <value>Запуск {0:g}, файлов: {1}</value>
   </data>
   <data name="PandoraChanged" xml:space="preserve">
-    <value>Используемые патчи или анимации с тех пор изменились</value>
+    <value>Патчи или анимации, которые использует этот слой, изменились после его сборки</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>Создать дальнюю детализацию (LOD) миров списка модов в новом слое</value>
@@ -5903,7 +5903,7 @@
     <value>Настройки DynDOLOD</value>
   </data>
   <data name="LodIntro" xml:space="preserve">
-    <value>Всё, что вы не измените, берётся из набора настроек DynDOLOD. Для более подробных настроек выберите «Настроить в DynDOLOD» в меню слоя.</value>
+    <value>Настройки, которые вы не измените, берутся из набора настроек самого DynDOLOD. Для более подробных настроек выберите «Настроить в DynDOLOD» в меню слоя.</value>
   </data>
   <data name="LodOptions" xml:space="preserve">
     <value>Параметры</value>
@@ -5915,7 +5915,7 @@
     <value>Качество</value>
   </data>
   <data name="LodQualityTip" xml:space="preserve">
-    <value>Другое качество заменяет правила мешей из набора настроек</value>
+    <value>При выборе другого качества правила мешей из набора настроек заменяются</value>
   </data>
   <data name="LodQualityPreset" xml:space="preserve">
     <value>Как в наборе настроек ({0})</value>
@@ -5963,7 +5963,7 @@
     <value>Данные перекрытия</value>
   </data>
   <data name="LodOcclusionTip" xml:space="preserve">
-    <value>Позволяет игре пропускать скрытое рельефом</value>
+    <value>Позволяет игре не отрисовывать объекты, скрытые рельефом</value>
   </data>
   <data name="LodSeasons" xml:space="preserve">
     <value>Времена года</value>
@@ -5999,7 +5999,7 @@
     <value>Используются LOD-текстуры, созданные TexGen ранее…</value>
   </data>
   <data name="LodTexturesFrom" xml:space="preserve">
-    <value>TexGen не запускался: его LOD-текстуры и сообщения здесь взяты из его запуска {0:g}.</value>
+    <value>В этот раз TexGen не запускался. Его LOD-текстуры и сообщения взяты из запуска {0:g}.</value>
   </data>
   <data name="LodBuildFresh" xml:space="preserve">
     <value>Создать LOD с новыми текстурами</value>
@@ -6026,7 +6026,7 @@
     <value>Создание LOD в DynDOLOD…</value>
   </data>
   <data name="LodOpen" xml:space="preserve">
-    <value>Открыт TexGen, затем DynDOLOD. Закройте каждый, когда закончите…</value>
+    <value>Сначала откроется TexGen, затем DynDOLOD. Закройте каждую программу, когда закончите с ней работать…</value>
   </data>
   <data name="LodTaking" xml:space="preserve">
     <value>Добавление файлов LOD в мод…</value>
@@ -6035,10 +6035,10 @@
     <value>Для создания LOD нужен Wine. Установите Flatpak {0}</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
-    <value>TexGenx64.exe нет рядом с DynDOLOD. Установите все файлы DynDOLOD</value>
+    <value>TexGenx64.exe нет в папке DynDOLOD. Установите все файлы DynDOLOD</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>LOD уже создаётся в другом PatchStudio</value>
+    <value>LOD уже создаётся в другом экземпляре PatchStudio</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>Создание LOD остановилось до завершения</value>
@@ -6050,10 +6050,10 @@
     <value>LOD создан с сообщениями</value>
   </data>
   <data name="LodNoticeIntro" xml:space="preserve">
-    <value>Файлов LOD в моде: {0}. TexGen и DynDOLOD сообщили, или им не показано:</value>
+    <value>Файлов LOD в моде: {0}. Сообщения и пропущенные моды:</value>
   </data>
   <data name="LodLeftOut" xml:space="preserve">
-    <value>{0}: пропущен, так как содержит прежний LOD. Отключите его в менеджере модов</value>
+    <value>{0}: пропущен, так как содержит LOD от предыдущего запуска. Отключите его в менеджере модов</value>
   </data>
   <data name="NoticeOpenPage" xml:space="preserve">
     <value>Открыть страницу</value>
@@ -6071,13 +6071,13 @@
     <value>Удалённая ссылка</value>
   </data>
   <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
-    <value>В plugin есть размещённые объекты с флагом удаления, из-за которых игра может вылететь. Очистите названные plugin в xEdit, как советует LOOT.</value>
+    <value>В plugin есть размещённые объекты с флагом удаления, из-за которых игра может вылететь. Очистите указанные plugin с помощью xEdit, как советует LOOT.</value>
   </data>
   <data name="LodMessageUnresolvedFormId" xml:space="preserve">
     <value>Неразрешённый FormID</value>
   </data>
   <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
-    <value>Запись использует другую, которой нет ни в одном загруженном plugin, обычно из-за устаревшего plugin или недостающей зависимости. Проверьте plugin после «Error in» в xEdit.</value>
+    <value>Запись использует FormID, которого нет ни в одном загруженном plugin, часто из-за устаревшего plugin или недостающей зависимости. Проверьте в xEdit plugin, указанный после «Error in».</value>
   </data>
   <data name="LodMessageMovedLargeReference" xml:space="preserve">
     <value>Перемещённая большая ссылка</value>
@@ -6092,7 +6092,7 @@
     <value>Большая ссылка использует базовую запись, которая не является статикой, часто потому что plugin её подменил, и LOD может мерцать на фоне полной модели. Проверьте plugin, которые её меняют.</value>
   </data>
   <data name="LodMessageBillboardAtlasFullHelp" xml:space="preserve">
-    <value>Атлас LOD деревьев вмещает не больше 256 billboard, поэтому часть деревьев остаётся без LOD. Удалите сторонние billboard и создайте их в TexGen или используйте ultra LOD деревьев.</value>
+    <value>Атлас LOD деревьев вмещает не больше 256 billboard, поэтому часть деревьев остаётся без LOD. Удалите сторонние billboard и создайте вместо них свои в TexGen или используйте ultra LOD деревьев.</value>
   </data>
   <data name="LodMessageBillboardDifferentCrcHelp" xml:space="preserve">
     <value>Billboard был создан TexGen для другого порядка загрузки, и модель или её текстуры с тех пор изменились. Запустите TexGen заново для этого порядка загрузки.</value>
@@ -6101,7 +6101,7 @@
     <value>Billboard создан для другого порядка загрузки, или у TexGen возникли проблемы с текстурами модели. Запустите TexGen заново и проверьте его сообщения.</value>
   </data>
   <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
-    <value>Дереву или траве нужен billboard, которого нет. Создайте все billboard в TexGen и найдите этот в его журнале.</value>
+    <value>Не найден billboard для дерева или травы. Создайте все billboard в TexGen и найдите этот billboard в его журнале.</value>
   </data>
   <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
     <value>Не удалось скопировать файл из архива или папки данных. Проверьте, что он существует и что ничто, например антивирус, не блокирует папку назначения.</value>
@@ -6110,13 +6110,13 @@
     <value>Не удалось разрешить ячейку или ссылку, обычно из-за ошибки, о которой сообщалось раньше. Исправьте эти ошибки и проверьте plugin в xEdit.</value>
   </data>
   <data name="LodMessageControllerBlockHelp" xml:space="preserve">
-    <value>В LOD-модели есть анимация или другие части, которые LOD объектов не поддерживает. Сделайте LOD-модель без них или используйте полную модель для динамического LOD.</value>
+    <value>В LOD-модели есть анимация или другие части, которые LOD объектов не поддерживает. Используйте LOD-модель без них или полную модель для динамического LOD.</value>
   </data>
   <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
     <value>Изначально отключённая большая ссылка может вызывать мерцание LOD на фоне полной модели. Если там видно мерцание, проверьте, какой plugin его вызывает.</value>
   </data>
   <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
-    <value>Два plugin добавляют ячейку в одном месте, что может испортить LOD и окклюзию. Удалите её, если это случайная правка, или используйте патч для обоих.</value>
+    <value>Два plugin добавляют ячейку в одном и том же месте, что может испортить LOD и окклюзию. Если одна из ячеек - случайная правка, удалите её. В противном случае используйте патч для этих двух plugin.</value>
   </data>
   <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
     <value>Две записи имеют одинаковый Editor ID, хотя он должен быть уникальным. Если назван plugin самого DynDOLOD, сообщите об этом на форуме DynDOLOD, приложив его журналы.</value>
@@ -6125,16 +6125,16 @@
     <value>Две записи в одном plugin имеют одинаковый FormID, значит plugin повреждён. Повторное сохранение в Creation Kit может это исправить.</value>
   </data>
   <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
-    <value>Ссылка повторяет модель, положение, поворот и масштаб другой, поэтому LOD создаётся только для первой. xEdit может удалить дубликаты из plugin.</value>
+    <value>У ссылки те же модель, положение, поворот и масштаб, что и у другой, поэтому LOD получает только первая. xEdit может удалить дубликаты из plugin.</value>
   </data>
   <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
-    <value>Найден plugin, ненужный или проблемный при использовании DynDOLOD, или без парного ему plugin. Следуйте совету в сообщении, чаще всего удалить его.</value>
+    <value>DynDOLOD обнаружил ненужный или вызывающий проблемы plugin либо plugin, для которого не хватает другого. Следуйте совету в сообщении: чаще всего нужно удалить этот plugin.</value>
   </data>
   <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
     <value>FormID записи указывает за пределы списка master у plugin, значит plugin повреждён. Повторное сохранение в Creation Kit или xEdit может это исправить.</value>
   </data>
   <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
-    <value>INI сезонов или замен неверно называет plugin, часто без .esm, .esp или .esl. Исправьте указанную строку и сообщите автору mod.</value>
+    <value>В INI сезонов или замен указано неверное имя plugin, часто без .esm, .esp или .esl. Исправьте его в указанной строке и сообщите автору мода.</value>
   </data>
   <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
     <value>Скомпилированный скрипт повреждён и не будет работать в игре. Переустановите его или скомпилируйте заново; если он таким поставляется, сообщите автору mod.</value>
@@ -6155,7 +6155,7 @@
     <value>Модель не найдена, поэтому у неё не будет LOD, и в игре её может не быть. Проверьте зависимости mod и что его архивы загружаются.</value>
   </data>
   <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
-    <value>У записи в старом plugin DynDOLOD нет Editor ID, часто после прерванного запуска или изменённого порядка загрузки. Создайте новый патч LOD вместо его обновления.</value>
+    <value>У записи в старом plugin DynDOLOD нет Editor ID, часто из-за того, что запуск был прерван или изменился порядок загрузки. Создайте новый патч LOD, а не обновляйте старый.</value>
   </data>
   <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
     <value>LOD-модель лежит вне папок meshes\lod, поэтому инструменты могут не связать её с полной моделью. Сообщите автору mod.</value>
@@ -6167,7 +6167,7 @@
     <value>Модель ставит флаг parallax на шейдер, который не является parallax, из-за чего игра может вылететь. Снимите флаг в NifSkope.</value>
   </data>
   <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
-    <value>DynDOLOD не запускается из этой папки и не пишет в неё. Держите его вне Program Files, папок пользователя, игры и менеджера mod, например в C:\DynDOLOD.</value>
+    <value>DynDOLOD не запускается из этой папки и не пишет в неё. Используйте папку вне Program Files, папок пользователя, папки игры и папок менеджера модов, например C:\DynDOLOD.</value>
   </data>
   <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
     <value>Запись задаёт свойство скрипта, которого в скрипте нет, часто из-за несовместимых версий mod. Проверьте, какие mod предоставляют этот скрипт.</value>
@@ -6185,10 +6185,10 @@
     <value>Скрипт не найден, поэтому использующий его mod может не работать. Проверьте зависимости mod и что его архивы загружаются.</value>
   </data>
   <data name="LodMessageSettingEditorIdHelp" xml:space="preserve">
-    <value>Обычно вызвано удалёнными ссылками в plugin. Очистите в xEdit те plugin, которые советует LOOT.</value>
+    <value>Обычно вызвано удалёнными ссылками в plugin. Очистите с помощью xEdit те plugin, на которые указывает LOOT.</value>
   </data>
   <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
-    <value>LOD ландшафта создан, когда был установлен plugin или mod для другой игры. Удалите его и создайте LOD ландшафта заново.</value>
+    <value>LOD ландшафта создан, когда был установлен plugin или мод для другой игры. Удалите этот plugin или мод и создайте LOD ландшафта заново.</value>
   </data>
   <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
     <value>В порядке загрузки есть вывод TexGen от прошлого запуска или старой версии. Удалите его и запустите TexGen заново для этого порядка загрузки.</value>
@@ -6203,25 +6203,25 @@
     <value>LOD-модель устарела, или её полную модель заменили без подходящей LOD-модели. Установите последние DynDOLOD Resources и LOD-модели, сделанные для DynDOLOD 3.</value>
   </data>
   <data name="LodMessageUnusedDataHelp" xml:space="preserve">
-    <value>Запись содержит больше данных, чем ожидает xEdit, часто это plugin для более новой версии игры. Проверьте, что plugin предназначен для этой игры.</value>
+    <value>Запись содержит больше данных, чем ожидает xEdit, часто из-за того, что plugin сделан для более новой версии игры. Проверьте, что plugin предназначен для этой игры.</value>
   </data>
   <data name="LodMessageWildEditCellHelp" xml:space="preserve">
-    <value>Ячейка со значениями по умолчанию и без содержимого, вероятно случайная правка в Creation Kit. Безвредна, если не лежит далеко за пределами мира; иначе удалите её в xEdit.</value>
+    <value>В ячейке значения по умолчанию и нет содержимого, вероятно, из-за случайной правки в Creation Kit. Она безвредна, если не находится далеко за пределами мира. В таком случае удалите её с помощью xEdit.</value>
   </data>
   <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
     <value>Ссылка находится около центра мира на высоте 0, вероятно случайная правка в Creation Kit. Удалите её в xEdit и сообщите автору mod.</value>
   </data>
   <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
-    <value>Мир больше 256 ячеек по стороне, чего окклюзия не может охватить, часто из-за случайной правки. Проверьте названный plugin.</value>
+    <value>Мир больше 256 ячеек по стороне, а это слишком много для данных окклюзии. Часто это случайная правка. Проверьте указанный plugin.</value>
   </data>
   <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
     <value>plugin внедряет мир в другой plugin, обычно это патч для другой версии его master. Установите совместимые версии.</value>
   </data>
   <data name="LodMessageWorldspaceRenamedHelp" xml:space="preserve">
-    <value>Editor ID мира изменён, поэтому игра не найдёт его LOD. Часто это mod для другой игры или устаревший патч; исправьте или удалите его.</value>
+    <value>Editor ID мира изменён, поэтому игра не найдёт его LOD. Причина часто в моде для другой игры или устаревшем патче. Исправьте или удалите его.</value>
   </data>
   <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
-    <value>В mod есть billboard по неверному пути, он используется, только если по правильному пути ничего нет. Создавайте billboard в TexGen.</value>
+    <value>В моде есть billboard по неверному пути. Он используется, только если по правильному пути billboard нет. Создайте billboard в TexGen.</value>
   </data>
   <data name="LodMessageWrongCellHelp" xml:space="preserve">
     <value>Ссылка лежит вне ячейки, к которой привязана, поэтому загружается и выгружается не на том расстоянии. Перенесите её в свою ячейку в xEdit.</value>
@@ -6230,13 +6230,13 @@
     <value>У границ модели радиус 0, поэтому она может быть невидимой. Если в игре она выглядит нормально, оставьте её; иначе обновите границы в NifSkope.</value>
   </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
-    <value>Здесь не объясняется. Возможно, это есть в списке сообщений DynDOLOD.</value>
+    <value>В PatchStudio нет объяснения этого сообщения. Возможно, оно есть в списке сообщений DynDOLOD.</value>
   </data>
   <data name="LodOpenSummary" xml:space="preserve">
     <value>Открыть сводку DynDOLOD</value>
   </data>
   <data name="LodChanged" xml:space="preserve">
-    <value>Миры, меши или текстуры, из которых он создан, с тех пор изменились</value>
+    <value>Миры, меши или текстуры, которые использует этот слой, изменились после его сборки</value>
   </data>
   <data name="LodBroken" xml:space="preserve">
     <value>Некоторых файлов LOD больше нет в моде</value>
@@ -6272,7 +6272,7 @@
     <value>Упрощение сетки</value>
   </data>
   <data name="TerrainQualityTip" xml:space="preserve">
-    <value>Чем меньше, тем точнее форма рельефа</value>
+    <value>Чем меньше значение, тем точнее сохраняется форма рельефа</value>
   </data>
   <data name="TerrainColor" xml:space="preserve">
     <value>Текстура цвета</value>
@@ -6284,7 +6284,7 @@
     <value>Текстуры</value>
   </data>
   <data name="TerrainTexturesTip" xml:space="preserve">
-    <value>Без них создаются только сетки, для текстур рельефа из другого мода</value>
+    <value>Выключите, чтобы создавать только меши, если текстуры рельефа есть в другом моде</value>
   </data>
   <data name="TerrainBorders" xml:space="preserve">
     <value>Защищать границы ячеек</value>
@@ -6296,13 +6296,13 @@
     <value>Запекать карты нормалей</value>
   </data>
   <data name="TerrainBakeTip" xml:space="preserve">
-    <value>Сохраняет вдали рельефность текстур земли</value>
+    <value>Сохраняет неровности текстур земли заметными издалека</value>
   </data>
   <data name="TerrainSmall" xml:space="preserve">
     <value>Меньше размер, грубее текстуры</value>
   </data>
   <data name="TerrainSmallTip" xml:space="preserve">
-    <value>DXT1 вместо BC7, если мало видеопамяти</value>
+    <value>Использует DXT1 вместо BC7, для видеокарт с небольшим объёмом видеопамяти</value>
   </data>
   <data name="TerrainPickProgram" xml:space="preserve">
     <value>Выберите xLODGenx64.exe</value>
@@ -6314,10 +6314,10 @@
     <value>Создание рельефа: {0}…</value>
   </data>
   <data name="TerrainOpen" xml:space="preserve">
-    <value>Открыт xLODGen. Он сохранит настройки, когда вы нажмёте Generate. Закройте его по завершении…</value>
+    <value>Открыт xLODGen. Он сохраняет настройки, когда вы нажимаете Generate. Закройте его, когда он закончит работу…</value>
   </data>
   <data name="TerrainNoticeIntro" xml:space="preserve">
-    <value>Файлов LOD в моде: {0}. xLODGen сообщил, или ему не показано:</value>
+    <value>Файлов LOD в моде: {0}. Сообщения и пропущенные моды:</value>
   </data>
   <data name="EasyLodF4Add" xml:space="preserve">
     <value>_EasyLODF4…</value>
@@ -6344,10 +6344,10 @@
     <value>Об_ъекты</value>
   </data>
   <data name="EasyLodF4Generated" xml:space="preserve">
-    <value>Создавать _LOD для крупных объектов без него</value>
+    <value>Создавать _LOD для крупных объектов без LOD-моделей</value>
   </data>
   <data name="EasyLodF4GeneratedTip" xml:space="preserve">
-    <value>Из их полных моделей</value>
+    <value>Создаётся из полных моделей объектов</value>
   </data>
   <data name="EasyLodF4Normal" xml:space="preserve">
     <value>Обычное</value>
@@ -6362,7 +6362,7 @@
     <value>Размер текстур объектов</value>
   </data>
   <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
-    <value>Дальние объекты делят листы текстур, каждая не больше этого размера. «Выкл.» использует текстуры как есть</value>
+    <value>Текстуры больше этого размера уменьшаются при объединении в общие листы. «Выкл.» использует исходные текстуры</value>
   </data>
   <data name="EasyLodF4Off" xml:space="preserve">
     <value>Выкл.</value>
@@ -6371,7 +6371,7 @@
     <value>Сохранение-источник</value>
   </data>
   <data name="EasyLodF4SaveTip" xml:space="preserve">
-    <value>LOD соответствует его заданиям, разобранным объектам и поселениям. Слой устаревает, когда сохранение меняется</value>
+    <value>LOD соответствует заданиям, разобранным объектам и поселениям из сохранения. Когда сохранение меняется, слой устаревает</value>
   </data>
   <data name="EasyLodF4SaveNone" xml:space="preserve">
     <value>Нет</value>
@@ -6389,7 +6389,7 @@
     <value>Сохранения Fallout 4</value>
   </data>
   <data name="EasyLodF4Settlements" xml:space="preserve">
-    <value>Ваши _постройки в поселениях</value>
+    <value>LOD для ваших _построек в поселениях</value>
   </data>
   <data name="EasyLodF4SettlementsTip" xml:space="preserve">
     <value>Нужно сохранение</value>
@@ -6428,7 +6428,7 @@
     <value>_Щебень и мусор</value>
   </data>
   <data name="EasyLodF4DebrisTip" xml:space="preserve">
-    <value>Игра и моды размещают часть его как траву</value>
+    <value>Игра и моды размещают часть щебня и мусора как траву</value>
   </data>
   <data name="EasyLodF4Generating" xml:space="preserve">
     <value>Создание LOD в EasyLODF4…</value>
@@ -6437,13 +6437,13 @@
     <value>Сбой EasyLODF4</value>
   </data>
   <data name="EasyLodF4GrassTip" xml:space="preserve">
-    <value>Нужны объекты</value>
+    <value>Нужно включить «Объекты»</value>
   </data>
   <data name="EasyLodF4World" xml:space="preserve">
     <value>Создание LOD: {0}…</value>
   </data>
   <data name="EasyLodF4NoSave" xml:space="preserve">
-    <value>Сохранения {0} больше нет. Выберите другое или никакое в настройках слоя</value>
+    <value>Сохранение {0} не найдено. В настройках слоя выберите другое сохранение или «Нет»</value>
   </data>
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>Файлов LOD в моде: {0}. EasyLODF4 сообщил:</value>
@@ -6467,7 +6467,7 @@
     <value>Нарисованные _цвета земли</value>
   </data>
   <data name="LodliteVertexColorsTip" xml:space="preserve">
-    <value>Нужен рельеф. Окрашивает его так же, как вблизи</value>
+    <value>Нужен рельеф. Придаёт дальнему рельефу тот же оттенок, что у земли вблизи</value>
   </data>
   <data name="LodliteTrees" xml:space="preserve">
     <value>Д_еревья</value>
@@ -6479,13 +6479,13 @@
     <value>Пикселей по длинной стороне дерева</value>
   </data>
   <data name="LodliteGenerated" xml:space="preserve">
-    <value>Со_здавать LOD для объектов без него</value>
+    <value>Со_здавать LOD для объектов без LOD-моделей</value>
   </data>
   <data name="LodliteStitched" xml:space="preserve">
     <value>Создавать текстуры _LOD из полных текстур</value>
   </data>
   <data name="LodliteStitchedTip" xml:space="preserve">
-    <value>Как TexGen, чтобы дальние объекты соответствовали вашим модам текстур</value>
+    <value>Делает то же, что TexGen, чтобы дальние объекты соответствовали вашим модам текстур</value>
   </data>
   <data name="LodliteAtlas" xml:space="preserve">
     <value>Общие _листы текстур для объектов</value>
@@ -6509,7 +6509,7 @@
     <value>_Показывать крупные объекты плагином lodlite</value>
   </data>
   <data name="LodliteLargeReferencesTip" xml:space="preserve">
-    <value>Устраняет мерцание крупных объектов в игре. Если выключено, их показывает игра</value>
+    <value>Устраняет мерцание крупных объектов, которые показывает сама игра. Если выключено, их показывает игра</value>
   </data>
   <data name="LodliteGenerating" xml:space="preserve">
     <value>Создание LOD с помощью lodlite…</value>
@@ -6518,19 +6518,19 @@
     <value>Сбой lodlite</value>
   </data>
   <data name="LodliteNoGraphics" xml:space="preserve">
-    <value>lodlite рисует деревья на видеокарте, но не нашёл подходящей</value>
+    <value>lodlite нужна видеокарта, чтобы рисовать деревья, но подходящая не найдена</value>
   </data>
   <data name="LodliteNoticeIntro" xml:space="preserve">
     <value>Файлов LOD в моде: {0}. Сообщения lodlite:</value>
   </data>
   <data name="LodliteUndrawn" xml:space="preserve">
-    <value>{0}: нет LOD дерева, так как lodlite не смог его нарисовать</value>
+    <value>{0}: нет LOD дерева, так как lodlite не смог нарисовать это дерево</value>
   </data>
   <data name="LodlitePluginMissing" xml:space="preserve">
     <value>Установите также мод с плагином SKSE для lodlite версии {0}. Без него игра покажет только часть этого LOD</value>
   </data>
   <data name="LodlitePluginOther" xml:space="preserve">
-    <value>Установленный плагин SKSE для lodlite не той версии, для которой создаётся этот LOD. Установите версию {0}</value>
+    <value>Для этого LOD нужна другая версия плагина SKSE для lodlite, не та, что установлена. Установите версию {0}</value>
   </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
     <value>{0}: пропущено участков рельефа: {1} из {2}, так как для них не установлена текстура LOD рельефа</value>
@@ -6539,7 +6539,7 @@
     <value>Не установлено текстур LOD: {0}</value>
   </data>
   <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
-    <value>Части объектов, которые их используют, пропущены. Установите или включите мод, из которого они взяты, например результат TexGen, и соберите слой заново.</value>
+    <value>Части объектов, использующие эти текстуры, пропущены. Установите или включите мод с этими текстурами, например результат TexGen, и соберите слой заново.</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>_Кэш травы…</value>
@@ -6554,19 +6554,19 @@
     <value>Настройки кэша травы</value>
   </data>
   <data name="GrassIntro" xml:space="preserve">
-    <value>Держите этот слой ниже слоя DynDOLOD, который читает кэш для дальней травы. Всё остальное берётся из GrassControl.ini.</value>
+    <value>Держите этот слой ниже слоя DynDOLOD, который читает кэш для дальней травы. Все остальные настройки берутся из GrassControl.ini.</value>
   </data>
   <data name="GrassAsInGame" xml:space="preserve">
     <value>_Размещать траву как в игре</value>
   </data>
   <data name="GrassAsInGameTip" xml:space="preserve">
-    <value>Блоками, а не плавно по раскраске земли</value>
+    <value>Размещает траву блоками, а не плавно по раскраске земли</value>
   </data>
   <data name="GrassGraphicsCard" xml:space="preserve">
     <value>Использовать в_идеокарту</value>
   </data>
   <data name="GrassGraphicsCardTip" xml:space="preserve">
-    <value>Для поиска травы внутри объектов. Не всегда быстрее. Если видеокарта не может, работает процессор</value>
+    <value>Ищет траву внутри объектов с помощью видеокарты, что не всегда быстрее. Если видеокарта не справляется, это делает процессор</value>
   </data>
   <data name="GrassWorldsTold" xml:space="preserve">
     <value>Из _GrassControl.ini</value>
@@ -6587,7 +6587,7 @@
     <value>Добавление кэша травы в мод…</value>
   </data>
   <data name="GrassRunning" xml:space="preserve">
-    <value>Другой PatchStudio уже создаёт кэш травы</value>
+    <value>Другая копия PatchStudio уже создаёт кэш травы</value>
   </data>
   <data name="GrassStopped" xml:space="preserve">
     <value>FasterNGIO остановился, не закончив</value>
@@ -6599,10 +6599,10 @@
     <value>Кэш травы создан с сообщениями</value>
   </data>
   <data name="GrassNoticeIntro" xml:space="preserve">
-    <value>Файлов кэша травы в моде: {0}. FasterNGIO сообщил, или не смог сделать:</value>
+    <value>Файлов кэша травы в моде: {0}. Сообщения и предупреждения:</value>
   </data>
   <data name="GrassSkipped" xml:space="preserve">
-    <value>{0}: может не быть травы там, где используется земля окружающего мира, которую FasterNGIO пока не читает</value>
+    <value>{0}: может не быть травы там, где этот мир использует землю родительского мира, которую FasterNGIO пока не может прочитать</value>
   </data>
   <data name="GrassBroken" xml:space="preserve">
     <value>Часть файлов кэша травы пропала из мода</value>
@@ -6611,10 +6611,10 @@
     <value>Получить {0}</value>
   </data>
   <data name="ToolGetIntro" xml:space="preserve">
-    <value>Для этого слоя нужен {0}, но он не найден. PatchStudio может скачать проверенную версию, или выберите имеющуюся.</value>
+    <value>Для этого слоя нужен {0}, но он не найден. PatchStudio может скачать версию, с которой он проверен, или вы можете выбрать уже имеющуюся у вас копию.</value>
   </data>
   <data name="ToolGetIntroPage" xml:space="preserve">
-    <value>Для этого слоя нужен {0}, но он не найден. Скачайте его с его страницы, затем выберите здесь.</value>
+    <value>Для этого слоя нужен {0}, но он не найден. Скачайте его с его веб-страницы, затем выберите здесь.</value>
   </data>
   <data name="ToolGetDetail" xml:space="preserve">
     <value>{0} {1}, {2:N0} МБ, с {3}</value>
@@ -6632,19 +6632,19 @@
     <value>Не удалось скачать</value>
   </data>
   <data name="ToolGetChanged" xml:space="preserve">
-    <value>Скачанный файл не тот, что ожидался, поэтому он не сохранён</value>
+    <value>Скачанный файл не тот, что ожидался, поэтому он удалён</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
     <value>_Программа…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
-    <value>Запускает вашу программу на списке модов и сохраняет то, что она создаёт, в новом слое</value>
+    <value>Запустить выбранную вами программу на списке модов и сохранить записанные ею файлы в новом слое</value>
   </data>
   <data name="ProgramsTitle" xml:space="preserve">
     <value>Программы</value>
   </data>
   <data name="ProgramsIntro" xml:space="preserve">
-    <value>Программа открывается на вашем списке модов вместе с нижними слоями. Когда вы её закроете, всё записанное ею в папку данных попадёт в слой, а моды останутся как есть.</value>
+    <value>Программа открывается с вашим списком модов и нижними слоями. Когда вы её закроете, файлы, которые она записала в папку данных, попадут в слой. Ваши моды не изменятся.</value>
   </data>
   <data name="ProgramsAdd" xml:space="preserve">
     <value>_Добавить</value>
@@ -6683,19 +6683,19 @@
     <value>С нуля</value>
   </data>
   <data name="ProgramFromScratchTip" xml:space="preserve">
-    <value>Программа видит только нижние слои. Содержимое этого слоя заменяется</value>
+    <value>Программа видит только нижние слои. Её результат заменяет содержимое этого слоя</value>
   </data>
   <data name="ProgramFromLast" xml:space="preserve">
     <value>С последнего результата</value>
   </data>
   <data name="ProgramFromLastTip" xml:space="preserve">
-    <value>Программа видит и содержимое этого слоя, так что можно продолжить работу</value>
+    <value>Программа видит и то, что уже есть в этом слое, поэтому можно продолжить с прошлого запуска</value>
   </data>
   <data name="ProgramNewTitle" xml:space="preserve">
     <value>Запуск новой программы</value>
   </data>
   <data name="ProgramNewIntro" xml:space="preserve">
-    <value>{0} ещё ни разу не запускалась так на этом компьютере:
+    <value>Вы ещё не запускали {0} таким образом на этом компьютере:
 
 {1}
 
@@ -6708,16 +6708,16 @@
     <value>_Всё равно запустить</value>
   </data>
   <data name="ProgramGone" xml:space="preserve">
-    <value>{0} нет по пути {1}</value>
+    <value>{0} не найдена по пути {1}</value>
   </data>
   <data name="ProgramNoWine" xml:space="preserve">
     <value>Для {0} нужен Wine. Установите Flatpak {1}</value>
   </data>
   <data name="ProgramBusy" xml:space="preserve">
-    <value>Другой PatchStudio уже выполняет программу</value>
+    <value>Другая копия PatchStudio уже выполняет программу</value>
   </data>
   <data name="ProgramExit" xml:space="preserve">
-    <value>{0} завершилась с кодом ошибки {1}. Записанное ею сохранено</value>
+    <value>{0} завершилась с кодом ошибки {1}. Записанные ею файлы сохранены</value>
   </data>
   <data name="ToolNothing" xml:space="preserve">
     <value>{0} ничего не записала, поэтому слои не изменились</value>
@@ -6726,7 +6726,7 @@
     <value>Записанные plugins</value>
   </data>
   <data name="PluginUsesIntro" xml:space="preserve">
-    <value>{0} записала эти plugins. Выберите, что слой сделает с каждым. Следующие запуски поступят так же.</value>
+    <value>{0} записала эти plugins. Выберите, что делать с каждым. При следующем запуске слой поступит так же.</value>
   </data>
   <data name="PluginUsesFile" xml:space="preserve">
     <value>Оставить отдельным plugin</value>
@@ -6783,7 +6783,7 @@
     <value>_Использовать в конфликтах</value>
   </data>
   <data name="OutfitsPickTip" xml:space="preserve">
-    <value>Собирать эти вместо других нарядов слоя, которые пишут те же файлы</value>
+    <value>Собирать эти наряды вместо других нарядов этого слоя, которые записывают те же файлы</value>
   </data>
   <data name="BodySlideGroupSearch" xml:space="preserve">
     <value>Поиск групп</value>
@@ -6798,13 +6798,13 @@
     <value>_Слой для групп</value>
   </data>
   <data name="BodySlideAddBatchTip" xml:space="preserve">
-    <value>Целые группы нарядов с одним пресетом</value>
+    <value>Собрать целые группы нарядов с одним пресетом</value>
   </data>
   <data name="BodySlideAddCustom" xml:space="preserve">
     <value>_Своя настройка</value>
   </data>
   <data name="BodySlideAddCustomTip" xml:space="preserve">
-    <value>Отдельные наряды, у каждого свой пресет, ползунки и запы</value>
+    <value>Собрать отдельные наряды, каждый со своим пресетом, ползунками и запами</value>
   </data>
   <data name="BodySlideCustomName" xml:space="preserve">
     <value>BodySlide своё</value>
@@ -6819,7 +6819,7 @@
     <value>_Настроить отдельно</value>
   </data>
   <data name="OutfitsCustomizeTip" xml:space="preserve">
-    <value>Перенести эти в слой со своей настройкой, с их текущим пресетом</value>
+    <value>Перенести эти наряды в слой со своей настройкой, с их текущим пресетом</value>
   </data>
   <data name="OutfitsAdd" xml:space="preserve">
     <value>_Добавить в слой</value>
@@ -6843,7 +6843,7 @@
     <value>Вернуть все ползунки и запы к пресету</value>
   </data>
   <data name="OutfitSettingsResetOne" xml:space="preserve">
-    <value>Вернуть к пресету</value>
+    <value>Сбросить до значения из пресета</value>
   </data>
   <data name="OutfitSliders" xml:space="preserve">
     <value>Ползунки</value>
@@ -6873,10 +6873,10 @@
     <value>Показаны только собственные ползунки этого наряда, так как ползунки других проектов не удалось прочитать: {0}</value>
   </data>
   <data name="OutfitSliderHeld" xml:space="preserve">
-    <value>Задано: {0}</value>
+    <value>Управляется: {0}</value>
   </data>
   <data name="OutfitZapTip" xml:space="preserve">
-    <value>Отмечено: эта часть убирается</value>
+    <value>Отмечено: эта часть удаляется из наряда</value>
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>Вес {0}</value>
@@ -6888,7 +6888,7 @@
     <value>Плохая посадка</value>
   </data>
   <data name="ChipPoorFitTip" xml:space="preserve">
-    <value>Броня, сквозь которую видно тело. Проверяется только при выборе, поэтому в первый раз медленно.</value>
+    <value>Броня, сквозь которую видно тело. Проверяется только при выборе этого фильтра, поэтому первый раз занимает много времени.</value>
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>Записано: {0}</value>
@@ -6897,10 +6897,10 @@
     <value>Экспорт неполный: записано файлов в {1}: {0}</value>
   </data>
   <data name="ExportIncompleteArchive" xml:space="preserve">
-    <value>Экспорт неполный: в {0} не хватает файлов</value>
+    <value>Экспорт неполный: в {0} нет некоторых файлов</value>
   </data>
   <data name="ExportArchiveKept" xml:space="preserve">
-    <value>Экспорт неполный: {0} оставлен без изменений</value>
+    <value>Экспорт неполный: {0} не изменён</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>ZIP-архив</value>
@@ -6936,16 +6936,16 @@
     <value>_Ждать «Готово»</value>
   </data>
   <data name="ProgramsWaitForDoneTip" xml:space="preserve">
-    <value>Сохраняет его папки после завершения, пока вы не нажмёте «Готово», для программы, которая передаёт работу дальше, как Explorer</value>
+    <value>Папки программы остаются доступны после её закрытия, пока вы не нажмёте «Готово». Для программ, которые передают работу другой программе и закрываются, как Explorer</value>
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
-    <value>{0} завершена. Её папки останутся, пока вы не нажмёте «Готово».</value>
+    <value>{0} закрыта. Её папки останутся доступны, пока вы не нажмёте «Готово».</value>
   </data>
   <data name="RunTool" xml:space="preserve">
     <value>Запустить инструмент</value>
   </data>
   <data name="RunToolTip" xml:space="preserve">
-    <value>Запустить патчер, инструмент LOD или свою программу в новый слой</value>
+    <value>Запустить патчер, инструмент LOD или свою программу и поместить результат в новый слой</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
     <value>_BodySlide</value>
@@ -6987,10 +6987,10 @@
     <value>Заметки о сборке</value>
   </data>
   <data name="BuildNoticesIntro" xml:space="preserve">
-    <value>Ниже под своими названиями перечислены слои, после которых есть что-то, о чём стоит знать.</value>
+    <value>Замечания по сборке, сгруппированные по слоям.</value>
   </data>
   <data name="BuildBelowIntro" xml:space="preserve">
-    <value>Эти слои ниже не собраны или неактуальны. То, что запускается сейчас, прочитает их как есть.</value>
+    <value>Эти нижние слои не собраны или устарели. Если всё равно запустить, будет использовано их текущее содержимое.</value>
   </data>
   <data name="BuildBelowRebuild" xml:space="preserve">
     <value>Сначала _собрать</value>
@@ -7002,7 +7002,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="BuildBelowProgram" xml:space="preserve">
-    <value>{0}: {1}. Это программа: запустите её сами.</value>
+    <value>{0}: {1}. Этот слой создаёт программа, которую нужно запустить самостоятельно.</value>
   </data>
   <data name="HealthRun" xml:space="preserve">
     <value>Запус_тить</value>
@@ -7017,7 +7017,7 @@
     <value>Исключить помощник</value>
   </data>
   <data name="HealthHelperNotExcluded" xml:space="preserve">
-    <value>Microsoft Defender по-прежнему проверяет то, что открывает помощник папок PatchStudio: Windows не разрешили его исключить.</value>
+    <value>Помощник папок PatchStudio не добавлен в исключения Microsoft Defender, поэтому Defender по-прежнему проверяет файлы, которые открывает помощник.</value>
   </data>
   <data name="MergedListsName" xml:space="preserve">
     <value>Объединённые списки</value>
@@ -7026,7 +7026,7 @@
     <value>Объединённые _списки</value>
   </data>
   <data name="MergedListsAddTip" xml:space="preserve">
-    <value>Объединить каждый уровневый список, контейнер и инвентарь NPC, которые меняют два plugin или больше, как Wrye Bash, в новом слое</value>
+    <value>Создать новый слой, который объединяет все уровневые списки, контейнеры и инвентари NPC, изменённые двумя или более plugin, как это делает Wrye Bash</value>
   </data>
   <data name="MergedListsBuilding" xml:space="preserve">
     <value>Объединение списков…</value>
@@ -7041,7 +7041,7 @@
     <value>_Восстановленные поля</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>Восстановить в новом слое изменения более ранних plugins, которые отменяет более поздний plugin, например освещение или музыку ячейки</value>
+    <value>Создать новый слой, который восстанавливает изменения более ранних plugins там, где их отменяет более поздний plugin, например освещение или музыку ячейки</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>Восстановление полей…</value>
@@ -7056,7 +7056,7 @@
     <value>Выбрать _поля…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>Более поздний plugin отменяет эти изменения более ранних plugins. Отметка поля восстанавливает значение более раннего plugin. Поля, чей plugin несёт соответствующий тег Wrye Bash (⚠), изначально отмечены, остальные (ℹ) нет.</value>
+    <value>Более поздний plugin отменяет эти изменения более ранних plugins. Отметьте поле, чтобы восстановить значение более раннего plugin. Поля со значком ⚠ изначально отмечены, так как у изменившего их plugin есть тег Wrye Bash для этого поля или в Wrye Bash нет тега для него. Поля со значком ℹ изначально не отмечены, так как у plugin нет этого тега.</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>Поиск plugin, записей и полей</value>
@@ -7065,7 +7065,7 @@
     <value>Ни один plugin не отменяет изменения более раннего plugin</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>Полей: {0} в записях: {1}, восстановлено: {2}</value>
+    <value>Полей: {0}, записей: {1}, восстановлено полей: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Сейчас: {0}</value>
@@ -7095,10 +7095,10 @@
     <value>свои значения</value>
   </data>
   <data name="RestoredFieldsTaggedTip" xml:space="preserve">
-    <value>Изменивший его plugin несёт соответствующий тег Wrye Bash, или его не покрывает ни один тег</value>
+    <value>У plugin, изменившего это поле, есть тег Wrye Bash для него, или в Wrye Bash нет тега для этого поля</value>
   </data>
   <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
-    <value>*Без тега* У изменившего его plugin нет соответствующего тега Wrye Bash</value>
+    <value>*Без тега* У plugin, изменившего это поле, нет тега Wrye Bash для него</value>
   </data>
   <data name="FieldNameAbbreviation" xml:space="preserve">
     <value>Сокращение</value>
@@ -7833,10 +7833,10 @@
     <value>Случайно</value>
   </data>
   <data name="StatRangeBiasTip" xml:space="preserve">
-    <value>Где собираются выпавшие значения: от 0 у минимума до 1 у максимума</value>
+    <value>Какие значения выпадают чаще: от 0 (ближе к минимуму) до 1 (ближе к максимуму)</value>
   </data>
   <data name="StatRangeRolledTip" xml:space="preserve">
-    <value>Заново выбирать значение для каждого актёра; если выключено, актёры сохраняют значение из игры</value>
+    <value>Выбирать новое случайное значение этой характеристики для каждого актёра. Если выключено, актёры сохраняют значение из игры</value>
   </data>
   <data name="StatRollInGame" xml:space="preserve">
     <value>В игре</value>
@@ -7845,7 +7845,7 @@
     <value>от {0} до {1}, смещение {2}</value>
   </data>
   <data name="StatRollTip" xml:space="preserve">
-    <value>С учётом множителя диапазона ({0}) и множителя фреймворка для всех NPC ({1})</value>
+    <value>С учётом множителя этого диапазона ({0}) и множителя фреймворка для всех NPC ({1})</value>
   </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>от {0} до {1}, смещение {2}, умножено на {3}</value>
@@ -7878,7 +7878,7 @@
     <value>Данные о движении губ</value>
   </data>
   <data name="LipsIntro" xml:space="preserve">
-    <value>Создать данные о движении губ для файлов озвучки без них в этих модах, чтобы рты говорящих двигались:</value>
+    <value>Создать данные о движении губ для файлов озвучки, у которых их нет, в этих модах, чтобы рты говорящих двигались:</value>
   </data>
   <data name="LipsShare" xml:space="preserve">
     <value>Файл .fuz содержит и звук, и данные о движении губ, поэтому в мод проекта попадает и копия звука. Делитесь такими файлами, только если это разрешает их автор.</value>
@@ -7887,16 +7887,16 @@
     <value>Файлы озвучки: {0}</value>
   </data>
   <data name="LipsFilesLeftOut" xml:space="preserve">
-    <value>Файлы озвучки: {0}. Невозможно создать для: {1}</value>
+    <value>Файлы озвучки: {0}. Данные о движении губ невозможно создать для: {1}</value>
   </data>
   <data name="LipsLeftOutTip" xml:space="preserve">
-    <value>Реплики без слов и говорящие без рта, которым может двигать LipGenerator</value>
+    <value>Реплики без слов и говорящие, чьими ртами LipGenerator не может двигать</value>
   </data>
   <data name="LipsTotal" xml:space="preserve">
     <value>Выбрано файлов озвучки: {0}</value>
   </data>
   <data name="LipsNone" xml:space="preserve">
-    <value>В списке модов нет файлов озвучки без данных о движении губ</value>
+    <value>У всех файлов озвучки в списке модов есть данные о движении губ</value>
   </data>
   <data name="LipsReading" xml:space="preserve">
     <value>Чтение файлов озвучки…</value>
@@ -7908,10 +7908,10 @@
     <value>Создано данных о движении губ: {0} из {1}</value>
   </data>
   <data name="LipsDetailNothing" xml:space="preserve">
-    <value>Создано данных о движении губ: {0} из {1}. LipGenerator ничего не дал для: {2}</value>
+    <value>Создано данных о движении губ: {0} из {1}. LipGenerator ничего не создал для: {2}</value>
   </data>
   <data name="LipsTodo" xml:space="preserve">
-    <value>Не создано или изменено с тех пор: {0} из {1}</value>
+    <value>Отсутствует или устарело: {0} из {1}</value>
   </data>
   <data name="LipsGone" xml:space="preserve">
     <value>Создано, но больше не выбрано: {0}</value>
@@ -7926,19 +7926,19 @@
     <value>Выберите LipGenerator.exe</value>
   </data>
   <data name="LipsNotWhole" xml:space="preserve">
-    <value>Рядом с {0} должны быть FonixData.cdf и ffmpeg.exe. Выберите LipGenerator.exe в папке самого Creation Kit</value>
+    <value>FonixData.cdf и ffmpeg.exe должны быть в одной папке с {0}. Выберите LipGenerator.exe в папке самого Creation Kit</value>
   </data>
   <data name="LipsNoWine" xml:space="preserve">
     <value>Для создания данных о движении губ нужен Wine. Установите Flatpak {0}</value>
   </data>
   <data name="LipsRunning" xml:space="preserve">
-    <value>Данные о движении губ уже создаются в другом PatchStudio</value>
+    <value>Другая копия PatchStudio уже создаёт данные о движении губ</value>
   </data>
   <data name="LipsNoRoom" xml:space="preserve">
     <value>На диске слишком мало места для создания данных о движении губ</value>
   </data>
   <data name="LipsNothingMade" xml:space="preserve">
-    <value>LipGenerator запустился, но не дал данных о движении губ ни для одного файла. Проверьте файлы Creation Kit в Steam</value>
+    <value>LipGenerator запустился, но не создал данных о движении губ ни для одного файла. Проверьте файлы Creation Kit в Steam</value>
   </data>
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>Не удалось запустить LipGenerator</value>
@@ -7962,19 +7962,19 @@
     <value>Голоса</value>
   </data>
   <data name="SynthIntro" xml:space="preserve">
-    <value>Создать файлы озвучки для реплик без них в этих плагинах:</value>
+    <value>Создать файлы озвучки для неозвученных реплик в этих плагинах:</value>
   </data>
   <data name="SynthLines" xml:space="preserve">
     <value>Реплики: {0}</value>
   </data>
   <data name="SynthLinesPlayer" xml:space="preserve">
-    <value>Реплики: {0}. Только игрока: {1}</value>
+    <value>Реплики: {0}. Произносит только игрок: {1}</value>
   </data>
   <data name="SynthNone" xml:space="preserve">
-    <value>В списке модов нет реплик без файла озвучки</value>
+    <value>У всех реплик в списке модов есть файл озвучки</value>
   </data>
   <data name="SynthVoicesIntro" xml:space="preserve">
-    <value>Голос xVASynth, который говорит за каждый тип голоса:</value>
+    <value>Выберите голос xVASynth для каждого типа голоса:</value>
   </data>
   <data name="SynthVoiceLines" xml:space="preserve">
     <value>Реплики: {0}. Актёры: {1}</value>
@@ -7992,7 +7992,7 @@
     <value>Предложенная замена</value>
   </data>
   <data name="SynthStandInTip" xml:space="preserve">
-    <value>В xVASynth нет голоса с таким именем. Этот того же пола и, если есть, той же расы</value>
+    <value>В xVASynth нет голоса с именем этого типа голоса. Предложенный голос того же пола и, если возможно, той же расы</value>
   </data>
   <data name="SynthNotMade" xml:space="preserve">
     <value>Не создавать</value>
@@ -8022,19 +8022,19 @@
     <value>Свой голос для каждого типа</value>
   </data>
   <data name="SynthMany" xml:space="preserve">
-    <value>Много - это больше чем</value>
+    <value>«Много» означает больше чем</value>
   </data>
   <data name="SynthSharedFemale" xml:space="preserve">
-    <value>Их голос для женщин</value>
+    <value>Женский голос для этих реплик</value>
   </data>
   <data name="SynthSharedMale" xml:space="preserve">
-    <value>Их голос для мужчин</value>
+    <value>Мужской голос для этих реплик</value>
   </data>
   <data name="SynthPace" xml:space="preserve">
     <value>Длительность речи</value>
   </data>
   <data name="SynthPaceTip" xml:space="preserve">
-    <value>1 - как говорит xVASynth. 2 - вдвое дольше</value>
+    <value>1 - обычная длительность xVASynth. 2 - вдвое дольше</value>
   </data>
   <data name="SynthTotal" xml:space="preserve">
     <value>Файлы озвучки: {0}</value>
@@ -8055,7 +8055,7 @@
     <value>Создано файлов озвучки: {0} из {1}</value>
   </data>
   <data name="SynthDetailNothing" xml:space="preserve">
-    <value>Создано файлов озвучки: {0} из {1}. xVASynth ничего не дал для: {2}</value>
+    <value>Создано файлов озвучки: {0} из {1}. xVASynth ничего не создал для: {2}</value>
   </data>
   <data name="SynthVoicesMissing" xml:space="preserve">
     <value>Не хватает голосов</value>
@@ -8073,22 +8073,22 @@
     <value>Выберите xVASynth.exe</value>
   </data>
   <data name="SynthNotWhole" xml:space="preserve">
-    <value>Рядом с {0} должен быть resources/app/cpython_cpu/server.exe. Выберите xVASynth.exe в папке самого xVASynth</value>
+    <value>В папке с {0} должен быть и resources/app/cpython_cpu/server.exe. Выберите xVASynth.exe в папке самого xVASynth</value>
   </data>
   <data name="SynthNoWine" xml:space="preserve">
     <value>Для создания файлов озвучки нужен Wine. Установите Flatpak {0}</value>
   </data>
   <data name="SynthRunning" xml:space="preserve">
-    <value>Файлы озвучки уже создаются в другом PatchStudio</value>
+    <value>Другая копия PatchStudio уже создаёт файлы озвучки</value>
   </data>
   <data name="SynthPortTaken" xml:space="preserve">
-    <value>Порт 8008 занят, скорее всего самим xVASynth. Сначала закройте его</value>
+    <value>Порт 8008 занят другой программой, скорее всего самим xVASynth. Сначала закройте её</value>
   </data>
   <data name="SynthNoRoom" xml:space="preserve">
     <value>На диске слишком мало места для создания файлов озвучки</value>
   </data>
   <data name="SynthNothingMade" xml:space="preserve">
-    <value>xVASynth запустился, но не дал файла озвучки ни для одной реплики. Проверьте, что он говорит в собственном окне</value>
+    <value>xVASynth запустился, но не создал файл озвучки ни для одной реплики. Откройте xVASynth и проверьте, что он может озвучивать текст</value>
   </data>
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>Не удалось запустить xVASynth</value>
@@ -8166,7 +8166,7 @@
     <value>Ни одного из них</value>
   </data>
   <data name="ChipEdit" xml:space="preserve">
-    <value>Изменить значения</value>
+    <value>Изменить значения этого фильтра</value>
   </data>
   <data name="ChipLastValue" xml:space="preserve">
     <value>Фильтру нужно значение; чтобы убрать фильтр, нажмите ×</value>
@@ -8190,7 +8190,7 @@
     <value>Исключить</value>
   </data>
   <data name="RecordsKept" xml:space="preserve">
-    <value>Больше не подходит под фильтры; останется в списке, пока выбрано</value>
+    <value>Больше не подходит под фильтры, но останется в списке, пока вы не снимете выделение</value>
   </data>
   <data name="TraitsCount" xml:space="preserve">
     <value>{0} из {1}</value>
@@ -8226,19 +8226,19 @@
     <value>Ячейки, которые меняет _проект</value>
   </data>
   <data name="PrevisCellsProjectTip" xml:space="preserve">
-    <value>Ячейки, запись или ссылки которых меняет слой ниже этого</value>
+    <value>Ячейки, в которых слой ниже этого меняет запись самой ячейки или её ссылки</value>
   </data>
   <data name="PrevisCellsAll" xml:space="preserve">
     <value>_Все ячейки</value>
   </data>
   <data name="PrevisCellsAllTip" xml:space="preserve">
-    <value>Все ячейки порядка загрузки, что занимает гораздо больше времени</value>
+    <value>Все ячейки порядка загрузки. Это занимает гораздо больше времени</value>
   </data>
   <data name="PrevisCellsBroken" xml:space="preserve">
     <value>Ячейки, которые _ломает порядок загрузки</value>
   </data>
   <data name="PrevisCellsBrokenTip" xml:space="preserve">
-    <value>Ячейки, чьи предобъединённые меши ломает порядок загрузки, как их находит проверка Precombines and Previs</value>
+    <value>Ячейки, в которых, по данным проверки состояния «Precombines and Previs», порядок загрузки ломает предобъединённые меши</value>
   </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>Ячейки…</value>
@@ -8253,7 +8253,7 @@
     <value>Правки ссылок в предварительно объединённых сетках</value>
   </data>
   <data name="ProblemCellsSkipped" xml:space="preserve">
-    <value>{0}: пропущены ячейки ({1}). Они или соседние ячейки используют записи из plugins, которых нет в порядке загрузки: {2}</value>
+    <value>{0}: пропущены ячейки ({1}). В них или в соседних ячейках используются записи из plugins, которых нет в порядке загрузки: {2}</value>
   </data>
   <data name="ProblemCellsSkippedCenter" xml:space="preserve">
     <value>{0}: пропущены внешние ячейки ({1}). Центральной ячейки их блока 3 на 3 не существует</value>
@@ -8286,13 +8286,13 @@
     <value>Все конфликты решены.</value>
   </data>
   <data name="BodySlideFindTip" xml:space="preserve">
-    <value>Выделить выбранный наряд в списке или все, если ни один не выбран</value>
+    <value>Выделить в списке нарядов выбранный наряд или все конфликтующие, если ни один не выбран</value>
   </data>
   <data name="BodySlideBodies" xml:space="preserve">
     <value>Типы тел</value>
   </data>
   <data name="BodySlideBodiesHint" xml:space="preserve">
-    <value>Все наряды для этого тела, в какие бы группы их ни поместил мод</value>
+    <value>Включает все наряды для этого типа тела, в какую бы группу их ни поместил мод</value>
   </data>
   <data name="BodySlideModGroups" xml:space="preserve">
     <value>Группы из модов</value>
@@ -8328,7 +8328,7 @@
     <value>Затем по порядку модов</value>
   </data>
   <data name="BodySlideThenModOrderTip" xml:space="preserve">
-    <value>Если осталось несколько нарядов, выбрать из мода, стоящего последним</value>
+    <value>Если подходит несколько нарядов, выбрать наряд из мода, который стоит последним в порядке модов</value>
   </data>
   <data name="BodySlideResolves" xml:space="preserve">
     <value>Решит {0} из {1}</value>
@@ -8340,7 +8340,7 @@
     <value>Сравнить версии</value>
   </data>
   <data name="CompareVersionsTip" xml:space="preserve">
-    <value>Показать рядом, какой делает запись каждый plugin и слой</value>
+    <value>Показать рядом версии этой записи из каждого plugin и слоя</value>
   </data>
   <data name="CompareMergePreview" xml:space="preserve">
     <value>Предпросмотр объединения</value>

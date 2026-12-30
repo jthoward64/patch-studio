@@ -58,7 +58,7 @@
     <value>[{1}]のComplex Sorterルール {0}</value>
   </data>
   <data name="ReasonHandsOut" xml:space="preserve">
-    <value>{0}を出します</value>
+    <value>{0}を含みます</value>
   </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>キーワード{0}があります</value>
@@ -73,13 +73,13 @@
     <value>スロット{0}を使用、防御力{1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>タグのない防具と武器に、Modに含まれるComplex Sorterのルール、なければキーワード、スロット、防御力からタグを提案します</value>
+    <value>タグのない防具と武器に、Modに含まれるComplex Sorterのルールでタグを付けます。ルールのないアイテムには、キーワード、スロット、防御力をもとにタグを付けます</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>FISタグの提案</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>アイテム名を「[...] {0} ...」にして、FallUIが最初のタグのアイコンの上に{1}を小さく描画するようにします。</value>
+    <value>アイテム名を「[...] {0} ...」にします。FallUIは最初のタグのアイコンの上に{1}のアイコンを小さく表示します。</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0}（2番目）</value>
@@ -115,7 +115,7 @@
     <value>PatchStudio 独自のルールを使う</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Complex Sorter のルールがタグを付けないアイテムに、スロット、キーワード、防御値からタグを付け、メニュー項目はデバイスとし、食べ物と雑貨は似たアイテムのモデルが 80% 以上確かなものでタグを付ける</value>
+    <value>Complex Sorter のルールがないアイテムにタグを付けます。防具と武器はスロット、キーワード、防御力をもとに、メニュー項目はデバイスとしてタグを付けます。食べ物と雑貨には、正しい確率が 80% 以上の場合に、似たアイテムのタグを付けます</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>Complex Sorterの{0}がレコードにこのキーワードを付けます</value>
@@ -496,7 +496,7 @@
     <value>旗</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>似たアイテムから学習：可能性 {0}</value>
+    <value>似たアイテムに基づく可能性：{0}</value>
   </data>
   <data name="ReasonMenuItem" xml:space="preserve">
     <value>メニュー項目：価値・重量・キーワードなし</value>

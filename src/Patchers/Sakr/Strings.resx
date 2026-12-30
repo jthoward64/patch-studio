@@ -193,7 +193,7 @@
     <value>Barely covers the butt; exposes it when bending or running.</value>
   </data>
   <data name="NoteSkirtMicro" xml:space="preserve">
-    <value>Exposes the bottom of the butt, and the butt and groin in motion.</value>
+    <value>Exposes the bottom of the butt, and shows the butt and groin when moving.</value>
   </data>
   <data name="NoteTopFull" xml:space="preserve">
     <value>Covers the whole breast from the front, with no cleavage.</value>
@@ -235,7 +235,7 @@
     <value>Skin tight, outlining the body.</value>
   </data>
   <data name="Help" xml:space="preserve">
-    <value>SAKR determines exposure (crotch or breasts for women, crotch for men) and a 0-100 skimpy rating used by other mods. Layers from inner to outer: underwear, tops and pants, skirts, armor. The outermost piece over an area decides it. Each piece over the crotch or breasts needs a keyword from the matching group, or one from each if it covers both. Power armor always counts as fully dressed.</value>
+    <value>SAKR determines whether an actor is exposed (crotch or breasts for women, crotch for men) and gives a 0-100 skimpy rating that other mods use. Layers from inner to outer: underwear, tops and pants, skirts, armor. The outermost piece over the crotch or breasts decides whether that area is exposed. Each piece over the crotch or breasts needs a keyword from the matching group, or one from each group if it covers both. Power armor always counts as fully dressed.</value>
   </data>
   <data name="HelpArmor" xml:space="preserve">
     <value>Outermost layer, over all clothing.</value>
@@ -250,6 +250,6 @@
     <value>Over pants. Pants can serve as pantyhose under a skirt.</value>
   </data>
   <data name="HelpAccessory" xml:space="preserve">
-    <value>No crotch or breast coverage; affects the skimpy rating.</value>
+    <value>Does not cover the crotch or breasts, but affects the skimpy rating.</value>
   </data>
 </root>

@@ -373,7 +373,7 @@
     <value>游戏中由 {0}，{1} 赋予</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>来自加载顺序，因此项目无法移除</value>
+    <value>来自游戏加载顺序的特性无法移除</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>游戏中由 {0}，{1} 赋予，来自 {2}</value>
@@ -565,7 +565,7 @@
     <value>不流血</value>
   </data>
   <data name="FlagBleedoutOverride" xml:space="preserve">
-    <value>自定倒地阈值</value>
+    <value>自定义倒地阈值</value>
   </data>
   <data name="FlagFemale" xml:space="preserve">
     <value>女性</value>
@@ -697,19 +697,19 @@
     <value>停止工作</value>
   </data>
   <data name="StopWorkIntro" xml:space="preserve">
-    <value>{0} 中仍有工作正在进行。要在完成之前停止吗？</value>
+    <value>{0} 中仍有工作正在运行。要在完成之前停止吗？</value>
   </data>
   <data name="StopWorkConfirm" xml:space="preserve">
     <value>停止(_S)</value>
   </data>
   <data name="SettingsUnread" xml:space="preserve">
-    <value>无法读取 {0}，因此使用其默认值。保存时，旧文件会保留为 {1}。</value>
+    <value>无法读取 {0}，因此使用默认设置。保存时，旧文件会保留为 {1}。</value>
   </data>
   <data name="OverwriteTitle" xml:space="preserve">
     <value>磁盘上的项目已更改</value>
   </data>
   <data name="OverwriteMessage" xml:space="preserve">
-    <value>自在此处打开或保存后，{0} 已由另一个窗口保存或被其他程序更改。覆盖将丢弃这些更改。</value>
+    <value>自你上次在此处打开或保存 {0} 以来，另一个窗口或程序更改了它。覆盖将丢弃这些更改。</value>
   </data>
   <data name="OverwriteConfirm" xml:space="preserve">
     <value>覆盖(_O)</value>
@@ -775,7 +775,7 @@
     <value>选择要导入的更改</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>选择要导入的更改。仅部分导入的文件会继续在编辑器中运行，因此除非项目仅加载 plugin，否则其已导入的更改会应用两次。</value>
+    <value>选择要导入的更改。如果只导入某个文件的部分更改，导入的更改会应用两次，除非项目设为仅加载 plugin。</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>更改</value>
@@ -808,34 +808,34 @@
     <value>导入 NPC 选择</value>
   </data>
   <data name="NpcChoicesReading" xml:space="preserve">
-    <value>正在读取文件和模组列表中的面部…</value>
+    <value>正在读取文件和模组列表中的 NPC 面部…</value>
   </data>
   <data name="NpcChoicesUnknown" xml:space="preserve">
-    <value>此文件既不是 EasyNPC 配置文件，也不是 NPC Plugin Chooser 2 的设置、导出选择或令牌文件。</value>
+    <value>此文件既不是 EasyNPC 配置文件，也不是 NPC Plugin Chooser 2 的设置文件、导出选择文件或令牌。</value>
   </data>
   <data name="NpcChoicesFound" xml:space="preserve">
-    <value>{0} 为 {1} 个 NPC 选择了面部；可采用 {2} 个。</value>
+    <value>{0} 为 {1} 个 NPC 选择了面部；可导入 {2} 个。</value>
   </data>
   <data name="NpcChoicesOtherDefaults" xml:space="preserve">
-    <value>{0} 从加载顺序胜出者以外的 plugin 获取 {1} 个 NPC 的其余部分。NPC 外观层只选择面部，因此其余部分遵循加载顺序。</value>
+    <value>对于 {1} 个 NPC，{0} 除面部以外的内容都取自在加载顺序中未胜出的 plugin。NPC 外观层只选择面部，因此这些 NPC 的其他内容都将来自胜出的 plugin。</value>
   </data>
   <data name="NpcChoicesHint" xml:space="preserve">
-    <value>导入会添加一个包含这些面部的新 NPC 外观层，可一步撤销；构建它即可生成面部。</value>
+    <value>导入会添加一个包含这些面部的新 NPC 外观层，可一步撤销。构建该图层即可生成面部。</value>
   </data>
   <data name="NpcChoicesLayer" xml:space="preserve">
     <value>NPC 外观（{0}）</value>
   </data>
   <data name="NpcChoicesImported" xml:space="preserve">
-    <value>已添加图层 {0}，为 {1} 个 NPC 选择面部。</value>
+    <value>已添加图层 {0}，其中包含 {1} 个 NPC 的面部。</value>
   </data>
   <data name="NpcChoicesNoNpc" xml:space="preserve">
     <value>{0}：不在加载顺序中</value>
   </data>
   <data name="NpcChoicesNoFace" xml:space="preserve">
-    <value>{0}：{1} 中没有其自己的面部</value>
+    <value>{0}：{1} 中没有此 NPC 的面部</value>
   </data>
   <data name="NpcChoicesNoFaceGen" xml:space="preserve">
-    <value>{0}：{1} 中没有其 FaceGen；采用 plugin 的 FaceGen</value>
+    <value>{0}：{1} 中没有此 NPC 的 FaceGen；改用该 plugin 的 FaceGen</value>
   </data>
   <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
     <value>EasyNPC</value>
@@ -862,7 +862,7 @@
     <value>在此加载顺序中，{0} 不会从中读取任何规则</value>
   </data>
   <data name="RuleImportFrameworkDecides" xml:space="preserve">
-    <value>部分行的作用只有框架才能确定，例如概率或按原文保留的筛选条件</value>
+    <value>部分行的效果取决于游戏中的框架，例如概率或 PatchStudio 无法判断的筛选条件</value>
   </data>
   <data name="RuleImportUnreproducible" xml:space="preserve">
     <value>部分行无法重现</value>
@@ -886,7 +886,7 @@
     <value>从文件夹导入规则</value>
   </data>
   <data name="RuleFolderHelpText" xml:space="preserve">
-    <value>请选择 mod 的顶层文件夹，即按 Data 中的布局组织、包含 SKSE 或 meshes 等文件夹以及 *_KID.ini 等文件的那个文件夹。每个框架都从它在游戏中查找的位置读取规则，因此更深一层的文件夹（如 SKSE/Plugins/SkyPatcher/armor）找不到任何规则。</value>
+    <value>请选择与数据文件夹结构相同的模组文件夹。PatchStudio 会在各框架于游戏中读取规则的文件夹里查找其规则，因此找不到放在其他文件夹中的规则。</value>
   </data>
   <data name="RuleFolderHelpChoose" xml:space="preserve">
     <value>选择文件夹(_F)…</value>
@@ -964,7 +964,7 @@
     <value>从 {0} 导入</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>导入的更改会成为项目自己的修改，可一步撤销。在停用该模组之前，它仍会在游戏中应用自己的副本。</value>
+    <value>更改会作为修改导入，可一步撤销。在模组管理器中停用原模组之前，它仍会生效。</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
     <value>已导入 {0} 项修改。</value>
@@ -1012,7 +1012,7 @@
     <value>按原样保留，不可编辑：</value>
   </data>
   <data name="ImportHint" xml:space="preserve">
-    <value>plugin 覆盖的每条记录，都会成为针对加载顺序中其前一版本的修改项。</value>
+    <value>plugin 覆盖的每条记录都会与加载顺序中的前一版本比较，差异会作为修改项导入。</value>
   </data>
   <data name="PanelRecords" xml:space="preserve">
     <value>记录</value>
@@ -1075,7 +1075,7 @@
     <value>没有网格绘制此记录。</value>
   </data>
   <data name="ModelTextureMissing" xml:space="preserve">
-    <value>不在 Data 文件夹中。</value>
+    <value>在数据文件夹中找不到文件。</value>
   </data>
   <data name="PanelTexture" xml:space="preserve">
     <value>纹理</value>
@@ -1138,7 +1138,7 @@
     <value>服装</value>
   </data>
   <data name="OutfitViewTip" xml:space="preserve">
-    <value>一次在所有已安装的服装词汇中说明所选服装是什么</value>
+    <value>只需描述一次服装，即可设置它在所有已安装服装词汇中的关键字</value>
   </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>没有已安装的服装词汇适用于所选记录。</value>
@@ -1213,7 +1213,7 @@
     <value>透明衣物，与裸体相差无几</value>
   </data>
   <data name="PresetStateTipLookCurtain" xml:space="preserve">
-    <value>几乎裸露的身体上只有垂布，不穿内衣会走光</value>
+    <value>裸露的身体上只有垂布；不穿内衣可能会走光</value>
   </data>
   <data name="PresetStateTipRubber" xml:space="preserve">
     <value>紧贴皮肤的橡胶或乳胶</value>
@@ -1537,7 +1537,7 @@
     <value>无</value>
   </data>
   <data name="PresetsHelp" xml:space="preserve">
-    <value>预设把每个部位设为它指定的内容，并去掉项目之前在该部位加上的内容；保持不变的部位不受影响。插件自身给出的关键字会保留。</value>
+    <value>预设会替换它所设置的特性的现有选择。其他特性不会更改。</value>
   </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>此项目中没有：{0}</value>
@@ -1672,7 +1672,7 @@
     <value>删除 PatchStudio 根据模组列表生成的内容（如网格形状测量值）；需要时会重新生成</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
-    <value>有 {0} 个文件正在使用，已保留</value>
+    <value>有 {0} 个文件正在使用，无法删除</value>
   </data>
   <data name="SexMale" xml:space="preserve">
     <value>男性</value>
@@ -1720,16 +1720,16 @@
     <value>要求纹理一致</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>仅当纹理覆盖也一致时，才视为由相同网格构成的记录</value>
+    <value>仅当纹理覆盖也一致时，才将网格视为相同</value>
   </data>
   <data name="RecordsPossible" xml:space="preserve">
     <value>（可能）</value>
   </data>
   <data name="RecordsPossibleTip" xml:space="preserve">
-    <value>是否符合筛选条件由游戏随机决定</value>
+    <value>此记录是否符合筛选条件由游戏随机决定</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
-    <value>在 plugin 中：{0}</value>
+    <value>plugin 中的名称：{0}</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
     <value>仅显示共用这些网格的记录</value>
@@ -1741,7 +1741,7 @@
     <value>仅显示这些护甲的套装</value>
   </data>
   <data name="RecordsSameSetTip" xml:space="preserve">
-    <value>仅显示同一 mod 中为与所选内容搭配穿戴而制作的护甲</value>
+    <value>仅显示同一模组中为与所选护甲搭配穿戴而制作的护甲</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>标志</value>
@@ -1831,16 +1831,16 @@
     <value>将这些记录标记为可疑(_F)</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
-    <value>未在 {0} 上更改：没有已安装的框架能在那里写入此更改</value>
+    <value>未在 {0} 上更改：已安装的框架不支持此更改</value>
   </data>
   <data name="EditSkippedMore" xml:space="preserve">
     <value>{0} 及另外 {1} 项</value>
   </data>
   <data name="TraitsMissing" xml:space="preserve">
-    <value>需要 {0}，但它未安装：在安装之前它在游戏中不起作用</value>
+    <value>需要 {0}，但它未安装；没有它，在游戏中不起作用</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>该 plugin 需要 {0} 作为 master，但它未安装，因此不会加载。配置文件则会跳过来自它的内容。</value>
+    <value>该 plugin 缺少以下 master，因此不会加载：{0}。配置文件会跳过来自这些 plugin 的内容。</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>取消</value>
@@ -1852,7 +1852,7 @@
     <value>创建服装…</value>
   </data>
   <data name="RecordsCreateOutfitsTip" xml:space="preserve">
-    <value>根据所选护甲的套装提出完整服装</value>
+    <value>根据所选护甲所属的套装建议完整的服装</value>
   </data>
   <data name="CreateOutfitsTitle" xml:space="preserve">
     <value>创建服装</value>
@@ -1876,28 +1876,28 @@
     <value>部件</value>
   </data>
   <data name="CreateOutfitsFilledTip" xml:space="preserve">
-    <value>*来自该模组的其他护甲* 套装在此处没有部件</value>
+    <value>*来自该模组的其他护甲* 套装中没有对应服装此部分的部件</value>
   </data>
   <data name="CreateOutfitsMixed" xml:space="preserve">
     <value>含该模组其他护甲的部件</value>
   </data>
   <data name="CreateOutfitsEmpty" xml:space="preserve">
-    <value>这些护甲无法组成服装：没有套装包含它们</value>
+    <value>这些护甲都不属于任何套装，因此无法组成服装</value>
   </data>
   <data name="CreateOutfitsHint" xml:space="preserve">
-    <value>每套采用的服装都会成为项目自有的 Outfit 记录，分配之前无人穿戴</value>
+    <value>每套所选服装都会作为新的 Outfit 记录添加到项目中。在你分发之前，没有 NPC 会穿戴它</value>
   </data>
   <data name="CreateOutfitsCreate" xml:space="preserve">
     <value>创建(_R)</value>
   </data>
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
-    <value>另一套采用的服装已使用此 Editor ID</value>
+    <value>另一套所选服装已使用此 Editor ID</value>
   </data>
   <data name="CreateOutfitsHelmet" xml:space="preserve">
     <value>头盔</value>
   </data>
   <data name="CreateOutfitsHelmetTip" xml:space="preserve">
-    <value>头盔的穿戴方式：有时、总是，或总是穿戴并将不戴头盔的服装另作一套</value>
+    <value>选择服装中的头盔是有时穿戴还是总是穿戴，或分别创建戴头盔和不戴头盔的服装</value>
   </data>
   <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
     <value>有时</value>
@@ -1912,22 +1912,22 @@
     <value>无的几率 (%)</value>
   </data>
   <data name="CreateOutfitsChanceBad" xml:space="preserve">
-    <value>无的几率是 0 到 100 的整数</value>
+    <value>无的几率必须是 0 到 100 的整数</value>
   </data>
   <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
-    <value>请为该护甲自身的角色至少勾选一个部件</value>
+    <value>请在包含此服装所基于护甲的列表中至少选择一个部件</value>
   </data>
   <data name="CreateOutfitsJoin" xml:space="preserve">
-    <value>按等级合并所取的服装(_J)</value>
+    <value>按等级合并所选服装(_J)</value>
   </data>
   <data name="CreateOutfitsJoinTip" xml:space="preserve">
-    <value>创建一套按等级从所取服装中选一套的服装，每套从其旁边的等级起</value>
+    <value>创建一套服装，按等级从所选服装中选取一套，等级以各服装旁边的数值为准</value>
   </data>
   <data name="CreateOutfitsLevelTip" xml:space="preserve">
-    <value>合并时此服装被选中的起始等级，根据其部件的分发位置提出</value>
+    <value>合并后的服装从此等级起会选取这一套。建议的等级根据其部件的分发位置得出</value>
   </data>
   <data name="CreateOutfitsNameClash" xml:space="preserve">
-    <value>{0} 已是另一条记录的编辑器 ID</value>
+    <value>另一条记录已使用 Editor ID {0}</value>
   </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
@@ -1990,7 +1990,7 @@
     <value>几率 {0}%</value>
   </data>
   <data name="ReferencesFallback" xml:space="preserve">
-    <value>如果前面的行都不生效</value>
+    <value>如果上面的行都不适用</value>
   </data>
   <data name="ReferencesUnchanged" xml:space="preserve">
     <value>不变</value>
@@ -2407,7 +2407,7 @@
     <value>无法在编辑器中判断</value>
   </data>
   <data name="RulesNoChange" xml:space="preserve">
-    <value>在此无任何更改</value>
+    <value>不做任何更改</value>
   </data>
   <data name="RulesRecords" xml:space="preserve">
     <value>{1} 条记录中的 {0} 条</value>
@@ -2455,7 +2455,7 @@
     <value>没有已安装的规则</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>移除所选记录上手动做的修改；来自特性和 patcher 的更改保留</value>
+    <value>移除所选记录上的手动修改</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
     <value>接受所选记录中不冲突的建议，以及由此引出的建议</value>
@@ -2539,7 +2539,7 @@
     <value>移除</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>所选记录上的修改：你自己的、来自特性的，以及框架在游戏中做出的</value>
+    <value>显示所选记录上的手动修改、特性修改，以及框架在游戏中做出的修改</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>应用(_A)</value>
@@ -2620,10 +2620,10 @@
     <value>{0}：plugin 无法覆盖 {1} 记录，因此其修改不会导出</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}：此新记录未写入，因此指向它的链接已清除</value>
+    <value>{0}：无法写入此新记录，因此指向它的链接已清除</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0}：未写入，因为该位置已有并非 PatchStudio 写入的文件；请选择其他输出文件夹或名称</value>
+    <value>{0}：未写入，因为该位置已有并非由 PatchStudio 写入的文件；请选择其他输出文件夹或名称</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
     <value>无法将 {0} 写为 Spriggit 文本：{1}</value>
@@ -2638,13 +2638,13 @@
     <value>{0} 失败：{1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>针对 {0} 条记录的规则：因其修改分别写入 {1}，按记录逐条写入；之后添加的记录不会获得它</value>
+    <value>匹配 {0} 条记录的规则：逐条记录写入 {1}；不会应用于之后添加的记录</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>针对 {0} 条记录的规则：以其当前匹配的记录写入 {1}；之后添加的记录不会获得它</value>
+    <value>匹配 {0} 条记录的规则：仅为当前匹配的记录写入 {1}；不会应用于之后添加的记录</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>针对 {0} 条记录的规则：因为{2}，按记录逐条写入 {1}；之后添加的记录不会获得它</value>
+    <value>匹配 {0} 条记录的规则：逐条记录写入 {1}（{2}）；不会应用于之后添加的记录</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
     <value>其筛选涵盖多种记录类型</value>
@@ -2653,10 +2653,10 @@
     <value>它对每条记录的更改各不相同</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0} 无法写入其筛选或更改</value>
+    <value>{0} 无法写入该规则的筛选条件或更改</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>在游戏中它会匹配 {0} 条记录而非 {1} 条，因为 {2} 对其筛选的解读不同，或它测试的更改只有 plugin 能及时做出</value>
+    <value>单条规则在游戏中会匹配 {0} 条记录而非 {1} 条，因为 {2} 对筛选条件的解读不同，或筛选条件所检查的更改只有写在 plugin 中才能及时生效</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>特性 {0}：未找到；其 patcher 可能已关闭或不再提供它</value>
@@ -2713,7 +2713,7 @@
     <value>{0}：没有有效的版本；文件可能已损坏</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0}：由较新版本的 PatchStudio 创建，因此不会覆盖；请更新 PatchStudio 或另存到其他位置</value>
+    <value>{0}：未覆盖，因为它由较新版本的 PatchStudio 保存。请更新 PatchStudio 或另存到其他位置</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
     <value>{0}：无法读取项目的模组列表；文件可能已损坏</value>
@@ -3070,7 +3070,7 @@
     <value>条目</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>NPC 最终在游戏中拥有的内容，以及是什么给了他们。在此做的更改会进入项目。</value>
+    <value>所选 NPC 在游戏中最终的派系、天赋、法术、物品栏和服装，以及每一项的来源。在此处做的更改会保存到项目中。</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>物品栏</value>
@@ -3181,7 +3181,7 @@
     <value>{0}（{1}）</value>
   </data>
   <data name="DistributeSuggestedTip" xml:space="preserve">
-    <value>含有相似物品：{0}</value>
+    <value>包含相似物品：{0}</value>
   </data>
   <data name="DistributeSuggestedList" xml:space="preserve">
     <value>等级列表</value>
@@ -3208,16 +3208,16 @@
     <value>{0}（{1} 人穿着）</value>
   </data>
   <data name="DistributeSuggestedJoinTip" xml:space="preserve">
-    <value>编辑 {0}：它将只含一个分级列表，从它自己的部件和此服装的部件中选一套，穿着者会穿其中之一</value>
+    <value>编辑 {0}，使其穿着者通过等级列表获得它原有的部件或此服装的部件</value>
   </data>
   <data name="DistributeSuggestedWearTip" xml:space="preserve">
-    <value>成员穿着相似的服装：{0}</value>
+    <value>此组中的 NPC 穿着相似的服装：{0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>添加到战利品列表…</value>
   </data>
   <data name="RecordsAddToLootListsTip" xml:space="preserve">
-    <value>将所选物品放入一个新的等级列表，并添加到你勾选的通用战利品列表</value>
+    <value>用所选物品创建一个等级列表，并将其添加到你勾选的通用战利品列表</value>
   </data>
   <data name="AddToLootListsTitle" xml:space="preserve">
     <value>添加到战利品列表</value>
@@ -3226,10 +3226,10 @@
     <value>正在读取战利品列表…</value>
   </data>
   <data name="AddToLootListsEmpty" xml:space="preserve">
-    <value>没有等级列表包含这些物品类型的列表</value>
+    <value>没有等级列表包含带有此类物品的其他等级列表</value>
   </data>
   <data name="AddToLootListsLevelTip" xml:space="preserve">
-    <value>新列表在每个勾选的战利品列表中所处的等级；其中的物品为等级 1</value>
+    <value>新列表添加到每个勾选的战利品列表时所用的等级。新列表中的物品均为等级 1</value>
   </data>
   <data name="AddToLootListsList" xml:space="preserve">
     <value>战利品列表</value>
@@ -3238,10 +3238,10 @@
     <value>模组</value>
   </data>
   <data name="AddToLootListsModsTip" xml:space="preserve">
-    <value>除其自身外向该列表添加条目的插件数</value>
+    <value>向该列表添加条目的 plugin 数量，不计定义该列表的 plugin</value>
   </data>
   <data name="AddToLootListsHint" xml:space="preserve">
-    <value>新列表是项目自己的等级列表，物品为等级 1，并在每个勾选的列表中各加入一次</value>
+    <value>在项目中创建一个包含所选物品（等级 1）的等级列表，并将其添加到你勾选的每个战利品列表各一次</value>
   </data>
   <data name="AddToLootListsAdd" xml:space="preserve">
     <value>添加(_A)</value>
@@ -3253,7 +3253,7 @@
     <value>记录</value>
   </data>
   <data name="PreviewRecordDescription" xml:space="preserve">
-    <value>plugin、运行时框架和项目的修改项生效后的记录</value>
+    <value>应用 plugin、运行时框架和项目修改项之后的记录值</value>
   </data>
   <data name="PreviewRecordType" xml:space="preserve">
     <value>记录类型</value>
@@ -3310,10 +3310,10 @@
     <value>{0}（已移除）</value>
   </data>
   <data name="ProblemRuleReadsDifferently" xml:space="preserve">
-    <value>针对 {0} 条记录的规则：{1} 对它的解读不同，因此现在匹配相同的记录，但之后添加的记录可能不匹配</value>
+    <value>匹配 {0} 条记录的规则：{1} 对筛选条件的解读不同；目前匹配的记录相同，但对之后添加的记录，匹配结果可能不同</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>使用这些网格的记录，其网格形状测量值不完整。自身网格读取失败的记录没有网格形状建议。</value>
+    <value>无法读取这些网格，因此使用它们的记录的网格形状测量值不完整。自身网格读取失败的记录没有网格形状建议。</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>配方运行结果</value>
@@ -3451,7 +3451,7 @@
     <value>致谢</value>
   </data>
   <data name="AboutThanksIntro" xml:space="preserve">
-    <value>PatchStudio 运行的程序，以及它所遵循规则的模组和脚本。均未包含在内。</value>
+    <value>PatchStudio 运行的程序，以及它所遵循规则的模组和脚本。这些均未随 PatchStudio 附带。</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>请指定 Editor ID</value>
@@ -3640,16 +3640,16 @@
     <value>此文件夹中有并非 PatchStudio 写入的文件。请选择一个空文件夹，或 PatchStudio 之前导出过的文件夹。</value>
   </data>
   <data name="ExportFolderOther" xml:space="preserve">
-    <value>此文件夹上次导出的是另一个项目。导出将替换其文件。</value>
+    <value>此文件夹上次导出的是另一个项目。导出将替换那个项目的文件。</value>
   </data>
   <data name="ExportFolderOtherBuilt" xml:space="preserve">
-    <value>此文件夹上次导出的是另一个项目，其构建文件的唯一副本也在这里。导出将替换其文件并删除构建文件。</value>
+    <value>此文件夹上次导出的是另一个项目，且存有那个项目构建文件的唯一副本。导出将替换其导出的文件，并删除其构建文件。</value>
   </data>
   <data name="ExportFolderUnreadable" xml:space="preserve">
     <value>无法检查此文件夹，请选择其他文件夹：{0}</value>
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
-    <value>{0}：未导出任何内容，因为该文件夹中有并非 PatchStudio 写入的文件；请选择一个空文件夹，或 PatchStudio 之前导出过的文件夹</value>
+    <value>{0}：未导出任何内容，因为该文件夹中有并非 PatchStudio 写入的文件；请选择空文件夹或之前的导出文件夹</value>
   </data>
   <data name="RecordsFilters" xml:space="preserve">
     <value>筛选</value>
@@ -3679,7 +3679,7 @@
     <value>{0}，排除</value>
   </data>
   <data name="FacetToggleTip" xml:space="preserve">
-    <value>单击保留具有它的记录，再次单击停止</value>
+    <value>单击进行筛选，再次单击清除</value>
   </data>
   <data name="FacetTraitsOf" xml:space="preserve">
     <value>{0} 特性</value>
@@ -3793,7 +3793,7 @@
     <value>{0} 包含 {1}</value>
   </data>
   <data name="FilterHasSlot" xml:space="preserve">
-    <value>占用部位 {0}</value>
+    <value>使用部位 {0}</value>
   </data>
   <data name="FilterTraitIs" xml:space="preserve">
     <value>{0} 为 {1}</value>
@@ -3841,7 +3841,7 @@
     <value>拆分为多个 plugin(_V)</value>
   </data>
   <data name="ExportNeedsPlugins" xml:space="preserve">
-    <value>需要 {0} 个 plugin：{1} 个 master 超过了 {2} 的上限</value>
+    <value>需要 {0} 个 plugin：{1} 个 master 超过了每个 plugin {2} 个的上限</value>
   </data>
   <data name="ExportLightPlugins" xml:space="preserve">
     <value>标记为轻量 plugin(_G)</value>
@@ -3862,16 +3862,16 @@
     <value>清除编辑</value>
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
-    <value>移除项目对这些记录所做的一切；作用于许多记录的规则保留</value>
+    <value>移除单独对这些记录所做的修改；通过筛选条件匹配它们的规则会保留</value>
   </data>
   <data name="RecordsClearEditsNone" xml:space="preserve">
-    <value>项目中没有规则指定这些记录</value>
+    <value>项目中没有单独针对这些记录的规则</value>
   </data>
   <data name="RecordsClearEditsRunOnly" xml:space="preserve">
-    <value>只有由运行生成的图层指定这些记录，它们只能通过重新运行来更改：{0}</value>
+    <value>只有生成的图层修改了这些记录。要更改这些修改，请重新运行图层：{0}</value>
   </data>
   <data name="RecordsClearEditsKept" xml:space="preserve">
-    <value>由运行生成的图层只能通过重新运行来更改，因此这些图层保留对这些记录的编辑：{0}</value>
+    <value>来自以下生成图层的修改将保留：{0}</value>
   </data>
   <data name="RecordsClearEditsConfirm" xml:space="preserve">
     <value>清除其余(_C)</value>
@@ -3904,10 +3904,10 @@
     <value>胸衣和下装，中间裸露，外面没有别的</value>
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
-    <value>几乎不遮盖，只防止被判定为全裸</value>
+    <value>几乎不遮盖任何部位，但可使穿戴者不被视为全裸</value>
   </data>
   <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
-    <value>视为未穿：Advanced Nudity Detection 忽略此装备，穿戴者可被判定为全裸</value>
+    <value>视为未穿任何东西：Advanced Nudity Detection 会忽略此物品</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>遮盖全身，里面的都看不到</value>
@@ -3934,16 +3934,16 @@
     <value>一眼就能看透</value>
   </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
-    <value>胸部外层不遮挡任何部位的装备，例如束带：胸部外露，但不算上空</value>
+    <value>胸部外层不遮挡任何部位的装备，例如束带。视为胸部外露，不算上空</value>
   </data>
   <data name="PresetStateTipBraNoCover" xml:space="preserve">
-    <value>不遮挡任何部位的胸罩，例如开杯：显示为胸罩，胸部外露，但不算上空</value>
+    <value>不遮挡任何部位的胸罩，例如开杯胸罩。视为穿着胸罩且胸部外露，不算上空</value>
   </data>
   <data name="PresetStateTipBottomNoCover" xml:space="preserve">
-    <value>臀部外层不遮挡任何部位的装备，例如只有腰带：外露，但不算下空</value>
+    <value>臀部外层不遮挡任何部位的装备，例如只有腰带。视为下身外露，不算下空</value>
   </data>
   <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
-    <value>不遮挡任何部位的内裤，例如开裆：显示为内衣，但不算下空</value>
+    <value>不遮挡任何部位的内裤，例如开裆内裤。视为内衣，不算下空</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>几乎只遮住乳头的迷你比基尼上装</value>
@@ -3961,7 +3961,7 @@
     <value>后面剪裁像丁字裤的下装</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>长及膝盖或更长，像下装一样遮盖。若有开衩，请加低风险垂布</value>
+    <value>长及膝盖或更长，视为遮住下身。如果有会敞开的开衩，请添加低风险垂布</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>在膝盖以上</value>
@@ -4030,7 +4030,7 @@
     <value>穿在下装或裙子里面；没有就留空</value>
   </data>
   <data name="OutfitMergedTip" xml:space="preserve">
-    <value>已安装模组的关键字无法区分这些</value>
+    <value>已安装模组的关键字无法区分这几项</value>
   </data>
   <data name="OutfitAppliesTip" xml:space="preserve">
     <value>应用：{0}</value>
@@ -4219,7 +4219,7 @@
     <value>乳胶或皮革等有光泽的材料</value>
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
-    <value>根据所占槽位得出；除非你选择，否则不会写入</value>
+    <value>根据物品占用的身体槽位建议。除非你选择它，否则不会写入</value>
   </data>
   <data name="ApplySuggestionsName" xml:space="preserve">
     <value>应用建议</value>
@@ -4243,7 +4243,7 @@
     <value>从同网格记录复制</value>
   </data>
   <data name="MeshSiblingsDescription" xml:space="preserve">
-    <value>项目为使用相同网格的其他记录赋予的 Outfit 特性，在它们一致时</value>
+    <value>从项目中使用相同网格的其他记录复制 Outfit 特性</value>
   </data>
   <data name="MeshSiblingsRecipe" xml:space="preserve">
     <value>来自相同网格记录的 Outfit 特性</value>
@@ -4252,7 +4252,7 @@
     <value>具有它的相同网格记录：{0}</value>
   </data>
   <data name="MeshSiblingsDisagree" xml:space="preserve">
-    <value>{0}；它们在 {1} 上不一致</value>
+    <value>{0}；使用相同网格的记录在 {1} 上的值不同</value>
   </data>
   <data name="RecordsReplaceLinks" xml:space="preserve">
     <value>替换链接…</value>
@@ -4285,7 +4285,7 @@
     <value>哪些链接到 {0} 的记录应改为链接到另一记录？</value>
   </data>
   <data name="ReplaceScopeBased" xml:space="preserve">
-    <value>记录及其已放置的引用（{0}）</value>
+    <value>记录，以及将其放置在世界中的引用（{0}）</value>
   </data>
   <data name="ReplaceScopeEverything" xml:space="preserve">
     <value>链接到它的全部内容，包括所有已放置的引用（{0}）</value>
@@ -4297,7 +4297,7 @@
     <value>以下内容可能仍链接到 {0}：</value>
   </data>
   <data name="ReplaceLinksSkipped" xml:space="preserve">
-    <value>{0}：某个链接不能指向 {1}，或没有已安装的格式能写入该更改</value>
+    <value>{0}：此链接不能指向 {1}，或没有已安装的格式能写入该更改</value>
   </data>
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0}：无法读取：{1}</value>
@@ -4360,7 +4360,7 @@
     <value>{0}：找不到项目文件夹；未保存任何内容</value>
   </data>
   <data name="ProblemProjectFilesChanged" xml:space="preserve">
-    <value>{0}：自在此处打开或保存后已被其他程序更改；未保存任何内容</value>
+    <value>{0}：自你在此处打开或上次保存项目以来，磁盘上的文件已更改；未保存任何内容</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>保留的撤销步骤</value>
@@ -4369,10 +4369,10 @@
     <value>*从下一个打开的项目起生效。* 超过此数后，最早的步骤将无法撤销</value>
   </data>
   <data name="ProblemPluginsAfterProject" xml:space="preserve">
-    <value>{0} 在 {1} 之前加载，它们在游戏中会覆盖其对相同记录的更改；请将其移到加载顺序的末尾</value>
+    <value>在 {0} 之后加载的 plugin 可能会覆盖它：{1}。请将 {0} 移到加载顺序的末尾</value>
   </data>
   <data name="ProblemLayerCannotExpress" xml:space="preserve">
-    <value>图层 {0}：{2} 无法写入的 {1} 项修改不会导出</value>
+    <value>图层 {0}：{1} 项修改不会导出，因为 {2} 无法写入它们</value>
   </data>
   <data name="LayerOfferTitle" xml:space="preserve">
     <value>选择图层</value>
@@ -4390,7 +4390,7 @@
     <value>删除记录</value>
   </data>
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
-    <value>从当前图层移除项目创建的记录，以及只针对它们的规则</value>
+    <value>从当前图层删除创建的记录，以及只针对这些记录的规则</value>
   </data>
   <data name="PanelLayers" xml:space="preserve">
     <value>图层</value>
@@ -4423,7 +4423,7 @@
     <value>清除构建的文件</value>
   </data>
   <data name="LayersClearBuiltIntro" xml:space="preserve">
-    <value>将删除为 {0} 构建的文件（{1}），该图层需要重新构建。此操作无法撤销。</value>
+    <value>将删除为 {0} 构建的文件（{1}），你需要重新构建该图层。此操作无法撤销。</value>
   </data>
   <data name="LayersClearBuiltConfirm" xml:space="preserve">
     <value>清除文件(_C)</value>
@@ -4492,7 +4492,7 @@
     <value>更改类型(_C)</value>
   </data>
   <data name="LayersRetypeIntro" xml:space="preserve">
-    <value>{0} 无法容纳此图层的全部内容，因此 {1} 条规则和它创建的 {2} 条记录将移到上方新的 {3} 图层。</value>
+    <value>{0} 不支持此图层的全部内容。规则（{1}）和创建的记录（{2}）将移到上方新的 {3} 图层。</value>
   </data>
   <data name="SettingsProject" xml:space="preserve">
     <value>项目</value>
@@ -4507,7 +4507,7 @@
     <value>文件名</value>
   </data>
   <data name="SettingsOutputNamesHint" xml:space="preserve">
-    <value>各类型文件使用的名称（编辑器和导出相同）；留空则使用项目名称。框架按名称顺序读取文件，因此名称决定项目规则在已安装规则中的位置。</value>
+    <value>编辑器和导出中各类型的文件名。留空则使用项目名称。框架按名称顺序读取文件，因此名称决定哪些规则先被读取。</value>
   </data>
   <data name="SettingsLowerRange" xml:space="preserve">
     <value>从 001 开始的 ID</value>
@@ -4519,7 +4519,7 @@
     <value>服装前缀</value>
   </data>
   <data name="SettingsOutfitPrefixTip" xml:space="preserve">
-    <value>新服装的 Editor ID 开头</value>
+    <value>添加在新服装 Editor ID 开头的文本</value>
   </data>
   <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
     <value>服装前缀只能包含字母、数字和下划线</value>
@@ -4543,13 +4543,13 @@
     <value>回收 ID(_R)</value>
   </data>
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
-    <value>让新的记录和关键字可以使用这些 ID；已用这些 ID 发布的 plugin 可能会与下次导出冲突</value>
+    <value>将这些 ID 重新用于新的记录和关键字。如果你已发布使用这些 ID 的 plugin，下次导出可能会与它们冲突</value>
   </data>
   <data name="SettingsBuildData" xml:space="preserve">
     <value>缓存构建数据(_B)</value>
   </data>
   <data name="SettingsBuildDataTip" xml:space="preserve">
-    <value>保留每次构建的数据，下次只重做有更改的部分</value>
+    <value>保留每次构建的数据，使下次构建只重做有更改的部分</value>
   </data>
   <data name="SettingsBuildDataSize" xml:space="preserve">
     <value>此项目已使用 {0}</value>
@@ -4567,7 +4567,7 @@
     <value>图层(_A)</value>
   </data>
   <data name="ProjectUnbound" xml:space="preserve">
-    <value>此项目在这里没有绑定模组列表，因此在用“绑定到模组列表”绑定之前为只读。</value>
+    <value>此项目未绑定模组列表。在用“绑定到模组列表”绑定之前，项目为只读。</value>
   </data>
   <data name="BindModlistTitle" xml:space="preserve">
     <value>为此项目选择模组列表</value>
@@ -4594,7 +4594,7 @@
     <value>{0}（{1}）</value>
   </data>
   <data name="LayersAddHereTip" xml:space="preserve">
-    <value>此类型的新图层，并设为活动图层</value>
+    <value>添加此类型的图层，并设为活动图层</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>编辑器读取的内容</value>
@@ -4621,22 +4621,22 @@
     <value>新图层</value>
   </data>
   <data name="RunRecipesLayerTip" xml:space="preserve">
-    <value>运行结果放入的图层类型；当前活动图层为同一类型时，放在它的正上方</value>
+    <value>存放结果的图层类型。如果新图层与活动图层类型相同，则放在活动图层的正上方。</value>
   </data>
   <data name="LayerOfferRun" xml:space="preserve">
     <value>所选类型的图层无法容纳此次运行的内容。将运行放入：</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>图层 {0}：框架会忽略其写入器误报的文件：{1}</value>
+    <value>图层 {0}：其写入器报告的文件列表有误，因此框架不会读取这些文件：{1}</value>
   </data>
   <data name="ProblemLayerSupersedes" xml:space="preserve">
-    <value>图层 {0} 导入的文件在 modlist 中仍处于启用状态，游戏会在 {1} 条记录上再次应用它们。请在模组管理器中关闭：{2}</value>
+    <value>图层 {0}：导入时所用的文件仍处于启用状态，因此其更改会在 {1} 条记录上应用两次。请在模组管理器中禁用它们：{2}</value>
   </data>
   <data name="ProblemEarlierOutputActive" xml:space="preserve">
-    <value>图层 {0}：它重新生成的旧输出仍处于启用状态。请在模组管理器中关闭：{1}</value>
+    <value>图层 {0}：此图层所替代的旧输出仍处于启用状态。请在模组管理器中禁用它：{1}</value>
   </data>
   <data name="ProblemSupersededLacking" xml:space="preserve">
-    <value>{0}（还包含项目中没有图层运行的 {1}）</value>
+    <value>{0}（还包含此项目中没有对应图层的补丁器的输出：{1}）</value>
   </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{1} 中的 {0}</value>
@@ -4645,7 +4645,7 @@
     <value>从其图层中移除</value>
   </data>
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
-    <value>将此编辑从生成它的图层中排除，无论该图层的规则或重新运行给出什么；撤销可恢复</value>
+    <value>从图层中移除此修改项，图层重新运行时也不再加入。可以撤销</value>
   </data>
   <data name="ChangeCarryField" xml:space="preserve">
     <value>沿用字段</value>
@@ -4717,13 +4717,13 @@
     <value>未在图层中编辑</value>
   </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
-    <value>图层 {0} 由一次运行生成，{1} 类型的图层无法容纳全部内容，因此保留原类型。</value>
+    <value>未更改图层 {0} 的类型，因为类型 {1} 无法存储其生成的全部内容。</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
     <value>Synthesis 补丁器(_S)…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
-    <value>构建 Synthesis 补丁器并在 modlist 上运行到新的 Plugin 图层</value>
+    <value>构建 Synthesis 补丁器，在模组列表上运行，并将结果放入新的 Plugin 图层</value>
   </data>
   <data name="SynthesisPickerTitle" xml:space="preserve">
     <value>运行 Synthesis 补丁器</value>
@@ -4753,7 +4753,7 @@
     <value>Synthesis 配置</value>
   </data>
   <data name="SynthesisConfigHint" xml:space="preserve">
-    <value>你的 Synthesis 的 PipelineSettings.json，用于让补丁程序的图层列出它所替代的 Synthesis 插件。PatchStudio 未找到你的模组管理器运行的 Synthesis。</value>
+    <value>PatchStudio 未在你的模组管理器中找到 Synthesis。请选择 Synthesis 文件夹中的 PipelineSettings.json，以便 PatchStudio 判断补丁器的图层替代了哪些 Synthesis plugin。</value>
   </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>浏览(_R)…</value>
@@ -4786,7 +4786,7 @@
     <value>未找到</value>
   </data>
   <data name="SynthesisToolsMissingGit" xml:space="preserve">
-    <value>未找到；没有它只能运行文件夹中的补丁器</value>
+    <value>未找到；没有 Git 时，只能运行文件夹中的补丁器</value>
   </data>
   <data name="SynthesisToolsOld" xml:space="preserve">
     <value>{0} 版本过旧；需要 {1} 或更高版本</value>
@@ -4855,7 +4855,7 @@
     <value>选取(_P)</value>
   </data>
   <data name="SynthesisRecordFormat" xml:space="preserve">
-    <value>请写成 012E46:Skyrim.esm 的形式</value>
+    <value>请按 012E46:Skyrim.esm 的形式输入记录</value>
   </data>
   <data name="SynthesisRecordMissing" xml:space="preserve">
     <value>模组列表中没有匹配的记录</value>
@@ -4918,7 +4918,7 @@
     <value>取消已知晓(_U)</value>
   </data>
   <data name="HealthUnusedHeading" xml:space="preserve">
-    <value>已知晓或已忽略，但现在无匹配</value>
+    <value>已知晓或已忽略但不再出现的发现</value>
   </data>
   <data name="HealthForget" xml:space="preserve">
     <value>移除(_F)</value>
@@ -4942,10 +4942,10 @@
     <value>一切正常</value>
   </data>
   <data name="HealthLevelWarning" xml:space="preserve">
-    <value>有内容值得一看</value>
+    <value>部分检查有警告</value>
   </data>
   <data name="HealthLevelProblem" xml:space="preserve">
-    <value>有内容出错</value>
+    <value>部分检查发现了问题</value>
   </data>
   <data name="HealthCopyList" xml:space="preserve">
     <value>复制列表(_L)</value>
@@ -4981,7 +4981,7 @@
     <value>关于图层 {0} 的发现</value>
   </data>
   <data name="HealthFixGone" xml:space="preserve">
-    <value>无法再执行此修复：它所指的内容已不在项目或模组列表中。</value>
+    <value>无法再应用此修复，因为它涉及的某些内容已不在项目或模组列表中。</value>
   </data>
   <data name="HealthTitle" xml:space="preserve">
     <value>健康检查</value>
@@ -4993,7 +4993,7 @@
     <value>全部标记为已知晓（{0}）</value>
   </data>
   <data name="HealthAcknowledgeTip" xml:space="preserve">
-    <value>在相关内容发生变化之前将其隐藏</value>
+    <value>在相关 plugin、模组或文件发生更改之前隐藏</value>
   </data>
   <data name="HealthIgnoreKind" xml:space="preserve">
     <value>忽略此类(_I)</value>
@@ -5002,7 +5002,7 @@
     <value>忽略此检查(_I)</value>
   </data>
   <data name="HealthIgnoreTip" xml:space="preserve">
-    <value>永久隐藏所有此类发现，包括新的</value>
+    <value>隐藏所有此类发现（包括新的），直到你取消忽略</value>
   </data>
   <data name="HealthStopIgnoring" xml:space="preserve">
     <value>停止忽略(_G)</value>
@@ -5117,7 +5117,7 @@
 
 {1}
 
-其中的代码在构建时就能在这台电脑上做你能做的任何事。仅在信任它时构建。</value>
+其代码能在这台电脑上做你能做的任何事，甚至在构建过程中就可以。仅在信任它时构建。</value>
   </data>
   <data name="SynthesisSourceConfirm" xml:space="preserve">
     <value>仍然构建(_B)</value>
@@ -5126,13 +5126,13 @@
     <value>正在保存项目…</value>
   </data>
   <data name="EditsInOtherLayer" xml:space="preserve">
-    <value>在 {0} 中做出：设为活动后才能更改</value>
+    <value>此修改项位于图层 {0} 中。请将该图层设为活动后再更改</value>
   </data>
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>再次运行 {0} 新增 {1} 条记录，失去 {2} 条，更改 {3} 条。取消会恢复图层之前的内容；patcher 在磁盘上更改的 mod 文件仍保持更改。</value>
   </data>
   <data name="LayersReadOtherwise" xml:space="preserve">
-    <value>{0} 条记录被其 framework 从写出的文件中读回，结果与修改项的本意不同</value>
+    <value>框架对 {0} 条记录的读取结果与其修改项指定的内容不同</value>
   </data>
   <data name="LayersMisread" xml:space="preserve">
     <value>读回有误</value>
@@ -5147,16 +5147,16 @@
     <value>未找到；请安装 WinFsp</value>
   </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
-    <value>{0}：未写入，因为其图层的副本已不存在；请重新运行该图层</value>
+    <value>{0}：未写入，因为图层中该文件的副本缺失。请重新运行该图层</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
-    <value>{0}：未写入，因为其图层的副本在运行后已更改；请重新运行该图层</value>
+    <value>{0}：未写入，因为图层中该文件的副本在图层运行后已更改。请重新运行该图层</value>
   </data>
   <data name="ToolRunning" xml:space="preserve">
     <value>正在运行 {0}…</value>
   </data>
   <data name="ToolFailed" xml:space="preserve">
-    <value>{0} 未运行：{1}</value>
+    <value>{0} 失败：{1}</value>
   </data>
   <data name="ToolGone" xml:space="preserve">
     <value>找不到 {0}</value>
@@ -5168,7 +5168,7 @@
     <value>{0} 未能启动</value>
   </data>
   <data name="ToolEndedEarly" xml:space="preserve">
-    <value>它在响应之前就结束了</value>
+    <value>它在 PatchStudio 连接之前就关闭了</value>
   </data>
   <data name="ToolNotInstalled" xml:space="preserve">
     <value>未安装 Flatpak {0}</value>
@@ -5180,7 +5180,7 @@
     <value>Wine 在所有程序运行完之前就结束了</value>
   </data>
   <data name="ToolFolderMoved" xml:space="preserve">
-    <value>文件夹 {0} 已移至用户文件夹之外的 {1}，程序会更改你在那里的文件</value>
+    <value>文件夹 {0} 已移至 {1}，该位置在你的用户文件夹之外。程序未运行，因为它可能会更改你在那里的文件</value>
   </data>
   <data name="ToolNoSdk" xml:space="preserve">
     <value>找不到 .NET SDK</value>
@@ -5189,7 +5189,7 @@
     <value>无法构建 {0}</value>
   </data>
   <data name="ToolWhichProject" xml:space="preserve">
-    <value>无法确定 {0} 中哪个项目文件属于补丁器（找到 {1} 个）。请在添加补丁器时填写其项目文件</value>
+    <value>PatchStudio 无法判断 {0} 中哪个项目文件属于该补丁器（找到 {1} 个）。请重新添加补丁器并填写其项目文件</value>
   </data>
   <data name="ToolNoGit" xml:space="preserve">
     <value>找不到 Git</value>
@@ -5207,7 +5207,7 @@
     <value>磁盘上的 mod 文件已更改</value>
   </data>
   <data name="ToolDeletedFiles" xml:space="preserve">
-    <value>{0} 删除了 {1} 个文件，但图层无法移除文件。它们仍在 modlist 中：</value>
+    <value>{0} 删除了 {1} 个图层无法移除的文件，因此它们仍在模组列表中：</value>
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>已保留被删除的文件</value>
@@ -5243,10 +5243,10 @@
     <value>项目更改了某个不再加载的插件中的记录。{0}</value>
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
-    <value>其文件仍在变化。如果模组管理器仍在工作，请等待其完成，然后重新运行。</value>
+    <value>模组列表的文件仍在变化。如果模组管理器仍在工作，请等待其完成，然后重新运行。</value>
   </data>
   <data name="ModlistChangedGone" xml:space="preserve">
-    <value>项目更改的记录中已不在 modlist 中的：{0} 条</value>
+    <value>项目更改过但已不在模组列表中的记录：{0}</value>
   </data>
   <data name="ModlistRefusedTitle" xml:space="preserve">
     <value>无法使用 modlist</value>
@@ -5267,28 +5267,28 @@
     <value>它运行时所用的 Data 文件夹已停止工作；请重新运行</value>
   </data>
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
-    <value>{0}：已保持原样，因为它在 PatchStudio 构建后被更改；若要替换，请从模组中将其删除并重新构建</value>
+    <value>{0}：保持原样，因为它在 PatchStudio 构建后被更改；若要替换，请从模组中将其删除并重新构建</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}：{1} 中已不再有它，因此不会构建从中选择的面部；保持加载顺序给出的样子</value>
+    <value>{0}：无法构建所选面部，因为 {1} 中已没有该面部；该 NPC 保留加载顺序中的面部</value>
   </data>
   <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
-    <value>{0}：从 {1} 选择的面部已是加载顺序给出的面部；无需构建</value>
+    <value>{0}：从 {1} 选择的面部与加载顺序中的面部相同，无需构建</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
-    <value>{0}：其面部链接到没有任何 plugin 包含的 {1}，因此保持加载顺序给出的样子</value>
+    <value>{0}：无法构建所选面部，因为它链接到 {1}，而没有任何 plugin 包含该记录；该 NPC 保留加载顺序中的面部</value>
   </data>
   <data name="ProblemFaceRaceKept" xml:space="preserve">
-    <value>{0}：保留其种族，因为 {1} 来自被合并的 {2}；若要使用该种族，请将 {2} 作为 master</value>
+    <value>{0}：保留自己的种族，因为面部的种族 {1} 来自被合并的 {2}；若要使用该种族，请为 {2} 选择“保留为 master”</value>
   </data>
   <data name="ProblemFaceLinkCleared" xml:space="preserve">
-    <value>{0}：已清除其指向 {1} 的链接，因为 {2} 的该记录不随面部合并</value>
+    <value>{0}：已清除指向 {1} 的链接，因为 {2} 中的该记录未随面部合并</value>
   </data>
   <data name="ProblemFaceGenMissing" xml:space="preserve">
-    <value>{0}：{1} 中没有其 FaceGen；游戏会在加载时生成面部，可能导致面部变暗</value>
+    <value>{0}：{1} 中没有此 NPC 的 FaceGen，因此游戏会在加载时生成面部，可能导致面部变暗</value>
   </data>
   <data name="ProblemFaceGenNone" xml:space="preserve">
-    <value>{0}：没有模组为其提供 FaceGen；游戏会在加载时生成面部，可能导致面部变暗</value>
+    <value>{0}：没有模组包含此 NPC 的 FaceGen，因此游戏会在加载时生成面部，可能导致面部变暗</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>添加由 BodySlide 构建服装的图层</value>
@@ -5330,7 +5330,7 @@
     <value>使用模组顺序(_U)</value>
   </data>
   <data name="BodySlideSettleTip" xml:space="preserve">
-    <value>选择排在最后的模组中的服装</value>
+    <value>选择模组顺序中排在最后的模组的服装</value>
   </data>
   <data name="BodySlidePick" xml:space="preserve">
     <value>选择一件服装</value>
@@ -5351,7 +5351,7 @@
     <value>模组列表中已没有服装 {0}</value>
   </data>
   <data name="BodySlideMeshGone" xml:space="preserve">
-    <value>{0}：缺少其来源网格</value>
+    <value>{0}：缺少其源网格</value>
   </data>
   <data name="BodySlideTied" xml:space="preserve">
     <value>{0}：多件已选服装构建此文件（{1}）</value>
@@ -5360,7 +5360,7 @@
     <value>{0}：缺少其基础项目 {1}，因此按保存时的状态构建</value>
   </data>
   <data name="BodySlideSlidersGone" xml:space="preserve">
-    <value>{0}：部分滑块因缺少文件而无效（{1}）</value>
+    <value>{0}：部分滑块不起作用，因为缺少其文件（{1}）</value>
   </data>
   <data name="BodySlideNoRoom" xml:space="preserve">
     <value>磁盘空间不足，无法构建服装</value>
@@ -5384,7 +5384,7 @@
     <value>未构建：{0}。已构建：{1}。</value>
   </data>
   <data name="BodySlideTodo" xml:space="preserve">
-    <value>未构建或之后有更改：{0}/{1}</value>
+    <value>未构建，或上次构建后有更改：{0}/{1}</value>
   </data>
   <data name="BodySlideGone" xml:space="preserve">
     <value>已构建但不再选择：{0}</value>
@@ -5462,7 +5462,7 @@
     <value>将视差升级为复杂材质</value>
   </data>
   <data name="PgPatcherUpgradeTip" xml:space="preserve">
-    <value>仅在网格需要时；需同时启用视差和复杂材质</value>
+    <value>仅在网格需要时；需要同时启用视差和复杂材质</value>
   </data>
   <data name="PgPatcherFixLighting" xml:space="preserve">
     <value>修复网格光照（仅限 ENB）</value>
@@ -5474,7 +5474,7 @@
     <value>禁用预先修补的材质</value>
   </data>
   <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
-    <value>在缺少所需纹理时</value>
+    <value>仅在缺少所需纹理时禁用</value>
   </data>
   <data name="PgPatcherFixSubsurface" xml:space="preserve">
     <value>修复原版次表面散射</value>
@@ -5489,7 +5489,7 @@
     <value>重新计算边界（PGPatcher 2.3 或更高版本）</value>
   </data>
   <data name="PgPatcherBoundsTip" xml:space="preserve">
-    <value>适用于已修补的网格及使用它们的树木和草</value>
+    <value>更新已修补网格的边界，以及使用它们的树木和草的边界</value>
   </data>
   <data name="PgPatcherMeshesHint" xml:space="preserve">
     <value>每行一个网格路径，例如 meshes/armor/*。* 代表任意文本。</value>
@@ -5501,7 +5501,7 @@
     <value>从不修补这些网格</value>
   </data>
   <data name="PgPatcherOrderIntro" xml:space="preserve">
-    <value>PGPatcher 使用模组顺序中胜出的模组的纹理。若某个模组需另行处理，请添加例外。</value>
+    <value>PGPatcher 使用模组顺序中胜出的模组的纹理。要对某个模组作出更改，请添加例外。</value>
   </data>
   <data name="PgPatcherAddMod" xml:space="preserve">
     <value>添加例外(_A)</value>
@@ -5513,7 +5513,7 @@
     <value>选择模组</value>
   </data>
   <data name="PgPatcherPlace" xml:space="preserve">
-    <value>处理方式</value>
+    <value>例外的作用</value>
   </data>
   <data name="PgPatcherWins" xml:space="preserve">
     <value>优先于</value>
@@ -5525,7 +5525,7 @@
     <value>被忽略</value>
   </data>
   <data name="PgPatcherModIncomplete" xml:space="preserve">
-    <value>请为每个例外选择两个不同的模组，或一个要忽略的模组</value>
+    <value>请为每个例外选择两个不同的模组，或选择一个要忽略的模组</value>
   </data>
   <data name="PgPatcherModTwice" xml:space="preserve">
     <value>{0} 有多个例外</value>
@@ -5555,13 +5555,13 @@
     <value>部分内容未修补</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
-    <value>模组中已修补的文件：{0}。PGPatcher 报告或未提供给它的内容：</value>
+    <value>模组中已修补的文件：{0}。错误和跳过的文件：</value>
   </data>
   <data name="PgPatcherLeftOut" xml:space="preserve">
-    <value>{0}：已排除，因为 PGPatcher 无法与其一起运行</value>
+    <value>{0}：已跳过，因为启用此模组时 PGPatcher 无法运行</value>
   </data>
   <data name="PgPatcherUnbuilt" xml:space="preserve">
-    <value>{0}：未修补，因为无法构建该服装</value>
+    <value>{0}：已跳过，因为无法构建该服装</value>
   </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>运行于 {0:g}，{1} 个文件，{2} 条记录</value>
@@ -5570,10 +5570,10 @@
     <value>需要更新</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
-    <value>图层设置此后已更改</value>
+    <value>图层设置在上次构建后已更改</value>
   </data>
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
-    <value>其下的服装此后已更改</value>
+    <value>此图层下方的服装在上次构建后已更改</value>
   </data>
   <data name="ToolBroken" xml:space="preserve">
     <value>模组中缺少部分已修补的文件</value>
@@ -5585,7 +5585,7 @@
     <value>位于 BodySlide 下方</value>
   </data>
   <data name="PgPatcherHiddenReason" xml:space="preserve">
-    <value>上方 BodySlide 图层的服装不会被修补。请将此图层移到其上方</value>
+    <value>此图层上方的 BodySlide 图层中的服装不会被修补。请将此图层移到该图层上方</value>
   </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>将模组列表的行为补丁应用到新图层</value>
@@ -5606,7 +5606,7 @@
     <value>部分面部未构建</value>
   </data>
   <data name="NpcAppearanceNoticeIntro" xml:space="preserve">
-    <value>模组中的面部文件：{0}。部分面部以其他方式构建或未构建：</value>
+    <value>模组中的面部文件：{0}。部分面部未构建，或构建时出现问题：</value>
   </data>
   <data name="NpcAppearanceDetail" xml:space="preserve">
     <value>构建于 {0:g}，已选择 {1} 个 NPC</value>
@@ -5690,13 +5690,13 @@
     <value>合并后种族改变</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen 为其他头部部件生成</value>
+    <value>FaceGen 与头部部件不匹配</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>遵循其模板</value>
   </data>
   <data name="NpcLoadOrder" xml:space="preserve">
-    <value>保持加载顺序给出的样子</value>
+    <value>来自加载顺序</value>
   </data>
   <data name="NpcNoneFocused" xml:space="preserve">
     <value>选择一个 NPC 以查看其面部</value>
@@ -5708,13 +5708,13 @@
     <value>已选择</value>
   </data>
   <data name="NpcOptionLoadOrder" xml:space="preserve">
-    <value>加载顺序的</value>
+    <value>加载顺序中使用</value>
   </data>
   <data name="NpcOptionWillBeRace" xml:space="preserve">
     <value>为 {0} 制作，合并后为 {1}</value>
   </data>
   <data name="NpcFaceGenOwn" xml:space="preserve">
-    <value>其模组的</value>
+    <value>来自同一模组</value>
   </data>
   <data name="NpcFaceGenPack" xml:space="preserve">
     <value>来自 {0}</value>
@@ -5729,28 +5729,28 @@
     <value>为该 NPC 使用所选面部</value>
   </data>
   <data name="NpcLeaveToLoadOrder" xml:space="preserve">
-    <value>保持加载顺序(_L)</value>
+    <value>使用加载顺序中的面部(_L)</value>
   </data>
   <data name="NpcLeaveToLoadOrderTip" xml:space="preserve">
-    <value>撤销为该 NPC 选择的面部</value>
+    <value>清除为该 NPC 选择的面部</value>
   </data>
   <data name="NpcChooseForAll" xml:space="preserve">
     <value>为此模组修改的每个 NPC 选择它(_E)</value>
   </data>
   <data name="NpcChooseForAllTip" xml:space="preserve">
-    <value>为此模组提供面部的每个 NPC 使用该面部</value>
+    <value>此模组修改的每个 NPC 都使用此模组的面部</value>
   </data>
   <data name="NpcChooseAllTitle" xml:space="preserve">
     <value>为每个 NPC 选择 {0}</value>
   </data>
   <data name="NpcChooseAllText" xml:space="preserve">
-    <value>{0} 为 {1} 个 NPC 提供面部。其中 {2} 个已选择其他面部。</value>
+    <value>{0} 包含 {1} 个 NPC 的面部。其中 {2} 个已选择其他面部。</value>
   </data>
   <data name="NpcChooseAllReplace" xml:space="preserve">
     <value>也替换它们(_R)</value>
   </data>
   <data name="NpcChooseAllKeep" xml:space="preserve">
-    <value>仅未选择的 NPC(_O)</value>
+    <value>仅未选择面部的 NPC(_O)</value>
   </data>
   <data name="NpcTabOptions" xml:space="preserve">
     <value>选项</value>
@@ -5792,25 +5792,25 @@
     <value>{0} 的脸（{1}）</value>
   </data>
   <data name="NpcOptionTakesRace" xml:space="preserve">
-    <value>采用其种族 {0}</value>
+    <value>采用该面部的种族 {0}</value>
   </data>
   <data name="NpcOptionKeepsRace" xml:space="preserve">
     <value>保留自身种族 {0}</value>
   </data>
   <data name="NpcHeadPartsLeftOut" xml:space="preserve">
-    <value>未采用头部部件，但此模组的 FaceGen 由其自身的头部部件生成，游戏中脸部可能与头部不符</value>
+    <value>不采用此模组的头部部件，但其 FaceGen 是用这些部件生成的，因此来自此模组的面部在游戏中可能与头部不符</value>
   </data>
   <data name="NpcFaceFrom" xml:space="preserve">
     <value>其他 NPC 的脸(_A)…</value>
   </data>
   <data name="NpcFaceFromTip" xml:space="preserve">
-    <value>将某个 plugin 给出的另一个 NPC 的脸赋予此 NPC</value>
+    <value>为此 NPC 使用另一个 NPC 的脸，取自你选择的 plugin</value>
   </data>
   <data name="NpcFaceFromTitle" xml:space="preserve">
     <value>为 {0} 选择其他 NPC 的脸</value>
   </data>
   <data name="NpcFaceFromIntro" xml:space="preserve">
-    <value>按每个 plugin 给出的样子列出每个 NPC 的脸，包括已禁用模组的 plugin。</value>
+    <value>列出每个 plugin 中各个 NPC 的脸，包括已禁用模组的 plugin。</value>
   </data>
   <data name="NpcFaceFromSearch" xml:space="preserve">
     <value>按名称、Editor ID、plugin 或模组搜索</value>
@@ -5825,7 +5825,7 @@
     <value>{0} 的脸所用种族</value>
   </data>
   <data name="NpcFaceFromRaceText" xml:space="preserve">
-    <value>{1} 的脸为 {2} 制作，而 {0} 是 {3}。不采用其种族，脸可能与身体不符；采用则 {0} 成为 {2}。</value>
+    <value>{1} 的脸为 {2} 制作，但 {0} 是 {3}。如果 {0} 保留原种族，脸可能与身体不符。如果 {0} 采用这张脸的种族，{0} 在游戏中就是 {2}。</value>
   </data>
   <data name="NpcFaceFromTakeRace" xml:space="preserve">
     <value>采用其种族(_T)</value>
@@ -5855,7 +5855,7 @@
     <value>使用模组列表的选择(_M)</value>
   </data>
   <data name="PandoraTheirsTip" xml:space="preserve">
-    <value>模组列表作者运行 Pandora 时的补丁和顺序</value>
+    <value>使用模组列表作者运行 Pandora 时的补丁和顺序</value>
   </data>
   <data name="PandoraOnThere" xml:space="preserve">
     <value>在 {0} 中已启用</value>
@@ -5870,7 +5870,7 @@
     <value>模组列表中没有行为补丁</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} 含有另一份 Pandora 输出。此图层运行时会读取它，它也可能覆盖此图层的文件。请在模组管理器中将其禁用或清空。</value>
+    <value>{0} 中有另一份 Pandora 输出。构建此图层时 Pandora 会读取它，其中的文件可能覆盖此图层的文件。请在模组管理器中禁用或清空该输出。</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>已启用其他输出</value>
@@ -5888,10 +5888,10 @@
     <value>运行于 {0:g}，{1} 个文件</value>
   </data>
   <data name="PandoraChanged" xml:space="preserve">
-    <value>它使用的补丁或动画此后已更改</value>
+    <value>此图层使用的补丁或动画在构建后已更改</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
-    <value>为模组列表中的世界生成远景 (LOD) 并放入新图层</value>
+    <value>在新图层中为模组列表中的世界生成远景 (LOD)</value>
   </data>
   <data name="LodSettings" xml:space="preserve">
     <value>DynDOLOD 设置…</value>
@@ -5903,7 +5903,7 @@
     <value>DynDOLOD 设置</value>
   </data>
   <data name="LodIntro" xml:space="preserve">
-    <value>未更改的项目沿用 DynDOLOD 自己的预设。如需更详细的设置，请使用图层菜单中的“在 DynDOLOD 中设置”。</value>
+    <value>未更改的设置沿用 DynDOLOD 自己的预设。如需更详细的设置，请使用图层菜单中的“在 DynDOLOD 中设置”。</value>
   </data>
   <data name="LodOptions" xml:space="preserve">
     <value>选项</value>
@@ -5963,7 +5963,7 @@
     <value>遮挡数据</value>
   </data>
   <data name="LodOcclusionTip" xml:space="preserve">
-    <value>让游戏跳过被地形遮住的内容</value>
+    <value>让游戏不绘制被地形遮住的物体</value>
   </data>
   <data name="LodSeasons" xml:space="preserve">
     <value>季节</value>
@@ -5999,7 +5999,7 @@
     <value>正在使用 TexGen 之前生成的 LOD 纹理…</value>
   </data>
   <data name="LodTexturesFrom" xml:space="preserve">
-    <value>TexGen 未运行：它的 LOD 纹理和此处的消息来自 {0:g} 的那次运行。</value>
+    <value>TexGen 这次未运行。其 LOD 纹理和消息来自 {0:g} 的那次运行。</value>
   </data>
   <data name="LodBuildFresh" xml:space="preserve">
     <value>使用新纹理生成 LOD</value>
@@ -6026,7 +6026,7 @@
     <value>正在用 DynDOLOD 生成 LOD…</value>
   </data>
   <data name="LodOpen" xml:space="preserve">
-    <value>先后打开 TexGen 和 DynDOLOD。完成后请分别关闭…</value>
+    <value>先打开 TexGen，然后打开 DynDOLOD。每个程序使用完毕后请将其关闭…</value>
   </data>
   <data name="LodTaking" xml:space="preserve">
     <value>正在将 LOD 文件添加到模组…</value>
@@ -6035,10 +6035,10 @@
     <value>生成 LOD 需要 Wine。请安装 Flatpak {0}</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
-    <value>DynDOLOD 旁边没有 TexGenx64.exe。请安装 DynDOLOD 的全部文件</value>
+    <value>DynDOLOD 文件夹中没有 TexGenx64.exe。请安装 DynDOLOD 的全部文件</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>另一个 PatchStudio 正在生成 LOD</value>
+    <value>另一个 PatchStudio 实例已在生成 LOD</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>LOD 生成在完成前停止</value>
@@ -6050,10 +6050,10 @@
     <value>LOD 已生成，但有消息</value>
   </data>
   <data name="LodNoticeIntro" xml:space="preserve">
-    <value>模组中的 LOD 文件：{0}。TexGen 和 DynDOLOD 报告了以下内容，或未向其显示：</value>
+    <value>模组中的 LOD 文件：{0}。消息和跳过的模组：</value>
   </data>
   <data name="LodLeftOut" xml:space="preserve">
-    <value>{0}：已排除，因为其中含有之前的 LOD。请在模组管理器中将其禁用</value>
+    <value>{0}：已跳过，因为其中含有之前运行生成的 LOD。请在模组管理器中将其禁用</value>
   </data>
   <data name="NoticeOpenPage" xml:space="preserve">
     <value>打开页面</value>
@@ -6077,7 +6077,7 @@
     <value>无法解析的 FormID</value>
   </data>
   <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
-    <value>某条记录引用了任何已加载 plugin 都没有的记录，常见原因是 plugin 过旧或缺少前置。请用 xEdit 检查 "Error in" 之后的 plugin。</value>
+    <value>某条记录使用了任何已加载 plugin 中都没有的 FormID，常见原因是 plugin 过旧或缺少前置。请用 xEdit 检查 "Error in" 之后所列的 plugin。</value>
   </data>
   <data name="LodMessageMovedLargeReference" xml:space="preserve">
     <value>已移动的大型引用</value>
@@ -6092,7 +6092,7 @@
     <value>某个大型引用使用的基础记录不是静态物体，通常是被某个 plugin 替换了，这可能导致 LOD 与完整模型之间闪烁。请检查修改它的 plugin。</value>
   </data>
   <data name="LodMessageBillboardAtlasFullHelp" xml:space="preserve">
-    <value>树木 LOD 图集最多容纳 256 个公告板，因此部分树木没有树木 LOD。请移除第三方公告板并用 TexGen 生成，或使用超级树木 LOD。</value>
+    <value>树木 LOD 图集最多容纳 256 个公告板，因此部分树木没有树木 LOD。请移除第三方公告板，改用 TexGen 生成公告板，或使用超级树木 LOD。</value>
   </data>
   <data name="LodMessageBillboardDifferentCrcHelp" xml:space="preserve">
     <value>某个公告板是 TexGen 为另一个加载顺序生成的，之后模型或其纹理已有改动。请为当前加载顺序重新运行 TexGen。</value>
@@ -6101,7 +6101,7 @@
     <value>某个公告板是为另一个加载顺序生成的，或者 TexGen 处理该模型的纹理时出了问题。请重新运行 TexGen 并查看它的消息。</value>
   </data>
   <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
-    <value>某棵树或某种草需要的公告板不存在。请用 TexGen 生成所有公告板，并在其日志中查找这一个。</value>
+    <value>缺少某棵树或某种草的公告板。请用 TexGen 生成所有公告板，并在其日志中查找这个公告板。</value>
   </data>
   <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
     <value>无法从归档或数据文件夹复制某个文件。请确认它存在，并且没有杀毒软件等程序阻止目标文件夹。</value>
@@ -6110,13 +6110,13 @@
     <value>无法解析某个单元或引用，通常是之前报告的错误所致。请修复这些错误，并用 xEdit 检查 plugin。</value>
   </data>
   <data name="LodMessageControllerBlockHelp" xml:space="preserve">
-    <value>某个 LOD 模型含有物体 LOD 不支持的动画或其他部分。请为它提供不含这些部分的 LOD 模型，或在动态 LOD 中使用完整模型。</value>
+    <value>某个 LOD 模型含有物体 LOD 不支持的动画或其他部分。请使用不含这些部分的 LOD 模型，或在动态 LOD 中使用完整模型。</value>
   </data>
   <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
     <value>初始禁用的大型引用可能导致 LOD 与完整模型之间闪烁。如果在那里看到闪烁，请检查是哪个 plugin 造成的。</value>
   </data>
   <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
-    <value>两个 plugin 在同一位置添加了单元，可能破坏 LOD 和遮挡。如果是误改就删除它，否则请为两者使用补丁。</value>
+    <value>两个 plugin 在同一位置添加了单元，可能破坏 LOD 和遮挡。如果其中一个单元是误改，请将其删除。否则，请为这两个 plugin 使用补丁。</value>
   </data>
   <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
     <value>两条记录使用了同一个 Editor ID，而它应当唯一。如果所列的是 DynDOLOD 自己的 plugin，请附上日志到 DynDOLOD 的论坛报告。</value>
@@ -6125,16 +6125,16 @@
     <value>同一个 plugin 中的两条记录使用了同一个 FormID，说明该 plugin 已损坏。在 Creation Kit 中重新保存可以修复。</value>
   </data>
   <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
-    <value>某个引用与另一个的模型、位置、旋转和缩放完全相同，因此只为第一个生成 LOD。可以用 xEdit 从 plugin 中删除重复项。</value>
+    <value>某个引用与另一个引用的模型、位置、旋转和缩放完全相同，因此只有第一个会有 LOD。可以用 xEdit 从 plugin 中删除重复项。</value>
   </data>
   <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
-    <value>发现了一个在使用 DynDOLOD 时多余或有问题的 plugin，或者缺少与之配套的 plugin。请按消息中的建议处理，通常是将其移除。</value>
+    <value>DynDOLOD 发现了多余或会引发问题的 plugin，或者某个 plugin 缺少它所需的另一个 plugin。请按消息中的建议处理，通常是移除该 plugin。</value>
   </data>
   <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
     <value>某条记录的 FormID 指向超出 plugin 的 master 列表的位置，说明该 plugin 已损坏。在 Creation Kit 或 xEdit 中重新保存可能修复。</value>
   </data>
   <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
-    <value>某个季节或替换 INI 写错了 plugin 名称，通常是缺少 .esm、.esp 或 .esl。请改正所示的行，并告知该 mod 的作者。</value>
+    <value>某个季节或替换 INI 中的 plugin 名称有误，通常是缺少 .esm、.esp 或 .esl。请改正所示的行，并告知该 mod 的作者。</value>
   </data>
   <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
     <value>某个已编译的脚本已损坏，在游戏中无法运行。请重新安装或重新编译；如果发布时就是这样，请告知该 mod 的作者。</value>
@@ -6155,7 +6155,7 @@
     <value>找不到某个模型，因此它没有 LOD，在游戏中也可能缺失。请检查该 mod 的前置要求，以及它的归档是否已加载。</value>
   </data>
   <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
-    <value>旧的 DynDOLOD plugin 中有一条记录没有 Editor ID，通常是运行中断或加载顺序改变所致。请生成新的 LOD 补丁，而不是更新它。</value>
+    <value>旧的 DynDOLOD plugin 中有一条记录没有 Editor ID，通常是运行提前中断或加载顺序改变所致。请生成新的 LOD 补丁，而不是更新旧补丁。</value>
   </data>
   <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
     <value>某个 LOD 模型不在 meshes\lod 文件夹中，工具可能无法把它与完整模型对应起来。请告知该 mod 的作者。</value>
@@ -6167,7 +6167,7 @@
     <value>某个模型在非视差着色器上设置了视差标志，可能导致游戏崩溃。请在 NifSkope 中清除该标志。</value>
   </data>
   <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
-    <value>DynDOLOD 不会在此文件夹中运行或写入。请把它放在 Program Files、用户文件夹以及游戏和 mod 管理器文件夹之外，例如 C:\DynDOLOD。</value>
+    <value>DynDOLOD 不会在此文件夹中运行或写入。请使用 C:\DynDOLOD 之类的文件夹，不要放在 Program Files、用户文件夹、游戏文件夹或 mod 管理器文件夹中。</value>
   </data>
   <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
     <value>某条记录设置了脚本中并不存在的脚本属性，通常是 mod 版本不匹配所致。请检查是哪些 mod 提供了该脚本。</value>
@@ -6188,7 +6188,7 @@
     <value>通常是某个 plugin 中的已删除引用所致。请用 xEdit 清理 LOOT 建议的 plugin。</value>
   </data>
   <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
-    <value>地形 LOD 是在安装了另一款游戏的 plugin 或 mod 时生成的。请移除它并重新生成地形 LOD。</value>
+    <value>生成地形 LOD 时安装了适用于另一款游戏的 plugin 或 mod。请移除该 plugin 或 mod，并重新生成地形 LOD。</value>
   </data>
   <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
     <value>加载顺序中有之前运行或旧版 TexGen 的输出。请移除它，并为当前加载顺序重新运行 TexGen。</value>
@@ -6203,25 +6203,25 @@
     <value>某个 LOD 模型已过时，或者其完整模型被替换却没有配套的 LOD 模型。请安装最新的 DynDOLOD Resources 和为 DynDOLOD 3 制作的 LOD 模型。</value>
   </data>
   <data name="LodMessageUnusedDataHelp" xml:space="preserve">
-    <value>某条记录包含的数据多于 xEdit 预期，通常是为更新版本游戏制作的 plugin。请确认该 plugin 适用于此游戏。</value>
+    <value>某条记录包含的数据多于 xEdit 预期，通常是因为该 plugin 是为更新版本的游戏制作的。请确认该 plugin 适用于此游戏。</value>
   </data>
   <data name="LodMessageWildEditCellHelp" xml:space="preserve">
-    <value>一个保持默认值且没有内容的单元，可能是 Creation Kit 中的误改。除非远在世界范围之外，否则无害；若是如此，请用 xEdit 删除。</value>
+    <value>某个单元只有默认值且没有内容，可能是 Creation Kit 中的误改。它通常无害，除非位于世界范围之外很远的地方。这种情况下，请用 xEdit 将其删除。</value>
   </data>
   <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
     <value>某个引用位于世界中心附近、高度为 0，可能是 Creation Kit 中的误改。请用 xEdit 删除它，并告知该 mod 的作者。</value>
   </data>
   <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
-    <value>某个世界的边长超过 256 个单元，超出遮挡能覆盖的范围，通常是误改所致。请检查所列的 plugin。</value>
+    <value>某个世界的边长超过 256 个单元，对遮挡数据来说过大。这通常是误改所致。请检查所列的 plugin。</value>
   </data>
   <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
     <value>某个 plugin 将一个世界注入到另一个 plugin 中，通常是为其 master 的其他版本制作的补丁。请安装相互匹配的版本。</value>
   </data>
   <data name="LodMessageWorldspaceRenamedHelp" xml:space="preserve">
-    <value>某个世界的 Editor ID 被改动了，游戏将找不到它的 LOD。通常是其他游戏的 mod 或过时的补丁；请修复或移除。</value>
+    <value>某个世界的 Editor ID 被改动了，游戏将找不到它的 LOD。原因通常是其他游戏的 mod 或过时的补丁。请修复或移除它。</value>
   </data>
   <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
-    <value>某个 mod 的公告板位于错误路径，只有在正确路径没有时才会使用。请改用 TexGen 生成公告板。</value>
+    <value>某个 mod 的公告板位于错误路径。只有正确路径下没有公告板时才会使用它。请改用 TexGen 生成公告板。</value>
   </data>
   <data name="LodMessageWrongCellHelp" xml:space="preserve">
     <value>某个引用位于其所属单元之外，因此会在错误的距离加载和卸载。请用 xEdit 将它移到对应的单元。</value>
@@ -6230,13 +6230,13 @@
     <value>某个模型的边界半径为 0，因此可能不可见。如果在游戏中显示正常就不必处理；否则请在 NifSkope 中更新其边界。</value>
   </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
-    <value>此处未作说明。DynDOLOD 的消息列表中或许有解释。</value>
+    <value>PatchStudio 没有这条消息的说明。DynDOLOD 的消息列表中或许有解释。</value>
   </data>
   <data name="LodOpenSummary" xml:space="preserve">
     <value>打开 DynDOLOD 摘要</value>
   </data>
   <data name="LodChanged" xml:space="preserve">
-    <value>用于生成的世界、网格或贴图此后已更改</value>
+    <value>此图层使用的世界、网格或纹理在构建后已更改</value>
   </data>
   <data name="LodBroken" xml:space="preserve">
     <value>模组中缺少部分 LOD 文件</value>
@@ -6248,7 +6248,7 @@
     <value>停止(_S)</value>
   </data>
   <data name="TerrainAddTip" xml:space="preserve">
-    <value>为模组列表中的世界生成远景地形 (LOD) 并放入新图层</value>
+    <value>在新图层中为模组列表中的世界生成远景地形 (LOD)</value>
   </data>
   <data name="TerrainSettings" xml:space="preserve">
     <value>xLODGen 设置…</value>
@@ -6272,7 +6272,7 @@
     <value>网格简化</value>
   </data>
   <data name="TerrainQualityTip" xml:space="preserve">
-    <value>越低越能保留地形形状</value>
+    <value>值越低，越能保留地形形状</value>
   </data>
   <data name="TerrainColor" xml:space="preserve">
     <value>颜色纹理</value>
@@ -6284,7 +6284,7 @@
     <value>纹理</value>
   </data>
   <data name="TerrainTexturesTip" xml:space="preserve">
-    <value>关闭时只生成网格，用于地形纹理来自其他模组的情况</value>
+    <value>如果其他模组已有地形纹理，请关闭此项，只生成网格</value>
   </data>
   <data name="TerrainBorders" xml:space="preserve">
     <value>保护单元格边界</value>
@@ -6296,13 +6296,13 @@
     <value>烘焙法线贴图</value>
   </data>
   <data name="TerrainBakeTip" xml:space="preserve">
-    <value>在远处保留地面纹理的起伏</value>
+    <value>让地面纹理的凹凸在远处仍然可见</value>
   </data>
   <data name="TerrainSmall" xml:space="preserve">
     <value>更小但更粗糙的纹理</value>
   </data>
   <data name="TerrainSmallTip" xml:space="preserve">
-    <value>用 DXT1 代替 BC7，适合显存较小的情况</value>
+    <value>使用 DXT1 代替 BC7，适合显存较小的显卡</value>
   </data>
   <data name="TerrainPickProgram" xml:space="preserve">
     <value>选择 xLODGenx64.exe</value>
@@ -6317,13 +6317,13 @@
     <value>xLODGen 已打开。按下 Generate 后会保存你的设置。完成后请关闭…</value>
   </data>
   <data name="TerrainNoticeIntro" xml:space="preserve">
-    <value>模组中的 LOD 文件：{0}。xLODGen 报告了以下内容，或未向其显示：</value>
+    <value>模组中的 LOD 文件：{0}。消息和跳过的模组：</value>
   </data>
   <data name="EasyLodF4Add" xml:space="preserve">
     <value>EasyLODF4(_E)…</value>
   </data>
   <data name="EasyLodF4AddTip" xml:space="preserve">
-    <value>为模组列表中的世界生成远处的地形、物体和草 (LOD) 并放入新图层</value>
+    <value>在新图层中为模组列表中的世界生成远处的地形、物体和草 (LOD)</value>
   </data>
   <data name="EasyLodF4Settings" xml:space="preserve">
     <value>EasyLODF4 设置…</value>
@@ -6344,10 +6344,10 @@
     <value>物体(_J)</value>
   </data>
   <data name="EasyLodF4Generated" xml:space="preserve">
-    <value>为没有 LOD 的大型物体生成 LOD(_M)</value>
+    <value>为没有 LOD 模型的大型物体生成 LOD(_M)</value>
   </data>
   <data name="EasyLodF4GeneratedTip" xml:space="preserve">
-    <value>由其完整模型生成</value>
+    <value>由物体的完整模型生成</value>
   </data>
   <data name="EasyLodF4Normal" xml:space="preserve">
     <value>普通</value>
@@ -6362,7 +6362,7 @@
     <value>物体贴图大小</value>
   </data>
   <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
-    <value>远处物体共用贴图集，其中每张贴图不超过此大小。关闭则直接使用原贴图</value>
+    <value>将贴图合并到共用贴图集时，会缩小超过此大小的贴图。关闭则使用原贴图</value>
   </data>
   <data name="EasyLodF4Off" xml:space="preserve">
     <value>关闭</value>
@@ -6371,7 +6371,7 @@
     <value>跟随的存档</value>
   </data>
   <data name="EasyLodF4SaveTip" xml:space="preserve">
-    <value>LOD 会与其任务、已拆解的物体和聚落一致。存档更改后图层即过期</value>
+    <value>LOD 会与存档中的任务、已拆解的物体和聚落一致。存档更改后，图层就会过时</value>
   </data>
   <data name="EasyLodF4SaveNone" xml:space="preserve">
     <value>无</value>
@@ -6389,7 +6389,7 @@
     <value>Fallout 4 存档</value>
   </data>
   <data name="EasyLodF4Settlements" xml:space="preserve">
-    <value>你在聚落中的建筑(_W)</value>
+    <value>为你在聚落中的建筑生成 LOD(_W)</value>
   </data>
   <data name="EasyLodF4SettlementsTip" xml:space="preserve">
     <value>需要存档</value>
@@ -6428,7 +6428,7 @@
     <value>瓦砾和碎片(_R)</value>
   </data>
   <data name="EasyLodF4DebrisTip" xml:space="preserve">
-    <value>游戏和模组会将部分碎片作为草放置</value>
+    <value>游戏和模组会将部分瓦砾和碎片作为草放置</value>
   </data>
   <data name="EasyLodF4Generating" xml:space="preserve">
     <value>正在用 EasyLODF4 生成 LOD…</value>
@@ -6437,13 +6437,13 @@
     <value>EasyLODF4 已崩溃</value>
   </data>
   <data name="EasyLodF4GrassTip" xml:space="preserve">
-    <value>需要物体</value>
+    <value>需要启用“物体”</value>
   </data>
   <data name="EasyLodF4World" xml:space="preserve">
     <value>正在生成 {0} 的 LOD…</value>
   </data>
   <data name="EasyLodF4NoSave" xml:space="preserve">
-    <value>存档 {0} 已不存在。请在图层设置中选择其他存档或不使用存档</value>
+    <value>未找到存档 {0}。请在图层设置中选择其他存档或不使用存档</value>
   </data>
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>模组中的 LOD 文件：{0}。EasyLODF4 报告：</value>
@@ -6452,7 +6452,7 @@
     <value>lodlite(_O)…</value>
   </data>
   <data name="LodliteAddTip" xml:space="preserve">
-    <value>为模组列表中的世界生成远处的地形、物体和树木 (LOD) 并放入新图层，无需 DynDOLOD 或 xLODGen</value>
+    <value>在新图层中为模组列表中的世界生成远处的地形、物体和树木 (LOD)，无需 DynDOLOD 或 xLODGen</value>
   </data>
   <data name="LodliteSettings" xml:space="preserve">
     <value>lodlite 设置…</value>
@@ -6467,7 +6467,7 @@
     <value>地面绘制的颜色(_P)</value>
   </data>
   <data name="LodliteVertexColorsTip" xml:space="preserve">
-    <value>需要地形。使其色调与近处一致</value>
+    <value>需要地形。使远处地形的色调与近处地面一致</value>
   </data>
   <data name="LodliteTrees" xml:space="preserve">
     <value>树木(_T)</value>
@@ -6479,13 +6479,13 @@
     <value>树木最长边的像素数</value>
   </data>
   <data name="LodliteGenerated" xml:space="preserve">
-    <value>为没有 LOD 的物体生成 LOD(_W)</value>
+    <value>为没有 LOD 模型的物体生成 LOD(_W)</value>
   </data>
   <data name="LodliteStitched" xml:space="preserve">
     <value>由完整贴图生成 LOD 贴图(_K)</value>
   </data>
   <data name="LodliteStitchedTip" xml:space="preserve">
-    <value>与 TexGen 相同，使远处物体与你的贴图模组一致</value>
+    <value>作用与 TexGen 相同，使远处物体与你的贴图模组一致</value>
   </data>
   <data name="LodliteAtlas" xml:space="preserve">
     <value>物体共用贴图集(_H)</value>
@@ -6509,7 +6509,7 @@
     <value>用 lodlite 插件显示大型引用(_R)</value>
   </data>
   <data name="LodliteLargeReferencesTip" xml:space="preserve">
-    <value>避免游戏中大型引用的闪烁。关闭则交给游戏处理</value>
+    <value>避免游戏自带的大型引用闪烁。关闭时由游戏显示大型引用</value>
   </data>
   <data name="LodliteGenerating" xml:space="preserve">
     <value>正在用 lodlite 生成 LOD…</value>
@@ -6518,34 +6518,34 @@
     <value>lodlite 已崩溃</value>
   </data>
   <data name="LodliteNoGraphics" xml:space="preserve">
-    <value>lodlite 用显卡绘制树木，但没有找到可用的显卡</value>
+    <value>lodlite 需要显卡来绘制树木，但没有找到可用的显卡</value>
   </data>
   <data name="LodliteNoticeIntro" xml:space="preserve">
     <value>模组中的 LOD 文件：{0}。lodlite 报告：</value>
   </data>
   <data name="LodliteUndrawn" xml:space="preserve">
-    <value>{0}：lodlite 无法绘制，因此没有树木 LOD</value>
+    <value>{0}：没有树木 LOD，因为 lodlite 无法绘制这棵树</value>
   </data>
   <data name="LodlitePluginMissing" xml:space="preserve">
     <value>还需安装包含 lodlite SKSE 插件（版本 {0}）的模组。没有它，游戏只会显示部分 LOD</value>
   </data>
   <data name="LodlitePluginOther" xml:space="preserve">
-    <value>已安装的 lodlite SKSE 插件与此 LOD 所对应的版本不同。请安装版本 {0}</value>
+    <value>此 LOD 需要的 lodlite SKSE 插件版本与已安装的不同。请安装版本 {0}</value>
   </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
-    <value>{0}：{2} 个地形区块中有 {1} 个被略过，因为未安装对应的地形 LOD 贴图</value>
+    <value>{0}：{2} 个地形区块中有 {1} 个已跳过，因为未安装对应的地形 LOD 贴图</value>
   </data>
   <data name="EasyLodF4MissingTextures" xml:space="preserve">
     <value>未安装的 LOD 贴图：{0}</value>
   </data>
   <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
-    <value>使用这些贴图的物体部分已被略过。请安装或启用包含它们的模组（例如 TexGen 输出），然后重新构建图层。</value>
+    <value>物体中使用这些贴图的部分已被略过。请安装或启用包含这些贴图的模组（例如 TexGen 输出），然后重新构建图层。</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>草地缓存(_G)…</value>
   </data>
   <data name="GrassAddTip" xml:space="preserve">
-    <value>无需启动游戏，为 No Grass In Objects 生成草地缓存并放入新图层</value>
+    <value>在新图层中为 No Grass In Objects 生成草地缓存，无需启动游戏</value>
   </data>
   <data name="GrassSettings" xml:space="preserve">
     <value>草地缓存设置…</value>
@@ -6554,19 +6554,19 @@
     <value>草地缓存设置</value>
   </data>
   <data name="GrassIntro" xml:space="preserve">
-    <value>请将此图层放在 DynDOLOD 图层之下，后者会读取缓存来生成远景草地。其他一切均遵循 GrassControl.ini。</value>
+    <value>请将此图层放在 DynDOLOD 图层之下，后者会读取缓存来生成远景草地。其他所有设置均来自 GrassControl.ini。</value>
   </data>
   <data name="GrassAsInGame" xml:space="preserve">
     <value>按游戏的方式放置草地(_G)</value>
   </data>
   <data name="GrassAsInGameTip" xml:space="preserve">
-    <value>按方块放置，而不是平滑地沿着地面涂绘</value>
+    <value>按方块放置草，而不是平滑地沿着地面涂绘分布</value>
   </data>
   <data name="GrassGraphicsCard" xml:space="preserve">
     <value>使用显卡(_R)</value>
   </data>
   <data name="GrassGraphicsCardTip" xml:space="preserve">
-    <value>用于查找物体内部的草。不一定更快。显卡无法处理时改用处理器</value>
+    <value>用显卡查找物体内部的草，不一定更快。显卡无法处理时改用处理器</value>
   </data>
   <data name="GrassWorldsTold" xml:space="preserve">
     <value>来自 GrassControl.ini(_F)</value>
@@ -6599,10 +6599,10 @@
     <value>草地缓存已生成，但有消息</value>
   </data>
   <data name="GrassNoticeIntro" xml:space="preserve">
-    <value>模组中的草地缓存文件：{0}。FasterNGIO 报告了以下内容，或未能完成：</value>
+    <value>模组中的草地缓存文件：{0}。消息和警告：</value>
   </data>
   <data name="GrassSkipped" xml:space="preserve">
-    <value>{0}：使用外围世界地形的地方可能没有草，FasterNGIO 尚无法读取这些地形</value>
+    <value>{0}：此世界使用上级世界地形的地方可能缺少草，FasterNGIO 尚无法读取这些地形</value>
   </data>
   <data name="GrassBroken" xml:space="preserve">
     <value>模组中缺少部分草地缓存文件</value>
@@ -6611,10 +6611,10 @@
     <value>获取 {0}</value>
   </data>
   <data name="ToolGetIntro" xml:space="preserve">
-    <value>此图层由 {0} 构建，但未找到它。PatchStudio 可以下载经过测试的版本，你也可以选择已有的版本。</value>
+    <value>此图层需要 {0}，但未找到它。PatchStudio 可以下载经过测试的版本，你也可以选择已有的版本。</value>
   </data>
   <data name="ToolGetIntroPage" xml:space="preserve">
-    <value>此图层由 {0} 构建，但未找到它。请从其页面获取，然后在此选择。</value>
+    <value>此图层需要 {0}，但未找到它。请从其网页下载，然后在此选择。</value>
   </data>
   <data name="ToolGetDetail" xml:space="preserve">
     <value>{0} {1}，{2:N0} MB，来自 {3}</value>
@@ -6632,19 +6632,19 @@
     <value>下载失败</value>
   </data>
   <data name="ToolGetChanged" xml:space="preserve">
-    <value>下载的文件与预期不符，因此未保留</value>
+    <value>下载的文件与预期不符，因此已丢弃</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
     <value>程序(_M)…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
-    <value>在模组列表上运行你自己的程序，并将其生成的内容保存到新图层</value>
+    <value>在模组列表上运行你选择的程序，并将其写入的文件保存到新图层</value>
   </data>
   <data name="ProgramsTitle" xml:space="preserve">
     <value>程序</value>
   </data>
   <data name="ProgramsIntro" xml:space="preserve">
-    <value>程序会在包含下方图层的模组列表上打开。关闭后，它写入数据文件夹的内容会进入图层，你的模组保持不变。</value>
+    <value>程序打开时会使用你的模组列表和下方的图层。关闭程序后，它写入数据文件夹的文件会进入此图层。你的模组不会被更改。</value>
   </data>
   <data name="ProgramsAdd" xml:space="preserve">
     <value>添加(_A)</value>
@@ -6683,19 +6683,19 @@
     <value>从头开始</value>
   </data>
   <data name="ProgramFromScratchTip" xml:space="preserve">
-    <value>程序只看到下方图层。此图层的内容会被替换</value>
+    <value>程序只看到下方图层。其输出会替换此图层中的内容</value>
   </data>
   <data name="ProgramFromLast" xml:space="preserve">
     <value>从上次的结果开始</value>
   </data>
   <data name="ProgramFromLastTip" xml:space="preserve">
-    <value>程序也能看到此图层的内容，因此可以继续处理</value>
+    <value>程序也能看到此图层中已有的内容，因此可以从上次运行的结果继续</value>
   </data>
   <data name="ProgramNewTitle" xml:space="preserve">
     <value>运行新程序</value>
   </data>
   <data name="ProgramNewIntro" xml:space="preserve">
-    <value>{0} 从未在这台电脑上这样运行过：
+    <value>你以前没有在这台电脑上这样运行过 {0}：
 
 {1}
 
@@ -6708,7 +6708,7 @@
     <value>仍要运行(_R)</value>
   </data>
   <data name="ProgramGone" xml:space="preserve">
-    <value>{0} 不在 {1}</value>
+    <value>在 {1} 未找到 {0}</value>
   </data>
   <data name="ProgramNoWine" xml:space="preserve">
     <value>{0} 需要 Wine。请安装 Flatpak {1}</value>
@@ -6717,7 +6717,7 @@
     <value>另一个 PatchStudio 正在运行程序</value>
   </data>
   <data name="ProgramExit" xml:space="preserve">
-    <value>{0} 以错误代码 {1} 结束。它写入的内容已保留</value>
+    <value>{0} 以错误代码 {1} 结束。它写入的文件已保留</value>
   </data>
   <data name="ToolNothing" xml:space="preserve">
     <value>{0} 没有写入任何内容，因此图层没有变化</value>
@@ -6726,7 +6726,7 @@
     <value>写入的 plugin</value>
   </data>
   <data name="PluginUsesIntro" xml:space="preserve">
-    <value>{0} 写入了这些 plugin。请选择图层如何处理每个 plugin。之后的运行会照此处理。</value>
+    <value>{0} 写入了这些 plugin。请选择如何处理每个 plugin。此图层下次运行时会照此处理。</value>
   </data>
   <data name="PluginUsesFile" xml:space="preserve">
     <value>保留为单独的 plugin</value>
@@ -6783,7 +6783,7 @@
     <value>在冲突中使用(_U)</value>
   </data>
   <data name="OutfitsPickTip" xml:space="preserve">
-    <value>构建这些服装，而非此图层中写入相同文件的其他服装</value>
+    <value>构建这些服装，而不是此图层中写入相同文件的其他服装</value>
   </data>
   <data name="BodySlideGroupSearch" xml:space="preserve">
     <value>搜索分组</value>
@@ -6798,13 +6798,13 @@
     <value>批量图层(_B)</value>
   </data>
   <data name="BodySlideAddBatchTip" xml:space="preserve">
-    <value>整组服装使用同一预设</value>
+    <value>使用同一预设构建整组服装</value>
   </data>
   <data name="BodySlideAddCustom" xml:space="preserve">
     <value>自定义图层(_C)</value>
   </data>
   <data name="BodySlideAddCustomTip" xml:space="preserve">
-    <value>单件服装，各有自己的预设、滑块和 Zap 选项</value>
+    <value>构建单件服装，每件都有自己的预设、滑块和 Zap 选项</value>
   </data>
   <data name="BodySlideCustomName" xml:space="preserve">
     <value>BodySlide 自定义</value>
@@ -6819,7 +6819,7 @@
     <value>自定义(_C)</value>
   </data>
   <data name="OutfitsCustomizeTip" xml:space="preserve">
-    <value>将这些放入自定义图层，并保留此处的预设</value>
+    <value>将这些服装放入自定义图层，并保留此处的预设</value>
   </data>
   <data name="OutfitsAdd" xml:space="preserve">
     <value>添加到图层(_A)</value>
@@ -6843,7 +6843,7 @@
     <value>将所有滑块和 Zap 选项恢复为预设</value>
   </data>
   <data name="OutfitSettingsResetOne" xml:space="preserve">
-    <value>恢复为预设</value>
+    <value>重置为预设值</value>
   </data>
   <data name="OutfitSliders" xml:space="preserve">
     <value>滑块</value>
@@ -6873,10 +6873,10 @@
     <value>无法读取其他项目的滑块，因此仅列出这件服装自身的滑块：{0}</value>
   </data>
   <data name="OutfitSliderHeld" xml:space="preserve">
-    <value>由 {0} 固定</value>
+    <value>由 {0} 控制</value>
   </data>
   <data name="OutfitZapTip" xml:space="preserve">
-    <value>勾选：移除此部分</value>
+    <value>勾选：从服装中移除此部分</value>
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>重量 {0}</value>
@@ -6888,7 +6888,7 @@
     <value>不合身</value>
   </data>
   <data name="ChipPoorFitTip" xml:space="preserve">
-    <value>身体会穿透显露的护甲。仅在选择时检查，因此首次较慢。</value>
+    <value>身体会穿透显露的护甲。仅在选择此筛选条件时检查，因此首次较慢。</value>
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>已写入 {0}</value>
@@ -6900,7 +6900,7 @@
     <value>导出不完整：{0} 缺少部分文件</value>
   </data>
   <data name="ExportArchiveKept" xml:space="preserve">
-    <value>导出不完整：{0} 保持原样</value>
+    <value>导出不完整：{0} 未更改</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>ZIP 压缩包</value>
@@ -6936,16 +6936,16 @@
     <value>等待“完成”(_W)</value>
   </data>
   <data name="ProgramsWaitForDoneTip" xml:space="preserve">
-    <value>结束后保留其文件夹，直到你按下“完成”，适用于像 Explorer 这样转交工作的程序</value>
+    <value>程序关闭后，其文件夹仍保持可用，直到你按下“完成”。适用于像 Explorer 这样把工作转交给其他程序后就关闭的程序</value>
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
-    <value>{0} 已结束。其文件夹会保留，直到你按下“完成”。</value>
+    <value>{0} 已关闭。其文件夹会保持可用，直到你按下“完成”。</value>
   </data>
   <data name="RunTool" xml:space="preserve">
     <value>运行工具</value>
   </data>
   <data name="RunToolTip" xml:space="preserve">
-    <value>将补丁器、LOD 工具或你自己的程序运行到新图层</value>
+    <value>运行补丁器、LOD 工具或你自己的程序，并将其输出放入新图层</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
     <value>BodySlide(_B)</value>
@@ -6987,10 +6987,10 @@
     <value>构建说明</value>
   </data>
   <data name="BuildNoticesIntro" xml:space="preserve">
-    <value>留下需要了解的信息的图层都列在下方，各自位于其名称之下。</value>
+    <value>构建时的提示，按图层列出。</value>
   </data>
   <data name="BuildBelowIntro" xml:space="preserve">
-    <value>下方的这些图层未构建或需要更新。现在运行的内容会按其当前状态读取它们。</value>
+    <value>下方的这些图层未构建或已过时。如果仍要运行，将使用它们当前的内容。</value>
   </data>
   <data name="BuildBelowRebuild" xml:space="preserve">
     <value>先构建(_R)</value>
@@ -7002,7 +7002,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="BuildBelowProgram" xml:space="preserve">
-    <value>{0}: {1}。这是程序，请自行运行。</value>
+    <value>{0}: {1}。此图层来自需要你自行运行的程序。</value>
   </data>
   <data name="HealthRun" xml:space="preserve">
     <value>运行(_R)</value>
@@ -7017,7 +7017,7 @@
     <value>排除助手</value>
   </data>
   <data name="HealthHelperNotExcluded" xml:space="preserve">
-    <value>Microsoft Defender 仍会扫描 PatchStudio 的文件夹助手打开的文件：Windows 未获准排除它。</value>
+    <value>PatchStudio 的文件夹助手未从 Microsoft Defender 中排除，因此 Defender 仍会扫描该助手打开的文件。</value>
   </data>
   <data name="MergedListsName" xml:space="preserve">
     <value>合并列表</value>
@@ -7026,7 +7026,7 @@
     <value>合并列表(_L)</value>
   </data>
   <data name="MergedListsAddTip" xml:space="preserve">
-    <value>在新图层中像 Wrye Bash 一样合并两个或更多 plugin 修改的每个等级列表、容器和 NPC 物品栏</value>
+    <value>创建新图层，像 Wrye Bash 一样合并被两个或更多 plugin 修改的所有等级列表、容器和 NPC 物品栏</value>
   </data>
   <data name="MergedListsBuilding" xml:space="preserve">
     <value>正在合并列表…</value>
@@ -7041,7 +7041,7 @@
     <value>恢复的字段(_R)</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>在新图层中恢复先加载的 plugin 的更改中被后加载的 plugin 还原的部分，例如单元格的光照或音乐</value>
+    <value>创建新图层，恢复先加载的 plugin 中被后加载的 plugin 还原的更改，例如单元格的光照或音乐</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>正在恢复字段…</value>
@@ -7056,7 +7056,7 @@
     <value>选择字段(_F)…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>先加载的 plugin 的这些更改被后加载的 plugin 还原。勾选字段会恢复先加载的 plugin 的值。其 plugin 带有对应 Wrye Bash 标签的字段（⚠）默认勾选，其余（ℹ）默认不勾选。</value>
+    <value>先加载的 plugin 的这些更改被后加载的 plugin 还原。勾选字段可恢复先加载的 plugin 的值。标有 ⚠ 的字段默认勾选，因为修改它们的 plugin 带有该字段对应的 Wrye Bash 标签，或 Wrye Bash 没有针对该字段的标签。标有 ℹ 的字段默认不勾选，因为 plugin 没有该标签。</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>搜索 plugin、记录和字段</value>
@@ -7065,7 +7065,7 @@
     <value>没有 plugin 还原先加载的 plugin 的更改</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>{1} 条记录中的 {0} 个字段，恢复 {2} 个</value>
+    <value>字段：{0}，记录：{1}，已恢复字段：{2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>当前：{0}</value>
@@ -7095,10 +7095,10 @@
     <value>自有的值</value>
   </data>
   <data name="RestoredFieldsTaggedTip" xml:space="preserve">
-    <value>修改它的 plugin 带有对应的 Wrye Bash 标签，或没有标签涵盖它</value>
+    <value>修改此字段的 plugin 带有对应的 Wrye Bash 标签，或 Wrye Bash 没有适用于此字段的标签</value>
   </data>
   <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
-    <value>*无标签* 修改它的 plugin 缺少对应的 Wrye Bash 标签</value>
+    <value>*无标签* 修改此字段的 plugin 没有对应的 Wrye Bash 标签</value>
   </data>
   <data name="FieldNameAbbreviation" xml:space="preserve">
     <value>缩写</value>
@@ -7833,10 +7833,10 @@
     <value>随机</value>
   </data>
   <data name="StatRangeBiasTip" xml:space="preserve">
-    <value>随机值集中的位置，最小值处为 0，最大值处为 1</value>
+    <value>哪些值最常随机到，从 0（接近最小值）到 1（接近最大值）</value>
   </data>
   <data name="StatRangeRolledTip" xml:space="preserve">
-    <value>为每个角色重新随机此属性；关闭时角色保留游戏给出的值</value>
+    <value>为每个角色随机生成此属性的新值。关闭时，角色保留游戏给出的值</value>
   </data>
   <data name="StatRollInGame" xml:space="preserve">
     <value>游戏中</value>
@@ -7845,7 +7845,7 @@
     <value>{0} 至 {1}，偏向 {2}</value>
   </data>
   <data name="StatRollTip" xml:space="preserve">
-    <value>已计入范围的倍率 {0} 和框架对所有 NPC 的倍率 {1}</value>
+    <value>已计入此范围的倍率 ({0}) 和框架对所有 NPC 的倍率 ({1})</value>
   </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0} 至 {1}，偏向 {2}，乘以 {3}</value>
@@ -7887,16 +7887,16 @@
     <value>语音文件：{0}</value>
   </data>
   <data name="LipsFilesLeftOut" xml:space="preserve">
-    <value>语音文件：{0}。无法制作：{1}</value>
+    <value>语音文件：{0}。无法制作口型数据：{1}</value>
   </data>
   <data name="LipsLeftOutTip" xml:space="preserve">
-    <value>没有文字的台词，以及没有 LipGenerator 可以驱动的嘴的说话者</value>
+    <value>没有文字的台词，以及 LipGenerator 无法驱动其嘴部的说话者</value>
   </data>
   <data name="LipsTotal" xml:space="preserve">
     <value>已选语音文件：{0}</value>
   </data>
   <data name="LipsNone" xml:space="preserve">
-    <value>模组列表中没有缺少口型数据的语音文件</value>
+    <value>模组列表中的每个语音文件都有口型数据</value>
   </data>
   <data name="LipsReading" xml:space="preserve">
     <value>正在读取语音文件…</value>
@@ -7908,10 +7908,10 @@
     <value>已制作口型数据：{0}/{1}</value>
   </data>
   <data name="LipsDetailNothing" xml:space="preserve">
-    <value>已制作口型数据：{0}/{1}。LipGenerator 没有结果的：{2}</value>
+    <value>已制作口型数据：{0}/{1}。LipGenerator 未能生成：{2}</value>
   </data>
   <data name="LipsTodo" xml:space="preserve">
-    <value>未制作或之后有更改：{0}/{1}</value>
+    <value>缺少或已过时：{0}/{1}</value>
   </data>
   <data name="LipsGone" xml:space="preserve">
     <value>已制作但不再选择：{0}</value>
@@ -7926,7 +7926,7 @@
     <value>选择 LipGenerator.exe</value>
   </data>
   <data name="LipsNotWhole" xml:space="preserve">
-    <value>FonixData.cdf 和 ffmpeg.exe 必须与 {0} 在同一位置。请选择 Creation Kit 自己文件夹中的 LipGenerator.exe</value>
+    <value>FonixData.cdf 和 ffmpeg.exe 必须与 {0} 在同一文件夹中。请选择 Creation Kit 自己文件夹中的 LipGenerator.exe</value>
   </data>
   <data name="LipsNoWine" xml:space="preserve">
     <value>制作口型数据需要 Wine。请安装 Flatpak {0}</value>
@@ -7962,19 +7962,19 @@
     <value>声音</value>
   </data>
   <data name="SynthIntro" xml:space="preserve">
-    <value>为这些插件中没有语音文件的台词制作语音文件：</value>
+    <value>为这些 plugin 中没有语音的台词制作语音文件：</value>
   </data>
   <data name="SynthLines" xml:space="preserve">
     <value>台词：{0}</value>
   </data>
   <data name="SynthLinesPlayer" xml:space="preserve">
-    <value>台词：{0}。仅玩家的：{1}</value>
+    <value>台词：{0}。仅由玩家说的：{1}</value>
   </data>
   <data name="SynthNone" xml:space="preserve">
-    <value>模组列表中没有缺少语音文件的台词</value>
+    <value>模组列表中的每句台词都有语音文件</value>
   </data>
   <data name="SynthVoicesIntro" xml:space="preserve">
-    <value>为每种语音类型说话的 xVASynth 声音：</value>
+    <value>为每种语音类型选择 xVASynth 声音：</value>
   </data>
   <data name="SynthVoiceLines" xml:space="preserve">
     <value>台词：{0}。角色：{1}</value>
@@ -7992,7 +7992,7 @@
     <value>建议的替代声音</value>
   </data>
   <data name="SynthStandInTip" xml:space="preserve">
-    <value>xVASynth 没有这个名称的声音。此声音性别相同，如有同种族的则种族也相同</value>
+    <value>xVASynth 没有与此语音类型同名的声音。建议的声音性别相同，并尽可能选择相同种族</value>
   </data>
   <data name="SynthNotMade" xml:space="preserve">
     <value>不制作</value>
@@ -8025,16 +8025,16 @@
     <value>“多种”指多于</value>
   </data>
   <data name="SynthSharedFemale" xml:space="preserve">
-    <value>用于女性的声音</value>
+    <value>这些台词的女声</value>
   </data>
   <data name="SynthSharedMale" xml:space="preserve">
-    <value>用于男性的声音</value>
+    <value>这些台词的男声</value>
   </data>
   <data name="SynthPace" xml:space="preserve">
     <value>说话时长</value>
   </data>
   <data name="SynthPaceTip" xml:space="preserve">
-    <value>1 为 xVASynth 原本的时长。2 为两倍时长</value>
+    <value>1 为 xVASynth 的正常时长。2 所需时间为两倍</value>
   </data>
   <data name="SynthTotal" xml:space="preserve">
     <value>语音文件：{0}</value>
@@ -8055,7 +8055,7 @@
     <value>已制作语音文件：{0}/{1}</value>
   </data>
   <data name="SynthDetailNothing" xml:space="preserve">
-    <value>已制作语音文件：{0}/{1}。xVASynth 没有结果的：{2}</value>
+    <value>已制作语音文件：{0}/{1}。xVASynth 未能生成：{2}</value>
   </data>
   <data name="SynthVoicesMissing" xml:space="preserve">
     <value>缺少声音</value>
@@ -8073,7 +8073,7 @@
     <value>选择 xVASynth.exe</value>
   </data>
   <data name="SynthNotWhole" xml:space="preserve">
-    <value>resources/app/cpython_cpu/server.exe 必须与 {0} 在同一位置。请选择 xVASynth 自己文件夹中的 xVASynth.exe</value>
+    <value>{0} 所在的文件夹还必须包含 resources/app/cpython_cpu/server.exe。请选择 xVASynth 自己文件夹中的 xVASynth.exe</value>
   </data>
   <data name="SynthNoWine" xml:space="preserve">
     <value>制作语音文件需要 Wine。请安装 Flatpak {0}</value>
@@ -8082,13 +8082,13 @@
     <value>另一个 PatchStudio 正在制作语音文件</value>
   </data>
   <data name="SynthPortTaken" xml:space="preserve">
-    <value>端口 8008 已被占用，很可能是 xVASynth 自身。请先将其关闭</value>
+    <value>另一个程序正在使用端口 8008，很可能是 xVASynth 自身。请先将其关闭</value>
   </data>
   <data name="SynthNoRoom" xml:space="preserve">
     <value>磁盘空间不足，无法制作语音文件</value>
   </data>
   <data name="SynthNothingMade" xml:space="preserve">
-    <value>xVASynth 已运行，但没有为任何台词生成语音文件。请检查它在自己的窗口中能否说话</value>
+    <value>xVASynth 已运行，但没有为任何台词生成语音文件。请打开 xVASynth，检查能否在其中生成语音</value>
   </data>
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>无法启动 xVASynth</value>
@@ -8166,7 +8166,7 @@
     <value>全部排除</value>
   </data>
   <data name="ChipEdit" xml:space="preserve">
-    <value>更改其值</value>
+    <value>更改此筛选条件的值</value>
   </data>
   <data name="ChipLastValue" xml:space="preserve">
     <value>筛选条件需要一个值；使用 × 移除该筛选条件</value>
@@ -8190,7 +8190,7 @@
     <value>排除</value>
   </data>
   <data name="RecordsKept" xml:space="preserve">
-    <value>不再符合筛选条件；取消选择前仍会列出</value>
+    <value>已不符合筛选条件，但在取消选择前仍会列出</value>
   </data>
   <data name="TraitsCount" xml:space="preserve">
     <value>{0}/{1}</value>
@@ -8226,19 +8226,19 @@
     <value>项目更改的单元格(_P)</value>
   </data>
   <data name="PrevisCellsProjectTip" xml:space="preserve">
-    <value>其记录或引用被此图层下方的图层更改的单元格</value>
+    <value>此图层下方的图层更改了其记录或引用的单元格</value>
   </data>
   <data name="PrevisCellsAll" xml:space="preserve">
     <value>所有单元格(_E)</value>
   </data>
   <data name="PrevisCellsAllTip" xml:space="preserve">
-    <value>加载顺序中的所有单元格，耗时会长得多</value>
+    <value>加载顺序中的所有单元格。耗时会长得多</value>
   </data>
   <data name="PrevisCellsBroken" xml:space="preserve">
     <value>加载顺序破坏的单元格(_L)</value>
   </data>
   <data name="PrevisCellsBrokenTip" xml:space="preserve">
-    <value>加载顺序破坏了其预合并网格的单元格，即健康检查 Precombines and Previs 找到的那些</value>
+    <value>预合并网格被加载顺序破坏的单元格，由“Precombines and Previs”健康检查列出</value>
   </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>单元格…</value>
@@ -8253,7 +8253,7 @@
     <value>对预组合网格中引用的修改</value>
   </data>
   <data name="ProblemCellsSkipped" xml:space="preserve">
-    <value>{0} 跳过了单元格（{1}）。它们或附近的单元格使用了不在加载顺序中的 plugin 的记录：{2}</value>
+    <value>{0} 跳过了单元格（{1}）。这些单元格或其附近的单元格使用了不在加载顺序中的 plugin 的记录：{2}</value>
   </data>
   <data name="ProblemCellsSkippedCenter" xml:space="preserve">
     <value>{0} 跳过了室外单元格（{1}）。其 3×3 区块的中心单元格不存在</value>
@@ -8286,13 +8286,13 @@
     <value>所有冲突均已解决。</value>
   </data>
   <data name="BodySlideFindTip" xml:space="preserve">
-    <value>在列表中选中所选服装；未选择时选中全部</value>
+    <value>在服装列表中选中所选服装；若未选择，则选中所有冲突的服装</value>
   </data>
   <data name="BodySlideBodies" xml:space="preserve">
     <value>身形类型</value>
   </data>
   <data name="BodySlideBodiesHint" xml:space="preserve">
-    <value>为该身形制作的所有服装，无论其模组将其归入哪个分组</value>
+    <value>包括为该身形类型制作的所有服装，无论其模组将其归入哪个分组</value>
   </data>
   <data name="BodySlideModGroups" xml:space="preserve">
     <value>模组分组</value>
@@ -8328,7 +8328,7 @@
     <value>然后使用模组顺序</value>
   </data>
   <data name="BodySlideThenModOrderTip" xml:space="preserve">
-    <value>若剩余多件服装，则选择排在最后的模组中的那件</value>
+    <value>若仍有多件服装符合条件，则选择模组顺序中排在最后的模组中的那件</value>
   </data>
   <data name="BodySlideResolves" xml:space="preserve">
     <value>可解决 {0} 个，共 {1} 个</value>
@@ -8340,7 +8340,7 @@
     <value>比较版本</value>
   </data>
   <data name="CompareVersionsTip" xml:space="preserve">
-    <value>并排显示每个 plugin 和图层中的记录内容</value>
+    <value>并排显示该记录在每个 plugin 和图层中的版本</value>
   </data>
   <data name="CompareMergePreview" xml:space="preserve">
     <value>合并预览</value>

@@ -58,7 +58,7 @@
     <value>Complex Sorter rule {0} in [{1}]</value>
   </data>
   <data name="ReasonHandsOut" xml:space="preserve">
-    <value>Hands out {0}</value>
+    <value>Contains {0}</value>
   </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Has the {0} keyword</value>
@@ -73,13 +73,13 @@
     <value>Slots {0}, armor rating {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Tags untagged armor and weapons using mods' Complex Sorter rules, else keywords, biped slots and armor rating</value>
+    <value>Tags untagged armor and weapons using mods' Complex Sorter rules. Items without a rule are tagged by keywords, biped slots and armor rating</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Suggested FIS tags</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>Item name "[...] {0} ...". FallUI draws {1} small over the first tag's icon.</value>
+    <value>Item name "[...] {0} ...". FallUI draws a small {1} icon over the first tag's icon.</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0} second</value>
@@ -115,7 +115,7 @@
     <value>Use PatchStudio's own rules</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Tag items without a Complex Sorter rule by slots, keywords and armor rating, menu items as devices, and food and misc items by what a model of like items is at least 80% sure of</value>
+    <value>Tag items that have no Complex Sorter rule. Armor and weapons are tagged by slots, keywords and armor rating, and menu items as devices. Food and misc items get the tag of similar items when it is at least 80% likely to be right</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>Keyword added by Complex Sorter's {0}</value>
@@ -154,7 +154,7 @@
     <value>Naming rule for weapons without one</value>
   </data>
   <data name="SettingEcoNamingDescription" xml:space="preserve">
-    <value>ECO's common instance naming rule, shows its tags in item names</value>
+    <value>ECO's common instance naming rule, which shows its tags in item names</value>
   </data>
   <data name="MoveRecipesName" xml:space="preserve">
     <value>Recipes moved to workbenches</value>
@@ -508,7 +508,7 @@
     <value>StoryWealth</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>{0} likely based on similar items</value>
+    <value>{0} likely, based on similar items</value>
   </data>
   <data name="ReasonMenuItem" xml:space="preserve">
     <value>A menu item: no value, weight or keywords</value>

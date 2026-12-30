@@ -373,7 +373,7 @@
     <value>Dado en el juego por {0}, {1}</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>Viene del orden de carga, así que el proyecto no puede quitarlo</value>
+    <value>Los rasgos que vienen del orden de carga del juego no se pueden quitar</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>Dado en el juego por {0}, {1}, desde {2}</value>
@@ -568,7 +568,7 @@
     <value>No sangra</value>
   </data>
   <data name="FlagBleedoutOverride" xml:space="preserve">
-    <value>Umbral de desangrado propio</value>
+    <value>Umbral de desangrado personalizado</value>
   </data>
   <data name="FlagFemale" xml:space="preserve">
     <value>Femenino</value>
@@ -706,13 +706,13 @@
     <value>_Detener</value>
   </data>
   <data name="SettingsUnread" xml:space="preserve">
-    <value>No se pudo leer {0}, así que se usan sus valores predeterminados. Al guardar, el archivo antiguo se conserva como {1}.</value>
+    <value>No se pudo leer {0}, así que se usa la configuración predeterminada. Al guardar, el archivo antiguo se conserva como {1}.</value>
   </data>
   <data name="OverwriteTitle" xml:space="preserve">
     <value>Proyecto modificado en el disco</value>
   </data>
   <data name="OverwriteMessage" xml:space="preserve">
-    <value>Otra ventana guardó {0}, u otro programa lo cambió, desde que se abrió o guardó aquí. Al sobrescribir se descartan esos cambios.</value>
+    <value>Otra ventana u otro programa ha cambiado {0} desde la última vez que lo abriste o guardaste aquí. Al sobrescribir se descartan esos cambios.</value>
   </data>
   <data name="OverwriteConfirm" xml:space="preserve">
     <value>_Sobrescribir</value>
@@ -778,7 +778,7 @@
     <value>Elegir los cambios que importar</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>Seleccionar los cambios que importar. Un archivo importado solo en parte sigue ejecutándose en el editor, así que sus cambios importados se aplican dos veces salvo que el proyecto cargue solo plugins.</value>
+    <value>Selecciona los cambios que quieras importar. Si importas solo algunos de los cambios de un archivo, los importados se aplican dos veces, salvo que el proyecto esté configurado para cargar solo plugins.</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>Cambios</value>
@@ -811,34 +811,34 @@
     <value>Importar elecciones de PNJ</value>
   </data>
   <data name="NpcChoicesReading" xml:space="preserve">
-    <value>Leyendo el archivo y las caras de la lista de mods…</value>
+    <value>Leyendo el archivo y las caras de PNJ de la lista de mods…</value>
   </data>
   <data name="NpcChoicesUnknown" xml:space="preserve">
-    <value>Este archivo no es un perfil de EasyNPC ni un archivo de configuración, de exportación de elecciones o de token de NPC Plugin Chooser 2.</value>
+    <value>Este archivo no es un perfil de EasyNPC, ni un archivo de configuración, un archivo de Export Choices o un token de NPC Plugin Chooser 2.</value>
   </data>
   <data name="NpcChoicesFound" xml:space="preserve">
-    <value>{0} elige caras para {1} PNJ; se pueden tomar {2}.</value>
+    <value>{0} elige caras para {1} PNJ; se pueden importar {2}.</value>
   </data>
   <data name="NpcChoicesOtherDefaults" xml:space="preserve">
-    <value>{0} toma el resto de {1} PNJ de un plugin distinto del ganador del orden de carga. Una capa de Apariencia de PNJ solo elige caras, así que el resto sigue el orden de carga.</value>
+    <value>En {1} PNJ, {0} toma todo menos la cara de un plugin que no gana en el orden de carga. Una capa de Apariencia de PNJ solo elige caras, así que todo lo demás de estos PNJ vendrá del plugin que gana.</value>
   </data>
   <data name="NpcChoicesHint" xml:space="preserve">
-    <value>Importar añade una nueva capa de Apariencia de PNJ con estas caras, que se deshace en un paso; genérela para crearlas.</value>
+    <value>Importar añade una nueva capa de Apariencia de PNJ con estas caras, y se deshace en un solo paso. Genera la capa para crear las caras.</value>
   </data>
   <data name="NpcChoicesLayer" xml:space="preserve">
     <value>Apariencia de PNJ ({0})</value>
   </data>
   <data name="NpcChoicesImported" xml:space="preserve">
-    <value>Se añadió la capa {0}, que elige caras para {1} PNJ.</value>
+    <value>Se añadió la capa {0} con caras para {1} PNJ.</value>
   </data>
   <data name="NpcChoicesNoNpc" xml:space="preserve">
     <value>{0}: no está en el orden de carga</value>
   </data>
   <data name="NpcChoicesNoFace" xml:space="preserve">
-    <value>{0}: sin cara propia en {1}</value>
+    <value>{0}: no hay cara para este PNJ en {1}</value>
   </data>
   <data name="NpcChoicesNoFaceGen" xml:space="preserve">
-    <value>{0}: sin FaceGen en {1}; se toma con el FaceGen del plugin</value>
+    <value>{0}: no hay FaceGen para este PNJ en {1}; se usa en su lugar el FaceGen del plugin</value>
   </data>
   <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
     <value>EasyNPC</value>
@@ -865,7 +865,7 @@
     <value>{0} no lee ninguna regla de él en este orden de carga</value>
   </data>
   <data name="RuleImportFrameworkDecides" xml:space="preserve">
-    <value>Algunas líneas hacen cosas que solo el framework puede determinar, como una probabilidad o un filtro conservado tal como está escrito</value>
+    <value>Algunas líneas dependen del framework en el juego, como una probabilidad o un filtro que PatchStudio no puede evaluar</value>
   </data>
   <data name="RuleImportUnreproducible" xml:space="preserve">
     <value>Algunas líneas no se pueden reproducir</value>
@@ -889,7 +889,7 @@
     <value>Importar reglas de una carpeta</value>
   </data>
   <data name="RuleFolderHelpText" xml:space="preserve">
-    <value>Elige la carpeta superior del mod, organizada como quedaría en Data, con carpetas como SKSE o meshes y archivos como *_KID.ini. Cada framework lee sus reglas desde donde las busca en el juego, así que una carpeta más interior, como SKSE/Plugins/SkyPatcher/armor, no encuentra ninguna.</value>
+    <value>Elige una carpeta de mod con la misma estructura que la carpeta Data. PatchStudio busca las reglas de cada framework en la carpeta donde ese framework las lee en el juego, así que no se encuentran las reglas que estén en cualquier otra carpeta.</value>
   </data>
   <data name="RuleFolderHelpChoose" xml:space="preserve">
     <value>_Elegir carpeta…</value>
@@ -967,7 +967,7 @@
     <value>Importar de {0}</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>Los cambios importados pasan a ser ediciones propias del proyecto, que se deshacen en un paso. El mod sigue aplicando su propia copia en el juego hasta que se desactive.</value>
+    <value>Los cambios se importan como ediciones y se deshacen en un solo paso. El mod original sigue activo hasta que se desactive en el gestor de mods.</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
     <value>Se importaron {0} ediciones.</value>
@@ -1015,7 +1015,7 @@
     <value>Conservado tal como está, no editable:</value>
   </data>
   <data name="ImportHint" xml:space="preserve">
-    <value>Cada registro que el plugin sobrescribe pasa a ser ediciones sobre la versión anterior a él en el orden de carga.</value>
+    <value>Cada registro que el plugin sobrescribe se compara con la versión anterior en el orden de carga, y las diferencias se importan como ediciones.</value>
   </data>
   <data name="PanelRecords" xml:space="preserve">
     <value>Registros</value>
@@ -1081,7 +1081,7 @@
     <value>Ninguna malla dibuja este registro.</value>
   </data>
   <data name="ModelTextureMissing" xml:space="preserve">
-    <value>No está en la carpeta de datos.</value>
+    <value>No se encuentra el archivo en la carpeta Data.</value>
   </data>
   <data name="PanelTexture" xml:space="preserve">
     <value>Textura</value>
@@ -1144,7 +1144,7 @@
     <value>Atuendo</value>
   </data>
   <data name="OutfitViewTip" xml:space="preserve">
-    <value>Indicar qué son los atuendos seleccionados, en todos los vocabularios de atuendos instalados a la vez</value>
+    <value>Describir el atuendo una sola vez para poner sus palabras clave en todos los vocabularios de atuendos instalados</value>
   </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>Ningún vocabulario de atuendos instalado se aplica a los registros seleccionados.</value>
@@ -1219,7 +1219,7 @@
     <value>Ropa transparente, casi como ir desnuda</value>
   </data>
   <data name="PresetStateTipLookCurtain" xml:space="preserve">
-    <value>Una cortina sobre un cuerpo por lo demás desnudo; destapa sin ropa interior</value>
+    <value>Una cortina sobre un cuerpo desnudo; puede dejar ver si no se lleva ropa interior</value>
   </data>
   <data name="PresetStateTipRubber" xml:space="preserve">
     <value>Goma o látex ceñido</value>
@@ -1543,7 +1543,7 @@
     <value>Ninguno</value>
   </data>
   <data name="PresetsHelp" xml:space="preserve">
-    <value>Un ajuste pone cada parte como indica y quita lo que el proyecto le había puesto; las partes que se dejan como están no se tocan. Las palabras clave que dan los propios plugins se mantienen.</value>
+    <value>Un ajuste reemplaza lo que ya esté seleccionado en los rasgos que define. Los demás rasgos no cambian.</value>
   </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>No está en este proyecto: {0}</value>
@@ -1585,7 +1585,7 @@
     <value>_Bloquear</value>
   </data>
   <data name="PanelPinTip" xml:space="preserve">
-    <value>Seguir mostrando este registro al seleccionar otro</value>
+    <value>Seguir mostrando este registro al cambiar la selección</value>
   </data>
   <data name="TextureChoice" xml:space="preserve">
     <value>Textura que ver</value>
@@ -1678,7 +1678,7 @@
     <value>Borrar lo que PatchStudio generó a partir de tus listas de mods, como las mediciones de forma de la malla; se regenera cuando hace falta</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
-    <value>{0} archivos están en uso y se conservaron</value>
+    <value>No se pudieron eliminar {0} archivos porque están en uso</value>
   </data>
   <data name="SexMale" xml:space="preserve">
     <value>Masculino</value>
@@ -1729,16 +1729,16 @@
     <value>Exigir texturas iguales</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>Considerar que los registros usan las mismas mallas solo si también coinciden sus sustituciones de textura</value>
+    <value>Considerar iguales las mallas solo si también coinciden sus sustituciones de textura</value>
   </data>
   <data name="RecordsPossible" xml:space="preserve">
     <value>(posible)</value>
   </data>
   <data name="RecordsPossibleTip" xml:space="preserve">
-    <value>El juego decide al azar si coincide con los filtros</value>
+    <value>El juego decide al azar si este registro coincide con los filtros</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
-    <value>En los plugins: {0}</value>
+    <value>Nombre en los plugins: {0}</value>
   </data>
   <data name="RecordsSameMeshes" xml:space="preserve">
     <value>Mostrar solo registros con estas mallas</value>
@@ -1750,7 +1750,7 @@
     <value>Mostrar solo los conjuntos de estas armaduras</value>
   </data>
   <data name="RecordsSameSetTip" xml:space="preserve">
-    <value>Mostrar solo las armaduras hechas para llevarse con la selección, de su mod</value>
+    <value>Mostrar solo las armaduras del mismo mod hechas para llevarse con las armaduras seleccionadas</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>Marca</value>
@@ -1840,16 +1840,16 @@
     <value>_Marcar estos registros como Sospechoso</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
-    <value>Sin cambios en {0}: ningún framework instalado puede escribir este cambio allí</value>
+    <value>Sin cambios en {0}: los frameworks instalados no admiten este cambio</value>
   </data>
   <data name="EditSkippedMore" xml:space="preserve">
     <value>{0} y {1} más</value>
   </data>
   <data name="TraitsMissing" xml:space="preserve">
-    <value>Necesita {0}, que no está instalado: no hace nada en el juego hasta que lo esté</value>
+    <value>Necesita {0}, que no está instalado; sin él no tiene efecto en el juego</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>El plugin necesita {0} como máster, que no está instalado, así que no se cargará. Los archivos de configuración omiten lo que proviene de ahí.</value>
+    <value>El plugin no se cargará porque le faltan másteres: {0}. Los archivos de configuración omiten todo lo que proviene de esos plugins.</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>Cancelar</value>
@@ -1861,7 +1861,7 @@
     <value>Crear atuendos…</value>
   </data>
   <data name="RecordsCreateOutfitsTip" xml:space="preserve">
-    <value>Proponer atuendos completos a partir de los conjuntos de las armaduras seleccionadas</value>
+    <value>Sugerir atuendos completos a partir de los conjuntos a los que pertenecen las armaduras seleccionadas</value>
   </data>
   <data name="CreateOutfitsTitle" xml:space="preserve">
     <value>Crear atuendos</value>
@@ -1885,28 +1885,28 @@
     <value>Pieza</value>
   </data>
   <data name="CreateOutfitsFilledTip" xml:space="preserve">
-    <value>*De las otras armaduras del mod* El conjunto no tiene pieza aquí</value>
+    <value>*De las otras armaduras del mod* El conjunto no tiene ninguna pieza para esta parte del atuendo</value>
   </data>
   <data name="CreateOutfitsMixed" xml:space="preserve">
     <value>Con piezas de las otras armaduras del mod</value>
   </data>
   <data name="CreateOutfitsEmpty" xml:space="preserve">
-    <value>No se puede crear ningún atuendo con estas armaduras: ningún conjunto las contiene</value>
+    <value>No se puede crear ningún atuendo con estas armaduras porque ninguna pertenece a un conjunto</value>
   </data>
   <data name="CreateOutfitsHint" xml:space="preserve">
-    <value>Cada atuendo elegido pasa a ser un registro Outfit propio del proyecto, que nadie lleva hasta que se reparta</value>
+    <value>Cada atuendo seleccionado se añade al proyecto como un nuevo registro Outfit. Ningún PNJ lo lleva hasta que lo distribuyas</value>
   </data>
   <data name="CreateOutfitsCreate" xml:space="preserve">
     <value>C_rear</value>
   </data>
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
-    <value>Otro atuendo elegido tiene este Editor ID</value>
+    <value>Otro atuendo seleccionado tiene este Editor ID</value>
   </data>
   <data name="CreateOutfitsHelmet" xml:space="preserve">
     <value>Casco</value>
   </data>
   <data name="CreateOutfitsHelmetTip" xml:space="preserve">
-    <value>Cómo se lleva el casco: a veces, siempre, o siempre con el atuendo sin él tomado como uno propio</value>
+    <value>Elige si el atuendo incluye el casco a veces o siempre, o crea atuendos separados con casco y sin él</value>
   </data>
   <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
     <value>A veces</value>
@@ -1921,22 +1921,22 @@
     <value>Probabilidad de nada (%)</value>
   </data>
   <data name="CreateOutfitsChanceBad" xml:space="preserve">
-    <value>La probabilidad de nada es un número entero de 0 a 100</value>
+    <value>La probabilidad de nada debe ser un número entero de 0 a 100</value>
   </data>
   <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
-    <value>Marca al menos una pieza para el papel de la propia armadura</value>
+    <value>Selecciona al menos una pieza en la lista que incluye la armadura en la que se basa este atuendo</value>
   </data>
   <data name="CreateOutfitsJoin" xml:space="preserve">
-    <value>_Unir los atuendos tomados por nivel</value>
+    <value>_Unir los atuendos seleccionados por nivel</value>
   </data>
   <data name="CreateOutfitsJoinTip" xml:space="preserve">
-    <value>Crear un atuendo que elija uno de los tomados por nivel, cada uno desde el nivel a su lado</value>
+    <value>Crear un único atuendo que elija por nivel uno de los atuendos seleccionados, según el nivel indicado junto a cada uno</value>
   </data>
   <data name="CreateOutfitsLevelTip" xml:space="preserve">
-    <value>El nivel desde el que se elige este atuendo al unirse, propuesto según dónde se reparten sus piezas</value>
+    <value>El nivel a partir del cual el atuendo unido puede elegir este. El nivel sugerido depende de dónde se distribuyen sus piezas</value>
   </data>
   <data name="CreateOutfitsNameClash" xml:space="preserve">
-    <value>{0} ya es el ID de editor de otro registro</value>
+    <value>Otro registro ya tiene el Editor ID {0}</value>
   </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
@@ -2416,7 +2416,7 @@
     <value>No se puede determinar en el editor</value>
   </data>
   <data name="RulesNoChange" xml:space="preserve">
-    <value>Aquí no cambia nada</value>
+    <value>No cambia nada</value>
   </data>
   <data name="RulesRecords" xml:space="preserve">
     <value>Registros: {0} de {1}</value>
@@ -2464,7 +2464,7 @@
     <value>No hay reglas instaladas</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>Quitar las ediciones hechas a mano de los registros seleccionados; los cambios de rasgos y patchers se mantienen</value>
+    <value>Quitar las ediciones manuales de los registros seleccionados</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
     <value>Aceptar las sugerencias de los registros seleccionados que no entran en conflicto y las que se derivan de ellas</value>
@@ -2548,7 +2548,7 @@
     <value>Quitar</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>Ediciones de los registros seleccionados: las tuyas, las de los rasgos y las que hacen los frameworks en el juego</value>
+    <value>Mostrar las ediciones manuales, las de los rasgos y las que hacen los frameworks en el juego en los registros seleccionados</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>_Aplicar</value>
@@ -2629,10 +2629,10 @@
     <value>{0}: un plugin no puede sobrescribir registros {1}, así que sus ediciones no se exportan</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}: este registro nuevo no se escribió, así que se borran los vínculos a él</value>
+    <value>{0}: no se pudo escribir este registro nuevo, así que se borraron los vínculos a él</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0}: no se escribió porque en su lugar hay un archivo que no escribió PatchStudio; elegir otra carpeta de salida u otro nombre</value>
+    <value>{0}: no se escribió porque ya hay ahí un archivo que PatchStudio no escribió; elegir otra carpeta de salida u otro nombre</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
     <value>No se pudo escribir {0} como texto de Spriggit: {1}</value>
@@ -2647,13 +2647,13 @@
     <value>{0} falló: {1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>Regla sobre {0} registros: se escribe registro a registro, ya que sus ediciones van a {1}; los registros añadidos después no la reciben</value>
+    <value>Regla que coincide con {0} registros: se escribe en {1} registro a registro; no se aplica a los registros añadidos después</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>Regla sobre {0} registros: se escribe en {1} como los registros con los que coincide ahora; los registros añadidos después no la reciben</value>
+    <value>Regla que coincide con {0} registros: se escribe en {1} solo para los registros con los que coincide ahora; no se aplica a los añadidos después</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>Regla sobre {0} registros: se escribe en {1} registro a registro, ya que {2}; los registros añadidos después no la reciben</value>
+    <value>Regla que coincide con {0} registros: se escribe en {1} registro a registro ({2}); no se aplica a los registros añadidos después</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
     <value>su filtro abarca más de un tipo de registro</value>
@@ -2662,10 +2662,10 @@
     <value>cambia cada registro de forma distinta</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0} no puede escribir su filtro ni sus cambios</value>
+    <value>{0} no puede escribir el filtro ni los cambios de la regla</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>en el juego coincidiría con {0} registros, no {1}, porque {2} lee su filtro de forma distinta o comprueba cambios que solo un plugin hace a tiempo</value>
+    <value>una sola regla coincidiría en el juego con {0} registros en lugar de {1}, porque {2} lee el filtro de otra forma o el filtro comprueba cambios que solo se aplican a tiempo desde un plugin</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>Rasgo {0}: no encontrado; puede que su patcher esté desactivado o ya no lo ofrezca</value>
@@ -2722,7 +2722,7 @@
     <value>{0}: no tiene una versión válida; puede que el archivo esté dañado</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0}: lo creó una versión más reciente de PatchStudio, así que no se sobrescribe; actualizar PatchStudio o guardar en otro lugar</value>
+    <value>{0}: no se sobrescribió porque lo guardó una versión más reciente de PatchStudio. Actualizar PatchStudio o guardar en otro lugar</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
     <value>{0}: no se puede leer la modlist del proyecto; puede que el archivo esté dañado</value>
@@ -3079,7 +3079,7 @@
     <value>Entradas</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>Lo que los PNJ acaban teniendo en el juego y qué se lo dio. Los cambios hechos aquí van al proyecto.</value>
+    <value>Las facciones, ventajas, hechizos, inventario y atuendos finales de los PNJ seleccionados en el juego, y de dónde viene cada uno. Los cambios que hagas aquí se guardan en el proyecto.</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>Inventario</value>
@@ -3220,16 +3220,16 @@
     <value>{0} (lo llevan {1})</value>
   </data>
   <data name="DistributeSuggestedJoinTip" xml:space="preserve">
-    <value>Edita {0}: pasa a contener una lista nivelada que elige sus propias piezas o las de este atuendo, así que quienes lo llevan visten uno u otro</value>
+    <value>Edita {0} para que quienes lo llevan reciban sus propias piezas o las de este atuendo, según elija una lista por nivel</value>
   </data>
   <data name="DistributeSuggestedWearTip" xml:space="preserve">
-    <value>Sus miembros llevan atuendos parecidos: {0}</value>
+    <value>Los PNJ de este grupo llevan atuendos parecidos: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>Añadir a listas de botín…</value>
   </data>
   <data name="RecordsAddToLootListsTip" xml:space="preserve">
-    <value>Poner los objetos seleccionados en una nueva lista por nivel añadida a las listas de botín generales que marques</value>
+    <value>Crear una lista por nivel con los objetos seleccionados y añadirla a las listas de botín generales que marques</value>
   </data>
   <data name="AddToLootListsTitle" xml:space="preserve">
     <value>Añadir a listas de botín</value>
@@ -3238,10 +3238,10 @@
     <value>Leyendo las listas de botín…</value>
   </data>
   <data name="AddToLootListsEmpty" xml:space="preserve">
-    <value>Ninguna lista por nivel contiene listas del tipo de estos objetos</value>
+    <value>Ninguna lista por nivel contiene otras listas por nivel con objetos de este tipo</value>
   </data>
   <data name="AddToLootListsLevelTip" xml:space="preserve">
-    <value>El nivel al que se añade la nueva lista en cada lista de botín marcada; sus objetos están en ella a nivel 1</value>
+    <value>El nivel al que se añade la nueva lista en cada lista de botín marcada. Los objetos de la nueva lista están a nivel 1</value>
   </data>
   <data name="AddToLootListsList" xml:space="preserve">
     <value>Lista de botín</value>
@@ -3250,10 +3250,10 @@
     <value>Mods</value>
   </data>
   <data name="AddToLootListsModsTip" xml:space="preserve">
-    <value>Cuántos plugins además del suyo añaden entradas a la lista</value>
+    <value>Cuántos plugins añaden entradas a la lista, sin contar el que la define</value>
   </data>
   <data name="AddToLootListsHint" xml:space="preserve">
-    <value>La nueva lista es una lista por nivel propia del proyecto, con los objetos a nivel 1, y entra una vez en cada lista marcada</value>
+    <value>Crea en el proyecto una lista por nivel con los objetos seleccionados a nivel 1 y la añade una vez a cada lista de botín que marques</value>
   </data>
   <data name="AddToLootListsAdd" xml:space="preserve">
     <value>_Añadir</value>
@@ -3265,7 +3265,7 @@
     <value>Registro</value>
   </data>
   <data name="PreviewRecordDescription" xml:space="preserve">
-    <value>El registro tal como lo dejan sus plugins, los frameworks en tiempo de ejecución y las Ediciones del proyecto</value>
+    <value>Valores del registro después de aplicar los plugins, los frameworks en tiempo de ejecución y las ediciones del proyecto</value>
   </data>
   <data name="PreviewRecordType" xml:space="preserve">
     <value>Tipo de registro</value>
@@ -3322,10 +3322,10 @@
     <value>{0} (quitado)</value>
   </data>
   <data name="ProblemRuleReadsDifferently" xml:space="preserve">
-    <value>Regla sobre {0} registros: {1} la lee de forma distinta, así que ahora coincide con los mismos registros pero puede no coincidir con los añadidos después</value>
+    <value>Regla que coincide con {0} registros: {1} lee el filtro de otra forma; ahora coincide con los mismos registros, pero puede coincidir con otros distintos entre los que se añadan después</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>Las mediciones de forma de la malla están incompletas en los registros que usan estas mallas. Los registros cuya propia malla falló no tienen sugerencias de forma de la malla.</value>
+    <value>No se pudieron leer estas mallas, así que las mediciones de forma de la malla están incompletas en los registros que las usan. Los registros cuya propia malla falló no tienen sugerencias de forma de la malla.</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>Resultados de la ejecución de recetas</value>
@@ -3463,7 +3463,7 @@
     <value>Agradecimientos</value>
   </data>
   <data name="AboutThanksIntro" xml:space="preserve">
-    <value>Programas que PatchStudio ejecuta, y mods y scripts cuyas reglas sigue. No incluye ninguno.</value>
+    <value>Programas que PatchStudio ejecuta, y mods y scripts cuyas reglas sigue. Ninguno viene incluido con PatchStudio.</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Indicar un Editor ID</value>
@@ -3652,16 +3652,16 @@
     <value>Esta carpeta contiene archivos que no escribió PatchStudio. Elegir una carpeta vacía o una a la que PatchStudio ya exportó.</value>
   </data>
   <data name="ExportFolderOther" xml:space="preserve">
-    <value>El último proyecto exportado a esta carpeta fue otro. Al exportar se reemplazan sus archivos.</value>
+    <value>La última exportación a esta carpeta fue de otro proyecto. Al exportar se reemplazan los archivos de ese proyecto.</value>
   </data>
   <data name="ExportFolderOtherBuilt" xml:space="preserve">
-    <value>El último proyecto exportado a esta carpeta fue otro, que guarda aquí la única copia de sus archivos generados. Al exportar se reemplazan sus archivos y se eliminan los generados.</value>
+    <value>La última exportación a esta carpeta fue de otro proyecto, y aquí está la única copia de sus archivos generados. Al exportar se reemplazan los archivos exportados de ese proyecto y se eliminan los generados.</value>
   </data>
   <data name="ExportFolderUnreadable" xml:space="preserve">
     <value>No se pudo comprobar esta carpeta; elegir otra: {0}</value>
   </data>
   <data name="ProblemForeignFolder" xml:space="preserve">
-    <value>{0}: no se exportó nada porque la carpeta contiene archivos que no escribió PatchStudio; elegir una carpeta vacía o una a la que PatchStudio ya exportó</value>
+    <value>{0}: no se exportó nada porque la carpeta contiene archivos que no escribió PatchStudio; elegir una carpeta vacía o una de una exportación anterior</value>
   </data>
   <data name="RecordsFilters" xml:space="preserve">
     <value>Filtros</value>
@@ -3691,7 +3691,7 @@
     <value>{0}, excluido</value>
   </data>
   <data name="FacetToggleTip" xml:space="preserve">
-    <value>Haz clic para quedarte con los registros que lo tienen, y otra vez para dejar de filtrar</value>
+    <value>Haz clic para filtrar y vuelve a hacer clic para quitar el filtro</value>
   </data>
   <data name="FacetTraitsOf" xml:space="preserve">
     <value>Rasgos de {0}</value>
@@ -3793,7 +3793,7 @@
     <value>{0} incluye {1}</value>
   </data>
   <data name="FilterHasSlot" xml:space="preserve">
-    <value>ocupa la ranura {0}</value>
+    <value>usa la ranura {0}</value>
   </data>
   <data name="FilterTraitIs" xml:space="preserve">
     <value>{0} es {1}</value>
@@ -3841,7 +3841,7 @@
     <value>Dividir en va_rios plugins</value>
   </data>
   <data name="ExportNeedsPlugins" xml:space="preserve">
-    <value>Necesita {0} plugins: {1} másteres superan el límite de {2}</value>
+    <value>Necesita {0} plugins: {1} másteres superan el límite de {2} por plugin</value>
   </data>
   <data name="ExportLightPlugins" xml:space="preserve">
     <value>Marcar como plugins li_geros</value>
@@ -3862,16 +3862,16 @@
     <value>Borrar ediciones</value>
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
-    <value>Quitar todo lo que el proyecto hace a estos registros; las reglas sobre muchos registros se mantienen</value>
+    <value>Quitar las ediciones hechas a estos registros individualmente; se mantienen las reglas que coinciden con ellos mediante un filtro</value>
   </data>
   <data name="RecordsClearEditsNone" xml:space="preserve">
-    <value>Ninguna regla del proyecto nombra estos registros</value>
+    <value>Ninguna regla del proyecto se dirige a estos registros individualmente</value>
   </data>
   <data name="RecordsClearEditsRunOnly" xml:space="preserve">
-    <value>Solo capas hechas por una ejecución nombran estos registros, y solo cambian al ejecutarlas de nuevo: {0}</value>
+    <value>Solo capas generadas editan estos registros. Para cambiar esas ediciones, vuelve a ejecutar las capas: {0}</value>
   </data>
   <data name="RecordsClearEditsKept" xml:space="preserve">
-    <value>Las capas hechas por una ejecución solo cambian al ejecutarlas de nuevo, así que estas mantienen sus ediciones a los registros: {0}</value>
+    <value>Se mantendrán las ediciones de estas capas generadas: {0}</value>
   </data>
   <data name="RecordsClearEditsConfirm" xml:space="preserve">
     <value>_Borrar el resto</value>
@@ -3904,10 +3904,10 @@
     <value>Un sujetador y una parte inferior con piel al aire entre ellos, nada encima</value>
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
-    <value>Casi no cubre nada; solo evita contar como totalmente desnudo</value>
+    <value>Casi no cubre nada, pero evita que quien la lleva cuente como totalmente desnudo</value>
   </data>
   <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
-    <value>Cuenta como nada puesto: Advanced Nudity Detection ignora la pieza, así que quien la lleva puede contar como desnudo</value>
+    <value>Cuenta como no llevar nada: Advanced Nudity Detection ignora esta pieza</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>Cubre todo el cuerpo, así que nada debajo se ve</value>
@@ -3934,16 +3934,16 @@
     <value>Se ve a través a simple vista</value>
   </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
-    <value>Una pieza exterior sobre el pecho que no oculta nada, como un arnés: pecho a la vista, no en topless</value>
+    <value>Una pieza exterior sobre el pecho que no oculta nada, como un arnés. Cuenta como pecho a la vista, no como topless</value>
   </data>
   <data name="PresetStateTipBraNoCover" xml:space="preserve">
-    <value>Un sujetador que no oculta nada, como copas abiertas: se ve como sujetador, pecho a la vista, no en topless</value>
+    <value>Un sujetador que no oculta nada, como uno de copas abiertas. Cuenta como sujetador con el pecho a la vista, no como topless</value>
   </data>
   <data name="PresetStateTipBottomNoCover" xml:space="preserve">
-    <value>Una pieza exterior sobre las caderas que no oculta nada, como una cinturilla sola: a la vista, no sin parte de abajo</value>
+    <value>Una pieza exterior sobre las caderas que no oculta nada, como una cinturilla sola. Cuenta como parte de abajo a la vista, no como sin parte de abajo</value>
   </data>
   <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
-    <value>Bragas que no ocultan nada, como abiertas: se ven como ropa interior, no sin parte de abajo</value>
+    <value>Bragas que no ocultan nada, como las abiertas en la entrepierna. Cuentan como ropa interior, no como sin parte de abajo</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>Un bikini diminuto que apenas cubre los pezones</value>
@@ -3961,7 +3961,7 @@
     <value>Una parte inferior cortada como un tanga por detrás</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>Llega a las rodillas o más abajo; cubre como una parte inferior. Si tiene aberturas, añade cortinas de riesgo bajo</value>
+    <value>Llega a las rodillas o más abajo, y cuenta como que cubre la parte inferior. Si tiene aberturas que se abren, añade cortinas de riesgo bajo</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>Termina por encima de las rodillas</value>
@@ -4030,7 +4030,7 @@
     <value>Se lleva bajo la parte inferior o la falda; déjalo vacío si no hay</value>
   </data>
   <data name="OutfitMergedTip" xml:space="preserve">
-    <value>Las palabras clave de tus mods instalados no las distinguen</value>
+    <value>Las palabras clave de los mods instalados no distinguen entre estas opciones</value>
   </data>
   <data name="OutfitAppliesTip" xml:space="preserve">
     <value>Aplica: {0}</value>
@@ -4183,7 +4183,7 @@
     <value>Brillante</value>
   </data>
   <data name="PresetStateTipChestOnly" xml:space="preserve">
-    <value>Cubre solo el pecho; el resto del torso queda al descubierto</value>
+    <value>Cubre solo el pecho y deja al descubierto el resto del torso</value>
   </data>
   <data name="PresetStateTipSmall" xml:space="preserve">
     <value>Cubre poco del pecho</value>
@@ -4219,7 +4219,7 @@
     <value>Material brillante, como látex o cuero</value>
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
-    <value>Según las ranuras que ocupa; no se escribe nada salvo que lo elijas</value>
+    <value>Sugerido según las ranuras del cuerpo que ocupa el objeto. No se escribe salvo que lo selecciones</value>
   </data>
   <data name="ApplySuggestionsName" xml:space="preserve">
     <value>Aplicar sugerencias</value>
@@ -4243,7 +4243,7 @@
     <value>Copiar de hermanos de malla</value>
   </data>
   <data name="MeshSiblingsDescription" xml:space="preserve">
-    <value>Rasgos de atuendo que el proyecto dio a otros registros con las mismas mallas, donde coinciden</value>
+    <value>Copia los rasgos de atuendo de otros registros del proyecto que usan las mismas mallas</value>
   </data>
   <data name="MeshSiblingsRecipe" xml:space="preserve">
     <value>Rasgos de atuendo de registros con las mismas mallas</value>
@@ -4252,7 +4252,7 @@
     <value>Registros con las mismas mallas que lo tienen: {0}</value>
   </data>
   <data name="MeshSiblingsDisagree" xml:space="preserve">
-    <value>{0}; no coinciden en {1}</value>
+    <value>{0}; los registros con las mismas mallas tienen valores distintos en {1}</value>
   </data>
   <data name="RecordsReplaceLinks" xml:space="preserve">
     <value>Reemplazar enlaces…</value>
@@ -4285,7 +4285,7 @@
     <value>¿Qué registros que enlazan con {0} deben enlazar con otro registro en su lugar?</value>
   </data>
   <data name="ReplaceScopeBased" xml:space="preserve">
-    <value>Registros y sus referencias colocadas ({0})</value>
+    <value>Registros y referencias que lo colocan en el mundo ({0})</value>
   </data>
   <data name="ReplaceScopeEverything" xml:space="preserve">
     <value>Todo lo que enlaza con él, con todas las referencias colocadas ({0})</value>
@@ -4297,7 +4297,7 @@
     <value>Estos pueden seguir enlazando con {0}:</value>
   </data>
   <data name="ReplaceLinksSkipped" xml:space="preserve">
-    <value>{0}: un enlace no admite {1}, o ningún formato instalado puede escribir el cambio</value>
+    <value>{0}: este enlace no puede apuntar a {1}, o ningún formato instalado puede escribir el cambio</value>
   </data>
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0}: no se pudo leer: {1}</value>
@@ -4360,7 +4360,7 @@
     <value>{0}: no se encuentra la carpeta del proyecto; no se ha guardado nada</value>
   </data>
   <data name="ProblemProjectFilesChanged" xml:space="preserve">
-    <value>{0}: algo más lo ha cambiado desde que se abrió o guardó aquí; no se ha guardado nada</value>
+    <value>{0}: el archivo cambió en el disco desde que abriste o guardaste el proyecto aquí por última vez; no se ha guardado nada</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>Pasos de deshacer guardados</value>
@@ -4369,10 +4369,10 @@
     <value>*A partir del próximo proyecto que se abra.* Por encima de este número, el paso más antiguo ya no se puede deshacer</value>
   </data>
   <data name="ProblemPluginsAfterProject" xml:space="preserve">
-    <value>{0} se carga antes que {1}, que lo anulan en el juego donde cambian los mismos registros; muévelo al final del orden de carga</value>
+    <value>Los plugins que se cargan después de {0} pueden anularlo: {1}. Mueve {0} al final del orden de carga</value>
   </data>
   <data name="ProblemLayerCannotExpress" xml:space="preserve">
-    <value>Capa {0}: {1} ediciones que {2} no puede escribir quedan fuera de la exportación</value>
+    <value>Capa {0}: no se exportarán {1} ediciones, porque {2} no puede escribirlas</value>
   </data>
   <data name="LayerOfferTitle" xml:space="preserve">
     <value>Elegir una capa</value>
@@ -4390,7 +4390,7 @@
     <value>Eliminar registro</value>
   </data>
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
-    <value>Quita de la capa activa los registros que creó el proyecto, con sus reglas que solo los afectan a ellos</value>
+    <value>Eliminar de la capa activa los registros creados, junto con las reglas que solo nombran esos registros</value>
   </data>
   <data name="PanelLayers" xml:space="preserve">
     <value>Capas</value>
@@ -4423,7 +4423,7 @@
     <value>Borrar archivos generados</value>
   </data>
   <data name="LayersClearBuiltIntro" xml:space="preserve">
-    <value>Se eliminarán los archivos generados para {0} ({1}) y habrá que volver a generar la capa. Esto no se puede deshacer.</value>
+    <value>Se eliminarán los archivos generados para {0} ({1}) y tendrás que volver a generar la capa. Esto no se puede deshacer.</value>
   </data>
   <data name="LayersClearBuiltConfirm" xml:space="preserve">
     <value>_Borrar archivos</value>
@@ -4492,7 +4492,7 @@
     <value>_Cambiar tipo</value>
   </data>
   <data name="LayersRetypeIntro" xml:space="preserve">
-    <value>{0} no puede contener toda esta capa, así que {1} reglas y {2} registros que crea pasan a una nueva capa de {3} encima.</value>
+    <value>{0} no admite todo lo que hay en esta capa. Las reglas ({1}) y los registros creados ({2}) pasarán a una nueva capa de {3} encima de ella.</value>
   </data>
   <data name="SettingsProject" xml:space="preserve">
     <value>Proyecto</value>
@@ -4507,7 +4507,7 @@
     <value>Nombres de archivo</value>
   </data>
   <data name="SettingsOutputNamesHint" xml:space="preserve">
-    <value>El nombre del archivo de cada tipo, en el editor y en la exportación; vacío usa el nombre del proyecto. Un framework lee sus archivos por orden de nombre, así que el nombre decide dónde quedan las reglas del proyecto entre las instaladas.</value>
+    <value>El nombre del archivo de cada tipo, en el editor y en la exportación. Si está vacío, se usa el nombre del proyecto. Los frameworks leen los archivos por orden de nombre, así que los nombres deciden qué reglas se leen primero.</value>
   </data>
   <data name="SettingsLowerRange" xml:space="preserve">
     <value>ID desde 001</value>
@@ -4519,7 +4519,7 @@
     <value>Prefijo de atuendo</value>
   </data>
   <data name="SettingsOutfitPrefixTip" xml:space="preserve">
-    <value>Con qué empiezan los Editor ID de los atuendos nuevos</value>
+    <value>Texto que se añade al principio de los Editor ID de los atuendos nuevos</value>
   </data>
   <data name="SettingsOutfitPrefixInvalid" xml:space="preserve">
     <value>Un prefijo de atuendo solo admite letras, dígitos y guiones bajos</value>
@@ -4543,7 +4543,7 @@
     <value>_Recuperar ID</value>
   </data>
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
-    <value>Permite que nuevos registros y palabras clave usen estos ID; un plugin ya publicado con ellos puede entonces chocar con la próxima exportación</value>
+    <value>Reutilizar estos ID para nuevos registros y palabras clave. Si has publicado plugins que usan estos ID, la próxima exportación puede entrar en conflicto con ellos</value>
   </data>
   <data name="SettingsBuildData" xml:space="preserve">
     <value>Guardar _en caché los datos de generación</value>
@@ -4567,7 +4567,7 @@
     <value>_Capas</value>
   </data>
   <data name="ProjectUnbound" xml:space="preserve">
-    <value>Este proyecto no tiene una modlist vinculada aquí, así que es de solo lectura hasta que vincules una con Vincular a una modlist.</value>
+    <value>Este proyecto no tiene ninguna modlist vinculada. Es de solo lectura hasta que vincules una con Vincular a una modlist.</value>
   </data>
   <data name="BindModlistTitle" xml:space="preserve">
     <value>Elegir una modlist para este proyecto</value>
@@ -4594,7 +4594,7 @@
     <value>{0} ({1})</value>
   </data>
   <data name="LayersAddHereTip" xml:space="preserve">
-    <value>Una capa nueva de este tipo, que pasa a ser la activa</value>
+    <value>Añadir una capa de este tipo y activarla</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>Qué lee el editor</value>
@@ -4621,22 +4621,22 @@
     <value>Capa nueva</value>
   </data>
   <data name="RunRecipesLayerTip" xml:space="preserve">
-    <value>El tipo de la capa en la que entra la ejecución, colocada justo encima de la capa activa cuando es del mismo tipo</value>
+    <value>Tipo de la capa que contiene los resultados. Una capa nueva se coloca justo encima de la capa activa si ambas son del mismo tipo.</value>
   </data>
   <data name="LayerOfferRun" xml:space="preserve">
     <value>Una capa del tipo elegido no puede contener lo que hace esta ejecución. Poner la ejecución en:</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>Capa {0}: los frameworks omiten archivos que su escritor informó mal: {1}</value>
+    <value>Capa {0}: su escritor dio una lista de archivos incorrecta, así que los frameworks no leen estos: {1}</value>
   </data>
   <data name="ProblemLayerSupersedes" xml:space="preserve">
-    <value>La capa {0} incorporó archivos que la lista de mods aún tiene activos, así que el juego los vuelve a aplicar en {1} registros. Desactívalos en el gestor de mods: {2}</value>
+    <value>Capa {0}: los archivos desde los que se importó siguen activos, así que sus cambios se aplican dos veces en {1} registros. Desactívalos en el gestor de mods: {2}</value>
   </data>
   <data name="ProblemEarlierOutputActive" xml:space="preserve">
-    <value>Capa {0}: la salida anterior que vuelve a crear sigue activa. Desactívala en el gestor de mods: {1}</value>
+    <value>Capa {0}: la salida anterior a la que esta capa reemplaza sigue activa. Desactívala en el gestor de mods: {1}</value>
   </data>
   <data name="ProblemSupersededLacking" xml:space="preserve">
-    <value>{0} (también contiene {1}, que ninguna capa del proyecto ejecuta)</value>
+    <value>{0} (también contiene la salida de patchers que no tienen capa en este proyecto: {1})</value>
   </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{0} en {1}</value>
@@ -4645,7 +4645,7 @@
     <value>Quitar de su capa</value>
   </data>
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
-    <value>Deja la edición fuera de la capa que la hace, den lo que den sus reglas o una nueva ejecución; deshacer la devuelve</value>
+    <value>Quitar la edición de su capa y mantenerla fuera cuando la capa se vuelva a ejecutar. Se puede deshacer</value>
   </data>
   <data name="ChangeCarryField" xml:space="preserve">
     <value>Llevar campo</value>
@@ -4657,7 +4657,7 @@
     <value>Ejecutada el {0:g}, registros: {1}, ediciones: {2}</value>
   </data>
   <data name="LayersRunFrom" xml:space="preserve">
-    <value>Hecha por {0} en la versión {1}</value>
+    <value>Hecha por {0}, versión {1}</value>
   </data>
   <data name="LayersStale" xml:space="preserve">
     <value>Desfasada</value>
@@ -4717,13 +4717,13 @@
     <value>No editado en la capa</value>
   </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
-    <value>La capa {0} la hizo una ejecución y una capa de tipo {1} no puede contenerla entera, así que conserva su tipo.</value>
+    <value>No se cambió el tipo de la capa {0}, porque el tipo {1} no puede contener todo su contenido generado.</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
     <value>Patcher de _Synthesis…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
-    <value>Compila un patcher de Synthesis y lo ejecuta sobre la lista de mods en una capa Plugin nueva</value>
+    <value>Compilar un patcher de Synthesis, ejecutarlo sobre la lista de mods y poner el resultado en una capa Plugin nueva</value>
   </data>
   <data name="SynthesisPickerTitle" xml:space="preserve">
     <value>Ejecutar un patcher de Synthesis</value>
@@ -4753,7 +4753,7 @@
     <value>Configuración de Synthesis</value>
   </data>
   <data name="SynthesisConfigHint" xml:space="preserve">
-    <value>El PipelineSettings.json de tu Synthesis, para que la capa de un patcher pueda nombrar los plugins de Synthesis a los que sustituye. Tu gestor de mods no ejecuta ningún Synthesis que PatchStudio haya encontrado.</value>
+    <value>PatchStudio no encontró Synthesis en tu gestor de mods. Elige el PipelineSettings.json de tu carpeta de Synthesis para que PatchStudio sepa a qué plugins de Synthesis reemplaza la capa de un patcher.</value>
   </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>E_xaminar…</value>
@@ -4786,7 +4786,7 @@
     <value>No se encuentra</value>
   </data>
   <data name="SynthesisToolsMissingGit" xml:space="preserve">
-    <value>No se encuentra; solo los patchers de una carpeta funcionan sin él</value>
+    <value>No se encuentra; sin Git solo puedes ejecutar patchers desde una carpeta</value>
   </data>
   <data name="SynthesisToolsOld" xml:space="preserve">
     <value>{0} es demasiado antiguo; se necesita {1} o posterior</value>
@@ -4855,7 +4855,7 @@
     <value>_Elegir</value>
   </data>
   <data name="SynthesisRecordFormat" xml:space="preserve">
-    <value>Escríbelo como 012E46:Skyrim.esm</value>
+    <value>Introduce el registro con el formato 012E46:Skyrim.esm</value>
   </data>
   <data name="SynthesisRecordMissing" xml:space="preserve">
     <value>Ningún registro coincide en la modlist</value>
@@ -4918,7 +4918,7 @@
     <value>_Desmarcar como visto</value>
   </data>
   <data name="HealthUnusedHeading" xml:space="preserve">
-    <value>Vistos o ignorados que ya no coinciden con nada</value>
+    <value>Hallazgos vistos o ignorados que ya no aparecen</value>
   </data>
   <data name="HealthForget" xml:space="preserve">
     <value>_Olvidar</value>
@@ -4942,10 +4942,10 @@
     <value>Todo bien</value>
   </data>
   <data name="HealthLevelWarning" xml:space="preserve">
-    <value>Hay algo que conviene revisar</value>
+    <value>Algunas comprobaciones tienen advertencias</value>
   </data>
   <data name="HealthLevelProblem" xml:space="preserve">
-    <value>Hay algo mal</value>
+    <value>Algunas comprobaciones encontraron problemas</value>
   </data>
   <data name="HealthCopyList" xml:space="preserve">
     <value>Copiar _lista</value>
@@ -4981,7 +4981,7 @@
     <value>Hallazgos sobre la capa {0}</value>
   </data>
   <data name="HealthFixGone" xml:space="preserve">
-    <value>Esta corrección ya no se puede aplicar: lo que nombra ya no está en el proyecto ni en la lista de mods.</value>
+    <value>Esta corrección ya no se puede aplicar, porque algo a lo que se refiere ya no está en el proyecto o en la lista de mods.</value>
   </data>
   <data name="HealthTitle" xml:space="preserve">
     <value>Comprobaciones de estado</value>
@@ -4993,7 +4993,7 @@
     <value>Marcar todos como vistos ({0})</value>
   </data>
   <data name="HealthAcknowledgeTip" xml:space="preserve">
-    <value>Oculta esto hasta que cambie aquello de lo que trata</value>
+    <value>Ocultar hasta que cambien los plugins, mods o archivos implicados</value>
   </data>
   <data name="HealthIgnoreKind" xml:space="preserve">
     <value>_Ignorar este tipo</value>
@@ -5002,7 +5002,7 @@
     <value>_Ignorar esta comprobación</value>
   </data>
   <data name="HealthIgnoreTip" xml:space="preserve">
-    <value>Oculta todos para siempre, también los nuevos</value>
+    <value>Ocultar todos estos, también los nuevos, hasta que dejes de ignorarlos</value>
   </data>
   <data name="HealthStopIgnoring" xml:space="preserve">
     <value>_Dejar de ignorar</value>
@@ -5098,7 +5098,7 @@
     <value>{0} no se puede volver a ejecutar: la receta que lo creó no está instalada.</value>
   </data>
   <data name="LayersRunFromWrites" xml:space="preserve">
-    <value>*Escribe en el disco directamente* Hecha por {0} en la versión {1}</value>
+    <value>*Escribe en el disco directamente* Hecha por {0}, versión {1}</value>
   </data>
   <data name="SynthesisWritesTitle" xml:space="preserve">
     <value>Ejecutar un patcher que escribe en el disco</value>
@@ -5126,13 +5126,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Guardando el proyecto…</value>
   </data>
   <data name="EditsInOtherLayer" xml:space="preserve">
-    <value>Hecha en {0}: hazla activa para cambiarla</value>
+    <value>Esta edición está en la capa {0}. Activa esa capa para cambiarla</value>
   </data>
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>Al ejecutar {0} de nuevo se ganaron {1} registros, se perdieron {2} y cambiaron {3}. Cancelar devuelve lo que la capa tenía antes; los archivos de mods que el patcher cambió en disco siguen cambiados.</value>
   </data>
   <data name="LayersReadOtherwise" xml:space="preserve">
-    <value>{0} registros que su framework lee del archivo escrito de otra forma que lo que dicen sus ediciones</value>
+    <value>El framework lee {0} registros de forma distinta a lo que indican sus ediciones</value>
   </data>
   <data name="LayersMisread" xml:space="preserve">
     <value>Mal leída</value>
@@ -5147,16 +5147,16 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No se encuentra; instale WinFsp</value>
   </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
-    <value>{0}: no se escribió porque falta la copia de su capa; volver a ejecutar la capa</value>
+    <value>{0}: no se escribió porque falta la copia del archivo que tenía la capa. Volver a ejecutar la capa</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
-    <value>{0}: no se escribió porque la copia de su capa cambió desde que se ejecutó; volver a ejecutar la capa</value>
+    <value>{0}: no se escribió porque la copia del archivo que tiene la capa cambió después de ejecutarla. Volver a ejecutar la capa</value>
   </data>
   <data name="ToolRunning" xml:space="preserve">
     <value>Ejecutando {0}…</value>
   </data>
   <data name="ToolFailed" xml:space="preserve">
-    <value>{0} no se ejecutó: {1}</value>
+    <value>{0} falló: {1}</value>
   </data>
   <data name="ToolGone" xml:space="preserve">
     <value>No se encontró {0}</value>
@@ -5168,7 +5168,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>{0} no se inició</value>
   </data>
   <data name="ToolEndedEarly" xml:space="preserve">
-    <value>Terminó antes de responder</value>
+    <value>Se cerró antes de que PatchStudio pudiera conectarse</value>
   </data>
   <data name="ToolNotInstalled" xml:space="preserve">
     <value>El Flatpak {0} no está instalado</value>
@@ -5180,7 +5180,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Wine terminó antes de que se ejecutaran todos los programas</value>
   </data>
   <data name="ToolFolderMoved" xml:space="preserve">
-    <value>La carpeta {0} está movida a {1}, fuera de tu carpeta de usuario, así que los programas cambiarían allí tus propios archivos</value>
+    <value>La carpeta {0} se movió a {1}, que está fuera de tu carpeta de usuario. El programa no se ejecutó, porque podría cambiar allí tus propios archivos</value>
   </data>
   <data name="ToolNoSdk" xml:space="preserve">
     <value>No se encontró el SDK de .NET</value>
@@ -5189,7 +5189,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No se pudo compilar {0}</value>
   </data>
   <data name="ToolWhichProject" xml:space="preserve">
-    <value>No está claro qué archivo de proyecto de {0} es el del patcher ({1} encontrados). Añade el patcher indicando su archivo de proyecto</value>
+    <value>PatchStudio no puede saber qué archivo de proyecto de {0} es el del patcher ({1} encontrados). Vuelve a añadir el patcher e indica su archivo de proyecto</value>
   </data>
   <data name="ToolNoGit" xml:space="preserve">
     <value>No se encontró Git</value>
@@ -5207,7 +5207,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Archivos de mods cambiados en el disco</value>
   </data>
   <data name="ToolDeletedFiles" xml:space="preserve">
-    <value>{0} borró {1} archivos que una capa no puede quitar. Siguen en la lista de mods:</value>
+    <value>{0} borró {1} archivos que una capa no puede quitar, así que siguen en la lista de mods:</value>
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>Archivos borrados conservados</value>
@@ -5243,7 +5243,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>El proyecto cambia registros de un plugin que ya no se carga. {0}</value>
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
-    <value>Sus archivos siguen cambiando. Si el gestor de mods aún está trabajando, espera a que termine y vuelve a ejecutar.</value>
+    <value>Los archivos de la lista de mods siguen cambiando. Si el gestor de mods aún está trabajando, espera a que termine y vuelve a ejecutar.</value>
   </data>
   <data name="ModlistChangedGone" xml:space="preserve">
     <value>Registros que el proyecto cambia y que ya no están en la lista de mods: {0}</value>
@@ -5267,28 +5267,28 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>La carpeta Data que usaba dejó de funcionar; ejecútelo de nuevo</value>
   </data>
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
-    <value>{0}: se dejó como está porque cambió después de que PatchStudio lo generara; eliminarlo del mod y volver a generar para reemplazarlo</value>
+    <value>{0}: se dejó como está, porque cambió después de que PatchStudio lo generara; para reemplazarlo, eliminarlo del mod y volver a generar</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}: {1} ya no lo tiene, así que la cara elegida de él no se genera; se deja como la deja el orden de carga</value>
+    <value>{0}: no se puede generar la cara elegida porque {1} ya no la tiene; el PNJ conserva la cara que le da el orden de carga</value>
   </data>
   <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
-    <value>{0}: la cara elegida de {1} ya es la que le da el orden de carga; no hay nada que generar</value>
+    <value>{0}: la cara elegida de {1} ya es la del orden de carga, así que no hay nada que generar</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
-    <value>{0}: su cara enlaza con {1}, que ningún plugin tiene, así que se deja como la deja el orden de carga</value>
+    <value>{0}: no se puede generar la cara elegida porque enlaza con {1}, que no está en ningún plugin; el PNJ conserva la cara que le da el orden de carga</value>
   </data>
   <data name="ProblemFaceRaceKept" xml:space="preserve">
-    <value>{0}: mantiene su raza, porque {1} viene de {2}, que se fusiona; toma {2} como master para darle esa raza</value>
+    <value>{0}: conserva su propia raza, porque la raza de la cara, {1}, viene de {2}, que se fusiona; para usar esa raza, elige Mantener como master para {2}</value>
   </data>
   <data name="ProblemFaceLinkCleared" xml:space="preserve">
-    <value>{0}: se borra su enlace a {1}, porque ese registro de {2} no se fusiona con la cara</value>
+    <value>{0}: se borró el enlace a {1}, porque ese registro de {2} no se fusiona con la cara</value>
   </data>
   <data name="ProblemFaceGenMissing" xml:space="preserve">
-    <value>{0}: {1} no tiene FaceGen para él; el juego genera la cara al cargar, lo que puede oscurecerla</value>
+    <value>{0}: {1} no tiene FaceGen para este PNJ, así que el juego genera la cara al cargar, lo que puede oscurecerla</value>
   </data>
   <data name="ProblemFaceGenNone" xml:space="preserve">
-    <value>{0}: ningún mod aporta FaceGen para él; el juego genera la cara al cargar, lo que puede oscurecerla</value>
+    <value>{0}: ningún mod tiene FaceGen para este PNJ, así que el juego genera la cara al cargar, lo que puede oscurecerla</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>Añade una capa de atuendos que BodySlide genera</value>
@@ -5330,7 +5330,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>_Usar el orden de mods</value>
   </data>
   <data name="BodySlideSettleTip" xml:space="preserve">
-    <value>Elige el atuendo del mod que va último</value>
+    <value>Elige el atuendo del mod que va último en tu orden de mods</value>
   </data>
   <data name="BodySlidePick" xml:space="preserve">
     <value>Elige un atuendo</value>
@@ -5351,7 +5351,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>La lista de mods ya no tiene el atuendo {0}</value>
   </data>
   <data name="BodySlideMeshGone" xml:space="preserve">
-    <value>{0}: falta la malla de la que se genera</value>
+    <value>{0}: falta su malla de origen</value>
   </data>
   <data name="BodySlideTied" xml:space="preserve">
     <value>{0}: varios atuendos elegidos generan este archivo ({1})</value>
@@ -5360,7 +5360,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>{0}: se genera tal como se guardó, porque falta su proyecto base {1}</value>
   </data>
   <data name="BodySlideSlidersGone" xml:space="preserve">
-    <value>{0}: algunos deslizadores no hacen nada porque faltan sus archivos ({1})</value>
+    <value>{0}: algunos deslizadores no tienen efecto porque faltan sus archivos ({1})</value>
   </data>
   <data name="BodySlideNoRoom" xml:space="preserve">
     <value>No queda espacio en la unidad para generar atuendos</value>
@@ -5384,7 +5384,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No generados: {0}. Generados: {1}.</value>
   </data>
   <data name="BodySlideTodo" xml:space="preserve">
-    <value>Sin generar o cambiados desde entonces: {0} de {1}</value>
+    <value>Sin generar o cambiados desde la última generación: {0} de {1}</value>
   </data>
   <data name="BodySlideGone" xml:space="preserve">
     <value>Generados, pero ya no elegidos: {0}</value>
@@ -5462,7 +5462,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Convertir parallax en complex material</value>
   </data>
   <data name="PgPatcherUpgradeTip" xml:space="preserve">
-    <value>Donde una malla lo necesite; requiere Parallax y Complex material</value>
+    <value>Solo donde una malla lo necesite; requiere Parallax y Complex material</value>
   </data>
   <data name="PgPatcherFixLighting" xml:space="preserve">
     <value>Corregir la iluminación de mallas (solo ENB)</value>
@@ -5474,7 +5474,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Desactivar materiales ya parcheados</value>
   </data>
   <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
-    <value>Donde faltan las texturas que necesitan</value>
+    <value>Los desactiva solo donde faltan las texturas que necesitan</value>
   </data>
   <data name="PgPatcherFixSubsurface" xml:space="preserve">
     <value>Corregir la dispersión subsuperficial original</value>
@@ -5489,7 +5489,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Recalcular límites (PGPatcher 2.3 o posterior)</value>
   </data>
   <data name="PgPatcherBoundsTip" xml:space="preserve">
-    <value>De las mallas parcheadas, y de los árboles y la hierba que las usan</value>
+    <value>Actualiza los límites de las mallas parcheadas, y de los árboles y la hierba que las usan</value>
   </data>
   <data name="PgPatcherMeshesHint" xml:space="preserve">
     <value>Una ruta de malla por línea, como meshes/armor/*. Un * equivale a cualquier texto.</value>
@@ -5501,7 +5501,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No parchear nunca estas mallas</value>
   </data>
   <data name="PgPatcherOrderIntro" xml:space="preserve">
-    <value>PGPatcher usa las texturas del mod que gana en el orden de mods. Añade una excepción para un mod que deba tratar de otro modo.</value>
+    <value>PGPatcher usa las texturas del mod que gana en tu orden de mods. Para cambiarlo en un mod, añade una excepción.</value>
   </data>
   <data name="PgPatcherAddMod" xml:space="preserve">
     <value>_Añadir excepción</value>
@@ -5513,7 +5513,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Elegir un mod</value>
   </data>
   <data name="PgPatcherPlace" xml:space="preserve">
-    <value>Cómo se trata</value>
+    <value>Qué hace la excepción</value>
   </data>
   <data name="PgPatcherWins" xml:space="preserve">
     <value>gana a</value>
@@ -5525,7 +5525,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>se ignora</value>
   </data>
   <data name="PgPatcherModIncomplete" xml:space="preserve">
-    <value>Elige dos mods distintos para cada excepción, o uno que ignorar</value>
+    <value>Elige dos mods distintos para cada excepción, o un solo mod que ignorar</value>
   </data>
   <data name="PgPatcherModTwice" xml:space="preserve">
     <value>{0} tiene más de una excepción</value>
@@ -5543,7 +5543,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Añadiendo las mallas parcheadas al mod…</value>
   </data>
   <data name="PgPatcherRunning" xml:space="preserve">
-    <value>PGPatcher ya se está ejecutando desde otro PatchStudio</value>
+    <value>Otra copia de PatchStudio ya está ejecutando PGPatcher</value>
   </data>
   <data name="PgPatcherStopped" xml:space="preserve">
     <value>PGPatcher se detuvo antes de terminar</value>
@@ -5555,13 +5555,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No se parcheó todo</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
-    <value>Archivos parcheados en el mod: {0}. PGPatcher avisó de esto o no lo recibió:</value>
+    <value>Archivos parcheados en el mod: {0}. Errores y archivos omitidos:</value>
   </data>
   <data name="PgPatcherLeftOut" xml:space="preserve">
-    <value>{0}: se omitió porque PGPatcher no funciona con él</value>
+    <value>{0}: se omitió porque PGPatcher no funciona con este mod activado</value>
   </data>
   <data name="PgPatcherUnbuilt" xml:space="preserve">
-    <value>{0}: no se parcheó porque no se pudo generar el atuendo</value>
+    <value>{0}: se omitió porque no se pudo generar el atuendo</value>
   </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>Ejecutada el {0:g}, archivos: {1}, registros: {2}</value>
@@ -5570,10 +5570,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Desactualizado</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
-    <value>Los ajustes de la capa cambiaron desde entonces</value>
+    <value>Los ajustes de la capa han cambiado desde que se generó</value>
   </data>
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
-    <value>Los atuendos de debajo cambiaron desde entonces</value>
+    <value>Los atuendos de debajo de esta capa han cambiado desde que se generó</value>
   </data>
   <data name="ToolBroken" xml:space="preserve">
     <value>Faltan archivos parcheados en el mod</value>
@@ -5585,7 +5585,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Debajo de BodySlide</value>
   </data>
   <data name="PgPatcherHiddenReason" xml:space="preserve">
-    <value>Los atuendos de una capa de BodySlide superior no se parchean. Mueve esta capa por encima</value>
+    <value>Los atuendos de una capa de BodySlide situada por encima de esta no se parchean. Mueve esta capa por encima de aquella</value>
   </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>Aplicar los parches de comportamiento de la lista de mods en una capa nueva</value>
@@ -5606,7 +5606,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No se generaron todas las caras</value>
   </data>
   <data name="NpcAppearanceNoticeIntro" xml:space="preserve">
-    <value>Archivos de caras en el mod: {0}. Algunas caras se generaron de otra forma o no se generaron:</value>
+    <value>Archivos de caras en el mod: {0}. Algunas caras no se generaron o se generaron con problemas:</value>
   </data>
   <data name="NpcAppearanceDetail" xml:space="preserve">
     <value>Generada el {0:g}, PNJ elegidos: {1}</value>
@@ -5690,13 +5690,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>La raza cambia al fusionar</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>FaceGen hecho para otras partes de la cabeza</value>
+    <value>El FaceGen no coincide con las partes de la cabeza</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>Sigue su plantilla</value>
   </data>
   <data name="NpcLoadOrder" xml:space="preserve">
-    <value>Como lo deja el orden de carga</value>
+    <value>Del orden de carga</value>
   </data>
   <data name="NpcNoneFocused" xml:space="preserve">
     <value>Selecciona un PNJ para ver sus caras</value>
@@ -5708,13 +5708,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Elegida</value>
   </data>
   <data name="NpcOptionLoadOrder" xml:space="preserve">
-    <value>La del orden de carga</value>
+    <value>La que se usa en el orden de carga</value>
   </data>
   <data name="NpcOptionWillBeRace" xml:space="preserve">
     <value>Hecha para {0}, será {1} al fusionar</value>
   </data>
   <data name="NpcFaceGenOwn" xml:space="preserve">
-    <value>La de su mod</value>
+    <value>Del mismo mod</value>
   </data>
   <data name="NpcFaceGenPack" xml:space="preserve">
     <value>De {0}</value>
@@ -5729,22 +5729,22 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Dar al PNJ la cara seleccionada</value>
   </data>
   <data name="NpcLeaveToLoadOrder" xml:space="preserve">
-    <value>Dejar como el _orden de carga</value>
+    <value>Usar la cara del _orden de carga</value>
   </data>
   <data name="NpcLeaveToLoadOrderTip" xml:space="preserve">
-    <value>Deshacer la cara elegida para el PNJ</value>
+    <value>Quitar la cara elegida para el PNJ</value>
   </data>
   <data name="NpcChooseForAll" xml:space="preserve">
     <value>Elegir este mod para _cada PNJ que cambia</value>
   </data>
   <data name="NpcChooseForAllTip" xml:space="preserve">
-    <value>Dar a cada PNJ al que este mod da una cara esa cara</value>
+    <value>Usar la cara de este mod para cada PNJ que cambia</value>
   </data>
   <data name="NpcChooseAllTitle" xml:space="preserve">
     <value>Elegir {0} para cada PNJ</value>
   </data>
   <data name="NpcChooseAllText" xml:space="preserve">
-    <value>{0} da cara a {1} PNJ. {2} de ellos tienen otra cara elegida.</value>
+    <value>{0} tiene caras para {1} PNJ. {2} de ellos ya tienen elegida otra cara.</value>
   </data>
   <data name="NpcChooseAllReplace" xml:space="preserve">
     <value>_Reemplazarlas también</value>
@@ -5783,7 +5783,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Raza</value>
   </data>
   <data name="NpcFlagWarning" xml:space="preserve">
-    <value>Al compilar hay avisos</value>
+    <value>Tiene un aviso de generación</value>
   </data>
   <data name="NpcWarningsFailed" xml:space="preserve">
     <value>No se pudieron calcular los avisos: {0}</value>
@@ -5792,25 +5792,25 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Cara de {0} ({1})</value>
   </data>
   <data name="NpcOptionTakesRace" xml:space="preserve">
-    <value>Toma su raza, {0}</value>
+    <value>Toma la raza de la cara, {0}</value>
   </data>
   <data name="NpcOptionKeepsRace" xml:space="preserve">
     <value>Mantiene su propia raza, {0}</value>
   </data>
   <data name="NpcHeadPartsLeftOut" xml:space="preserve">
-    <value>No se toman las partes de la cabeza, pero el FaceGen de este mod se hizo con las suyas, así que sus caras pueden no coincidir con la cabeza en el juego</value>
+    <value>No se toman las partes de la cabeza de este mod, pero su FaceGen se hizo con ellas, así que sus caras pueden no coincidir con la cabeza en el juego</value>
   </data>
   <data name="NpcFaceFrom" xml:space="preserve">
     <value>Cara de _otro PNJ…</value>
   </data>
   <data name="NpcFaceFromTip" xml:space="preserve">
-    <value>Dar al PNJ la cara de otro PNJ, tal como la da un plugin</value>
+    <value>Dar al PNJ la cara de otro PNJ, del plugin que elijas</value>
   </data>
   <data name="NpcFaceFromTitle" xml:space="preserve">
     <value>Cara de otro PNJ para {0}</value>
   </data>
   <data name="NpcFaceFromIntro" xml:space="preserve">
-    <value>La cara de cada PNJ aparece tal como la da cada plugin, incluidos los plugins de mods desactivados.</value>
+    <value>Muestra la versión de la cara de cada PNJ que tiene cada plugin, incluidos los plugins de mods desactivados.</value>
   </data>
   <data name="NpcFaceFromSearch" xml:space="preserve">
     <value>Buscar por nombre, Editor ID, plugin o mod</value>
@@ -5825,7 +5825,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Raza para la cara de {0}</value>
   </data>
   <data name="NpcFaceFromRaceText" xml:space="preserve">
-    <value>La cara de {1} está hecha para {2}, y {0} es {3}. Sin su raza la cara puede no encajar en el cuerpo; con ella, {0} pasa a ser {2}.</value>
+    <value>La cara de {1} está hecha para {2}, pero {0} es {3}. Si {0} mantiene esa raza, la cara puede no encajar en el cuerpo. Si {0} toma la raza de la cara, pasa a ser {2} en el juego.</value>
   </data>
   <data name="NpcFaceFromTakeRace" xml:space="preserve">
     <value>_Tomar su raza</value>
@@ -5855,7 +5855,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Usar la selección de la _lista</value>
   </data>
   <data name="PandoraTheirsTip" xml:space="preserve">
-    <value>Los parches y el orden con los que el autor de la lista ejecutó Pandora</value>
+    <value>Usar los parches y el orden con los que el autor de la lista ejecutó Pandora</value>
   </data>
   <data name="PandoraOnThere" xml:space="preserve">
     <value>Activado en {0}</value>
@@ -5870,7 +5870,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>La lista de mods no tiene parches de comportamiento</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} contiene otro resultado de Pandora. La ejecución de esta capa lo lee y puede sobrescribir los archivos de esta capa. Desactívalo o vacíalo en tu gestor de mods.</value>
+    <value>Hay otro resultado de Pandora en {0}. Pandora lo lee al generar esta capa, y sus archivos pueden sobrescribir los de esta capa. Desactiva o vacía ese resultado en tu gestor de mods.</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>Otro resultado activo</value>
@@ -5888,10 +5888,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Ejecutada el {0:g}, archivos: {1}</value>
   </data>
   <data name="PandoraChanged" xml:space="preserve">
-    <value>Los parches o animaciones que usa cambiaron desde entonces</value>
+    <value>Los parches o animaciones que usa esta capa han cambiado desde que se generó</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
-    <value>Crea el detalle lejano (LOD) de los mundos de la lista de mods en una capa nueva</value>
+    <value>Genera el detalle lejano (LOD) de los mundos de la lista de mods en una capa nueva</value>
   </data>
   <data name="LodSettings" xml:space="preserve">
     <value>Configuración de DynDOLOD…</value>
@@ -5903,7 +5903,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Configuración de DynDOLOD</value>
   </data>
   <data name="LodIntro" xml:space="preserve">
-    <value>Lo que no cambies sigue el ajuste guardado de DynDOLOD. Para una configuración más detallada, usa Configurar en DynDOLOD en el menú de la capa.</value>
+    <value>Los ajustes que no cambies siguen el ajuste guardado de DynDOLOD. Para una configuración más detallada, usa Configurar en DynDOLOD en el menú de la capa.</value>
   </data>
   <data name="LodOptions" xml:space="preserve">
     <value>Opciones</value>
@@ -5915,7 +5915,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Calidad</value>
   </data>
   <data name="LodQualityTip" xml:space="preserve">
-    <value>Otra calidad sustituye las reglas de mallas del ajuste guardado</value>
+    <value>Elegir otra calidad sustituye las reglas de mallas del ajuste guardado</value>
   </data>
   <data name="LodQualityPreset" xml:space="preserve">
     <value>Como en el ajuste guardado ({0})</value>
@@ -5963,7 +5963,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Datos de oclusión</value>
   </data>
   <data name="LodOcclusionTip" xml:space="preserve">
-    <value>Permite al juego omitir lo que oculta el terreno</value>
+    <value>Permite que el juego no dibuje los objetos que oculta el terreno</value>
   </data>
   <data name="LodSeasons" xml:space="preserve">
     <value>Estaciones</value>
@@ -5999,7 +5999,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Usando las texturas LOD que TexGen creó antes…</value>
   </data>
   <data name="LodTexturesFrom" xml:space="preserve">
-    <value>TexGen no se ejecutó: sus texturas LOD y sus mensajes aquí son de su ejecución del {0:g}.</value>
+    <value>TexGen no se ejecutó esta vez. Sus texturas LOD y sus mensajes son de su ejecución del {0:g}.</value>
   </data>
   <data name="LodBuildFresh" xml:space="preserve">
     <value>Generar LOD con texturas nuevas</value>
@@ -6026,7 +6026,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Generando LOD con DynDOLOD…</value>
   </data>
   <data name="LodOpen" xml:space="preserve">
-    <value>Se abre TexGen y después DynDOLOD. Cierra cada uno al terminar…</value>
+    <value>Primero se abre TexGen y después DynDOLOD. Cierra cada uno cuando termines con él…</value>
   </data>
   <data name="LodTaking" xml:space="preserve">
     <value>Añadiendo los archivos de LOD al mod…</value>
@@ -6035,10 +6035,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Generar LOD necesita Wine. Instala el Flatpak {0}</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
-    <value>TexGenx64.exe no está junto a DynDOLOD. Instala todos los archivos de DynDOLOD</value>
+    <value>TexGenx64.exe no está en la carpeta de DynDOLOD. Instala todos los archivos de DynDOLOD</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
-    <value>Otro PatchStudio ya está generando LOD</value>
+    <value>Otra copia de PatchStudio ya está generando LOD</value>
   </data>
   <data name="LodStopped" xml:space="preserve">
     <value>La generación de LOD se detuvo antes de terminar</value>
@@ -6050,10 +6050,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>LOD generado con mensajes</value>
   </data>
   <data name="LodNoticeIntro" xml:space="preserve">
-    <value>Archivos de LOD en el mod: {0}. TexGen y DynDOLOD informaron, o no se les mostró:</value>
+    <value>Archivos de LOD en el mod: {0}. Mensajes y mods omitidos:</value>
   </data>
   <data name="LodLeftOut" xml:space="preserve">
-    <value>{0}: se dejó fuera, porque contiene LOD anterior. Desactívalo en tu gestor de mods</value>
+    <value>{0}: se omitió porque contiene LOD de una ejecución anterior. Desactívalo en tu gestor de mods</value>
   </data>
   <data name="NoticeOpenPage" xml:space="preserve">
     <value>Abrir página</value>
@@ -6071,13 +6071,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Referencia eliminada</value>
   </data>
   <data name="LodMessageDeletedReferenceHelp" xml:space="preserve">
-    <value>Un plugin contiene objetos colocados marcados como eliminados, lo que puede bloquear el juego. Limpia los plugins indicados con xEdit, como sugiere LOOT.</value>
+    <value>Un plugin contiene objetos colocados marcados como eliminados, lo que puede bloquear el juego. Usa xEdit para limpiar los plugins indicados, como sugiere LOOT.</value>
   </data>
   <data name="LodMessageUnresolvedFormId" xml:space="preserve">
     <value>FormID sin resolver</value>
   </data>
   <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
-    <value>Un registro usa otro que ningún plugin cargado tiene, a menudo por un plugin desactualizado o un requisito que falta. Revisa el plugin tras "Error in" con xEdit.</value>
+    <value>Un registro usa un FormID que no tiene ningún plugin cargado, a menudo por un plugin desactualizado o un requisito que falta. Usa xEdit para revisar el plugin que aparece después de "Error in".</value>
   </data>
   <data name="LodMessageMovedLargeReference" xml:space="preserve">
     <value>Referencia grande movida</value>
@@ -6092,7 +6092,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Una referencia grande usa un registro base que no es estático, a menudo porque un plugin lo cambió, y el LOD puede parpadear frente al modelo completo. Revisa los plugins que la modifican.</value>
   </data>
   <data name="LodMessageBillboardAtlasFullHelp" xml:space="preserve">
-    <value>El atlas de LOD de árboles admite como mucho 256 billboards, así que algunos árboles se quedan sin LOD. Quita los billboards de terceros y créalos con TexGen, o usa el LOD de árboles ultra.</value>
+    <value>El atlas de LOD de árboles admite como mucho 256 billboards, así que algunos árboles se quedan sin LOD. Quita los billboards de terceros y genéralos con TexGen, o usa el LOD de árboles ultra.</value>
   </data>
   <data name="LodMessageBillboardDifferentCrcHelp" xml:space="preserve">
     <value>TexGen creó un billboard para otro orden de carga, y el modelo o sus texturas han cambiado desde entonces. Vuelve a ejecutar TexGen para este orden de carga.</value>
@@ -6101,7 +6101,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Un billboard se creó para otro orden de carga, o TexGen tuvo problemas con las texturas del modelo. Vuelve a ejecutar TexGen y revisa sus mensajes.</value>
   </data>
   <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
-    <value>Un árbol o una hierba necesita un billboard que no existe. Crea todos los billboards con TexGen y busca este en su registro.</value>
+    <value>Falta el billboard de un árbol o una hierba. Crea todos los billboards con TexGen y busca este en su registro.</value>
   </data>
   <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
     <value>No se pudo copiar un archivo desde un archivo comprimido o la carpeta de datos. Comprueba que existe y que nada, como un antivirus, bloquea la carpeta de destino.</value>
@@ -6110,13 +6110,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No se pudo resolver una celda o referencia, normalmente por un error indicado antes. Corrige esos errores y revisa los plugins con xEdit.</value>
   </data>
   <data name="LodMessageControllerBlockHelp" xml:space="preserve">
-    <value>Un modelo LOD tiene animación u otras partes que el LOD de objetos no admite. Dale un modelo LOD sin ellas o usa el modelo completo para el LOD dinámico.</value>
+    <value>Un modelo LOD tiene animación u otras partes que el LOD de objetos no admite. Usa un modelo LOD que no las tenga o el modelo completo para el LOD dinámico.</value>
   </data>
   <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
     <value>Una referencia grande desactivada al inicio puede hacer que el LOD parpadee frente al modelo completo. Si ves parpadeo ahí, revisa qué plugin lo causa.</value>
   </data>
   <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
-    <value>Dos plugins añaden una celda en el mismo lugar, lo que puede estropear el LOD y la oclusión. Quítala si es un cambio accidental o usa un parche para ambos.</value>
+    <value>Dos plugins añaden una celda en el mismo lugar, lo que puede estropear el LOD y la oclusión. Si una de las celdas es un cambio accidental, quítala. Si no, usa un parche para los dos plugins.</value>
   </data>
   <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
     <value>Dos registros comparten un Editor ID, que debería ser único. Si se nombra el plugin de DynDOLOD, infórmalo en el foro de DynDOLOD con sus registros.</value>
@@ -6125,16 +6125,16 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Dos registros de un mismo plugin comparten un FormID, así que el plugin está dañado. Guardarlo de nuevo en el Creation Kit puede arreglarlo.</value>
   </data>
   <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
-    <value>Una referencia repite el modelo, la posición, la rotación y la escala de otra, así que el LOD solo se crea para la primera. xEdit puede quitar los duplicados del plugin.</value>
+    <value>Una referencia tiene el mismo modelo, posición, rotación y escala que otra, así que solo la primera recibe LOD. xEdit puede quitar los duplicados del plugin.</value>
   </data>
   <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
-    <value>Se encontró un plugin innecesario o problemático con DynDOLOD, o al que le falta otro que lo acompaña. Sigue el consejo del mensaje, que a menudo es quitarlo.</value>
+    <value>DynDOLOD encontró un plugin innecesario o que causa problemas, o un plugin que necesita otro que falta. Sigue el consejo del mensaje, que a menudo es quitar el plugin.</value>
   </data>
   <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
     <value>El FormID de un registro apunta más allá de la lista de masters del plugin, así que el plugin está dañado. Guardarlo de nuevo en el Creation Kit o xEdit puede arreglarlo.</value>
   </data>
   <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
-    <value>Un INI de estaciones o de intercambio nombra mal un plugin, a menudo sin su .esm, .esp o .esl. Corrígelo en la línea indicada y avisa al autor del mod.</value>
+    <value>Un INI de estaciones o de intercambio tiene mal el nombre de un plugin, a menudo sin su .esm, .esp o .esl. Corrígelo en la línea indicada y avisa al autor del mod.</value>
   </data>
   <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
     <value>Un script compilado está dañado y no funcionará en el juego. Reinstálalo o vuelve a compilarlo; avisa al autor del mod si venía así.</value>
@@ -6155,7 +6155,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No se encontró un modelo, así que no tendrá LOD y puede faltar en el juego. Revisa los requisitos del mod y que sus archivos comprimidos se carguen.</value>
   </data>
   <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
-    <value>Un registro de un plugin de DynDOLOD anterior no tiene Editor ID, a menudo por una ejecución que se detuvo o un orden de carga cambiado. Crea un parche de LOD nuevo en vez de actualizarlo.</value>
+    <value>Un registro de un plugin de DynDOLOD anterior no tiene Editor ID, a menudo porque una ejecución se detuvo antes de tiempo o cambió el orden de carga. Crea un parche de LOD nuevo en vez de actualizar el anterior.</value>
   </data>
   <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
     <value>Un modelo LOD está fuera de las carpetas meshes\lod, así que las herramientas pueden no asociarlo a su modelo completo. Avisa al autor del mod.</value>
@@ -6167,7 +6167,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Un modelo activa la marca de parallax en un shader que no es de parallax, lo que puede bloquear el juego. Quita la marca en NifSkope.</value>
   </data>
   <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
-    <value>DynDOLOD no se ejecuta desde esta carpeta ni escribe en ella. Mantenlo fuera de Program Files, las carpetas de usuario y las del juego y del gestor de mods, por ejemplo en C:\DynDOLOD.</value>
+    <value>DynDOLOD no se ejecuta desde esta carpeta ni escribe en ella. Usa una carpeta como C:\DynDOLOD, fuera de Program Files, de las carpetas de usuario y de las del juego y del gestor de mods.</value>
   </data>
   <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
     <value>Un registro asigna una propiedad de script que el script no tiene, a menudo por versiones de mods que no coinciden. Revisa qué mods aportan el script.</value>
@@ -6185,10 +6185,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>No se encontró un script, así que el mod que lo usa puede no funcionar. Revisa los requisitos del mod y que sus archivos comprimidos se carguen.</value>
   </data>
   <data name="LodMessageSettingEditorIdHelp" xml:space="preserve">
-    <value>Suele deberse a referencias eliminadas en un plugin. Limpia con xEdit los plugins que sugiere LOOT.</value>
+    <value>Suele deberse a referencias eliminadas en un plugin. Usa xEdit para limpiar los plugins que sugiere LOOT.</value>
   </data>
   <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
-    <value>El LOD del terreno se creó con un plugin o mod de otro juego instalado. Quítalo y vuelve a crear el LOD del terreno.</value>
+    <value>El LOD del terreno se creó con un plugin o mod de otro juego instalado. Quita ese plugin o mod y vuelve a crear el LOD del terreno.</value>
   </data>
   <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
     <value>La salida de TexGen de una ejecución anterior o de una versión antigua está en el orden de carga. Quítala y vuelve a ejecutar TexGen para este orden de carga.</value>
@@ -6200,28 +6200,28 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>El tamaño de una textura no es potencia de 2 o no es divisible entre 4, lo que puede bloquear o ralentizar el juego si se usa directamente. Cámbiale el tamaño o avisa al autor del mod.</value>
   </data>
   <data name="LodMessageTexturesDoNotMatchHelp" xml:space="preserve">
-    <value>Un modelo LOD está desactualizado o su modelo completo se reemplazó sin uno a juego. Instala los DynDOLOD Resources más recientes y modelos LOD hechos para DynDOLOD 3.</value>
+    <value>Un modelo LOD está desactualizado o su modelo completo se reemplazó sin un modelo LOD que le corresponda. Instala los DynDOLOD Resources más recientes y modelos LOD hechos para DynDOLOD 3.</value>
   </data>
   <data name="LodMessageUnusedDataHelp" xml:space="preserve">
-    <value>Un registro contiene más datos de los que xEdit espera, a menudo por un plugin hecho para una versión más nueva del juego. Comprueba que el plugin es para este juego.</value>
+    <value>Un registro contiene más datos de los que xEdit espera, a menudo porque el plugin se hizo para una versión más nueva del juego. Comprueba que el plugin es para este juego.</value>
   </data>
   <data name="LodMessageWildEditCellHelp" xml:space="preserve">
-    <value>Una celda con valores por defecto y sin contenido, probablemente un cambio accidental del Creation Kit. Es inofensiva salvo que esté muy fuera del mundo; en ese caso quítala con xEdit.</value>
+    <value>Una celda tiene valores por defecto y ningún contenido, probablemente por un cambio accidental del Creation Kit. Es inofensiva salvo que esté muy fuera del mundo. En ese caso, quítala con xEdit.</value>
   </data>
   <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
     <value>Una referencia está cerca del centro del mundo a altura 0, probablemente un cambio accidental del Creation Kit. Quítala con xEdit y avisa al autor del mod.</value>
   </data>
   <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
-    <value>Un mundo mide más de 256 celdas de lado, lo que la oclusión no puede cubrir, a menudo por un cambio accidental. Revisa el plugin indicado.</value>
+    <value>Un mundo mide más de 256 celdas de lado, demasiado para los datos de oclusión. A menudo es un cambio accidental. Revisa el plugin indicado.</value>
   </data>
   <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
     <value>Un plugin inyecta un mundo en otro plugin, normalmente un parche hecho para otra versión de su master. Instala versiones que coincidan.</value>
   </data>
   <data name="LodMessageWorldspaceRenamedHelp" xml:space="preserve">
-    <value>Se cambió el Editor ID de un mundo, así que el juego no encontrará su LOD. Suele ser un mod de otro juego o un parche desactualizado; corrígelo o quítalo.</value>
+    <value>Se cambió el Editor ID de un mundo, así que el juego no encontrará su LOD. La causa suele ser un mod de otro juego o un parche desactualizado. Corrígelo o quítalo.</value>
   </data>
   <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
-    <value>Un mod tiene un billboard en una ruta equivocada, que solo se usa si no hay ninguno en la correcta. Crea los billboards con TexGen.</value>
+    <value>Un mod tiene un billboard en una ruta equivocada. Solo se usa si no hay ninguno en la ruta correcta. Es mejor crear los billboards con TexGen.</value>
   </data>
   <data name="LodMessageWrongCellHelp" xml:space="preserve">
     <value>Una referencia está fuera de la celda a la que pertenece, así que se carga y descarga a la distancia equivocada. Muévela a su celda con xEdit.</value>
@@ -6230,13 +6230,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Los límites de un modelo tienen radio 0, así que puede ser invisible. Si se ve bien en el juego, déjalo; si no, actualiza sus límites en NifSkope.</value>
   </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
-    <value>No se explica aquí. La lista de mensajes de DynDOLOD quizá lo explique.</value>
+    <value>PatchStudio no tiene una explicación para este mensaje. Quizá lo explique la lista de mensajes de DynDOLOD.</value>
   </data>
   <data name="LodOpenSummary" xml:space="preserve">
     <value>Abrir resumen de DynDOLOD</value>
   </data>
   <data name="LodChanged" xml:space="preserve">
-    <value>Los mundos, mallas o texturas de los que se crea han cambiado desde entonces</value>
+    <value>Los mundos, mallas o texturas que usa esta capa han cambiado desde que se generó</value>
   </data>
   <data name="LodBroken" xml:space="preserve">
     <value>Faltan algunos archivos de LOD en el mod</value>
@@ -6272,7 +6272,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Reducción de malla</value>
   </data>
   <data name="TerrainQualityTip" xml:space="preserve">
-    <value>Más bajo conserva más la forma del terreno</value>
+    <value>Los valores más bajos conservan mejor la forma del terreno</value>
   </data>
   <data name="TerrainColor" xml:space="preserve">
     <value>Textura de color</value>
@@ -6284,7 +6284,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Texturas</value>
   </data>
   <data name="TerrainTexturesTip" xml:space="preserve">
-    <value>Si no, solo crea mallas, para texturas de terreno de otro mod</value>
+    <value>Desactívalo para crear solo mallas, si otro mod tiene las texturas de terreno</value>
   </data>
   <data name="TerrainBorders" xml:space="preserve">
     <value>Proteger los bordes de las celdas</value>
@@ -6296,13 +6296,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Incluir mapas de normales</value>
   </data>
   <data name="TerrainBakeTip" xml:space="preserve">
-    <value>Conserva a lo lejos el relieve de las texturas del suelo</value>
+    <value>Conserva visible desde lejos el relieve de las texturas del suelo</value>
   </data>
   <data name="TerrainSmall" xml:space="preserve">
     <value>Texturas más pequeñas y toscas</value>
   </data>
   <data name="TerrainSmallTip" xml:space="preserve">
-    <value>DXT1 en lugar de BC7, para poca memoria de vídeo</value>
+    <value>Usa DXT1 en lugar de BC7, para tarjetas gráficas con poca memoria de vídeo</value>
   </data>
   <data name="TerrainPickProgram" xml:space="preserve">
     <value>Elegir xLODGenx64.exe</value>
@@ -6317,7 +6317,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>xLODGen está abierto. Guarda tu configuración al pulsar Generate. Ciérralo cuando termine…</value>
   </data>
   <data name="TerrainNoticeIntro" xml:space="preserve">
-    <value>Archivos de LOD en el mod: {0}. xLODGen informó, o no se le mostró:</value>
+    <value>Archivos de LOD en el mod: {0}. Mensajes y mods omitidos:</value>
   </data>
   <data name="EasyLodF4Add" xml:space="preserve">
     <value>_EasyLODF4…</value>
@@ -6335,7 +6335,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Configuración de EasyLODF4</value>
   </data>
   <data name="EasyLodF4Intro" xml:space="preserve">
-    <value>EasyLODF4 no crea texturas de terreno. Usa las que tienen el juego y tus mods.</value>
+    <value>EasyLODF4 no crea texturas de terreno. Usa las del juego y las de tus mods.</value>
   </data>
   <data name="EasyLodF4Terrain" xml:space="preserve">
     <value>T_erreno</value>
@@ -6344,10 +6344,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>_Objetos</value>
   </data>
   <data name="EasyLodF4Generated" xml:space="preserve">
-    <value>Crear _LOD para objetos grandes que no lo tienen</value>
+    <value>Crear _LOD para objetos grandes sin modelos LOD</value>
   </data>
   <data name="EasyLodF4GeneratedTip" xml:space="preserve">
-    <value>A partir de sus modelos completos</value>
+    <value>Se crea a partir de los modelos completos de los objetos</value>
   </data>
   <data name="EasyLodF4Normal" xml:space="preserve">
     <value>Normal</value>
@@ -6362,7 +6362,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Tamaño de las texturas de objetos</value>
   </data>
   <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
-    <value>Los objetos lejanos comparten hojas de texturas, cada una de este tamaño o menor. Desactivado usa las texturas tal como están</value>
+    <value>Las texturas más grandes que este tamaño se reducen al combinarlas en hojas compartidas. Desactivado usa las texturas originales</value>
   </data>
   <data name="EasyLodF4Off" xml:space="preserve">
     <value>Desactivado</value>
@@ -6371,7 +6371,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Partida que seguir</value>
   </data>
   <data name="EasyLodF4SaveTip" xml:space="preserve">
-    <value>El LOD coincide con sus misiones, objetos desguazados y asentamientos. La capa queda desactualizada cuando la partida cambia</value>
+    <value>El LOD coincide con las misiones, los objetos desguazados y los asentamientos de la partida. Cuando la partida cambia, la capa queda desactualizada</value>
   </data>
   <data name="EasyLodF4SaveNone" xml:space="preserve">
     <value>Ninguna</value>
@@ -6389,7 +6389,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Partidas de Fallout 4</value>
   </data>
   <data name="EasyLodF4Settlements" xml:space="preserve">
-    <value>Lo _que construiste en asentamientos</value>
+    <value>LOD de lo _que construiste en asentamientos</value>
   </data>
   <data name="EasyLodF4SettlementsTip" xml:space="preserve">
     <value>Necesita una partida</value>
@@ -6428,7 +6428,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Escombros _y restos</value>
   </data>
   <data name="EasyLodF4DebrisTip" xml:space="preserve">
-    <value>El juego y los mods colocan parte de ellos como hierba</value>
+    <value>El juego y los mods colocan parte de los escombros y restos como hierba</value>
   </data>
   <data name="EasyLodF4Generating" xml:space="preserve">
     <value>Generando LOD con EasyLODF4…</value>
@@ -6437,13 +6437,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>EasyLODF4 se cerró por un error</value>
   </data>
   <data name="EasyLodF4GrassTip" xml:space="preserve">
-    <value>Necesita los objetos</value>
+    <value>Necesita que Objetos esté activado</value>
   </data>
   <data name="EasyLodF4World" xml:space="preserve">
     <value>Generando el LOD de {0}…</value>
   </data>
   <data name="EasyLodF4NoSave" xml:space="preserve">
-    <value>La partida {0} ya no existe. Elige otra, o ninguna, en la configuración de la capa</value>
+    <value>No se encontró la partida {0}. En la configuración de la capa, elige otra partida o ninguna</value>
   </data>
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>Archivos de LOD en el mod: {0}. EasyLODF4 informó:</value>
@@ -6467,7 +6467,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>C_olores pintados del suelo</value>
   </data>
   <data name="LodliteVertexColorsTip" xml:space="preserve">
-    <value>Necesita el terreno. Lo tiñe como se ve de cerca</value>
+    <value>Necesita el terreno. Da al terreno lejano el mismo tinte que tiene el suelo de cerca</value>
   </data>
   <data name="LodliteTrees" xml:space="preserve">
     <value>_Árboles</value>
@@ -6479,13 +6479,13 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Píxeles en el lado más largo de un árbol</value>
   </data>
   <data name="LodliteGenerated" xml:space="preserve">
-    <value>Crear LOD para objetos _que no lo tienen</value>
+    <value>Crear LOD para objetos _que no tienen modelos LOD</value>
   </data>
   <data name="LodliteStitched" xml:space="preserve">
     <value>Crear te_xturas de LOD a partir de las completas</value>
   </data>
   <data name="LodliteStitchedTip" xml:space="preserve">
-    <value>Como TexGen, para que los objetos lejanos coincidan con tus mods de texturas</value>
+    <value>Hace lo mismo que TexGen, para que los objetos lejanos coincidan con tus mods de texturas</value>
   </data>
   <data name="LodliteAtlas" xml:space="preserve">
     <value>Compartir _hojas de texturas entre objetos</value>
@@ -6509,7 +6509,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Mostrar _las referencias grandes con el plugin de lodlite</value>
   </data>
   <data name="LodliteLargeReferencesTip" xml:space="preserve">
-    <value>Evita el parpadeo de las referencias grandes del juego. Desactivado las deja al juego</value>
+    <value>Evita el parpadeo de las referencias grandes propias del juego. Si está desactivado, las muestra el juego</value>
   </data>
   <data name="LodliteGenerating" xml:space="preserve">
     <value>Generando LOD con lodlite…</value>
@@ -6518,28 +6518,28 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>lodlite se cerró por un error</value>
   </data>
   <data name="LodliteNoGraphics" xml:space="preserve">
-    <value>lodlite dibuja los árboles con la tarjeta gráfica y no encontró ninguna que pueda usar</value>
+    <value>lodlite necesita una tarjeta gráfica para dibujar los árboles y no encontró ninguna que pueda usar</value>
   </data>
   <data name="LodliteNoticeIntro" xml:space="preserve">
     <value>Archivos de LOD en el mod: {0}. lodlite informó:</value>
   </data>
   <data name="LodliteUndrawn" xml:space="preserve">
-    <value>{0}: sin LOD de árbol, porque lodlite no pudo dibujarlo</value>
+    <value>{0}: sin LOD de árbol, porque lodlite no pudo dibujar el árbol</value>
   </data>
   <data name="LodlitePluginMissing" xml:space="preserve">
     <value>Instala también el mod con el plugin SKSE de lodlite, versión {0}. Sin él, el juego muestra solo parte de este LOD</value>
   </data>
   <data name="LodlitePluginOther" xml:space="preserve">
-    <value>El plugin SKSE de lodlite instalado es de otra versión que la de este LOD. Instala la versión {0}</value>
+    <value>Este LOD necesita una versión del plugin SKSE de lodlite distinta de la instalada. Instala la versión {0}</value>
   </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
-    <value>{0}: {1} de {2} piezas de terreno omitidas, porque no hay ninguna textura LOD de terreno instalada para ellas</value>
+    <value>{0}: se omitieron {1} de {2} piezas de terreno, porque no hay ninguna textura LOD de terreno instalada para ellas</value>
   </data>
   <data name="EasyLodF4MissingTextures" xml:space="preserve">
     <value>Texturas LOD sin instalar: {0}</value>
   </data>
   <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
-    <value>Se omitieron las partes de los objetos que las usan. Instala o activa el mod del que proceden, por ejemplo, tu salida de TexGen, y vuelve a generar la capa.</value>
+    <value>Se omitieron partes de objetos que usan estas texturas. Instala o activa el mod que las tiene, por ejemplo, tu salida de TexGen, y vuelve a generar la capa.</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>Caché de _hierba…</value>
@@ -6554,19 +6554,19 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Configuración de la caché de hierba</value>
   </data>
   <data name="GrassIntro" xml:space="preserve">
-    <value>Deja esta capa debajo de una capa de DynDOLOD, que lee la caché para la hierba lejana. Todo lo demás sigue GrassControl.ini.</value>
+    <value>Deja esta capa debajo de una capa de DynDOLOD, que lee la caché para la hierba lejana. Todos los demás ajustes vienen de GrassControl.ini.</value>
   </data>
   <data name="GrassAsInGame" xml:space="preserve">
     <value>Colocar la _hierba como el juego</value>
   </data>
   <data name="GrassAsInGameTip" xml:space="preserve">
-    <value>En bloques, en lugar de seguir con suavidad el suelo pintado</value>
+    <value>Coloca la hierba en bloques, en lugar de seguir con suavidad el suelo pintado</value>
   </data>
   <data name="GrassGraphicsCard" xml:space="preserve">
     <value>_Usar la tarjeta gráfica</value>
   </data>
   <data name="GrassGraphicsCardTip" xml:space="preserve">
-    <value>Para encontrar hierba dentro de objetos. No siempre es más rápido. Si la tarjeta no puede, lo hace el procesador</value>
+    <value>Busca la hierba que queda dentro de objetos con la tarjeta gráfica, lo que no siempre es más rápido. Si la tarjeta no puede, lo hace el procesador</value>
   </data>
   <data name="GrassWorldsTold" xml:space="preserve">
     <value>_De GrassControl.ini</value>
@@ -6587,7 +6587,7 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Añadiendo la caché de hierba al mod…</value>
   </data>
   <data name="GrassRunning" xml:space="preserve">
-    <value>Otro PatchStudio ya está generando una caché de hierba</value>
+    <value>Otra copia de PatchStudio ya está generando una caché de hierba</value>
   </data>
   <data name="GrassStopped" xml:space="preserve">
     <value>FasterNGIO se detuvo antes de terminar</value>
@@ -6599,10 +6599,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Caché de hierba generada con mensajes</value>
   </data>
   <data name="GrassNoticeIntro" xml:space="preserve">
-    <value>Archivos de caché de hierba en el mod: {0}. FasterNGIO informó, o no pudo hacer:</value>
+    <value>Archivos de caché de hierba en el mod: {0}. Mensajes y avisos:</value>
   </data>
   <data name="GrassSkipped" xml:space="preserve">
-    <value>{0}: puede no tener hierba donde usa el terreno del mundo que lo rodea, que FasterNGIO aún no puede leer</value>
+    <value>{0}: puede faltar hierba donde este mundo usa el terreno de su mundo padre, que FasterNGIO aún no puede leer</value>
   </data>
   <data name="GrassBroken" xml:space="preserve">
     <value>Faltan en el mod algunos archivos de la caché de hierba</value>
@@ -6611,10 +6611,10 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Obtener {0}</value>
   </data>
   <data name="ToolGetIntro" xml:space="preserve">
-    <value>Esta capa se genera con {0}, que no se encontró. PatchStudio puede descargar la versión con la que se probó, o puedes elegir la que tengas.</value>
+    <value>Esta capa necesita {0}, que no se encontró. PatchStudio puede descargar la versión con la que se probó, o puedes elegir una copia que ya tengas.</value>
   </data>
   <data name="ToolGetIntroPage" xml:space="preserve">
-    <value>Esta capa se genera con {0}, que no se encontró. Descárgalo de su página y luego elígelo aquí.</value>
+    <value>Esta capa necesita {0}, que no se encontró. Descárgalo de su página web y luego elígelo aquí.</value>
   </data>
   <data name="ToolGetDetail" xml:space="preserve">
     <value>{0} {1}, {2:N0} MB, de {3}</value>
@@ -6632,19 +6632,19 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>La descarga falló</value>
   </data>
   <data name="ToolGetChanged" xml:space="preserve">
-    <value>El archivo descargado no es el esperado, así que no se guardó</value>
+    <value>El archivo descargado no es el esperado, así que se descartó</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
     <value>Progra_ma…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
-    <value>Ejecuta un programa tuyo sobre la lista de mods y guarda lo que crea en una capa nueva</value>
+    <value>Ejecutar un programa que elijas sobre la lista de mods y guardar los archivos que escribe en una capa nueva</value>
   </data>
   <data name="ProgramsTitle" xml:space="preserve">
     <value>Programas</value>
   </data>
   <data name="ProgramsIntro" xml:space="preserve">
-    <value>El programa se abre sobre tu lista de mods con las capas inferiores. Cuando lo cierras, lo que escribió en la carpeta de datos pasa a la capa y tus mods quedan como están.</value>
+    <value>El programa se abre con tu lista de mods y las capas inferiores. Cuando lo cierras, los archivos que escribió en la carpeta de datos pasan a la capa. Tus mods no se modifican.</value>
   </data>
   <data name="ProgramsAdd" xml:space="preserve">
     <value>Aña_dir</value>
@@ -6683,19 +6683,19 @@ El código que contiene puede hacer todo lo que tú puedes hacer en este equipo,
     <value>Desde cero</value>
   </data>
   <data name="ProgramFromScratchTip" xml:space="preserve">
-    <value>El programa solo ve las capas inferiores. Se reemplaza lo que contiene esta capa</value>
+    <value>El programa solo ve las capas inferiores. Lo que escriba reemplaza el contenido de esta capa</value>
   </data>
   <data name="ProgramFromLast" xml:space="preserve">
     <value>Desde el último resultado</value>
   </data>
   <data name="ProgramFromLastTip" xml:space="preserve">
-    <value>El programa también ve lo que contiene esta capa, para que puedas seguir con ello</value>
+    <value>El programa también ve lo que ya hay en esta capa, para que puedas continuar desde la última ejecución</value>
   </data>
   <data name="ProgramNewTitle" xml:space="preserve">
     <value>Ejecutar un programa nuevo</value>
   </data>
   <data name="ProgramNewIntro" xml:space="preserve">
-    <value>{0} nunca se ha ejecutado así en este equipo:
+    <value>Aún no has ejecutado {0} de esta forma en este equipo:
 
 {1}
 
@@ -6708,16 +6708,16 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>_Ejecutar de todos modos</value>
   </data>
   <data name="ProgramGone" xml:space="preserve">
-    <value>{0} no está en {1}</value>
+    <value>No se encontró {0} en {1}</value>
   </data>
   <data name="ProgramNoWine" xml:space="preserve">
     <value>{0} necesita Wine. Instala el Flatpak {1}</value>
   </data>
   <data name="ProgramBusy" xml:space="preserve">
-    <value>Otro PatchStudio ya está ejecutando un programa</value>
+    <value>Otra copia de PatchStudio ya está ejecutando un programa</value>
   </data>
   <data name="ProgramExit" xml:space="preserve">
-    <value>{0} terminó con el código de error {1}. Se conservó lo que escribió</value>
+    <value>{0} terminó con el código de error {1}. Se conservaron los archivos que escribió</value>
   </data>
   <data name="ToolNothing" xml:space="preserve">
     <value>{0} no escribió nada, así que no se cambió ninguna capa</value>
@@ -6726,10 +6726,10 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Plugins escritos</value>
   </data>
   <data name="PluginUsesIntro" xml:space="preserve">
-    <value>{0} escribió estos plugins. Elige qué hace la capa con cada uno. Las próximas ejecuciones harán lo mismo.</value>
+    <value>{0} escribió estos plugins. Elige qué hacer con cada uno. La capa hará lo mismo la próxima vez que se ejecute.</value>
   </data>
   <data name="PluginUsesFile" xml:space="preserve">
-    <value>Conservarlo como plugin propio</value>
+    <value>Conservarlo como plugin independiente</value>
   </data>
   <data name="PluginUsesRecords" xml:space="preserve">
     <value>Pasar sus cambios al plugin del proyecto</value>
@@ -6783,7 +6783,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>_Usar en los conflictos</value>
   </data>
   <data name="OutfitsPickTip" xml:space="preserve">
-    <value>Genera estos en lugar de otros de esta capa que escriben los mismos archivos</value>
+    <value>Genera estos en lugar de otros atuendos de esta capa que escriben los mismos archivos</value>
   </data>
   <data name="BodySlideGroupSearch" xml:space="preserve">
     <value>Buscar grupos</value>
@@ -6798,13 +6798,13 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Capa por _grupos</value>
   </data>
   <data name="BodySlideAddBatchTip" xml:space="preserve">
-    <value>Grupos enteros de atuendos con un solo preajuste</value>
+    <value>Genera grupos enteros de atuendos con un solo preajuste</value>
   </data>
   <data name="BodySlideAddCustom" xml:space="preserve">
     <value>Capa _personalizada</value>
   </data>
   <data name="BodySlideAddCustomTip" xml:space="preserve">
-    <value>Atuendos sueltos, cada uno con su preajuste, deslizadores y zaps</value>
+    <value>Genera atuendos sueltos, cada uno con su preajuste, deslizadores y zaps</value>
   </data>
   <data name="BodySlideCustomName" xml:space="preserve">
     <value>BodySlide personalizado</value>
@@ -6819,7 +6819,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>_Personalizar</value>
   </data>
   <data name="OutfitsCustomizeTip" xml:space="preserve">
-    <value>Pasa estos a una capa personalizada, con el preajuste que tienen aquí</value>
+    <value>Pasa estos atuendos a una capa personalizada, con el preajuste que tienen aquí</value>
   </data>
   <data name="OutfitsAdd" xml:space="preserve">
     <value>_Añadir a la capa</value>
@@ -6843,7 +6843,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Devuelve todos los deslizadores y zaps al preajuste</value>
   </data>
   <data name="OutfitSettingsResetOne" xml:space="preserve">
-    <value>Volver al preajuste</value>
+    <value>Restablecer el valor del preajuste</value>
   </data>
   <data name="OutfitSliders" xml:space="preserve">
     <value>Deslizadores</value>
@@ -6870,13 +6870,13 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Este atuendo no tiene zaps.</value>
   </data>
   <data name="OutfitLinkedUnread" xml:space="preserve">
-    <value>Solo se muestran los deslizadores propios de este atuendo, porque no se pudieron leer los de otros proyectos: {0}</value>
+    <value>Solo se muestran los deslizadores propios de este atuendo, porque no se pudieron leer los deslizadores de otros proyectos: {0}</value>
   </data>
   <data name="OutfitSliderHeld" xml:space="preserve">
-    <value>Fijado por {0}</value>
+    <value>Controlado por {0}</value>
   </data>
   <data name="OutfitZapTip" xml:space="preserve">
-    <value>Marcado: se quita esta parte</value>
+    <value>Marcado: esta parte se quita del atuendo</value>
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>Peso {0}</value>
@@ -6888,7 +6888,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Mal ajuste</value>
   </data>
   <data name="ChipPoorFitTip" xml:space="preserve">
-    <value>Armaduras que el cuerpo atraviesa. Solo se comprueba al elegirlo, así que tarda la primera vez.</value>
+    <value>Armaduras que el cuerpo atraviesa. Solo se comprueba al elegir este filtro, así que la primera vez tarda.</value>
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>Se escribió {0}</value>
@@ -6900,7 +6900,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Exportación incompleta: faltan archivos en {0}</value>
   </data>
   <data name="ExportArchiveKept" xml:space="preserve">
-    <value>Exportación incompleta: {0} se dejó como estaba</value>
+    <value>Exportación incompleta: {0} no se modificó</value>
   </data>
   <data name="ExportZipType" xml:space="preserve">
     <value>Archivo ZIP</value>
@@ -6936,16 +6936,16 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Esperar a _Hecho</value>
   </data>
   <data name="ProgramsWaitForDoneTip" xml:space="preserve">
-    <value>Mantiene sus carpetas al terminar hasta que pulses Hecho, para un programa que delega, como Explorer</value>
+    <value>Mantiene disponibles las carpetas del programa después de que se cierre, hasta que pulses Hecho. Para programas que pasan su trabajo a otro programa y se cierran, como Explorer</value>
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
-    <value>{0} ha terminado. Sus carpetas siguen hasta que pulses Hecho.</value>
+    <value>{0} se ha cerrado. Sus carpetas siguen disponibles hasta que pulses Hecho.</value>
   </data>
   <data name="RunTool" xml:space="preserve">
     <value>Ejecutar herramienta</value>
   </data>
   <data name="RunToolTip" xml:space="preserve">
-    <value>Ejecuta un patcher, una herramienta de LOD o un programa tuyo en una capa nueva</value>
+    <value>Ejecuta un patcher, una herramienta de LOD o un programa tuyo y guarda el resultado en una capa nueva</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
     <value>_BodySlide</value>
@@ -6987,10 +6987,10 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Notas de la generación</value>
   </data>
   <data name="BuildNoticesIntro" xml:space="preserve">
-    <value>Cada capa que dejó algo que conviene saber aparece abajo, bajo su nombre.</value>
+    <value>Notas de la generación, por capa.</value>
   </data>
   <data name="BuildBelowIntro" xml:space="preserve">
-    <value>Estas capas de abajo no están generadas o están desactualizadas. Lo que se ejecute ahora las leerá tal como están.</value>
+    <value>Estas capas inferiores no están generadas o están desactualizadas. Si ejecutas igualmente, se usará su contenido actual.</value>
   </data>
   <data name="BuildBelowRebuild" xml:space="preserve">
     <value>_Generar primero</value>
@@ -7002,7 +7002,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>{0}: {1}</value>
   </data>
   <data name="BuildBelowProgram" xml:space="preserve">
-    <value>{0}: {1}. Es un programa: ejecútalo tú.</value>
+    <value>{0}: {1}. Esta capa procede de un programa que tienes que ejecutar tú.</value>
   </data>
   <data name="HealthRun" xml:space="preserve">
     <value>_Ejecutar</value>
@@ -7017,7 +7017,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Excluir asistente</value>
   </data>
   <data name="HealthHelperNotExcluded" xml:space="preserve">
-    <value>Microsoft Defender sigue analizando lo que abre el asistente de carpetas de PatchStudio: no se permitió a Windows excluirlo.</value>
+    <value>El asistente de carpetas de PatchStudio no se excluyó de Microsoft Defender, así que Defender sigue analizando los archivos que este abre.</value>
   </data>
   <data name="MergedListsName" xml:space="preserve">
     <value>Listas fusionadas</value>
@@ -7026,7 +7026,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>_Listas fusionadas</value>
   </data>
   <data name="MergedListsAddTip" xml:space="preserve">
-    <value>Fusionar cada lista por nivel, contenedor e inventario de PNJ que cambian dos o más plugins, como Wrye Bash, en una capa nueva</value>
+    <value>Crear una capa nueva que fusiona cada lista por nivel, contenedor e inventario de PNJ que cambian dos o más plugins, como hace Wrye Bash</value>
   </data>
   <data name="MergedListsBuilding" xml:space="preserve">
     <value>Fusionando listas…</value>
@@ -7041,7 +7041,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>_Campos restaurados</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>Restaurar en una capa nueva los cambios de plugins anteriores que un plugin posterior revierte, como la iluminación o la música de una celda</value>
+    <value>Crear una capa nueva que restaura los cambios de plugins anteriores que un plugin posterior revierte, como la iluminación o la música de una celda</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>Restaurando campos…</value>
@@ -7056,7 +7056,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Elegir _campos…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>Un plugin posterior revierte estos cambios de plugins anteriores. Marcar un campo restaura el valor del plugin anterior. Los campos cuyo plugin lleva la etiqueta de Wrye Bash correspondiente (⚠) empiezan marcados; los demás (ℹ), sin marcar.</value>
+    <value>Un plugin posterior revierte estos cambios de plugins anteriores. Marca un campo para restaurar el valor del plugin anterior. Los campos con ⚠ empiezan marcados, porque el plugin que los cambió lleva la etiqueta de Wrye Bash para ese campo o porque Wrye Bash no tiene ninguna etiqueta para él. Los campos con ℹ empiezan sin marcar, porque el plugin no lleva la etiqueta.</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>Buscar plugins, registros y campos</value>
@@ -7065,7 +7065,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Ningún plugin revierte los cambios de un plugin anterior</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>Campos: {0}, en registros: {1}, restaurados: {2}</value>
+    <value>Campos: {0}, registros: {1}, campos restaurados: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>Ahora: {0}</value>
@@ -7095,10 +7095,10 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>valores propios</value>
   </data>
   <data name="RestoredFieldsTaggedTip" xml:space="preserve">
-    <value>El plugin que lo cambió lleva la etiqueta de Wrye Bash correspondiente, o ninguna etiqueta lo cubre</value>
+    <value>El plugin que cambió este campo lleva la etiqueta de Wrye Bash correspondiente, o Wrye Bash no tiene ninguna etiqueta para este campo</value>
   </data>
   <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
-    <value>*Sin etiqueta* El plugin que lo cambió no lleva la etiqueta de Wrye Bash correspondiente</value>
+    <value>*Sin etiqueta* El plugin que cambió este campo no lleva la etiqueta de Wrye Bash correspondiente</value>
   </data>
   <data name="FieldNameAbbreviation" xml:space="preserve">
     <value>Abreviatura</value>
@@ -7833,10 +7833,10 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Aleatorio</value>
   </data>
   <data name="StatRangeBiasTip" xml:space="preserve">
-    <value>Dónde se agrupan los valores, de 0 en el mínimo a 1 en el máximo</value>
+    <value>Qué valores salen más a menudo, de 0 (cerca del mínimo) a 1 (cerca del máximo)</value>
   </data>
   <data name="StatRangeRolledTip" xml:space="preserve">
-    <value>Tira este atributo de nuevo para cada actor; si está desactivado, los actores conservan el valor que les da el juego</value>
+    <value>Saca un valor nuevo de este atributo para cada actor. Si está desactivado, los actores conservan el valor que les da el juego</value>
   </data>
   <data name="StatRollInGame" xml:space="preserve">
     <value>En el juego</value>
@@ -7845,7 +7845,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>{0} a {1}, sesgo {2}</value>
   </data>
   <data name="StatRollTip" xml:space="preserve">
-    <value>Incluye el multiplicador del rango, {0}, y el del framework para todos los PNJ, {1}</value>
+    <value>Incluye el multiplicador de este rango ({0}) y el del framework para todos los PNJ ({1})</value>
   </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0} a {1}, sesgo {2}, multiplicado por {3}</value>
@@ -7887,16 +7887,16 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Archivos de voz: {0}</value>
   </data>
   <data name="LipsFilesLeftOut" xml:space="preserve">
-    <value>Archivos de voz: {0}. No es posible para: {1}</value>
+    <value>Archivos de voz: {0}. No se pueden crear datos labiales para: {1}</value>
   </data>
   <data name="LipsLeftOutTip" xml:space="preserve">
-    <value>Líneas sin palabras y hablantes sin una boca que LipGenerator pueda mover</value>
+    <value>Líneas sin palabras y hablantes cuya boca LipGenerator no puede mover</value>
   </data>
   <data name="LipsTotal" xml:space="preserve">
     <value>Archivos de voz elegidos: {0}</value>
   </data>
   <data name="LipsNone" xml:space="preserve">
-    <value>A ningún archivo de voz de la lista de mods le faltan datos labiales</value>
+    <value>Todos los archivos de voz de la lista de mods tienen datos labiales</value>
   </data>
   <data name="LipsReading" xml:space="preserve">
     <value>Leyendo archivos de voz…</value>
@@ -7908,10 +7908,10 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Datos labiales creados: {0} de {1}</value>
   </data>
   <data name="LipsDetailNothing" xml:space="preserve">
-    <value>Datos labiales creados: {0} de {1}. LipGenerator no dio nada para: {2}</value>
+    <value>Datos labiales creados: {0} de {1}. LipGenerator no creó nada para: {2}</value>
   </data>
   <data name="LipsTodo" xml:space="preserve">
-    <value>Sin crear o cambiados desde entonces: {0} de {1}</value>
+    <value>Faltan o están desactualizados: {0} de {1}</value>
   </data>
   <data name="LipsGone" xml:space="preserve">
     <value>Creados, pero ya no elegidos: {0}</value>
@@ -7926,19 +7926,19 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Elegir LipGenerator.exe</value>
   </data>
   <data name="LipsNotWhole" xml:space="preserve">
-    <value>FonixData.cdf y ffmpeg.exe deben estar junto a {0}. Elige el LipGenerator.exe de la propia carpeta del Creation Kit</value>
+    <value>FonixData.cdf y ffmpeg.exe deben estar en la misma carpeta que {0}. Elige el LipGenerator.exe de la propia carpeta del Creation Kit</value>
   </data>
   <data name="LipsNoWine" xml:space="preserve">
     <value>Crear datos labiales necesita Wine. Instala el Flatpak {0}</value>
   </data>
   <data name="LipsRunning" xml:space="preserve">
-    <value>Otro PatchStudio ya está creando datos labiales</value>
+    <value>Otra copia de PatchStudio ya está creando datos labiales</value>
   </data>
   <data name="LipsNoRoom" xml:space="preserve">
     <value>La unidad está demasiado llena para crear datos labiales</value>
   </data>
   <data name="LipsNothingMade" xml:space="preserve">
-    <value>LipGenerator se ejecutó, pero no dio datos labiales para ningún archivo. Verifica los archivos del Creation Kit en Steam</value>
+    <value>LipGenerator se ejecutó, pero no creó datos labiales para ningún archivo. Verifica los archivos del Creation Kit en Steam</value>
   </data>
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>No se pudo iniciar LipGenerator</value>
@@ -7962,19 +7962,19 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Voces</value>
   </data>
   <data name="SynthIntro" xml:space="preserve">
-    <value>Crear archivos de voz para las líneas que no los tienen en estos plugins:</value>
+    <value>Crear archivos de voz para las líneas mudas de estos plugins:</value>
   </data>
   <data name="SynthLines" xml:space="preserve">
     <value>Líneas: {0}</value>
   </data>
   <data name="SynthLinesPlayer" xml:space="preserve">
-    <value>Líneas: {0}. Solo del jugador: {1}</value>
+    <value>Líneas: {0}. Solo las dice el jugador: {1}</value>
   </data>
   <data name="SynthNone" xml:space="preserve">
-    <value>A ninguna línea de la lista de mods le falta un archivo de voz</value>
+    <value>Todas las líneas de la lista de mods tienen archivo de voz</value>
   </data>
   <data name="SynthVoicesIntro" xml:space="preserve">
-    <value>La voz de xVASynth que habla por cada tipo de voz:</value>
+    <value>Elige la voz de xVASynth para cada tipo de voz:</value>
   </data>
   <data name="SynthVoiceLines" xml:space="preserve">
     <value>Líneas: {0}. Actores: {1}</value>
@@ -7992,7 +7992,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Sustituta sugerida</value>
   </data>
   <data name="SynthStandInTip" xml:space="preserve">
-    <value>xVASynth no tiene ninguna voz con este nombre. Esta es del mismo sexo y, si la hay, de la misma raza</value>
+    <value>xVASynth no tiene ninguna voz con el nombre de este tipo de voz. La voz sugerida es del mismo sexo y, si es posible, de la misma raza</value>
   </data>
   <data name="SynthNotMade" xml:space="preserve">
     <value>No crear</value>
@@ -8016,25 +8016,25 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>En los plugins elegidos: {0}</value>
   </data>
   <data name="SynthSharedTwo" xml:space="preserve">
-    <value>Una voz de mujer y una de hombre</value>
+    <value>Una voz femenina y una masculina</value>
   </data>
   <data name="SynthSharedEach" xml:space="preserve">
     <value>La voz propia de cada tipo de voz</value>
   </data>
   <data name="SynthMany" xml:space="preserve">
-    <value>Muchos son más de</value>
+    <value>«Muchos» significa más de</value>
   </data>
   <data name="SynthSharedFemale" xml:space="preserve">
-    <value>Su voz para mujeres</value>
+    <value>Voz femenina para estas líneas</value>
   </data>
   <data name="SynthSharedMale" xml:space="preserve">
-    <value>Su voz para hombres</value>
+    <value>Voz masculina para estas líneas</value>
   </data>
   <data name="SynthPace" xml:space="preserve">
     <value>Duración del habla</value>
   </data>
   <data name="SynthPaceTip" xml:space="preserve">
-    <value>1 es como habla xVASynth. 2 dura el doble</value>
+    <value>1 es la duración normal de xVASynth. 2 dura el doble</value>
   </data>
   <data name="SynthTotal" xml:space="preserve">
     <value>Archivos de voz: {0}</value>
@@ -8055,7 +8055,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Archivos de voz creados: {0} de {1}</value>
   </data>
   <data name="SynthDetailNothing" xml:space="preserve">
-    <value>Archivos de voz creados: {0} de {1}. xVASynth no dio nada para: {2}</value>
+    <value>Archivos de voz creados: {0} de {1}. xVASynth no creó nada para: {2}</value>
   </data>
   <data name="SynthVoicesMissing" xml:space="preserve">
     <value>Faltan voces</value>
@@ -8073,22 +8073,22 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Elegir xVASynth.exe</value>
   </data>
   <data name="SynthNotWhole" xml:space="preserve">
-    <value>resources/app/cpython_cpu/server.exe debe estar junto a {0}. Elige el xVASynth.exe de la propia carpeta de xVASynth</value>
+    <value>La carpeta de {0} también debe contener resources/app/cpython_cpu/server.exe. Elige el xVASynth.exe de la propia carpeta de xVASynth</value>
   </data>
   <data name="SynthNoWine" xml:space="preserve">
     <value>Crear archivos de voz necesita Wine. Instala el Flatpak {0}</value>
   </data>
   <data name="SynthRunning" xml:space="preserve">
-    <value>Otro PatchStudio ya está creando archivos de voz</value>
+    <value>Otra copia de PatchStudio ya está creando archivos de voz</value>
   </data>
   <data name="SynthPortTaken" xml:space="preserve">
-    <value>Otra cosa usa el puerto 8008, probablemente el propio xVASynth. Ciérralo primero</value>
+    <value>Otro programa está usando el puerto 8008, probablemente el propio xVASynth. Ciérralo primero</value>
   </data>
   <data name="SynthNoRoom" xml:space="preserve">
     <value>La unidad está demasiado llena para crear archivos de voz</value>
   </data>
   <data name="SynthNothingMade" xml:space="preserve">
-    <value>xVASynth se ejecutó, pero no dio un archivo de voz para ninguna línea. Comprueba que hable en su propia ventana</value>
+    <value>xVASynth se ejecutó, pero no creó ningún archivo de voz. Abre xVASynth y comprueba que pueda generar voz desde allí</value>
   </data>
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>No se pudo iniciar xVASynth</value>
@@ -8166,7 +8166,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Ninguno de estos</value>
   </data>
   <data name="ChipEdit" xml:space="preserve">
-    <value>Cambiar sus valores</value>
+    <value>Cambiar los valores de este filtro</value>
   </data>
   <data name="ChipLastValue" xml:space="preserve">
     <value>Un filtro necesita un valor; usa × para quitar el filtro</value>
@@ -8190,7 +8190,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Excluir</value>
   </data>
   <data name="RecordsKept" xml:space="preserve">
-    <value>Ya no coincide con los filtros; seguirá en la lista hasta que se deseleccione</value>
+    <value>Ya no coincide con los filtros, pero seguirá en la lista hasta que se deseleccione</value>
   </data>
   <data name="TraitsCount" xml:space="preserve">
     <value>{0} de {1}</value>
@@ -8226,19 +8226,19 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Celdas que cambia el _proyecto</value>
   </data>
   <data name="PrevisCellsProjectTip" xml:space="preserve">
-    <value>Celdas cuyo registro o referencias cambia una capa por debajo de esta</value>
+    <value>Celdas en las que una capa por debajo de esta cambia el registro de la celda o sus referencias</value>
   </data>
   <data name="PrevisCellsAll" xml:space="preserve">
     <value>_Todas las celdas</value>
   </data>
   <data name="PrevisCellsAllTip" xml:space="preserve">
-    <value>Todas las celdas del orden de carga, lo que tarda mucho más</value>
+    <value>Todas las celdas del orden de carga. Tarda mucho más</value>
   </data>
   <data name="PrevisCellsBroken" xml:space="preserve">
     <value>Celdas que el or_den de carga rompe</value>
   </data>
   <data name="PrevisCellsBrokenTip" xml:space="preserve">
-    <value>Celdas cuyos meshes precombinados rompe el orden de carga, según la comprobación de salud Precombines and Previs</value>
+    <value>Celdas que, según la comprobación de salud Precombines and Previs, tienen mallas precombinadas rotas por el orden de carga</value>
   </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>Celdas…</value>
@@ -8253,7 +8253,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Ediciones de referencias en mallas precombinadas</value>
   </data>
   <data name="ProblemCellsSkipped" xml:space="preserve">
-    <value>{0} omitió celdas ({1}). Ellas o celdas cercanas usan registros de plugins que no están en el orden de carga: {2}</value>
+    <value>{0} omitió celdas ({1}). Estas celdas, u otras cercanas, usan registros de plugins que no están en el orden de carga: {2}</value>
   </data>
   <data name="ProblemCellsSkippedCenter" xml:space="preserve">
     <value>{0} omitió celdas exteriores ({1}). La celda central de su bloque de 3 por 3 no existe</value>
@@ -8286,13 +8286,13 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Todos los conflictos están resueltos.</value>
   </data>
   <data name="BodySlideFindTip" xml:space="preserve">
-    <value>Seleccionar en la lista el atuendo elegido, o todos si no hay ninguno elegido</value>
+    <value>Seleccionar en la lista de atuendos el atuendo elegido, o todos los que están en conflicto si no hay ninguno elegido</value>
   </data>
   <data name="BodySlideBodies" xml:space="preserve">
     <value>Tipos de cuerpo</value>
   </data>
   <data name="BodySlideBodiesHint" xml:space="preserve">
-    <value>Todos los atuendos hechos para el cuerpo, sean cuales sean los grupos de su mod</value>
+    <value>Incluye todos los atuendos hechos para el tipo de cuerpo, sin importar en qué grupos los haya puesto su mod</value>
   </data>
   <data name="BodySlideModGroups" xml:space="preserve">
     <value>Grupos de los mods</value>
@@ -8322,13 +8322,13 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Sin física</value>
   </data>
   <data name="BodySlidePhysicsTip" xml:space="preserve">
-    <value>Decide entre versiones del mismo mod, según sus nombres</value>
+    <value>Elige entre versiones del mismo mod según sus nombres</value>
   </data>
   <data name="BodySlideThenModOrder" xml:space="preserve">
     <value>Después, usar el orden de mods</value>
   </data>
   <data name="BodySlideThenModOrderTip" xml:space="preserve">
-    <value>Si quedan varios atuendos, elige el del mod que va último</value>
+    <value>Si aún coinciden varios atuendos, elige el del mod que va último en el orden de mods</value>
   </data>
   <data name="BodySlideResolves" xml:space="preserve">
     <value>Resuelve {0} de {1}</value>
@@ -8340,7 +8340,7 @@ El programa puede hacer todo lo que tú puedes hacer en este equipo. Ejecútalo 
     <value>Comparar versiones</value>
   </data>
   <data name="CompareVersionsTip" xml:space="preserve">
-    <value>Muestra en paralelo cómo deja el registro cada plugin y capa</value>
+    <value>Muestra en paralelo la versión del registro de cada plugin y capa</value>
   </data>
   <data name="CompareMergePreview" xml:space="preserve">
     <value>Vista previa de la fusión</value>

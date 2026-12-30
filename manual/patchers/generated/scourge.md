@@ -2,6 +2,6 @@
 
 ### Rule Files
 
-Reads: Ranges SCOURGE rolls NPCs' stats from, by its YAML filters and Global sets.
+Reads: The ranges SCOURGE uses to roll NPCs' stats, from its YAML filters and Global sets.
 
-Writes: A SCOURGE YAML file with a plugin of its Globals and an MCM menu, giving NPCs' stat ranges.
+Writes: A SCOURGE YAML file that sets NPCs' stat ranges, with a plugin for its Globals and an MCM menu.

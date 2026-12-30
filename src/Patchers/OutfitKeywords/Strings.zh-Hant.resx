@@ -106,13 +106,13 @@
     <value>風格</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>*已在 AND 4 中移除* 穿上或脫下時不觸發 AND 掃描</value>
+    <value>*已在 AND 4 中移除* 穿上或脫下此物品時不觸發 AND 掃描</value>
   </data>
   <data name="NoteClothingUnderwear" xml:space="preserve">
-    <value>標記為內衣：未穿身體裝備時，PASH 讀取其 UW 關鍵字。僅當有插件定義該關鍵字時 PASH 才能識別。</value>
+    <value>內衣。若有 plugin 定義此關鍵字，未穿身體裝備時，PASH 會讀取該物品的 UW 關鍵字。</value>
   </data>
   <data name="NoteAndNearlyNaked" xml:space="preserve">
-    <value>幾乎不遮蓋：只防止被判定為全裸。</value>
+    <value>幾乎不遮蓋任何部位，但穿著者不會被視為全裸。</value>
   </data>
   <data name="NoteAndChestCurtain" xml:space="preserve">
     <value>可能滑開的胸前布料（SMP）。沒有胸部走光風險關鍵字時始終視為走光。</value>

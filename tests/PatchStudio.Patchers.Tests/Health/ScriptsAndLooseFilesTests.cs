@@ -27,8 +27,8 @@ public sealed class ScriptsAndLooseFilesTests
         var findings = Run(modlist, "scripts", Old).Findings;
 
         findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe([
-            (HealthLevel.Problem, "OtherVersion", "1 F4SE scripts from Old Framework are made for another game version than 1.10.163: actor.pex."),
-            (HealthLevel.Warning, "NotExtenders", "1 F4SE scripts are replaced by ones from Own Game that F4SE does not ship: game.pex. They must be made for game version 1.10.163.")]);
+            (HealthLevel.Problem, "OtherVersion", "1 F4SE scripts from Old Framework are made for a game version other than 1.10.163: actor.pex."),
+            (HealthLevel.Warning, "NotExtenders", "1 F4SE scripts are replaced by versions from Own Game that do not come with F4SE: game.pex. Make sure they are made for game version 1.10.163.")]);
         findings[0].Subjects.ShouldBe([new ModSubject("Old Framework"), new FileSubject("Scripts/actor.pex")]);
         Run(modlist, "scripts", new Version(1, 10, 984, 0)).Findings.Select(f => (f.Code, f.Subjects[0])).ShouldBe(
             [("OtherVersion", new ModSubject("F4SE")), ("NotExtenders", new ModSubject("Own Game"))], ignoreOrder: true);

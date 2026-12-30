@@ -16,10 +16,10 @@
     <value>Имена, описания и другие тексты из установленных JSON-файлов DSD</value>
   </data>
   <data name="ProblemByteOrderMark" xml:space="preserve">
-    <value>файл, начинающийся с метки порядка байтов, о котором неизвестно, читает ли его DSD; пропущен</value>
+    <value>файл начинается с метки порядка байтов, и неизвестно, может ли DSD его прочитать; пропущен</value>
   </data>
   <data name="ProblemDebugInfo" xml:space="preserve">
-    <value>EnableDebugInfo ставит перед каждым текстом его FormID во время игры, зависящий от порядка загрузки; все строки пропущены</value>
+    <value>EnableDebugInfo включён, поэтому DSD ставит перед каждым текстом runtime form ID, который зависит от порядка загрузки; все строки пропущены</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>form_id, из которого DSD не может прочитать число; DSD на нём падает, поэтому строка пропущена</value>
@@ -28,13 +28,13 @@
     <value>индекс, слишком большой для любого текста; пропущен</value>
   </data>
   <data name="ProblemMerged" xml:space="preserve">
-    <value>форма незагруженного плагина, которую MergeMapper может перенести в слияние; пропущена</value>
+    <value>форма из незагруженного плагина, которую MergeMapper может перенаправить в игре; пропущена</value>
   </data>
   <data name="ProblemQuestLog" xml:space="preserve">
     <value>запись журнала задания, которую DSD сопоставляет по текущей стадии задания в игре; пропущена</value>
   </data>
   <data name="ProblemUnordered" xml:space="preserve">
-    <value>строки, которые DSD хранит вместе для одного текста и применяет в произвольном порядке, например записанная с индексом, который её тип не использует; не определено</value>
+    <value>несколько строк меняют один и тот же текст, а DSD применяет их в произвольном порядке (например, если у них указан индекс, который DSD не использует); результат неизвестен</value>
   </data>
   <data name="ProblemUnreadable" xml:space="preserve">
     <value>файл не в том JSON, который читает DSD ({0}); DSD его пропускает</value>

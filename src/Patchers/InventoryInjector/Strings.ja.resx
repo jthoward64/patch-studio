@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="Adds" xml:space="preserve">
-    <value>{1}に一致する{0}を追加します。</value>
+    <value>{1}が探すキーワード{0}を追加します。</value>
   </data>
   <data name="CategoryIcon" xml:space="preserve">
     <value>アイコン</value>
@@ -37,10 +37,10 @@
     <value>アイコンの色</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>次の名前を持つ有効なpluginがないため適用されません：{0}</value>
+    <value>名前が一致する有効なpluginがないため適用されません：{0}</value>
   </data>
   <data name="NotReproduced" xml:space="preserve">
-    <value>再現されません</value>
+    <value>プレビューされません</value>
   </data>
   <data name="NumericFormId" xml:space="preserve">
     <value>数値のformId</value>

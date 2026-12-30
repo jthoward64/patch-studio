@@ -19,9 +19,9 @@
     <value>RobCo Patcher 在遊戲中套用的 INI 檔，每種記錄類型一個資料夾</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
-    <value>RobCo Patcher 無法讀取的數字，會使其在此停止：之後的行與資料夾皆不再套用</value>
+    <value>RobCo Patcher 無法讀取某個數字，並在此停止；之後的行、檔案和資料夾皆不會套用</value>
   </data>
   <data name="UnreadableNumberInFile" xml:space="preserve">
-    <value>RobCo Patcher 無法讀取的數字，會使其在此停止：該檔案的所有行以及之後的檔案與資料夾皆不再套用</value>
+    <value>RobCo Patcher 無法讀取某個數字而停止；此檔案以及之後的檔案和資料夾中的內容皆不會套用</value>
   </data>
 </root>

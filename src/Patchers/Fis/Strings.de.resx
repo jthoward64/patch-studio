@@ -52,7 +52,7 @@
     <value>Complex-Sorter-Regel {0} in [{1}]</value>
   </data>
   <data name="ReasonHandsOut" xml:space="preserve">
-    <value>Gibt {0} aus</value>
+    <value>Enthält {0}</value>
   </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Hat das Schlüsselwort {0}</value>
@@ -67,13 +67,13 @@
     <value>Belegt die Slots {0}, Rüstungswert {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Ein Tag für Rüstungen und Waffen ohne Tag, nach den Complex-Sorter-Regeln der Mods, sonst nach ihren Schlüsselwörtern, Slots und ihrem Rüstungswert</value>
+    <value>Taggt Rüstungen und Waffen ohne Tag nach den Complex-Sorter-Regeln der Mods. Gegenstände ohne Regel werden nach Schlüsselwörtern, Slots und Rüstungswert getaggt</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Vorgeschlagene FIS-Tags</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>Benennt den Gegenstand "[...] {0} ...", sodass FallUI {1} klein über dem Symbol seines ersten Tags zeichnet.</value>
+    <value>Benennt den Gegenstand "[...] {0} ...". FallUI zeichnet dann ein kleines Symbol für {1} über das Symbol des ersten Tags.</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0} zweites</value>
@@ -115,7 +115,7 @@
     <value>Die eigenen Regeln von PatchStudio verwenden</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Wo keine Complex-Sorter-Regel einen Gegenstand taggt, ihn nach Slots, Schlüsselwörtern und Rüstungswert taggen, Menüeinträge als Geräte und Essen und Sonstiges nach dem, was ein Modell ähnlicher Gegenstände zu mindestens 80 % sicher weiß</value>
+    <value>Gegenstände taggen, für die es keine Complex-Sorter-Regel gibt. Rüstungen und Waffen werden nach Slots, Schlüsselwörtern und Rüstungswert getaggt, Menüeinträge als Geräte. Essen und Sonstiges erhalten das Tag ähnlicher Gegenstände, wenn es mit mindestens 80 % Wahrscheinlichkeit richtig ist</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} von Complex Sorter gibt dem Datensatz dieses Schlüsselwort</value>
@@ -154,7 +154,7 @@
     <value>Namensregel für Waffen ohne eine</value>
   </data>
   <data name="SettingEcoNamingDescription" xml:space="preserve">
-    <value>Die allgemeine Instanz-Namensregel von ECO, damit ihre Tags im Namen des Gegenstands erscheinen</value>
+    <value>Die allgemeine Instanz-Namensregel von ECO, die ihre Tags in den Gegenstandsnamen anzeigt</value>
   </data>
   <data name="MoveRecipesName" xml:space="preserve">
     <value>An Werkbänke verschobene Rezepte</value>
@@ -496,7 +496,7 @@
     <value>Flaggen</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>aus ähnlichen Gegenständen gelernt: {0} wahrscheinlich</value>
+    <value>zu {0} wahrscheinlich, anhand ähnlicher Gegenstände</value>
   </data>
   <data name="ReasonMenuItem" xml:space="preserve">
     <value>Ein Menüeintrag: kein Wert, kein Gewicht, keine Schlüsselwörter</value>

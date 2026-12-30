@@ -112,7 +112,7 @@ public sealed class FisRecipeTests
         var session = BuiltPatchers.Open("fis", modlist);
         var trait = session.Traits.Single(t => t.Info.Name == "Shotgun");
 
-        session.Recipes.Single().Suggest(modlist.Context(outer), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Shotgun", "Hands out Double-Barrel Shotgun")]);
+        session.Recipes.Single().Suggest(modlist.Context(outer), RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Shotgun", "Contains Double-Barrel Shotgun")]);
         trait.AppliesTo(modlist.Context(inner)).ShouldBeFalse();
         trait.Expand(modlist.Context(outer)).ShouldBe(
         [
@@ -132,7 +132,7 @@ public sealed class FisRecipeTests
         var session = BuiltPatchers.Open("fis", modlist);
         var edited = EffectiveContext.Of(modlist.Context(outer), [new Edit(outer.FormKey, new DistributeItem(shotgun.FormKey))], modlist);
 
-        session.Recipes.Single().Suggest(edited, RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Shotgun", "Hands out Double-Barrel Shotgun")]);
+        session.Recipes.Single().Suggest(edited, RecipeAsk.Shown(modlist)).ShouldBe([new Suggestion("fis:Shotgun", "Contains Double-Barrel Shotgun")]);
     }
 
     [Fact]

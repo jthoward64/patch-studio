@@ -34,7 +34,7 @@
     <value>Si no</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>Si esta regla coincide, se omiten las siguientes hasta la próxima sin Si no, incluida</value>
+    <value>Si esta regla coincide, se omiten las reglas siguientes hasta la primera sin «Si no», incluida</value>
   </data>
   <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
     <value>Dejar como están los objetos de los plugins del propio juego</value>
@@ -61,7 +61,7 @@
     <value>Multiplicador</value>
   </data>
   <data name="ColumnMultiplierDescription" xml:space="preserve">
-    <value>Por cuánto se multiplica el valor cuando la regla coincide, como 2.5</value>
+    <value>Multiplica el valor del objeto cuando la regla coincide, por ejemplo por 2.5</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
     <value>Ignorar los objetos del propio juego</value>

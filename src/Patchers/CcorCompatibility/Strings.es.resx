@@ -16,6 +16,6 @@
     <value>Añadir condiciones de CCOR</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Vincula las recetas de otros mods en la forja, la fundición y el bastidor de curtido a los interruptores de categoría, estilo, material, aprendizaje y mods de Complete Crafting Overhaul Remastered mediante sus variables globales, como las recetas de CCOR, para la compatibilidad con CCOR. Requiere CCOR cargado. Portado del script de xEdit Compatibility de CCOR, de matortheeternal, kryptopyr y danielleonyett.</value>
+    <value>Hace que las recetas de forja, fundición y bastidor de curtido de otros mods sigan los interruptores de categoría, estilo, material, aprendizaje y mods de Complete Crafting Overhaul Remastered, mediante sus variables globales. Requiere CCOR. Portado del script de xEdit Compatibility de CCOR, de matortheeternal, kryptopyr y danielleonyett.</value>
   </data>
 </root>

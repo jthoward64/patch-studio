@@ -40,13 +40,13 @@
     <value>Clase de peso</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}, el primero en el orden de SkyUI</value>
+    <value>{0}, la primera ranura de la armadura en el orden de SkyUI</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>Icono de SkyUI para {0}</value>
   </data>
   <data name="IconForWeaponType" xml:space="preserve">
-    <value>Icono de SkyUI para su tipo de arma</value>
+    <value>Icono de SkyUI para este tipo de arma</value>
   </data>
   <data name="ItemIcons" xml:space="preserve">
     <value>Iconos de objeto de SkyUI</value>
@@ -82,7 +82,7 @@
     <value>Ranura {0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}, que SkyUI no nombra</value>
+    <value>{0}, que no tiene nombre en SkyUI</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>ID de formulario base {0} (armadura de Señor vampiro)</value>

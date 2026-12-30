@@ -34,7 +34,7 @@
     <value>否則</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>此規則符合時，略過其後的規則，直到並包含下一條未勾選「否則」的規則</value>
+    <value>此規則符合時，略過其後的規則，直到下一條未勾選「否則」的規則為止（該條也略過）</value>
   </data>
   <data name="SettingIgnoreGameItemsDescription" xml:space="preserve">
     <value>保持遊戲本身外掛中的物品不變</value>
@@ -61,7 +61,7 @@
     <value>倍數</value>
   </data>
   <data name="ColumnMultiplierDescription" xml:space="preserve">
-    <value>規則相符時價值所乘的數，例如 2.5</value>
+    <value>規則符合時，將物品的價值乘以此數，例如 2.5</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
     <value>忽略遊戲本身的物品</value>

@@ -13,16 +13,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="ByFormId" xml:space="preserve">
-    <value>它的 FormID</value>
+    <value>按 FormID 匹配</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}，Wheeler 顺序中第一个带图标的关键字</value>
+    <value>按 {0} 匹配，即该物品的关键字中按 Wheeler 顺序第一个有图标的</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>没有匹配的自定义图标</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>Wheeler 为其类型自带的图标</value>
+    <value>Wheeler 用于此物品类型的默认图标</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>Wheeler 的轮盘为该物品显示的图标，来自 {0} 中的松散文件。</value>

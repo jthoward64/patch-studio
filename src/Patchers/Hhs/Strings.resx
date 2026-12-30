@@ -28,7 +28,7 @@
     <value>A .txt file beside each armor mesh, setting the HHS heel height</value>
   </data>
   <data name="WriterNoMesh" xml:space="preserve">
-    <value>{0}: no file written; every mesh is used by another armor or has another height</value>
+    <value>{0}: no file written, because each of its meshes is also used by an armor with a different height or no height in this export</value>
   </data>
   <data name="TraitHeelHeight" xml:space="preserve">
     <value>Heel height</value>
@@ -43,9 +43,9 @@
     <value>Women's shoes whose HHS height does not fit their mesh</value>
   </data>
   <data name="ReasonFlat" xml:space="preserve">
-    <value>shaped flat; HHS lifts {0}</value>
+    <value>mesh is flat, but HHS lifts the wearer by {0}</value>
   </data>
   <data name="ReasonHeels" xml:space="preserve">
-    <value>heels shaped {0} high; HHS lifts {1}</value>
+    <value>heels in the mesh are {0} high, but HHS lifts the wearer by {1}</value>
   </data>
 </root>

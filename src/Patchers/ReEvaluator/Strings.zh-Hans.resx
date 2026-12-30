@@ -61,7 +61,7 @@
     <value>倍数</value>
   </data>
   <data name="ColumnMultiplierDescription" xml:space="preserve">
-    <value>规则匹配时价值所乘的数，例如 2.5</value>
+    <value>规则匹配时，将物品的价值乘以此数，例如 2.5</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
     <value>忽略游戏本身的物品</value>

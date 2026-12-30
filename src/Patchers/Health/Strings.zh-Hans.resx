@@ -19,7 +19,7 @@
     <value>修补程序</value>
   </data>
   <data name="CheckPatchersDescription" xml:space="preserve">
-    <value>每个已安装的修补程序都能在模组列表上打开</value>
+    <value>无法在此模组列表上打开的已安装补丁器</value>
   </data>
   <data name="CheckPatchersOk" xml:space="preserve">
     <value>所有修补程序均已打开。</value>
@@ -31,7 +31,7 @@
     <value>已安装的规则</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>PatchStudio 无法显示其结果的已安装规则：不支持的、无效的、随机的和被跳过的</value>
+    <value>因不受支持、无效、随机或被跳过，PatchStudio 无法显示其结果的已安装规则</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>没有不支持、无效、随机或被跳过的已安装规则。</value>
@@ -43,7 +43,7 @@
     <value>输出的加载顺序</value>
   </data>
   <data name="CheckOutputDescription" xml:space="preserve">
-    <value>在项目自身插件之后加载、可能撤销其更改的插件</value>
+    <value>在项目的输出之后加载、可能撤销其更改的插件</value>
   </data>
   <data name="CheckOutputOk" xml:space="preserve">
     <value>项目输出之后没有加载任何内容。</value>
@@ -55,13 +55,13 @@
     <value>图层</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>被图层替代但仍处于启用状态的文件，以及图层无法写入的更改</value>
+    <value>已被图层替代但仍处于启用状态的文件，以及图层无法写入的更改</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
-    <value>每个图层都按应有方式写入。</value>
+    <value>没有图层存在问题。</value>
   </data>
   <data name="CheckLayersFound" xml:space="preserve">
-    <value>部分图层值得一看。</value>
+    <value>部分图层存在问题。</value>
   </data>
   <data name="CheckRulesName" xml:space="preserve">
     <value>规则</value>
@@ -82,22 +82,22 @@
     <value>无法创建的新记录，以及无法应用到记录的更改</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
-    <value>项目创建的所有记录均正常。</value>
+    <value>项目中没有记录存在问题。</value>
   </data>
   <data name="CheckRecordsFound" xml:space="preserve">
-    <value>部分记录值得一看。</value>
+    <value>部分记录存在问题。</value>
   </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>插件</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>游戏无法加载的已启用 plugin：未安装、无法读取、其 master 未在之前加载，或超出最后一个槽位；以及以较旧Form 版本保存的 plugin</value>
+    <value>游戏无法加载的已启用 plugin：未安装、无法读取、缺少 master、在其 master 之前加载，或超出 plugin 数量上限。还会列出以较旧 Form 版本保存的 plugin</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
     <value>所有已启用的 plugin 均可加载。{0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>部分 plugin 需要检查。{0}</value>
+    <value>部分 plugin 存在问题。{0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} 已启用但未安装；游戏会跳过它。</value>
@@ -124,25 +124,25 @@
     <value>引用了加载顺序中不存在的记录的记录</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>所有记录的引用均可解析。</value>
+    <value>被其他记录引用的所有记录都在加载顺序中。</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
     <value>部分记录引用了加载顺序中不存在的记录。</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>有记录引用了 {0} 中在加载顺序里不存在的记录（{1}）。</value>
+    <value>部分记录（{1} 条）引用了 {0} 中的记录，但被引用的记录不在加载顺序中。</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>已使用 {1} 个完整 plugin 槽位中的 {0} 个，{3} 个轻量 plugin 槽位中的 {2} 个。</value>
   </data>
   <data name="PluginsTooManyFull" xml:space="preserve">
-    <value>有 {0} 个完整 plugin 处于活动状态，而游戏最多加载 {1} 个；列出的是超出最后一个槽位的 plugin。</value>
+    <value>有 {0} 个完整 plugin 处于活动状态，但游戏最多加载 {1} 个。超出上限的 plugin 已列出。</value>
   </data>
   <data name="PluginsTooManyLight" xml:space="preserve">
-    <value>有 {0} 个轻量 plugin 处于活动状态，而游戏最多加载 {1} 个；列出的是超出最后一个槽位的 plugin。</value>
+    <value>有 {0} 个轻量 plugin 处于活动状态，但游戏最多加载 {1} 个。超出上限的 plugin 已列出。</value>
   </data>
   <data name="PluginOldFormVersion" xml:space="preserve">
-    <value>{0} 以Form 版本 {1} 保存，早于游戏的 {2}；在 Creation Kit 中重新保存即可更新。</value>
+    <value>{0} 保存时的 Form 版本为 {1}，早于游戏的 {2}。要更新它，请在 Creation Kit 中重新保存。</value>
   </data>
   <data name="CheckLightName" xml:space="preserve">
     <value>轻量 plugin</value>
@@ -169,25 +169,25 @@
     <value>含有已删除的 record 或与 master 相同的 record（ITM）的 plugin</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>没有 plugin 含有已删除或相同的 record。</value>
+    <value>没有 plugin 含有已删除的 record 或 ITM。</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>部分 plugin 含有已删除或相同的 record。</value>
+    <value>部分 plugin 含有已删除的 record 或 ITM。</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
-    <value>{0} 删除了其 master 中的 record：{1} 个。仍被其他 plugin 使用的已删除 record 可能破坏游戏；在 xEdit 中清理该 plugin 会恢复并禁用已放置的 record。</value>
+    <value>{0} 删除了其 master 中的 record（{1} 个）。如果其他 plugin 仍在使用已删除的 record，游戏可能会出问题。在 xEdit 中清理该 plugin 会恢复已删除的放置 record，并改为将其禁用。</value>
   </data>
   <data name="CheckArchivesName" xml:space="preserve">
     <value>存档</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>数据文件夹中游戏不会加载的存档：没有同名的活动 plugin，也没有 INI 列出它们；在 Fallout 4 中，还包括超过游戏可加载数量的同类存档，以及此版本游戏无法读取的存档</value>
+    <value>数据文件夹中游戏不会加载的存档，因为没有同名的活动 plugin，也没有 INI 列出它们。在 Fallout 4 中，还包括超出游戏上限的存档，以及此版本游戏无法读取的存档</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
-    <value>加载了 {0} 个存档，数据文件夹中的每个存档都在其中。</value>
+    <value>数据文件夹中的所有存档都会加载。已加载的存档：{0} 个。</value>
   </data>
   <data name="CheckArchivesFound" xml:space="preserve">
-    <value>加载了 {0} 个存档；数据文件夹中有些未加载。</value>
+    <value>加载了 {0} 个存档，但数据文件夹中有部分存档未加载。</value>
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} 未加载：没有同名的活动 plugin，也没有 INI 列出它，因此游戏从不读取其中的文件。</value>
@@ -202,10 +202,10 @@
     <value>record 已与每个 plugin 中包含它们的最后一个 master 比较。</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} 含有与原始 record 相同的 record（{1} 个），会还原在它之前加载的 plugin 所做的任何更改。“完整运行”会将它们与其 master 比较。</value>
+    <value>{0} 含有与原始 record 相同的 record（{1} 个）。它们会还原在 {0} 之前加载的任何 plugin 所做的更改。“完整运行”会将它们与该 plugin 的 master 比较。</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} 含有与 master 相同的 record（{1} 个），会还原在它与这些 master 之间加载的 plugin 所做的更改。在 xEdit 中清理该 plugin 会移除它们。</value>
+    <value>{0} 含有与 master 相同的 record（{1} 个）。它们会还原在该 master 与 {0} 之间加载的 plugin 所做的更改。在 xEdit 中清理该 plugin 会移除它们。</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>已使用 {1} 个常规存档位中的 {0} 个，{3} 个纹理存档位中的 {2} 个。</value>
@@ -217,28 +217,28 @@
     <value>无法读取游戏版本，因此按旧的较低上限计算。</value>
   </data>
   <data name="ArchivesTooManyGeneral" xml:space="preserve">
-    <value>加载了 {0} 个常规存档，超过此游戏版本可容纳的 {1} 个，因此可能在启动时崩溃。减少存档，或使用 Addictol 等提高上限的 DLL 即可解决。</value>
+    <value>加载了 {0} 个常规存档，但此版本游戏最多支持 {1} 个，因此可能在启动时崩溃。要解决此问题，请减少存档，或安装可提高上限的 DLL，例如 Addictol。</value>
   </data>
   <data name="ArchivesTooManyTextures" xml:space="preserve">
-    <value>加载了 {0} 个纹理存档，超过此游戏版本可容纳的 {1} 个，因此可能在启动时崩溃。减少存档，或使用 Addictol 等提高上限的 DLL 即可解决。</value>
+    <value>加载了 {0} 个纹理存档，但此版本游戏最多支持 {1} 个，因此可能在启动时崩溃。要解决此问题，请减少存档，或安装可提高上限的 DLL，例如 Addictol。</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>当您的杀毒软件是 Microsoft Defender 时，它是否对工具读取的文件扫描两次，这可能使 DynDOLOD 和其他工具停滞数分钟。</value>
+    <value>Microsoft Defender 是否会在工具读取文件时扫描两次，这可能使 DynDOLOD 和其他工具停滞数分钟。不检查其他杀毒软件。</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender 不在打开文件时扫描。</value>
   </data>
   <data name="DefenderExcluded" xml:space="preserve">
-    <value>Microsoft Defender 不扫描 PatchStudio 的文件夹助手。</value>
+    <value>Microsoft Defender 不会扫描 PatchStudio 的文件夹助手打开的文件。</value>
   </data>
   <data name="DefenderScansHelper" xml:space="preserve">
     <value>Microsoft Defender 会扫描 PatchStudio 的文件夹助手打开的文件。</value>
   </data>
   <data name="DefenderScansHelperProblem" xml:space="preserve">
-    <value>Microsoft Defender 会对工具读取的每个文件扫描两次：一次在 PatchStudio 为该工具准备的 Data 文件夹中，另一次在 PatchStudio 的文件夹助手（{0}）从其模组读取它时。这两次扫描可能互相等待，使 DynDOLOD 和其他工具停滞数分钟。“排除助手”会让 Windows 请您允许 Microsoft Defender 不扫描该助手；工具打开的文件仍会在打开时扫描一次。其他杀毒软件也需要对该助手设置同样的排除。</value>
+    <value>Microsoft Defender 会在工具读取文件时扫描两次：一次是工具在 PatchStudio 为其创建的数据文件夹中打开文件时，另一次是 PatchStudio 的文件夹助手（{0}）从模组中读取该文件时。这两次扫描可能互相等待，使 DynDOLOD 和其他工具停滞数分钟。如果选择“排除助手”，Windows 会请你允许 Microsoft Defender 跳过该助手。工具打开文件时，文件仍会被扫描一次。如果你使用其他杀毒软件，也请在其中排除该助手。</value>
   </data>
   <data name="FrameworkMissing" xml:space="preserve">
-    <value>已安装 {0} 规则（{1} 条），但未安装 {2}，因此游戏从不应用它们。</value>
+    <value>已安装 {0} 规则（{1} 条），但由于未安装 {2}，这些规则不起作用。</value>
   </data>
   <data name="FrameworkUnused" xml:space="preserve">
     <value>{0} 已安装（{1}），但没有为它安装规则，因此它不起作用。</value>
@@ -247,7 +247,7 @@
     <value>Script Extender</value>
   </data>
   <data name="CheckExtenderDescription" xml:space="preserve">
-    <value>安装了 DLL plugin，却没有加载它们的 script extender，或没有适合游戏版本的 script extender 或 Address Library</value>
+    <value>无法加载的 DLL plugin，以及缺失或与游戏版本不匹配的 script extender 或 Address Library</value>
   </data>
   <data name="CheckExtenderNone" xml:space="preserve">
     <value>此游戏没有可检查的 script extender。</value>
@@ -268,7 +268,7 @@
     <value>{1} 中有 {0} 个 DLL plugin，但未安装 {2}：游戏文件夹中没有 {3}，因此它们都不会加载。</value>
   </data>
   <data name="ExtenderVersion" xml:space="preserve">
-    <value>未安装适用于游戏版本 {1} 的 {0}：游戏文件夹需要 {2}，但现有的是 {3}。在版本匹配前，为 {0} 构建的 plugin 不会加载。</value>
+    <value>未安装适用于游戏版本 {1} 的 {0}：游戏文件夹需要 {2}，但现有的是 {3}。在安装与游戏匹配的版本之前，为 {0} 构建的 plugin 不会加载。</value>
   </data>
   <data name="ExtenderNoRuntime" xml:space="preserve">
     <value>没有运行时 DLL</value>
@@ -283,13 +283,13 @@
     <value>已安装的框架</value>
   </data>
   <data name="CheckInstalledDescription" xml:space="preserve">
-    <value>为未安装的框架安装的规则，以及没有任何内容可用的已安装框架</value>
+    <value>所属框架未安装的规则，以及没有规则的已安装框架</value>
   </data>
   <data name="CheckInstalledOk" xml:space="preserve">
     <value>每个有规则的框架都已安装，每个已安装的框架都有规则。</value>
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
-    <value>部分框架需要查看。</value>
+    <value>部分框架缺失或没有规则。</value>
   </data>
   <data name="DllThirtyTwoBit" xml:space="preserve">
     <value>{0} 是 32 位 DLL，{1} 无法加载。</value>
@@ -301,10 +301,10 @@
     <value>{0} 是为游戏版本 {1} 构建的，而不是 {2}，因此 {3} 不会加载它。</value>
   </data>
   <data name="DllOlderStructures" xml:space="preserve">
-    <value>{0} 是为 1.6.629 之前版本的游戏结构构建的，因此 {1} 不会在 {2} 上加载它。</value>
+    <value>{0} 是为 1.6.629 之前版本的游戏数据结构构建的，因此 {1} 不会在游戏版本 {2} 上加载它。</value>
   </data>
   <data name="DllNewerStructures" xml:space="preserve">
-    <value>{0} 是为 1.6.629 及之后版本的游戏结构构建的，因此 {1} 不会在 {2} 上加载它。</value>
+    <value>{0} 是为 1.6.629 及之后版本的游戏数据结构构建的，因此 {1} 不会在游戏版本 {2} 上加载它。</value>
   </data>
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0} 需要 {1} {2} 或更高版本，而已安装的是 {1} {3}，因此 {1} 不会加载它。</value>
@@ -331,13 +331,13 @@
     <value>过时的图层</value>
   </data>
   <data name="CheckStaleDescription" xml:space="preserve">
-    <value>由生成器或工具创建、在构建后输入或设置已更改的图层。</value>
+    <value>在构建后输入或设置已更改的生成器图层和工具图层。</value>
   </data>
   <data name="CheckStaleOk" xml:space="preserve">
-    <value>由生成器或工具创建的图层均为最新。</value>
+    <value>所有生成器图层和工具图层均为最新。</value>
   </data>
   <data name="CheckStaleFound" xml:space="preserve">
-    <value>部分图层已过时：重新构建即可更新。</value>
+    <value>部分图层已过时。请重新构建以更新它们。</value>
   </data>
   <data name="LayerStale" xml:space="preserve">
     <value>{0} 已过时：{1}。</value>
@@ -346,13 +346,13 @@
     <value>过期的行为文件</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>Pandora 或类似程序在 PatchStudio 之外生成、且早于行为补丁安装或移除的行为文件</value>
+    <value>在 PatchStudio 之外由 Pandora 或类似程序生成，之后又因安装或移除行为补丁而过期的行为文件</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
     <value>在 PatchStudio 之外生成的行为文件均未过期。</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>部分在 PatchStudio 之外生成的行为文件已过期。请重新运行该程序，或为其添加图层。</value>
+    <value>部分在 PatchStudio 之外生成的行为文件已过期。请重新运行生成它们的程序，或为其添加图层。</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>{1} 中 {0} 的输出是在安装这些行为补丁之前生成的，因此不包含它们：{2}。</value>
@@ -364,19 +364,19 @@
     <value>工具图层</value>
   </data>
   <data name="CheckToolsDescription" xml:space="preserve">
-    <value>顺序或设置会遗漏其他工具生成内容的工具图层，例如 BodySlide 下方的 PGPatcher，或不使用草地缓存的 DynDOLOD。</value>
+    <value>因顺序或设置而遗漏其他工具生成内容的工具图层，例如位于 BodySlide 下方的 PGPatcher，或未使用草地缓存的 DynDOLOD。</value>
   </data>
   <data name="CheckToolsOk" xml:space="preserve">
-    <value>每个工具图层都能读到其下方工具生成的内容。</value>
+    <value>没有工具图层遗漏其他工具生成的内容。</value>
   </data>
   <data name="CheckToolsFound" xml:space="preserve">
     <value>部分工具图层遗漏了其他工具生成的内容。</value>
   </data>
   <data name="PgPatcherBelowBodySlide" xml:space="preserve">
-    <value>PGPatcher 图层 {0} 位于 BodySlide 图层 {1} 下方，因此不会修补 BodySlide 生成的网格；请将其移到上方。</value>
+    <value>PGPatcher 图层 {0} 位于 BodySlide 图层 {1} 下方，因此不会修补 BodySlide 生成的网格。请将其移到 BodySlide 图层上方。</value>
   </data>
   <data name="GrassCacheAbove" xml:space="preserve">
-    <value>草地缓存图层 {0} 位于 DynDOLOD 图层 {1} 上方，因此 DynDOLOD 不会为草地 LOD 读取它；请将其移到下方。</value>
+    <value>草地缓存图层 {0} 位于 DynDOLOD 图层 {1} 上方，因此 DynDOLOD 不会将其用于草地 LOD。请将其移到 DynDOLOD 图层下方。</value>
   </data>
   <data name="LodGrassOff" xml:space="preserve">
     <value>DynDOLOD 图层 {0} 关闭了草，因此不会用下方的草地缓存生成草地 LOD。</value>
@@ -385,10 +385,10 @@
     <value>DynDOLOD 图层 {0} 开启了草，但模组列表和下方图层中都没有草地缓存，因此不会生成草地 LOD。</value>
   </data>
   <data name="LodTwice" xml:space="preserve">
-    <value>图层 {0} 和 {1} 都为相同的世界生成 LOD，其中一个的文件会替换另一个的；请关闭其中一个。</value>
+    <value>图层 {0} 和 {1} 都为相同的世界生成 LOD，因此其中一个的文件会覆盖另一个的。请关闭其中一个。</value>
   </data>
   <data name="LodliteNoPlugin" xml:space="preserve">
-    <value>图层 {0} 由 lodlite 生成，但模组列表中没有它的 SKSE 插件，因此游戏只会显示部分 LOD；请安装它。</value>
+    <value>图层 {0} 由 lodlite 生成，但模组列表中没有 lodlite 的 SKSE 插件，因此游戏只会显示其部分 LOD。请安装该插件。</value>
   </data>
   <data name="KindLodTwice" xml:space="preserve">
     <value>LOD 重复生成</value>
@@ -400,7 +400,7 @@
     <value>等级列表和物品栏冲突</value>
   </data>
   <data name="CheckMergesDescription" xml:space="preserve">
-    <value>两个或更多 plugin 编辑的等级列表、容器和 NPC 物品栏，其中最后一个丢弃了其他 plugin 的更改</value>
+    <value>被两个或更多 plugin 编辑，且最后一个 plugin 丢弃了其他 plugin 更改的等级列表、容器和 NPC 物品栏</value>
   </data>
   <data name="CheckMergesOk" xml:space="preserve">
     <value>每个等级列表、容器和 NPC 物品栏都保留了编辑它的所有 plugin 的更改。</value>
@@ -418,7 +418,7 @@
     <value>被还原的更改</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>先加载的 plugin 所做的更改被后加载的 plugin 还原为基础游戏值的记录，例如单元格的光照或音乐</value>
+    <value>后加载的 plugin 恢复了基础游戏的值，从而还原了先加载的 plugin 所做更改的记录，例如单元格的光照或音乐</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
     <value>没有 plugin 还原先加载的 plugin 的更改。</value>
@@ -430,7 +430,7 @@
     <value>项目在“恢复的字段”图层中恢复了被还原的更改。</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} 覆盖了记录，并将先加载的 plugin 的更改还原为基础游戏值（{1}）：{2}。“恢复的字段”图层可将其恢复。</value>
+    <value>{0} 覆盖了记录，并恢复了基础游戏的值，从而还原了先加载的 plugin 所做的更改（{1}）：{2}。“恢复的字段”图层可恢复这些更改。</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>黑脸问题</value>
@@ -478,10 +478,10 @@
     <value>{0} 套 BodySlide 服装在任何模组中都没有已生成的网格，因此在游戏中不可见：{1}。</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
-    <value>{0} 套 BodySlide 服装使用其模组自带的网格，未按你的体型生成：{1}。</value>
+    <value>{0} 套 BodySlide 服装使用其模组自带的网格，这些网格未按你的体型生成：{1}。</value>
   </data>
   <data name="BodySlideNoSource" xml:space="preserve">
-    <value>{0} 套 BodySlide 服装缺少生成所用的网格，BodySlide 无法生成：{1}。</value>
+    <value>{0} 套 BodySlide 服装缺少源网格，因此 BodySlide 无法生成：{1}。</value>
   </data>
   <data name="BodySlideLeftovers" xml:space="preserve">
     <value>{1} 中有 {0} 个网格不由任何 BodySlide 服装生成：{2}。</value>
@@ -517,7 +517,7 @@
     <value>来自 {1} 的 {0} 件护甲的男性网格出现身体穿模。</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
-    <value>{0} 套 BodySlide 服装可按你的体型生成其网格。</value>
+    <value>{0} 套 BodySlide 服装可按你的体型生成这些护甲的网格。</value>
   </data>
   <data name="ArchivesBackportMissing" xml:space="preserve">
     <value>{0} 个存档采用游戏版本 1.10.980 及更高版本的格式，版本 {1} 没有 {2}（Backported Archive2 Support System）就无法读取：{3}。</value>
@@ -544,7 +544,7 @@
     <value>来自 {1} 的 {0} 个 F4SE 脚本是为 {2} 以外的游戏版本制作的：{3}。</value>
   </data>
   <data name="ScriptsNotExtenders" xml:space="preserve">
-    <value>{0} 个 F4SE 脚本被来自 {1} 的非 F4SE 自带脚本替换：{3}。它们必须是为游戏版本 {2} 制作的。</value>
+    <value>{0} 个 F4SE 脚本被来自 {1} 的版本替换，而这些版本并非 F4SE 自带：{3}。请确保它们是为游戏版本 {2} 制作的。</value>
   </data>
   <data name="ScriptBreaksSaving" xml:space="preserve">
     <value>来自 {1} 的 {0} 是已知会破坏游戏存档功能的版本。HUD Caps 的 Nexus 页面置顶评论中有修复版。</value>
@@ -562,7 +562,7 @@
     <value>部分应放在存档中的文件是散文件。</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>来自 {1} 的 {0} 个 previs 文件是散文件，因此无论加载顺序如何都会覆盖所有存档中的文件。请将它们打包到存档中。</value>
+    <value>来自 {1} 的 {0} 个 previs 文件是散文件，因此无论加载顺序如何，都会覆盖所有存档中的 previs 文件。请将它们打包到存档中。</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>来自 {1} 的 {0} 个 AnimTextData 文件是散文件，据报告会导致游戏崩溃。请将它们打包到存档中。</value>
@@ -571,10 +571,10 @@
     <value>材质和纹理</value>
   </data>
   <data name="CheckAssetsDescription" xml:space="preserve">
-    <value>模组中可能使游戏崩溃或无法显示，或引用了缺失纹理的材质和纹理</value>
+    <value>模组中可能使游戏崩溃或无法显示的材质和纹理，以及使用了缺失纹理的材质</value>
   </data>
   <data name="CheckAssetsOk" xml:space="preserve">
-    <value>模组的所有材质和纹理都能加载，其材质引用的纹理也都存在。</value>
+    <value>模组的所有材质和纹理都能加载，也没有材质使用缺失的纹理。</value>
   </data>
   <data name="CheckAssetsFound" xml:space="preserve">
     <value>模组的部分材质或纹理可能无法正常加载或显示。</value>
@@ -583,10 +583,10 @@
     <value>来自 {1} 的 {0} 个材质是 JSON 文本，而不是游戏的二进制格式。其网格可能不会显示，或者游戏可能会崩溃：{2}。</value>
   </data>
   <data name="AssetsLaterMaterial" xml:space="preserve">
-    <value>来自 {1} 的 {0} 个材质采用 Fallout 76 或更新游戏的格式：其网格不会显示，或者游戏会崩溃。{2}。</value>
+    <value>来自 {1} 的 {0} 个材质采用 Fallout 76 或更新游戏的格式，因此其网格不会显示，或者游戏会崩溃：{2}。</value>
   </data>
   <data name="AssetsBlendWithoutDecal" xml:space="preserve">
-    <value>来自 {1} 的 {0} 个材质使用 Alpha 混合却不是贴花，这可能使其网格不可见：{2}。</value>
+    <value>来自 {1} 的 {0} 个材质使用 Alpha 混合但不是贴花，这可能使其网格不可见：{2}。</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
     <value>来自 {1} 的 {0} 个材质使用了任何模组和已加载存档中都没有的纹理：{2}。</value>
@@ -601,31 +601,31 @@
     <value>语音台词</value>
   </data>
   <data name="CheckVoiceLinesDescription" xml:space="preserve">
-    <value>没有语音文件、在游戏中静音的台词</value>
+    <value>没有语音文件、在游戏中没有声音的台词</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
-    <value>没有缺少语音文件的台词。</value>
+    <value>所有台词都有语音文件。</value>
   </data>
   <data name="CheckVoiceLinesFound" xml:space="preserve">
-    <value>部分台词没有语音文件，游戏会静音播放。</value>
+    <value>部分台词没有语音文件，因此在游戏中没有声音。</value>
   </data>
   <data name="VoiceLinesNoFile" xml:space="preserve">
     <value>{1} 有 {0} 句台词没有语音文件。语音类型：{2}。</value>
   </data>
   <data name="VoiceLinesOtherName" xml:space="preserve">
-    <value>{1} 有 {0} 句台词的语音文件使用了游戏不会查找的名称，例如游戏查找 {3} 时存在的是 {2}。</value>
+    <value>{1} 有 {0} 句台词的语音文件名称错误，例如应为 {3}，实际为 {2}。</value>
   </data>
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
-    <value>{1} 有 {0} 句台词只对部分可说该台词的语音类型提供了语音文件，其余没有。</value>
+    <value>{1} 有 {0} 句台词只为部分可说该台词的语音类型提供了语音文件。</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
     <value>{1} 的台词有 {0} 个语音文件没有口型同步，因此说话者的嘴不会动。</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
-    <value>{0} 通过模板或等级列表条目指回自身，因此检查在读取时忽略闭合循环的链接。</value>
+    <value>{0} 通过模板或等级列表条目循环指回自身。检查会忽略使每个循环闭合的链接。</value>
   </data>
   <data name="VoiceLinesUnsolved" xml:space="preserve">
-    <value>检查无法判断 {0} 条对话记录由谁说出，因此不计入其台词。</value>
+    <value>检查无法判断 {0} 条对话记录由谁说出，因此未检查其台词。</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>无法读取 {0} 中的对话、任务或角色，因此检查改用先加载的 plugin 中这些记录的版本。</value>
@@ -832,7 +832,7 @@
     <value>Precombines and Previs</value>
   </data>
   <data name="CheckPrevisDescription" xml:space="preserve">
-    <value>plugin 破坏、关闭或使其过时的预合并网格或 previs 所在的单元格</value>
+    <value>预合并网格或 previs 因某个 plugin 而损坏、关闭或过时的单元格</value>
   </data>
   <data name="CheckPrevisOk" xml:space="preserve">
     <value>没有 plugin 破坏或关闭预合并网格或 previs。</value>
@@ -841,7 +841,7 @@
     <value>一些 plugin 破坏或关闭了单元格的预合并网格或 previs。</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} 破坏了单元格的预合并网格或 previs（{1}）：{2}。构建损坏单元格的 Precombines and Previs 图层会重新构建它们。</value>
+    <value>{0} 破坏了单元格的预合并网格或 previs（{1}）：{2}。要重新构建它们，请使用设为“加载顺序破坏的单元格”的“Precombines 和 Previs”图层。</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} 关闭了单元格的预合并网格或 previs（{1}）：{2}。这可能是有意的。</value>
@@ -877,10 +877,10 @@
     <value>已删除的导航网格</value>
   </data>
   <data name="DirtyNavmeshes" xml:space="preserve">
-    <value>{0} 删除了其 master 中的导航网格：{1} 个，在角色使用它们的地方可能破坏游戏。请从添加它们的 plugin 中恢复，或使用恢复它们的补丁；xEdit 的清理不处理导航网格。</value>
+    <value>{0} 删除了其 master 中的导航网格（{1} 个），在角色使用它们的地方可能破坏游戏。请从添加它们的 plugin 中恢复，或使用可恢复它们的补丁。在 xEdit 中清理该 plugin 不会恢复导航网格。</value>
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
-    <value>仍指向它们的 record：{0} 个，列在其后。</value>
+    <value>仍指向它们的 record：{0} 个，列在导航网格之后。</value>
   </data>
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>previs 中仍有已删除的引用</value>
@@ -895,6 +895,6 @@
     <value>来自先加载的 plugin 的 previs 引用</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
-    <value>{0} 向单元格（{1}）添加了不在其预合并网格中的对象，单个单元格最多 {2} 个。游戏会逐个绘制它们，影响性能。重新构建这些单元格的 precombines 会将它们合并。</value>
+    <value>{0} 添加了不在所属单元格预合并网格中的对象（{1}），单个单元格最多 {2} 个。游戏会分别绘制每个对象，影响性能。重新构建这些单元格的 precombines 会将它们合并。</value>
   </data>
 </root>

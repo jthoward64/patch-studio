@@ -40,7 +40,7 @@
     <value>重量クラス</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}（SkyUIの順序で最初）</value>
+    <value>{0}（この防具のスロットのうち、SkyUIの順序で最初のもの）</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>{0}用のSkyUIのアイコン</value>
@@ -85,7 +85,7 @@
     <value>スロット{0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}（SkyUIは名前を付けていません）</value>
+    <value>{0}（SkyUIには名前がありません）</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>ベースform ID {0}（ヴァンパイアロードの鎧）</value>

@@ -16,7 +16,7 @@
     <value>Les mots-clés attribués aux armures en jeu, d'après l'Edits.json installé</value>
   </data>
   <data name="Merged" xml:space="preserve">
-    <value>Fusionné avec les {0} armures de l'Edits.json installé ; l'installation de ce fichier le remplace.</value>
+    <value>Inclut les {0} armures de l'Edits.json installé. L'installation de ce fichier remplace celui qui est installé.</value>
   </data>
   <data name="NoArmor" xml:space="preserve">
     <value>{0} : une armure absente de tous les plugins chargés</value>
@@ -28,9 +28,9 @@
     <value>Ni le fichier Edits.json installé ni sa sauvegarde ne peuvent être lus</value>
   </data>
   <data name="UnreadableNotWritten" xml:space="preserve">
-    <value>Ni le fichier Edits.json installé ni sa sauvegarde ne peuvent être lus, donc rien n'est écrit qui les remplacerait</value>
+    <value>Impossible de lire l'Edits.json installé ou sa sauvegarde. Aucun fichier n'a été écrit, pour éviter de les remplacer.</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Edits.json, fusionné avec celui qui est installé ; il remplace ce fichier une fois installé.</value>
+    <value>Un Edits.json qui inclut le contenu du fichier installé et le remplace une fois installé.</value>
   </data>
 </root>

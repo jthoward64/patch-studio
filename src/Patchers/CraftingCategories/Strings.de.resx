@@ -22,7 +22,7 @@
     <value>Kein Abschnitts-Schlüsselwort</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>Nicht angewendet, da kein aktives Plugin diese Namen hat: {0}; CraftingCategories liest sie, wenn ein solches Plugin im Data-Ordner liegt.</value>
+    <value>Nicht angewendet, da kein aktives Plugin einen passenden Namen hat: {0}. CraftingCategories selbst liest auch Dateien für deaktivierte Plugins, die im Data-Ordner liegen.</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>Wo das Herstellungsmenü von SkyUI den Gegenstand auflistet, wenn ein Rezept ihn erzeugt.</value>

@@ -4,13 +4,13 @@
 
 #### Modesty
 
-Dynamic Feminine Female Modesty Animations makes a woman cover herself when her outfit leaves her exposed. Modesty marks covering pieces; No Modesty marks non-covering slot 32, 49 or 52 pieces. No Modesty Top, Bottom and All disable the animations while worn.
+Dynamic Feminine Female Modesty Animations makes a woman cover herself when her outfit leaves her exposed. Modesty marks pieces that cover her; No Modesty marks slot 32, 49 or 52 pieces that do not. No Modesty Top, Bottom and All disable the animations while worn.
 
 Any of: Modesty (needs Modesty\_Keyword.esp), No Modesty (needs Modesty\_Keyword.esp), No Modesty All (needs Modesty\_Keyword.esp), No Modesty Bottom (needs Modesty\_Keyword.esp), No Modesty Top (needs Modesty\_Keyword.esp).
 
 #### Advanced Nudity Detection, female
 
-Advanced Nudity Detection sets a nudity state (such as showing bra, topless or nude) from these, used by modesty, arousal, dialogue and undressing mods. Layers from bottom: underwear, armor, curtains. Each covers those beneath unless it flashes. Use one keyword per part: the plain one covers; see-through ones (T Low, T, T High) show what is under them 30, 50 or 70% of the time by default; No Cover counts as worn but covers nothing. Body (slot 32) pieces with no AND keyword count as covering everything.
+Advanced Nudity Detection uses these keywords to set a nudity state (such as showing bra, topless or nude), which modesty, arousal, dialogue and undressing mods read. The layers, from the skin outward, are underwear, armor and curtains. Each layer covers the ones beneath it unless it flashes. Use one keyword per part. The plain keyword covers the part. The see-through keywords (T Low, T, T High) show what is under them 30, 50 or 70% of the time by default. No Cover counts as worn but covers nothing. Body (slot 32) pieces with no AND keyword count as covering everything.
 
 ##### Top
 
@@ -22,7 +22,7 @@ One of: Chest Curtain (needs Advanced Nudity Detection.esp), Chest Curtain T (ne
 
 ###### Chest Flash Risk
 
-Chance the curtain above slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
+Chance that the curtain over this part slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
 
 One of: Chest Flash Risk Low (needs Advanced Nudity Detection.esp), Chest Flash Risk (needs Advanced Nudity Detection.esp), Chest Flash Risk High (needs Advanced Nudity Detection.esp), Chest Flash Risk Extreme (needs Advanced Nudity Detection.esp), Chest Flash Risk Ultra (needs Advanced Nudity Detection.esp).
 
@@ -58,13 +58,13 @@ One of: Miniskirt (needs Advanced Nudity Detection.esp), Miniskirt T (needs Adva
 
 ###### Pelvic Flash Risk
 
-Chance the curtain above slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
+Chance that the curtain over this part slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
 
 One of: Pelvic Flash Risk Low (needs Advanced Nudity Detection.esp), Pelvic Flash Risk (needs Advanced Nudity Detection.esp), Pelvic Flash Risk High (needs Advanced Nudity Detection.esp), Pelvic Flash Risk Extreme (needs Advanced Nudity Detection.esp), Pelvic Flash Risk Ultra (needs Advanced Nudity Detection.esp).
 
 ###### Ass Flash Risk
 
-Chance the curtain above slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
+Chance that the curtain over this part slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
 
 One of: Ass Flash Risk Low (needs Advanced Nudity Detection.esp), Ass Flash Risk (needs Advanced Nudity Detection.esp), Ass Flash Risk High (needs Advanced Nudity Detection.esp), Ass Flash Risk Extreme (needs Advanced Nudity Detection.esp), Ass Flash Risk Ultra (needs Advanced Nudity Detection.esp).
 
@@ -100,7 +100,7 @@ Any of: Covers All (needs Advanced Nudity Detection.esp), Nearly Naked (needs Ad
 
 #### Advanced Nudity Detection, male
 
-Advanced Nudity Detection male keywords, with the same layers, see-through levels and No Cover as female. Body (slot 32) pieces with no AND keyword count as covering everything.
+Advanced Nudity Detection keywords for men. The layers, see-through levels and No Cover work as they do for women. Body (slot 32) pieces with no AND keyword count as covering everything.
 
 ##### Top
 
@@ -112,7 +112,7 @@ One of: Chest Curtain Male (needs Advanced Nudity Detection.esp), Chest Curtain 
 
 ###### Chest Flash Risk
 
-Chance the curtain above slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
+Chance that the curtain over this part slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
 
 One of: Chest Flash Risk Low Male (needs Advanced Nudity Detection.esp), Chest Flash Risk Male (needs Advanced Nudity Detection.esp), Chest Flash Risk High Male (needs Advanced Nudity Detection.esp), Chest Flash Risk Extreme Male (needs Advanced Nudity Detection.esp), Chest Flash Risk Ultra Male (needs Advanced Nudity Detection.esp).
 
@@ -148,13 +148,13 @@ One of: Miniskirt Male (needs Advanced Nudity Detection.esp), Miniskirt T Male (
 
 ###### Pelvic Flash Risk
 
-Chance the curtain above slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
+Chance that the curtain over this part slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
 
 One of: Pelvic Flash Risk Low Male (needs Advanced Nudity Detection.esp), Pelvic Flash Risk Male (needs Advanced Nudity Detection.esp), Pelvic Flash Risk High Male (needs Advanced Nudity Detection.esp), Pelvic Flash Risk Extreme Male (needs Advanced Nudity Detection.esp), Pelvic Flash Risk Ultra Male (needs Advanced Nudity Detection.esp).
 
 ###### Ass Flash Risk
 
-Chance the curtain above slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
+Chance that the curtain over this part slips and shows what is under it. Defaults: 20% Low, 35% plain, 50% High, 65% Extreme, 80% Ultra; 55 to 95% for see-through curtains. Running and sprinting increase it.
 
 One of: Ass Flash Risk Low Male (needs Advanced Nudity Detection.esp), Ass Flash Risk Male (needs Advanced Nudity Detection.esp), Ass Flash Risk High Male (needs Advanced Nudity Detection.esp), Ass Flash Risk Extreme Male (needs Advanced Nudity Detection.esp), Ass Flash Risk Ultra Male (needs Advanced Nudity Detection.esp).
 
@@ -190,7 +190,7 @@ Any of: Covers All Male (needs Advanced Nudity Detection.esp), Nearly Naked Male
 
 #### Outfit Recognition Framework
 
-Outfit Recognition Framework selects NPC comments on your outfit by these keywords. Add them to the main body piece, not boots, gloves or jewelry. More keywords give more varied comments. It also uses some AND, SexLab Aroused and TNG keywords.
+Outfit Recognition Framework uses these keywords to choose what NPCs say about your outfit. Add them to the main body piece, not boots, gloves or jewelry. More keywords give more varied comments. The framework also uses some AND, SexLab Aroused and TNG keywords.
 
 ##### Color
 
@@ -236,7 +236,7 @@ Any of: Ignore (needs Outfit Recognition Framework.esp).
 
 #### SexLab Aroused
 
-Tags used by other mods, such as BaboDialogue, to judge outfits. OSL Aroused uses only Erotic Armor: on a body piece, the wearer counts as naked and arouses onlookers as if nude.
+Tags used by other mods, such as BaboDialogue, to judge outfits. OSL Aroused uses only Erotic Armor: when it is on a body piece, the wearer counts as naked and arouses onlookers as if nude.
 
 ##### Whole body
 

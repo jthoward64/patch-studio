@@ -235,7 +235,7 @@ public sealed class DsdRuntimeLayerTests
 
         Layer(modlist).Problems.ShouldBeEmpty();
         modlist.Binary["SKSE/Plugins/MergeMapper.dll"] = [];
-        Layer(modlist).Problems.Told().ShouldHaveSingleItem().ShouldStartWith("form from an unloaded plugin");
+        Layer(modlist).Problems.Told().ShouldHaveSingleItem().ShouldStartWith("form from a plugin that is not loaded");
     }
 
     [Fact]

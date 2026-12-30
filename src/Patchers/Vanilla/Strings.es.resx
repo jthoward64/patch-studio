@@ -175,7 +175,7 @@
     <value>Enseña un hechizo</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>aprendido de objetos similares: {0} probable</value>
+    <value>{0} probable, según objetos similares</value>
   </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Arma</value>
@@ -214,6 +214,6 @@
     <value>Armadura fría</value>
   </data>
   <data name="MeshShapeDescription" xml:space="preserve">
-    <value>Frío para la armadura de cuerpo que deja los brazos al descubierto</value>
+    <value>Palabra clave de frío para la armadura de cuerpo que deja los brazos al descubierto</value>
   </data>
 </root>

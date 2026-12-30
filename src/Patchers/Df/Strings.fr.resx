@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Descriptions des fiches d'objet depuis les fichiers _DESC.ini : la ligne de l'enregistrement, sinon celle d'un mot-clé qu'il porte</value>
+    <value>Descriptions des fiches d'objet issues des fichiers _DESC.ini, associées d'abord par enregistrement, puis par mot-clé</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>Un _DESC.ini avec les descriptions que Description Framework affiche sur les fiches d'objet</value>

@@ -22,7 +22,7 @@
     <value>Rules</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>Applied in order. Ranges set the low and high values; numbers scale the span. Items need at least two matching rules.</value>
+    <value>Applied in order. A range sets the low and high values; a single number multiplies the difference between them. An item changes only if at least two rules match it.</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>Condition</value>
@@ -46,13 +46,13 @@
     <value>Value</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>Range (such as 7-14) or span multiplier (such as 0.57)</value>
+    <value>Range (such as 7-14), or a number that multiplies the difference between the low and high values (such as 0.57)</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>Else</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>On match, skip the following rules through the next one without Else</value>
+    <value>If this rule matches, skip the rules after it, up to and including the next one without Else</value>
   </data>
   <data name="SettingIgnoreOnePoint" xml:space="preserve">
     <value>Ignore changes of 1 point</value>

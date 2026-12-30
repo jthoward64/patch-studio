@@ -543,7 +543,7 @@ public sealed class RobCoRulesTests
 
         layer.ExpandDeclared(_modlist.Context(gun)).Select(e => e.Change).ShouldBe([new SetField(RecordField.Weight, 3)]);
         layer.ExpandDeclared(_modlist.Context(vest)).ShouldBeEmpty();
-        layer.Problems.Told().ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("no line of its file", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("weapon/a.ini:2", StringComparison.Ordinal) && p.Contains("nothing in this file or in later files and folders is applied", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -560,7 +560,7 @@ public sealed class RobCoRulesTests
         var layer = Layer();
 
         layer.ExpandDeclared(_modlist.Context(raider)).Select(e => e.Change).ShouldBe([Adds(_a)]);
-        layer.Problems.Told().ShouldContain(p => p.Contains("npc/a.ini:2", StringComparison.Ordinal) && p.Contains("no later line or folder applies", StringComparison.Ordinal));
+        layer.Problems.Told().ShouldContain(p => p.Contains("npc/a.ini:2", StringComparison.Ordinal) && p.Contains("later lines, files and folders are not applied", StringComparison.Ordinal));
     }
 
     [Fact]

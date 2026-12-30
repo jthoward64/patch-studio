@@ -28,7 +28,7 @@
     <value>Un .txt junto a cada malla de una armadura con la altura de tacón con la que HHS eleva a quien la lleva</value>
   </data>
   <data name="WriterNoMesh" xml:space="preserve">
-    <value>{0}: cada una de sus mallas la lleva otra armadura o recibe otra altura; no se escribió ningún archivo</value>
+    <value>{0}: no se escribió ningún archivo, porque cada una de sus mallas la usa también una armadura que en esta exportación tiene otra altura o no tiene ninguna</value>
   </data>
   <data name="TraitHeelHeight" xml:space="preserve">
     <value>Altura del tacón</value>
@@ -43,9 +43,9 @@
     <value>Calzado de mujer cuya altura de HHS no encaja con su malla</value>
   </data>
   <data name="ReasonFlat" xml:space="preserve">
-    <value>forma plana; HHS eleva {0}</value>
+    <value>la malla es plana, pero HHS eleva {0} al personaje</value>
   </data>
   <data name="ReasonHeels" xml:space="preserve">
-    <value>tacones con forma de {0} de alto; HHS eleva {1}</value>
+    <value>los tacones de la malla miden {0} de alto, pero HHS eleva {1} al personaje</value>
   </data>
 </root>

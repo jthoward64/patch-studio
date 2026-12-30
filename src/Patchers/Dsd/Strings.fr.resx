@@ -16,10 +16,10 @@
     <value>Noms, descriptions et autres textes des fichiers JSON de DSD installés</value>
   </data>
   <data name="ProblemByteOrderMark" xml:space="preserve">
-    <value>un fichier commençant par une marque d'ordre des octets, dont on ne sait pas si DSD le lit ; ignoré</value>
+    <value>un fichier commençant par une marque d'ordre des octets, sans que l'on sache si DSD peut le lire ; ignoré</value>
   </data>
   <data name="ProblemDebugInfo" xml:space="preserve">
-    <value>EnableDebugInfo place devant chaque texte son FormID d'exécution, qui dépend de l'ordre de chargement ; toutes les lignes sont ignorées</value>
+    <value>EnableDebugInfo est activé, donc DSD place devant chaque texte un FormID d'exécution qui dépend de l'ordre de chargement ; toutes les lignes sont ignorées</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>un form_id dont DSD ne peut lire aucun nombre ; DSD échoue dessus, la ligne est donc ignorée</value>
@@ -28,13 +28,13 @@
     <value>un index trop grand pour tout texte ; ignoré</value>
   </data>
   <data name="ProblemMerged" xml:space="preserve">
-    <value>une forme d'un plugin non chargé, que MergeMapper peut déplacer vers une fusion ; ignorée</value>
+    <value>une forme d'un plugin non chargé, que MergeMapper peut rediriger en jeu ; ignorée</value>
   </data>
   <data name="ProblemQuestLog" xml:space="preserve">
     <value>une entrée de journal de quête, que DSD associe à l'étape actuelle de la quête en jeu ; ignorée</value>
   </data>
   <data name="ProblemUnordered" xml:space="preserve">
-    <value>lignes que DSD garde ensemble pour un même texte et applique sans ordre fixe, comme une écrite avec un index que son type n'utilise pas ; indécis</value>
+    <value>plusieurs lignes modifient le même texte et DSD les applique sans ordre fixe (par exemple, quand elles ont un index que DSD n'utilise pas) ; résultat inconnu</value>
   </data>
   <data name="ProblemUnreadable" xml:space="preserve">
     <value>un fichier qui n'est pas le JSON que lit DSD ({0}) ; DSD l'ignore</value>

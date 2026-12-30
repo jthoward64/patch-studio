@@ -16,7 +16,7 @@
     <value>來自已安裝 _SWAP.ini 檔的放置參照基礎替換、變換與旗標</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
-    <value>指定材質替換的鍵，由遊戲中的基底攜帶，因此不模擬</value>
+    <value>材質替換的鍵，由 BOS 在遊戲中比對；不模擬</value>
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>缺少第二個欄位的行，BOS 會略過不讀，因此予以排除</value>

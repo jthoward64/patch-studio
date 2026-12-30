@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Plages dont SCOURGE tire les statistiques des PNJ, d'après ses filtres YAML et ses jeux de Globals</value>
+    <value>Les plages dans lesquelles SCOURGE tire les statistiques des PNJ, d'après ses filtres YAML et ses jeux de Globals</value>
   </data>
   <data name="ProblemFile" xml:space="preserve">
     <value>un fichier YAML que SCOURGE ne peut pas lire, ou vide ; SCOURGE l'ignore</value>
@@ -37,15 +37,15 @@
     <value>une valeur de genre autre que true ou false ; SCOURGE la lit comme false</value>
   </data>
   <data name="ProblemGenderUndefined" xml:space="preserve">
-    <value>Gender ne donne que Male ou Female ; SCOURGE laisse l'autre indéfini, donc le filtre reste indécis pour lui</value>
+    <value>Gender ne définit que Male ou Female ; SCOURGE laisse l'autre indéfini, donc PatchStudio ne peut pas savoir si le filtre correspond à ce genre</value>
   </data>
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>aucun Global nommé SCOURGE_{0}_ dans l'ordre de chargement ; le filtre ne tire aucune statistique</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Un fichier YAML SCOURGE avec un plugin de ses Globals et un menu MCM, donnant les plages des statistiques des PNJ</value>
+    <value>Un fichier YAML SCOURGE qui fixe les plages des statistiques des PNJ, avec un plugin pour ses Globals et un menu MCM</value>
   </data>
   <data name="WriterOrder" xml:space="preserve">
-    <value>{0} est lu après le fichier écrit, ses filtres l'emportent donc pour les PNJ qu'il cible aussi</value>
+    <value>SCOURGE lit le fichier exporté avant {0}, dont les filtres l'emportent pour les PNJ auxquels les deux fichiers correspondent</value>
   </data>
 </root>

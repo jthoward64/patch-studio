@@ -49,7 +49,7 @@
     <value>ハゲ対策</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle はこのキャラクターの頭装備を外さずに隠す（かつらとして装備する髪のため）</value>
+    <value>Helmet Toggle はこの NPC の頭装備を外さずに隠す。髪がかつらの NPC に使用</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>エンチャントなし</value>

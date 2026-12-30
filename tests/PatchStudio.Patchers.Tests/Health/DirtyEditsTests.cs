@@ -31,9 +31,9 @@ public sealed class DirtyEditsTests
         findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
             (HealthLevel.Warning, "DeletedNavmeshes",
-                "Houses.esp deletes navmeshes of its masters (2), which can break the game where characters use them. Restore them from the plugin that adds them, or use a patch that does; cleaning in xEdit does not cover navmeshes. Records still pointing at them: 1, listed after them."),
+                "Houses.esp deletes navmeshes of its masters (2), which can break the game where characters use them. Restore them from the plugin that adds them, or use a patch that restores them. Cleaning the plugin in xEdit does not restore navmeshes. Records that still point to them: 1, listed after the navmeshes."),
             (HealthLevel.Warning, "DeletedRecords",
-                "Houses.esp deletes records of its masters (1). A deleted record another plugin still uses can break the game; cleaning the plugin in xEdit undeletes and disables placed ones."),
+                "Houses.esp deletes records of its masters (1). If another plugin still uses a deleted record, the game can break. Cleaning the plugin in xEdit restores deleted placed records and disables them instead."),
         ]);
         findings[0].Subjects.ShouldBe([new PluginSubject(Houses), new RecordSubject(Floor, "NavigationMesh"), new RecordSubject(Yard, "NavigationMesh"), Door]);
         findings[1].Subjects.ShouldBe([new PluginSubject(Houses), new RecordSubject(Chair, "PlacedObject")]);
@@ -43,7 +43,7 @@ public sealed class DirtyEditsTests
     public void ANavmeshBroughtBackStaysAmongTheDeletedRecordsAndOneNothingPointsAtSaysNoMore()
     {
         Run(new Dirty([new(Houses, Floor, "NavigationMesh")], [])).ShouldHaveSingleItem().Code.ShouldBe("DeletedRecords");
-        ((PatcherText)Run(new Dirty([new(Houses, Floor, "NavigationMesh")], [new(Houses, Floor, [])])).ShouldHaveSingleItem().Problem).Text.ShouldEndWith("does not cover navmeshes.", Case.Sensitive);
+        ((PatcherText)Run(new Dirty([new(Houses, Floor, "NavigationMesh")], [new(Houses, Floor, [])])).ShouldHaveSingleItem().Problem).Text.ShouldEndWith("does not restore navmeshes.", Case.Sensitive);
     }
 
     private static IReadOnlyList<Finding> Run(Dirty modlist) =>

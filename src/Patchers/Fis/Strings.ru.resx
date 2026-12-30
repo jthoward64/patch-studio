@@ -58,7 +58,7 @@
     <value>Правило Complex Sorter {0} в [{1}]</value>
   </data>
   <data name="ReasonHandsOut" xml:space="preserve">
-    <value>Выдаёт {0}</value>
+    <value>Содержит {0}</value>
   </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>Есть ключевое слово {0}</value>
@@ -73,13 +73,13 @@
     <value>Занимает слоты {0}, показатель брони {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Тег для брони и оружия без тега по правилам Complex Sorter из модов, а иначе по их ключевым словам, слотам и показателю брони</value>
+    <value>Ставит теги броне и оружию без тегов по правилам Complex Sorter из модов. Если для предмета нет правила, тег выбирается по ключевым словам, слотам и показателю брони</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Предлагаемые теги FIS</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>Называет предмет «[...] {0} ...», чтобы FallUI нарисовал {1} мелко поверх значка его первого тега.</value>
+    <value>Название предмета: «[...] {0} ...». FallUI рисует маленький значок {1} поверх значка первого тега.</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0}, второй</value>
@@ -115,7 +115,7 @@
     <value>Использовать собственные правила PatchStudio</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Где ни одно правило Complex Sorter не ставит тег предмету, ставить его по слотам, ключевым словам и рейтингу брони, пунктам меню ставить тег устройства, а еде и разному по тому, в чём модель похожих предметов уверена хотя бы на 80 %</value>
+    <value>Ставить теги предметам, для которых нет правила Complex Sorter. Броня и оружие получают теги по слотам, ключевым словам и показателю брони, а пункты меню - как устройства. Еда и разное получают тег похожих предметов, если он верен с вероятностью не ниже 80 %</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} из Complex Sorter даёт записи это ключевое слово</value>
@@ -154,7 +154,7 @@
     <value>Правило именования для оружия без него</value>
   </data>
   <data name="SettingEcoNamingDescription" xml:space="preserve">
-    <value>Общее правило именования экземпляров ECO, чтобы его метки показывались в названии предмета</value>
+    <value>Общее правило именования экземпляров из ECO, которое показывает его теги в названиях предметов</value>
   </data>
   <data name="MoveRecipesName" xml:space="preserve">
     <value>Рецепты, перенесённые на верстаки</value>

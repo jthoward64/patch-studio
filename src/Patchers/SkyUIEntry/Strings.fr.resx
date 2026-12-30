@@ -40,13 +40,13 @@
     <value>Catégorie de poids</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}, le premier dans l'ordre de SkyUI</value>
+    <value>{0}, le premier emplacement de l'armure dans l'ordre de SkyUI</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>Icône de SkyUI pour {0}</value>
   </data>
   <data name="IconForWeaponType" xml:space="preserve">
-    <value>Icône de SkyUI pour son type d'arme</value>
+    <value>Icône de SkyUI pour ce type d'arme</value>
   </data>
   <data name="ItemIcons" xml:space="preserve">
     <value>Icônes d'objets de SkyUI</value>
@@ -82,7 +82,7 @@
     <value>Emplacement {0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}, que SkyUI ne nomme pas</value>
+    <value>{0}, pour lequel SkyUI n'a pas de nom</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>Identifiant de forme de base {0} (armure de seigneur vampire)</value>

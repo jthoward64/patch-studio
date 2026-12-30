@@ -61,7 +61,7 @@
     <value>Множитель</value>
   </data>
   <data name="ColumnMultiplierDescription" xml:space="preserve">
-    <value>На что умножается стоимость, когда правило совпадает, например 2.5</value>
+    <value>Умножает стоимость предмета, если правило подошло, например на 2.5</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
     <value>Не трогать собственные предметы игры</value>

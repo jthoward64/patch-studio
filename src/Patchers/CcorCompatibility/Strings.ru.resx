@@ -16,6 +16,6 @@
     <value>Добавить условия CCOR</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Привязывает рецепты других модов в кузнице, плавильне и на дубильном станке к переключателям категорий, стилей, материалов, обучения и модов Complete Crafting Overhaul Remastered через его глобальные переменные, как рецепты самого CCOR, для совместимости с CCOR. Нужен загруженный CCOR. Перенесено из скрипта xEdit Compatibility из CCOR от matortheeternal, kryptopyr и danielleonyett.</value>
+    <value>Рецепты других модов для кузницы, плавильни и дубильного станка начинают учитывать переключатели категорий, стилей, материалов, обучения и модов из Complete Crafting Overhaul Remastered. Для этого используются его глобальные переменные. Требуется CCOR. Перенесено из скрипта xEdit Compatibility из CCOR от matortheeternal, kryptopyr и danielleonyett.</value>
   </data>
 </root>

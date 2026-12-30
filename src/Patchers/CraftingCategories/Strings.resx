@@ -22,7 +22,7 @@
     <value>No section keyword</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>Not applied, no active plugin with these names: {0}. CraftingCategories reads them if the plugin is in the data folder.</value>
+    <value>Not applied, because no active plugin has a matching name: {0}. CraftingCategories itself also reads files for disabled plugins that are in the data folder.</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>Item's location in SkyUI's crafting menu.</value>

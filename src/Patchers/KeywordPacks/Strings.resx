@@ -49,7 +49,7 @@
     <value>Baldness workaround</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle hides headgear instead of unequipping it; for hair worn as a wig</value>
+    <value>Helmet Toggle hides this NPC's headgear instead of unequipping it. Use for NPCs whose hair is a wig</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Not enchanted</value>
@@ -103,7 +103,7 @@
     <value>Object Categorization Framework item categories, used as conditions by other mods. No in-game effect on their own.</value>
   </data>
   <data name="HelpWaccf" xml:space="preserve">
-    <value>Weapons Armor Clothing &amp; Clutter Fixes keywords for materials, matching sets and perks. An item takes one Perk Fists level (fist damage) and one Protective Clothing level (clothing armor rating).</value>
+    <value>Weapons Armor Clothing &amp; Clutter Fixes keywords for materials, matching sets and perks. Give an item only one Perk Fists level (fist damage) and one Protective Clothing level (clothing armor rating).</value>
   </data>
   <data name="HelpSexLab" xml:space="preserve">
     <value>SexLab does not remove No Strip items when undressing actors for a scene. Use for wigs, ears and tails.</value>
@@ -115,16 +115,16 @@
     <value>Inventory Injector icons. Use the plain keyword for clothing and jewelry, or the Light or Heavy keyword matching the armor's weight class.</value>
   </data>
   <data name="HelpHelmetToggle" xml:space="preserve">
-    <value>Helmet Toggle 2 unequips and re-equips headgear by situation (combat, interiors, weather, dialogue) for the player, followers and NPCs. Its settings handle hoods, masks and helmets separately by these keywords. Armor Helmet items with neither hood nor mask keywords count as helmets. Ignore Headgear keeps an item equipped, like circlets.</value>
+    <value>Helmet Toggle 2 unequips and re-equips headgear by situation (combat, interiors, weather, dialogue) for the player, followers and NPCs. It uses these keywords to tell hoods, masks and helmets apart, and has separate settings for each. Armor Helmet items with no hood or mask keyword count as helmets. Ignore Headgear keeps an item equipped, like circlets.</value>
   </data>
   <data name="HelpWeaponTypes" xml:space="preserve">
-    <value>Used by mods and animation replacers to treat a weapon as a katana, spear, rapier and so on. Keep the vanilla type keyword: vanilla weapon perks check only those.</value>
+    <value>Used by mods and animation replacers to treat a weapon as a katana, spear, rapier and so on. Keep the vanilla type keyword too, because vanilla weapon perks check only vanilla keywords.</value>
   </data>
   <data name="HelpShieldTypes" xml:space="preserve">
     <value>Used by mods and animation replacers to treat a shield as large, a buckler and so on.</value>
   </data>
   <data name="HelpEatingAnimations" xml:space="preserve">
-    <value>Eating Animations and Sounds animation and sound played when the item is eaten. One per item.</value>
+    <value>Selects the animation and sound that Eating Animations and Sounds plays when the item is eaten. Use one per item.</value>
   </data>
   <data name="HelpDlh" xml:space="preserve">
     <value>Selects the Dynamic Looting and Harvesting animation for harvesting the plant.</value>
@@ -136,6 +136,6 @@
     <value>Selects the Immersive Interactions eating animation by ingredient size. If an ingredient has several, the first listed applies.</value>
   </data>
   <data name="HelpIaf" xml:space="preserve">
-    <value>Immersive Animation Framework animations played when the item is used.</value>
+    <value>Selects the animations that Immersive Animation Framework plays when the item is used.</value>
   </data>
 </root>

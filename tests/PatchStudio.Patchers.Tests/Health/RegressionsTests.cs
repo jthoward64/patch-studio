@@ -33,9 +33,9 @@ public sealed class RegressionsTests
         result.Text.ShouldBe("Some plugins revert earlier plugins' changes.");
         result.Findings.Select(f => (f.Code, ((PatcherText)f.Problem).Text, f.Action)).ShouldBe(
         [
-            ("FieldsRegressed", "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (2): Music, Public area, Regions. A Restored Fields layer restores them.",
+            ("FieldsRegressed", "Patch.esp overrides records and reverts earlier plugins' changes by putting back the base game's values (2): Music, Public area, Regions. A Restored Fields layer restores the changes.",
                 new AddGeneratedLayer(GeneratorKind.RestoredFields)),
-            ("FieldsRegressed", "Other.esp overrides records and reverts earlier plugins' changes to the base game's values (1): SomethingNew. A Restored Fields layer restores them.",
+            ("FieldsRegressed", "Other.esp overrides records and reverts earlier plugins' changes by putting back the base game's values (1): SomethingNew. A Restored Fields layer restores the changes.",
                 new AddGeneratedLayer(GeneratorKind.RestoredFields)),
         ]);
         result.Findings[0].Subjects.ShouldBe([new PluginSubject(Patch), new RecordSubject(new FormKey(Base, 0x10), "Cell"), new RecordSubject(new FormKey(Base, 0x11), "Cell")]);
@@ -54,8 +54,8 @@ public sealed class RegressionsTests
 
         result.Findings.Select(f => (f.Level, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
-            (HealthLevel.Warning, "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (1): Music. A Restored Fields layer restores them."),
-            (HealthLevel.Info, "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (1): Regions. A Restored Fields layer restores them."),
+            (HealthLevel.Warning, "Patch.esp overrides records and reverts earlier plugins' changes by putting back the base game's values (1): Music. A Restored Fields layer restores the changes."),
+            (HealthLevel.Info, "Patch.esp overrides records and reverts earlier plugins' changes by putting back the base game's values (1): Regions. A Restored Fields layer restores the changes."),
         ]);
         Run([new(new FormKey(Base, 0x10), "Cell", Patch, [new("Regions", "Regions", Other, Tagged: false)])], null).Level.ShouldBe(HealthLevel.Info);
     }
@@ -67,7 +67,7 @@ public sealed class RegressionsTests
         var result = Run([new(new FormKey(Base, 0x10), "Cell", Patch, [.. fields.Select(f => new RegressedField(f, f, Lower))])], null);
 
         ((PatcherText)result.Findings.Single().Problem).Text.ShouldBe(
-            "Patch.esp overrides records and reverts earlier plugins' changes to the base game's values (1): Music, Regions, Water, Lighting, Location and 2 more. A Restored Fields layer restores them.");
+            "Patch.esp overrides records and reverts earlier plugins' changes by putting back the base game's values (1): Music, Regions, Water, Lighting, Location and 2 more. A Restored Fields layer restores the changes.");
     }
 
     [Fact]

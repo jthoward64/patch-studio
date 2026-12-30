@@ -13,16 +13,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ByFormId" xml:space="preserve">
-    <value>Seine Form ID</value>
+    <value>Anhand der Form ID zugeordnet</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, das erste Schlüsselwort mit Symbol in der Reihenfolge von Wheeler</value>
+    <value>Zugeordnet über {0}, das erste Schlüsselwort des Gegenstands in der Reihenfolge von Wheeler, das ein Symbol hat</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Kein eigenes Symbol passt</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>Eigenes Symbol von Wheeler für seinen Typ</value>
+    <value>Standardsymbol von Wheeler für diesen Gegenstandstyp</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>Das Symbol, das das Rad von Wheeler für den Gegenstand zeigt, aus losen Dateien in {0}.</value>

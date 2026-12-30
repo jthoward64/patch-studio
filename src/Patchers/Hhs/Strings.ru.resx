@@ -28,7 +28,7 @@
     <value>Файл .txt рядом с каждым мешем брони с высотой каблука, на которую HHS поднимает носящего</value>
   </data>
   <data name="WriterNoMesh" xml:space="preserve">
-    <value>{0}: каждый её меш носит другая броня или получает другую высоту; файл не записан</value>
+    <value>{0}: файл не записан, потому что каждый меш этой брони используется в этом экспорте и другой бронёй, у которой другая высота или её нет</value>
   </data>
   <data name="TraitHeelHeight" xml:space="preserve">
     <value>Высота каблука</value>
@@ -43,9 +43,9 @@
     <value>Женская обувь, высота HHS которой не подходит к её мешу</value>
   </data>
   <data name="ReasonFlat" xml:space="preserve">
-    <value>форма плоская; HHS поднимает на {0}</value>
+    <value>меш плоский, но HHS поднимает персонажа на {0}</value>
   </data>
   <data name="ReasonHeels" xml:space="preserve">
-    <value>форма каблуков высотой {0}; HHS поднимает на {1}</value>
+    <value>высота каблуков в меше {0}, но HHS поднимает персонажа на {1}</value>
   </data>
 </root>

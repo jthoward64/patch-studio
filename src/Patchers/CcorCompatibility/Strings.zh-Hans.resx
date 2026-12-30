@@ -16,6 +16,6 @@
     <value>添加 CCOR 条件</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>通过 Complete Crafting Overhaul Remastered 的全局变量，把其他模组在锻造炉、熔炉和制革架上的配方绑定到其类别、风格、材料、学习和模组开关，与 CCOR 自己的配方一样，以兼容 CCOR。需要加载 CCOR。移植自 matortheeternal、kryptopyr 与 danielleonyett 的 CCOR xEdit 脚本 Compatibility。</value>
+    <value>让其他模组的锻造炉、熔炉和制革架配方遵循 Complete Crafting Overhaul Remastered 的类别、风格、材料、学习和模组开关，通过其全局变量实现。需要 CCOR。移植自 matortheeternal、kryptopyr 与 danielleonyett 的 CCOR xEdit 脚本 Compatibility。</value>
   </data>
 </root>

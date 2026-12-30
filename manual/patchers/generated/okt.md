@@ -2,4 +2,4 @@
 
 ### Rule Files
 
-Writes: Edits.json merged with the installed file; replaces it when installed.
+Writes: An Edits.json that includes the contents of the installed file and replaces it when installed.

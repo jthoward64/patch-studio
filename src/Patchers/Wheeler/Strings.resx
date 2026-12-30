@@ -13,16 +13,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ByFormId" xml:space="preserve">
-    <value>Its form ID</value>
+    <value>Matched by form ID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, first keyword with an icon in Wheeler's order</value>
+    <value>Matched by {0}, the item's first keyword in Wheeler's order that has an icon</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>No matching custom icon</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>Wheeler's default icon for the type</value>
+    <value>Wheeler's default icon for this item type</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>Item icon on Wheeler's wheel, from loose files in {0}.</value>

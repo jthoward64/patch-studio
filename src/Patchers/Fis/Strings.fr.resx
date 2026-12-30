@@ -58,7 +58,7 @@
     <value>Règle de Complex Sorter {0} dans [{1}]</value>
   </data>
   <data name="ReasonHandsOut" xml:space="preserve">
-    <value>Donne {0}</value>
+    <value>Contient {0}</value>
   </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>A le mot-clé {0}</value>
@@ -73,13 +73,13 @@
     <value>Occupe les emplacements {0}, indice d'armure {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Une étiquette pour les armures et armes sans étiquette, d'après les règles Complex Sorter fournies par les mods, sinon d'après leurs mots-clés, emplacements et indice d'armure</value>
+    <value>Étiquette les armures et armes sans étiquette d'après les règles Complex Sorter des mods. Les objets sans règle sont étiquetés d'après leurs mots-clés, leurs emplacements et leur indice d'armure</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>Étiquettes FIS suggérées</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>Nomme l'objet « [...] {0} ... » pour que FallUI affiche {1} en petit sur l'icône de sa première étiquette.</value>
+    <value>Nom d'objet « [...] {0} ... ». FallUI affiche une petite icône {1} sur l'icône de la première étiquette.</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0} en second</value>
@@ -115,7 +115,7 @@
     <value>Utiliser les règles propres à PatchStudio</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>Là où aucune règle de Complex Sorter n'étiquette un objet, l'étiqueter d'après ses emplacements, ses mots-clés et sa valeur d'armure, les éléments de menu comme appareils, et la nourriture et les objets divers d'après ce dont un modèle d'objets similaires est sûr à au moins 80 %</value>
+    <value>Étiqueter les objets qui n'ont pas de règle Complex Sorter. Les armures et armes le sont d'après leurs emplacements, leurs mots-clés et leur indice d'armure, et les éléments de menu comme appareils. La nourriture et les objets divers reçoivent l'étiquette d'objets similaires quand elle a au moins 80 % de chances d'être correcte</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>{0} de Complex Sorter donne ce mot-clé à l'enregistrement</value>
@@ -496,7 +496,7 @@
     <value>Drapeaux</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>appris d'objets similaires : {0} probable</value>
+    <value>probable à {0}, d'après des objets similaires</value>
   </data>
   <data name="ReasonMenuItem" xml:space="preserve">
     <value>Un élément de menu : ni valeur, ni poids, ni mots-clés</value>

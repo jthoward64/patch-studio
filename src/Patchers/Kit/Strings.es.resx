@@ -40,16 +40,16 @@
     <value>traducido de forma distinta por {0}, que los plugins de SKSE leen por sí mismos en un orden que aquí no se conoce</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>filtros que PatchStudio no evalúa ({0}), así que la línea no coincide con ningún registro que dependa de ellos</value>
+    <value>filtros no compatibles ({0}); la línea no se aplica a los registros cuyo resultado depende de ellos</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
     <value>acciones que PatchStudio no aplica ({0})</value>
   </data>
   <data name="WriterSwitchOff" xml:space="preserve">
-    <value>{0}: {1} no está activado en {2}, por lo que {3} omite esta carpeta</value>
+    <value>{0}: {3} omite esta carpeta, porque {1} está desactivado en {2}</value>
   </data>
   <data name="WriterFeatureOff" xml:space="preserve">
-    <value>{0}: [Features] {1} no está activado en {2}, por lo que {3} no aplica esta carpeta</value>
+    <value>{0}: {3} no aplica esta carpeta, porque [Features] {1} está desactivado en {2}</value>
   </data>
   <data name="ReasonAlso" xml:space="preserve">
     <value>{0} (también: {1})</value>
@@ -358,7 +358,7 @@
     <value>Fallout 4</value>
   </data>
   <data name="MeshShapeLearned" xml:space="preserve">
-    <value>aprendido de atuendos etiquetados: {0} probable</value>
+    <value>{0} probable, según atuendos etiquetados</value>
   </data>
   <data name="TypeMeshShape" xml:space="preserve">
     <value>Forma de la malla</value>

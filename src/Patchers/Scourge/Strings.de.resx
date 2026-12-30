@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>Bereiche, aus denen SCOURGE die Werte von NPCs würfelt, nach seinen YAML-Filtern und Global-Sätzen</value>
+    <value>Die Bereiche, aus denen SCOURGE die Werte von NPCs würfelt, aus seinen YAML-Filtern und Global-Sätzen</value>
   </data>
   <data name="ProblemFile" xml:space="preserve">
     <value>eine YAML-Datei, die SCOURGE nicht lesen kann oder die leer ist; SCOURGE überspringt sie</value>
@@ -37,15 +37,15 @@
     <value>ein Geschlechtswert außer true oder false; SCOURGE liest ihn als false</value>
   </data>
   <data name="ProblemGenderUndefined" xml:space="preserve">
-    <value>Gender nennt nur eines von Male und Female; SCOURGE lässt das andere undefiniert, daher bleibt der Filter dafür unentschieden</value>
+    <value>Gender legt nur eines von Male und Female fest; SCOURGE lässt das andere undefiniert, daher kann PatchStudio nicht erkennen, ob der Filter auf dieses Geschlecht passt</value>
   </data>
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>keine Globals namens SCOURGE_{0}_ in der Ladereihenfolge; der Filter würfelt keinen Wert</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Eine SCOURGE-YAML-Datei mit einem Plugin ihrer Globals und einem MCM-Menü, die die Wertebereiche der NPC-Werte festlegt</value>
+    <value>Eine SCOURGE-YAML-Datei, die die Wertebereiche von NPCs festlegt, mit einem Plugin für ihre Globals und einem MCM-Menü</value>
   </data>
   <data name="WriterOrder" xml:space="preserve">
-    <value>{0} wird nach der geschriebenen Datei gelesen, daher gelten seine Filter für die NPCs, die er ebenfalls trifft</value>
+    <value>SCOURGE liest die exportierte Datei vor {0}; bei NPCs, auf die beide Dateien passen, gelten daher die Filter von {0}</value>
   </data>
 </root>

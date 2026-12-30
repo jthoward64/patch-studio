@@ -22,7 +22,7 @@
     <value>Reglas</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>Se leen en orden: un rango fija el valor mínimo y máximo, un número escala el intervalo. Un objeto necesita al menos dos reglas que coincidan.</value>
+    <value>Se aplican en orden. Un rango fija los valores mínimo y máximo; un número solo multiplica la diferencia entre ellos. Un objeto cambia solo si coinciden con él al menos dos reglas.</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>Condición</value>
@@ -46,13 +46,13 @@
     <value>Valor</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>Un rango como 7-14, o un número como 0.57 que escala el intervalo</value>
+    <value>Un rango (como 7-14) o un número que multiplica la diferencia entre los valores mínimo y máximo (como 0.57)</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>Si no</value>
   </data>
   <data name="ColumnElseDescription" xml:space="preserve">
-    <value>Si esta regla coincide, se omiten las siguientes hasta la próxima sin Si no, incluida</value>
+    <value>Si esta regla coincide, se omiten las reglas siguientes hasta la primera sin «Si no», incluida</value>
   </data>
   <data name="SettingIgnoreOnePoint" xml:space="preserve">
     <value>Ignorar cambios de 1 punto</value>

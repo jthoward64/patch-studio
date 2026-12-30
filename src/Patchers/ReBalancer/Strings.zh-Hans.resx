@@ -22,7 +22,7 @@
     <value>规则</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>按顺序读取：范围设定最低值和最高值，数字缩放其跨度。物品至少需要匹配两条规则。</value>
+    <value>按顺序应用。范围设定最低值和最高值；单个数字则乘以两者之差。只有至少两条规则匹配时，物品才会更改。</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>条件</value>
@@ -46,7 +46,7 @@
     <value>值</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>如 7-14 的范围，或如 0.57 的缩放跨度的数字</value>
+    <value>范围（如 7-14），或用于乘以最低值与最高值之差的数字（如 0.57）</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>否则</value>

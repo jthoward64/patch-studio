@@ -47,7 +47,7 @@ public sealed class StatRangeCardTests
             var scale = card.StatRanges.Single(s => s.Stat == NpcStat.Scale);
 
             health.InGame.ShouldBe("In game: 60 to 135.75, bias 0.65 (SCOURGE/Raiders.yaml:1)");
-            health.InGameTip.ShouldBe("Includes the range's multiplier, 1.25, and the framework's for every NPC, 1.2");
+            health.InGameTip.ShouldBe("Includes this range's multiplier (1.25) and the framework's multiplier for every NPC (1.2)");
             (scale.InGame, scale.InGameTip).ShouldBe((null, null));
             (health.Min, health.Max, scale.Min, scale.Max).ShouldBe(("", "", "", ""));
             (scale.Min, scale.Max) = ("0.75", "1.25");

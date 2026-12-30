@@ -19,9 +19,9 @@
     <value>Archivos INI que RobCo Patcher aplica en el juego, una carpeta por tipo de registro</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
-    <value>un número que RobCo Patcher no puede leer, lo que lo detiene aquí: no se aplica ninguna línea ni carpeta posterior</value>
+    <value>RobCo Patcher no puede leer un número y se detiene aquí; no se aplican las líneas, los archivos ni las carpetas posteriores</value>
   </data>
   <data name="UnreadableNumberInFile" xml:space="preserve">
-    <value>un número que RobCo Patcher no puede leer, lo que lo detiene aquí: no se aplica ninguna línea de su archivo ni ningún archivo o carpeta posterior</value>
+    <value>RobCo Patcher no puede leer un número y se detiene; no se aplica nada de este archivo ni de los archivos y carpetas posteriores</value>
   </data>
 </root>

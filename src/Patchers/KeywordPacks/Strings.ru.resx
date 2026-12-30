@@ -49,7 +49,7 @@
     <value>Обход облысения</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle скрывает головной убор этого персонажа, а не снимает его, для волос, надетых как парик</value>
+    <value>Helmet Toggle скрывает головной убор этого NPC, а не снимает его. Используйте для NPC, у которых вместо волос парик</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Не зачарован</value>

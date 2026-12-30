@@ -27,7 +27,7 @@ public sealed class ExtenderAndFrameworksTests
 
         var stale = Extender(new Installed([.. plugins, "SKSE/Plugins/versionlib-1-6-1170-0.bin"], ["SkyrimSE.exe", "skse64_loader.exe", "skse64_1_6_640.dll"], Game));
         ((PatcherText)stale.Findings.ShouldHaveSingleItem().Problem).Text.ShouldBe(
-            "SKSE for game version 1.6.1170 is not installed: the game folder needs skse64_1_6_1170.dll, and has skse64_1_6_640.dll. Plugins built for SKSE do not load until it matches.");
+            "SKSE for game version 1.6.1170 is not installed: the game folder needs skse64_1_6_1170.dll, but has skse64_1_6_640.dll. Plugins built for SKSE do not load until you install the version that matches the game.");
 
         var noLibrary = Extender(new Installed(plugins, ["skse64_loader.exe", "skse64_1_6_1170.dll"], Game));
         ((PatcherText)noLibrary.Findings.ShouldHaveSingleItem().Problem).Text.ShouldBe(
@@ -57,8 +57,8 @@ public sealed class ExtenderAndFrameworksTests
         Loads(new ExtenderPlugin("Bare.dll", Machine.Amd64, before, false, null)).ShouldBe("loads");
         Loads(Skse(0, 0, [new(1, 6, 640, 0), new(1, 6, 640, 2)])).ShouldBe(
             "DllGameVersion: Old.dll is built for game versions 1.6.640, not 1.6.1170, so SKSE does not load it.");
-        Loads(Skse(1, 0, [])).ShouldBe("DllOlderStructures: Old.dll is built for the game's structures before version 1.6.629, so SKSE does not load it on 1.6.1170.");
-        Loads(Skse(5, 0, []), early).ShouldBe("DllNewerStructures: Old.dll is built for the game's structures from version 1.6.629, so SKSE does not load it on 1.6.353.");
+        Loads(Skse(1, 0, [])).ShouldBe("DllOlderStructures: Old.dll is built for the game's data structures from before version 1.6.629, so SKSE does not load it on game version 1.6.1170.");
+        Loads(Skse(5, 0, []), early).ShouldBe("DllNewerStructures: Old.dll is built for the game's data structures from version 1.6.629 and later, so SKSE does not load it on game version 1.6.353.");
         Loads(Skse(5, 0, [], machine: Machine.I386)).ShouldBe("DllThirtyTwoBit: Old.dll is a 32-bit DLL, which SKSE cannot load.");
         Loads(new ExtenderPlugin("Old.dll", Machine.Amd64, before, false, null), se).ShouldBe(
             "DllGameVersion: Old.dll is not built for game version 1.5.97, so SKSE does not load it.");
@@ -66,7 +66,7 @@ public sealed class ExtenderAndFrameworksTests
         Loads(Skse(5, 0, [], built: before), future).ShouldStartWith("DllGameVersion:", Case.Sensitive);
         Loads(Skse(5, 0, [], built: after), future).ShouldBe("loads");
         Loads(Skse(5, 2, [], new(2, 2, 7, 0)), extender: new(2, 2, 6, 0)).ShouldBe(
-            "DllExtenderTooOld: Old.dll needs SKSE 2.2.7 or later, and SKSE 2.2.6 is installed, so SKSE does not load it.");
+            "DllExtenderTooOld: Old.dll needs SKSE 2.2.7 or later, but SKSE 2.2.6 is installed, so SKSE does not load it.");
         Loads(Skse(5, 2, [], new(2, 2, 6, 0)), extender: new(2, 2, 6, 0)).ShouldBe("loads");
 
         Version fallout4 = new(1, 11, 191, 0);
@@ -91,7 +91,7 @@ public sealed class ExtenderAndFrameworksTests
         var found = Frameworks(new Installed(["SKSE/Plugins/po3_SpellPerkItemDistributor.dll", "SKSE/Plugins/po3_BaseObjectSwapper.dll"], [], Game, [kid, spid, bos]));
 
         found.Findings.Select(f => (f.Code, f.Subjects.Count, ((PatcherText)f.Problem).Text)).ShouldBe([
-            ("RulesWithoutFramework", 2, "Keyword Item Distributor rules are installed (3), but SKSE/Plugins/po3_KeywordItemDistributor.dll is not, so the game never applies them."),
+            ("RulesWithoutFramework", 2, "Keyword Item Distributor rules are installed (3) but have no effect, because SKSE/Plugins/po3_KeywordItemDistributor.dll is not installed."),
             ("FrameworkUnused", 1, "Spell Perk Item Distributor is installed (SKSE/Plugins/po3_SpellPerkItemDistributor.dll), but no rules are installed for it, so it does nothing.")]);
         Frameworks(new Installed(["SKSE/Plugins/po3_BaseObjectSwapper.dll"], [], Game, [bos])).Findings.ShouldBeEmpty();
     }

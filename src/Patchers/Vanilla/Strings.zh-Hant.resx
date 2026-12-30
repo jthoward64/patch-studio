@@ -178,7 +178,7 @@
     <value>教授一個法術</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>從相似物品學習：可能性 {0}</value>
+    <value>可能性 {0}，根據相似物品判斷</value>
   </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>武器</value>
@@ -214,6 +214,6 @@
     <value>寒冷護甲</value>
   </data>
   <data name="MeshShapeDescription" xml:space="preserve">
-    <value>為露出手臂的身體護甲加上寒冷關鍵字</value>
+    <value>用於露出手臂的身體護甲的寒冷關鍵字</value>
   </data>
 </root>

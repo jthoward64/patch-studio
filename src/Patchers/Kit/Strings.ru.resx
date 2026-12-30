@@ -40,16 +40,16 @@
     <value>переведено по-разному в {0}, которые plugin SKSE читают сами в порядке, неизвестном здесь</value>
   </data>
   <data name="RuleFilters" xml:space="preserve">
-    <value>фильтры, которые PatchStudio не вычисляет ({0}), поэтому строка не подходит ни к одной зависящей от них записи</value>
+    <value>неподдерживаемые фильтры ({0}); строка не применяется к записям, для которых от них зависит результат</value>
   </data>
   <data name="RuleActions" xml:space="preserve">
     <value>действия, которые PatchStudio не применяет ({0})</value>
   </data>
   <data name="WriterSwitchOff" xml:space="preserve">
-    <value>{0}: {1} не включён в {2}, поэтому {3} пропускает эту папку</value>
+    <value>{0}: {3} пропускает эту папку, потому что {1} отключён в {2}</value>
   </data>
   <data name="WriterFeatureOff" xml:space="preserve">
-    <value>{0}: [Features] {1} не включён в {2}, поэтому {3} не применяет эту папку</value>
+    <value>{0}: {3} не применяет эту папку, потому что [Features] {1} отключён в {2}</value>
   </data>
   <data name="ReasonAlso" xml:space="preserve">
     <value>{0} (также: {1})</value>
@@ -358,7 +358,7 @@
     <value>Fallout 4</value>
   </data>
   <data name="MeshShapeLearned" xml:space="preserve">
-    <value>по размеченным нарядам: вероятность {0}</value>
+    <value>вероятность {0}, судя по размеченным нарядам</value>
   </data>
   <data name="TypeMeshShape" xml:space="preserve">
     <value>Форма меша</value>

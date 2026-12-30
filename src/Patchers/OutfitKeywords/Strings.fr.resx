@@ -106,13 +106,13 @@
     <value>Style</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>*Supprimé dans AND 4* Ne déclenche pas d'analyse AND à l'équipement ou au retrait</value>
+    <value>*Supprimé dans AND 4* Équiper ou retirer cet objet ne déclenche pas d'analyse AND</value>
   </data>
   <data name="NoteClothingUnderwear" xml:space="preserve">
-    <value>Marque l'objet comme sous-vêtement : sans pièce de corps portée, PASH lit ses mots-clés UW. PASH ne le voit que si un plugin définit le mot-clé.</value>
+    <value>Sous-vêtement. Si un plugin définit ce mot-clé, PASH lit les mots-clés UW de l'objet quand aucune pièce de corps n'est portée.</value>
   </data>
   <data name="NoteAndNearlyNaked" xml:space="preserve">
-    <value>Ne couvre presque rien : empêche seulement de compter comme entièrement nu.</value>
+    <value>Ne couvre presque rien, mais le personnage ne compte pas comme entièrement nu.</value>
   </data>
   <data name="NoteAndChestCurtain" xml:space="preserve">
     <value>Tissu de poitrine qui peut glisser (SMP). Sans mot-clé de risque à la poitrine, il compte toujours comme dévoilé.</value>

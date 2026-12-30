@@ -13,10 +13,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>SCOURGE 按其 YAML 筛选器和 Global 组随机 NPC 属性的范围</value>
+    <value>SCOURGE 随机生成 NPC 属性时使用的范围，来自其 YAML 筛选器和 Global 组</value>
   </data>
   <data name="ProblemFile" xml:space="preserve">
-    <value>SCOURGE 无法读取或为空的 YAML 文件；SCOURGE 会跳过它</value>
+    <value>为空或 SCOURGE 无法读取的 YAML 文件；SCOURGE 会跳过它</value>
   </data>
   <data name="ProblemFilter" xml:space="preserve">
     <value>SCOURGE 无法读取的筛选器；已略过</value>
@@ -28,7 +28,7 @@
     <value>SCOURGE 无法读取的 FormID；条目已略过</value>
   </data>
   <data name="ProblemNotFound" xml:space="preserve">
-    <value>加载顺序中缺少或类型不符的表单；条目已略过</value>
+    <value>加载顺序中缺少或类型错误的表单；条目已略过</value>
   </data>
   <data name="ProblemStat" xml:space="preserve">
     <value>不是 SCOURGE 随机的属性；已忽略</value>
@@ -37,15 +37,15 @@
     <value>既非 true 也非 false 的性别值；SCOURGE 将其读作 false</value>
   </data>
   <data name="ProblemGenderUndefined" xml:space="preserve">
-    <value>Gender 只给出 Male 和 Female 之一；SCOURGE 不定义另一个，因此筛选器对其未定</value>
+    <value>Gender 只设定了 Male 和 Female 之一；SCOURGE 不定义另一个，因此 PatchStudio 无法判断筛选器是否匹配该性别</value>
   </data>
   <data name="ProblemNoGlobals" xml:space="preserve">
     <value>加载顺序中没有名为 SCOURGE_{0}_ 的 Global；该筛选器不随机任何属性</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>SCOURGE YAML 文件，附其 Global 插件和 MCM 菜单，设定 NPC 属性的范围</value>
+    <value>设定 NPC 属性范围的 SCOURGE YAML 文件，附带用于其 Global 的插件和 MCM 菜单</value>
   </data>
   <data name="WriterOrder" xml:space="preserve">
-    <value>{0} 在写出的文件之后读取，因此对它同样匹配的 NPC，其筛选器优先</value>
+    <value>SCOURGE 先读取导出的文件，再读取 {0}，因此对两个文件都匹配的 NPC，以后者的筛选器为准</value>
   </data>
 </root>

@@ -19,7 +19,7 @@
     <value>Patcher</value>
   </data>
   <data name="CheckPatchersDescription" xml:space="preserve">
-    <value>Jeder installierte Patcher öffnet sich auf der Modliste</value>
+    <value>Installierte Patcher, die sich auf dieser Modliste nicht öffnen lassen</value>
   </data>
   <data name="CheckPatchersOk" xml:space="preserve">
     <value>Alle Patcher wurden geöffnet.</value>
@@ -31,7 +31,7 @@
     <value>Installierte Regeln</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>Installierte Regeln, deren Ergebnis PatchStudio nicht zeigen kann: nicht unterstützte, ungültige, zufällige und übersprungene</value>
+    <value>Installierte Regeln, deren Ergebnis PatchStudio nicht zeigen kann, weil sie nicht unterstützt, ungültig, zufällig oder übersprungen sind</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>Keine installierte Regel ist nicht unterstützt, ungültig, zufällig oder übersprungen.</value>
@@ -43,7 +43,7 @@
     <value>Ladereihenfolge der Ausgabe</value>
   </data>
   <data name="CheckOutputDescription" xml:space="preserve">
-    <value>Plugins, die nach dem des Projekts laden und seine Änderungen zurücknehmen können</value>
+    <value>Plugins, die nach der Ausgabe des Projekts laden und deren Änderungen rückgängig machen können</value>
   </data>
   <data name="CheckOutputOk" xml:space="preserve">
     <value>Nichts lädt nach der Ausgabe des Projekts.</value>
@@ -55,13 +55,13 @@
     <value>Ebenen</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>Dateien, die eine Ebene ersetzt und die noch aktiv sind, und Änderungen, die eine Ebene nicht schreiben kann</value>
+    <value>Dateien, die noch aktiv sind, obwohl eine Ebene sie ersetzt, und Änderungen, die eine Ebene nicht schreiben kann</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
-    <value>Jede Ebene schreibt, wie sie soll.</value>
+    <value>Keine Ebene hat Probleme.</value>
   </data>
   <data name="CheckLayersFound" xml:space="preserve">
-    <value>Einige Ebenen sind einen Blick wert.</value>
+    <value>Einige Ebenen haben Probleme.</value>
   </data>
   <data name="CheckRulesName" xml:space="preserve">
     <value>Regeln</value>
@@ -82,22 +82,22 @@
     <value>Neue Datensätze, die nicht angelegt werden können, und Änderungen, die sich nicht auf einen Datensatz anwenden lassen</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
-    <value>Jeder Datensatz des Projekts ist in Ordnung.</value>
+    <value>Kein Datensatz des Projekts hat Probleme.</value>
   </data>
   <data name="CheckRecordsFound" xml:space="preserve">
-    <value>Einige Datensätze sind einen Blick wert.</value>
+    <value>Einige Datensätze haben Probleme.</value>
   </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>Plugins</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>Aktivierte Plugins, die das Spiel nicht laden kann: nicht installiert, unlesbar, ein Master nicht vorher geladen oder jenseits des letzten Platzes; und Plugins mit einer älteren Formversion</value>
+    <value>Aktivierte Plugins, die das Spiel nicht laden kann, weil sie nicht installiert oder nicht lesbar sind, ihnen ein Master fehlt, sie vor einem Master laden oder das Plugin-Limit überschritten ist. Führt auch Plugins auf, die mit einer älteren Formversion gespeichert sind</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
     <value>Alle aktivierten Plugins werden geladen. {0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>Einige Plugins sollten geprüft werden. {0}</value>
+    <value>Einige Plugins haben Probleme. {0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0} ist aktiviert, aber nicht installiert; das Spiel überspringt es.</value>
@@ -124,25 +124,25 @@
     <value>Datensätze, die auf Datensätze verweisen, die in der Ladereihenfolge fehlen</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>Alle Verweise der Datensätze lassen sich auflösen.</value>
+    <value>Alle Datensätze, auf die andere Datensätze verweisen, sind in der Ladereihenfolge.</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
     <value>Einige Datensätze verweisen auf Datensätze, die in der Ladereihenfolge fehlen.</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>Datensätze verweisen auf Datensätze aus {0}, die es in der Ladereihenfolge nicht gibt ({1}).</value>
+    <value>Einige Datensätze ({1}) verweisen auf Datensätze aus {0}, die nicht in der Ladereihenfolge sind.</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>{0} von {1} vollen und {2} von {3} leichten Plugin-Plätzen belegt.</value>
   </data>
   <data name="PluginsTooManyFull" xml:space="preserve">
-    <value>{0} volle Plugins sind aktiv, das Spiel lädt höchstens {1}; die nach dem letzten Platz sind aufgeführt.</value>
+    <value>{0} volle Plugins sind aktiv, das Spiel lädt aber höchstens {1}. Die Plugins über dem Limit sind aufgeführt.</value>
   </data>
   <data name="PluginsTooManyLight" xml:space="preserve">
-    <value>{0} leichte Plugins sind aktiv, das Spiel lädt höchstens {1}; die nach dem letzten Platz sind aufgeführt.</value>
+    <value>{0} leichte Plugins sind aktiv, das Spiel lädt aber höchstens {1}. Die Plugins über dem Limit sind aufgeführt.</value>
   </data>
   <data name="PluginOldFormVersion" xml:space="preserve">
-    <value>{0} ist mit Formversion {1} gespeichert, älter als die {2} des Spiels; erneutes Speichern im Creation Kit bringt es auf den neuen Stand.</value>
+    <value>{0} wurde mit Formversion {1} gespeichert, die älter ist als die {2} des Spiels. Um es zu aktualisieren, speichere es im Creation Kit neu.</value>
   </data>
   <data name="CheckLightName" xml:space="preserve">
     <value>Leichte Plugins</value>
@@ -169,25 +169,25 @@
     <value>Plugins mit gelöschten Records oder mit Records, die mit dem Master identisch sind (ITM)</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>Kein Plugin hat gelöschte oder identische Records.</value>
+    <value>Kein Plugin hat gelöschte Records oder ITMs.</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>Einige Plugins haben gelöschte oder identische Records.</value>
+    <value>Einige Plugins haben gelöschte Records oder ITMs.</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
-    <value>{0} löscht Records seiner Master ({1}). Ein gelöschter Record, den ein anderes Plugin noch nutzt, kann das Spiel stören; das Bereinigen des Plugins in xEdit stellt platzierte wieder her und deaktiviert sie.</value>
+    <value>{0} löscht Records seiner Master ({1}). Wenn ein anderes Plugin einen gelöschten Record noch nutzt, kann das Spiel Fehler zeigen. Das Bereinigen des Plugins in xEdit stellt gelöschte platzierte Records wieder her und deaktiviert sie stattdessen.</value>
   </data>
   <data name="CheckArchivesName" xml:space="preserve">
     <value>Archive</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>Archive im Datenordner, die das Spiel nicht lädt, weil kein aktives Plugin nach ihnen benannt ist und keine INI sie auflistet; in Fallout 4 mehr Archive einer Art, als das Spiel lädt, oder Archive, die diese Spielversion nicht lesen kann</value>
+    <value>Archive im Datenordner, die das Spiel nicht lädt, weil kein aktives Plugin nach ihnen benannt ist und keine INI sie auflistet. In Fallout 4 auch Archive, die das Limit des Spiels überschreiten, und Archive, die diese Spielversion nicht lesen kann</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
-    <value>{0} Archive werden geladen, und jedes Archiv im Datenordner gehört dazu.</value>
+    <value>Alle Archive im Datenordner werden geladen. Geladene Archive: {0}.</value>
   </data>
   <data name="CheckArchivesFound" xml:space="preserve">
-    <value>{0} Archive werden geladen; einige im Datenordner nicht.</value>
+    <value>{0} Archive werden geladen, einige Archive im Datenordner aber nicht.</value>
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0} wird nicht geladen: Kein aktives Plugin ist danach benannt und keine INI listet es, daher liest das Spiel seine Dateien nie.</value>
@@ -202,10 +202,10 @@
     <value>Records wurden mit dem letzten Master jedes Plugins verglichen, der sie enthält.</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0} hat Records, die mit den ursprünglichen identisch sind ({1}) und jede Änderung früher geladener Plugins rückgängig machen. Vollständig ausführen vergleicht sie mit seinen Mastern.</value>
+    <value>{0} hat Records, die mit den ursprünglichen identisch sind ({1}). Sie machen Änderungen aller Plugins rückgängig, die vor {0} laden. Vollständig ausführen vergleicht sie mit den Mastern des Plugins.</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0} hat Records, die mit dem Master identisch sind ({1}) und Änderungen von Plugins, die zwischen ihm und diesen Mastern geladen werden, rückgängig machen. Das Bereinigen des Plugins in xEdit entfernt sie.</value>
+    <value>{0} hat Records, die mit dem Master identisch sind ({1}). Sie machen Änderungen von Plugins rückgängig, die zwischen dem Master und {0} laden. Das Bereinigen des Plugins in xEdit entfernt sie.</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>{0} von {1} Plätzen für allgemeine und {2} von {3} für Textur-Archive belegt.</value>
@@ -217,28 +217,28 @@
     <value>Die Version des Spiels konnte nicht gelesen werden, daher wird die ältere, niedrigere Grenze angenommen.</value>
   </data>
   <data name="ArchivesTooManyGeneral" xml:space="preserve">
-    <value>{0} allgemeine Archive werden geladen, mehr als die {1}, die diese Spielversion aufnimmt; das Spiel kann daher beim Start abstürzen. Weniger Archive oder eine DLL, die die Grenze anhebt, etwa Addictol, beheben das.</value>
+    <value>{0} allgemeine Archive werden geladen, diese Spielversion unterstützt aber höchstens {1}, daher kann das Spiel beim Start abstürzen. Verwende weniger Archive oder installiere eine DLL, die das Limit anhebt, etwa Addictol.</value>
   </data>
   <data name="ArchivesTooManyTextures" xml:space="preserve">
-    <value>{0} Textur-Archive werden geladen, mehr als die {1}, die diese Spielversion aufnimmt; das Spiel kann daher beim Start abstürzen. Weniger Archive oder eine DLL, die die Grenze anhebt, etwa Addictol, beheben das.</value>
+    <value>{0} Textur-Archive werden geladen, diese Spielversion unterstützt aber höchstens {1}, daher kann das Spiel beim Start abstürzen. Verwende weniger Archive oder installiere eine DLL, die das Limit anhebt, etwa Addictol.</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>Ob Ihr Antivirenprogramm, wenn es Microsoft Defender ist, die Dateien, die Werkzeuge lesen, zweimal prüft, was DynDOLOD und andere Werkzeuge minutenlang aufhalten kann.</value>
+    <value>Ob Microsoft Defender Dateien zweimal prüft, wenn ein Werkzeug sie liest, was DynDOLOD und andere Werkzeuge minutenlang aufhalten kann. Andere Antivirenprogramme werden nicht geprüft.</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender prüft Dateien nicht beim Öffnen.</value>
   </data>
   <data name="DefenderExcluded" xml:space="preserve">
-    <value>Microsoft Defender lässt den Ordnerhelfer von PatchStudio in Ruhe.</value>
+    <value>Microsoft Defender prüft die Dateien nicht, die der Ordnerhelfer von PatchStudio öffnet.</value>
   </data>
   <data name="DefenderScansHelper" xml:space="preserve">
-    <value>Microsoft Defender prüft, was der Ordnerhelfer von PatchStudio öffnet.</value>
+    <value>Microsoft Defender prüft die Dateien, die der Ordnerhelfer von PatchStudio öffnet.</value>
   </data>
   <data name="DefenderScansHelperProblem" xml:space="preserve">
-    <value>Microsoft Defender prüft jede Datei, die ein Werkzeug liest, zweimal: im Data-Ordner, den PatchStudio für das Werkzeug einrichtet, und erneut, wenn der Ordnerhelfer von PatchStudio ({0}) sie aus ihrer Mod liest. Die beiden Prüfungen können aufeinander warten und DynDOLOD und andere Werkzeuge minutenlang aufhalten. Mit „Helfer ausschließen“ fragt Windows Sie, ob Microsoft Defender den Helfer in Ruhe lassen darf; die Dateien, die Werkzeuge öffnen, werden weiterhin einmal geprüft, beim Öffnen. Ein anderes Antivirenprogramm braucht denselben Ausschluss des Helfers.</value>
+    <value>Microsoft Defender prüft Dateien zweimal, wenn ein Werkzeug sie liest: einmal, wenn das Werkzeug eine Datei im Data-Ordner öffnet, den PatchStudio für das Werkzeug einrichtet, und erneut, wenn der Ordnerhelfer von PatchStudio ({0}) sie aus ihrer Mod liest. Die beiden Prüfungen können aufeinander warten und DynDOLOD und andere Werkzeuge minutenlang aufhalten. Wenn Sie „Helfer ausschließen“ wählen, fragt Windows Sie, ob Microsoft Defender den Helfer überspringen darf. Dateien werden weiterhin einmal geprüft, wenn ein Werkzeug sie öffnet. Wenn Sie ein anderes Antivirenprogramm verwenden, schließen Sie den Helfer auch dort aus.</value>
   </data>
   <data name="FrameworkMissing" xml:space="preserve">
-    <value>{0}-Regeln sind installiert ({1}), {2} aber nicht, daher wendet das Spiel sie nie an.</value>
+    <value>{0}-Regeln sind installiert ({1}), haben aber keine Wirkung, weil {2} nicht installiert ist.</value>
   </data>
   <data name="FrameworkUnused" xml:space="preserve">
     <value>{0} ist installiert ({1}), aber keine Regeln dafür, daher tut es nichts.</value>
@@ -247,7 +247,7 @@
     <value>Script Extender</value>
   </data>
   <data name="CheckExtenderDescription" xml:space="preserve">
-    <value>DLL-Plugins ohne den Script Extender, der sie lädt, oder ohne Script Extender oder Address Library für die Version des Spiels</value>
+    <value>DLL-Plugins, die nicht laden können, oder ein Script Extender oder eine Address Library, die fehlen oder nicht zur Version des Spiels passen</value>
   </data>
   <data name="CheckExtenderNone" xml:space="preserve">
     <value>Dieses Spiel hat keinen Script Extender zu prüfen.</value>
@@ -268,7 +268,7 @@
     <value>{0} DLL-Plugins liegen in {1}, aber {2} ist nicht installiert: {3} fehlt im Spielordner, daher wird keines geladen.</value>
   </data>
   <data name="ExtenderVersion" xml:space="preserve">
-    <value>{0} für Spielversion {1} ist nicht installiert: Der Spielordner braucht {2} und enthält {3}. Für {0} gebaute Plugins laden erst, wenn es passt.</value>
+    <value>{0} für Spielversion {1} ist nicht installiert: Der Spielordner braucht {2}, enthält aber {3}. Für {0} gebaute Plugins laden erst, wenn Sie die zum Spiel passende Version installieren.</value>
   </data>
   <data name="ExtenderNoRuntime" xml:space="preserve">
     <value>keine Runtime-DLL</value>
@@ -283,13 +283,13 @@
     <value>Installierte Frameworks</value>
   </data>
   <data name="CheckInstalledDescription" xml:space="preserve">
-    <value>Regeln für ein nicht installiertes Framework, und installierte Frameworks ohne etwas für sie</value>
+    <value>Regeln, deren Framework nicht installiert ist, und installierte Frameworks, für die es keine Regeln gibt</value>
   </data>
   <data name="CheckInstalledOk" xml:space="preserve">
     <value>Jedes Framework mit Regeln ist installiert, und jedes installierte hat Regeln.</value>
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
-    <value>Einige Frameworks sollten Sie sich ansehen.</value>
+    <value>Einige Frameworks fehlen oder haben keine Regeln.</value>
   </data>
   <data name="DllThirtyTwoBit" xml:space="preserve">
     <value>{0} ist eine 32-Bit-DLL, die {1} nicht laden kann.</value>
@@ -301,13 +301,13 @@
     <value>{0} ist für die Spielversionen {1} gebaut, nicht für {2}, daher lädt {3} es nicht.</value>
   </data>
   <data name="DllOlderStructures" xml:space="preserve">
-    <value>{0} ist für die Strukturen des Spiels vor Version 1.6.629 gebaut, daher lädt {1} es unter {2} nicht.</value>
+    <value>{0} ist für die Datenstrukturen des Spiels vor Version 1.6.629 gebaut, daher lädt {1} es unter Spielversion {2} nicht.</value>
   </data>
   <data name="DllNewerStructures" xml:space="preserve">
-    <value>{0} ist für die Strukturen des Spiels ab Version 1.6.629 gebaut, daher lädt {1} es unter {2} nicht.</value>
+    <value>{0} ist für die Datenstrukturen des Spiels ab Version 1.6.629 gebaut, daher lädt {1} es unter Spielversion {2} nicht.</value>
   </data>
   <data name="DllExtenderTooOld" xml:space="preserve">
-    <value>{0} braucht {1} {2} oder neuer, installiert ist {1} {3}, daher lädt {1} es nicht.</value>
+    <value>{0} braucht {1} {2} oder neuer, installiert ist aber {1} {3}, daher lädt {1} es nicht.</value>
   </data>
   <data name="StaleGenerator" xml:space="preserve">
     <value>was sie erzeugt hat, hat sich geändert</value>
@@ -337,7 +337,7 @@
     <value>Alle Ebenen, die ein Generator oder Werkzeug erstellt hat, sind aktuell.</value>
   </data>
   <data name="CheckStaleFound" xml:space="preserve">
-    <value>Einige Ebenen sind veraltet: Erneutes Erstellen bringt sie auf den neuesten Stand.</value>
+    <value>Einige Ebenen sind veraltet. Erstellen Sie sie neu, um sie zu aktualisieren.</value>
   </data>
   <data name="LayerStale" xml:space="preserve">
     <value>{0} ist veraltet: {1}.</value>
@@ -346,13 +346,13 @@
     <value>Veraltete Verhaltensdateien</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>Verhaltensdateien, die Pandora oder ein ähnliches Programm außerhalb von PatchStudio erzeugt hat, bevor Verhaltens-Patches installiert oder entfernt wurden</value>
+    <value>Verhaltensdateien, die veraltet sind, weil Verhaltens-Patches installiert oder entfernt wurden, nachdem Pandora oder ein ähnliches Programm sie außerhalb von PatchStudio erzeugt hat</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
     <value>Keine außerhalb von PatchStudio erzeugten Verhaltensdateien sind veraltet.</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>Einige außerhalb von PatchStudio erzeugte Verhaltensdateien sind veraltet. Führe das Programm erneut aus oder füge eine Ebene dafür hinzu.</value>
+    <value>Einige außerhalb von PatchStudio erzeugte Verhaltensdateien sind veraltet. Führe das Programm, das sie erzeugt hat, erneut aus oder füge eine Ebene dafür hinzu.</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>Die Ausgabe von {0} in {1} wurde erstellt, bevor diese Verhaltenspatches installiert wurden, daher fehlen sie darin: {2}.</value>
@@ -364,19 +364,19 @@
     <value>Werkzeugebenen</value>
   </data>
   <data name="CheckToolsDescription" xml:space="preserve">
-    <value>Werkzeugebenen in einer Reihenfolge oder mit Einstellungen, die auslassen, was ein anderes Werkzeug erstellt, etwa PGPatcher unter BodySlide oder DynDOLOD ohne den Grascache.</value>
+    <value>Werkzeugebenen, die wegen ihrer Reihenfolge oder Einstellungen auslassen, was ein anderes Werkzeug erstellt, etwa PGPatcher unter BodySlide oder DynDOLOD ohne den Grascache.</value>
   </data>
   <data name="CheckToolsOk" xml:space="preserve">
-    <value>Jede Werkzeugebene sieht, was die Werkzeuge darunter erstellen.</value>
+    <value>Keine Werkzeugebene lässt aus, was ein anderes Werkzeug erstellt.</value>
   </data>
   <data name="CheckToolsFound" xml:space="preserve">
     <value>Einige Werkzeugebenen lassen aus, was ein anderes Werkzeug erstellt.</value>
   </data>
   <data name="PgPatcherBelowBodySlide" xml:space="preserve">
-    <value>Die PGPatcher-Ebene {0} liegt unter der BodySlide-Ebene {1} und patcht daher nicht die Meshes, die BodySlide baut; verschieben Sie sie darüber.</value>
+    <value>Die PGPatcher-Ebene {0} liegt unter der BodySlide-Ebene {1} und patcht daher nicht die Meshes, die BodySlide baut. Verschieben Sie sie über die BodySlide-Ebene.</value>
   </data>
   <data name="GrassCacheAbove" xml:space="preserve">
-    <value>Die Grascache-Ebene {0} liegt über der DynDOLOD-Ebene {1}, daher liest DynDOLOD sie für Gras-LOD nicht; verschieben Sie sie darunter.</value>
+    <value>Die Grascache-Ebene {0} liegt über der DynDOLOD-Ebene {1}, daher nutzt DynDOLOD sie nicht für Gras-LOD. Verschieben Sie sie unter die DynDOLOD-Ebene.</value>
   </data>
   <data name="LodGrassOff" xml:space="preserve">
     <value>Die DynDOLOD-Ebene {0} hat Gras ausgeschaltet und erstellt daher kein Gras-LOD aus dem Grascache darunter.</value>
@@ -385,10 +385,10 @@
     <value>Die DynDOLOD-Ebene {0} hat Gras eingeschaltet, aber in der Modliste und den Ebenen darunter gibt es keinen Grascache, daher erstellt sie kein Gras-LOD.</value>
   </data>
   <data name="LodTwice" xml:space="preserve">
-    <value>Die Ebenen {0} und {1} erstellen beide LOD für dieselben Welten, und die Dateien der einen ersetzen die der anderen; schalten Sie eine aus.</value>
+    <value>Die Ebenen {0} und {1} erstellen beide LOD für dieselben Welten, daher überschreiben die Dateien der einen die der anderen. Schalten Sie eine davon aus.</value>
   </data>
   <data name="LodliteNoPlugin" xml:space="preserve">
-    <value>Die Ebene {0} wird von lodlite erstellt, aber dessen SKSE-Plugin ist nicht in der Modliste, daher zeigt das Spiel nur einen Teil ihrer LOD; installieren Sie es.</value>
+    <value>Die Ebene {0} wird von lodlite erstellt, aber dessen SKSE-Plugin ist nicht in der Modliste, daher zeigt das Spiel nur einen Teil ihrer LOD. Installieren Sie das Plugin.</value>
   </data>
   <data name="KindLodTwice" xml:space="preserve">
     <value>LOD doppelt erstellt</value>
@@ -418,7 +418,7 @@
     <value>Rückgängig gemachte Änderungen</value>
   </data>
   <data name="CheckRegressionsDescription" xml:space="preserve">
-    <value>Datensätze, bei denen ein späteres Plugin die Änderung eines früheren auf den Wert des Grundspiels zurücksetzt, etwa die Beleuchtung oder Musik einer Zelle</value>
+    <value>Datensätze, bei denen ein späteres Plugin die Änderung eines früheren rückgängig macht, indem es den Wert des Grundspiels wieder einsetzt, etwa bei Beleuchtung oder Musik einer Zelle</value>
   </data>
   <data name="CheckRegressionsOk" xml:space="preserve">
     <value>Kein Plugin macht Änderungen eines früheren Plugins rückgängig.</value>
@@ -430,7 +430,7 @@
     <value>Das Projekt stellt rückgängig gemachte Änderungen in einer Ebene „Wiederhergestellte Felder“ wieder her.</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} überschreibt Datensätze und setzt Änderungen früherer Plugins auf die Werte des Grundspiels zurück ({1}): {2}. Eine Ebene „Wiederhergestellte Felder“ stellt sie wieder her.</value>
+    <value>{0} überschreibt Datensätze und macht Änderungen früherer Plugins rückgängig, indem es die Werte des Grundspiels wieder einsetzt ({1}): {2}. Eine Ebene „Wiederhergestellte Felder“ stellt die Änderungen wieder her.</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>Dark-Face-Bug</value>
@@ -478,13 +478,13 @@
     <value>{0} BodySlide-Outfits haben in keiner Mod ein gebautes Mesh und sind daher im Spiel unsichtbar: {1}.</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
-    <value>{0} BodySlide-Outfits nutzen das Mesh, das ihre Mod mitbringt, nicht für deinen Körper gebaut: {1}.</value>
+    <value>{0} BodySlide-Outfits nutzen das mit ihrer Mod gelieferte Mesh, das nicht für deinen Körper gebaut ist: {1}.</value>
   </data>
   <data name="BodySlideNoSource" xml:space="preserve">
-    <value>{0} BodySlide-Outfits fehlt das Mesh, aus dem sie gebaut werden, daher kann BodySlide sie nicht bauen: {1}.</value>
+    <value>{0} BodySlide-Outfits fehlt das Ausgangs-Mesh, daher kann BodySlide sie nicht bauen: {1}.</value>
   </data>
   <data name="BodySlideLeftovers" xml:space="preserve">
-    <value>{0} Meshes in {1} baut kein BodySlide-Outfit: {2}.</value>
+    <value>{0} Meshes in {1} werden von keinem BodySlide-Outfit gebaut: {2}.</value>
   </data>
   <data name="CheckBodySlideNone" xml:space="preserve">
     <value>Die Modliste hat keine BodySlide-Outfits.</value>
@@ -517,7 +517,7 @@
     <value>Der Körper clippt durch die Männer-Meshes von {0} Rüstungen aus {1}.</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
-    <value>{0} BodySlide-Outfits bauen ihre Meshes für deinen Körper.</value>
+    <value>{0} BodySlide-Outfits können Meshes für diese Rüstungen passend zu deinem Körper bauen.</value>
   </data>
   <data name="ArchivesBackportMissing" xml:space="preserve">
     <value>{0} Archive haben das Format der Spielversion 1.10.980 und neuer, das Version {1} ohne {2} (Backported Archive2 Support System) nicht lesen kann: {3}.</value>
@@ -544,10 +544,10 @@
     <value>{0} F4SE-Skripte aus {1} sind für eine andere Spielversion als {2} gemacht: {3}.</value>
   </data>
   <data name="ScriptsNotExtenders" xml:space="preserve">
-    <value>{0} F4SE-Skripte sind durch solche aus {1} ersetzt, die nicht von F4SE stammen: {3}. Sie müssen für Spielversion {2} gemacht sein.</value>
+    <value>{0} F4SE-Skripte sind durch Versionen aus {1} ersetzt, die nicht zu F4SE gehören: {3}. Stelle sicher, dass sie für Spielversion {2} gemacht sind.</value>
   </data>
   <data name="ScriptBreaksSaving" xml:space="preserve">
-    <value>{0} aus {1} ist eine Version, die bekanntermaßen das Speichern des Spiels stört. Die Nexus-Seite von HUD Caps bietet in den angehefteten Kommentaren eine korrigierte an.</value>
+    <value>{0} aus {1} ist eine Version, die bekanntermaßen das Speichern des Spiels stört. Eine korrigierte Version findest du in den angehefteten Kommentaren auf der Nexus-Seite von HUD Caps.</value>
   </data>
   <data name="CheckLooseName" xml:space="preserve">
     <value>Lose Dateien</value>
@@ -562,7 +562,7 @@
     <value>Einige Dateien, die in ein Archiv gehören, sind lose.</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>{0} Previs-Dateien aus {1} sind lose und überschreiben daher unabhängig von der Ladereihenfolge die in jedem Archiv. Packe sie in ein Archiv.</value>
+    <value>{0} Previs-Dateien aus {1} sind lose und überschreiben daher die Previs-Dateien in allen Archiven, unabhängig von der Ladereihenfolge. Packe sie in ein Archiv.</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>{0} AnimTextData-Dateien aus {1} sind lose, was Berichten zufolge das Spiel abstürzen lässt. Packe sie in ein Archiv.</value>
@@ -571,10 +571,10 @@
     <value>Materialien und Texturen</value>
   </data>
   <data name="CheckAssetsDescription" xml:space="preserve">
-    <value>Materialien und Texturen aus Mods, die das Spiel abstürzen lassen können, womöglich nicht angezeigt werden oder fehlende Texturen nennen</value>
+    <value>Materialien und Texturen aus Mods, die das Spiel abstürzen lassen können oder womöglich nicht angezeigt werden, und Materialien, die fehlende Texturen verwenden</value>
   </data>
   <data name="CheckAssetsOk" xml:space="preserve">
-    <value>Alle Materialien und Texturen aus Mods werden geladen, und jede Textur, die ihre Materialien nennen, ist vorhanden.</value>
+    <value>Alle Materialien und Texturen aus Mods werden geladen, und kein Material verwendet eine fehlende Textur.</value>
   </data>
   <data name="CheckAssetsFound" xml:space="preserve">
     <value>Einige Materialien oder Texturen aus Mods werden möglicherweise nicht richtig geladen oder angezeigt.</value>
@@ -583,10 +583,10 @@
     <value>{0} Materialien aus {1} sind JSON-Text statt des Binärformats des Spiels. Ihre Meshes werden womöglich nicht angezeigt, oder das Spiel kann abstürzen: {2}.</value>
   </data>
   <data name="AssetsLaterMaterial" xml:space="preserve">
-    <value>{0} Materialien aus {1} haben das Format von Fallout 76 oder eines späteren Spiels: Ihre Meshes werden nicht angezeigt, oder das Spiel stürzt ab. {2}.</value>
+    <value>{0} Materialien aus {1} haben das Format von Fallout 76 oder eines späteren Spiels, daher werden ihre Meshes nicht angezeigt oder das Spiel stürzt ab: {2}.</value>
   </data>
   <data name="AssetsBlendWithoutDecal" xml:space="preserve">
-    <value>{0} Materialien aus {1} überblenden ihr Alpha, ohne Decals zu sein, wodurch ihre Meshes unsichtbar sein können: {2}.</value>
+    <value>{0} Materialien aus {1} nutzen Alpha-Blending, sind aber keine Decals, wodurch ihre Meshes unsichtbar sein können: {2}.</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
     <value>{0} Materialien aus {1} nutzen Texturen, die in jeder Mod und jedem geladenen Archiv fehlen: {2}.</value>
@@ -604,28 +604,28 @@
     <value>Dialogzeilen ohne Sprachdatei, die im Spiel stumm bleiben</value>
   </data>
   <data name="CheckVoiceLinesOk" xml:space="preserve">
-    <value>Keine gesprochene Zeile ist ohne Sprachdatei.</value>
+    <value>Jede gesprochene Zeile hat eine Sprachdatei.</value>
   </data>
   <data name="CheckVoiceLinesFound" xml:space="preserve">
-    <value>Einige gesprochene Zeilen haben keine Sprachdatei, daher spielt das Spiel sie stumm ab.</value>
+    <value>Einige gesprochene Zeilen haben keine Sprachdatei, daher bleiben sie im Spiel stumm.</value>
   </data>
   <data name="VoiceLinesNoFile" xml:space="preserve">
     <value>{0} Zeilen von {1} haben keine Sprachdatei. Stimmtypen: {2}.</value>
   </data>
   <data name="VoiceLinesOtherName" xml:space="preserve">
-    <value>{0} Zeilen von {1} haben eine Sprachdatei unter einem Namen, den das Spiel nicht sucht, etwa {2}, wo es {3} sucht.</value>
+    <value>{0} Zeilen von {1} haben eine Sprachdatei mit falschem Namen, etwa {2} statt {3}.</value>
   </data>
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
-    <value>{0} Zeilen von {1} haben eine Sprachdatei für einige der Stimmtypen, die sie sprechen können, und keine für die übrigen.</value>
+    <value>{0} Zeilen von {1} haben nur für einige der Stimmtypen, die sie sprechen können, Sprachdateien.</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
     <value>{0} Sprachdateien für Zeilen von {1} haben keine Lippensynchronisation, daher bewegt sich der Mund der sprechenden Figur nicht.</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
-    <value>{0} erreichen sich selbst über Vorlagen oder Einträge von Levellisten, daher liest die Prüfung sie ohne die Verknüpfung, die die Schleife schließt.</value>
+    <value>{0} verweisen über Vorlagen oder Einträge von Levellisten im Kreis auf sich selbst. Die Prüfung ignoriert jeweils die Verknüpfung, die die Schleife schließt.</value>
   </data>
   <data name="VoiceLinesUnsolved" xml:space="preserve">
-    <value>Die Prüfung konnte nicht ermitteln, wer {0} Dialogdatensätze spricht, daher lässt sie deren Zeilen aus.</value>
+    <value>Die Prüfung konnte nicht ermitteln, wer {0} Dialogdatensätze spricht, daher hat sie deren Zeilen nicht geprüft.</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>Dialoge, Quests oder Akteure in {0} lassen sich nicht lesen, daher nutzt die Prüfung die Version dieser Datensätze aus einem früheren Plugin.</value>
@@ -832,7 +832,7 @@
     <value>Precombines and Previs</value>
   </data>
   <data name="CheckPrevisDescription" xml:space="preserve">
-    <value>Zellen, deren vorkombinierte Meshes oder Previs Plugins beschädigen, abschalten oder veralten lassen</value>
+    <value>Zellen, deren vorkombinierte Meshes oder Previs durch ein Plugin beschädigt, abgeschaltet oder veraltet sind</value>
   </data>
   <data name="CheckPrevisOk" xml:space="preserve">
     <value>Kein Plugin beschädigt oder schaltet vorkombinierte Meshes oder Previs ab.</value>
@@ -841,10 +841,10 @@
     <value>Einige Plugins beschädigen oder schalten vorkombinierte Meshes oder Previs von Zellen ab.</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} beschädigt die vorkombinierten Meshes oder Previs von Zellen ({1}): {2}. Eine Ebene Precombines and Previs, die beschädigte Zellen baut, baut sie neu.</value>
+    <value>{0} beschädigt die vorkombinierten Meshes oder Previs von Zellen ({1}): {2}. Um sie neu zu bauen, verwende eine Ebene Precombines and Previs mit der Einstellung „Zellen, die die Ladereihenfolge beschädigt“.</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
-    <value>{0} schaltet die vorkombinierten Meshes oder Previs von Zellen ab ({1}): {2}. Das kann gewollt sein.</value>
+    <value>{0} schaltet die vorkombinierten Meshes oder Previs von Zellen ab ({1}): {2}. Das kann beabsichtigt sein.</value>
   </data>
   <data name="PrevisLightPlugin" xml:space="preserve">
     <value>{0} ist ein Light-Plugin mit vorkombinierten Meshes für Zellen, die es hinzufügt ({1}). Das Spiel lädt sie eventuell nicht.</value>
@@ -877,10 +877,10 @@
     <value>Gelöschte Navmeshes</value>
   </data>
   <data name="DirtyNavmeshes" xml:space="preserve">
-    <value>{0} löscht Navmeshes seiner Master ({1}), was das Spiel dort stören kann, wo Figuren sie nutzen. Stelle sie aus dem Plugin wieder her, das sie hinzufügt, oder nutze einen Patch, der das tut; das Bereinigen in xEdit erfasst Navmeshes nicht.</value>
+    <value>{0} löscht Navmeshes seiner Master ({1}), was das Spiel dort stören kann, wo Figuren sie nutzen. Stelle sie aus dem Plugin wieder her, das sie hinzufügt, oder nutze einen Patch, der sie wiederherstellt. Das Bereinigen des Plugins in xEdit stellt Navmeshes nicht wieder her.</value>
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
-    <value>Records, die noch auf sie verweisen: {0}, nach ihnen aufgelistet.</value>
+    <value>Records, die noch auf sie verweisen: {0}, nach den Navmeshes aufgelistet.</value>
   </data>
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>gelöschte Referenzen noch im Previs</value>
@@ -895,6 +895,6 @@
     <value>Previs-Referenzen aus einem früheren Plugin</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
-    <value>{0} fügt Zellen ({1}) Objekte hinzu, die nicht in deren vorkombinierten Meshes sind, bis zu {2} in einer Zelle. Das Spiel zeichnet jedes einzeln, was Leistung kostet. Werden die Precombines der Zellen neu gebaut, werden sie kombiniert.</value>
+    <value>{0} fügt Objekte hinzu, die nicht in den vorkombinierten Meshes ihrer Zellen sind ({1}), bis zu {2} in einer Zelle. Das Spiel zeichnet jedes Objekt einzeln, was Leistung kostet. Werden die Precombines der Zellen neu gebaut, werden die Objekte darin kombiniert.</value>
   </data>
 </root>

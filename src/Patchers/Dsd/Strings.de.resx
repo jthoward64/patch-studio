@@ -16,10 +16,10 @@
     <value>Namen, Beschreibungen und andere Texte aus installierten DSD-JSON-Dateien</value>
   </data>
   <data name="ProblemByteOrderMark" xml:space="preserve">
-    <value>eine Datei, die mit einer Bytereihenfolge-Markierung beginnt, von der nicht bekannt ist, ob DSD sie liest; ausgelassen</value>
+    <value>die Datei beginnt mit einer Bytereihenfolge-Markierung, und es ist nicht bekannt, ob DSD sie lesen kann; ausgelassen</value>
   </data>
   <data name="ProblemDebugInfo" xml:space="preserve">
-    <value>EnableDebugInfo setzt vor jeden Text seine Laufzeit-FormID, die von der Ladereihenfolge abhängt; alle Zeilen werden ausgelassen</value>
+    <value>EnableDebugInfo ist aktiviert, daher stellt DSD jedem Text eine Laufzeit-FormID voran, die von der Ladereihenfolge abhängt; alle Zeilen ausgelassen</value>
   </data>
   <data name="ProblemFormId" xml:space="preserve">
     <value>eine form_id, aus der DSD keine Zahl lesen kann; DSD scheitert daran, daher wird die Zeile ausgelassen</value>
@@ -28,13 +28,13 @@
     <value>ein Index, der für jeden Text zu groß ist; ausgelassen</value>
   </data>
   <data name="ProblemMerged" xml:space="preserve">
-    <value>eine Form eines nicht geladenen Plugins, die MergeMapper in einen Merge verschieben kann; ausgelassen</value>
+    <value>eine Form aus einem nicht geladenen Plugin, die MergeMapper im Spiel umleiten kann; ausgelassen</value>
   </data>
   <data name="ProblemQuestLog" xml:space="preserve">
-    <value>ein Questtagebuch-Eintrag, den DSD im Spiel nach der aktuellen Questphase zuordnet; ausgelassen</value>
+    <value>ein Questtagebuch-Eintrag, den DSD im Spiel anhand der aktuellen Questphase zuordnet; ausgelassen</value>
   </data>
   <data name="ProblemUnordered" xml:space="preserve">
-    <value>Zeilen, die DSD für einen Text zusammen behält und in keiner festen Reihenfolge anwendet, etwa eine mit einem Index, den ihr Typ nicht nutzt; unentschieden</value>
+    <value>mehrere Zeilen ändern denselben Text, und DSD wendet sie in keiner festen Reihenfolge an (etwa wenn sie einen Index haben, den DSD nicht nutzt); Ergebnis unbekannt</value>
   </data>
   <data name="ProblemUnreadable" xml:space="preserve">
     <value>eine Datei, die nicht das JSON ist, das DSD liest ({0}); DSD überspringt sie</value>

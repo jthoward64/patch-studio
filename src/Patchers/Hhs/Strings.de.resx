@@ -28,7 +28,7 @@
     <value>Eine .txt neben jedem Mesh einer Rüstung mit der Absatzhöhe, um die HHS den Träger anhebt</value>
   </data>
   <data name="WriterNoMesh" xml:space="preserve">
-    <value>{0}: jedes ihrer Meshes trägt eine andere Rüstung oder erhält eine andere Höhe; keine Datei geschrieben</value>
+    <value>{0}: keine Datei geschrieben, weil jedes ihrer Meshes auch von einer Rüstung verwendet wird, die in diesem Export eine andere oder keine Höhe hat</value>
   </data>
   <data name="TraitHeelHeight" xml:space="preserve">
     <value>Absatzhöhe</value>
@@ -43,9 +43,9 @@
     <value>Damenschuhe, deren HHS-Höhe nicht zu ihrem Mesh passt</value>
   </data>
   <data name="ReasonFlat" xml:space="preserve">
-    <value>flach geformt; HHS hebt um {0} an</value>
+    <value>das Mesh ist flach, aber HHS hebt den Träger um {0} an</value>
   </data>
   <data name="ReasonHeels" xml:space="preserve">
-    <value>Absätze {0} hoch geformt; HHS hebt um {1} an</value>
+    <value>die Absätze im Mesh sind {0} hoch, aber HHS hebt den Träger um {1} an</value>
   </data>
 </root>

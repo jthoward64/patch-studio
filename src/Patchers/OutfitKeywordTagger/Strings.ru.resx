@@ -16,7 +16,7 @@
     <value>Ключевые слова, помеченные на бронях в игре, из установленного Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
-    <value>Объединено с бронями ({0}) из установленного Edits.json; установка этого файла заменяет его.</value>
+    <value>Включает броню из установленного Edits.json ({0}). При установке этот файл заменит установленный.</value>
   </data>
   <data name="NoArmor" xml:space="preserve">
     <value>{0}: броня, которой нет ни в одном загруженном plugin</value>
@@ -28,9 +28,9 @@
     <value>Не удаётся прочитать ни установленный Edits.json, ни его резервную копию</value>
   </data>
   <data name="UnreadableNotWritten" xml:space="preserve">
-    <value>Не удаётся прочитать ни установленный Edits.json, ни его резервную копию, поэтому ничего, что заменило бы их, не записывается</value>
+    <value>Не удаётся прочитать установленный Edits.json или его резервную копию. Файл не записан, чтобы не заменить их</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Edits.json, объединённый с установленным; при установке он заменяет тот файл.</value>
+    <value>Edits.json, который включает содержимое установленного файла и заменяет его при установке.</value>
   </data>
 </root>

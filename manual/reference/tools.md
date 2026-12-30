@@ -118,7 +118,7 @@ Close xVASynth before you build the layer.
 ## NPC Appearance
 
 Lets you choose which mod each NPC's face comes from. While the layer is active, the **Records** panel shows NPCs.
-Select an NPC, pick a face and click **Choose**. Click **Leave as Load Order Has It** to undo your choice. To use one
+Select an NPC, pick a face and click **Choose**. Click **Use Load Order's Face** to undo your choice. To use one
 mod for all of the NPCs it changes, use **Choose This Mod for Every NPC It Changes**.
 
 The faces are copied into your project, so you do not need the original plugins. If you want to keep a mod's plugin as a
@@ -182,7 +182,7 @@ your load order.
 The game needs lodlite's SKSE plugin to show all of this LOD. PatchStudio tells you if the plugin is missing or is a
 different version from the one the LOD is made for.
 
-**Make LOD for objects without it** simplifies the full models of objects which have no LOD of their own. **Make LOD
+**Make LOD for objects without LOD models** simplifies the full models of objects which have no LOD of their own. **Make LOD
 textures from full textures** does the work of TexGen, so that distant objects match your texture mods.
 
 **Show large references with lodlite's plugin** replaces the game's own large references, which can flicker. If you
@@ -203,7 +203,7 @@ Generates terrain, object and grass LOD for Fallout 4 (see [Generate LOD for Fal
 EasyLODF4 does not make terrain textures. Where no terrain LOD texture is installed, the terrain is left out, and
 PatchStudio tells you how much of each world that affects.
 
-**Make LOD for large objects without it** simplifies the full models of large objects which have no LOD of their own.
+**Make LOD for large objects without LOD models** simplifies the full models of large objects which have no LOD of their own.
 **Quality** sets how detailed those are. Grass is drawn together with the objects, so you need **Objects** ticked for
 it.
 

@@ -41,7 +41,7 @@ The **Helmet** setting controls how often helmets are worn. **Always** includes 
 **Sometimes** uses the **Chance of none** to leave it out. **As separate outfits** lets you create outfits with and
 without the helmet.
 
-Tick **Join Taken Outfits by Level** to also create an outfit which uses one of the others depending on level. Set the
+Tick **Join Selected Outfits by Level** to also create an outfit which uses one of the others depending on level. Set the
 level for each outfit beside it.
 
 NPCs do not wear the new outfits until you distribute them. Select an outfit in the **Records** panel, then follow the

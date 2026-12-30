@@ -58,7 +58,7 @@
     <value>[{1}] 中的 Complex Sorter 规则 {0}</value>
   </data>
   <data name="ReasonHandsOut" xml:space="preserve">
-    <value>给出 {0}</value>
+    <value>包含 {0}</value>
   </data>
   <data name="ReasonKeyword" xml:space="preserve">
     <value>带有关键字 {0}</value>
@@ -73,13 +73,13 @@
     <value>占用部位 {0}，护甲等级 {1}</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>根据模组附带的 Complex Sorter 规则，否则根据关键字、部位和护甲等级，为没有标签的护甲和武器建议标签</value>
+    <value>根据模组的 Complex Sorter 规则，为没有标签的护甲和武器添加标签。没有对应规则的物品则按关键字、部位和护甲等级添加标签</value>
   </data>
   <data name="RecipeName" xml:space="preserve">
     <value>建议的 FIS 标签</value>
   </data>
   <data name="SecondDescription" xml:space="preserve">
-    <value>将物品命名为“[...] {0} ...”，使 FallUI 把 {1} 小小地绘制在其第一个标签的图标上。</value>
+    <value>物品名称为“[...] {0} ...”。FallUI 会在第一个标签的图标上绘制一个小的 {1} 图标。</value>
   </data>
   <data name="SecondName" xml:space="preserve">
     <value>{0} 第二个</value>
@@ -115,7 +115,7 @@
     <value>使用 PatchStudio 自己的规则</value>
   </data>
   <data name="SettingOwnRulesDescription" xml:space="preserve">
-    <value>没有 Complex Sorter 规则为物品加标签时，按其部位、关键字和护甲值加标签，菜单项标为设备，食物和杂物按相似物品模型至少 80% 确定的类别加标签</value>
+    <value>为没有 Complex Sorter 规则的物品添加标签。护甲和武器按部位、关键字和护甲等级添加标签，菜单项标为设备。对于食物和杂物，如果相似物品的标签至少有 80% 的可能是正确的，则使用该标签</value>
   </data>
   <data name="ActionKeyword" xml:space="preserve">
     <value>Complex Sorter 的 {0} 为记录添加此关键字</value>
@@ -154,7 +154,7 @@
     <value>为没有命名规则的武器加命名规则</value>
   </data>
   <data name="SettingEcoNamingDescription" xml:space="preserve">
-    <value>ECO 的通用实例命名规则，使其标签显示在物品名称中</value>
+    <value>ECO 的通用实例命名规则，会在物品名称中显示其标签</value>
   </data>
   <data name="MoveRecipesName" xml:space="preserve">
     <value>移至工作台的配方</value>
@@ -496,7 +496,7 @@
     <value>旗帜</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>从相似物品学习：可能性 {0}</value>
+    <value>根据相似物品判断：可能性 {0}</value>
   </data>
   <data name="ReasonMenuItem" xml:space="preserve">
     <value>菜单项：无价值、重量和关键字</value>

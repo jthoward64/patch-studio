@@ -181,7 +181,7 @@
     <value>Teaches a spell</value>
   </data>
   <data name="ReasonLearned" xml:space="preserve">
-    <value>{0} likely based on similar items</value>
+    <value>{0} likely, based on similar items</value>
   </data>
   <data name="ReasonWeapon" xml:space="preserve">
     <value>Weapon</value>
@@ -205,10 +205,10 @@
     <value>Body part of the piece. Determines available enchantments (for example, Fortify Carry Weight only on gauntlets, boots, rings and necklaces). Well Fitted and Custom Fit require a cuirass, helmet, gauntlets and boots. NPCs comment on nudity when nothing worn has Armor Cuirass or Clothing Body.</value>
   </data>
   <data name="HelpSkyrimArmorMaterial" xml:space="preserve">
-    <value>Determines the smithing perk that doubles tempering (such as Steel Smithing) and the matching set for Well Fitted and Custom Fit. Items normally have one.</value>
+    <value>Determines the smithing perk that doubles tempering (such as Steel Smithing) and the matching set for Well Fitted and Custom Fit. An item normally has only one material keyword.</value>
   </data>
   <data name="HelpSkyrimClothingQuality" xml:space="preserve">
-    <value>Unused by the base game; mods that judge how well dressed someone is may use them.</value>
+    <value>Unused by the base game, but mods that judge how well dressed someone is may use these keywords.</value>
   </data>
   <data name="HelpSkyrimJewelry" xml:space="preserve">
     <value>Necklace, Ring and Circlet determine available enchantments, like slot keywords. Jewelry Expensive is unused by the base game.</value>
@@ -220,7 +220,7 @@
     <value>Determines weapon perks: Bladesman (swords), Bone Breaker (maces), Hack and Slash (war axes), two-handed critical perks (greatswords, battleaxes, warhammers) and archery perks (bows). Also checked by some dialogue and kill moves. Animations and skill depend on the weapon's own type, not this keyword.</value>
   </data>
   <data name="HelpSkyrimFistsPerk" xml:space="preserve">
-    <value>Determines Fists of Steel's extra unarmed damage. Heavy gauntlets with none of these get no bonus.</value>
+    <value>Determines Fists of Steel's extra unarmed damage. Heavy gauntlets with none of these keywords get no bonus.</value>
   </data>
   <data name="HelpSkyrimSurvival" xml:space="preserve">
     <value>Survival Mode treats Warm items as warmer and Cold items as colder.</value>
@@ -232,7 +232,7 @@
     <value>Used by quests, random encounters and dialogue to select locations, such as cleared dungeons for radiant quests or inns for bards. A wrong keyword can send quests to the wrong place.</value>
   </data>
   <data name="HelpSkyrimActorType" xml:space="preserve">
-    <value>Determines which actors spells, perks, kill moves and dialogue affect, such as Turn Undead and silver weapons (Undead) and Banish (Daedra).</value>
+    <value>Determines which spells, perks, kill moves and dialogue affect the actor, such as Turn Undead and silver weapons (Undead) and Banish (Daedra).</value>
   </data>
   <data name="HelpSkyrimJob" xml:space="preserve">
     <value>Checked by some dialogue and AI packages. Merchant and trainer roles are set by factions.</value>
@@ -241,7 +241,7 @@
     <value>Protects the actor from one effect, such as paralysis, soul trap, reanimation, Disintegrate or decapitating kill moves.</value>
   </data>
   <data name="HelpSkyrimFurniture" xml:space="preserve">
-    <value>Idle animations actors play on the furniture.</value>
+    <value>Determines which idle animations actors play on the furniture.</value>
   </data>
   <data name="HelpSkyrimWorkbench" xml:space="preserve">
     <value>Determines available recipes, each of which requires a workbench keyword. A forge without Crafting Smithing Forge lists no smithing recipes.</value>
@@ -259,7 +259,7 @@
     <value>Item category. Used by Survival Mode for hunger, thirst and sleep (Food, Drink, Water, Caffeinated, Nuka Cola, Alcohol), by merchants buying food, drink and chems, and by legendary effects for armor and weapons.</value>
   </data>
   <data name="HelpFallout4ArmorType" xml:space="preserve">
-    <value>Power marks power armor, checked by perks, critical hits and dialogue. Some guard dialogue checks Hat. Helmet is unused by the base game.</value>
+    <value>Power marks power armor and is checked by perks, critical hits and dialogue. Some guard dialogue checks Hat. Helmet is unused by the base game.</value>
   </data>
   <data name="HelpFallout4BodyPart" xml:space="preserve">
     <value>Legendary armor effects require a body part keyword allowed by the effect's rule.</value>
@@ -268,28 +268,28 @@
     <value>Determines weapon perks: Gunslinger (pistols), Rifleman (rifles), Commando (automatics), Heavy Gunner (heavy guns), Big Leagues (melee), Iron Fist (unarmed) and later Steady Aim ranks (shotguns). Gunslinger and Rifleman exclude Automatic weapons. Also checked by legendary effects and some dialogue.</value>
   </data>
   <data name="HelpFallout4ModAssociation" xml:space="preserve">
-    <value>Determines compatible mods. Removing a keyword removes its mods from the workbench.</value>
+    <value>Determines which weapon and armor mods fit the item. Removing a keyword removes its mods from the workbench.</value>
   </data>
   <data name="HelpFallout4InstanceNaming" xml:space="preserve">
     <value>Used by naming rules to build the displayed item name, such as mod prefixes.</value>
   </data>
   <data name="HelpFallout4Vats" xml:space="preserve">
-    <value>VATS kill cameras for the weapon.</value>
+    <value>Determines which VATS kill cameras the weapon uses.</value>
   </data>
   <data name="HelpFallout4Survival" xml:space="preserve">
-    <value>Used by Survival Mode for disease risk from food, thirst, hunger and clearing sleep effects.</value>
+    <value>Tells Survival Mode which food carries a disease risk, which items quench thirst or add hunger, and which clear sleep effects.</value>
   </data>
   <data name="HelpFallout4Addiction" xml:space="preserve">
     <value>The chem addiction the item counts toward.</value>
   </data>
   <data name="HelpFallout4CompanionReaction" xml:space="preserve">
-    <value>Companions react when you use or take items with these, such as chems, drinks or pre-war valuables.</value>
+    <value>Companions react when you use or take items with these keywords, such as chems, drinks or pre-war valuables.</value>
   </data>
   <data name="HelpFallout4Location" xml:space="preserve">
     <value>Used by quests, encounters and dialogue to select locations. A wrong keyword can send quests to the wrong place.</value>
   </data>
   <data name="HelpFallout4ActorType" xml:space="preserve">
-    <value>Determines which actors perks, effects and dialogue affect.</value>
+    <value>Determines which perks, effects and dialogue affect the actor.</value>
   </data>
   <data name="NoteFeaturedItem" xml:space="preserve">
     <value>Shows a model pop-up on pickup, like bobbleheads and magazines.</value>
@@ -301,7 +301,7 @@
     <value>Cannot be equipped by the player.</value>
   </data>
   <data name="NoteNoRicochet" xml:space="preserve">
-    <value>Its shots cannot be ricocheted back.</value>
+    <value>The Ricochet perk cannot send its shots back at the shooter.</value>
   </data>
   <data name="NoteAnimHelmetCoversMouth" xml:space="preserve">
     <value>Wearers skip eating animations that use the mouth.</value>
@@ -328,6 +328,6 @@
     <value>Cold Armor</value>
   </data>
   <data name="MeshShapeDescription" xml:space="preserve">
-    <value>Cold on body armor that leaves the arms bare</value>
+    <value>Cold keyword for body armor that leaves the arms bare</value>
   </data>
 </root>

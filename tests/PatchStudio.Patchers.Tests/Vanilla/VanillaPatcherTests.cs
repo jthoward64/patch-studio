@@ -665,7 +665,7 @@ public sealed class VanillaPatcherTests
             [.. recipe.Suggest(modlist.Context(record), RecipeAsks.Shown()).Select(s => (s.Trait, s.Reason))];
 
         Suggested(gem).ShouldHaveSingleItem().Trait.ShouldBe("vanilla:VendorItemGem");
-        Suggested(gem)[0].Reason.ShouldEndWith(" likely based on similar items");
+        Suggested(gem)[0].Reason.ShouldEndWith(" likely, based on similar items");
         Suggested(lantern).ShouldHaveSingleItem().Trait.ShouldBe("vanilla:VendorItemClutter");
         Suggested(claw).ShouldBeEmpty();
         Suggested(sold).ShouldBeEmpty();

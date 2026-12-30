@@ -174,7 +174,7 @@ Any of:
 
 #### Eating Animations and Sounds
 
-Eating Animations and Sounds animation and sound played when the item is eaten. One per item.
+Selects the animation and sound that Eating Animations and Sounds plays when the item is eaten. Use one per item.
 
 <details>
 <summary>One of these 98</summary>

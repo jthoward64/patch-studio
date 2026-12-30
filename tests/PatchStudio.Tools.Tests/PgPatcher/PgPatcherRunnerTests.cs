@@ -114,7 +114,7 @@ public sealed class PgPatcherRunnerTests
 
         await Tagged(r => r.IsBodySlide, Strings.LayerNotBuilt).ConfigureAwait(true);
         await Tagged(r => r.IsPgPatcher, null).ConfigureAwait(true);
-        told.ShouldContain("Boots: not patched, as the outfit could not be built");
+        told.ShouldContain("Boots: skipped because the outfit could not be built");
 
         File.Copy(Path.Combine(AppContext.BaseDirectory, "assets/skyrimse/outfits/guard/cuirassf_1.nif"), game.Tree.Path("MO2/mods/Earlier/CalienteTools/BodySlide/ShapeData/S/s.nif"), overwrite: true);
         told.Clear();

@@ -40,13 +40,13 @@
     <value>Весовой класс</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}, первый в порядке SkyUI</value>
+    <value>{0}, первый слот этой брони в порядке SkyUI</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>Значок SkyUI для {0}</value>
   </data>
   <data name="IconForWeaponType" xml:space="preserve">
-    <value>Значок SkyUI для его типа оружия</value>
+    <value>Значок SkyUI для этого типа оружия</value>
   </data>
   <data name="ItemIcons" xml:space="preserve">
     <value>Значки предметов SkyUI</value>
@@ -82,7 +82,7 @@
     <value>Слот {0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}, который SkyUI не называет</value>
+    <value>{0}, для которого в SkyUI нет названия</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>Base form ID {0} (броня Повелителя вампиров)</value>

@@ -37,13 +37,13 @@
     <value>Gewichtsklasse</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}, der erste in der Reihenfolge von SkyUI</value>
+    <value>{0}, der erste Slot der Rüstung in der Reihenfolge von SkyUI</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>Symbol von SkyUI für {0}</value>
   </data>
   <data name="IconForWeaponType" xml:space="preserve">
-    <value>Symbol von SkyUI für den Waffentyp</value>
+    <value>Symbol von SkyUI für diesen Waffentyp</value>
   </data>
   <data name="ItemIcons" xml:space="preserve">
     <value>Gegenstandssymbole von SkyUI</value>
@@ -76,7 +76,7 @@
     <value>Slots {0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}, den SkyUI nicht benennt</value>
+    <value>{0}, für den SkyUI keinen Namen hat</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>Basis-Form ID {0} (Rüstung des Vampirlords)</value>

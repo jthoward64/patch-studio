@@ -13,16 +13,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
     <data name="ByFormId" xml:space="preserve">
-    <value>Su ID de formulario</value>
+    <value>Coincide por FormID</value>
   </data>
   <data name="ByKeyword" xml:space="preserve">
-    <value>{0}, la primera palabra clave con icono en el orden de Wheeler</value>
+    <value>Coincide por {0}, la primera palabra clave del objeto, en el orden de Wheeler, que tiene icono</value>
   </data>
   <data name="NoCustomIcon" xml:space="preserve">
     <value>Ningún icono personalizado coincide</value>
   </data>
   <data name="OwnIcon" xml:space="preserve">
-    <value>Icono propio de Wheeler para su tipo</value>
+    <value>Icono predeterminado de Wheeler para este tipo de objeto</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>El icono que la rueda de Wheeler muestra para el objeto, desde archivos sueltos en {0}.</value>

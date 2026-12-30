@@ -22,7 +22,7 @@
     <value>Aucun mot-clé de section</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>Non appliqué, car aucun plugin actif ne contient leurs noms : {0} ; CraftingCategories les lit si un tel plugin se trouve dans le dossier de données.</value>
+    <value>Non appliqué, car aucun plugin actif ne porte un nom correspondant : {0}. CraftingCategories, lui, lit aussi les fichiers des plugins désactivés qui se trouvent dans le dossier de données.</value>
   </data>
   <data name="PreviewDescription" xml:space="preserve">
     <value>L'endroit où le menu d'artisanat de SkyUI classe l'objet lorsqu'une recette le crée.</value>

@@ -19,7 +19,7 @@
     <value>パッチャー</value>
   </data>
   <data name="CheckPatchersDescription" xml:space="preserve">
-    <value>インストール済みのパッチャーがすべて Mod リストで開くか</value>
+    <value>インストール済みのパッチャーのうち、この Mod リストで開けないもの</value>
   </data>
   <data name="CheckPatchersOk" xml:space="preserve">
     <value>すべてのパッチャーが開きました。</value>
@@ -31,7 +31,7 @@
     <value>インストール済みルール</value>
   </data>
   <data name="CheckFrameworksDescription" xml:space="preserve">
-    <value>PatchStudio が結果を表示できないインストール済みルール（非対応、無効、ランダム、スキップ）</value>
+    <value>非対応、無効、ランダム、またはスキップされるため、PatchStudio が結果を表示できないインストール済みルール</value>
   </data>
   <data name="CheckFrameworksOk" xml:space="preserve">
     <value>非対応、無効、ランダム、スキップのインストール済みルールはありません。</value>
@@ -43,7 +43,7 @@
     <value>出力のロード順</value>
   </data>
   <data name="CheckOutputDescription" xml:space="preserve">
-    <value>プロジェクトのプラグインより後に読み込まれ、その変更を打ち消しうるプラグイン</value>
+    <value>プロジェクトの出力より後に読み込まれ、その変更を打ち消す可能性があるプラグイン</value>
   </data>
   <data name="CheckOutputOk" xml:space="preserve">
     <value>プロジェクトの出力の後に読み込まれるものはありません。</value>
@@ -55,13 +55,13 @@
     <value>レイヤー</value>
   </data>
   <data name="CheckLayersDescription" xml:space="preserve">
-    <value>レイヤーが置き換えるのにまだ有効なファイルと、レイヤーが書き込めない変更</value>
+    <value>レイヤーで置き換えているのにまだ有効なファイルと、レイヤーが書き込めない変更</value>
   </data>
   <data name="CheckLayersOk" xml:space="preserve">
-    <value>すべてのレイヤーが正しく書き込みます。</value>
+    <value>問題のあるレイヤーはありません。</value>
   </data>
   <data name="CheckLayersFound" xml:space="preserve">
-    <value>確認したほうがよいレイヤーがあります。</value>
+    <value>一部のレイヤーに問題があります。</value>
   </data>
   <data name="CheckRulesName" xml:space="preserve">
     <value>ルール</value>
@@ -82,22 +82,22 @@
     <value>作成できない新しいレコードと、レコードに適用できない変更</value>
   </data>
   <data name="CheckRecordsOk" xml:space="preserve">
-    <value>プロジェクトが作成するレコードはすべて正常です。</value>
+    <value>プロジェクトに問題のあるレコードはありません。</value>
   </data>
   <data name="CheckRecordsFound" xml:space="preserve">
-    <value>確認したほうがよいレコードがあります。</value>
+    <value>一部のレコードに問題があります。</value>
   </data>
   <data name="CheckPluginsName" xml:space="preserve">
     <value>プラグイン</value>
   </data>
   <data name="CheckPluginsDescription" xml:space="preserve">
-    <value>ゲームが読み込めない有効なplugin：未インストール、読み取り不可、masterが先に読み込まれていない、または最後のスロットを超えたもの。古いFormバージョンで保存されたplugin</value>
+    <value>ゲームが読み込めない有効なplugin。未インストール、読み取り不可、masterがない、masterより先に読み込まれる、またはpluginの上限を超えていることが原因です。古いFormバージョンで保存されたpluginも表示します</value>
   </data>
   <data name="CheckPluginsOk" xml:space="preserve">
     <value>有効なpluginはすべて読み込まれます。{0}</value>
   </data>
   <data name="CheckPluginsFound" xml:space="preserve">
-    <value>確認が必要なpluginがあります。{0}</value>
+    <value>一部のpluginに問題があります。{0}</value>
   </data>
   <data name="PluginNotInstalled" xml:space="preserve">
     <value>{0}は有効ですがインストールされていません。ゲームはスキップします。</value>
@@ -124,25 +124,25 @@
     <value>ロードオーダーにないレコードを参照しているレコード</value>
   </data>
   <data name="CheckLinksOk" xml:space="preserve">
-    <value>レコードの参照はすべて解決されます。</value>
+    <value>ほかのレコードから参照されているレコードは、すべてロード順にあります。</value>
   </data>
   <data name="CheckLinksFound" xml:space="preserve">
     <value>ロードオーダーにないレコードを参照しているレコードがあります。</value>
   </data>
   <data name="LinksUnresolved" xml:space="preserve">
-    <value>ロードオーダーに存在しない {0} のレコードを参照しているレコードがあります（{1}）。</value>
+    <value>一部のレコード（{1}）が、ロード順に存在しない {0} のレコードを参照しています。</value>
   </data>
   <data name="CheckPluginsSlots" xml:space="preserve">
     <value>通常pluginスロット{1}個中{0}個、ライトpluginスロット{3}個中{2}個を使用中。</value>
   </data>
   <data name="PluginsTooManyFull" xml:space="preserve">
-    <value>通常pluginが{0}個有効ですが、ゲームが読み込めるのは最大{1}個です。最後のスロットを超えたものを一覧にしています。</value>
+    <value>通常pluginが{0}個有効ですが、ゲームが読み込めるのは最大{1}個です。上限を超えたpluginを一覧に表示しています。</value>
   </data>
   <data name="PluginsTooManyLight" xml:space="preserve">
-    <value>ライトpluginが{0}個有効ですが、ゲームが読み込めるのは最大{1}個です。最後のスロットを超えたものを一覧にしています。</value>
+    <value>ライトpluginが{0}個有効ですが、ゲームが読み込めるのは最大{1}個です。上限を超えたpluginを一覧に表示しています。</value>
   </data>
   <data name="PluginOldFormVersion" xml:space="preserve">
-    <value>{0}はFormバージョン{1}で保存されており、ゲームの{2}より古いです。Creation Kitで保存し直すと更新されます。</value>
+    <value>{0}はFormバージョン{1}で保存されており、ゲームの{2}より古いです。更新するには、Creation Kitで保存し直してください。</value>
   </data>
   <data name="CheckLightName" xml:space="preserve">
     <value>ライトplugin</value>
@@ -169,25 +169,25 @@
     <value>削除されたrecord、またはmasterと同一のrecord（ITM）を含むplugin</value>
   </data>
   <data name="CheckDirtyOk" xml:space="preserve">
-    <value>削除されたrecordや同一のrecordを含むpluginはありません。</value>
+    <value>削除されたrecordやITMを含むpluginはありません。</value>
   </data>
   <data name="CheckDirtyFound" xml:space="preserve">
-    <value>一部のpluginに、削除されたrecordや同一のrecordが含まれています。</value>
+    <value>一部のpluginに、削除されたrecordやITMが含まれています。</value>
   </data>
   <data name="DirtyDeleted" xml:space="preserve">
-    <value>{0}はmasterのrecordを削除しています：{1}個。他のpluginがまだ使う削除済みrecordはゲームを壊すことがあります。xEditでpluginをクリーニングすると、配置されたものは復元されて無効化されます。</value>
+    <value>{0}はmasterのrecordを削除しています（{1}個）。削除されたrecordを他のpluginがまだ使っていると、ゲームが壊れることがあります。xEditでpluginをクリーニングすると、削除された配置済みrecordは復元され、代わりに無効化されます。</value>
   </data>
   <data name="CheckArchivesName" xml:space="preserve">
     <value>アーカイブ</value>
   </data>
   <data name="CheckArchivesDescription" xml:space="preserve">
-    <value>有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームが読み込まないデータフォルダ内のアーカイブ。Fallout 4では、ゲームが読み込める数を超えた同じ種類のアーカイブと、このバージョンのゲームが読み込めないアーカイブ</value>
+    <value>有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームが読み込まないデータフォルダ内のアーカイブ。Fallout 4では、ゲームの上限を超えたアーカイブと、このバージョンのゲームが読み込めないアーカイブも表示します</value>
   </data>
   <data name="CheckArchivesOk" xml:space="preserve">
-    <value>{0}個のアーカイブが読み込まれ、データフォルダ内のアーカイブはすべてその中に含まれます。</value>
+    <value>データフォルダ内のアーカイブはすべて読み込まれます。読み込まれるアーカイブ：{0}個。</value>
   </data>
   <data name="CheckArchivesFound" xml:space="preserve">
-    <value>{0}個のアーカイブが読み込まれます。データフォルダ内には読み込まれないものがあります。</value>
+    <value>{0}個のアーカイブが読み込まれますが、データフォルダ内の一部のアーカイブは読み込まれません。</value>
   </data>
   <data name="ArchiveNotLoaded" xml:space="preserve">
     <value>{0}は読み込まれません。有効なpluginに同名のものがなく、どのINIにも記載されていないため、ゲームはそのファイルを読みません。</value>
@@ -202,10 +202,10 @@
     <value>recordは各pluginのmasterのうち、それを持つ最後のものと比較されました。</value>
   </data>
   <data name="DirtySameAsOrigin" xml:space="preserve">
-    <value>{0}には元のrecordと同一のrecordがあり（{1}個）、先に読み込まれるpluginによる変更を取り消します。「完全に実行」でmasterと比較できます。</value>
+    <value>{0}には元のrecordと同一のrecordがあります（{1}個）。これらは、{0}より先に読み込まれるpluginによる変更を取り消します。「完全に実行」でこのpluginのmasterと比較できます。</value>
   </data>
   <data name="DirtySameAsMaster" xml:space="preserve">
-    <value>{0}にはmasterと同一のrecordがあり（{1}個）、そのmasterとの間に読み込まれるpluginによる変更を取り消します。xEditでpluginをクリーニングすると削除されます。</value>
+    <value>{0}にはmasterと同一のrecordがあります（{1}個）。これらは、そのmasterと{0}の間に読み込まれるpluginによる変更を取り消します。xEditでpluginをクリーニングすると削除されます。</value>
   </data>
   <data name="ArchivesSlots" xml:space="preserve">
     <value>一般アーカイブの枠を{1}個中{0}個、テクスチャアーカイブの枠を{3}個中{2}個使用しています。</value>
@@ -217,28 +217,28 @@
     <value>ゲームのバージョンを読み取れなかったため、以前の低い上限とみなします。</value>
   </data>
   <data name="ArchivesTooManyGeneral" xml:space="preserve">
-    <value>一般アーカイブが{0}個読み込まれ、このバージョンのゲームが扱える{1}個を超えているため、起動時にクラッシュすることがあります。アーカイブを減らすか、Addictolのように上限を引き上げるDLLで解決します。</value>
+    <value>一般アーカイブが{0}個読み込まれますが、このバージョンのゲームが対応するのは最大{1}個のため、起動時にクラッシュすることがあります。解決するには、アーカイブを減らすか、Addictolのように上限を引き上げるDLLをインストールしてください。</value>
   </data>
   <data name="ArchivesTooManyTextures" xml:space="preserve">
-    <value>テクスチャアーカイブが{0}個読み込まれ、このバージョンのゲームが扱える{1}個を超えているため、起動時にクラッシュすることがあります。アーカイブを減らすか、Addictolのように上限を引き上げるDLLで解決します。</value>
+    <value>テクスチャアーカイブが{0}個読み込まれますが、このバージョンのゲームが対応するのは最大{1}個のため、起動時にクラッシュすることがあります。解決するには、アーカイブを減らすか、Addictolのように上限を引き上げるDLLをインストールしてください。</value>
   </data>
   <data name="DefenderDescription" xml:space="preserve">
-    <value>ウイルス対策ソフトが Microsoft Defender の場合に、ツールが読むファイルを二重にスキャンしているかどうか。DynDOLOD などのツールが数分間止まることがあります。</value>
+    <value>ツールがファイルを読むときに、Microsoft Defender が 2 回スキャンしていないか。2 回スキャンされると、DynDOLOD などのツールが数分間止まることがあります。ほかのウイルス対策ソフトは確認しません。</value>
   </data>
   <data name="DefenderOff" xml:space="preserve">
     <value>Microsoft Defender はファイルを開くときにスキャンしていません。</value>
   </data>
   <data name="DefenderExcluded" xml:space="preserve">
-    <value>Microsoft Defender は PatchStudio のフォルダーヘルパーをスキャンしません。</value>
+    <value>Microsoft Defender は PatchStudio のフォルダーヘルパーが開くファイルをスキャンしません。</value>
   </data>
   <data name="DefenderScansHelper" xml:space="preserve">
     <value>Microsoft Defender は PatchStudio のフォルダーヘルパーが開くファイルをスキャンしています。</value>
   </data>
   <data name="DefenderScansHelperProblem" xml:space="preserve">
-    <value>Microsoft Defender は、ツールが読むファイルを 2 回スキャンします。PatchStudio がツール用に準備する Data フォルダーで 1 回、PatchStudio のフォルダーヘルパー ({0}) がそのモッドから読むときにもう 1 回です。2 つのスキャンが互いを待ち、DynDOLOD などのツールが数分間止まることがあります。「ヘルパーを除外」を使うと、Microsoft Defender がヘルパーをスキャンしないよう Windows が許可を求めます。ツールが開くファイルは、開くときに引き続き 1 回スキャンされます。ほかのウイルス対策ソフトにも、ヘルパーの同じ除外が必要です。</value>
+    <value>Microsoft Defender は、ツールが読む各ファイルを 2 回スキャンします。PatchStudio がツール用に作る Data フォルダーでツールがファイルを開くときに 1 回、PatchStudio のフォルダーヘルパー ({0}) がそのファイルを MOD から読むときにもう 1 回です。2 つのスキャンが互いを待ち、DynDOLOD などのツールが数分間止まることがあります。「ヘルパーを除外」を選ぶと、Microsoft Defender がヘルパーをスキャンしないようにする許可を Windows が求めます。その後も、ファイルはツールが開くときに 1 回スキャンされます。ほかのウイルス対策ソフトを使っている場合は、そちらでもヘルパーを除外してください。</value>
   </data>
   <data name="FrameworkMissing" xml:space="preserve">
-    <value>{0}のルールがインストールされています（{1}個）が、{2}がないため、ゲームはそれらを適用しません。</value>
+    <value>{0}のルールがインストールされています（{1}個）が、{2}がインストールされていないため効果がありません。</value>
   </data>
   <data name="FrameworkUnused" xml:space="preserve">
     <value>{0}はインストールされています（{1}）が、そのためのルールがないため、何もしません。</value>
@@ -247,7 +247,7 @@
     <value>Script Extender</value>
   </data>
   <data name="CheckExtenderDescription" xml:space="preserve">
-    <value>読み込むscript extenderがない、またはゲームのバージョンに合うscript extenderやAddress LibraryがないDLLプラグイン</value>
+    <value>読み込めないDLLプラグイン、およびscript extenderやAddress Libraryがない、またはゲームのバージョンに合っていない場合</value>
   </data>
   <data name="CheckExtenderNone" xml:space="preserve">
     <value>このゲームには確認するscript extenderがありません。</value>
@@ -268,7 +268,7 @@
     <value>{1}にDLLプラグインが{0}個ありますが、{2}がインストールされていません。ゲームフォルダに{3}がないため、どれも読み込まれません。</value>
   </data>
   <data name="ExtenderVersion" xml:space="preserve">
-    <value>ゲームバージョン{1}用の{0}がインストールされていません。ゲームフォルダには{2}が必要ですが、あるのは{3}です。一致するまで{0}用のプラグインは読み込まれません。</value>
+    <value>ゲームバージョン{1}用の{0}がインストールされていません。ゲームフォルダには{2}が必要ですが、あるのは{3}です。ゲームに合うバージョンをインストールするまで、{0}用のプラグインは読み込まれません。</value>
   </data>
   <data name="ExtenderNoRuntime" xml:space="preserve">
     <value>ランタイムDLLなし</value>
@@ -283,13 +283,13 @@
     <value>インストール済みフレームワーク</value>
   </data>
   <data name="CheckInstalledDescription" xml:space="preserve">
-    <value>インストールされていないフレームワーク用のルール、および何も用意されていないインストール済みフレームワーク</value>
+    <value>フレームワークがインストールされていないルールと、ルールのないインストール済みフレームワーク</value>
   </data>
   <data name="CheckInstalledOk" xml:space="preserve">
-    <value>ルールのあるフレームワークはすべてインストールされ、インストール済みのものにはすべてルールがあります。</value>
+    <value>ルールのあるフレームワークはすべてインストールされており、インストール済みのフレームワークにはすべてルールがあります。</value>
   </data>
   <data name="CheckInstalledFound" xml:space="preserve">
-    <value>確認が必要なフレームワークがあります。</value>
+    <value>一部のフレームワークがインストールされていないか、ルールがありません。</value>
   </data>
   <data name="DllThirtyTwoBit" xml:space="preserve">
     <value>{0}は32ビットのDLLのため、{1}は読み込めません。</value>
@@ -301,10 +301,10 @@
     <value>{0}はゲームバージョン{1}用にビルドされており、{2}用ではないため、{3}は読み込みません。</value>
   </data>
   <data name="DllOlderStructures" xml:space="preserve">
-    <value>{0}はバージョン1.6.629より前のゲームの構造用にビルドされているため、{1}は{2}では読み込みません。</value>
+    <value>{0}はバージョン1.6.629より前のゲームのデータ構造用にビルドされているため、{1}はゲームバージョン{2}ではこれを読み込みません。</value>
   </data>
   <data name="DllNewerStructures" xml:space="preserve">
-    <value>{0}はバージョン1.6.629以降のゲームの構造用にビルドされているため、{1}は{2}では読み込みません。</value>
+    <value>{0}はバージョン1.6.629以降のゲームのデータ構造用にビルドされているため、{1}はゲームバージョン{2}ではこれを読み込みません。</value>
   </data>
   <data name="DllExtenderTooOld" xml:space="preserve">
     <value>{0}には{1} {2}以降が必要ですが、インストールされているのは{1} {3}のため、{1}は読み込みません。</value>
@@ -346,13 +346,13 @@
     <value>古いビヘイビアファイル</value>
   </data>
   <data name="CheckOutsideDescription" xml:space="preserve">
-    <value>ビヘイビアパッチが導入または削除される前に、PandoraなどのプログラムがPatchStudioの外で生成したビヘイビアファイル</value>
+    <value>PandoraなどのプログラムがPatchStudioの外で生成した後に、ビヘイビアパッチが導入または削除されたため、古くなっているビヘイビアファイル</value>
   </data>
   <data name="CheckOutsideOk" xml:space="preserve">
     <value>PatchStudioの外で生成されたビヘイビアファイルに、古いものはありません。</value>
   </data>
   <data name="CheckOutsideFound" xml:space="preserve">
-    <value>PatchStudioの外で生成されたビヘイビアファイルの一部が古くなっています。プログラムをもう一度実行するか、そのレイヤーを追加してください。</value>
+    <value>PatchStudioの外で生成されたビヘイビアファイルの一部が古くなっています。生成したプログラムをもう一度実行するか、そのプログラムのレイヤーを追加してください。</value>
   </data>
   <data name="OutsideAdded" xml:space="preserve">
     <value>{1}にある{0}の出力は、これらの動作パッチをインストールする前に作られたため、含まれていません: {2}。</value>
@@ -364,19 +364,19 @@
     <value>ツールのレイヤー</value>
   </data>
   <data name="CheckToolsDescription" xml:space="preserve">
-    <value>BodySlide より下の PGPatcher や、草キャッシュを使わない DynDOLOD など、別のツールが作るものを取りこぼす順序や設定のツールのレイヤー。</value>
+    <value>順序や設定のせいで、別のツールが作るものを取りこぼすツールのレイヤー。BodySlide より下にある PGPatcher や、草キャッシュを使わない DynDOLOD など。</value>
   </data>
   <data name="CheckToolsOk" xml:space="preserve">
-    <value>各ツールのレイヤーは、下のツールが作るものを読み込めます。</value>
+    <value>別のツールが作るものを取りこぼしているツールのレイヤーはありません。</value>
   </data>
   <data name="CheckToolsFound" xml:space="preserve">
     <value>一部のツールのレイヤーが、別のツールが作るものを取りこぼしています。</value>
   </data>
   <data name="PgPatcherBelowBodySlide" xml:space="preserve">
-    <value>PGPatcher のレイヤー {0} が BodySlide のレイヤー {1} より下にあるため、BodySlide が作るメッシュにパッチを当てません。上へ移動してください。</value>
+    <value>PGPatcher のレイヤー {0} が BodySlide のレイヤー {1} より下にあるため、BodySlide がビルドするメッシュにパッチが当たりません。BodySlide のレイヤーより上へ移動してください。</value>
   </data>
   <data name="GrassCacheAbove" xml:space="preserve">
-    <value>草キャッシュのレイヤー {0} が DynDOLOD のレイヤー {1} より上にあるため、DynDOLOD は草の LOD に読み込みません。下へ移動してください。</value>
+    <value>草キャッシュのレイヤー {0} が DynDOLOD のレイヤー {1} より上にあるため、DynDOLOD は草の LOD にそれを使いません。DynDOLOD のレイヤーより下へ移動してください。</value>
   </data>
   <data name="LodGrassOff" xml:space="preserve">
     <value>DynDOLOD のレイヤー {0} は草がオフのため、下の草キャッシュから草の LOD を作りません。</value>
@@ -385,10 +385,10 @@
     <value>DynDOLOD のレイヤー {0} は草がオンですが、Mod リストにも下のレイヤーにも草キャッシュがないため、草の LOD を作りません。</value>
   </data>
   <data name="LodTwice" xml:space="preserve">
-    <value>レイヤー {0} と {1} はどちらも同じワールドの LOD を作成し、一方のファイルが他方を置き換えます。どちらかをオフにしてください。</value>
+    <value>レイヤー {0} と {1} はどちらも同じワールドの LOD を作成するため、一方のファイルが他方のファイルを上書きします。どちらかをオフにしてください。</value>
   </data>
   <data name="LodliteNoPlugin" xml:space="preserve">
-    <value>レイヤー {0} は lodlite が作成しますが、その SKSE プラグインが MOD リストにないため、ゲームでは LOD の一部しか表示されません。インストールしてください。</value>
+    <value>レイヤー {0} は lodlite で作成されていますが、lodlite の SKSE プラグインが MOD リストにないため、ゲームでは LOD の一部しか表示されません。このプラグインをインストールしてください。</value>
   </data>
   <data name="KindLodTwice" xml:space="preserve">
     <value>LOD の重複作成</value>
@@ -430,7 +430,7 @@
     <value>プロジェクトは、元に戻された変更を復元フィールドのレイヤーで復元しています。</value>
   </data>
   <data name="FieldsRegressed" xml:space="preserve">
-    <value>{0} がレコードを上書きし、前の plugin の変更をベースゲームの値に戻しています（{1}）：{2}。復元フィールドのレイヤーで復元できます。</value>
+    <value>{0} がレコードを上書きし、前の plugin の変更をベースゲームの値に戻しています（{1}）：{2}。復元フィールドのレイヤーを使うと、変更を復元できます。</value>
   </data>
   <data name="CheckFaceGenName" xml:space="preserve">
     <value>顔が黒くなるバグ</value>
@@ -478,13 +478,13 @@
     <value>{0} 個の BodySlide の衣装は、どの MOD にもビルド済みメッシュがないため、ゲームで見えません: {1}。</value>
   </data>
   <data name="BodySlideShipped" xml:space="preserve">
-    <value>{0} 個の BodySlide の衣装が、体型に合わせてビルドされていない MOD 付属のメッシュを使っています: {1}。</value>
+    <value>{0} 個の BodySlide の衣装が、MOD に付属するメッシュを使っています。このメッシュは体型に合わせてビルドされていません: {1}。</value>
   </data>
   <data name="BodySlideNoSource" xml:space="preserve">
     <value>{0} 個の BodySlide の衣装にビルド元のメッシュがないため、BodySlide はビルドできません: {1}。</value>
   </data>
   <data name="BodySlideLeftovers" xml:space="preserve">
-    <value>{1} のメッシュのうち {0} 個はどの BodySlide の衣装もビルドしません: {2}。</value>
+    <value>{1} のメッシュのうち {0} 個は、どの BodySlide の衣装からもビルドされません: {2}。</value>
   </data>
   <data name="CheckBodySlideNone" xml:space="preserve">
     <value>MOD リストに BodySlide の衣装はありません。</value>
@@ -517,7 +517,7 @@
     <value>{1} の防具 {0} 個の男性用メッシュで体が突き抜けます。</value>
   </data>
   <data name="PoorFitBodySlide" xml:space="preserve">
-    <value>{0} 個の BodySlide の衣装がそのメッシュを体型に合わせてビルドします。</value>
+    <value>{0} 個の BodySlide の衣装で、これらの防具のメッシュを体型に合わせてビルドできます。</value>
   </data>
   <data name="ArchivesBackportMissing" xml:space="preserve">
     <value>{0}個のアーカイブがゲームバージョン1.10.980以降の形式です。バージョン{1}は{2}（Backported Archive2 Support System）なしでは読み込めません: {3}。</value>
@@ -541,13 +541,13 @@
     <value>一部のスクリプトはこのゲームバージョンに合わないか、セーブを壊すことが知られています。</value>
   </data>
   <data name="ScriptsOtherVersion" xml:space="preserve">
-    <value>{1}の{0}個のF4SEスクリプトは、{2}とは別のゲームバージョン用です: {3}。</value>
+    <value>{1}の{0}個のF4SEスクリプトは、{2}以外のゲームバージョン用です: {3}。</value>
   </data>
   <data name="ScriptsNotExtenders" xml:space="preserve">
-    <value>{0}個のF4SEスクリプトが、F4SEに含まれない{1}のものに置き換えられています: {3}。ゲームバージョン{2}用に作られている必要があります。</value>
+    <value>{0}個のF4SEスクリプトが、F4SEに付属しない{1}のバージョンに置き換えられています: {3}。ゲームバージョン{2}用に作られているか確認してください。</value>
   </data>
   <data name="ScriptBreaksSaving" xml:space="preserve">
-    <value>{1}の{0}は、ゲームのセーブを壊すことが知られているバージョンです。NexusのHUD Capsのページの固定コメントに修正版があります。</value>
+    <value>{1}の{0}は、ゲームのセーブを壊すことが知られているバージョンです。NexusのHUD Capsのページにある固定コメントに修正版があります。</value>
   </data>
   <data name="CheckLooseName" xml:space="preserve">
     <value>ルーズファイル</value>
@@ -562,7 +562,7 @@
     <value>アーカイブに入れるべきファイルの一部がルーズのままです。</value>
   </data>
   <data name="LoosePrevis" xml:space="preserve">
-    <value>{1}の{0}個のprevisファイルがルーズのため、ロードオーダーに関係なくすべてのアーカイブのものを上書きします。アーカイブにまとめてください。</value>
+    <value>{1}の{0}個のprevisファイルがルーズのため、ロード順に関係なく、すべてのアーカイブ内のprevisファイルを上書きします。アーカイブにまとめてください。</value>
   </data>
   <data name="LooseAnimTextData" xml:space="preserve">
     <value>{1}の{0}個のAnimTextDataファイルがルーズです。ゲームがクラッシュするとの報告があります。アーカイブにまとめてください。</value>
@@ -571,10 +571,10 @@
     <value>マテリアルとテクスチャ</value>
   </data>
   <data name="CheckAssetsDescription" xml:space="preserve">
-    <value>ゲームをクラッシュさせたり表示されなかったりすることがある、または存在しないテクスチャを指定しているMODのマテリアルとテクスチャ</value>
+    <value>ゲームをクラッシュさせたり、表示されなかったりする可能性があるMODのマテリアルとテクスチャ、および存在しないテクスチャを使うマテリアル</value>
   </data>
   <data name="CheckAssetsOk" xml:space="preserve">
-    <value>MODのマテリアルとテクスチャはすべて読み込め、マテリアルが指定するテクスチャもすべてあります。</value>
+    <value>MODのマテリアルとテクスチャはすべて読み込め、存在しないテクスチャを使うマテリアルはありません。</value>
   </data>
   <data name="CheckAssetsFound" xml:space="preserve">
     <value>MODのマテリアルやテクスチャの一部が正しく読み込まれないか、正しく表示されないことがあります。</value>
@@ -583,10 +583,10 @@
     <value>{1}の{0}個のマテリアルは、ゲームのバイナリ形式ではなくJSONテキストです。メッシュが表示されないか、ゲームがクラッシュすることがあります: {2}。</value>
   </data>
   <data name="AssetsLaterMaterial" xml:space="preserve">
-    <value>{1}の{0}個のマテリアルは、Fallout 76以降のゲームの形式です。メッシュが表示されないか、ゲームがクラッシュします。{2}。</value>
+    <value>{1}の{0}個のマテリアルがFallout 76以降のゲームの形式のため、メッシュが表示されないか、ゲームがクラッシュします: {2}。</value>
   </data>
   <data name="AssetsBlendWithoutDecal" xml:space="preserve">
-    <value>{1}の{0}個のマテリアルは、デカールでないのにアルファをブレンドするため、メッシュが見えなくなることがあります: {2}。</value>
+    <value>{1}の{0}個のマテリアルは、アルファブレンドを使っていますがデカールではないため、メッシュが見えなくなることがあります: {2}。</value>
   </data>
   <data name="AssetsMissingTexture" xml:space="preserve">
     <value>{1}の{0}個のマテリアルが、どのMODにも読み込まれるアーカイブにもないテクスチャを使っています: {2}。</value>
@@ -607,25 +607,25 @@
     <value>音声ファイルのないセリフはありません。</value>
   </data>
   <data name="CheckVoiceLinesFound" xml:space="preserve">
-    <value>一部のセリフに音声ファイルがないため、ゲームでは無音で再生されます。</value>
+    <value>一部のセリフに音声ファイルがないため、ゲームでは無音になります。</value>
   </data>
   <data name="VoiceLinesNoFile" xml:space="preserve">
     <value>{1} のセリフ {0} 件に音声ファイルがありません。声のタイプ: {2}。</value>
   </data>
   <data name="VoiceLinesOtherName" xml:space="preserve">
-    <value>{1} のセリフ {0} 件は、ゲームが探さない名前の音声ファイルを持っています。たとえばゲームが {3} を探すところに {2} があります。</value>
+    <value>{1} のセリフ {0} 件は、音声ファイルの名前が間違っています。たとえば、{3} ではなく {2} になっています。</value>
   </data>
   <data name="VoiceLinesPartlyVoiced" xml:space="preserve">
-    <value>{1} のセリフ {0} 件は、話せる声のタイプの一部にだけ音声ファイルがあり、残りにはありません。</value>
+    <value>{1} のセリフ {0} 件は、それを話せる声のタイプの一部にしか音声ファイルがありません。</value>
   </data>
   <data name="VoiceLinesWithoutLip" xml:space="preserve">
     <value>{1} のセリフの音声ファイル {0} 件にはリップシンクがないため、話し手の口が動きません。</value>
   </data>
   <data name="VoiceLinesLooping" xml:space="preserve">
-    <value>{0} はテンプレートまたはレベルリストの項目を通じて自分自身に戻るため、チェックはループを閉じるリンクを除いて読み込みます。</value>
+    <value>{0} は、テンプレートまたはレベルリストの項目を通じて自分自身に戻るループになっています。チェックでは、各ループを閉じるリンクを無視します。</value>
   </data>
   <data name="VoiceLinesUnsolved" xml:space="preserve">
-    <value>{0} 件の会話レコードは誰が話すかを判定できなかったため、そのセリフは対象外です。</value>
+    <value>{0} 件の会話レコードは誰が話すかを判定できなかったため、そのセリフはチェックしていません。</value>
   </data>
   <data name="VoiceLinesPluginsUnreadable" xml:space="preserve">
     <value>{0} の会話、クエスト、アクターを読み込めないため、チェックは前の plugin にあるそれらのレコードを使います。</value>
@@ -832,7 +832,7 @@
     <value>Precombines and Previs</value>
   </data>
   <data name="CheckPrevisDescription" xml:space="preserve">
-    <value>plugin がプリコンバインメッシュや previs を壊したり、無効にしたり、古いままにしたりしているセル</value>
+    <value>plugin が原因で、プリコンバインメッシュや previs が壊れているか、無効になっているか、古くなっているセル</value>
   </data>
   <data name="CheckPrevisOk" xml:space="preserve">
     <value>プリコンバインメッシュや previs を壊したり無効にしたりする plugin はありません。</value>
@@ -841,7 +841,7 @@
     <value>いくつかの plugin がセルのプリコンバインメッシュや previs を壊したり無効にしたりしています。</value>
   </data>
   <data name="PrevisBroken" xml:space="preserve">
-    <value>{0} がセルのプリコンバインメッシュや previs を壊しています（{1}）：{2}。壊れたセルをビルドする Precombines and Previs レイヤーが作り直します。</value>
+    <value>{0} がセルのプリコンバインメッシュや previs を壊しています（{1}）：{2}。作り直すには、「ロード順が壊すセル」に設定した Precombines and Previs レイヤーを使ってください。</value>
   </data>
   <data name="PrevisTurnedOff" xml:space="preserve">
     <value>{0} がセルのプリコンバインメッシュや previs を無効にしています（{1}）：{2}。意図的な場合もあります。</value>
@@ -877,10 +877,10 @@
     <value>削除されたナビメッシュ</value>
   </data>
   <data name="DirtyNavmeshes" xml:space="preserve">
-    <value>{0}はmasterのナビメッシュを削除しています：{1}個。キャラクターがそれを使う場所でゲームを壊すことがあります。追加元のpluginから復元するか、復元するパッチを使ってください。xEditのクリーニングはナビメッシュを対象にしません。</value>
+    <value>{0}はmasterのナビメッシュを削除しています（{1}個）。キャラクターがそれを使う場所でゲームが壊れることがあります。追加元のpluginから復元するか、復元するパッチを使ってください。xEditでpluginをクリーニングしても、ナビメッシュは復元されません。</value>
   </data>
   <data name="DirtyNavmeshesNamed" xml:space="preserve">
-    <value>まだそれらを指しているrecord：{0}個（後に続けて表示）。</value>
+    <value>まだそれらを指しているrecord：{0}個（ナビメッシュの後に表示）。</value>
   </data>
   <data name="PrevisKindDeleted" xml:space="preserve">
     <value>previs に残る削除済み参照</value>
@@ -895,6 +895,6 @@
     <value>前の plugin の previs 参照</value>
   </data>
   <data name="PrevisUncombined" xml:space="preserve">
-    <value>{0} は、プリコンバインメッシュに含まれないオブジェクトをセルに追加しています（{1}）。1 つのセルに最大 {2} 個あります。ゲームはそれぞれを個別に描画するため、パフォーマンスが下がります。セルの precombines を作り直すと結合されます。</value>
+    <value>{0} は、セルのプリコンバインメッシュに含まれないオブジェクトを追加しています（{1}）。1 つのセルに最大 {2} 個あります。ゲームは各オブジェクトを個別に描画するため、パフォーマンスが下がります。セルの precombines を作り直すと結合されます。</value>
   </data>
 </root>

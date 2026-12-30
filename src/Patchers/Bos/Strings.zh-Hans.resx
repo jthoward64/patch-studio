@@ -16,7 +16,7 @@
     <value>来自已安装 _SWAP.ini 文件的放置引用基础替换、变换和标志</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
-    <value>指明材质替换的键，基础对象在游戏中携带它，因此不模拟</value>
+    <value>材质替换键，由 BOS 在游戏中匹配；不模拟</value>
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>缺少第二个字段的行，BOS 会跳过，因此将其略过</value>

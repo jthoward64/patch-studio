@@ -124,4 +124,4 @@ Any of: Tag by configuration.
 
 #### Suggested FIS tags
 
-Tags untagged armor and weapons using mods' Complex Sorter rules, else keywords, biped slots and armor rating.
+Tags untagged armor and weapons using mods' Complex Sorter rules. Items without a rule are tagged by keywords, biped slots and armor rating.

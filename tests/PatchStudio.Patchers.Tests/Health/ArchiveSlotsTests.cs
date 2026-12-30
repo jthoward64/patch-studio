@@ -23,15 +23,15 @@ public sealed class ArchiveSlotsTests
         over.Findings.Select(f => (f.Level, f.Code, f.Subjects.Count, f.Subjects[0])).ShouldBe([
             (HealthLevel.Problem, "TooManyGeneral", 1, new FileSubject("General255.ba2")),
             (HealthLevel.Problem, "TooManyTextures", 2, new FileSubject("Textures254.ba2"))]);
-        ((PatcherText)over.Findings[0].Problem).Text.ShouldStartWith("256 general archives load, more than the 255 this version of the game takes", Case.Sensitive);
-        over.Text.ShouldBe("512 archives load, and every archive in the data folder is one of them. 256 of 255 general and 256 of 254 texture archive slots used.");
+        ((PatcherText)over.Findings[0].Problem).Text.ShouldStartWith("256 general archives load, but this version of the game supports at most 255", Case.Sensitive);
+        over.Text.ShouldBe("Every archive in the data folder loads. Archives loaded: 512. 256 of 255 general and 256 of 254 texture archive slots used.");
     }
 
     [Fact]
     public void TheRaisedRuntimeTakes1024OfEachKindAndAnUnreadVersionIsTakenAsTheOlderOne()
     {
         Run(Archives(1024, 1024), new Version(1, 11, 240, 0)).Text
-            .ShouldBe("2048 archives load, and every archive in the data folder is one of them. 1024 of 1024 general and 1024 of 1024 texture archive slots used.");
+            .ShouldBe("Every archive in the data folder loads. Archives loaded: 2048. 1024 of 1024 general and 1024 of 1024 texture archive slots used.");
         Run(Archives(1025, 0), new Version(1, 11, 240, 0)).Findings.ShouldHaveSingleItem().Code.ShouldBe("TooManyGeneral");
 
         var unread = Run(Archives(256, 0), null);
@@ -45,7 +45,7 @@ public sealed class ArchiveSlotsTests
         var lifted = Run(Archives(300, 300), Old, ["F4SE/Plugins/addictol.dll", "F4SE/Plugins/Other.dll"]);
 
         lifted.Findings.ShouldBeEmpty();
-        lifted.Text.ShouldBe("600 archives load, and every archive in the data folder is one of them. 300 general and 300 texture archives load; Addictol.dll raises the limit.");
+        lifted.Text.ShouldBe("Every archive in the data folder loads. Archives loaded: 600. 300 general and 300 texture archives load; Addictol.dll raises the limit.");
     }
 
     [Fact]

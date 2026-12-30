@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Adds" xml:space="preserve">
-    <value>Adds {0}, which {1} matches.</value>
+    <value>Adds {0}, the keyword that {1} looks for.</value>
   </data>
   <data name="CategoryIcon" xml:space="preserve">
     <value>Icon</value>
@@ -37,10 +37,10 @@
     <value>Icon colour</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>Not applied (no active plugin with these names): {0}</value>
+    <value>Not applied, because no active plugin has a matching name: {0}</value>
   </data>
   <data name="NotReproduced" xml:space="preserve">
-    <value>Not reproduced</value>
+    <value>Not previewed</value>
   </data>
   <data name="NumericFormId" xml:space="preserve">
     <value>a numeric formId</value>
@@ -61,6 +61,6 @@
     <value>{0} rules</value>
   </data>
   <data name="Help" xml:space="preserve">
-    <value>InventoryInjector rules change the SkyUI type, material or weight class column and icon for items with these. Display only.</value>
+    <value>InventoryInjector rules use these keywords to change an item's icon and its type, material or weight class column in SkyUI. Only the display changes.</value>
   </data>
 </root>

@@ -40,13 +40,13 @@
     <value>Weight class</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}, first in SkyUI's order</value>
+    <value>{0}, the armor's first slot in SkyUI's order</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>SkyUI's icon for {0}</value>
   </data>
   <data name="IconForWeaponType" xml:space="preserve">
-    <value>SkyUI's icon for its weapon type</value>
+    <value>SkyUI's icon for this weapon type</value>
   </data>
   <data name="IconSource" xml:space="preserve">
     <value>{0}, {1}</value>
@@ -85,7 +85,7 @@
     <value>Slot {0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}, unnamed in SkyUI</value>
+    <value>{0}, which SkyUI has no name for</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>Base form ID {0} (vampire lord armor)</value>

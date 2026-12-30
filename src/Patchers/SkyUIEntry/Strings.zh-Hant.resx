@@ -40,13 +40,13 @@
     <value>重量等級</value>
   </data>
   <data name="FirstInOrder" xml:space="preserve">
-    <value>{0}，SkyUI 順序中的第一個</value>
+    <value>{0}，依 SkyUI 的順序，這是此護甲的第一個欄位</value>
   </data>
   <data name="IconFor" xml:space="preserve">
     <value>SkyUI 用於 {0} 的圖示</value>
   </data>
   <data name="IconForWeaponType" xml:space="preserve">
-    <value>SkyUI 用於其武器類型的圖示</value>
+    <value>SkyUI 用於此武器類型的圖示</value>
   </data>
   <data name="IconSource" xml:space="preserve">
     <value>{0}，{1}</value>
@@ -85,7 +85,7 @@
     <value>欄位 {0}</value>
   </data>
   <data name="UnnamedSlot" xml:space="preserve">
-    <value>{0}，SkyUI 未為其命名</value>
+    <value>{0}，SkyUI 沒有為其命名</value>
   </data>
   <data name="VampireLordArmor" xml:space="preserve">
     <value>基底 form ID {0}（吸血鬼領主護甲）</value>

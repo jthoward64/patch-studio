@@ -16,6 +16,6 @@
     <value>CCOR-Bedingungen hinzufügen</value>
   </data>
   <data name="RecipeDescription" xml:space="preserve">
-    <value>Bindet die Rezepte anderer Mods an Schmiede, Schmelzofen und Gerbgestell über die globalen Variablen von Complete Crafting Overhaul Remastered an dessen Schalter für Kategorie, Stil, Material, Lernen und Mods, wie die Rezepte von CCOR, zur Kompatibilität mit CCOR. Braucht ein geladenes CCOR. Portiert aus dem xEdit-Skript Compatibility von CCOR, von matortheeternal, kryptopyr und danielleonyett.</value>
+    <value>Richtet die Rezepte anderer Mods für Schmiede, Schmelzofen und Gerbgestell nach den Schaltern von Complete Crafting Overhaul Remastered für Kategorie, Stil, Material, Lernen und Mods, über dessen globale Variablen. Benötigt CCOR. Portiert aus dem xEdit-Skript Compatibility von CCOR, von matortheeternal, kryptopyr und danielleonyett.</value>
   </data>
 </root>

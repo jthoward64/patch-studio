@@ -19,9 +19,9 @@
     <value>RobCo Patcher 在游戏中应用的 INI 文件，每种记录类型一个文件夹</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
-    <value>RobCo Patcher 无法读取的数字，会使其在此停止：之后的行和文件夹均不再应用</value>
+    <value>RobCo Patcher 无法读取某个数字，会在此停止；之后的行、文件和文件夹均不会应用</value>
   </data>
   <data name="UnreadableNumberInFile" xml:space="preserve">
-    <value>RobCo Patcher 无法读取的数字，会使其在此停止：该文件的所有行以及之后的文件和文件夹均不再应用</value>
+    <value>RobCo Patcher 无法读取某个数字，会停止运行；此文件以及之后的文件和文件夹中的内容均不会应用</value>
   </data>
 </root>

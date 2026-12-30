@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Adds" xml:space="preserve">
-    <value>新增 {0}，符合 {1} 的條件。</value>
+    <value>新增 {0}，即 {1} 所尋找的關鍵字。</value>
   </data>
   <data name="CategoryIcon" xml:space="preserve">
     <value>圖示</value>
@@ -37,10 +37,10 @@
     <value>圖示顏色</value>
   </data>
   <data name="NotApplied" xml:space="preserve">
-    <value>未套用，因為沒有任何啟用的 plugin 具有這些名稱：{0}</value>
+    <value>未套用，因為沒有任何啟用的 plugin 名稱相符：{0}</value>
   </data>
   <data name="NotReproduced" xml:space="preserve">
-    <value>未重現</value>
+    <value>未預覽</value>
   </data>
   <data name="NumericFormId" xml:space="preserve">
     <value>數字 formId</value>

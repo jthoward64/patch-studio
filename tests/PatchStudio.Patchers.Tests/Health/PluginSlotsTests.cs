@@ -26,9 +26,9 @@ public sealed class PluginSlotsTests
             (HealthLevel.Problem, "TooManyFull", 1, new PluginSubject(ModKey.FromFileName("Past.esp"))),
             (HealthLevel.Problem, "TooManyLight", 2, new PluginSubject(ModKey.FromFileName("Past.esl")))]);
         over.Findings.Select(f => ((PatcherText)f.Problem).Text).ShouldBe([
-            "255 full plugins are active, and the game loads at most 254; the ones past the last slot are listed.",
-            "4098 light plugins are active, and the game loads at most 4096; the ones past the last slot are listed."]);
-        over.Text.ShouldBe("Some plugins need a look. 255 of 254 full and 4098 of 4096 light plugin slots used.");
+            "255 full plugins are active, but the game loads at most 254. The plugins over the limit are listed.",
+            "4098 light plugins are active, but the game loads at most 4096. The plugins over the limit are listed."]);
+        over.Text.ShouldBe("Some plugins have problems. 255 of 254 full and 4098 of 4096 light plugin slots used.");
     }
 
     private static HealthResult Run(IReadOnlyList<ListedPlugin> plugins)

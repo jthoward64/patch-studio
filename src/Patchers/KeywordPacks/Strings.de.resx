@@ -49,7 +49,7 @@
     <value>Glatzen-Umgehung</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle blendet die Kopfbedeckung dieser Figur aus, statt sie abzunehmen, für Haare, die als Perücke getragen werden</value>
+    <value>Helmet Toggle blendet die Kopfbedeckung dieses NPCs aus, statt sie abzunehmen. Für NPCs verwenden, deren Haar eine Perücke ist</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Nicht verzaubert</value>

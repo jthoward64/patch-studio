@@ -373,7 +373,7 @@
     <value>ゲーム内で{0}、{1}により付与</value>
   </data>
   <data name="TraitsLocked" xml:space="preserve">
-    <value>ロード順によるものなので、プロジェクトでは削除できません</value>
+    <value>ゲームのロード順に由来する特性は削除できません</value>
   </data>
   <data name="TraitsGivenByMod" xml:space="preserve">
     <value>ゲーム内で{0}、{1}により付与（{2}より）</value>
@@ -706,13 +706,13 @@
     <value>停止(_S)</value>
   </data>
   <data name="SettingsUnread" xml:space="preserve">
-    <value>{0}を読み取れなかったため、既定値を使用しています。保存時に、元のファイルは{1}として残されます。</value>
+    <value>{0}を読み取れなかったため、既定の設定を使用しています。保存すると、元のファイルは{1}として残されます。</value>
   </data>
   <data name="OverwriteTitle" xml:space="preserve">
     <value>ディスク上のプロジェクトが変更されています</value>
   </data>
   <data name="OverwriteMessage" xml:space="preserve">
-    <value>{0}は、ここで開いた、または保存した後に、別のウィンドウで保存されたか、ほかのプログラムによって変更されました。上書きすると、それらの変更は失われます。</value>
+    <value>{0}は、ここで最後に開いた、または保存した後に、別のウィンドウまたはプログラムによって変更されました。上書きすると、それらの変更は失われます。</value>
   </data>
   <data name="OverwriteConfirm" xml:space="preserve">
     <value>上書き(_O)</value>
@@ -778,7 +778,7 @@
     <value>インポートする変更を選択</value>
   </data>
   <data name="RuleGroupsHint" xml:space="preserve">
-    <value>インポートする変更を選択してください。一部だけインポートしたファイルはエディターで動作し続けるため、プロジェクトがpluginのみを読み込む設定でない限り、インポートした変更が二重に適用されます。</value>
+    <value>インポートする変更を選択してください。ファイルの変更を一部だけインポートすると、プロジェクトがpluginのみを読み込む設定でない限り、インポートした変更は二重に適用されます。</value>
   </data>
   <data name="RuleGroupsChanges" xml:space="preserve">
     <value>変更</value>
@@ -811,34 +811,34 @@
     <value>NPC 選択のインポート</value>
   </data>
   <data name="NpcChoicesReading" xml:space="preserve">
-    <value>ファイルと modlist の顔を読み込んでいます…</value>
+    <value>ファイルと modlist 内の NPC の顔を読み込んでいます…</value>
   </data>
   <data name="NpcChoicesUnknown" xml:space="preserve">
-    <value>このファイルは EasyNPC のプロファイルでも、NPC Plugin Chooser 2 の設定、選択のエクスポート、トークンのファイルでもありません。</value>
+    <value>このファイルは、EasyNPC のプロファイルでも、NPC Plugin Chooser 2 の設定ファイル、Export Choices のファイル、トークンのいずれでもありません。</value>
   </data>
   <data name="NpcChoicesFound" xml:space="preserve">
-    <value>{0} は {1} 体の NPC の顔を選択しています。取り込めるのは {2} 体です。</value>
+    <value>{0} は {1} 体の NPC の顔を選択しています。インポートできるのは {2} 体です。</value>
   </data>
   <data name="NpcChoicesOtherDefaults" xml:space="preserve">
-    <value>{0} は {1} 体の NPC の顔以外をロード順の勝者以外の plugin から取っています。NPCの外見レイヤーは顔だけを選ぶため、それ以外はロード順に従います。</value>
+    <value>{1} 体の NPC について、{0} は顔以外のすべてを、ロード順で優先されない plugin から取っています。NPCの外見レイヤーが選ぶのは顔だけなので、これらの NPC の顔以外は、ロード順で優先される plugin のものになります。</value>
   </data>
   <data name="NpcChoicesHint" xml:space="preserve">
-    <value>インポートすると、これらの顔を持つ新しい NPCの外見レイヤーが 1 ステップで元に戻せる形で追加されます。顔を作るにはビルドしてください。</value>
+    <value>インポートすると、これらの顔を設定した新しい NPCの外見レイヤーが追加されます（1 回の操作で元に戻せます）。顔を生成するには、レイヤーをビルドしてください。</value>
   </data>
   <data name="NpcChoicesLayer" xml:space="preserve">
     <value>NPCの外見（{0}）</value>
   </data>
   <data name="NpcChoicesImported" xml:space="preserve">
-    <value>{1} 体の NPC の顔を選ぶレイヤー {0} を追加しました。</value>
+    <value>{1} 体の NPC の顔を設定したレイヤー {0} を追加しました。</value>
   </data>
   <data name="NpcChoicesNoNpc" xml:space="preserve">
     <value>{0}：ロード順にありません</value>
   </data>
   <data name="NpcChoicesNoFace" xml:space="preserve">
-    <value>{0}：{1} に固有の顔がありません</value>
+    <value>{0}：{1} にこの NPC の顔がありません</value>
   </data>
   <data name="NpcChoicesNoFaceGen" xml:space="preserve">
-    <value>{0}：{1} に FaceGen がありません。plugin の FaceGen で取り込みます</value>
+    <value>{0}：{1} にこの NPC の FaceGen がないため、代わりに plugin の FaceGen を使います</value>
   </data>
   <data name="NpcChoiceToolEasyNpc" xml:space="preserve">
     <value>EasyNPC</value>
@@ -865,7 +865,7 @@
     <value>{0}はこのロード順ではこのファイルからルールを読みません</value>
   </data>
   <data name="RuleImportFrameworkDecides" xml:space="preserve">
-    <value>確率や、書かれたまま保持されるフィルターなど、フレームワークにしか判断できない行があります</value>
+    <value>確率や、PatchStudio が評価できないフィルターなど、ゲーム内のフレームワークに結果が左右される行があります</value>
   </data>
   <data name="RuleImportUnreproducible" xml:space="preserve">
     <value>再現できない行があります</value>
@@ -889,7 +889,7 @@
     <value>フォルダーからルールをインポート</value>
   </data>
   <data name="RuleFolderHelpText" xml:space="preserve">
-    <value>mod の最上位フォルダーを選んでください。Data に置いたときと同じ構成で、SKSE や meshes などのフォルダーや *_KID.ini などのファイルを含むものです。各フレームワークはゲーム内で探す場所からルールを読むため、SKSE/Plugins/SkyPatcher/armor のような内側のフォルダーでは何も見つかりません。</value>
+    <value>Data フォルダーと同じ構成の mod フォルダーを選んでください。PatchStudio は、各フレームワークがゲーム内でルールを読み込むフォルダーを探すため、それ以外のフォルダーにあるルールは見つかりません。</value>
   </data>
   <data name="RuleFolderHelpChoose" xml:space="preserve">
     <value>フォルダーを選択(_F)…</value>
@@ -967,7 +967,7 @@
     <value>{0}からインポート</value>
   </data>
   <data name="PatcherImportHint" xml:space="preserve">
-    <value>インポートした変更はプロジェクト自身の編集になり、1ステップで元に戻せます。modは無効にするまでゲーム内で自身のコピーを適用し続けます。</value>
+    <value>変更は編集としてインポートされ、1ステップで元に戻せます。元のmodは、mod マネージャーで無効にするまで有効なままです。</value>
   </data>
   <data name="PatcherImportDone" xml:space="preserve">
     <value>編集を{0}件インポートしました。</value>
@@ -1015,7 +1015,7 @@
     <value>そのまま保持（編集不可）：</value>
   </data>
   <data name="ImportHint" xml:space="preserve">
-    <value>pluginが上書きする各レコードは、ロード順でその直前のバージョンに対する編集になります。</value>
+    <value>pluginが上書きする各レコードをロード順で直前のバージョンと比較し、その差分を編集としてインポートします。</value>
   </data>
   <data name="PanelRecords" xml:space="preserve">
     <value>レコード</value>
@@ -1081,7 +1081,7 @@
     <value>このレコードを描画するメッシュはありません。</value>
   </data>
   <data name="ModelTextureMissing" xml:space="preserve">
-    <value>dataフォルダーにありません。</value>
+    <value>Dataフォルダーにファイルが見つかりません。</value>
   </data>
   <data name="PanelTexture" xml:space="preserve">
     <value>テクスチャ</value>
@@ -1144,7 +1144,7 @@
     <value>衣装</value>
   </data>
   <data name="OutfitViewTip" xml:space="preserve">
-    <value>選んだ衣装が何かを、インストール済みのすべての衣装語彙にまとめて設定します</value>
+    <value>衣装の内容を一度指定するだけで、インストール済みのすべての衣装語彙のキーワードを設定します</value>
   </data>
   <data name="OutfitNothing" xml:space="preserve">
     <value>選んだレコードに当てはまる衣装語彙がインストールされていません。</value>
@@ -1219,7 +1219,7 @@
     <value>透けた服で、裸とほとんど変わらない</value>
   </data>
   <data name="PresetStateTipLookCurtain" xml:space="preserve">
-    <value>ほぼ裸の体を覆う垂れ布で、下着がなければ見える</value>
+    <value>裸の体を覆う垂れ布。下着を着けていないと見えることがある</value>
   </data>
   <data name="PresetStateTipRubber" xml:space="preserve">
     <value>肌に密着するラバーやラテックス</value>
@@ -1543,7 +1543,7 @@
     <value>なし</value>
   </data>
   <data name="PresetsHelp" xml:space="preserve">
-    <value>プリセットは各部位を指定どおりに設定し、プロジェクトがその部位に付けていたものを外します。「そのまま」の部位は変更しません。プラグイン自体が付けるキーワードは残ります。</value>
+    <value>プリセットは、設定対象の特性について既存の選択を置き換えます。ほかの特性は変更しません。</value>
   </data>
   <data name="ChipMissing" xml:space="preserve">
     <value>このプロジェクトにはありません: {0}</value>
@@ -1678,7 +1678,7 @@
     <value>PatchStudio がモッドリストから作ったもの (メッシュ形状の測定値など) を削除。必要になれば作り直します</value>
   </data>
   <data name="SettingsCachesLeft" xml:space="preserve">
-    <value>{0}個のファイルが使用中のため残されました</value>
+    <value>{0}個のファイルは使用中のため削除できませんでした</value>
   </data>
   <data name="SexMale" xml:space="preserve">
     <value>男性</value>
@@ -1729,7 +1729,7 @@
     <value>テクスチャの一致も必要</value>
   </data>
   <data name="RecordsMatchTexturesTip" xml:space="preserve">
-    <value>テクスチャの上書きも一致する場合にのみ、同じメッシュから作られたレコードとみなします</value>
+    <value>テクスチャの上書きも一致する場合にのみ、同じメッシュとみなします</value>
   </data>
   <data name="RecordsStackCount" xml:space="preserve">
     <value>（+{0}）</value>
@@ -1738,7 +1738,7 @@
     <value>(可能性あり)</value>
   </data>
   <data name="RecordsPossibleTip" xml:space="preserve">
-    <value>フィルターに一致するかどうかはゲーム内の抽選で決まります</value>
+    <value>このレコードがフィルターに一致するかどうかは、ゲームが確率で決めます</value>
   </data>
   <data name="RecordsNameBefore" xml:space="preserve">
     <value>pluginでの名前：{0}</value>
@@ -1753,7 +1753,7 @@
     <value>この鎧のセットのみ表示</value>
   </data>
   <data name="RecordsSameSetTip" xml:space="preserve">
-    <value>選択と一緒に着るよう作られた、同じmodの鎧だけを表示します</value>
+    <value>選択した鎧と一緒に着るよう作られた、同じmodの鎧だけを表示します</value>
   </data>
   <data name="ColumnFlag" xml:space="preserve">
     <value>フラグ</value>
@@ -1843,16 +1843,16 @@
     <value>これらのレコードに「要確認」フラグを付ける(_F)</value>
   </data>
   <data name="EditSkippedOn" xml:space="preserve">
-    <value>{0}では変更されません：インストール済みのどのフレームワークでも、そこにこの変更は書き出せません</value>
+    <value>{0}では変更されません：インストール済みのフレームワークがこの変更に対応していません</value>
   </data>
   <data name="EditSkippedMore" xml:space="preserve">
     <value>{0}、ほか{1}件</value>
   </data>
   <data name="TraitsMissing" xml:space="preserve">
-    <value>{0}が必要ですが、インストールされていません。インストールされるまでゲーム内では何も起こりません</value>
+    <value>{0}が必要ですが、インストールされていません。{0}がないとゲーム内では効果がありません</value>
   </data>
   <data name="ExportMissingMasters" xml:space="preserve">
-    <value>pluginはmasterとして{0}を必要としますが、インストールされていないため読み込まれません。設定ファイルではそこに含まれるものはスキップされます。</value>
+    <value>次のmasterがないため、pluginは読み込まれません：{0}。設定ファイルでは、それらのpluginに含まれるものはスキップされます。</value>
   </data>
   <data name="BusyCancel" xml:space="preserve">
     <value>キャンセル</value>
@@ -1864,7 +1864,7 @@
     <value>衣装を作成…</value>
   </data>
   <data name="RecordsCreateOutfitsTip" xml:space="preserve">
-    <value>選択した防具のセットから衣装一式を提案する</value>
+    <value>選択した防具が属するセットをもとに、衣装一式を提案する</value>
   </data>
   <data name="CreateOutfitsTitle" xml:space="preserve">
     <value>衣装を作成</value>
@@ -1888,28 +1888,28 @@
     <value>部品</value>
   </data>
   <data name="CreateOutfitsFilledTip" xml:space="preserve">
-    <value>*MOD の他の防具から* このセットにはここに入る部品がありません</value>
+    <value>*MOD の他の防具から* このセットには、衣装のこの部分に使う部品がありません</value>
   </data>
   <data name="CreateOutfitsMixed" xml:space="preserve">
     <value>MOD の他の防具の部品を含む</value>
   </data>
   <data name="CreateOutfitsEmpty" xml:space="preserve">
-    <value>これらの防具からは衣装を作成できません: どのセットにも含まれていません</value>
+    <value>これらの防具はどれもセットに属していないため、衣装を作成できません</value>
   </data>
   <data name="CreateOutfitsHint" xml:space="preserve">
-    <value>採用した衣装はそれぞれプロジェクト独自の Outfit レコードになり、配布するまで誰も着用しません</value>
+    <value>選択した衣装は、それぞれ新しい Outfit レコードとしてプロジェクトに追加されます。配布するまで、どの NPC も着用しません</value>
   </data>
   <data name="CreateOutfitsCreate" xml:space="preserve">
     <value>作成(_R)</value>
   </data>
   <data name="CreateOutfitsEditorIdTwice" xml:space="preserve">
-    <value>採用した別の衣装がこの Editor ID を使っています</value>
+    <value>選択した別の衣装がこの Editor ID を使っています</value>
   </data>
   <data name="CreateOutfitsHelmet" xml:space="preserve">
     <value>兜</value>
   </data>
   <data name="CreateOutfitsHelmetTip" xml:space="preserve">
-    <value>兜の着け方: ときどき、常に、または常に着け、兜なしの衣装を別に作る</value>
+    <value>衣装に兜をときどき含めるか、常に含めるか、兜ありと兜なしの衣装を別々に作成するかを選びます</value>
   </data>
   <data name="CreateOutfitsHelmetSometimes" xml:space="preserve">
     <value>ときどき</value>
@@ -1924,22 +1924,22 @@
     <value>なしの確率 (%)</value>
   </data>
   <data name="CreateOutfitsChanceBad" xml:space="preserve">
-    <value>なしの確率は 0 から 100 の整数です</value>
+    <value>なしの確率は 0 から 100 までの整数にしてください</value>
   </data>
   <data name="CreateOutfitsOwnRoleEmpty" xml:space="preserve">
-    <value>防具自身の役割に少なくとも 1 つのパーツをチェックしてください</value>
+    <value>この衣装の元になった防具を含むリストで、部品を少なくとも 1 つ選択してください</value>
   </data>
   <data name="CreateOutfitsJoin" xml:space="preserve">
-    <value>取った衣装をレベルで結合(_J)</value>
+    <value>選択した衣装をレベルで結合(_J)</value>
   </data>
   <data name="CreateOutfitsJoinTip" xml:space="preserve">
-    <value>取った衣装からレベルで 1 つを選ぶ衣装を作り、それぞれ横のレベルから選ばれます</value>
+    <value>選択した衣装の中からレベルに応じて 1 つを選ぶ衣装を作成します。それぞれの横にあるレベルが使われます</value>
   </data>
   <data name="CreateOutfitsLevelTip" xml:space="preserve">
-    <value>結合したときにこの衣装が選ばれるレベル。パーツが配布されている場所から提案されます</value>
+    <value>結合した衣装で、この衣装が選ばれ始めるレベル。部品が配布されている場所をもとに提案されます</value>
   </data>
   <data name="CreateOutfitsNameClash" xml:space="preserve">
-    <value>{0} はすでに別のレコードのエディター ID です</value>
+    <value>Editor ID {0} はすでに別のレコードで使われています</value>
   </data>
   <data name="NewRecordEditorId" xml:space="preserve">
     <value>Editor ID</value>
@@ -2002,7 +2002,7 @@
     <value>確率{0}%</value>
   </data>
   <data name="ReferencesFallback" xml:space="preserve">
-    <value>先の行が適用されない場合</value>
+    <value>上のどの行も適用されない場合</value>
   </data>
   <data name="ReferencesUnchanged" xml:space="preserve">
     <value>変更なし</value>
@@ -2419,7 +2419,7 @@
     <value>エディターでは判定できません</value>
   </data>
   <data name="RulesNoChange" xml:space="preserve">
-    <value>ここでは何も変更しません</value>
+    <value>何も変更しません</value>
   </data>
   <data name="RulesRecords" xml:space="preserve">
     <value>{1}件中{0}件のレコード</value>
@@ -2467,7 +2467,7 @@
     <value>インストール済みのルールはありません</value>
   </data>
   <data name="EditClearTip" xml:space="preserve">
-    <value>選択したレコードから手作業の編集を削除します。特性とpatcherによる変更は残ります</value>
+    <value>選択したレコードから手作業の編集を削除します</value>
   </data>
   <data name="SuggestionAcceptAllTip" xml:space="preserve">
     <value>選択したレコードの競合しない提案と、それに続く提案を受け入れます</value>
@@ -2515,7 +2515,7 @@
     <value>{0}、何も出ない確率 {1}%</value>
   </data>
   <data name="ChangeTakeOut" xml:space="preserve">
-    <value>取り除く</value>
+    <value>削除</value>
   </data>
   <data name="ChangeFirstEntry" xml:space="preserve">
     <value>最初の項目</value>
@@ -2554,7 +2554,7 @@
     <value>削除</value>
   </data>
   <data name="EditsViewTip" xml:space="preserve">
-    <value>選択したレコードの編集：自分のもの、特性によるもの、フレームワークがゲーム内で行うもの</value>
+    <value>選択したレコードに対する、手動の編集、特性による編集、フレームワークがゲーム内で行う編集を表示</value>
   </data>
   <data name="EditsApply" xml:space="preserve">
     <value>適用(_A)</value>
@@ -2635,10 +2635,10 @@
     <value>{0}：pluginは{1}レコードを上書きできないため、その編集はエクスポートされません</value>
   </data>
   <data name="ProblemLinkCleared" xml:space="preserve">
-    <value>{0}：この新しいレコードは書き出されなかったため、それへのリンクは解除されました</value>
+    <value>{0}：この新しいレコードを書き出せなかったため、それへのリンクは解除されました</value>
   </data>
   <data name="ProblemNotOurs" xml:space="preserve">
-    <value>{0}：PatchStudioが書き込んでいないファイルがその場所にあるため、書き込みませんでした。別の出力フォルダーまたは名前を選択してください</value>
+    <value>{0}：PatchStudioが書き出したものではないファイルがすでにあるため、書き込みませんでした。別の出力フォルダーまたは名前を選択してください</value>
   </data>
   <data name="ProblemSpriggitFailed" xml:space="preserve">
     <value>{0}をSpriggitテキストとして書き込めませんでした：{1}</value>
@@ -2653,13 +2653,13 @@
     <value>{0}が失敗しました：{1}</value>
   </data>
   <data name="ProblemRuleAcrossWriters" xml:space="preserve">
-    <value>{0}件のレコードに対するルール：編集が{1}に分かれるため、レコードごとに書き出されます。後から追加されたレコードには適用されません</value>
+    <value>{0}件のレコードに一致するルール：{1}にレコードごとに書き出されます。後から追加されたレコードには適用されません</value>
   </data>
   <data name="ProblemRuleAsMatchedNow" xml:space="preserve">
-    <value>{0}件のレコードに対するルール：現在一致するレコードとして{1}に書き出されます。後から追加されたレコードには適用されません</value>
+    <value>{0}件のレコードに一致するルール：現在一致するレコードについてのみ{1}に書き出されます。後から追加されたレコードには適用されません</value>
   </data>
   <data name="ProblemRuleRecordByRecord" xml:space="preserve">
-    <value>{0}件のレコードに対するルール：{2}ため、{1}にレコードごとに書き出されます。後から追加されたレコードには適用されません</value>
+    <value>{0}件のレコードに一致するルール：{1}にレコードごとに書き出されます（{2}）。後から追加されたレコードには適用されません</value>
   </data>
   <data name="ProblemSplitNotOneType" xml:space="preserve">
     <value>フィルターが複数のレコードタイプにまたがる</value>
@@ -2668,10 +2668,10 @@
     <value>レコードごとに変更内容が異なる</value>
   </data>
   <data name="ProblemSplitCannotWrite" xml:space="preserve">
-    <value>{0}がそのフィルターまたは変更を書き出せない</value>
+    <value>{0}がルールのフィルターまたは変更を書き出せない</value>
   </data>
   <data name="ProblemSplitFindsDifferently" xml:space="preserve">
-    <value>ゲーム内では{1}件ではなく{0}件のレコードに一致する（{2}がフィルターを異なる形で解釈するか、pluginしか間に合わせられない変更をテストしている）</value>
+    <value>{2}がフィルターを異なる形で解釈するか、pluginに入れないと適用が間に合わない変更をフィルターが条件にしているため、1つのルールではゲーム内で{1}件ではなく{0}件のレコードに一致する</value>
   </data>
   <data name="ProblemTraitMissing" xml:space="preserve">
     <value>特性{0}：見つかりません。そのpatcherが無効か、もう提供していない可能性があります</value>
@@ -2728,7 +2728,7 @@
     <value>{0}：有効なバージョンがありません。ファイルが破損している可能性があります</value>
   </data>
   <data name="ProblemWrittenByNewer" xml:space="preserve">
-    <value>{0}：新しいPatchStudioで作成されたため、上書きしません。PatchStudioを更新するか、別の場所に保存してください</value>
+    <value>{0}：より新しいバージョンのPatchStudioで保存されたため、上書きしませんでした。PatchStudioを更新するか、別の場所に保存してください</value>
   </data>
   <data name="ProblemNoModlistInProject" xml:space="preserve">
     <value>{0}：プロジェクトのモッドリストを読み取れません。ファイルが破損している可能性があります</value>
@@ -3085,7 +3085,7 @@
     <value>エントリー</value>
   </data>
   <data name="EntriesTip" xml:space="preserve">
-    <value>NPCが最終的にゲーム内で持つものと、それを与えたもの。ここでの変更はプロジェクトに入ります。</value>
+    <value>選択したNPCがゲーム内で最終的に持つ勢力、パーク、呪文、所持品、衣装と、それぞれの由来。ここでの変更はプロジェクトに保存されます。</value>
   </data>
   <data name="EntriesInventory" xml:space="preserve">
     <value>所持品</value>
@@ -3100,7 +3100,7 @@
     <value>{0} により削除</value>
   </data>
   <data name="EntryRemoveNamed" xml:space="preserve">
-    <value>{0} を外す</value>
+    <value>{0} を削除</value>
   </data>
   <data name="EntryGiveNamed" xml:space="preserve">
     <value>{0} を与える</value>
@@ -3223,16 +3223,16 @@
     <value>{0}（着用者 {1}）</value>
   </data>
   <data name="DistributeSuggestedJoinTip" xml:space="preserve">
-    <value>{0} を編集します: 自身の装備かこの衣装の装備を選ぶレベルドリストを 1 つ持つようになり、着用者はどちらかを着ます</value>
+    <value>{0} を編集し、着用者が元の装備かこの衣装の装備のどちらかを着るようにします。どちらになるかはレベルリストで選ばれます</value>
   </data>
   <data name="DistributeSuggestedWearTip" xml:space="preserve">
-    <value>メンバーが似た衣装を着ています: {0}</value>
+    <value>このグループの NPC が似た衣装を着ています: {0}</value>
   </data>
   <data name="RecordsAddToLootLists" xml:space="preserve">
     <value>戦利品リストに追加…</value>
   </data>
   <data name="RecordsAddToLootListsTip" xml:space="preserve">
-    <value>選択したアイテムを新しいレベルリストに入れ、チェックした広範な戦利品リストに追加</value>
+    <value>選択したアイテムのレベルリストを作成し、チェックした広範な戦利品リストに追加</value>
   </data>
   <data name="AddToLootListsTitle" xml:space="preserve">
     <value>戦利品リストに追加</value>
@@ -3241,10 +3241,10 @@
     <value>戦利品リストを読み込み中…</value>
   </data>
   <data name="AddToLootListsEmpty" xml:space="preserve">
-    <value>この種類のアイテムのリストを含むレベルリストはありません</value>
+    <value>この種類のアイテムを含むレベルリストを、さらに含んでいるレベルリストはありません</value>
   </data>
   <data name="AddToLootListsLevelTip" xml:space="preserve">
-    <value>チェックした各戦利品リストに新しいリストを追加するレベル。中のアイテムはレベル 1</value>
+    <value>チェックした各戦利品リストに新しいリストを追加するレベル。新しいリストの中のアイテムはレベル 1 です</value>
   </data>
   <data name="AddToLootListsList" xml:space="preserve">
     <value>戦利品リスト</value>
@@ -3253,10 +3253,10 @@
     <value>Mod</value>
   </data>
   <data name="AddToLootListsModsTip" xml:space="preserve">
-    <value>自身以外にこのリストへ項目を追加しているプラグインの数</value>
+    <value>このリストに項目を追加しているプラグインの数（リストを定義しているプラグインは除く）</value>
   </data>
   <data name="AddToLootListsHint" xml:space="preserve">
-    <value>新しいリストはプロジェクト独自のレベルリストで、アイテムをレベル 1 で含み、チェックした各リストに一度ずつ入ります</value>
+    <value>選択したアイテムをレベル 1 で含むレベルリストをプロジェクトに作成し、チェックした各戦利品リストに一度ずつ追加します</value>
   </data>
   <data name="AddToLootListsAdd" xml:space="preserve">
     <value>追加(_A)</value>
@@ -3268,7 +3268,7 @@
     <value>レコード</value>
   </data>
   <data name="PreviewRecordDescription" xml:space="preserve">
-    <value>plugin、ランタイムフレームワーク、プロジェクトの編集が適用された後のレコード</value>
+    <value>plugin、ランタイムフレームワーク、プロジェクトの編集が適用された後のレコードの値</value>
   </data>
   <data name="PreviewRecordType" xml:space="preserve">
     <value>レコードタイプ</value>
@@ -3325,10 +3325,10 @@
     <value>{0}（削除済み）</value>
   </data>
   <data name="ProblemRuleReadsDifferently" xml:space="preserve">
-    <value>{0}件のレコードに対するルール：{1}の解釈が異なるため、現在は同じレコードに一致しますが、後から追加されたレコードには一致しない場合があります</value>
+    <value>{0}件のレコードに一致するルール：{1}はフィルターを異なる形で解釈します。現在は同じレコードに一致しますが、後から追加されたレコードについては、異なるレコードに一致する場合があります</value>
   </data>
   <data name="SuggestionProblemsIntro" xml:space="preserve">
-    <value>これらのメッシュを使うレコードのメッシュ形状の測定値は不完全です。自身のメッシュが読み取れなかったレコードにはメッシュ形状による提案がありません。</value>
+    <value>これらのメッシュを読み取れなかったため、それを使うレコードのメッシュ形状の測定値は不完全です。自身のメッシュが読み取れなかったレコードにはメッシュ形状による提案がありません。</value>
   </data>
   <data name="RunResultTitle" xml:space="preserve">
     <value>レシピの実行結果</value>
@@ -3466,7 +3466,7 @@
     <value>謝辞</value>
   </data>
   <data name="AboutThanksIntro" xml:space="preserve">
-    <value>PatchStudio が実行するプログラムと、そのルールに従う Mod やスクリプトです。いずれも同梱していません。</value>
+    <value>PatchStudio が実行するプログラムと、PatchStudio がルールに従っている Mod やスクリプトです。いずれも PatchStudio には同梱されていません。</value>
   </data>
   <data name="NewRecordEditorIdMissing" xml:space="preserve">
     <value>Editor IDを入力してください</value>
@@ -3655,10 +3655,10 @@
     <value>このフォルダーにはPatchStudioが書き込んでいないファイルがあります。空のフォルダー、またはPatchStudioが以前エクスポートしたフォルダーを選択してください。</value>
   </data>
   <data name="ExportFolderOther" xml:space="preserve">
-    <value>このフォルダーには、最後に別のプロジェクトがエクスポートされています。エクスポートすると、そのファイルは置き換えられます。</value>
+    <value>このフォルダーには、最後に別のプロジェクトがエクスポートされています。エクスポートすると、そのプロジェクトのファイルは置き換えられます。</value>
   </data>
   <data name="ExportFolderOtherBuilt" xml:space="preserve">
-    <value>このフォルダーには、最後に別のプロジェクトがエクスポートされており、そのビルドしたファイルの唯一のコピーがあります。エクスポートすると、そのファイルは置き換えられ、ビルドしたファイルは削除されます。</value>
+    <value>このフォルダーには、最後に別のプロジェクトがエクスポートされており、そのプロジェクトでビルドしたファイルの唯一のコピーがあります。エクスポートすると、そのプロジェクトのエクスポート済みファイルは置き換えられ、ビルドしたファイルは削除されます。</value>
   </data>
   <data name="ExportFolderUnreadable" xml:space="preserve">
     <value>このフォルダーを確認できませんでした。別のフォルダーを選択してください：{0}</value>
@@ -3694,7 +3694,7 @@
     <value>{0}、除外</value>
   </data>
   <data name="FacetToggleTip" xml:space="preserve">
-    <value>クリックでこれを持つレコードのみ、もう一度で解除</value>
+    <value>クリックで絞り込み、もう一度クリックで解除</value>
   </data>
   <data name="FacetTraitsOf" xml:space="preserve">
     <value>{0}の特性</value>
@@ -3841,7 +3841,7 @@
     <value>複数のpluginに分割する(_V)</value>
   </data>
   <data name="ExportNeedsPlugins" xml:space="preserve">
-    <value>{0}個のpluginが必要です: master {1}個は上限の{2}を超えています</value>
+    <value>{0}個のpluginが必要です: master {1}個は、plugin 1個あたりの上限{2}個を超えています</value>
   </data>
   <data name="ExportLightPlugins" xml:space="preserve">
     <value>軽量pluginとしてマークする(_G)</value>
@@ -3862,16 +3862,16 @@
     <value>編集を消去</value>
   </data>
   <data name="RecordsClearEditsTip" xml:space="preserve">
-    <value>このレコードへのプロジェクトの変更をすべて削除。多数のレコードに及ぶルールは残ります</value>
+    <value>これらのレコードに個別に行った編集を削除。フィルターで一致するルールは残ります</value>
   </data>
   <data name="RecordsClearEditsNone" xml:space="preserve">
-    <value>このレコードを指定するプロジェクトのルールはありません</value>
+    <value>これらのレコードを個別に対象とするプロジェクトのルールはありません</value>
   </data>
   <data name="RecordsClearEditsRunOnly" xml:space="preserve">
-    <value>このレコードを指定するのは実行で作られたレイヤーのみで、再実行でのみ変わります: {0}</value>
+    <value>これらのレコードを編集しているのは、生成されたレイヤーだけです。編集を変更するには、レイヤーを再実行してください: {0}</value>
   </data>
   <data name="RecordsClearEditsKept" xml:space="preserve">
-    <value>実行で作られたレイヤーは再実行でのみ変わるため、次のレイヤーはこのレコードへの編集を保持します: {0}</value>
+    <value>次の生成されたレイヤーによる編集は保持されます: {0}</value>
   </data>
   <data name="RecordsClearEditsConfirm" xml:space="preserve">
     <value>残りを消去(_C)</value>
@@ -3904,10 +3904,10 @@
     <value>ブラとボトムだけで間は素肌、上に何も着ない</value>
   </data>
   <data name="PresetStateTipNearlyNaked" xml:space="preserve">
-    <value>ほぼ何も覆わない。完全な裸の判定を防ぐだけ</value>
+    <value>ほぼ何も覆わないが、着用者は完全な裸とは判定されない</value>
   </data>
   <data name="PresetStateTipEffectivelyNaked" xml:space="preserve">
-    <value>何も着ていない扱い: Advanced Nudity Detection はこの装備を無視するため、着用者は全裸と判定されうる</value>
+    <value>何も着ていない扱い: Advanced Nudity Detection はこのアイテムを無視します</value>
   </data>
   <data name="PresetStateTipCoversAll" xml:space="preserve">
     <value>全身を覆うので、下は何も見えない</value>
@@ -3934,16 +3934,16 @@
     <value>一目で透けている</value>
   </data>
   <data name="PresetStateTipTopNoCover" xml:space="preserve">
-    <value>胸の上の何も隠さない外側の装備 (ハーネスなど): 胸は見えるがトップレスではない</value>
+    <value>胸の上の何も隠さない外側の装備 (ハーネスなど)。胸が見える扱いで、トップレスにはならない</value>
   </data>
   <data name="PresetStateTipBraNoCover" xml:space="preserve">
-    <value>何も隠さないブラ (オープンカップなど): ブラとして見え、胸も見えるがトップレスではない</value>
+    <value>何も隠さないブラ (オープンカップなど)。胸が見えるブラの扱いで、トップレスにはならない</value>
   </data>
   <data name="PresetStateTipBottomNoCover" xml:space="preserve">
-    <value>腰の上の何も隠さない外側の装備 (ウエストバンドだけなど): 見えるがボトムレスではない</value>
+    <value>腰の上に着ける、何も隠さない外側の装備 (ウエストバンドだけなど)。下半身が見える扱いで、ボトムレスにはならない</value>
   </data>
   <data name="PresetStateTipPantiesNoCover" xml:space="preserve">
-    <value>何も隠さないショーツ (オープンクロッチなど): 下着として見えるがボトムレスではない</value>
+    <value>何も隠さないショーツ (オープンクロッチなど)。下着の扱いで、ボトムレスにはならない</value>
   </data>
   <data name="PresetStateTipMicroBikini" xml:space="preserve">
     <value>乳首をかろうじて隠すだけの小さなビキニトップ</value>
@@ -3961,7 +3961,7 @@
     <value>後ろがTバックのようなボトム</value>
   </data>
   <data name="PresetStateTipLong" xml:space="preserve">
-    <value>膝丈以上で、ボトムのように覆う。スリットがあれば低リスクの垂れ布を追加</value>
+    <value>膝丈以上で、ボトムを覆う扱い。開くスリットがある場合は、低リスクの垂れ布を追加</value>
   </data>
   <data name="PresetStateTipShort" xml:space="preserve">
     <value>膝より上の丈</value>
@@ -4183,7 +4183,7 @@
     <value>光沢あり</value>
   </data>
   <data name="PresetStateTipChestOnly" xml:space="preserve">
-    <value>胸だけを覆い、上半身の残りは露出</value>
+    <value>胸だけを覆い、上半身のほかの部分は露出する</value>
   </data>
   <data name="PresetStateTipSmall" xml:space="preserve">
     <value>胸をわずかに覆う</value>
@@ -4219,7 +4219,7 @@
     <value>ラテックスや革のような光沢のある素材</value>
   </data>
   <data name="OutfitPieceFromSlots" xml:space="preserve">
-    <value>使用するスロットから判断。選ぶまで何も書き込まれません</value>
+    <value>アイテムのボディスロットからの提案。選択するまで書き込まれません</value>
   </data>
   <data name="ApplySuggestionsName" xml:space="preserve">
     <value>提案を適用</value>
@@ -4243,7 +4243,7 @@
     <value>同じメッシュのレコードからコピー</value>
   </data>
   <data name="MeshSiblingsDescription" xml:space="preserve">
-    <value>プロジェクトが同じメッシュの他のレコードに付けた Outfit の特性のうち、一致するもの</value>
+    <value>プロジェクト内で同じメッシュを使う他のレコードから Outfit の特性をコピーします</value>
   </data>
   <data name="MeshSiblingsRecipe" xml:space="preserve">
     <value>同じメッシュのレコードの Outfit の特性</value>
@@ -4252,7 +4252,7 @@
     <value>同じメッシュでこれを持つレコード: {0}</value>
   </data>
   <data name="MeshSiblingsDisagree" xml:space="preserve">
-    <value>{0}、{1} は一致しない</value>
+    <value>{0}。{1} の値は、同じメッシュのレコード間で異なります</value>
   </data>
   <data name="RecordsReplaceLinks" xml:space="preserve">
     <value>リンクを置き換え…</value>
@@ -4285,7 +4285,7 @@
     <value>{0} にリンクしているレコードのうち、どれを別のレコードへのリンクにしますか？</value>
   </data>
   <data name="ReplaceScopeBased" xml:space="preserve">
-    <value>レコードと、その配置済みリファレンス（{0}）</value>
+    <value>レコードと、それをワールドに配置するリファレンス（{0}）</value>
   </data>
   <data name="ReplaceScopeEverything" xml:space="preserve">
     <value>これにリンクしているすべて、配置済みリファレンスを含む（{0}）</value>
@@ -4297,7 +4297,7 @@
     <value>これらはまだ {0} にリンクしている可能性があります：</value>
   </data>
   <data name="ReplaceLinksSkipped" xml:space="preserve">
-    <value>{0}：リンクが {1} を受け付けないか、インストール済みのどの形式でも変更を書き出せません</value>
+    <value>{0}：このリンクは {1} を参照できないか、インストール済みのどの形式でも変更を書き出せません</value>
   </data>
   <data name="ReplaceLinksUnread" xml:space="preserve">
     <value>{0}：読み取れませんでした：{1}</value>
@@ -4360,7 +4360,7 @@
     <value>{0}：プロジェクトフォルダーが見つかりません。何も保存されていません</value>
   </data>
   <data name="ProblemProjectFilesChanged" xml:space="preserve">
-    <value>{0}：ここで開いた、または保存した後に、ほかから変更されました。何も保存されていません</value>
+    <value>{0}：ここでプロジェクトを開いた、または最後に保存した後に、ディスク上のファイルが変更されました。何も保存されていません</value>
   </data>
   <data name="SettingsUndoLimit" xml:space="preserve">
     <value>保持する元に戻す手順</value>
@@ -4369,10 +4369,10 @@
     <value>*次に開くプロジェクトから適用。* これを超えると、最も古い手順は元に戻せなくなります</value>
   </data>
   <data name="ProblemPluginsAfterProject" xml:space="preserve">
-    <value>{0} は {1} より前に読み込まれ、同じレコードを変更する箇所ではゲーム内でそちらが優先されます。ロード順の最後に移動してください</value>
+    <value>{0} より後に読み込まれるpluginは、これを上書きする可能性があります: {1}。{0} をロード順の最後に移動してください</value>
   </data>
   <data name="ProblemLayerCannotExpress" xml:space="preserve">
-    <value>レイヤー {0}: {2} が書き込めない編集 {1}件はエクスポートから除外されます</value>
+    <value>レイヤー {0}: {2} が書き込めないため、編集 {1}件はエクスポートされません</value>
   </data>
   <data name="LayerOfferTitle" xml:space="preserve">
     <value>レイヤーの選択</value>
@@ -4390,7 +4390,7 @@
     <value>レコードを削除</value>
   </data>
   <data name="RecordsDeleteRecordsTip" xml:space="preserve">
-    <value>プロジェクトが作成したレコードを、それだけを対象とするルールとともにアクティブなレイヤーから取り除きます</value>
+    <value>作成したレコードを、それだけを対象とするルールとともにアクティブなレイヤーから削除します</value>
   </data>
   <data name="PanelLayers" xml:space="preserve">
     <value>レイヤー</value>
@@ -4423,7 +4423,7 @@
     <value>ビルドしたファイルを削除</value>
   </data>
   <data name="LayersClearBuiltIntro" xml:space="preserve">
-    <value>{0} 用にビルドしたファイル ({1}) を削除します。レイヤーはもう一度ビルドが必要になります。この操作は元に戻せません。</value>
+    <value>{0} 用にビルドしたファイル ({1}) が削除され、レイヤーをもう一度ビルドする必要があります。この操作は元に戻せません。</value>
   </data>
   <data name="LayersClearBuiltConfirm" xml:space="preserve">
     <value>ファイルを削除(_C)</value>
@@ -4492,7 +4492,7 @@
     <value>種類を変更(_C)</value>
   </data>
   <data name="LayersRetypeIntro" xml:space="preserve">
-    <value>{0} はこのレイヤーのすべてを保持できないため、ルール {1} 件と作成するレコード {2} 件を上の新しい {3} レイヤーへ移します。</value>
+    <value>{0} はこのレイヤーの一部の内容に対応していません。ルール ({1}) と作成したレコード ({2}) は、上に追加される新しい {3} レイヤーへ移されます。</value>
   </data>
   <data name="SettingsProject" xml:space="preserve">
     <value>プロジェクト</value>
@@ -4507,7 +4507,7 @@
     <value>ファイル名</value>
   </data>
   <data name="SettingsOutputNamesHint" xml:space="preserve">
-    <value>各種類のファイル名（エディターとエクスポートで共通）。空の場合はプロジェクト名を使います。フレームワークはファイルを名前順に読むため、名前によってプロジェクトのルールがインストール済みのものの間のどこに入るかが決まります。</value>
+    <value>エディターとエクスポートで使う、種類ごとのファイル名。空の場合はプロジェクト名を使います。フレームワークはファイルを名前順に読むため、どのルールが先に読まれるかは名前で決まります。</value>
   </data>
   <data name="SettingsLowerRange" xml:space="preserve">
     <value>001 からの ID</value>
@@ -4543,13 +4543,13 @@
     <value>ID を回収(_R)</value>
   </data>
   <data name="SettingsReclaimIdsTip" xml:space="preserve">
-    <value>新しいレコードとキーワードがこれらの ID を使えるようにします。これらの ID ですでに公開した plugin は次のエクスポートと衝突する場合があります</value>
+    <value>これらの ID を新しいレコードとキーワードに再利用します。これらの ID を使う plugin をすでに公開している場合、次のエクスポートがそれと競合する可能性があります</value>
   </data>
   <data name="SettingsBuildData" xml:space="preserve">
     <value>ビルドデータをキャッシュ(_B)</value>
   </data>
   <data name="SettingsBuildDataTip" xml:space="preserve">
-    <value>ビルドごとのデータを残し、次回は変更された部分だけをやり直します</value>
+    <value>ビルドごとのデータを残し、次回のビルドでは変更された部分だけをやり直します</value>
   </data>
   <data name="SettingsBuildDataSize" xml:space="preserve">
     <value>このプロジェクトで {0} を使用中</value>
@@ -4567,7 +4567,7 @@
     <value>レイヤー(_A)</value>
   </data>
   <data name="ProjectUnbound" xml:space="preserve">
-    <value>このプロジェクトにはここでモッドリストが関連付けられていないため、「モッドリストに関連付け」で関連付けるまで読み取り専用です。</value>
+    <value>このプロジェクトにはモッドリストが関連付けられていません。「モッドリストに関連付け」で関連付けるまで、プロジェクトは読み取り専用です。</value>
   </data>
   <data name="BindModlistTitle" xml:space="preserve">
     <value>このプロジェクトのモッドリストを選択</value>
@@ -4594,7 +4594,7 @@
     <value>{0} ({1})</value>
   </data>
   <data name="LayersAddHereTip" xml:space="preserve">
-    <value>この種類の新しいレイヤーを作成し、アクティブにします</value>
+    <value>この種類のレイヤーを追加し、アクティブにします</value>
   </data>
   <data name="ProjectLoad" xml:space="preserve">
     <value>エディターが読み込む内容</value>
@@ -4621,22 +4621,22 @@
     <value>新しいレイヤー</value>
   </data>
   <data name="RunRecipesLayerTip" xml:space="preserve">
-    <value>実行を入れるレイヤーの種類。アクティブなレイヤーが同じ種類なら、そのすぐ上に置かれます</value>
+    <value>結果を入れるレイヤーの種類。アクティブなレイヤーと同じ種類なら、新しいレイヤーはそのすぐ上に置かれます。</value>
   </data>
   <data name="LayerOfferRun" xml:space="preserve">
     <value>選んだ種類のレイヤーには、この実行の内容を入れられません。実行の入れ先:</value>
   </data>
   <data name="ProblemWrittenFilesDiffer" xml:space="preserve">
-    <value>レイヤー {0}: ライターの報告と食い違うファイルはフレームワークが読みません: {1}</value>
+    <value>レイヤー {0}: ライターが報告したファイルの一覧が誤っているため、フレームワークは次のファイルを読みません: {1}</value>
   </data>
   <data name="ProblemLayerSupersedes" xml:space="preserve">
-    <value>レイヤー {0} は、modlist でまだ有効なファイルを取り込んだため、ゲームは {1} 件のレコードに再び適用します。mod マネージャーで無効にしてください: {2}</value>
+    <value>レイヤー {0}: インポート元のファイルがまだ有効なため、その変更が {1} 件のレコードに二重に適用されます。mod マネージャーで無効にしてください: {2}</value>
   </data>
   <data name="ProblemEarlierOutputActive" xml:space="preserve">
-    <value>レイヤー {0}: 作り直す以前の出力がまだ有効です。mod マネージャーで無効にしてください: {1}</value>
+    <value>レイヤー {0}: このレイヤーが置き換える以前の出力がまだ有効です。mod マネージャーで無効にしてください: {1}</value>
   </data>
   <data name="ProblemSupersededLacking" xml:space="preserve">
-    <value>{0} (プロジェクトのどのレイヤーも実行しない {1} も含みます)</value>
+    <value>{0} (このプロジェクトにレイヤーがないパッチャーの出力も含みます: {1})</value>
   </data>
   <data name="ProblemSupersededIn" xml:space="preserve">
     <value>{1} の {0}</value>
@@ -4645,7 +4645,7 @@
     <value>そのレイヤーから外す</value>
   </data>
   <data name="EditsRemoveFromLayerTip" xml:space="preserve">
-    <value>その編集を作るレイヤーから外します。レイヤーのルールや再実行が何を出しても外れたままです。元に戻すと戻ります</value>
+    <value>編集をレイヤーから削除し、レイヤーを再実行しても戻らないようにします。元に戻せます</value>
   </data>
   <data name="ChangeCarryField" xml:space="preserve">
     <value>フィールドを引き継ぐ</value>
@@ -4717,13 +4717,13 @@
     <value>レイヤーで未編集</value>
   </data>
   <data name="ProblemGeneratedRetype" xml:space="preserve">
-    <value>レイヤー {0} は実行で作られたもので、種類 {1} のレイヤーにはすべてを入れられないため、種類はそのままです。</value>
+    <value>種類 {1} には生成された内容をすべて保存できないため、レイヤー {0} の種類は変更されませんでした。</value>
   </data>
   <data name="SynthesisAdd" xml:space="preserve">
     <value>Synthesis パッチャー(_S)…</value>
   </data>
   <data name="SynthesisAddTip" xml:space="preserve">
-    <value>Synthesis パッチャーをビルドし、modlist に対して新しい Plugin レイヤーへ実行します</value>
+    <value>Synthesis パッチャーをビルドして modlist に対して実行し、結果を新しい Plugin レイヤーに入れます</value>
   </data>
   <data name="SynthesisPickerTitle" xml:space="preserve">
     <value>Synthesis パッチャーの実行</value>
@@ -4753,7 +4753,7 @@
     <value>Synthesis の設定</value>
   </data>
   <data name="SynthesisConfigHint" xml:space="preserve">
-    <value>Synthesis の PipelineSettings.json です。パッチャーのレイヤーが置き換える Synthesis のプラグインを示すために使います。mod マネージャーが実行する Synthesis を PatchStudio は見つけられませんでした。</value>
+    <value>mod マネージャーに Synthesis が見つかりませんでした。パッチャーのレイヤーがどの Synthesis のプラグインを置き換えるかを PatchStudio が判断できるよう、Synthesis フォルダーの PipelineSettings.json を選択してください。</value>
   </data>
   <data name="SynthesisBrowse" xml:space="preserve">
     <value>参照(_R)…</value>
@@ -4786,7 +4786,7 @@
     <value>見つかりません</value>
   </data>
   <data name="SynthesisToolsMissingGit" xml:space="preserve">
-    <value>見つかりません。Git なしで実行できるのはフォルダーのパッチャーのみです</value>
+    <value>見つかりません。Git がない場合、実行できるのはフォルダーから追加したパッチャーのみです</value>
   </data>
   <data name="SynthesisToolsOld" xml:space="preserve">
     <value>{0}は古すぎます。{1}以降が必要です</value>
@@ -4855,7 +4855,7 @@
     <value>選択(_P)</value>
   </data>
   <data name="SynthesisRecordFormat" xml:space="preserve">
-    <value>012E46:Skyrim.esm の形式で入力してください</value>
+    <value>レコードを 012E46:Skyrim.esm の形式で入力してください</value>
   </data>
   <data name="SynthesisRecordMissing" xml:space="preserve">
     <value>モッドリストに該当するレコードがありません</value>
@@ -4918,7 +4918,7 @@
     <value>確認済みを解除(_U)</value>
   </data>
   <data name="HealthUnusedHeading" xml:space="preserve">
-    <value>確認済みまたは無視中で、現在該当なし</value>
+    <value>確認済みまたは無視中で、現在は検出されない項目</value>
   </data>
   <data name="HealthForget" xml:space="preserve">
     <value>削除(_F)</value>
@@ -4942,10 +4942,10 @@
     <value>すべて正常</value>
   </data>
   <data name="HealthLevelWarning" xml:space="preserve">
-    <value>確認したほうがよい項目があります</value>
+    <value>警告のあるチェックがあります</value>
   </data>
   <data name="HealthLevelProblem" xml:space="preserve">
-    <value>問題があります</value>
+    <value>問題が見つかったチェックがあります</value>
   </data>
   <data name="HealthCopyList" xml:space="preserve">
     <value>リストをコピー(_L)</value>
@@ -4981,7 +4981,7 @@
     <value>レイヤー {0} についての検出結果</value>
   </data>
   <data name="HealthFixGone" xml:space="preserve">
-    <value>この修正はもう実行できません: 対象がプロジェクトにもモッドリストにもありません。</value>
+    <value>この修正はもう適用できません。修正に必要なものが、プロジェクトまたはモッドリストからなくなっています。</value>
   </data>
   <data name="HealthTitle" xml:space="preserve">
     <value>ヘルスチェック</value>
@@ -4993,7 +4993,7 @@
     <value>すべて確認済みにする ({0})</value>
   </data>
   <data name="HealthAcknowledgeTip" xml:space="preserve">
-    <value>対象が変わるまで非表示にします</value>
+    <value>関係するプラグイン、Mod、ファイルが変わるまで非表示にします</value>
   </data>
   <data name="HealthIgnoreKind" xml:space="preserve">
     <value>この種類を無視(_I)</value>
@@ -5002,7 +5002,7 @@
     <value>このチェックを無視(_I)</value>
   </data>
   <data name="HealthIgnoreTip" xml:space="preserve">
-    <value>今後のものも含めてずっと非表示にします</value>
+    <value>今後のものも含め、無視をやめるまですべて非表示にします</value>
   </data>
   <data name="HealthStopIgnoring" xml:space="preserve">
     <value>無視をやめる(_G)</value>
@@ -5117,7 +5117,7 @@
 
 {1}
 
-そこにあるコードは、ビルド中から、このコンピューターであなたにできることを何でも実行できます。信頼できる場合のみビルドしてください。</value>
+このコードは、ビルド中であっても、このコンピューターであなたにできることを何でも実行できます。信頼できる場合のみビルドしてください。</value>
   </data>
   <data name="SynthesisSourceConfirm" xml:space="preserve">
     <value>このままビルド(_B)</value>
@@ -5126,13 +5126,13 @@
     <value>プロジェクトを保存しています…</value>
   </data>
   <data name="EditsInOtherLayer" xml:space="preserve">
-    <value>{0} で作成: 変更するにはアクティブにする</value>
+    <value>この編集はレイヤー {0} にあります。変更するには、そのレイヤーをアクティブにしてください</value>
   </data>
   <data name="RerunKeepIntroFilesStay" xml:space="preserve">
     <value>{0} の再実行で、レコードが {1} 件増え、{2} 件減り、{3} 件変わりました。キャンセルするとレイヤーは以前の内容に戻りますが、patcher がディスク上で変更した mod ファイルは変更されたままです。</value>
   </data>
   <data name="LayersReadOtherwise" xml:space="preserve">
-    <value>framework が書き出したファイルから編集の意図と違って読み戻すレコード {0} 件</value>
+    <value>フレームワークが編集の指定と異なる形で読み取るレコードが {0} 件あります</value>
   </data>
   <data name="LayersMisread" xml:space="preserve">
     <value>読み違い</value>
@@ -5147,16 +5147,16 @@
     <value>見つかりません。WinFsp をインストールしてください</value>
   </data>
   <data name="ProblemLayerFileGone" xml:space="preserve">
-    <value>{0}：レイヤーのコピーがなくなっているため、書き込みませんでした。レイヤーを再実行してください</value>
+    <value>{0}：レイヤーにあるこのファイルのコピーが見つからないため、書き込みませんでした。レイヤーを再実行してください</value>
   </data>
   <data name="ProblemLayerFileChanged" xml:space="preserve">
-    <value>{0}：レイヤーの実行後にコピーが変更されたため、書き込みませんでした。レイヤーを再実行してください</value>
+    <value>{0}：レイヤーにあるこのファイルのコピーがレイヤーの実行後に変更されたため、書き込みませんでした。レイヤーを再実行してください</value>
   </data>
   <data name="ToolRunning" xml:space="preserve">
     <value>{0} を実行中…</value>
   </data>
   <data name="ToolFailed" xml:space="preserve">
-    <value>{0} を実行できませんでした: {1}</value>
+    <value>{0} が失敗しました: {1}</value>
   </data>
   <data name="ToolGone" xml:space="preserve">
     <value>{0} が見つかりません</value>
@@ -5168,7 +5168,7 @@
     <value>{0} が起動しませんでした</value>
   </data>
   <data name="ToolEndedEarly" xml:space="preserve">
-    <value>応答する前に終了しました</value>
+    <value>PatchStudio が接続する前に終了しました</value>
   </data>
   <data name="ToolNotInstalled" xml:space="preserve">
     <value>Flatpak の {0} がインストールされていません</value>
@@ -5180,7 +5180,7 @@
     <value>すべてのプログラムが実行される前に Wine が終了しました</value>
   </data>
   <data name="ToolFolderMoved" xml:space="preserve">
-    <value>フォルダー {0} はユーザーフォルダーの外の {1} に移動されているため、プログラムがそこにある自分のファイルを変更してしまいます</value>
+    <value>フォルダー {0} は、ユーザーフォルダーの外にある {1} に移動されています。そこにある自分のファイルが変更されるおそれがあるため、プログラムは実行しませんでした</value>
   </data>
   <data name="ToolNoSdk" xml:space="preserve">
     <value>.NET SDK が見つかりません</value>
@@ -5189,7 +5189,7 @@
     <value>{0} をビルドできませんでした</value>
   </data>
   <data name="ToolWhichProject" xml:space="preserve">
-    <value>{0} のどのプロジェクトファイルがパッチャーのものか判別できません ({1} 個見つかりました)。プロジェクトファイルを入力してパッチャーを追加してください</value>
+    <value>{0} のどのプロジェクトファイルがパッチャーのものか判別できません ({1} 個見つかりました)。パッチャーを追加し直して、プロジェクトファイルを入力してください</value>
   </data>
   <data name="ToolNoGit" xml:space="preserve">
     <value>Git が見つかりません</value>
@@ -5207,7 +5207,7 @@
     <value>ディスク上の mod ファイルが変更されました</value>
   </data>
   <data name="ToolDeletedFiles" xml:space="preserve">
-    <value>{0} がファイルを {1} 個削除しましたが、レイヤーではファイルを取り除けません。modlist には残っています:</value>
+    <value>{0} がファイルを {1} 個削除しましたが、レイヤーではこれらを削除できないため、modlist に残っています:</value>
   </data>
   <data name="ToolDeletedTitle" xml:space="preserve">
     <value>削除されたファイルは残っています</value>
@@ -5243,7 +5243,7 @@
     <value>プロジェクトは、読み込まれなくなったプラグインのレコードを変更しています。{0}</value>
   </data>
   <data name="ProblemModlistStillChanging" xml:space="preserve">
-    <value>modlist のファイルがまだ変更され続けています。MOD マネージャーが処理中の場合は、完了してからもう一度実行してください。</value>
+    <value>modlist のファイルが変更され続けています。MOD マネージャーが処理中の場合は、完了してからもう一度実行してください。</value>
   </data>
   <data name="ModlistChangedGone" xml:space="preserve">
     <value>プロジェクトが変更するレコードのうち、modlist にもう存在しないもの：{0}件</value>
@@ -5267,28 +5267,28 @@
     <value>使用中の Data フォルダーが動作しなくなりました。もう一度実行してください</value>
   </data>
   <data name="ProblemBuiltFileEdited" xml:space="preserve">
-    <value>{0}：PatchStudioがビルドした後に変更されたため、そのままにしました。置き換えるには、Modから削除してもう一度ビルドしてください</value>
+    <value>{0}：PatchStudioがビルドした後に変更されたため、そのまま残しました。置き換えるには、Modから削除してもう一度ビルドしてください</value>
   </data>
   <data name="ProblemFaceChoiceGone" xml:space="preserve">
-    <value>{0}：{1}にもう存在しないため、そこから選んだ顔はビルドされません。ロード順のままにします</value>
+    <value>{0}：選んだ顔が{1}にもう存在しないため、ビルドできません。NPCの顔はロード順のままです</value>
   </data>
   <data name="ProblemFaceAlreadyLoads" xml:space="preserve">
-    <value>{0}：{1}から選んだ顔は、すでにロード順で使われている顔です。ビルドするものはありません</value>
+    <value>{0}：{1}から選んだ顔は、すでにロード順で使われている顔なので、ビルドするものはありません</value>
   </data>
   <data name="ProblemFaceLinkMissing" xml:space="preserve">
-    <value>{0}：顔がどのpluginにもない{1}を参照しているため、ロード順のままにします</value>
+    <value>{0}：選んだ顔が、どのpluginにもない{1}を参照しているため、ビルドできません。NPCの顔はロード順のままです</value>
   </data>
   <data name="ProblemFaceRaceKept" xml:space="preserve">
-    <value>{0}：{1}は統合される{2}のものなので、種族はそのままです。その種族にするには{2}をmasterとして使ってください</value>
+    <value>{0}：顔の種族{1}は、統合される{2}のものなので、元の種族のままです。その種族を使うには、{2}で「master として残す」を選んでください</value>
   </data>
   <data name="ProblemFaceLinkCleared" xml:space="preserve">
-    <value>{0}：{2}のそのレコードは顔と一緒に統合されないため、{1}への参照を消去しました</value>
+    <value>{0}：{2}のそのレコードは顔と一緒に統合されないため、{1}へのリンクを解除しました</value>
   </data>
   <data name="ProblemFaceGenMissing" xml:space="preserve">
-    <value>{0}：{1}にFaceGenがありません。ゲームが読み込み時に顔を生成するため、暗くなることがあります</value>
+    <value>{0}：{1}にこのNPCのFaceGenがないため、ゲームが読み込み時に顔を生成します。その場合、顔が暗くなることがあります</value>
   </data>
   <data name="ProblemFaceGenNone" xml:space="preserve">
-    <value>{0}：FaceGenを提供するModがありません。ゲームが読み込み時に顔を生成するため、暗くなることがあります</value>
+    <value>{0}：このNPCのFaceGenを含むModがないため、ゲームが読み込み時に顔を生成します。その場合、顔が暗くなることがあります</value>
   </data>
   <data name="BodySlideAddTip" xml:space="preserve">
     <value>BodySlide でビルドする衣装のレイヤーを追加します</value>
@@ -5330,7 +5330,7 @@
     <value>MOD の順序を使用(_U)</value>
   </data>
   <data name="BodySlideSettleTip" xml:space="preserve">
-    <value>最後に来る MOD の衣装を選びます</value>
+    <value>MOD の順序で最後に来る MOD の衣装を選びます</value>
   </data>
   <data name="BodySlidePick" xml:space="preserve">
     <value>衣装を選択</value>
@@ -5384,7 +5384,7 @@
     <value>未ビルド: {0}。ビルド済み: {1}。</value>
   </data>
   <data name="BodySlideTodo" xml:space="preserve">
-    <value>未ビルドまたはビルド後に変更: {0} / {1}</value>
+    <value>未ビルド、または前回のビルド後に変更: {0} / {1}</value>
   </data>
   <data name="BodySlideGone" xml:space="preserve">
     <value>ビルド済みだが選択解除: {0}</value>
@@ -5474,7 +5474,7 @@
     <value>パッチ済みマテリアルを無効化</value>
   </data>
   <data name="PgPatcherDisablePrePatchedTip" xml:space="preserve">
-    <value>必要なテクスチャがない場合のみ</value>
+    <value>必要なテクスチャがない場合にのみ無効にします</value>
   </data>
   <data name="PgPatcherFixSubsurface" xml:space="preserve">
     <value>バニラの表面下散乱を修正</value>
@@ -5489,7 +5489,7 @@
     <value>境界を再計算（PGPatcher 2.3 以降）</value>
   </data>
   <data name="PgPatcherBoundsTip" xml:space="preserve">
-    <value>パッチしたメッシュと、それを使う木や草が対象です</value>
+    <value>パッチしたメッシュと、それを使う木や草の境界を更新します</value>
   </data>
   <data name="PgPatcherMeshesHint" xml:space="preserve">
     <value>1 行に 1 つメッシュのパスを入力します（例: meshes/armor/*）。* は任意の文字列を表します。</value>
@@ -5501,7 +5501,7 @@
     <value>これらのメッシュは常にパッチしない</value>
   </data>
   <data name="PgPatcherOrderIntro" xml:space="preserve">
-    <value>PGPatcher は MOD の順序で優先される MOD のテクスチャを使います。別の扱いにしたい MOD には例外を追加してください。</value>
+    <value>PGPatcher は MOD の順序で優先される MOD のテクスチャを使います。特定の MOD でこれを変えるには、例外を追加してください。</value>
   </data>
   <data name="PgPatcherAddMod" xml:space="preserve">
     <value>例外を追加(_A)</value>
@@ -5513,7 +5513,7 @@
     <value>MOD を選択</value>
   </data>
   <data name="PgPatcherPlace" xml:space="preserve">
-    <value>扱い</value>
+    <value>例外の内容</value>
   </data>
   <data name="PgPatcherWins" xml:space="preserve">
     <value>次の MOD より優先</value>
@@ -5555,13 +5555,13 @@
     <value>一部はパッチされませんでした</value>
   </data>
   <data name="PgPatcherNoticeIntro" xml:space="preserve">
-    <value>MOD 内のパッチ済みファイル: {0}。PGPatcher が報告したもの、または渡さなかったもの:</value>
+    <value>MOD 内のパッチ済みファイル: {0}。エラーとスキップしたファイル:</value>
   </data>
   <data name="PgPatcherLeftOut" xml:space="preserve">
-    <value>{0}: PGPatcher が一緒に動作しないため除外しました</value>
+    <value>{0}: この MOD が有効だと PGPatcher が動作しないため、スキップしました</value>
   </data>
   <data name="PgPatcherUnbuilt" xml:space="preserve">
-    <value>{0}: 衣装をビルドできなかったため、パッチを適用していません</value>
+    <value>{0}: 衣装をビルドできなかったため、スキップしました</value>
   </data>
   <data name="PgPatcherDetail" xml:space="preserve">
     <value>{0:g} に実行、{1} 個のファイル、{2} 件のレコード</value>
@@ -5570,10 +5570,10 @@
     <value>要更新</value>
   </data>
   <data name="PgPatcherSettingsChanged" xml:space="preserve">
-    <value>その後レイヤーの設定が変更されました</value>
+    <value>前回のビルド後にレイヤーの設定が変更されました</value>
   </data>
   <data name="PgPatcherOutfitsChanged" xml:space="preserve">
-    <value>その後、下の衣装が変更されました</value>
+    <value>前回のビルド後に、このレイヤーより下の衣装が変更されました</value>
   </data>
   <data name="ToolBroken" xml:space="preserve">
     <value>一部のパッチ済みファイルが MOD にありません</value>
@@ -5585,7 +5585,7 @@
     <value>BodySlide より下</value>
   </data>
   <data name="PgPatcherHiddenReason" xml:space="preserve">
-    <value>上にある BodySlide レイヤーの衣装はパッチされません。このレイヤーをその上に移動してください</value>
+    <value>このレイヤーより上にある BodySlide レイヤーの衣装にはパッチが適用されません。このレイヤーをその上に移動してください</value>
   </data>
   <data name="PandoraAddTip" xml:space="preserve">
     <value>MOD リストの動作パッチを適用し、新しいレイヤーに入れます</value>
@@ -5606,7 +5606,7 @@
     <value>一部の顔はビルドされませんでした</value>
   </data>
   <data name="NpcAppearanceNoticeIntro" xml:space="preserve">
-    <value>MOD 内の顔ファイル: {0}。一部の顔は別の形でビルドされたか、ビルドされませんでした:</value>
+    <value>MOD 内の顔ファイル: {0}。ビルドされなかった顔、または問題のある状態でビルドされた顔があります:</value>
   </data>
   <data name="NpcAppearanceDetail" xml:space="preserve">
     <value>{0:g} にビルド、{1} 体の NPC を選択</value>
@@ -5690,13 +5690,13 @@
     <value>統合するとレースが変わる</value>
   </data>
   <data name="NpcFlagFaceGen" xml:space="preserve">
-    <value>別の頭部パーツ用の FaceGen</value>
+    <value>FaceGen が頭部パーツと一致しない</value>
   </data>
   <data name="NpcFollowsTemplate" xml:space="preserve">
     <value>テンプレートに従う</value>
   </data>
   <data name="NpcLoadOrder" xml:space="preserve">
-    <value>ロード順のまま</value>
+    <value>ロード順に従う</value>
   </data>
   <data name="NpcNoneFocused" xml:space="preserve">
     <value>NPC を選択すると顔が表示されます</value>
@@ -5708,13 +5708,13 @@
     <value>選択済み</value>
   </data>
   <data name="NpcOptionLoadOrder" xml:space="preserve">
-    <value>ロード順のもの</value>
+    <value>ロード順で使われる顔</value>
   </data>
   <data name="NpcOptionWillBeRace" xml:space="preserve">
     <value>{0} 用、統合すると {1} になる</value>
   </data>
   <data name="NpcFaceGenOwn" xml:space="preserve">
-    <value>その MOD のもの</value>
+    <value>同じ MOD のもの</value>
   </data>
   <data name="NpcFaceGenPack" xml:space="preserve">
     <value>{0} から</value>
@@ -5729,28 +5729,28 @@
     <value>選択した顔を NPC に付ける</value>
   </data>
   <data name="NpcLeaveToLoadOrder" xml:space="preserve">
-    <value>ロード順のままにする(_L)</value>
+    <value>ロード順の顔を使う(_L)</value>
   </data>
   <data name="NpcLeaveToLoadOrderTip" xml:space="preserve">
-    <value>NPC に選んだ顔を取り消す</value>
+    <value>NPC に選んだ顔の指定を解除する</value>
   </data>
   <data name="NpcChooseForAll" xml:space="preserve">
     <value>この MOD を変更先の全 NPC に選択(_E)</value>
   </data>
   <data name="NpcChooseForAllTip" xml:space="preserve">
-    <value>この MOD が顔を付ける全 NPC にその顔を付ける</value>
+    <value>この MOD が変更するすべての NPC に、この MOD の顔を使う</value>
   </data>
   <data name="NpcChooseAllTitle" xml:space="preserve">
     <value>全 NPC に {0} を選択</value>
   </data>
   <data name="NpcChooseAllText" xml:space="preserve">
-    <value>{0} は {1} 体の NPC に顔を付けます。そのうち {2} 体は別の顔を選択済みです。</value>
+    <value>{0} には {1} 体の NPC の顔があります。そのうち {2} 体には、すでに別の顔が選ばれています。</value>
   </data>
   <data name="NpcChooseAllReplace" xml:space="preserve">
     <value>それらも置き換える(_R)</value>
   </data>
   <data name="NpcChooseAllKeep" xml:space="preserve">
-    <value>未選択の NPC のみ(_O)</value>
+    <value>顔を選んでいない NPC のみ(_O)</value>
   </data>
   <data name="NpcTabOptions" xml:space="preserve">
     <value>選択肢</value>
@@ -5783,7 +5783,7 @@
     <value>種族</value>
   </data>
   <data name="NpcFlagWarning" xml:space="preserve">
-    <value>ビルド時に警告あり</value>
+    <value>ビルド時の警告あり</value>
   </data>
   <data name="NpcWarningsFailed" xml:space="preserve">
     <value>警告を算出できませんでした: {0}</value>
@@ -5792,25 +5792,25 @@
     <value>{0} の顔 ({1})</value>
   </data>
   <data name="NpcOptionTakesRace" xml:space="preserve">
-    <value>その種族 {0} を取る</value>
+    <value>顔の種族 {0} に変わる</value>
   </data>
   <data name="NpcOptionKeepsRace" xml:space="preserve">
     <value>自身の種族 {0} を保つ</value>
   </data>
   <data name="NpcHeadPartsLeftOut" xml:space="preserve">
-    <value>頭部パーツは取りませんが、この MOD の FaceGen は自身の頭部パーツから作られているため、ゲーム内で顔と頭が合わないことがあります</value>
+    <value>この MOD の頭部パーツは使われませんが、FaceGen はその頭部パーツで作られているため、ゲーム内で顔と頭が合わないことがあります</value>
   </data>
   <data name="NpcFaceFrom" xml:space="preserve">
     <value>別の NPC の顔(_A)…</value>
   </data>
   <data name="NpcFaceFromTip" xml:space="preserve">
-    <value>Plugin が与える別の NPC の顔をこの NPC に与える</value>
+    <value>選んだ plugin にある別の NPC の顔を、この NPC に使う</value>
   </data>
   <data name="NpcFaceFromTitle" xml:space="preserve">
     <value>{0} に別の NPC の顔</value>
   </data>
   <data name="NpcFaceFromIntro" xml:space="preserve">
-    <value>各 NPC の顔を、無効な MOD の plugin も含め plugin ごとに表示します。</value>
+    <value>各 NPC の顔を、無効な MOD の plugin も含めて plugin ごとに一覧表示します。</value>
   </data>
   <data name="NpcFaceFromSearch" xml:space="preserve">
     <value>名前、Editor ID、plugin、MOD で検索</value>
@@ -5825,7 +5825,7 @@
     <value>{0} の顔の種族</value>
   </data>
   <data name="NpcFaceFromRaceText" xml:space="preserve">
-    <value>{1} の顔は {2} 用で、{0} は {3} です。種族を取らないと顔が体に合わないことがあり、取ると {0} は {2} になります。</value>
+    <value>{1} の顔は {2} 用ですが、{0} の種族は {3} です。{0} の種族をそのままにすると、顔が体に合わないことがあります。顔の種族に合わせると、{0} は {2} になります。</value>
   </data>
   <data name="NpcFaceFromTakeRace" xml:space="preserve">
     <value>その種族を取る(_T)</value>
@@ -5855,13 +5855,13 @@
     <value>MOD リストの選択を使用(_M)</value>
   </data>
   <data name="PandoraTheirsTip" xml:space="preserve">
-    <value>MOD リストの作者が Pandora を実行したときのパッチと順序</value>
+    <value>MOD リストの作者が Pandora を実行したときのパッチと順序を使います</value>
   </data>
   <data name="PandoraOnThere" xml:space="preserve">
-    <value>{0} ではオン</value>
+    <value>{0} では有効</value>
   </data>
   <data name="PandoraOffThere" xml:space="preserve">
-    <value>{0} ではオフ</value>
+    <value>{0} では無効</value>
   </data>
   <data name="PandoraOrderDiffers" xml:space="preserve">
     <value>順序が {0} と異なります</value>
@@ -5870,7 +5870,7 @@
     <value>MOD リストに動作パッチがありません</value>
   </data>
   <data name="PandoraOutputs" xml:space="preserve">
-    <value>{0} に別の Pandora の出力があります。このレイヤーの実行はそれを読み込み、このレイヤーのファイルを上書きすることがあります。MOD マネージャーで無効にするか、空にしてください。</value>
+    <value>{0} に別の Pandora の出力があります。Pandora はこのレイヤーのビルド時にそれを読み込み、そのファイルがこのレイヤーのファイルを上書きすることがあります。MOD マネージャーでその出力を無効にするか、空にしてください。</value>
   </data>
   <data name="PandoraOtherOutput" xml:space="preserve">
     <value>別の出力が有効</value>
@@ -5888,7 +5888,7 @@
     <value>{0:g} に実行、{1} 個のファイル</value>
   </data>
   <data name="PandoraChanged" xml:space="preserve">
-    <value>その後、使用するパッチまたはアニメーションが変更されました</value>
+    <value>ビルド後に、このレイヤーが使うパッチまたはアニメーションが変更されました</value>
   </data>
   <data name="LodAddTip" xml:space="preserve">
     <value>MOD リストのワールドの遠景 (LOD) を新しいレイヤーに作成します</value>
@@ -5963,7 +5963,7 @@
     <value>オクルージョンデータ</value>
   </data>
   <data name="LodOcclusionTip" xml:space="preserve">
-    <value>地形に隠れるものの描画を省けるようにします</value>
+    <value>地形に隠れたオブジェクトの描画をゲームが省けるようにします</value>
   </data>
   <data name="LodSeasons" xml:space="preserve">
     <value>季節</value>
@@ -5999,7 +5999,7 @@
     <value>以前 TexGen で作成した LOD テクスチャを使用中…</value>
   </data>
   <data name="LodTexturesFrom" xml:space="preserve">
-    <value>TexGen は実行されていません。LOD テクスチャとここにあるメッセージは {0:g} の実行のものです。</value>
+    <value>今回、TexGen は実行されませんでした。LOD テクスチャとメッセージは {0:g} に実行したときのものです。</value>
   </data>
   <data name="LodBuildFresh" xml:space="preserve">
     <value>新しいテクスチャで LOD を生成</value>
@@ -6026,7 +6026,7 @@
     <value>DynDOLOD で LOD を生成中…</value>
   </data>
   <data name="LodOpen" xml:space="preserve">
-    <value>TexGen、続いて DynDOLOD が開きます。終わったらそれぞれ閉じてください…</value>
+    <value>最初に TexGen、次に DynDOLOD が開きます。それぞれ作業が終わったら閉じてください…</value>
   </data>
   <data name="LodTaking" xml:space="preserve">
     <value>LOD ファイルを MOD に追加中…</value>
@@ -6035,7 +6035,7 @@
     <value>LOD の生成には Wine が必要です。Flatpak の {0} をインストールしてください</value>
   </data>
   <data name="LodNoTexGen" xml:space="preserve">
-    <value>TexGenx64.exe が DynDOLOD と同じ場所にありません。DynDOLOD のファイルをすべてインストールしてください</value>
+    <value>TexGenx64.exe が DynDOLOD のフォルダーにありません。DynDOLOD のファイルをすべてインストールしてください</value>
   </data>
   <data name="LodRunning" xml:space="preserve">
     <value>別の PatchStudio がすでに LOD を生成中です</value>
@@ -6050,10 +6050,10 @@
     <value>LOD を生成しました (メッセージあり)</value>
   </data>
   <data name="LodNoticeIntro" xml:space="preserve">
-    <value>MOD 内の LOD ファイル: {0}。TexGen と DynDOLOD の報告、または見せなかったもの:</value>
+    <value>MOD 内の LOD ファイル: {0}。メッセージとスキップした MOD:</value>
   </data>
   <data name="LodLeftOut" xml:space="preserve">
-    <value>{0}: 以前の LOD を含むため除外しました。MOD マネージャーで無効にしてください</value>
+    <value>{0}: 以前に生成した LOD が含まれるためスキップしました。MOD マネージャーで無効にしてください</value>
   </data>
   <data name="NoticeOpenPage" xml:space="preserve">
     <value>ページを開く</value>
@@ -6077,7 +6077,7 @@
     <value>未解決の FormID</value>
   </data>
   <data name="LodMessageUnresolvedFormIdHelp" xml:space="preserve">
-    <value>レコードが、読み込まれたどの plugin にもないレコードを使っています。古い plugin や前提 mod の不足が主な原因です。"Error in" の後の plugin を xEdit で確認してください。</value>
+    <value>読み込まれたどの plugin にもない FormID をレコードが使っています。古い plugin や前提 mod の不足が主な原因です。"Error in" の後に示された plugin を xEdit で確認してください。</value>
   </data>
   <data name="LodMessageMovedLargeReference" xml:space="preserve">
     <value>移動されたラージリファレンス</value>
@@ -6101,7 +6101,7 @@
     <value>ビルボードが別のロードオーダー用に作成されたか、TexGen がモデルのテクスチャで問題を起こしました。TexGen を再実行し、そのメッセージを確認してください。</value>
   </data>
   <data name="LodMessageBillboardNotFoundHelp" xml:space="preserve">
-    <value>木または草に必要なビルボードがありません。すべてのビルボードを TexGen で作成し、そのログでこのビルボードを確認してください。</value>
+    <value>木または草のビルボードがありません。すべてのビルボードを TexGen で作成し、そのログでこのビルボードを確認してください。</value>
   </data>
   <data name="LodMessageCanNotCopyResourceHelp" xml:space="preserve">
     <value>アーカイブまたはデータフォルダからファイルをコピーできませんでした。ファイルが存在し、ウイルス対策ソフトなどがコピー先フォルダをブロックしていないか確認してください。</value>
@@ -6110,13 +6110,13 @@
     <value>セルまたはリファレンスを解決できませんでした。多くはその前に報告されたエラーが原因です。それらのエラーを直し、plugin を xEdit で確認してください。</value>
   </data>
   <data name="LodMessageControllerBlockHelp" xml:space="preserve">
-    <value>LOD モデルに、オブジェクト LOD が対応していないアニメーションなどが含まれています。それらのない LOD モデルを用意するか、ダイナミック LOD に完全なモデルを使ってください。</value>
+    <value>LOD モデルに、オブジェクト LOD が対応していないアニメーションなどが含まれています。それらを含まない LOD モデルを使うか、ダイナミック LOD に完全なモデルを使ってください。</value>
   </data>
   <data name="LodMessageDisabledLargeReferenceHelp" xml:space="preserve">
     <value>初期状態で無効のラージリファレンスは、LOD が完全なモデルとちらつく原因になります。その場所でちらつきが見えたら、原因の plugin を確認してください。</value>
   </data>
   <data name="LodMessageDuplicateCellHelp" xml:space="preserve">
-    <value>2 つの plugin が同じ位置にセルを追加しており、LOD やオクルージョンが壊れることがあります。意図しない変更なら削除し、そうでなければ両者用のパッチを使ってください。</value>
+    <value>2 つの plugin が同じ位置にセルを追加しており、LOD やオクルージョンが壊れることがあります。どちらかのセルが意図しない変更なら削除し、そうでなければ 2 つの plugin 用のパッチを使ってください。</value>
   </data>
   <data name="LodMessageDuplicateEditorIdHelp" xml:space="preserve">
     <value>2 つのレコードが同じ Editor ID を持っていますが、Editor ID は一意であるべきです。DynDOLOD 自身の plugin が挙げられている場合は、ログを添えて DynDOLOD のフォーラムに報告してください。</value>
@@ -6125,16 +6125,16 @@
     <value>1 つの plugin 内の 2 つのレコードが同じ FormID を持っており、plugin が壊れています。Creation Kit で保存し直すと直ることがあります。</value>
   </data>
   <data name="LodMessageDuplicateReferenceHelp" xml:space="preserve">
-    <value>リファレンスが別のもののモデル、位置、回転、スケールをそのまま繰り返しているため、LOD は最初のものだけに作成されます。xEdit で plugin から重複を削除できます。</value>
+    <value>リファレンスのモデル、位置、回転、スケールが別のリファレンスと同じため、LOD は最初のものだけに作成されます。xEdit で plugin から重複を削除できます。</value>
   </data>
   <data name="LodMessageFoundWithoutHelp" xml:space="preserve">
-    <value>DynDOLOD では不要または問題のある plugin、あるいは対になる plugin が欠けている plugin が見つかりました。メッセージの指示に従ってください。多くの場合は削除です。</value>
+    <value>不要な plugin や問題を起こす plugin、または必要な別の plugin が不足している plugin を DynDOLOD が見つけました。メッセージの指示に従ってください。多くの場合は、その plugin の削除です。</value>
   </data>
   <data name="LodMessageHitmeFormIdHelp" xml:space="preserve">
     <value>レコードの FormID が plugin の master 一覧の範囲外を指しており、plugin が壊れています。Creation Kit か xEdit で保存し直すと直ることがあります。</value>
   </data>
   <data name="LodMessageInvalidPluginNameHelp" xml:space="preserve">
-    <value>季節またはスワップの INI が plugin 名を誤って記載しています。多くは .esm、.esp、.esl が抜けています。示された行を修正し、mod の作者に知らせてください。</value>
+    <value>季節またはスワップの INI に書かれた plugin 名が間違っています。多くは .esm、.esp、.esl が抜けています。示された行を修正し、mod の作者に知らせてください。</value>
   </data>
   <data name="LodMessageInvalidScriptHelp" xml:space="preserve">
     <value>コンパイル済みスクリプトが壊れており、ゲーム内で動作しません。再インストールするか再コンパイルしてください。最初からその状態なら mod の作者に知らせてください。</value>
@@ -6155,7 +6155,7 @@
     <value>モデルが見つからないため LOD が作られず、ゲーム内でも欠けることがあります。mod の前提条件と、そのアーカイブが読み込まれているかを確認してください。</value>
   </data>
   <data name="LodMessageNoEditorIdHelp" xml:space="preserve">
-    <value>以前の DynDOLOD の plugin にあるレコードに Editor ID がありません。中断した実行やロードオーダーの変更が主な原因です。更新ではなく新しい LOD パッチを作成してください。</value>
+    <value>以前の DynDOLOD の plugin にあるレコードに Editor ID がありません。実行が途中で止まったことや、ロードオーダーの変更が主な原因です。古い LOD パッチを更新せず、新しく作成してください。</value>
   </data>
   <data name="LodMessageNotInLodFolderHelp" xml:space="preserve">
     <value>LOD モデルが meshes\lod フォルダの外にあるため、ツールが完全なモデルと対応付けられないことがあります。mod の作者に知らせてください。</value>
@@ -6167,7 +6167,7 @@
     <value>モデルが視差ではないシェーダーに視差フラグを設定しており、ゲームのクラッシュの原因になります。NifSkope でフラグを外してください。</value>
   </data>
   <data name="LodMessagePathNotAllowedHelp" xml:space="preserve">
-    <value>DynDOLOD はこのフォルダからは実行せず、書き込みもしません。Program Files、ユーザーフォルダ、ゲームや mod マネージャーのフォルダの外、たとえば C:\DynDOLOD に置いてください。</value>
+    <value>DynDOLOD はこのフォルダからは実行できず、書き込みもしません。Program Files、ユーザーフォルダ、ゲームや mod マネージャーのフォルダを避け、C:\DynDOLOD などのフォルダを使ってください。</value>
   </data>
   <data name="LodMessagePropertyNotFoundHelp" xml:space="preserve">
     <value>レコードが、スクリプトにないスクリプトプロパティを設定しています。mod のバージョンの不一致が主な原因です。そのスクリプトを提供している mod を確認してください。</value>
@@ -6188,7 +6188,7 @@
     <value>多くは plugin 内の削除済みリファレンスが原因です。LOOT が提案する plugin を xEdit でクリーニングしてください。</value>
   </data>
   <data name="LodMessageTerrainLodIncorrectHelp" xml:space="preserve">
-    <value>別のゲーム用の plugin または mod が入った状態で地形 LOD が作成されました。それを外して地形 LOD を作り直してください。</value>
+    <value>別のゲーム用の plugin または mod が入った状態で地形 LOD が作成されました。その plugin または mod を外して、地形 LOD を作り直してください。</value>
   </data>
   <data name="LodMessageTexGenOutputHelp" xml:space="preserve">
     <value>以前の実行または古いバージョンの TexGen の出力がロードオーダーに入っています。それを外し、このロードオーダーで TexGen を再実行してください。</value>
@@ -6203,16 +6203,16 @@
     <value>LOD モデルが古いか、対応する LOD モデルなしで完全なモデルが置き換えられています。最新の DynDOLOD Resources と、DynDOLOD 3 用の LOD モデルを入れてください。</value>
   </data>
   <data name="LodMessageUnusedDataHelp" xml:space="preserve">
-    <value>レコードに xEdit が想定する以上のデータがあります。新しいバージョンのゲーム向けの plugin が多いです。plugin がこのゲーム用か確認してください。</value>
+    <value>レコードに xEdit が想定する以上のデータがあります。plugin が新しいバージョンのゲーム向けに作られていることが主な原因です。plugin がこのゲーム用か確認してください。</value>
   </data>
   <data name="LodMessageWildEditCellHelp" xml:space="preserve">
-    <value>既定値のままで中身のないセルで、Creation Kit での意図しない変更と思われます。ワールドから大きく外れていなければ無害です。外れている場合は xEdit で削除してください。</value>
+    <value>既定値のままで中身のないセルがあります。Creation Kit での意図しない変更と思われます。ワールドから大きく外れていなければ無害です。大きく外れている場合は xEdit で削除してください。</value>
   </data>
   <data name="LodMessageWildEditReferenceHelp" xml:space="preserve">
     <value>リファレンスがワールドの中心付近の高さ 0 にあり、Creation Kit での意図しない変更と思われます。xEdit で削除し、mod の作者に知らせてください。</value>
   </data>
   <data name="LodMessageWorldspaceBoundsHelp" xml:space="preserve">
-    <value>ワールドの一辺が 256 セルを超えており、オクルージョンでは扱いきれません。意図しない変更が主な原因です。挙げられた plugin を確認してください。</value>
+    <value>ワールドの一辺が 256 セルを超えており、オクルージョンデータで扱える大きさではありません。多くは意図しない変更によるものです。挙げられた plugin を確認してください。</value>
   </data>
   <data name="LodMessageWorldspaceInjectedHelp" xml:space="preserve">
     <value>plugin がワールドを別の plugin に注入しています。多くは master の別バージョン向けに作られたパッチです。互いに合うバージョンを入れてください。</value>
@@ -6221,7 +6221,7 @@
     <value>ワールドの Editor ID が変更されたため、ゲームがその LOD を見つけられません。別のゲーム用の mod や古いパッチが主な原因です。修正するか削除してください。</value>
   </data>
   <data name="LodMessageWrongBillboardPathHelp" xml:space="preserve">
-    <value>mod のビルボードが誤ったパスにあり、正しいパスにない場合にのみ使われます。代わりに TexGen でビルボードを作成してください。</value>
+    <value>mod のビルボードが誤ったパスにあります。これは、正しいパスにビルボードがない場合にのみ使われます。代わりに TexGen でビルボードを作成してください。</value>
   </data>
   <data name="LodMessageWrongCellHelp" xml:space="preserve">
     <value>リファレンスが所属するセルの外にあり、誤った距離で読み込み・解放されます。xEdit で正しいセルに移してください。</value>
@@ -6230,13 +6230,13 @@
     <value>モデルの境界の半径が 0 のため、見えないことがあります。ゲーム内で問題なければそのままで構いません。そうでなければ NifSkope で境界を更新してください。</value>
   </data>
   <data name="LodMessageOtherHelp" xml:space="preserve">
-    <value>ここでは説明していません。DynDOLOD のメッセージ一覧に説明があるかもしれません。</value>
+    <value>このメッセージの説明は PatchStudio にありません。DynDOLOD のメッセージ一覧に説明があるかもしれません。</value>
   </data>
   <data name="LodOpenSummary" xml:space="preserve">
     <value>DynDOLOD の概要を開く</value>
   </data>
   <data name="LodChanged" xml:space="preserve">
-    <value>元になるワールド、メッシュ、テクスチャがその後変更されました</value>
+    <value>ビルド後に、このレイヤーが使用するワールド、メッシュ、またはテクスチャが変更されました</value>
   </data>
   <data name="LodBroken" xml:space="preserve">
     <value>一部の LOD ファイルが MOD にありません</value>
@@ -6272,7 +6272,7 @@
     <value>メッシュの簡略化</value>
   </data>
   <data name="TerrainQualityTip" xml:space="preserve">
-    <value>小さいほど地形の形が保たれます</value>
+    <value>値が小さいほど地形の形が保たれます</value>
   </data>
   <data name="TerrainColor" xml:space="preserve">
     <value>カラーテクスチャ</value>
@@ -6284,7 +6284,7 @@
     <value>テクスチャ</value>
   </data>
   <data name="TerrainTexturesTip" xml:space="preserve">
-    <value>オフにするとメッシュだけを作成します (地形テクスチャが他の MOD にある場合)</value>
+    <value>地形テクスチャが他の MOD にある場合は、オフにするとメッシュだけを作成します</value>
   </data>
   <data name="TerrainBorders" xml:space="preserve">
     <value>セルの境界を保護</value>
@@ -6296,13 +6296,13 @@
     <value>法線マップをベイク</value>
   </data>
   <data name="TerrainBakeTip" xml:space="preserve">
-    <value>地面テクスチャの凹凸を遠くでも保ちます</value>
+    <value>地面テクスチャの凹凸が遠くからでも見えるようにします</value>
   </data>
   <data name="TerrainSmall" xml:space="preserve">
     <value>軽量で粗いテクスチャ</value>
   </data>
   <data name="TerrainSmallTip" xml:space="preserve">
-    <value>BC7 の代わりに DXT1 を使用 (ビデオメモリが少ない場合)</value>
+    <value>BC7 の代わりに DXT1 を使います。ビデオメモリが少ないグラフィックカード向けです</value>
   </data>
   <data name="TerrainPickProgram" xml:space="preserve">
     <value>xLODGenx64.exe を選択</value>
@@ -6317,7 +6317,7 @@
     <value>xLODGen が開いています。Generate を押すと設定が保存されます。終わったら閉じてください…</value>
   </data>
   <data name="TerrainNoticeIntro" xml:space="preserve">
-    <value>MOD 内の LOD ファイル: {0}。xLODGen の報告、または見せなかったもの:</value>
+    <value>MOD 内の LOD ファイル: {0}。メッセージとスキップした MOD:</value>
   </data>
   <data name="EasyLodF4Add" xml:space="preserve">
     <value>EasyLODF4(_E)…</value>
@@ -6344,10 +6344,10 @@
     <value>オブジェクト(_J)</value>
   </data>
   <data name="EasyLodF4Generated" xml:space="preserve">
-    <value>LOD のない大きなオブジェクトの LOD を作成(_M)</value>
+    <value>LOD モデルのない大きなオブジェクトの LOD を作成(_M)</value>
   </data>
   <data name="EasyLodF4GeneratedTip" xml:space="preserve">
-    <value>元のモデルから作成します</value>
+    <value>オブジェクトの完全なモデルから作成します</value>
   </data>
   <data name="EasyLodF4Normal" xml:space="preserve">
     <value>標準</value>
@@ -6362,7 +6362,7 @@
     <value>オブジェクトのテクスチャサイズ</value>
   </data>
   <data name="EasyLodF4TextureSizeTip" xml:space="preserve">
-    <value>遠くのオブジェクトはテクスチャシートを共有し、各テクスチャはこのサイズ以下になります。オフの場合は元のテクスチャを使います</value>
+    <value>これより大きいテクスチャは、共有のテクスチャシートにまとめるときに縮小されます。オフの場合は元のテクスチャを使います</value>
   </data>
   <data name="EasyLodF4Off" xml:space="preserve">
     <value>オフ</value>
@@ -6371,7 +6371,7 @@
     <value>反映するセーブ</value>
   </data>
   <data name="EasyLodF4SaveTip" xml:space="preserve">
-    <value>LOD がそのクエスト、解体したオブジェクト、居住地に合わせられます。セーブが変わるとレイヤーは古くなります</value>
+    <value>LOD をセーブのクエスト、解体したオブジェクト、居住地に合わせます。セーブが変わるとレイヤーは要更新になります</value>
   </data>
   <data name="EasyLodF4SaveNone" xml:space="preserve">
     <value>なし</value>
@@ -6389,7 +6389,7 @@
     <value>Fallout 4 のセーブ</value>
   </data>
   <data name="EasyLodF4Settlements" xml:space="preserve">
-    <value>居住地に建てたもの(_W)</value>
+    <value>居住地に建てたものの LOD(_W)</value>
   </data>
   <data name="EasyLodF4SettlementsTip" xml:space="preserve">
     <value>セーブが必要です</value>
@@ -6428,7 +6428,7 @@
     <value>がれきと破片(_R)</value>
   </data>
   <data name="EasyLodF4DebrisTip" xml:space="preserve">
-    <value>ゲームや MOD は一部を草として配置します</value>
+    <value>ゲームや MOD は、がれきや破片の一部を草として配置しています</value>
   </data>
   <data name="EasyLodF4Generating" xml:space="preserve">
     <value>EasyLODF4 で LOD を生成中…</value>
@@ -6437,13 +6437,13 @@
     <value>EasyLODF4 がクラッシュしました</value>
   </data>
   <data name="EasyLodF4GrassTip" xml:space="preserve">
-    <value>オブジェクトが必要です</value>
+    <value>「オブジェクト」をオンにする必要があります</value>
   </data>
   <data name="EasyLodF4World" xml:space="preserve">
     <value>{0} の LOD を生成中…</value>
   </data>
   <data name="EasyLodF4NoSave" xml:space="preserve">
-    <value>セーブ {0} がなくなっています。レイヤーの設定で別のセーブを選ぶか、なしにしてください</value>
+    <value>セーブ {0} が見つかりません。レイヤーの設定で別のセーブを選ぶか、なしにしてください</value>
   </data>
   <data name="EasyLodF4NoticeIntro" xml:space="preserve">
     <value>MOD 内の LOD ファイル: {0}。EasyLODF4 の報告:</value>
@@ -6467,7 +6467,7 @@
     <value>地面に塗られた色(_P)</value>
   </data>
   <data name="LodliteVertexColorsTip" xml:space="preserve">
-    <value>地形が必要です。近くで見たときと同じ色合いにします</value>
+    <value>地形が必要です。遠くの地形を、近くで見たときと同じ色合いにします</value>
   </data>
   <data name="LodliteTrees" xml:space="preserve">
     <value>木(_T)</value>
@@ -6479,13 +6479,13 @@
     <value>木の最も長い辺のピクセル数</value>
   </data>
   <data name="LodliteGenerated" xml:space="preserve">
-    <value>LOD のないオブジェクトの LOD を作成(_W)</value>
+    <value>LOD モデルのないオブジェクトの LOD を作成(_W)</value>
   </data>
   <data name="LodliteStitched" xml:space="preserve">
     <value>元のテクスチャから LOD テクスチャを作成(_K)</value>
   </data>
   <data name="LodliteStitchedTip" xml:space="preserve">
-    <value>TexGen と同様に、遠くのオブジェクトをテクスチャ MOD に合わせます</value>
+    <value>TexGen と同じ処理を行い、遠くのオブジェクトをテクスチャ MOD に合わせます</value>
   </data>
   <data name="LodliteAtlas" xml:space="preserve">
     <value>オブジェクト間でテクスチャシートを共有(_H)</value>
@@ -6509,7 +6509,7 @@
     <value>大きな参照を lodlite のプラグインで表示(_R)</value>
   </data>
   <data name="LodliteLargeReferencesTip" xml:space="preserve">
-    <value>ゲームの大きな参照のちらつきを防ぎます。オフの場合はゲームに任せます</value>
+    <value>ゲーム本来の大きな参照で起こるちらつきを防ぎます。オフの場合はゲームが大きな参照を表示します</value>
   </data>
   <data name="LodliteGenerating" xml:space="preserve">
     <value>lodlite で LOD を生成中…</value>
@@ -6518,28 +6518,28 @@
     <value>lodlite がクラッシュしました</value>
   </data>
   <data name="LodliteNoGraphics" xml:space="preserve">
-    <value>lodlite は木の描画にグラフィックカードを使いますが、使えるものが見つかりませんでした</value>
+    <value>lodlite で木を描画するにはグラフィックカードが必要ですが、使えるものが見つかりませんでした</value>
   </data>
   <data name="LodliteNoticeIntro" xml:space="preserve">
     <value>MOD 内の LOD ファイル: {0}。lodlite の報告:</value>
   </data>
   <data name="LodliteUndrawn" xml:space="preserve">
-    <value>{0}: lodlite が描画できなかったため、木の LOD がありません</value>
+    <value>{0}: lodlite が木を描画できなかったため、木の LOD がありません</value>
   </data>
   <data name="LodlitePluginMissing" xml:space="preserve">
     <value>lodlite の SKSE プラグイン (バージョン {0}) の MOD もインストールしてください。ないとゲームでは LOD の一部しか表示されません</value>
   </data>
   <data name="LodlitePluginOther" xml:space="preserve">
-    <value>インストールされている lodlite の SKSE プラグインは、この LOD の対象と異なるバージョンです。バージョン {0} をインストールしてください</value>
+    <value>この LOD には、インストールされているものとは別のバージョンの lodlite の SKSE プラグインが必要です。バージョン {0} をインストールしてください</value>
   </data>
   <data name="EasyLodF4Bare" xml:space="preserve">
-    <value>{0}: {2} 個中 {1} 個の地形タイルを省略しました。対応する地形 LOD テクスチャがありません</value>
+    <value>{0}: 地形 LOD テクスチャがインストールされていないため、{2} 個中 {1} 個の地形タイルをスキップしました</value>
   </data>
   <data name="EasyLodF4MissingTextures" xml:space="preserve">
     <value>インストールされていない LOD テクスチャ: {0}</value>
   </data>
   <data name="EasyLodF4MissingTexturesHelp" xml:space="preserve">
-    <value>これらを使うオブジェクトの部分は省略されました。TexGen の出力など、テクスチャを含む MOD をインストールするか有効にしてから、レイヤーをもう一度ビルドしてください。</value>
+    <value>これらのテクスチャを使うオブジェクトの部分は省略されました。TexGen の出力など、テクスチャを含む MOD をインストールするか有効にしてから、レイヤーをもう一度ビルドしてください。</value>
   </data>
   <data name="GrassAdd" xml:space="preserve">
     <value>草キャッシュ(_G)…</value>
@@ -6554,19 +6554,19 @@
     <value>草キャッシュの設定</value>
   </data>
   <data name="GrassIntro" xml:space="preserve">
-    <value>このレイヤーは、遠景の草のためにキャッシュを読み込む DynDOLOD レイヤーより下に置いてください。その他はすべて GrassControl.ini に従います。</value>
+    <value>このレイヤーは、遠景の草のためにキャッシュを読み込む DynDOLOD レイヤーより下に置いてください。その他の設定はすべて GrassControl.ini に従います。</value>
   </data>
   <data name="GrassAsInGame" xml:space="preserve">
     <value>ゲームと同じように草を配置(_G)</value>
   </data>
   <data name="GrassAsInGameTip" xml:space="preserve">
-    <value>地面の塗りに滑らかに沿わず、ブロック状に配置します</value>
+    <value>地面の塗りに滑らかに沿わせず、草をブロック状に配置します</value>
   </data>
   <data name="GrassGraphicsCard" xml:space="preserve">
     <value>グラフィックカードを使用(_R)</value>
   </data>
   <data name="GrassGraphicsCardTip" xml:space="preserve">
-    <value>オブジェクト内の草を探すのに使います。必ずしも速くはなりません。使えない場合はプロセッサーで処理します</value>
+    <value>オブジェクト内の草をグラフィックカードで探します。必ずしも速くなるとは限りません。グラフィックカードで処理できない場合はプロセッサーで処理します</value>
   </data>
   <data name="GrassWorldsTold" xml:space="preserve">
     <value>GrassControl.ini に従う(_F)</value>
@@ -6599,10 +6599,10 @@
     <value>草キャッシュを生成しました (メッセージあり)</value>
   </data>
   <data name="GrassNoticeIntro" xml:space="preserve">
-    <value>MOD 内の草キャッシュファイル: {0}。FasterNGIO の報告、またはできなかったこと:</value>
+    <value>MOD 内の草キャッシュファイル: {0}。メッセージと警告:</value>
   </data>
   <data name="GrassSkipped" xml:space="preserve">
-    <value>{0}: 周囲のワールドの地形を使う場所には草がない場合があります (FasterNGIO はまだ読み込めません)</value>
+    <value>{0}: 親ワールドの地形を使う場所には草がない場合があります (FasterNGIO はまだ読み込めません)</value>
   </data>
   <data name="GrassBroken" xml:space="preserve">
     <value>一部の草キャッシュファイルが MOD から失われています</value>
@@ -6611,10 +6611,10 @@
     <value>{0} を入手</value>
   </data>
   <data name="ToolGetIntro" xml:space="preserve">
-    <value>このレイヤーの作成に使う {0} が見つかりません。PatchStudio で動作確認済みのバージョンをダウンロードするか、お持ちのものを選択してください。</value>
+    <value>このレイヤーに必要な {0} が見つかりません。PatchStudio で動作確認済みのバージョンをダウンロードするか、お持ちのものを選択してください。</value>
   </data>
   <data name="ToolGetIntroPage" xml:space="preserve">
-    <value>このレイヤーの作成に使う {0} が見つかりません。配布ページから入手し、ここで選択してください。</value>
+    <value>このレイヤーに必要な {0} が見つかりません。配布ページからダウンロードし、ここで選択してください。</value>
   </data>
   <data name="ToolGetDetail" xml:space="preserve">
     <value>{0} {1}、{2:N0} MB、{3} から</value>
@@ -6632,19 +6632,19 @@
     <value>ダウンロードに失敗しました</value>
   </data>
   <data name="ToolGetChanged" xml:space="preserve">
-    <value>ダウンロードしたファイルが想定と異なるため、保存しませんでした</value>
+    <value>ダウンロードしたファイルが想定と異なるため、破棄しました</value>
   </data>
   <data name="ProgramAdd" xml:space="preserve">
     <value>プログラム(_M)…</value>
   </data>
   <data name="ProgramAddTip" xml:space="preserve">
-    <value>お持ちのプログラムを MOD リストに対して実行し、作成されたものを新しいレイヤーに保存します</value>
+    <value>選んだプログラムを MOD リストに対して実行し、書き込まれたファイルを新しいレイヤーに保存します</value>
   </data>
   <data name="ProgramsTitle" xml:space="preserve">
     <value>プログラム</value>
   </data>
   <data name="ProgramsIntro" xml:space="preserve">
-    <value>プログラムは、下のレイヤーを含む MOD リストに対して開きます。閉じると、データフォルダーに書き込まれたものがレイヤーに入り、MOD はそのまま残ります。</value>
+    <value>プログラムは、MOD リストと下のレイヤーを読み込める状態で開きます。閉じると、データフォルダーに書き込まれたファイルがレイヤーに入ります。MOD は変更されません。</value>
   </data>
   <data name="ProgramsAdd" xml:space="preserve">
     <value>追加(_A)</value>
@@ -6683,19 +6683,19 @@
     <value>最初から</value>
   </data>
   <data name="ProgramFromScratchTip" xml:space="preserve">
-    <value>プログラムには下のレイヤーだけが見えます。このレイヤーの内容は置き換えられます</value>
+    <value>プログラムには下のレイヤーだけが見えます。このレイヤーの内容はプログラムの出力で置き換えられます</value>
   </data>
   <data name="ProgramFromLast" xml:space="preserve">
     <value>前回の結果から</value>
   </data>
   <data name="ProgramFromLastTip" xml:space="preserve">
-    <value>プログラムにはこのレイヤーの内容も見えるので、続きから作業できます</value>
+    <value>プログラムにはこのレイヤーの現在の内容も見えるので、前回の実行の続きから作業できます</value>
   </data>
   <data name="ProgramNewTitle" xml:space="preserve">
     <value>新しいプログラムの実行</value>
   </data>
   <data name="ProgramNewIntro" xml:space="preserve">
-    <value>{0} はこのコンピューターで次の形で実行されたことがありません:
+    <value>このコンピューターで {0} を次の形で実行するのは初めてです:
 
 {1}
 
@@ -6708,7 +6708,7 @@
     <value>それでも実行(_R)</value>
   </data>
   <data name="ProgramGone" xml:space="preserve">
-    <value>{0} が {1} にありません</value>
+    <value>{0} が {1} に見つかりませんでした</value>
   </data>
   <data name="ProgramNoWine" xml:space="preserve">
     <value>{0} には Wine が必要です。Flatpak の {1} をインストールしてください</value>
@@ -6717,7 +6717,7 @@
     <value>別の PatchStudio がすでにプログラムを実行しています</value>
   </data>
   <data name="ProgramExit" xml:space="preserve">
-    <value>{0} はエラーコード {1} で終了しました。書き込まれたものは保存されました</value>
+    <value>{0} はエラーコード {1} で終了しました。書き込まれたファイルは保存されました</value>
   </data>
   <data name="ToolNothing" xml:space="preserve">
     <value>{0} は何も書き込まなかったため、レイヤーは変更されていません</value>
@@ -6726,7 +6726,7 @@
     <value>書き込まれた plugin</value>
   </data>
   <data name="PluginUsesIntro" xml:space="preserve">
-    <value>{0} が次の plugin を書き込みました。レイヤーでの扱いをそれぞれ選んでください。次回以降の実行でも同じように扱われます。</value>
+    <value>{0} が次の plugin を書き込みました。それぞれの扱いを選んでください。このレイヤーを次回実行するときも同じように扱われます。</value>
   </data>
   <data name="PluginUsesFile" xml:space="preserve">
     <value>個別の plugin として残す</value>
@@ -6798,13 +6798,13 @@
     <value>一括レイヤー(_B)</value>
   </data>
   <data name="BodySlideAddBatchTip" xml:space="preserve">
-    <value>衣装のグループ全体を 1 つのプリセットで</value>
+    <value>衣装のグループ全体を 1 つのプリセットでビルドします</value>
   </data>
   <data name="BodySlideAddCustom" xml:space="preserve">
     <value>カスタムレイヤー(_C)</value>
   </data>
   <data name="BodySlideAddCustomTip" xml:space="preserve">
-    <value>衣装ごとにプリセット、スライダー、ザップを設定</value>
+    <value>衣装を個別に、それぞれのプリセット、スライダー、ザップでビルドします</value>
   </data>
   <data name="BodySlideCustomName" xml:space="preserve">
     <value>BodySlide カスタム</value>
@@ -6819,7 +6819,7 @@
     <value>カスタマイズ(_C)</value>
   </data>
   <data name="OutfitsCustomizeTip" xml:space="preserve">
-    <value>現在のプリセットのままカスタムレイヤーに入れます</value>
+    <value>これらの衣装を、現在のプリセットのままカスタムレイヤーに入れます</value>
   </data>
   <data name="OutfitsAdd" xml:space="preserve">
     <value>レイヤーに追加(_A)</value>
@@ -6843,7 +6843,7 @@
     <value>すべてのスライダーとザップをプリセットに戻します</value>
   </data>
   <data name="OutfitSettingsResetOne" xml:space="preserve">
-    <value>プリセットに戻す</value>
+    <value>プリセットの値に戻す</value>
   </data>
   <data name="OutfitSliders" xml:space="preserve">
     <value>スライダー</value>
@@ -6873,10 +6873,10 @@
     <value>ほかのプロジェクトのスライダーを読み取れなかったため、この衣装自身のスライダーのみ表示しています: {0}</value>
   </data>
   <data name="OutfitSliderHeld" xml:space="preserve">
-    <value>{0} により固定</value>
+    <value>{0} が制御</value>
   </data>
   <data name="OutfitZapTip" xml:space="preserve">
-    <value>オン: この部分を取り除きます</value>
+    <value>オン: この部分を衣装から取り除きます</value>
   </data>
   <data name="ModelWeight" xml:space="preserve">
     <value>ウェイト {0}</value>
@@ -6888,7 +6888,7 @@
     <value>フィット不良</value>
   </data>
   <data name="ChipPoorFitTip" xml:space="preserve">
-    <value>体が突き抜けて見えるアーマー。選択したときだけ調べるため、初回は時間がかかります。</value>
+    <value>体が突き抜けて見えるアーマー。このフィルターを選んだときだけ調べるため、初回は時間がかかります。</value>
   </data>
   <data name="ExportDoneArchive" xml:space="preserve">
     <value>{0}を書き出しました</value>
@@ -6936,16 +6936,16 @@
     <value>完了を待つ(_W)</value>
   </data>
   <data name="ProgramsWaitForDoneTip" xml:space="preserve">
-    <value>終了後も「完了」を押すまでフォルダーを保持します。Explorer のように処理を引き渡すプログラム向けです</value>
+    <value>プログラムが閉じた後も、「完了」を押すまでそのフォルダーを使える状態に保ちます。Explorer のように、別のプログラムに処理を渡して閉じるプログラム向けです</value>
   </data>
   <data name="ProgramWaiting" xml:space="preserve">
-    <value>{0} は終了しました。「完了」を押すまでフォルダーは残ります。</value>
+    <value>{0} は終了しました。「完了」を押すまで、そのフォルダーは引き続き使えます。</value>
   </data>
   <data name="RunTool" xml:space="preserve">
     <value>ツールを実行</value>
   </data>
   <data name="RunToolTip" xml:space="preserve">
-    <value>パッチャー、LOD ツール、または独自のプログラムを新しいレイヤーに実行します</value>
+    <value>パッチャー、LOD ツール、または独自のプログラムを実行し、出力を新しいレイヤーに入れます</value>
   </data>
   <data name="BodySlideAdd" xml:space="preserve">
     <value>BodySlide(_B)</value>
@@ -6987,10 +6987,10 @@
     <value>ビルドのメモ</value>
   </data>
   <data name="BuildNoticesIntro" xml:space="preserve">
-    <value>知っておくべきことを残したレイヤーを、その名前の下に以下に示します。</value>
+    <value>ビルド時の通知をレイヤーごとに表示します。</value>
   </data>
   <data name="BuildBelowIntro" xml:space="preserve">
-    <value>下にあるこれらのレイヤーは未ビルドか要更新です。今から実行するものは、現在の状態のまま読み込みます。</value>
+    <value>下にあるこれらのレイヤーは未ビルドか要更新です。このまま実行すると、現在の内容が使われます。</value>
   </data>
   <data name="BuildBelowRebuild" xml:space="preserve">
     <value>先にビルド(_R)</value>
@@ -7002,7 +7002,7 @@
     <value>{0}: {1}</value>
   </data>
   <data name="BuildBelowProgram" xml:space="preserve">
-    <value>{0}: {1}。プログラムのため、ご自身で実行してください。</value>
+    <value>{0}: {1}。このレイヤーはプログラムで作成されるため、ご自身でプログラムを実行する必要があります。</value>
   </data>
   <data name="HealthRun" xml:space="preserve">
     <value>実行(_R)</value>
@@ -7017,7 +7017,7 @@
     <value>ヘルパーを除外</value>
   </data>
   <data name="HealthHelperNotExcluded" xml:space="preserve">
-    <value>Microsoft Defender は引き続き PatchStudio のフォルダーヘルパーが開くファイルをスキャンします。Windows に除外が許可されませんでした。</value>
+    <value>PatchStudio のフォルダーヘルパーは Microsoft Defender の除外対象になっていないため、ヘルパーが開くファイルは引き続き Defender にスキャンされます。</value>
   </data>
   <data name="MergedListsName" xml:space="preserve">
     <value>統合リスト</value>
@@ -7026,7 +7026,7 @@
     <value>統合リスト(_L)</value>
   </data>
   <data name="MergedListsAddTip" xml:space="preserve">
-    <value>2 つ以上の plugin が変更するレベルリスト、コンテナ、NPC のインベントリをすべて、Wrye Bash と同じように新しいレイヤーで統合します</value>
+    <value>2 つ以上の plugin が変更するレベルリスト、コンテナ、NPC のインベントリを、Wrye Bash と同じようにすべて統合する新しいレイヤーを作成します</value>
   </data>
   <data name="MergedListsBuilding" xml:space="preserve">
     <value>リストを統合しています…</value>
@@ -7041,7 +7041,7 @@
     <value>復元フィールド(_R)</value>
   </data>
   <data name="RestoredFieldsAddTip" xml:space="preserve">
-    <value>後の plugin が元に戻している前の plugin の変更 (セルのライティングや音楽など) を、新しいレイヤーで復元します</value>
+    <value>前の plugin の変更 (セルのライティングや音楽など) を後の plugin が元に戻している場合に、その変更を復元する新しいレイヤーを作成します</value>
   </data>
   <data name="RestoredFieldsBuilding" xml:space="preserve">
     <value>フィールドを復元しています…</value>
@@ -7056,7 +7056,7 @@
     <value>フィールドを選択(_F)…</value>
   </data>
   <data name="RestoredFieldsIntro" xml:space="preserve">
-    <value>前の plugin によるこれらの変更は、後の plugin が元に戻しています。フィールドをチェックすると前の plugin の値を復元します。plugin が対応する Wrye Bash タグを持つフィールド (⚠) は最初からチェックされ、それ以外 (ℹ) はチェックされていません。</value>
+    <value>前の plugin によるこれらの変更は、後の plugin が元に戻しています。フィールドをチェックすると前の plugin の値を復元します。⚠ のフィールドは、変更した plugin に対応する Wrye Bash タグがあるか、そのフィールド用のタグが Wrye Bash にないため、最初からチェックされています。ℹ のフィールドは、plugin に対応するタグがないため、チェックされていません。</value>
   </data>
   <data name="RestoredFieldsSearch" xml:space="preserve">
     <value>plugin、レコード、フィールドを検索</value>
@@ -7065,7 +7065,7 @@
     <value>前の plugin の変更を元に戻している plugin はありません</value>
   </data>
   <data name="RestoredFieldsSummary" xml:space="preserve">
-    <value>{1} 件のレコードに {0} 個のフィールド、{2} 個を復元</value>
+    <value>フィールド: {0}、レコード: {1}、復元するフィールド: {2}</value>
   </data>
   <data name="RestoredFieldsNow" xml:space="preserve">
     <value>現在: {0}</value>
@@ -7095,10 +7095,10 @@
     <value>独自の値</value>
   </data>
   <data name="RestoredFieldsTaggedTip" xml:space="preserve">
-    <value>変更した plugin が対応する Wrye Bash タグを持つか、どのタグも対象にしていません</value>
+    <value>このフィールドを変更した plugin に対応する Wrye Bash タグがあるか、このフィールド用のタグが Wrye Bash にありません</value>
   </data>
   <data name="RestoredFieldsUntaggedTip" xml:space="preserve">
-    <value>*タグなし* 変更した plugin に対応する Wrye Bash タグがありません</value>
+    <value>*タグなし* このフィールドを変更した plugin に、対応する Wrye Bash タグがありません</value>
   </data>
   <data name="FieldNameAbbreviation" xml:space="preserve">
     <value>略称</value>
@@ -7833,10 +7833,10 @@
     <value>ランダム</value>
   </data>
   <data name="StatRangeBiasTip" xml:space="preserve">
-    <value>ランダム値が集まる位置。最小で 0、最大で 1</value>
+    <value>どの値が出やすいかを 0 (最小値寄り) から 1 (最大値寄り) で指定します</value>
   </data>
   <data name="StatRangeRolledTip" xml:space="preserve">
-    <value>アクターごとにこの値をランダムに決めます。オフのときはゲームの値のままです</value>
+    <value>アクターごとにこのステータスの値をランダムに決めます。オフのときは、ゲームが与える値のままです</value>
   </data>
   <data name="StatRollInGame" xml:space="preserve">
     <value>ゲーム内</value>
@@ -7845,7 +7845,7 @@
     <value>{0}～{1}、偏り {2}</value>
   </data>
   <data name="StatRollTip" xml:space="preserve">
-    <value>範囲の倍率 {0} と、フレームワークが全 NPC に掛ける倍率 {1} を含みます</value>
+    <value>この範囲の倍率 ({0}) と、フレームワークが全 NPC に掛ける倍率 ({1}) を含みます</value>
   </data>
   <data name="ChangeStatRange" xml:space="preserve">
     <value>{0}～{1}、偏り {2}、倍率 {3}</value>
@@ -7887,16 +7887,16 @@
     <value>音声ファイル: {0}</value>
   </data>
   <data name="LipsFilesLeftOut" xml:space="preserve">
-    <value>音声ファイル: {0}。作成不可: {1}</value>
+    <value>音声ファイル: {0}。リップデータを作成できないもの: {1}</value>
   </data>
   <data name="LipsLeftOutTip" xml:space="preserve">
-    <value>言葉のないセリフと、LipGenerator で動かせる口のない話し手</value>
+    <value>言葉のないセリフと、LipGenerator で口を動かせない話し手</value>
   </data>
   <data name="LipsTotal" xml:space="preserve">
     <value>選択した音声ファイル: {0}</value>
   </data>
   <data name="LipsNone" xml:space="preserve">
-    <value>MOD リストにリップデータのない音声ファイルはありません</value>
+    <value>MOD リストのすべての音声ファイルにリップデータがあります</value>
   </data>
   <data name="LipsReading" xml:space="preserve">
     <value>音声ファイルを読み込み中…</value>
@@ -7908,10 +7908,10 @@
     <value>作成済みのリップデータ: {0} / {1}</value>
   </data>
   <data name="LipsDetailNothing" xml:space="preserve">
-    <value>作成済みのリップデータ: {0} / {1}。LipGenerator が何も出力しなかったもの: {2}</value>
+    <value>作成済みのリップデータ: {0} / {1}。LipGenerator で何も作成されなかったもの: {2}</value>
   </data>
   <data name="LipsTodo" xml:space="preserve">
-    <value>未作成または作成後に変更: {0} / {1}</value>
+    <value>未作成または要更新: {0} / {1}</value>
   </data>
   <data name="LipsGone" xml:space="preserve">
     <value>作成済みだが選択解除: {0}</value>
@@ -7926,7 +7926,7 @@
     <value>LipGenerator.exe を選択</value>
   </data>
   <data name="LipsNotWhole" xml:space="preserve">
-    <value>FonixData.cdf と ffmpeg.exe が {0} と同じ場所に必要です。Creation Kit のフォルダーにある LipGenerator.exe を選択してください</value>
+    <value>FonixData.cdf と ffmpeg.exe が {0} と同じフォルダーに必要です。Creation Kit のフォルダーにある LipGenerator.exe を選択してください</value>
   </data>
   <data name="LipsNoWine" xml:space="preserve">
     <value>リップデータの作成には Wine が必要です。Flatpak の {0} をインストールしてください</value>
@@ -7938,7 +7938,7 @@
     <value>ドライブの空きが足りずリップデータを作成できません</value>
   </data>
   <data name="LipsNothingMade" xml:space="preserve">
-    <value>LipGenerator は実行されましたが、どのファイルのリップデータも出力しませんでした。Steam で Creation Kit のファイルを検証してください</value>
+    <value>LipGenerator は実行されましたが、どのファイルのリップデータも作成されませんでした。Steam で Creation Kit のファイルを検証してください</value>
   </data>
   <data name="LipsDidNotStart" xml:space="preserve">
     <value>LipGenerator を起動できませんでした</value>
@@ -7962,19 +7962,19 @@
     <value>声</value>
   </data>
   <data name="SynthIntro" xml:space="preserve">
-    <value>次のプラグインにある音声ファイルのないセリフ用に音声ファイルを作成します:</value>
+    <value>次のプラグインにある音声のないセリフ用に音声ファイルを作成します:</value>
   </data>
   <data name="SynthLines" xml:space="preserve">
     <value>セリフ: {0}</value>
   </data>
   <data name="SynthLinesPlayer" xml:space="preserve">
-    <value>セリフ: {0}。プレイヤーのみ: {1}</value>
+    <value>セリフ: {0}。プレイヤーだけが話すもの: {1}</value>
   </data>
   <data name="SynthNone" xml:space="preserve">
-    <value>MOD リストに音声ファイルのないセリフはありません</value>
+    <value>MOD リストのすべてのセリフに音声ファイルがあります</value>
   </data>
   <data name="SynthVoicesIntro" xml:space="preserve">
-    <value>各音声タイプを担当する xVASynth の声:</value>
+    <value>各音声タイプに使う xVASynth の声を選んでください:</value>
   </data>
   <data name="SynthVoiceLines" xml:space="preserve">
     <value>セリフ: {0}。アクター: {1}</value>
@@ -7992,7 +7992,7 @@
     <value>代役の候補</value>
   </data>
   <data name="SynthStandInTip" xml:space="preserve">
-    <value>この名前の声は xVASynth にありません。同じ性別の声で、あれば同じ種族のものです</value>
+    <value>この音声タイプと同じ名前の声は xVASynth にありません。提案された声は同じ性別で、可能なら種族も同じものです</value>
   </data>
   <data name="SynthNotMade" xml:space="preserve">
     <value>作成しない</value>
@@ -8025,16 +8025,16 @@
     <value>「多く」とみなす数 (これを超える)</value>
   </data>
   <data name="SynthSharedFemale" xml:space="preserve">
-    <value>女性用の声</value>
+    <value>これらのセリフに使う女性の声</value>
   </data>
   <data name="SynthSharedMale" xml:space="preserve">
-    <value>男性用の声</value>
+    <value>これらのセリフに使う男性の声</value>
   </data>
   <data name="SynthPace" xml:space="preserve">
     <value>話す長さ</value>
   </data>
   <data name="SynthPaceTip" xml:space="preserve">
-    <value>1 は xVASynth のままです。2 では 2 倍の長さになります</value>
+    <value>1 は xVASynth の通常の長さです。2 では 2 倍の時間がかかります</value>
   </data>
   <data name="SynthTotal" xml:space="preserve">
     <value>音声ファイル: {0}</value>
@@ -8055,7 +8055,7 @@
     <value>作成済みの音声ファイル: {0} / {1}</value>
   </data>
   <data name="SynthDetailNothing" xml:space="preserve">
-    <value>作成済みの音声ファイル: {0} / {1}。xVASynth が何も出力しなかったもの: {2}</value>
+    <value>作成済みの音声ファイル: {0} / {1}。xVASynth で何も作成されなかったもの: {2}</value>
   </data>
   <data name="SynthVoicesMissing" xml:space="preserve">
     <value>声の不足</value>
@@ -8073,7 +8073,7 @@
     <value>xVASynth.exe を選択</value>
   </data>
   <data name="SynthNotWhole" xml:space="preserve">
-    <value>resources/app/cpython_cpu/server.exe が {0} と同じ場所に必要です。xVASynth のフォルダーにある xVASynth.exe を選択してください</value>
+    <value>{0} があるフォルダーには resources/app/cpython_cpu/server.exe も必要です。xVASynth のフォルダーにある xVASynth.exe を選択してください</value>
   </data>
   <data name="SynthNoWine" xml:space="preserve">
     <value>音声ファイルの作成には Wine が必要です。Flatpak の {0} をインストールしてください</value>
@@ -8082,13 +8082,13 @@
     <value>別の PatchStudio がすでに音声ファイルを作成中です</value>
   </data>
   <data name="SynthPortTaken" xml:space="preserve">
-    <value>ポート 8008 が使用中です。おそらく xVASynth 自体です。先に閉じてください</value>
+    <value>ポート 8008 を別のプログラムが使用中です。おそらく xVASynth 自体です。先に閉じてください</value>
   </data>
   <data name="SynthNoRoom" xml:space="preserve">
     <value>ドライブの空きが足りず音声ファイルを作成できません</value>
   </data>
   <data name="SynthNothingMade" xml:space="preserve">
-    <value>xVASynth は実行されましたが、どのセリフの音声ファイルも出力しませんでした。xVASynth のウィンドウで音声が作成できるか確認してください</value>
+    <value>xVASynth は実行されましたが、どのセリフの音声ファイルも作成されませんでした。xVASynth を開き、そこで音声を生成できるか確認してください</value>
   </data>
   <data name="SynthDidNotStart" xml:space="preserve">
     <value>xVASynth を起動できませんでした</value>
@@ -8166,7 +8166,7 @@
     <value>いずれも除外</value>
   </data>
   <data name="ChipEdit" xml:space="preserve">
-    <value>値を変更</value>
+    <value>このフィルターの値を変更</value>
   </data>
   <data name="ChipLastValue" xml:space="preserve">
     <value>フィルターには値が必要です。×でフィルターを削除します</value>
@@ -8226,19 +8226,19 @@
     <value>プロジェクトが変更するセル(_P)</value>
   </data>
   <data name="PrevisCellsProjectTip" xml:space="preserve">
-    <value>このレイヤーより下のレイヤーがレコードまたは参照を変更するセル</value>
+    <value>このレイヤーより下のレイヤーが、セルのレコードまたはその参照を変更しているセル</value>
   </data>
   <data name="PrevisCellsAll" xml:space="preserve">
     <value>すべてのセル(_E)</value>
   </data>
   <data name="PrevisCellsAllTip" xml:space="preserve">
-    <value>ロードオーダーのすべてのセル。時間がかなり長くかかります</value>
+    <value>ロード順にあるすべてのセル。時間がかなり長くかかります</value>
   </data>
   <data name="PrevisCellsBroken" xml:space="preserve">
     <value>ロード順が壊すセル(_L)</value>
   </data>
   <data name="PrevisCellsBrokenTip" xml:space="preserve">
-    <value>ロード順がプリコンバインメッシュを壊しているセル。ヘルスチェック Precombines and Previs が見つけたもの</value>
+    <value>ロード順によってプリコンバインメッシュが壊れているセル。ヘルスチェック「Precombines and Previs」に表示されるものです</value>
   </data>
   <data name="PrevisSettings" xml:space="preserve">
     <value>セル…</value>
@@ -8286,13 +8286,13 @@
     <value>すべての競合が解決済みです。</value>
   </data>
   <data name="BodySlideFindTip" xml:space="preserve">
-    <value>選んだ衣装を一覧で選択（未選択の場合はすべて）</value>
+    <value>選んだ衣装を衣装の一覧で選択（選んでいない場合は競合する衣装をすべて選択）</value>
   </data>
   <data name="BodySlideBodies" xml:space="preserve">
     <value>体型タイプ</value>
   </data>
   <data name="BodySlideBodiesHint" xml:space="preserve">
-    <value>MOD 側のグループに関係なく、その体型用のすべての衣装</value>
+    <value>MOD 側でどのグループに入っているかに関係なく、その体型用の衣装をすべて含みます</value>
   </data>
   <data name="BodySlideModGroups" xml:space="preserve">
     <value>MOD のグループ</value>
@@ -8322,13 +8322,13 @@
     <value>物理なし</value>
   </data>
   <data name="BodySlidePhysicsTip" xml:space="preserve">
-    <value>同じ MOD の別バージョンから名前で選びます</value>
+    <value>同じ MOD に複数のバージョンがある場合、名前をもとに選びます</value>
   </data>
   <data name="BodySlideThenModOrder" xml:space="preserve">
     <value>その後 MOD の順序を使用</value>
   </data>
   <data name="BodySlideThenModOrderTip" xml:space="preserve">
-    <value>複数の衣装が残った場合、最後に来る MOD のものを選びます</value>
+    <value>それでも複数の衣装が当てはまる場合、MOD の順序で最後に来る MOD のものを選びます</value>
   </data>
   <data name="BodySlideResolves" xml:space="preserve">
     <value>{1} 件中 {0} 件を解決</value>
@@ -8340,7 +8340,7 @@
     <value>バージョンを比較</value>
   </data>
   <data name="CompareVersionsTip" xml:space="preserve">
-    <value>各 plugin とレイヤーでのレコードの内容を並べて表示</value>
+    <value>各 plugin と各レイヤーでのレコードの内容を並べて表示</value>
   </data>
   <data name="CompareMergePreview" xml:space="preserve">
     <value>統合プレビュー</value>

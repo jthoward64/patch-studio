@@ -16,7 +16,7 @@
     <value>In-game armor keyword tags from the installed Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
-    <value>Merged with the {0} armors in the installed Edits.json; installing this file replaces it.</value>
+    <value>Includes the {0} armors from the installed Edits.json. Installing this file replaces the installed one.</value>
   </data>
   <data name="NoArmor" xml:space="preserve">
     <value>{0}: armor not found in loaded plugins</value>
@@ -28,9 +28,9 @@
     <value>Cannot read the installed Edits.json or its backup</value>
   </data>
   <data name="UnreadableNotWritten" xml:space="preserve">
-    <value>Cannot read the installed Edits.json or its backup; nothing written to avoid replacing them</value>
+    <value>Cannot read the installed Edits.json or its backup. No file was written, to avoid replacing them.</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Edits.json merged with the installed file; replaces it when installed.</value>
+    <value>An Edits.json that includes the contents of the installed file and replaces it when installed.</value>
   </data>
 </root>

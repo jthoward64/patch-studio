@@ -19,9 +19,9 @@
     <value>RobCo Patcherがゲーム内で適用するINIファイル（レコードタイプごとに1フォルダー）</value>
   </data>
   <data name="UnreadableNumber" xml:space="preserve">
-    <value>RobCo Patcherが読み取れない数値。RobCo Patcherはここで停止するため、以降の行やフォルダーは適用されません</value>
+    <value>RobCo Patcherが数値を読み取れず、ここで停止します。以降の行、ファイル、フォルダーは適用されません</value>
   </data>
   <data name="UnreadableNumberInFile" xml:space="preserve">
-    <value>RobCo Patcherが読み取れない数値。RobCo Patcherはここで停止するため、このファイルのすべての行と以降のファイルやフォルダーは適用されません</value>
+    <value>RobCo Patcherが数値を読み取れず、停止します。このファイルの内容と以降のファイルやフォルダーは一切適用されません</value>
   </data>
 </root>

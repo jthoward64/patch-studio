@@ -16,7 +16,7 @@
     <value>Échanges de base, transformations et indicateurs des références placées, depuis les fichiers _SWAP.ini installés</value>
   </data>
   <data name="MaterialSwap" xml:space="preserve">
-    <value>une clé désignant un échange de matériau, que les bases portent en jeu, donc non simulé</value>
+    <value>une clé d'échange de matériau, que BOS compare en jeu ; non simulée</value>
   </data>
   <data name="NoSecondField" xml:space="preserve">
     <value>une ligne sans second champ, que BOS ignore, donc elle est écartée</value>

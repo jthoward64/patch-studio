@@ -49,7 +49,7 @@
     <value>Contournement de la calvitie</value>
   </data>
   <data name="NoteHtWorkaroundDescription" xml:space="preserve">
-    <value>Helmet Toggle masque le couvre-chef de ce personnage au lieu de le retirer, pour des cheveux portés comme perruque</value>
+    <value>Helmet Toggle masque le couvre-chef de ce PNJ au lieu de le retirer. À utiliser pour les PNJ dont les cheveux sont une perruque</value>
   </data>
   <data name="NoteNotEnchanted" xml:space="preserve">
     <value>Non enchanté</value>

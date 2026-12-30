@@ -16,7 +16,7 @@
     <value>Die im Spiel auf Rüstungen gesetzten Schlüsselwörter, aus der installierten Edits.json</value>
   </data>
   <data name="Merged" xml:space="preserve">
-    <value>Mit den {0} Rüstungen der installierten Edits.json zusammengeführt; beim Installieren ersetzt diese Datei sie.</value>
+    <value>Enthält die {0} Rüstungen aus der installierten Edits.json. Beim Installieren ersetzt diese Datei die installierte.</value>
   </data>
   <data name="NoArmor" xml:space="preserve">
     <value>{0}: eine Rüstung, die in keinem geladenen Plugin vorkommt</value>
@@ -28,9 +28,9 @@
     <value>Weder die installierte Edits.json noch ihre Sicherung kann gelesen werden</value>
   </data>
   <data name="UnreadableNotWritten" xml:space="preserve">
-    <value>Weder die installierte Edits.json noch ihre Sicherung kann gelesen werden, daher wird nichts geschrieben, das sie ersetzen würde</value>
+    <value>Die installierte Edits.json oder ihre Sicherung kann nicht gelesen werden. Damit sie nicht ersetzt werden, wurde keine Datei geschrieben.</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
-    <value>Edits.json, mit der installierten zusammengeführt; beim Installieren ersetzt sie jene Datei.</value>
+    <value>Eine Edits.json, die den Inhalt der installierten Datei enthält und sie beim Installieren ersetzt.</value>
   </data>
 </root>

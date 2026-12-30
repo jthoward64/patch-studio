@@ -31,9 +31,9 @@ public sealed class BodySlideTests
         result.Findings.Select(f => (f.Level, f.Code, ((PatcherText)f.Problem).Text)).ShouldBe(
         [
             (HealthLevel.Warning, "MeshMissing", "2 BodySlide outfits have no built mesh in any mod, so they are invisible in game: Boots, Gone."),
-            (HealthLevel.Info, "MeshShipped", "1 BodySlide outfits use the mesh their mod ships, not built to your body: Cape."),
-            (HealthLevel.Info, "NoSource", "1 BodySlide outfits lack the mesh they are built from, so BodySlide cannot build them: Gone."),
-            (HealthLevel.Info, "Leftovers", "1 meshes in BodySlide Output are built by no BodySlide outfit: meshes/old.nif."),
+            (HealthLevel.Info, "MeshShipped", "1 BodySlide outfits use the mesh that came with their mod, which is not built to your body: Cape."),
+            (HealthLevel.Info, "NoSource", "1 BodySlide outfits are missing their source mesh, so BodySlide cannot build them: Gone."),
+            (HealthLevel.Info, "Leftovers", "1 meshes in BodySlide Output are not built by any BodySlide outfit: meshes/old.nif."),
         ]);
         result.Findings.Take(2).Select(f => f.Action).ShouldBe([new AddToolLayer(ToolKind.BodySlide), new AddToolLayer(ToolKind.BodySlide)]);
         result.Findings[3].Subjects.ShouldBe([new ModSubject("BodySlide Output"), new FileSubject("meshes/old.nif")]);

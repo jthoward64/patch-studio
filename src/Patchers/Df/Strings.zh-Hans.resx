@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="LayerDescription" xml:space="preserve">
-    <value>来自 _DESC.ini 文件的物品卡描述：记录自己的行，否则为其某个关键字的行</value>
+    <value>来自 _DESC.ini 文件的物品卡描述，先按记录匹配，再按关键字匹配</value>
   </data>
   <data name="WriterDescription" xml:space="preserve">
     <value>包含 Description Framework 在物品卡上显示的描述的 _DESC.ini</value>

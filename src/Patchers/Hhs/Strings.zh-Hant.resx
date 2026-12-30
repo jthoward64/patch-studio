@@ -28,7 +28,7 @@
     <value>護甲每個網格旁的 .txt，含 HHS 抬高穿戴者的鞋跟高度</value>
   </data>
   <data name="WriterNoMesh" xml:space="preserve">
-    <value>{0}：其每個網格都被另一件護甲使用或被給予另一高度；未寫入檔案</value>
+    <value>{0}：未寫入檔案，因為在此次匯出中，它的每個網格也都被高度不同或沒有高度的護甲使用</value>
   </data>
   <data name="TraitHeelHeight" xml:space="preserve">
     <value>鞋跟高度</value>
@@ -43,9 +43,9 @@
     <value>HHS 高度與網格不符的女鞋</value>
   </data>
   <data name="ReasonFlat" xml:space="preserve">
-    <value>形狀為平底；HHS 抬高 {0}</value>
+    <value>網格為平底，但 HHS 會將穿著者抬高 {0}</value>
   </data>
   <data name="ReasonHeels" xml:space="preserve">
-    <value>鞋跟形狀高 {0}；HHS 抬高 {1}</value>
+    <value>網格中的鞋跟高 {0}，但 HHS 會將穿著者抬高 {1}</value>
   </data>
 </root>

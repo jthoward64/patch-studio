@@ -61,7 +61,7 @@
     <value>Multiplicateur</value>
   </data>
   <data name="ColumnMultiplierDescription" xml:space="preserve">
-    <value>Ce par quoi la valeur est multipliée quand la règle correspond, comme 2.5</value>
+    <value>Multiplie la valeur de l'objet quand la règle correspond, comme 2.5</value>
   </data>
   <data name="SettingIgnoreGameItems" xml:space="preserve">
     <value>Ignorer les objets du jeu lui-même</value>

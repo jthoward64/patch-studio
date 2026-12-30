@@ -20,7 +20,7 @@ public sealed class ToolLayersTests
     [Fact]
     public void PgPatcherBelowBodySlideIsAWarningMovingItAboveAndNothingWhenAboveOrOff()
     {
-        Codes(false, Meshes, Bodies).ShouldBe([("PgPatcherBelowBodySlide", "The PGPatcher layer Meshes is below the BodySlide layer Bodies, so it does not patch the meshes BodySlide builds; move it above.",
+        Codes(false, Meshes, Bodies).ShouldBe([("PgPatcherBelowBodySlide", "The PGPatcher layer Meshes is below the BodySlide layer Bodies, so it does not patch the meshes BodySlide builds. Move it above the BodySlide layer.",
             new MoveLayer("p", "b", true))]);
         Codes(false, Bodies, Meshes).ShouldBeEmpty();
         Codes(false, Meshes, Bodies with { Enabled = false }).ShouldBeEmpty();
@@ -32,7 +32,7 @@ public sealed class ToolLayersTests
         var unknown = Tool("d", "Detail", ToolKind.DynDolod);
         ProjectLayer Lod(string grass) => unknown with { Lod = new LodSettings { Options = new Dictionary<string, string> { ["DoGrass"] = grass } } };
 
-        Codes(false, Lod("1"), Grass).ShouldBe([("GrassCacheAbove", "The grass cache layer Grass is above the DynDOLOD layer Detail, so DynDOLOD does not read it for grass LOD; move it below.",
+        Codes(false, Lod("1"), Grass).ShouldBe([("GrassCacheAbove", "The grass cache layer Grass is above the DynDOLOD layer Detail, so DynDOLOD does not use it for grass LOD. Move it below the DynDOLOD layer.",
             new MoveLayer("g", "d", false))]);
         Codes(true, unknown, Grass).Select(c => c.Code).ShouldBe(["GrassCacheAbove"]);
         Codes(false, Lod("0"), Grass).ShouldBeEmpty();
@@ -55,10 +55,10 @@ public sealed class ToolLayersTests
         var (lodlite, detail, terrain) = (Tool("l", "Far", ToolKind.Lodlite), Tool("d", "Detail", ToolKind.DynDolod), Tool("x", "Ground", ToolKind.XLodGen));
 
         Codes(false, lodlite, detail, terrain).Select(c => c.Code).ShouldBe(["LodTwice", "LodTwice", "LodliteNoPlugin"]);
-        Codes(false, lodlite)[0].Text.ShouldBe("The layer Far is made by lodlite, but lodlite's SKSE plugin is not in the modlist, so the game shows only part of its LOD; install it.");
+        Codes(false, lodlite)[0].Text.ShouldBe("The layer Far is made by lodlite, but lodlite's SKSE plugin is not in the modlist, so the game shows only part of its LOD. Install the plugin.");
         Codes(false, lodlite with { Enabled = false }, detail).ShouldBeEmpty();
         CodesOf(new Cached(false) { Extending = ["Lodlite.dll"] }, lodlite, Grass).ShouldBeEmpty();
-        CodesOf(new Cached(false) { Extending = ["lodlite.dll"] }, detail, lodlite)[0].Text.ShouldBe("The layers Far and Detail both make LOD for the same worlds, and the files of one replace the other's; turn one off.");
+        CodesOf(new Cached(false) { Extending = ["lodlite.dll"] }, detail, lodlite)[0].Text.ShouldBe("The layers Far and Detail both make LOD for the same worlds, so the files of one overwrite the other's. Turn one of them off.");
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class ToolLayersTests
         foreach (var project in new[] { new FakeProject(), new FakeProject([Bodies, Meshes]) })
         {
             var result = check.RunNamed(new HealthAsk(modlist, new FakeMachine(), project));
-            (result.Findings.Count, result.Text).ShouldBe((0, "Each tool layer sees what the tools below it make."));
+            (result.Findings.Count, result.Text).ShouldBe((0, "No tool layer leaves out what another tool makes."));
         }
     }
 

@@ -27,7 +27,7 @@ sync.
 | --- | --- |
 | **The player's lines** | generates the player's lines for a female player, a male player or both; they are skipped by default |
 | **Lines many voice types can say** | uses one female and one male voice for generic lines, or **Each voice type's own voice** to generate every version |
-| **Many is more than** | how many voice types a line needs to count as generic |
+| **"Many" means more than** | how many voice types a line needs to count as generic |
 | **Length of speech** | how slowly the lines are spoken; 2 takes twice as long as 1 |
 
 **Each voice type's own voice** can generate a very large number of files.

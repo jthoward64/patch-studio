@@ -22,7 +22,7 @@
     <value>Правила</value>
   </data>
   <data name="SettingRulesDescription" xml:space="preserve">
-    <value>Читаются по порядку: диапазон задаёт нижнее и верхнее значение, число масштабирует разброс. Предмету нужно не меньше двух подходящих правил.</value>
+    <value>Применяются по порядку. Диапазон задаёт нижнее и верхнее значения, а одно число умножает разницу между ними. Предмет меняется, только если ему подходят не меньше двух правил.</value>
   </data>
   <data name="ColumnCondition" xml:space="preserve">
     <value>Условие</value>
@@ -46,7 +46,7 @@
     <value>Значение</value>
   </data>
   <data name="ColumnValueDescription" xml:space="preserve">
-    <value>Диапазон, например 7-14, или число, например 0.57, масштабирующее разброс</value>
+    <value>Диапазон, например 7-14, или число, на которое умножается разница между нижним и верхним значениями, например 0.57</value>
   </data>
   <data name="ColumnElse" xml:space="preserve">
     <value>Иначе</value>

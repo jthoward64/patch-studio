@@ -4,7 +4,7 @@
 
 #### Female
 
-SAKR determines exposure (crotch or breasts for women, crotch for men) and a 0-100 skimpy rating used by other mods. Layers from inner to outer: underwear, tops and pants, skirts, armor. The outermost piece over an area decides it. Each piece over the crotch or breasts needs a keyword from the matching group, or one from each if it covers both. Power armor always counts as fully dressed.
+SAKR determines whether an actor is exposed (crotch or breasts for women, crotch for men) and gives a 0-100 skimpy rating that other mods use. Layers from inner to outer: underwear, tops and pants, skirts, armor. The outermost piece over the crotch or breasts decides whether that area is exposed. Each piece over the crotch or breasts needs a keyword from the matching group, or one from each group if it covers both. Power armor always counts as fully dressed.
 
 ##### Top
 
@@ -66,7 +66,7 @@ Also any of: Tight (needs Skimpy Armor Keyword Resource), Sheer (needs Skimpy Ar
 
 ###### Stockings
 
-No crotch or breast coverage; affects the skimpy rating.
+Does not cover the crotch or breasts, but affects the skimpy rating.
 
 One of: Long (needs Skimpy Armor Keyword Resource).
 
@@ -74,13 +74,13 @@ Also any of: Shiny (needs Skimpy Armor Keyword Resource), Sheer (needs Skimpy Ar
 
 ###### Shoes
 
-No crotch or breast coverage; affects the skimpy rating.
+Does not cover the crotch or breasts, but affects the skimpy rating.
 
 One of: High Heels (needs Skimpy Armor Keyword Resource), Killer Heels (needs Skimpy Armor Keyword Resource).
 
 #### Male
 
-SAKR determines exposure (crotch or breasts for women, crotch for men) and a 0-100 skimpy rating used by other mods. Layers from inner to outer: underwear, tops and pants, skirts, armor. The outermost piece over an area decides it. Each piece over the crotch or breasts needs a keyword from the matching group, or one from each if it covers both. Power armor always counts as fully dressed.
+SAKR determines whether an actor is exposed (crotch or breasts for women, crotch for men) and gives a 0-100 skimpy rating that other mods use. Layers from inner to outer: underwear, tops and pants, skirts, armor. The outermost piece over the crotch or breasts decides whether that area is exposed. Each piece over the crotch or breasts needs a keyword from the matching group, or one from each group if it covers both. Power armor always counts as fully dressed.
 
 ##### Top
 
@@ -126,7 +126,7 @@ Also any of: Tight (needs Skimpy Armor Keyword Resource), Sheer (needs Skimpy Ar
 
 ###### Stockings
 
-No crotch or breast coverage; affects the skimpy rating.
+Does not cover the crotch or breasts, but affects the skimpy rating.
 
 One of: Long (needs Skimpy Armor Keyword Resource).
 
@@ -134,6 +134,6 @@ Also any of: Shiny (needs Skimpy Armor Keyword Resource), Sheer (needs Skimpy Ar
 
 ###### Shoes
 
-No crotch or breast coverage; affects the skimpy rating.
+Does not cover the crotch or breasts, but affects the skimpy rating.
 
 One of: High Heels (needs Skimpy Armor Keyword Resource), Killer Heels (needs Skimpy Armor Keyword Resource).

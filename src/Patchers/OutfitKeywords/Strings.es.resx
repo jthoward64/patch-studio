@@ -106,13 +106,13 @@
     <value>Color</value>
   </data>
   <data name="NoteAndIgnore" xml:space="preserve">
-    <value>*Eliminado en AND 4* No lanza un análisis de AND al poner o quitar</value>
+    <value>*Eliminado en AND 4* Equipar o quitar este objeto no lanza un análisis de AND</value>
   </data>
   <data name="NoteClothingUnderwear" xml:space="preserve">
-    <value>Marca el objeto como ropa interior: sin prenda de cuerpo puesta, PASH lee sus palabras clave UW. PASH solo la reconoce si un plugin define la palabra clave.</value>
+    <value>Ropa interior. Si un plugin define esta palabra clave, PASH lee las palabras clave UW del objeto cuando no se lleva ninguna prenda de cuerpo.</value>
   </data>
   <data name="NoteAndNearlyNaked" xml:space="preserve">
-    <value>Casi no cubre nada: solo evita contar como totalmente desnudo.</value>
+    <value>Casi no cubre nada, pero quien lo lleva no cuenta como totalmente desnudo.</value>
   </data>
   <data name="NoteAndChestCurtain" xml:space="preserve">
     <value>Tela del pecho que puede abrirse (SMP). Sin palabra clave de riesgo en el pecho, siempre cuenta como expuesta.</value>

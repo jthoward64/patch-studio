@@ -78,6 +78,8 @@ modules:
       - DOTNET_CLI_HOME="$PWD/.dotnet-home" dotnet publish src/PatchStudio.App -c Release -r linux-x64 --self-contained
         -p:PublishTrimmed=false -p:TreatWarningsAsErrors=false --source "$PWD/nuget-sources" --source /usr/lib/sdk/dotnet11/nuget/packages -o /app/lib/patchstudio
       - install -d /app/bin /app/lib/dotnet-sdk
+      # static, as it runs on whatever host there is
+      - cc -std=c11 -Wall -Wextra -Werror -O2 -static -fno-link-libatomic -o /app/bin/patchstudio-mounter build/flatpak/mounter.c
       - ln -s ../lib/patchstudio/PatchStudio /app/bin/patchstudio
       - install -Dm644 -t /app/share/applications ${FLATPAK_ID}.desktop
       - install -Dm644 -t /app/share/icons/hicolor/scalable/apps ${FLATPAK_ID}.svg

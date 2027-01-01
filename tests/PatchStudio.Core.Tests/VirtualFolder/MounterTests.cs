@@ -17,7 +17,7 @@ public sealed class MounterTests : IDisposable
     [Fact]
     public void OnTheSystemItIsStartedItselfWithTheSocketInItsEnvironment()
     {
-        var start = Mounter.Command(onHost: false, 7, ["-o", "auto_unmount", "--", "/cache/mounted"]);
+        var start = Mounter.Command(app: null, 7, ["-o", "auto_unmount", "--", "/cache/mounted"]);
 
         start.FileName.ShouldBe("fusermount3");
         start.ArgumentList.ShouldBe(["-o", "auto_unmount", "--", "/cache/mounted"]);
@@ -26,12 +26,12 @@ public sealed class MounterTests : IDisposable
     }
 
     [Fact]
-    public void FromAFlatpakTheHostsIsStartedWithTheSocketForwardedUnderItsNumber()
+    public void FromAFlatpakTheHostsIsStartedByTheFlatpaksProgramThereWhichIsGivenTheSocket()
     {
-        var start = Mounter.Command(onHost: true, 7, ["-o", "auto_unmount", "--", "/cache/mounted"]);
+        var start = Mounter.Command("/flatpak/app/files", 7, ["-o", "auto_unmount", "--", "/cache/mounted"]);
 
         start.FileName.ShouldBe("flatpak-spawn");
-        start.ArgumentList.ShouldBe(["--host", "--directory=/", "--forward-fd=7", "--env=_FUSE_COMMFD=7", "fusermount3", "-o", "auto_unmount", "--", "/cache/mounted"]);
+        start.ArgumentList.ShouldBe(["--host", "--directory=/", "--forward-fd=7", "/flatpak/app/files/bin/patchstudio-mounter", "7", "fusermount3", "-o", "auto_unmount", "--", "/cache/mounted"]);
         start.Environment.ContainsKey("_FUSE_COMMFD").ShouldBeFalse();
     }
 
@@ -53,10 +53,14 @@ public sealed class MounterTests : IDisposable
     }
 
     [Fact]
+    public void TheHostsFolderOfTheFlatpakIsReadFromTheSandboxsDescription() =>
+        Mounter.AppFolder(["[Application]", "name=dev.jthoward.PatchStudio", "[Instance]", "app-path=/home/a b/flatpak/files", "arch=x86_64"]).ShouldBe("/home/a b/flatpak/files");
+
+    [Fact]
     public void UnmountingForwardsNoSocketEitherWay()
     {
-        Mounter.Command(onHost: true, null, ["-u", "-z", "--", "/cache/mounted"]).ArgumentList.ShouldBe(["--host", "--directory=/", "fusermount3", "-u", "-z", "--", "/cache/mounted"]);
-        var system = Mounter.Command(onHost: false, null, ["-u", "-z", "--", "/cache/mounted"]);
+        Mounter.Command("/flatpak/app/files", null, ["-u", "-z", "--", "/cache/mounted"]).ArgumentList.ShouldBe(["--host", "--directory=/", "fusermount3", "-u", "-z", "--", "/cache/mounted"]);
+        var system = Mounter.Command(app: null, null, ["-u", "-z", "--", "/cache/mounted"]);
         system.ArgumentList.ShouldBe(["-u", "-z", "--", "/cache/mounted"]);
         system.Environment.ContainsKey("_FUSE_COMMFD").ShouldBeFalse();
     }

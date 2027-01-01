@@ -3,7 +3,8 @@
   <!-- SPDX-License-Identifier: GPL-3.0-only -->
   <!--
     writes bin/licenses beside pgtools: its own licence, DNNE's, and that of each vcpkg port compiled into it as "<port> <version>.txt";
-    a port is compiled in when the linker is given one of its libraries, or when it has headers and no library
+    a port is compiled in when the linker is given one of its libraries, or when it has headers and no library, but for the OpenGL ones, which only
+    wxWidgets needs, for the window of PGPatcher that is not built
   -->
   <UsingTask TaskName="WritePgPatcherLicences" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
@@ -27,13 +28,17 @@
             .SelectMany(l => Regex.Matches(l, @"[\\/]lib[\\/]([^\s\\/]+\.(?:a|lib))(?=\s|$)").Cast<Match>()).Select(m => m.Groups[1].Value));
         foreach (var list in Directory.GetFiles(Path.Combine(installed, "vcpkg", "info"), "*_" + Triplet + ".list"))
         {
+            var named = Path.GetFileName(list).Split('_');
+            if (named[0] == "opengl" || named[0] == "opengl-registry" || named[0] == "egl-registry")
+            {
+                continue;
+            }
             var files = File.ReadAllLines(list);
             var libraries = files.Select(f => Regex.Match(f, @"^[^/]+/lib/([^/]+\.(?:a|lib))$")).Where(m => m.Success).Select(m => m.Groups[1].Value).ToList();
             if (libraries.Count > 0 ? !libraries.Any(linked.Contains) : !files.Any(f => Regex.IsMatch(f, @"^[^/]+/include/.*[^/]$")))
             {
                 continue;
             }
-            var named = Path.GetFileName(list).Split('_');
             var licence = Path.Combine(installed, Triplet, "share", named[0], "copyright");
             if (!File.Exists(licence))
             {

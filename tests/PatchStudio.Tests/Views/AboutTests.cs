@@ -40,8 +40,11 @@ public sealed class AboutTests
     {
         var credited = Credits.All.SelectMany(c => c.Native).ToList();
 
+        // PGPatcher is built with others on the other system
+        string[] elsewhere = OperatingSystem.IsWindows() ? ["directx-headers", "libdwarf", "zstd"] : ["reproc"];
+
         credited.ShouldBeUnique();
-        credited.ShouldBe(ShippedPackages.Native(), ignoreOrder: true);
+        credited.ShouldBe(ShippedPackages.Native().Concat(elsewhere), ignoreOrder: true);
     }
 
     [Fact]

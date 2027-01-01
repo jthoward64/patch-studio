@@ -97,6 +97,7 @@ internal static class Credits
         new("Zstandard", "BSD-3-Clause", []) { Native = ["zstd"] },
         new("bsa, binary_io and mmio by Ryan McKenzie", "MIT", []) { Native = ["rsm-bsa", "rsm-binary-io", "rsm-mmio"] },
         new("FlatBuffers", "Apache-2.0", ["Google.FlatBuffers"]) { Native = ["flatbuffers"] },
+        new("reproc by Daan De Meyer", "MIT", []) { Native = ["reproc"] },
         new("previsibine by Tag Howard", "GPL-3.0-or-later", []),
         new("nifly-rs by SquireWyrm", "GPL-3.0-or-later", []),
         new("havok-formats and primase-foundations by Kalmarv", "GPL-3.0-or-later", []),

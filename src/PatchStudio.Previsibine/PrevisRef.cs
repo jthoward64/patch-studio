@@ -19,7 +19,7 @@ namespace PatchStudio.Previsibine;
 /// <param name="RefFlags">Its record flags.</param>
 /// <param name="BaseFlags">Its base's record flags.</param>
 /// <param name="Facts">What else its record says.</param>
-/// <param name="Linked">Keyword of each linked reference, 0 for none.</param>
+/// <param name="Linked">Keyword of each linked reference, 0 for none; those without one that lead to mere scenery are left out.</param>
 /// <param name="Room">The room its XMBR names, 0 for none.</param>
 public sealed record PrevisRef(
     uint FormId, PrevisBaseKind Kind, string Model, IReadOnlyList<PrevisSubstitution> Swap, float? Remap, Vector2? Leaf,
@@ -28,4 +28,7 @@ public sealed record PrevisRef(
 {
     /// <summary>A static collection's parts, one list for all its references; none for another base, or when a part has no model.</summary>
     public IReadOnlyList<PrevisPart> Parts { get; init; } = [];
+
+    /// <summary>Its own alpha test reference, from its XALP; null for none.</summary>
+    public byte? AlphaCutoff { get; init; }
 }

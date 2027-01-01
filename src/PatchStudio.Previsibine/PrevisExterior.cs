@@ -10,4 +10,5 @@ namespace PatchStudio.Previsibine;
 /// <param name="Y">Its grid row.</param>
 /// <param name="Land">Its terrain; null for none.</param>
 /// <param name="DefaultLand">The worldspace's default land height, the floor of a cell without terrain.</param>
-public sealed record PrevisExterior(uint WorldspaceId, string WorldspacePlugin, int X, int Y, PrevisLand? Land, float DefaultLand);
+/// <param name="Threshold">The occlusion threshold the game asks the previs with while the player is in it; 0 if not known.</param>
+public sealed record PrevisExterior(uint WorldspaceId, string WorldspacePlugin, int X, int Y, PrevisLand? Land, float DefaultLand, float Threshold);

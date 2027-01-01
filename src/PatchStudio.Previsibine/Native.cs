@@ -9,11 +9,19 @@ namespace PatchStudio.Previsibine;
 /// <summary>previsibine's C API, <c>external/previsibine-generator/crates/previsibine-ffi/src/lib.rs</c>.</summary>
 internal static unsafe partial class Native
 {
+    /// <summary>What <see cref="InterfaceOf"/> gives for the structs and functions here.</summary>
+    public const uint Interface = 0x80FFC012;
+
     public const uint KindStatic = 0;
     public const uint KindStaticCollection = 1;
     public const uint KindFurniture = 2;
     public const uint KindOther = 3;
     public const uint KindDoor = 4;
+
+    [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
+    [LibraryImport("pvb", EntryPoint = "pvb_interface")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory)]
+    public static partial uint InterfaceOf();
 
     [SuppressMessage("Security", "CA5393", Justification = "The library ships beside the program and is loaded from nowhere else.")]
     [LibraryImport("pvb", EntryPoint = "pvb_run")]
@@ -87,6 +95,7 @@ internal static unsafe partial class Native
         public PvbSubstitution* Swap;
         public nuint SwapCount;
         public float Remap;
+        public int AlphaCutoff;
         public fixed float Leaf[2];
         public fixed float Pos[3];
         public fixed float Rot[3];
@@ -128,6 +137,7 @@ internal static unsafe partial class Native
         public uint LandId;
         public float LandOffset;
         public float DefaultLand;
+        public float Threshold;
         public PvbMarker* Markers;
         public nuint MarkerCount;
         public PvbRef* Refs;

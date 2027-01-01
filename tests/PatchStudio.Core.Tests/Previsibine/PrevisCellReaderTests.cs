@@ -294,8 +294,115 @@ public sealed class PrevisCellReaderTests
         var read = Reader().Read(cell.FormKey, precombine: false, previs: false, Masters).Refs[1];
 
         read.Facts.ShouldBe(PrevisFacts.EnableParent | PrevisFacts.Scripted);
-        read.Linked.ShouldBe([keyword.FormKey.ID, 0u]);
+        read.Linked.ShouldBe([keyword.FormKey.ID]);
         read.RefFlags.ShouldBe(0x800u);
+    }
+
+    [Fact]
+    public void ALinkWithoutAKeywordCountsUnlessItLeadsToMereScenery()
+    {
+        var (wall, distant, marker, bare) = (Static(_master, "Wall.nif"), Static(_master, "Distant.nif"), Static(_master, "Marker.nif"), new Static(_master));
+        distant.MajorRecordFlagsRaw = 0x80_8000;
+        marker.MajorRecordFlagsRaw = 0x80_0000;
+        _master.Statics.Add(bare);
+        var world = Worldspace(_master);
+        world.TopCell = new Cell(_master);
+        var cell = Exterior(_master, world, 0, 0);
+        var far = new P3Float(9 * 4096, 0, 0);
+        PlacedObject To(Static of, Action<PlacedObject>? with = null)
+        {
+            var placed = Place(_master, world.TopCell!, of, far, persistent: true);
+            with?.Invoke(placed);
+            return placed;
+        }
+        var parent = To(wall);
+        LinkedReferences Link(FormKey to) => new() { Reference = to.ToLink<IPlacedGetter>() };
+        (string What, FormKey To, bool Counts)[] links =
+        [
+            ("static", To(wall).FormKey, false),
+            ("distant model", To(distant).FormKey, false),
+            ("static of the same cell", Place(_master, cell, wall, new P3Float(0, 0, 0)).FormKey, false),
+            ("marker", To(marker).FormKey, true),
+            ("no model", To(bare).FormKey, true),
+            ("scripted", To(wall, p => p.VirtualMachineAdapter = new VirtualMachineAdapter()).FormKey, true),
+            ("starts disabled", To(wall, p => p.MajorRecordFlagsRaw = 0x800).FormKey, true),
+            ("deleted", To(wall, p => p.IsDeleted = true).FormKey, true),
+            ("enable parent", To(wall, p => p.EnableParent = new EnableParent { Reference = parent.ToLink<IPlacedGetter>() }).FormKey, true),
+            ("link of its own", To(wall, p => p.LinkedReferences.Add(Link(parent.FormKey))).FormKey, true),
+            ("not there", new FormKey(_master.ModKey, 0xFFFFF), true),
+        ];
+        var from = links.ToDictionary(l => l.What, l =>
+        {
+            var placed = Place(_master, cell, wall, new P3Float(0, 0, 0));
+            placed.LinkedReferences.Add(Link(l.To));
+            return placed.FormKey.ID;
+        });
+
+        var refs = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs.ToDictionary(r => r.FormId, r => r.Linked.Count > 0);
+
+        links.Select(l => (l.What, refs[from[l.What]])).ShouldBe(links.Select(l => (l.What, l.Counts)));
+    }
+
+    [Fact]
+    public void AReferencesOwnAlphaCutoffIsReadAndNoneIsNotZero()
+    {
+        var wall = Static(_master, "Wall.nif");
+        var cell = Interior(_master);
+        Place(_master, cell, wall, new P3Float(0, 0, 0)).Alpha = new Alpha { Cutoff = 0 };
+        Place(_master, cell, wall, new P3Float(1, 0, 0)).Alpha = new Alpha { Cutoff = 200 };
+        Place(_master, cell, wall, new P3Float(2, 0, 0));
+
+        Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs.Select(r => r.AlphaCutoff).ShouldBe([(byte)0, (byte)200, null]);
+    }
+
+    [Fact]
+    public void AnExteriorsThresholdIsTheHighestOfTheRegionsThatCoverIt()
+    {
+        var (world, other) = (Worldspace(_master), Worldspace(_master));
+        Region Region(float? afterArea, float? afterData = null, Worldspace? of = null, bool area = true)
+        {
+            var region = new Region(_master);
+            _master.Regions.Add(region);
+            region.Worldspace.SetTo((of ?? world).FormKey);
+            if (area)
+            {
+                region.RegionAreas.Add(new RegionArea { RegionPointListData = [new P2Float(0, 0)], Unknown = afterArea is { } a ? BitConverter.SingleToUInt32Bits(a) : null });
+            }
+            if (afterData is { } d)
+            {
+                region.Weather = new RegionWeather { OcclusionAccuracyDist = d };
+            }
+            return region;
+        }
+        var (near, far, data) = (Region(2048), Region(4096), Region(null, 3000));
+        var (everywhere, lowered, gone) = (Region(1500), Region(4096), Region(4096));
+        everywhere.Worldspace.Clear();
+        var less = lowered.DeepCopy();
+        less.RegionAreas[0].Unknown = BitConverter.SingleToUInt32Bits(1024);
+        _mod.Regions.Add(less);
+        _mod.Regions.Add(new Region(gone.FormKey, Fallout4Release.Fallout4) { IsDeleted = true });
+        (Region[] Regions, float Threshold)[] cases =
+        [
+            ([], 768), ([near], 2048), ([near, far], 4096), ([data], 3000), ([everywhere], 1500), ([lowered], 1024), ([gone], 768),
+            ([Region(100)], 768), ([Region(null)], 768), ([Region(4096, of: other)], 768), ([Region(null, 4096, area: false)], 768),
+        ];
+        var cells = cases.Select((c, i) =>
+        {
+            var cell = Exterior(_master, world, i, 0);
+            cell.Regions = [.. c.Regions.Select(r => r.ToLink<IRegionGetter>())];
+            return cell.FormKey;
+        }).ToList();
+        using var tree = new TempTree();
+        var mods = new Fallout4Mod[] { _master, _mod }.Select(m =>
+        {
+            m.WriteToBinary(tree.Path(m.ModKey.FileName));
+            return (IFallout4ModGetter)Fallout4Mod.CreateFromBinary(new ModPath(m.ModKey, tree.Path(m.ModKey.FileName)), Fallout4Release.Fallout4);
+        }).ToList();
+
+        foreach (var reader in new[] { Reader(), new PrevisCellReader(mods, mods.ToImmutableLinkCache()) })
+        {
+            cells.Select(c => reader.Read(c, precombine: true, previs: true, Masters).Exterior!.Threshold).ShouldBe(cases.Select(c => c.Threshold));
+        }
     }
 
     [Fact]
@@ -378,6 +485,36 @@ public sealed class PrevisCellReaderTests
         Place(_master, cell, bench, new P3Float(0, 0, 0));
         Place(_master, cell, crate, new P3Float(4000, 0, 0));
         Place(_master, cell, crate, new P3Float(6000, 0, 0));
+
+        var refs = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs;
+
+        refs.Select(r => r.Facts.HasFlag(PrevisFacts.Workshop)).ShouldBe([false, true, false]);
+    }
+
+    [Fact]
+    public void ABuildAreaThatStartsDisabledMarksWhatIsInIt()
+    {
+        Keyword Default(string use)
+        {
+            var keyword = new Keyword(_master);
+            _master.Keywords.Add(keyword);
+            _master.DefaultObjects.Add(new DefaultObject(_master) { EditorID = use, Object = keyword.ToNullableLink<IFallout4MajorRecordGetter>() });
+            return keyword;
+        }
+        var (workshop, linked) = (Default("Workshop"), Default("WorkshopLinkedPrimitiveKeyword"));
+        var bench = new Furniture(_master) { Model = new Model { File = "Bench.nif" }, Keywords = [workshop.ToLink()] };
+        _master.Furniture.Add(bench);
+        var (crate, box) = (Static(_master, "Crate.nif"), new Static(_master));
+        _master.Statics.Add(box);
+        _master.ConstructibleObjects.Add(new ConstructibleObject(_master) { CreatedObject = crate.ToNullableLink<IConstructibleObjectTargetGetter>() });
+        var cell = Interior(_master);
+        var table = Place(_master, cell, bench, new P3Float(0, 0, 0));
+        var area = Place(_master, cell, box, new P3Float(1000, 0, 0));
+        area.MajorRecordFlagsRaw = 0x800;
+        area.Primitive = new PlacedPrimitive { Bounds = new P3Float(200, 200, 200), Type = PlacedPrimitive.TypeEnum.Box };
+        area.LinkedReferences.Add(new LinkedReferences { KeywordOrReference = linked.ToLink<IKeywordLinkedReferenceGetter>(), Reference = table.ToLink<IPlacedGetter>() });
+        Place(_master, cell, crate, new P3Float(1050, 0, 0));
+        Place(_master, cell, crate, new P3Float(500, 0, 0));
 
         var refs = Reader().Read(cell.FormKey, precombine: true, previs: true, Masters).Refs;
 

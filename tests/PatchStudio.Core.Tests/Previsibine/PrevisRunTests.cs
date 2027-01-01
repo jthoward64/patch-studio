@@ -19,6 +19,9 @@ public sealed class PrevisRunTests : IDisposable
     public void Dispose() => _tree.Dispose();
 
     [Fact]
+    public void TheLibraryHasTheInterfaceTheStructsAreWrittenFor() => Native.InterfaceOf().ShouldBe(Native.Interface);
+
+    [Fact]
     public void NothingToBuildWritesAndLogsOnlyThePluginsIndex()
     {
         var log = new ToolLog();
@@ -183,6 +186,6 @@ public sealed class PrevisRunTests : IDisposable
     }
 
     private static PrevisCell Cell(uint id, int x, int y, IReadOnlyList<PrevisRef> refs) => new(
-        id, "Fallout4.esm", new PrevisExterior(0x3C, "Fallout4.esm", x, y, new PrevisLand(id + 0x100000, 0, new sbyte[33 * 33]), 0), [], refs,
+        id, "Fallout4.esm", new PrevisExterior(0x3C, "Fallout4.esm", x, y, new PrevisLand(id + 0x100000, 0, new sbyte[33 * 33]), 0, 768), [], refs,
         [.. refs.Select(r => r.FormId)], [], Precombine: false, Previs: true);
 }

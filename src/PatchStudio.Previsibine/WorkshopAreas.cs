@@ -10,7 +10,8 @@ using Mutagen.Bethesda.Plugins.Cache;
 namespace PatchStudio.Previsibine;
 
 /// <summary>Workshop scrap areas as Fallout4.exe's TESObjectREFR::CanCollectObject tests them: a reference whose base a COBJ
-/// creates is not precombined inside a workbench's linked primitives, or near a workbench with none.</summary>
+/// creates is not precombined inside a workbench's linked primitives, or near a workbench with none. A primitive that starts
+/// disabled counts, as a quest can enable it.</summary>
 internal sealed class WorkshopAreas
 {
     // fItemPlacementRadius:Workshop
@@ -75,7 +76,7 @@ internal sealed class WorkshopAreas
                 }
                 continue;
             }
-            if (areas.Any(x => (x.MajorRecordFlagsRaw & 0x800) == 0 && Inside(x, p)))
+            if (areas.Any(x => Inside(x, p)))
             {
                 return true;
             }

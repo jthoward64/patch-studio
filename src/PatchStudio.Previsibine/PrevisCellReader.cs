@@ -67,10 +67,11 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             refs[placed.FormKey] = placed;
         }
         var workshops = world?.Workshops ?? new WorkshopAreas(_links, _recipes.Value, [.. refs.Values.OfType<IPlacedObjectGetter>()]);
+        IPlacedGetter? Find(FormKey key) => refs.GetValueOrDefault(key) ?? world?.Persistent(key);
         return new PrevisCell(
             ids.Of(cell), cell.ModKey.FileName, world is null ? null : Exterior(winner, contexts.Select(c => c.Record), world, ids),
             world is null ? [.. refs.Values.Where(r => !r.IsDeleted).Select(r => Marker(r, ids)).OfType<PrevisMarker>()] : [],
-            [.. refs.Values.Select(r => Ref(r, workshops, ids)).OfType<PrevisRef>()],
+            [.. refs.Values.Select(r => Ref(r, workshops, Find, ids)).OfType<PrevisRef>()],
             [.. Physics(winner, refs).Select(ids.Of)],
             [.. winner.CombinedMeshes ?? []], precombine, previs);
     }
@@ -118,7 +119,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
         return index;
     }
 
-    private static PrevisExterior Exterior(ICellGetter winner, IEnumerable<ICellGetter> versions, WorldIndex world, IFormNumbers ids)
+    private PrevisExterior Exterior(ICellGetter winner, IEnumerable<ICellGetter> versions, WorldIndex world, IFormNumbers ids)
     {
         var grid = winner.Grid!.Point;
         var own = versions.Select(c => c.Landscape).FirstOrDefault(l => l is not null);
@@ -138,7 +139,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             terrain = new PrevisLand(ids.Of(own?.FormKey ?? winner.FormKey), vhgt.Offset, deltas);
         }
         var key = world.World.FormKey;
-        return new PrevisExterior(ids.Of(key), key.ModKey.FileName, grid.X, grid.Y, terrain, world.World.LandDefaults?.DefaultLandHeight ?? 0);
+        return new PrevisExterior(ids.Of(key), key.ModKey.FileName, grid.X, grid.Y, terrain, world.World.LandDefaults?.DefaultLandHeight ?? 0, OcclusionThreshold.Of(winner, key, _links));
     }
 
     private PrevisMarker? Marker(IPlacedGetter placed, IFormNumbers ids)
@@ -154,7 +155,7 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             marker.Scale ?? 1f, V(box), [.. marker.LinkedRooms.Select(l => ids.Read(l.FormKey))]);
     }
 
-    private PrevisRef? Ref(IPlacedGetter placed, WorkshopAreas workshops, IFormNumbers ids)
+    private PrevisRef? Ref(IPlacedGetter placed, WorkshopAreas workshops, Func<FormKey, IPlacedGetter?> find, IFormNumbers ids)
     {
         var baseLink = BaseOf(placed);
         IMajorRecordGetter? baseRecord = null;
@@ -202,13 +203,21 @@ public sealed class PrevisCellReader(IReadOnlyList<IFallout4ModGetter> mods, ILi
             at is null ? Vector3.Zero : V(at.Position), at is null ? Vector3.Zero : V(at.Rotation), ScaleOf(placed) ?? 1f,
             bounds is null ? null : new PrevisBounds(new Vector3(bounds.First.X, bounds.First.Y, bounds.First.Z), new Vector3(bounds.Second.X, bounds.Second.Y, bounds.Second.Z)),
             (uint)placed.MajorRecordFlagsRaw, (uint)(baseRecord?.MajorRecordFlagsRaw ?? 0), facts,
-            [.. (po?.LinkedReferences ?? []).Select(l => ids.Read(l.KeywordOrReference.FormKey))],
+            [.. (po?.LinkedReferences ?? []).Where(l => !l.KeywordOrReference.IsNull || !IsScenery(find(l.Reference.FormKey))).Select(l => ids.Read(l.KeywordOrReference.FormKey))],
             po is null ? 0 : ids.Read(po.MultiBoundReference.FormKey))
         {
             Parts = baseRecord is IStaticCollectionGetter collection ? Parts(collection) : [],
+            AlphaCutoff = po?.Alpha?.Cutoff,
         };
         return read with { FormId = ids.Reference(placed.FormKey, NativeInput.IsCombinable(read)) };
     }
+
+    // a static that nothing switches, moves or follows links from; a marker (0x800000) only as a building's distant model (0x8000)
+    private bool IsScenery(IPlacedGetter? placed) =>
+        placed is IPlacedObjectGetter { VirtualMachineAdapter: null, EnableParent: null, LocationRefTypes: null or { Count: 0 }, LinkedReferences.Count: 0, IsDeleted: false } o
+        && (o.MajorRecordFlagsRaw & 0x800) == 0
+        && _links.TryResolve(o.Base.FormKey, o.Base.Type, out var made) && made is IStaticGetter or IStaticCollectionGetter
+        && made is IModeledGetter { Model.File.GivenPath.Length: > 0 } && (made.MajorRecordFlagsRaw & 0x80_8000) != 0x80_0000;
 
     private IReadOnlyList<PrevisSubstitution> Swap(FormKey? key) => key is { } k && _links.TryResolve<IMaterialSwapGetter>(k, out var swap)
         ? [.. (swap.Substitutions ?? []).Where(x => !string.IsNullOrEmpty(x.OriginalMaterial) && !string.IsNullOrEmpty(x.ReplacementMaterial))

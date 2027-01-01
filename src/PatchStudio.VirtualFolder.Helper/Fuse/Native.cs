@@ -13,6 +13,8 @@ internal static partial class Native
     private const int Stream = 1;
     private const int CloseOnExec = 0x80000;
     private const int Interrupted = 4;
+    private const int Duplicate = 0;
+    private const int High = 512;
 
     public static uint User { get; } = geteuid();
 
@@ -25,8 +27,9 @@ internal static partial class Native
         return socketpair(Unix, Stream | CloseOnExec, 0, pair) == 0 ? (pair[0], pair[1]) : throw Failed();
     }
 
-    /// <summary>The same socket under a number programs this one starts are given.</summary>
-    public static int Inherited(int socket) => dup(socket) is >= 0 and var copy ? copy : throw Failed();
+    /// <summary>The same socket under a number programs this one starts are given: a high one, as Flatpak's helper on the host loses a file it happens to
+    /// receive under the very number it is to pass it on as, and it receives them under the lowest free.</summary>
+    public static int Inherited(int socket) => fcntl(socket, Duplicate, High) is >= 0 and var copy ? copy : throw Failed();
 
     public static void Close(int descriptor) => _ = close(descriptor);
 
@@ -84,7 +87,7 @@ internal static partial class Native
 
     [LibraryImport("libc", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    private static partial int dup(int descriptor);
+    private static partial int fcntl(int descriptor, int command, int argument);
 
     [LibraryImport("libc", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]

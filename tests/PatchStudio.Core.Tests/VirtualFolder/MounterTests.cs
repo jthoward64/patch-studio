@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using PatchStudio.VirtualFolder;
+using PatchStudio.VirtualFolder.Helper.Fuse;
 using Shouldly;
 
 namespace PatchStudio.Core.Tests.VirtualFolder;
@@ -32,6 +33,23 @@ public sealed class MounterTests : IDisposable
         start.FileName.ShouldBe("flatpak-spawn");
         start.ArgumentList.ShouldBe(["--host", "--directory=/", "--forward-fd=7", "--env=_FUSE_COMMFD=7", "fusermount3", "-o", "auto_unmount", "--", "/cache/mounted"]);
         start.Environment.ContainsKey("_FUSE_COMMFD").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void TheSocketIsGivenUnderANumberFlatpaksHelperDoesNotReceiveItUnder()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Assert.Skip("fusermount3 runs on Linux.");
+        }
+        var (ours, theirs) = Native.SocketPair();
+        var given = Native.Inherited(theirs);
+        foreach (var socket in (int[])[ours, theirs, given])
+        {
+            Native.Close(socket);
+        }
+
+        given.ShouldBeGreaterThanOrEqualTo(512);
     }
 
     [Fact]

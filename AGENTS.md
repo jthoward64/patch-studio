@@ -52,6 +52,9 @@ build.
 Real modlists take gigabytes per session. Run one at a time, named explicitly and capped with `DOTNET_GCHeapHardLimit`.
 Mesh shape compares pin the profile with `MODLIST_FILE` / `PLUGINS_FILE`; never edit the mod manager's profile files.
 
+Raising `Version` in `Directory.Build.props` on main is a release: once CI passes there, it tags that version and
+publishes the packages, as a pre-release with an `-alpha.N` or `-beta.N` suffix. Only raise it when asked.
+
 Known flaky: `DistributeTests`' leveled-list timeout and `CachesViewModelTests` under load; rerun before blaming a
 change.
 

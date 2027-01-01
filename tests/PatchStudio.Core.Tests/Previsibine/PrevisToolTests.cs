@@ -233,7 +233,9 @@ public sealed class PrevisToolTests
         };
         var left = Path.Combine(session.KeptOf(null)!, "previsibine");
 
-        Should.Throw<OperationCanceledException>(() => new ToolRunner(session, tree.Path("cache")).Run(new PrevisTool("Previs", PrevisCells.All), log: log, cancel: stop.Token));
+        var stopped = Should.Throw<Exception>(() => new ToolRunner(session, tree.Path("cache")).Run(new PrevisTool("Previs", PrevisCells.All), log: log, cancel: stop.Token));
+        Assert.SkipWhen(NoGpu(stopped), stopped.Message);
+        stopped.ShouldBeAssignableTo<OperationCanceledException>();
 
         Directory.EnumerateFiles(Path.Combine(left, "files"), "*", SearchOption.AllDirectories).ShouldNotBeEmpty();
         session.DropBuildData(session.Project);
@@ -284,6 +286,8 @@ public sealed class PrevisToolTests
         session.Generate("p", step).Problems.ShouldBeEmpty();
     }
 
+    private static bool NoGpu(Exception e) => e is ToolFailedException && e.Message.Contains("no GPU", StringComparison.Ordinal);
+
     private static ToolOutput? Run(ProjectSession session, PrevisCells cells, string? again = null, ToolLog? log = null)
     {
         try
@@ -291,7 +295,7 @@ public sealed class PrevisToolTests
             return new ToolRunner(session, Path.Combine(Path.GetDirectoryName(session.LayerRoot)!, "cache"))
                 .Run(new PrevisTool("Previs", cells), again, log: log, cancel: TestContext.Current.CancellationToken);
         }
-        catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
+        catch (ToolFailedException e) when (NoGpu(e))
         {
             Assert.Skip(e.Message);
             return null;

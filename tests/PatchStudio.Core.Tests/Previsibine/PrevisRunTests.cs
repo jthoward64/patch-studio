@@ -36,7 +36,7 @@ public sealed class PrevisRunTests : IDisposable
     public void AClusterWithoutItsCentreCellFailsBeforeAnythingIsBuilt()
     {
         var reads = 0;
-        var e = Should.Throw<InvalidOperationException>(() => Run("Patch.esp", [Cell(Centre + 1, -17, 15, refs: [])], _ =>
+        var e = Should.Throw<ToolFailedException>(() => Run("Patch.esp", [Cell(Centre + 1, -17, 15, refs: [])], _ =>
         {
             Interlocked.Increment(ref reads);
             return null;
@@ -106,7 +106,7 @@ public sealed class PrevisRunTests : IDisposable
                 return null;
             }, cancel: TestContext.Current.CancellationToken);
         }
-        catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
+        catch (ToolFailedException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
         {
             Assert.Skip(e.Message);
             return;
@@ -129,7 +129,7 @@ public sealed class PrevisRunTests : IDisposable
         {
             Run("Patch.esp", cells, _ => null, cancel: TestContext.Current.CancellationToken);
         }
-        catch (InvalidOperationException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
+        catch (ToolFailedException e) when (e.Message.Contains("no GPU", StringComparison.Ordinal))
         {
             Assert.Skip(e.Message);
             return;

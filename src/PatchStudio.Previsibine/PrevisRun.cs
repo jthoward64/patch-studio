@@ -16,7 +16,7 @@ public static unsafe class PrevisRun
     /// <param name="output">Takes the files as they are finished. Those of earlier runs in it that would come out the same are not made again.</param>
     /// <param name="log">Given the path of each file as it is finished or kept; null for nowhere.</param>
     /// <param name="cancel">Stops it at the next file it finishes.</param>
-    /// <exception cref="InvalidOperationException">previsibine failed.</exception>
+    /// <exception cref="ToolFailedException">previsibine failed.</exception>
     /// <remarks>Exceptions of <paramref name="open"/> and of writing are rethrown once the run has ended.</remarks>
     public static PrevisMade Run(string plugin, IReadOnlyList<PrevisCell> cells, Func<string, Stream?> open, PrevisOutput output, ToolLog? log = null, CancellationToken cancel = default)
     {
@@ -47,7 +47,7 @@ public static unsafe class PrevisRun
                 var message = Native.ErrorMessage(error).Text();
                 Native.ErrorFree(error);
                 host.ThrowIfFailed();
-                throw new InvalidOperationException(message);
+                throw new ToolFailedException(message);
             }
             try
             {

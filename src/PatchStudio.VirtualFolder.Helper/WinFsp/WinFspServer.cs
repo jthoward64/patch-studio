@@ -172,7 +172,8 @@ internal sealed class WinFspServer(Overlay overlay, string copies, SlowRequests 
         }
         if (Length > 0)
         {
-            ((OpenFile)FileDesc).Write(new ReadOnlySpan<byte>((void*)Buffer, (int)Length), (long)Offset);
+            // no Cleanup follows the writing of cached pages alone, and it can come after one
+            ((OpenFile)FileDesc).Write(new ReadOnlySpan<byte>((void*)Buffer, (int)Length), (long)Offset, more: !ConstrainedIo);
         }
         BytesTransferred = Length;
         return Answer(entry, out FileInfo);

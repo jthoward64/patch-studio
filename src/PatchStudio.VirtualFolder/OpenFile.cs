@@ -14,6 +14,8 @@ public sealed class OpenFile : IDisposable
     // the real file's handle is the entry's; the copy's is opened beside it, which a read on another thread may still be using
     private SafeFileHandle? _real;
     private SafeFileHandle? _copy;
+    // apart from the one read through, as on Windows an open handle that can write keeps others from reading the copy
+    private SafeFileHandle? _writing;
 
     internal OpenFile(Entry file, string copies)
     {
@@ -39,17 +41,26 @@ public sealed class OpenFile : IDisposable
     }
 
     /// <summary>Writes at the offset, to a copy of the file on disk the virtual folder started with.</summary>
-    public void Write(ReadOnlySpan<byte> bytes, long offset)
+    /// <param name="bytes">What is written.</param>
+    /// <param name="offset">Where.</param>
+    /// <param name="more">Whether the copy stays open for more, until <see cref="Release"/>.</param>
+    public void Write(ReadOnlySpan<byte> bytes, long offset, bool more = true)
     {
-        _file.Change(_copies, keepContent: true);
-        RandomAccess.Write(Handle(), bytes, offset);
+        var copy = _file.Change(_copies, keepContent: true);
+        if (more)
+        {
+            RandomAccess.Write(Writing(copy), bytes, offset);
+            return;
+        }
+        using var once = Opened(copy, FileAccess.Write);
+        RandomAccess.Write(once, bytes, offset);
     }
 
     /// <summary>Cuts the file short or extends it with zeros.</summary>
     public void SetLength(long length)
     {
-        _file.Change(_copies, keepContent: length > 0);
-        RandomAccess.SetLength(Handle(), length);
+        using var once = Opened(_file.Change(_copies, keepContent: length > 0), FileAccess.Write);
+        RandomAccess.SetLength(once, length);
     }
 
     /// <summary>Closes the files on disk it reads and writes, which it opens again when next read or written.</summary>
@@ -62,7 +73,8 @@ public sealed class OpenFile : IDisposable
                 _file.LetGoReal();
             }
             _copy?.Dispose();
-            (_real, _copy) = (null, null);
+            _writing?.Dispose();
+            (_real, _copy, _writing) = (null, null, null);
         }
     }
 
@@ -71,10 +83,20 @@ public sealed class OpenFile : IDisposable
         lock (_opening)
         {
             return _file.Copy is { } copy
-                ? _copy ??= File.OpenHandle(copy, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete)
+                ? _copy ??= Opened(copy, FileAccess.Read)
                 : _real ??= _file.HoldReal();
         }
     }
+
+    private SafeFileHandle Writing(string copy)
+    {
+        lock (_opening)
+        {
+            return _writing ??= Opened(copy, FileAccess.Write);
+        }
+    }
+
+    private static SafeFileHandle Opened(string copy, FileAccess access) => File.OpenHandle(copy, FileMode.Open, access, FileShare.ReadWrite | FileShare.Delete);
 
     public void Dispose() => Release();
 }

@@ -173,6 +173,17 @@ public sealed class MountedFolderTests : IDisposable
     }
 
     [Fact]
+    public void AFileWrittenCanBeReadOnDiskWhileAProgramStillReadsItInTheFolder()
+    {
+        File.WriteAllText(Path.Combine(Data, "Plugin.esp"), "new");
+
+        using var reading = File.OpenRead(Path.Combine(Data, "Plugin.esp"));
+        reading.ReadByte().ShouldBe('n');
+
+        Written().ShouldBe([("Plugin.esp", "new")]);
+    }
+
+    [Fact]
     public void AFileChangedThroughMemoryIsWritten()
     {
         using (var map = MemoryMappedFile.CreateFromFile(Path.Combine(Data, "Plugin.esp"), FileMode.Open))

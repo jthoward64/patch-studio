@@ -37,7 +37,7 @@ public static class ToolCheck
             }
             return;
         }
-        var (exit, printed) = ToolProcess.Run(new ToolCommand(helper, ["--run", Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c", "exit 7"], AppContext.BaseDirectory));
+        var (exit, printed) = ToolProcess.Run(new ToolCommand(helper, ["--run", Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c exit 7"], AppContext.BaseDirectory));
         if (exit != 7)
         {
             throw new ToolFailedException(printed, printed);

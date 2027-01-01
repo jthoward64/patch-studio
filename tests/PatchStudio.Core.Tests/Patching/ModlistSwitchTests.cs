@@ -343,22 +343,7 @@ public sealed class ModlistSwitchTests
             }
             Tree.Dir($"{Profile}/mods/{mod}");
             var path = Tree.Path($"{Profile}/mods/{mod}/{name}");
-            // an open session reads ahead, and on Windows a file being read cannot be written
-            SpinWait.SpinUntil(() => Free(path), TimeSpan.FromSeconds(20)).ShouldBeTrue();
-            plugin.WriteToBinary(path);
-        }
-
-        private static bool Free(string path)
-        {
-            try
-            {
-                using var file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
-                return true;
-            }
-            catch (IOException)
-            {
-                return false;
-            }
+            TempTree.Write(() => plugin.WriteToBinary(path));
         }
 
         public void Dispose() => Tree.Dispose();

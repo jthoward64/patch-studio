@@ -18,7 +18,7 @@ public sealed class TempTree : IDisposable
     {
         var path = Path(relative);
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
-        System.IO.File.WriteAllText(path, contents);
+        Write(() => System.IO.File.WriteAllText(path, contents));
         return path;
     }
 
@@ -26,8 +26,25 @@ public sealed class TempTree : IDisposable
     {
         var path = Path(relative);
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
-        System.IO.File.WriteAllBytes(path, contents);
+        Write(() => System.IO.File.WriteAllBytes(path, contents));
         return path;
+    }
+
+    /// <summary>Writes a file, again for a while on Windows where it cannot be written as long as what is tested reads it.</summary>
+    public static void Write(Action write)
+    {
+        for (var tries = 0; ; tries++)
+        {
+            try
+            {
+                write();
+                return;
+            }
+            catch (IOException) when (OperatingSystem.IsWindows() && tries < 200)
+            {
+                Thread.Sleep(50);
+            }
+        }
     }
 
     public string Dir(string relative) => Directory.CreateDirectory(Path(relative)).FullName;

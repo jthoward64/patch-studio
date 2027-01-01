@@ -11,7 +11,7 @@ if (args.Length != 3)
 try
 {
     var table = MasterlistTags.Read(File.ReadAllText(args[0]), File.ReadAllText(args[1]));
-    File.WriteAllLines(args[2], table.Select(t => $"{t.Plugin}\t{t.Tag}\t{t.Condition}"));
+    File.WriteAllText(args[2], string.Concat(table.Select(t => $"{t.Plugin}\t{t.Tag}\t{t.Condition}\n")));
     return 0;
 }
 catch (InvalidDataException e)

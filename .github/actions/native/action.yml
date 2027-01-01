@@ -40,7 +40,7 @@ runs:
         } | tee "$RUNNER_TEMP/native-key"
         echo "prefix=$PROJECT-$ImageOS-" >> "$GITHUB_OUTPUT"
         echo "key=$PROJECT-$ImageOS-$(sha256sum < "$RUNNER_TEMP/native-key" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-        # the third-party notices take the licences of PGPatcher's packages from where its build restored them
+        # the third-party notices take the licences of PGPatcher's packages from where its build restored them, and a test reads what their nuspecs name
         obj="src/$PROJECT/obj"
         packages="$obj/pgpatcher/PGMutagenNE/.nuget/packages"
         cat >> "$GITHUB_OUTPUT" <<PATHS
@@ -51,6 +51,7 @@ runs:
         $obj/cargo/release/pvb.dll
         $obj/pgpatcher/bin
         $obj/pgpatcher/build.ninja
+        $packages/*/*/*.nuspec
         $packages/*/*/*[Ll][Ii][Cc][Ee][Nn][CcSs][Ee]*
         $packages/*/*/*[Nn][Oo][Tt][Ii][Cc][Ee]*
         $packages/*/*/*[Cc][Oo][Pp][Yy][Ii][Nn][Gg]*

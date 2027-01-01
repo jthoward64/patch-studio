@@ -170,13 +170,21 @@ jobs:
           key: ccache-flatpak-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ccache-flatpak-
           path: artifacts/flatpak/state/ccache
+      # one dropped connection among its hundred downloads would fail the build
+      - name: Download sources
+        run: |
+          # the manifest builds this repository's main
+          git update-ref refs/heads/main HEAD
+          for wait in 15 60 0; do
+            build/flatpak/build.sh --download-only --disable-rofiles-fuse && exit
+            sleep "$wait"
+          done
+          exit 1
       - name: Build
         id: build
         run: |
           mkdir -p artifacts/flatpak/state/ccache
           echo 'max_size = 1G' > artifacts/flatpak/state/ccache/ccache.conf
-          # the manifest builds this repository's main
-          git update-ref refs/heads/main HEAD
           build/flatpak/build.sh --ccache --disable-rofiles-fuse --default-branch=stable
       # a build that fails or runs out of time still leaves what it compiled to the next
       - if: always() && steps.build.outcome != 'skipped'

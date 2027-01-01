@@ -58,7 +58,10 @@ public sealed class TraitRowControlsTests
         var loose = radios.OfType<RadioButton>().Last();
         loose.BringIntoView();
         window.UpdateLayout();
-        var centre = loose.TranslatePoint(new Point(loose.Bounds.Width / 2, loose.Bounds.Height / 2), window)!.Value;
+        Point Centre() => loose.TranslatePoint(new Point(loose.Bounds.Width / 2, loose.Bounds.Height / 2), window)!.Value;
+        // what a click finds is what was last drawn, which trails the scroll, and the bar shown while working moves the rows
+        await Ui.Until(() => !tab.Traits.Working && window.InputHitTest(Centre()) is Visual hit && hit.GetSelfAndVisualAncestors().Contains(loose), "the radio under the pointer").ConfigureAwait(true);
+        var centre = Centre();
         window.MouseDown(centre, MouseButton.Left);
         window.MouseUp(centre, MouseButton.Left);
         await Ui.Until(() => acted.Count > 0, "the click to act").ConfigureAwait(true);

@@ -26,6 +26,18 @@ public static class Mounter
     /// <param name="arguments">The program's arguments.</param>
     public static ProcessStartInfo Command(int? socket, params IEnumerable<string> arguments) => Command(InFlatpak, socket, arguments);
 
+    /// <summary>Takes a mounted folder away at once, also from who still has files in it open; does nothing to one that is not mounted.</summary>
+    /// <param name="folder">The folder.</param>
+    public static void Unmount(string folder)
+    {
+        if (!Installed)
+        {
+            return;
+        }
+        using var unmounter = Process.Start(Command(null, "-u", "-z", "--", folder))!;
+        unmounter.WaitForExit();
+    }
+
     internal static bool Found(bool onHost, string? path, string hostPrograms) =>
         onHost ? File.Exists(Path.Combine(hostPrograms, Name)) : (path ?? "").Split(Path.PathSeparator).Any(f => f.Length > 0 && File.Exists(Path.Combine(f, Name)));
 

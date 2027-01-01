@@ -46,13 +46,9 @@ internal sealed class FuseMount : IDisposable
         }
     }
 
-    // takes the folder away at once, also from who still has files in it open
     public void Dispose()
     {
-        using (var unmounter = Start(Mounter.Command(null, "-u", "-z", "--", _folder)))
-        {
-            unmounter.WaitForExit();
-        }
+        Mounter.Unmount(_folder);
         Device.Dispose();
         Native.Close(_socket);
     }

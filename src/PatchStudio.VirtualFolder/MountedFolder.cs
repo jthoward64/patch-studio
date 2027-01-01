@@ -150,14 +150,19 @@ public sealed class MountedFolder : IDisposable
         }
     }
 
-    // the folder it was mounted on is empty again, also where unmounting takes it away
     /// <summary>Whether what mounts folders here is installed: <see cref="Mounter"/> on Linux, WinFsp on Windows.</summary>
     public static bool CanMount =>
         OperatingSystem.IsWindows() ? Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\WinFsp", "InstallDir", null) is string
         : OperatingSystem.IsLinux() && Mounter.Installed;
 
+    // the folder it was mounted on is empty again, also where unmounting takes it away
     private void Gone()
     {
+        // fusermount3 before 3.15 leaves the folder of a helper that was killed mounted
+        if (OperatingSystem.IsLinux() && _helper is { HasExited: true, ExitCode: not 0 })
+        {
+            Mounter.Unmount(Folder);
+        }
         try
         {
             Directory.CreateDirectory(Folder);

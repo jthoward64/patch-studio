@@ -484,7 +484,7 @@ internal sealed class RecordFilters : ChipFilters
         }
     }
 
-    // the kinds cheap to read are shown first when costly ones are read too, unless a chip filters by a costly one, which every count waits on
+    // the kinds cheap to read are shown first when costly ones are still to be read, unless a chip filters by a costly one, which every count waits on
     private async Task<Counted?> Count(Ask ask, CancellationToken cancel)
     {
         if (ask.Scope is not { } scope)
@@ -496,7 +496,7 @@ internal sealed class RecordFilters : ChipFilters
             .. FilterKinds.All.Where(k => _facets.TryGetValue(k, out var facet) && k.AppliesTo(scope.Listed) && (ask.Wanted || !facet.Costly || ask.Chips.Any(c => c.Kind == k))),
         ];
         List<FilterKind> cheap = [.. kinds.Where(k => !IsCostly(k))];
-        if (cheap.Count < kinds.Count && !ask.Chips.Any(c => IsCostly(c.Kind)))
+        if (kinds.Any(k => IsCostly(k) && !_facets[k].Ready(scope)) && !ask.Chips.Any(c => IsCostly(c.Kind)))
         {
             var first = await Counting(ask, scope, cheap, cancel).ConfigureAwait(false);
             RxSchedulers.MainThreadScheduler.Schedule(() =>

@@ -144,6 +144,12 @@ internal sealed class FacetSection : ReactiveObject
         this.RaisePropertyChanged(nameof(NeedsAll));
         this.RaisePropertyChanged(nameof(CanNeedAll));
         OffersAll = offersAll && Kind.Several;
+        // those shown before keep their places for when they are read again
+        if (Pending)
+        {
+            (Values, MoreText) = ([], null);
+            return;
+        }
         var offered = _offers.ToDictionary(o => o.Key);
         List<FacetValue> kept = [.. _ordered.Where(v => offered.ContainsKey(v.Offer.Key))];
         foreach (var value in kept)

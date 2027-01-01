@@ -262,6 +262,38 @@ public sealed class RecordFilterTests
         failures.ShouldContain(f => f.Contains("nothing could be read", StringComparison.Ordinal));
     });
 
+    [Fact]
+    public Task AValueNoRecordLeftHoldsIsStillShownOnceItsKindIsReadAgain() => Headless.Run(async () =>
+    {
+        using var game = new SkyrimMo2();
+        game.Mod("Armory").Armors.AddNew("Cuirass");
+        game.Mod("Wardrobe").Armors.AddNew("Boots");
+        var armors = RecordCatalog.Read(GameData.Load(game.Write().Open().Source), Armor);
+        IReadOnlyList<RecordRowViewModel> rows = [.. armors.Records.Select(r => new RecordRowViewModel(Armor, r, new Dictionary<int, string>()))];
+        var none = new Dictionary<FormKey, IReadOnlySet<string>>();
+        var marked = new Dictionary<FormKey, IReadOnlySet<string>> { [armors.Records.Single(r => r.EditorId == "Cuirass").FormKey] = new HashSet<string> { "Mark01" } };
+        var read = new TaskCompletionSource<RecordFacts>(TaskCreationOptions.RunContinuationsAsynchronously);
+        read.SetResult(new RecordFacts(marked, none, none, []));
+        using var filters = new RecordFilters(StubLookups.With(facts: (_, _, _) => read.Task), new Dictionary<int, string>(), [], e => throw new InvalidOperationException(e)) { Wanted = true };
+        filters.Show(armors);
+        using var scopes = new BehaviorSubject<FilterScope?>(new FilterScope(armors, 0, 0, true, rows));
+        using var tests = filters.Tests(scopes).Subscribe(_ => { });
+        IEnumerable<(string, string?)> Keywords() => Chips.Section(filters, FilterKinds.Keyword).Values.Select(v => (v.Label, v.CountText));
+        await Ui.Until(() => filters.Reads.Kinds.ContainsKey(FilterKinds.Keyword), "the keywords read").ConfigureAwait(true);
+        Chips.Choose(filters, FilterKinds.Keyword);
+        Keywords().ShouldBe([("Mark01", "1")]);
+        filters.Add(filters.Offers.Single(o => o.Kind == FilterKinds.Plugin && o.Name == "Wardrobe.esp"));
+        await Ui.Until(() => Keywords().SequenceEqual([("Mark01", "0")]), "none left counted").ConfigureAwait(true);
+
+        read = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        scopes.OnNext(new FilterScope(armors, 1, 0, true, rows));
+        await Ui.Until(() => Chips.Section(filters, FilterKinds.Keyword).Pending, "the keywords being read again").ConfigureAwait(true);
+        Keywords().ShouldBeEmpty();
+        read.SetResult(new RecordFacts(marked, none, none, []));
+        await Ui.Until(() => !Chips.Section(filters, FilterKinds.Keyword).Pending, "the keywords read again").ConfigureAwait(true);
+        Keywords().ShouldBe([("Mark01", "0")]);
+    });
+
     // a value whose test is the one given
     private sealed class GatedTest(Func<RecordRowViewModel, bool?> test) : IRowTest
     {

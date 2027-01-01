@@ -27,6 +27,6 @@ internal sealed record LipSetup
     /// <summary>The one the user chose, else the one in the game's folder or in that of a Creation Kit the mod manager runs, with what it needs beside it.</summary>
     public LipProgram? Find(DataSource source) =>
         source.Executables.Where(e => Path.GetFileName(e).Equals(CreationKit, StringComparison.OrdinalIgnoreCase)).Select(e => Path.GetDirectoryName(e)!).Prepend(source.GameDirectory)
-            .Select(f => Path.Combine(f, LipProgram.InGame)).Prepend(Chosen())
+            .Select(f => Path.GetFullPath(LipProgram.InGame, f)).Prepend(Chosen())
             .OfType<string>().Where(File.Exists).Select(p => new LipProgram(p)).FirstOrDefault(p => p.IsWhole);
 }

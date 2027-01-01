@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+# SPDX-License-Identifier: GPL-3.0-only
+name: Native libraries
+description: Builds everything compiled that is not .NET, each from a cache where it can, for the build to find up to date
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/native
+      with:
+        project: PatchStudio.BodySlide.Helper
+        sources: src/PatchStudio.BodySlide.Native external/BodySlide external/wxWidgets
+    - uses: ./.github/actions/native
+      with:
+        project: PatchStudio.Svg
+        sources: src/PatchStudio.Svg.Native external/nanosvg
+    # nifly and the vcpkg triplets are PGPatcher's
+    - uses: ./.github/actions/native
+      with:
+        project: PatchStudio.Lod.Helper
+        sources: src/PatchStudio.Lod.Fallout4.Native src/PatchStudio.Lod.Native external/EasyLODF4 external/PGPatcher
+    # it ships the .NET runtime of the SDK that builds it
+    - uses: ./.github/actions/native
+      with:
+        project: PatchStudio.PgPatcher
+        target: BuildPgPatcher
+        sources: src/PatchStudio.PgPatcher/PgPatcherLicences.targets external/PGPatcher
+        tools: dotnet --version
+    - uses: ./.github/actions/native
+      with:
+        project: PatchStudio.Previsibine
+        target: BuildPvb
+        sources: external/previsibine-generator
+        tools: rustc +stable --version
+    - uses: ./.github/actions/native
+      with:
+        project: PatchStudio.Lod.Skyrim
+        sources: src/PatchStudio.Lod.Skyrim.Native src/PatchStudio.Lod.Native external/lodlite external/dxvk external/PGPatcher

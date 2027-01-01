@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 Tag Howard <tag@jthoward.dev>
+# SPDX-License-Identifier: GPL-3.0-only
+name: Native library
+description: Builds what a project compiles that is not .NET, or takes it from a cache when nothing it is built from has changed
+
+inputs:
+  project:
+    description: The project's name
+    required: true
+  target:
+    description: The project's target that compiles it
+    default: BuildNative
+  sources:
+    description: The files, folders and submodules it is built from, beside the project file and NativeLibrary.targets
+    required: true
+  tools:
+    description: A command that prints the versions of what builds it, beside the C++ compiler
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        SOURCES: ${{ inputs.sources }}
+        TOOLS: ${{ inputs.tools }}
+      run: |
+        {
+          for source in "src/$PROJECT/$PROJECT.csproj" build/NativeLibrary.targets $SOURCES; do
+            git rev-parse "HEAD:$source"
+          done
+          if [ "$RUNNER_OS" = Windows ]; then
+            "$(cygpath "$PROGRAMFILES (x86)")/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -property installationVersion
+          else
+            "${CC:-cc}" --version
+          fi
+          $TOOLS
+        } | tee "$RUNNER_TEMP/native-key"
+        echo "prefix=$PROJECT-$ImageOS-" >> "$GITHUB_OUTPUT"
+        echo "key=$PROJECT-$ImageOS-$(sha256sum < "$RUNNER_TEMP/native-key" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        # the third-party notices take the licences of PGPatcher's packages from where its build restored them
+        obj="src/$PROJECT/obj"
+        packages="$obj/pgpatcher/PGMutagenNE/.nuget/packages"
+        cat >> "$GITHUB_OUTPUT" <<PATHS
+        paths<<END
+        $obj/native/*.so*
+        $obj/native/Release/*.dll
+        $obj/cargo/release/libpvb.so
+        $obj/cargo/release/pvb.dll
+        $obj/pgpatcher/bin
+        $obj/pgpatcher/build.ninja
+        $packages/*/*/*[Ll][Ii][Cc][Ee][Nn][CcSs][Ee]*
+        $packages/*/*/*[Nn][Oo][Tt][Ii][Cc][Ee]*
+        $packages/*/*/*[Cc][Oo][Pp][Yy][Ii][Nn][Gg]*
+        END
+        PATHS
+    - id: outputs
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: native-${{ steps.key.outputs.key }}
+        path: ${{ steps.key.outputs.paths }}
+    # the checkout's files are newer than the cache's, and one time for all keeps those made from each other current
+    - if: steps.outputs.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+      run: find "src/$PROJECT/obj" -type f -exec touch -d "@$(date +%s)" {} +
+    - if: steps.outputs.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: vcpkg-${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          vcpkg-${{ steps.key.outputs.key }}-
+          vcpkg-${{ steps.key.outputs.prefix }}
+        path: ${{ runner.temp }}/vcpkg/${{ inputs.project }}
+    - id: build
+      if: steps.outputs.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        TARGET: ${{ inputs.target }}
+        VCPKG_DEFAULT_BINARY_CACHE: ${{ runner.temp }}/vcpkg/${{ inputs.project }}
+      run: |
+        mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+        # detailed, as the targets give the compilers' output a low importance
+        dotnet msbuild "src/$PROJECT/$PROJECT.csproj" "-t:$TARGET" -p:Configuration=Release -v:detailed
+    # saved here, as a job that fails later would not save them
+    - if: steps.outputs.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: native-${{ steps.key.outputs.key }}
+        path: ${{ steps.key.outputs.paths }}
+    # a build that fails or runs out of time still leaves the packages it finished to the next
+    - if: always() && steps.build.outcome != 'skipped'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: vcpkg-${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/vcpkg/${{ inputs.project }}

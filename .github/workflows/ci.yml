@@ -29,7 +29,8 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # without the caches the native libraries alone take most of an hour
+    timeout-minutes: 90
     steps:
       # Windows runners would check text out with CRLF
       - run: git config --global core.autocrlf false
@@ -57,6 +58,7 @@ jobs:
       # PGPatcher is built with the runner's vcpkg
       - run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
         shell: bash
+      - uses: ./.github/actions/natives
       - run: dotnet build PatchStudio.slnx -c Release
       - run: dotnet test --solution PatchStudio.slnx -c Release --no-build
         env:
@@ -86,7 +88,7 @@ jobs:
     name: Windows package
     # BodySlide's code is compiled for the system it is built on
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       # Windows runners would check text out with CRLF
       - run: git config --global core.autocrlf false
@@ -100,6 +102,7 @@ jobs:
       # PGPatcher is built with the runner's vcpkg
       - run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
         shell: bash
+      - uses: ./.github/actions/natives
       - run: dotnet publish src/PatchStudio.App -c Release -r win-x64 --self-contained -p:PublishTrimmed=false -o package/PatchStudio
       - run: 7z a ../PatchStudio-windows-x64.7z PatchStudio
         working-directory: package
@@ -152,7 +155,8 @@ jobs:
     name: Flatpak
     # flatpak-builder takes LFS files from 1.4.6, which 24.04 does not have
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    # without the caches the native libraries alone take most of an hour
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/lfs
@@ -161,11 +165,25 @@ jobs:
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak flatpak-builder fuse3 dbus-daemon
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ccache-flatpak-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-flatpak-
+          path: artifacts/flatpak/state/ccache
       - name: Build
+        id: build
         run: |
+          mkdir -p artifacts/flatpak/state/ccache
+          echo 'max_size = 1G' > artifacts/flatpak/state/ccache/ccache.conf
           # the manifest builds this repository's main
           git update-ref refs/heads/main HEAD
-          build/flatpak/build.sh --disable-rofiles-fuse --default-branch=stable
+          build/flatpak/build.sh --ccache --disable-rofiles-fuse --default-branch=stable
+      # a build that fails or runs out of time still leaves what it compiled to the next
+      - if: always() && steps.build.outcome != 'skipped'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ccache-flatpak-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/flatpak/state/ccache
       - name: Bundle
         run: >-
           flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo

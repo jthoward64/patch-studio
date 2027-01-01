@@ -246,7 +246,12 @@ public sealed class MeshPatcherTests : IDisposable
             Should.Throw<OperationCanceledException>(() => Patcher(session).Run("m", Mod, progress: stop, cancel: cancel.Token));
         }
         Tree.File("apps/PGPatcher/pgtools", "#!/gone\n");
-        Should.Throw<PatchFailedException>(() => Run(session)).InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
+        var broken = Should.Throw<PatchFailedException>(() => Run(session));
+        // the .cmd in its place on Windows always starts
+        if (!OperatingSystem.IsWindows())
+        {
+            broken.InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
+        }
         Meshes().ShouldBe(before);
         Status(session).Built.ShouldBeTrue();
 

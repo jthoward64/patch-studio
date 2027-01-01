@@ -39,6 +39,7 @@ public sealed class WindowsServerTests : IDisposable
     [InlineData(true)]
     public void ItIsWaitedForAndAnswersWhatIsPostedUntilItIsStopped(bool script)
     {
+        SkipWinesOnWindows(script);
         using var server = Start(script, () => Task.Delay(700).ContinueWith(_ => Answer(), TaskScheduler.Default));
 
         server.Post("/say", Said).ShouldBe($"/say {Said}");
@@ -54,6 +55,7 @@ public sealed class WindowsServerTests : IDisposable
     [InlineData(true)]
     public void OneThatEndsBeforeItAnswersFailsAndOneThatNeverAnswersIsStopped(bool script)
     {
+        SkipWinesOnWindows(script);
         Should.Throw<ToolFailedException>(() => Start(script, () => { }, "exit 3"));
 
         using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
@@ -65,6 +67,7 @@ public sealed class WindowsServerTests : IDisposable
     [InlineData(true)]
     public void OneThatTakesARequestButNeverAnswersIsStoppedAtOnce(bool script)
     {
+        SkipWinesOnWindows(script);
         using var silent = new TcpListener(IPAddress.Loopback, _port);
         using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
         var since = Stopwatch.StartNew();
@@ -84,9 +87,10 @@ public sealed class WindowsServerTests : IDisposable
         new WineFlatpak(_tree.Dir("wine")).ShouldBeAssignableTo<IWindowsHost>()!.Taken(_port).ShouldBeFalse();
     }
 
+    private static void SkipWinesOnWindows(bool script) => Assert.SkipWhen(script && OperatingSystem.IsWindows(), "Wine's script runs on Linux.");
+
     private IWindowsServer Start(bool script, Action started, string then = "exec sleep 60", CancellationToken? cancel = null)
     {
-        Assert.SkipWhen(script && OperatingSystem.IsWindows(), "Wine's script runs on Linux.");
         var program = _tree.File("app/server.exe", $"echo $THREADS > threads; {then}");
         var server = new ServerProgram(program, _tree.Dir("app"), _port) { Environment = new Dictionary<string, string> { ["THREADS"] = "2" } };
         started();

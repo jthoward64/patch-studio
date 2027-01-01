@@ -153,7 +153,12 @@ public sealed class GrassMakerTests : IDisposable
 
         session.Edit(p => LayerOperations.Choose(p, "g", GrassSettings.Default));
         File.WriteAllText(_program.Path, "#!/gone\n");
-        Should.Throw<LodFailedException>(() => Run(session)).InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
+        var broken = Should.Throw<LodFailedException>(() => Run(session));
+        // the .cmd in its place on Windows always starts
+        if (!OperatingSystem.IsWindows())
+        {
+            broken.InnerException.ShouldBeOfType<ToolFailedException>().Failure.ShouldBe(ToolFailure.DidNotStart);
+        }
         Directory.Exists(Path.Combine(Mod, "Grass")).ShouldBeFalse();
     }
 

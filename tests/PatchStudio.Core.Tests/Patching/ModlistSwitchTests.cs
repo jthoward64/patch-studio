@@ -342,7 +342,23 @@ public sealed class ModlistSwitchTests
                 plugin.FormLists.AddNew("List").Items.Add(new FormLink<ISkyrimMajorRecordGetter>(new FormKey(ModKey.FromFileName(master), 0x800)));
             }
             Tree.Dir($"{Profile}/mods/{mod}");
-            plugin.WriteToBinary(Tree.Path($"{Profile}/mods/{mod}/{name}"));
+            var path = Tree.Path($"{Profile}/mods/{mod}/{name}");
+            // an open session reads ahead, and on Windows a file being read cannot be written
+            SpinWait.SpinUntil(() => Free(path), TimeSpan.FromSeconds(20)).ShouldBeTrue();
+            plugin.WriteToBinary(path);
+        }
+
+        private static bool Free(string path)
+        {
+            try
+            {
+                using var file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
+                return true;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
         }
 
         public void Dispose() => Tree.Dispose();

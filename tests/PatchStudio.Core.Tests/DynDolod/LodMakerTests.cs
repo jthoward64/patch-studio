@@ -273,7 +273,7 @@ public sealed class LodMakerTests : IDisposable
         Run(session, log: log);
 
         var data = log.Folders.First(f => f.Kind == ToolFolder.Data).Folder;
-        log.Lines.ShouldBe([$"[00:00] Using Data Path: {data}/", "[00:01] \tCreating rock"]);
+        log.Lines.ShouldBe([$"[00:00] Using Data Path: {data}{Path.DirectorySeparatorChar}", "[00:01] \tCreating rock"]);
         log.Folders.Select(f => f.Kind).Distinct().ShouldBe([ToolFolder.Data, ToolFolder.Settings, ToolFolder.Program, ToolFolder.Temp], ignoreOrder: true);
     }
 

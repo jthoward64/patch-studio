@@ -13,7 +13,9 @@ public sealed class WindowsQueuesTests : IDisposable
     // adds its other arguments, each in brackets, to the file named first
     private const string Note = """out="$1"; shift; for a in "$@"; do printf '[%s]' "$a" >> "$out"; done; printf '\n' >> "$out"; : > "here-$(basename "$out")"; """;
 
-    private static readonly string[] Awkward = ["", "two words", "\"quoted\" 'too'", "$(echo no) `echo no` $HOME", "a & b | c > d; e", "-dash", "new\nline", "that’s… ok", "*", "end\\"];
+    // Git's shell puts file names in the place of a * it is given
+    private static readonly string[] Awkward =
+        ["", "two words", "\"quoted\" 'too'", "$(echo no) `echo no` $HOME", "a & b | c > d; e", "-dash", "new\nline", "that’s… ok", .. OperatingSystem.IsWindows() ? (string[])[] : ["*"], "end\\"];
 
     private readonly TempTree _tree = new();
 
@@ -87,12 +89,19 @@ public sealed class WindowsQueuesTests : IDisposable
         var marks = _tree.Path("marks");
         List<WindowsRun> queue = [new(program, _tree.Root, [marks]), new(program, _tree.Root, [marks])];
         var running = Task.Run(() => host.RunAll([queue, queue], (_, _) => { }, cancel.Token), TestContext.Current.CancellationToken);
-        SpinWait.SpinUntil(() => File.Exists(marks) && File.ReadAllLines(marks).Length == 2, TimeSpan.FromSeconds(20)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => File.Exists(marks) && Marks(marks) == 2, TimeSpan.FromSeconds(20)).ShouldBeTrue();
 
         cancel.Cancel();
 
         _ = Should.Throw<OperationCanceledException>(() => running.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None).GetAwaiter().GetResult());
-        File.ReadAllLines(marks).Length.ShouldBe(2);
+        Marks(marks).ShouldBe(2);
+    }
+
+    // the scripts may still have it open to write
+    private static int Marks(string path)
+    {
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        return reader.ReadToEnd().Count(c => c == '\n');
     }
 
     private List<WindowsRun> Queue(string program, string name) =>

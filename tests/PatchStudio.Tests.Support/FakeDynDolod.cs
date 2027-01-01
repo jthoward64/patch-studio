@@ -29,7 +29,7 @@ public static class FakeDynDolod
         tree.File("apps/DynDOLOD/Edit Scripts/DynDOLOD/Configs/DynDOLOD_SSE_worldspace_ignore.txt", "// not offered\nSkyrim.esm;0001;TestWorld\n");
         tree.File("apps/DynDOLOD/TexGenx64.exe", seen + Common + """
             cat "$plugins" > "$seen/plugins"; cat "$presets/DynDOLOD_SSE_TexGen.ini" > "$seen/texgen.ini"; (cd "$data" && find . -type f) > "$seen/texgen-files"
-            say "[00:00] Using Data Path: $data"; say '[00:01] \tCreating rock'
+            say "[00:00] Using Data Path: $(printf '%s' "$data" | sed 's/\\/&&/g')"; say '[00:01] \tCreating rock'
             window TfrmTexGen; button Start; wait
             if [ -e "$world/ask" ]; then
               window TForm; label 'Old <b>textures</b> found'; button '&Ignore'; button 'Exit TexGen'; wait

@@ -67,8 +67,8 @@ public sealed class LayerBuildersTests
         lab.Project.Busy!.Shown!.Cancel!.Execute(null);
         await building.ConfigureAwait(true);
 
-        lab.Grass()!.BuildTag.ShouldBe(Strings.LayerNotBuilt);
-        lab.Terrain()!.BuildTag.ShouldBe(Strings.LayerNotBuilt);
+        await lab.Tagged(lab.Grass, Strings.LayerNotBuilt).ConfigureAwait(true);
+        await lab.Tagged(lab.Terrain, Strings.LayerNotBuilt).ConfigureAwait(true);
         Directory.Exists(lab.Game.Tree.Path("MO2/mods/Test/meshes/terrain")).ShouldBeFalse();
     });
 

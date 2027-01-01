@@ -79,7 +79,7 @@ public sealed class LodRunnerTests
         await Tagged(null).ConfigureAwait(true);
         asked.ShouldBe(["Old textures found"]);
         ran.ShouldNotBeNull();
-        logged.ShouldBe([$"[00:00] Using Data Path: {Strings.ToolFolderData}/", "[00:01] \tCreating rock"]);
+        logged.ShouldBe([$"[00:00] Using Data Path: {Strings.ToolFolderData}{Path.DirectorySeparatorChar}", "[00:01] \tCreating rock"]);
         project.Busy!.Ran.ShouldBeNull();
         project.Busy.Log.ShouldBeNull();
         var row = told.ShouldHaveSingleItem().Rows.ShouldHaveSingleItem();

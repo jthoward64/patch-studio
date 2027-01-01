@@ -19,7 +19,9 @@ public sealed class Fallout4ModelFilesTests
     public void APathNamingMeshesOrItsAuthorsDataFolderIsReadBelowMeshes()
     {
         var armor = _mod.Armors.AddNew("Armor");
-        foreach (var (male, female) in new[] { (@"meshes\Raider\M_Torso.nif", "MESHES/Raider/F_Torso.nif"), (@"Raider\M_Legs.nif", @"\Raider\F_Legs.nif"), (@"C:\Projects\Fallout4\Build\PC\Data\MESHES\Raider\M_Arms.nif", @"Data\Meshes\Raider\F_Arms.nif") })
+        // on Windows Mutagen takes no such path
+        var rooted = OperatingSystem.IsWindows() ? @"Raider\F_Legs.nif" : @"\Raider\F_Legs.nif";
+        foreach (var (male, female) in new[] { (@"meshes\Raider\M_Torso.nif", "MESHES/Raider/F_Torso.nif"), (@"Raider\M_Legs.nif", rooted), (@"C:\Projects\Fallout4\Build\PC\Data\MESHES\Raider\M_Arms.nif", @"Data\Meshes\Raider\F_Arms.nif") })
         {
             var addon = _mod.ArmorAddons.AddNew();
             addon.WorldModel = new GenderedItem<Model?>(new Model { File = male }, new Model { File = female });
